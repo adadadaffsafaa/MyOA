@@ -1,0 +1,2256 @@
+using AutoMapper;
+using JC.Core.Data.Entity;
+using JC.Core.Interfaces;
+using JC.Core.Models;
+using JC.Core.Models.Filters;
+using JctsSafe.Core.Infrastructure.Utilities;
+using Microsoft.EntityFrameworkCore;
+using JC.Core.Data;
+using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Extentions;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Data;
+using System.IO;
+using Jcts.Core.Infrastructure.Utilities;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Caching.Memory;
+using log4net;
+using JC.Core.Infrastructure.Utilities;
+
+namespace JC.Core.Services.AppServices
+{
+    public class BasicInformationService : IBasicInformationService
+    {
+        private readonly MySQLContext _context;
+        private readonly IMapper _mapper;
+        private readonly IDataCacheService _dataCacheService;
+        private readonly ICommissionService _commissionService;
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
+
+        /// <summary>
+        /// ctor
+        /// </summary>
+        /// <param name="context"></param>
+        /// <param name="mapper"></param>
+        public BasicInformationService(MySQLContext context, IMapper mapper, IDataCacheService dataCacheService, ICommissionService commissionService)
+        {
+            _mapper = mapper;
+            _context = context;
+            _dataCacheService = dataCacheService;
+            _commissionService = commissionService;
+        }
+
+        /// <summary>
+        /// 添加
+        /// </summary>
+        /// <param name="BasicInformation"></param>
+        /// <returns></returns>
+        public async Task<string> AddAsync(BasicInformationAddDto basicinformation)
+        {
+            string id = string.Empty;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var entity = _mapper.Map<BasicInformationAddDto, BasicInformationEntity>(basicinformation);
+                _context.BasicInformation.Add(entity);
+                id = await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
+                if (!string.IsNullOrEmpty(id) && entity.IsOnAccount)
+                {
+                    InstallAccountAddDto ibadto = new InstallAccountAddDto
+                    {
+                        Creator = entity.Creator,
+                        BasicInformationId = entity.Id,
+                        InstallId = entity.InstallId,
+                        CostomerUnit = entity.CostomerUnit,
+                        MotorCade = entity.MotorCade,
+                        CarNum = entity.CarNum,
+                        SelfMadeNumber = entity.SelfMadeNumber,
+                        TerminalID = entity.TerminalID,
+                        EquipmentName = entity.EquipmentName,
+                        DepartmentId = entity.DepartmentId,
+                        DepartmentName = entity.DepartmentName,
+                        BusinessId = entity.BusinessId,
+                        Business = entity.Business,
+                        FirstSignerId = entity.FirstSignerId,
+                        FirstSigner = entity.FirstSigner,
+                        FirstSigningTime = entity.FirstSigningTime,
+                        InstallDate = entity.InstallDate,
+                        PaymentMode = entity.PaymentMode,
+                        InstallFee = entity.InstallFee,
+                        ServiceFee = entity.ServiceFee,
+                        ReceivableAmount = entity.InstallFee,
+                        NotReceivedAmount = entity.InstallFee,
+                        Remarks = entity.Creator + "在录入基础资料时，也挂账了； " + entity.Remarks,
+                    };
+                    var ibaEntity = _mapper.Map<InstallAccountAddDto, InstallAccountEntity>(ibadto);
+                    _context.InstallAccount.Add(ibaEntity);
+                    id = await _context.SaveChangesAsync() > 0 ? id : string.Empty;
+                }
+                transaction.Commit();
+            }
+            return id;
+        }
+
+        /// <summary>
+        /// 更新
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        public async Task<bool> UpdateAsync(BasicInformationUpdateDto dto)
+        {
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var entity = _context.BasicInformation.FirstOrDefault(u => u.Id == dto.Id);
+                var installAccountEntity = _context.InstallAccount.FirstOrDefault(x => x.BasicInformationId == entity.Id);
+
+                entity.InstallId = dto.InstallId;
+                entity.CKSIMInfoId = dto.CKSIMInfoId;
+                entity.InstallationMode = dto.InstallationMode;
+                entity.SecondCarNum = dto.SecondCarNum;
+                entity.SelfMadeNumber = dto.SelfMadeNumber;
+                entity.CostomerUnit = dto.CostomerUnit;
+                entity.CostomerType = dto.CostomerType;
+                entity.SimID = dto.SimID;
+                entity.TerminalID = dto.TerminalID;
+                entity.FrameNumber = dto.FrameNumber;
+                entity.EquipmentName = dto.EquipmentName;
+                entity.InstallDate = dto.InstallDate;
+                entity.DepartmentId = dto.DepartmentId;
+                entity.DepartmentName = dto.DepartmentName;
+                entity.BusinessId = dto.BusinessId;
+                entity.Business = dto.Business;
+                entity.EntryBusinessId = dto.EntryBusinessId;
+                entity.EntryBusiness = dto.EntryBusiness;
+                entity.FirstSignerId = dto.FirstSignerId;
+                entity.FirstSigner = dto.FirstSigner;
+                entity.FirstSigningTime = dto.FirstSigningTime;
+                entity.PlatformType = dto.PlatformType;
+                entity.ServiceFee = dto.ServiceFee;
+                entity.ServiceFeeUnit = dto.ServiceFeeUnit;
+                entity.PaymentMode = dto.PaymentMode;
+                entity.InstallFee = dto.InstallFee;
+                entity.ThisTimePayDate = dto.ThisTimePayDate;
+                entity.NextTimePayDate = dto.NextTimePayDate;
+                entity.LastPayDate = dto.LastPayDate;
+                entity.UseState = dto.UseState;
+                entity.UseStateDate = dto.UseStateDate;
+                entity.ContactMode = dto.ContactMode;
+                entity.MarketFee = dto.MarketFee;
+                entity.IsOnAccount = dto.IsOnAccount;
+                entity.IsRead = dto.IsRead;
+                entity.CreateDateTime = dto.CreateDateTime;
+                entity.Creator = dto.Creator;
+                entity.Updater = dto.Updater;
+                entity.UpdateTime = dto.UpdateTime;
+                entity.IsDeleted = dto.IsDeleted;
+                entity.Remarks = dto.Remarks;//备注
+
+                //变更内容
+                var str = "";
+                str += entity.ModifiedContents;
+                if (entity.CarNum != dto.CarNum)
+                {
+                    str += " 【" + DateTime.Now + "|原车牌：" + entity.CarNum + "|" + dto.Updater + "】";
+                }
+                if (entity.MotorCade != dto.MotorCade)
+                {
+                    str += " 【" + DateTime.Now + "|原车队：" + entity.MotorCade + "|" + dto.Updater + "】";
+                }
+                entity.CarNum = dto.CarNum;
+                entity.MotorCade = dto.MotorCade;
+                entity.ModifiedContents = str;
+                entity.CheckStatus = dto.CheckStatus;
+                entity.CarType = dto.CarType;
+
+                //更新内容同步到新装入账
+                if (null != installAccountEntity)
+                {
+                    installAccountEntity.InstallId = entity.InstallId;
+                    installAccountEntity.SelfMadeNumber = entity.SelfMadeNumber;
+                    installAccountEntity.CostomerUnit = entity.CostomerUnit;
+                    installAccountEntity.TerminalID = entity.TerminalID;
+                    installAccountEntity.EquipmentName = entity.EquipmentName;
+                    installAccountEntity.InstallDate = entity.InstallDate;
+                    installAccountEntity.DepartmentId = entity.DepartmentId;
+                    installAccountEntity.DepartmentName = entity.DepartmentName;
+                    installAccountEntity.BusinessId = entity.BusinessId;
+                    installAccountEntity.Business = entity.Business;
+                    installAccountEntity.EntryBusinessId = entity.EntryBusinessId;
+                    installAccountEntity.EntryBusiness = entity.EntryBusiness;
+                    installAccountEntity.FirstSignerId = entity.FirstSignerId;
+                    installAccountEntity.FirstSigner = entity.FirstSigner;
+                    installAccountEntity.FirstSigningTime = entity.FirstSigningTime;
+                    installAccountEntity.ServiceFee = entity.ServiceFee;
+                    installAccountEntity.PaymentMode = entity.PaymentMode;
+                    installAccountEntity.InstallFee = entity.InstallFee;
+                    installAccountEntity.MarketFee = entity.MarketFee;
+                    installAccountEntity.CreateDateTime = entity.CreateDateTime;
+                    installAccountEntity.Creator = entity.Creator;
+                    installAccountEntity.Updater = entity.Updater;
+                    installAccountEntity.UpdateTime = entity.UpdateTime;
+                    installAccountEntity.IsDeleted = entity.IsDeleted;
+                    installAccountEntity.CarNum = entity.CarNum;
+                    installAccountEntity.MotorCade = entity.MotorCade;
+                    installAccountEntity.NotReceivedAmount = entity.InstallFee - (installAccountEntity.ReceivedAmount == null ? 0 : installAccountEntity.ReceivedAmount);
+                    installAccountEntity.ReceivableAmount = entity.InstallFee;
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        public async Task<BasicInformationDto> FindAsync(string id)
+        {
+            var entity = await _context.BasicInformation.FirstOrDefaultAsync(u => u.Id == id);
+            var dto = _mapper.Map<BasicInformationEntity, BasicInformationDto>(entity);
+            return dto;
+        }
+
+        /// <summary>
+        /// 根据车牌号查询模型
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <returns></returns>
+        public async Task<BasicInformationDto> FindByCarNumAsync(string carNum)
+        {
+            var entity = await _context.BasicInformation.FirstOrDefaultAsync(u => !u.IsDeleted && u.CarNum == carNum);
+            var dto = _mapper.Map<BasicInformationEntity, BasicInformationDto>(entity);
+            return dto;
+        }
+
+        /// <summary>
+        /// 批量逻辑删除
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <param name="updater">更新人</param>
+        /// <returns></returns>
+        public async Task<bool> DeleteAsync(IEnumerable<string> ids, string updater)
+        {
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                //单条或批量逻辑删除基础资料表数据
+                var entities = _context.BasicInformation.Where(item => ids.Contains(item.Id));
+                entities.ToList().ForEach(item =>
+                {
+                    item.IsDeleted = true;
+                    item.Updater = updater;
+                    item.UpdateTime = DateTime.Now;
+                });
+                //entities.ForEach(item => item.IsDeleted = true);
+
+                //单条或批量逻辑删除新装挂账、装挂回款和相应提成表数据
+                var installAccountEntities = _context.InstallAccount.Where(item => !item.IsDeleted && ids.Contains(item.BasicInformationId));
+                var installAccountIdArray = installAccountEntities.Select(x => x.Id).ToArray();
+                if (null != installAccountIdArray && !installAccountIdArray.Any(x => string.IsNullOrEmpty(x)))
+                {
+                    installAccountEntities.ToList().ForEach(item =>
+                    {
+                        item.IsDeleted = true;
+                        item.Updater = updater;
+                        item.UpdateTime = DateTime.Now;
+                    });
+
+                    var installPaymentEntities = _context.InstallPayment.Where(item => !item.IsDeleted && installAccountIdArray.Contains(item.InstallAccountId));
+                    if (null != installPaymentEntities && installPaymentEntities.Count() > 0)
+                    {
+                        foreach (var item in installPaymentEntities)
+                        {
+                            item.Updater = updater;
+                            item.IsDeleted = true;
+                            item.UpdateTime = DateTime.Now;
+
+                            await _commissionService.DelCommissionOnInstallPayment(item);
+                        }
+                    }
+                }
+
+                //单条或批量逻辑删除服务费收款记录和相应提成表数据
+                var serviceFeeRecordsEntities = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && ids.Contains(item.BasicInformationId));
+                if (null != serviceFeeRecordsEntities && serviceFeeRecordsEntities.Count() > 0)
+                {
+                    foreach (var item in serviceFeeRecordsEntities)
+                    {
+                        item.Updater = updater;
+                        item.IsDeleted = true;
+                        item.UpdateTime = DateTime.Now;
+
+                        await _commissionService.DelCommissionOnServiceFeeRecords(item);
+                    }
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 是否存在已挂账数据
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <returns></returns>
+        public async Task<bool> IsHasAccountedAsync(IEnumerable<string> ids)
+        {
+            var query = _context.BasicInformation.Where(u => !u.IsDeleted && ids.Contains(u.Id) && u.IsOnAccount);
+            return await query.AnyAsync();
+        }
+
+        /// <summary>
+        /// 批量获取数据
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <returns></returns>
+        public async Task<List<BasicInformationEntity>> BasicInformationList(IEnumerable<string> ids)
+        {
+            var query = _context.BasicInformation.Where(u => !u.IsDeleted && ids.Contains(u.Id));
+            return await query.ToListAsync();
+        }
+
+        /// <summary>
+        /// 添加带参数
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <returns></returns>
+        public BasicInformationUpdateDto BatchEdit(IEnumerable<string> ids)
+        {
+            var entities = _context.BasicInformation.Where(item => ids.Contains(item.Id));
+            var carNums = String.Join(",", entities.Select(b => b.CarNum).ToArray());
+            BasicInformationUpdateDto dto = new BasicInformationUpdateDto
+            {
+                Ids = String.Join(",", ids),
+                Remarks = "此次批量操作" + ids.Count() + "辆车;" + " 【" + carNums + "】"
+            };
+            return dto;
+        }
+
+        /// <summary>
+        /// 批量更新
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        public async Task<bool> BatchUpdateAsync(BasicInformationUpdateDto dto)
+        {
+            var BatchId = Guid.NewGuid().ToString("N");
+            var entity = _context.BasicInformation.Where(u => !u.IsDeleted && dto.Ids.Contains(u.Id));
+            
+            foreach (var item in entity)
+            {
+                var oldCostomerUnit = item.CostomerUnit; //旧客户单位名称
+                var oldEquipmentName = item.EquipmentName; //旧设备名称
+                var oldDepartmentName = item.DepartmentName; //旧部门名称
+                var oldEntryBusiness = item.EntryBusiness; //旧入账业务员
+                var oldFirstSigner = item.FirstSigner; //旧第一签约人
+                var oldFirstSigningTime = item.FirstSigningTime; //旧第一签约时间
+                var oldServiceFee = item.ServiceFee; //旧服务费
+                var oldServiceFeeUnit = item.ServiceFeeUnit; //旧服务费单位
+                var oldPaymentMode = item.PaymentMode; //旧缴费方式
+                var oldInstallFee = item.InstallFee; //旧安装费
+                var oldNextTimePayDate = item.NextTimePayDate; //旧下次缴费时间
+                var oldUseState = item.UseState; //旧使用状态
+                var oldCarType = item.CarType; //车类型【行业车或是个人车辆】
+
+                var remarks = " 【本次批量操作号为：" + BatchId + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据，";
+
+                if (!string.IsNullOrEmpty(dto.CostomerUnit))
+                {
+                    item.CostomerUnit = dto.CostomerUnit;
+                    remarks += "客户单位名称：由" + oldCostomerUnit + "变更为" + item.CostomerUnit + "；";
+                }
+
+                if (!string.IsNullOrEmpty(dto.EquipmentName))
+                {
+                    item.EquipmentName = dto.EquipmentName;
+                    remarks += "设备名称：由" + oldEquipmentName + "变更为" + item.EquipmentName + "；";
+                }
+
+                if (!string.IsNullOrEmpty(dto.DepartmentNameExt))
+                {
+                    item.DepartmentId = dto.DepartmentId;
+                    item.DepartmentName = dto.DepartmentNameExt;
+                    remarks += "部门名称：由" + oldDepartmentName + "变更为" + item.DepartmentName + "；";
+                }
+
+                if (!string.IsNullOrEmpty(dto.EntryBusinessExt))
+                {
+                    item.EntryBusinessId = dto.EntryBusinessId;
+                    item.EntryBusiness = dto.EntryBusinessExt;
+                    remarks += "入账业务员：由" + oldEntryBusiness + "变更为" + item.EntryBusiness + "；";
+                }
+
+                if (!string.IsNullOrEmpty(dto.FirstSignerExt))
+                {
+                    item.FirstSignerId = dto.FirstSignerId;
+                    item.FirstSigner = dto.FirstSignerExt;
+                    remarks += "第一签约人：由" + oldFirstSigner + "变更为" + item.FirstSigner + "；";
+                }
+
+                if (null != dto.FirstSigningTime)
+                {
+                    item.FirstSigningTime = dto.FirstSigningTime;
+                    remarks += "第一签约时间：由" + oldFirstSigningTime + "变更为" + item.FirstSigningTime + "；";
+                }
+
+                if (null != dto.ServiceFee)
+                {
+                    item.ServiceFee = dto.ServiceFee;
+                    remarks += "服务费：由" + oldServiceFee + "变更为" + item.ServiceFee + "；";
+                }
+
+                if (!string.IsNullOrEmpty(dto.ServiceFeeUnit))
+                {
+                    item.ServiceFeeUnit = dto.ServiceFeeUnit;
+                    remarks += "服务费单位：由" + oldServiceFeeUnit + "变更为" + item.ServiceFeeUnit + "；";
+                }
+
+                if (!string.IsNullOrEmpty(dto.PaymentMode))
+                {
+                    item.PaymentMode = dto.PaymentMode;
+                    remarks += "缴费方式：由" + oldPaymentMode + "变更为" + item.PaymentMode + "；";
+                }
+
+                if (null != dto.InstallFee)
+                {
+                    item.InstallFee = dto.InstallFee;
+                    remarks += "安装费：由" + oldInstallFee + "变更为" + item.InstallFee + "；";
+                }
+
+                if (null != dto.NextTimePayDate)
+                {
+                    item.NextTimePayDate = dto.NextTimePayDate;
+                    remarks += "下次缴费时间：由" + oldNextTimePayDate + "变更为" + item.NextTimePayDate + "；";
+                }
+
+                if (!string.IsNullOrEmpty(dto.UseStateName))
+                {
+                    item.UseState = dto.UseStateName;
+                    remarks += "使用状态：由" + oldUseState + "变更为" + item.UseState + "；";
+                }
+
+                if (!string.IsNullOrEmpty(dto.CarType))
+                {
+                    item.CarType = dto.CarType;
+                    remarks += "车类型：由" + oldCarType + "变更为" + item.CarType + "；";
+                }
+
+                item.Updater = dto.Updater;
+                item.UpdateTime = dto.UpdateTime;
+
+                remarks += "】";
+                item.Remarks += remarks;
+            }
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 根据客户单位名称获取上条数据
+        /// </summary>
+        /// <param name="id">表Id</param>
+        /// <param name="costomerUnit">客户单位名称</param>
+        /// <returns></returns>
+        public async Task<BasicInformationDto> FindLastByCostomerUnitAsync(string id, string costomerUnit)
+        {
+            var entity = await _context.BasicInformation.OrderByDescending(u => u.CreateDateTime).FirstOrDefaultAsync(u => !u.IsDeleted && u.Id != id && u.CostomerUnit == costomerUnit);
+            var dto = _mapper.Map<BasicInformationEntity, BasicInformationDto>(entity);
+            return dto;
+        }
+
+        /// <summary>
+        /// 检测是否存在车载号
+        /// </summary>
+        /// <param name="basicinformationId">基础资料表ID，可以为空</param>
+        /// <param name="terminalID">车载号</param>
+        /// <returns></returns>
+        public async Task<bool> ExistsTerminalIDAsync(string basicinformationId, string terminalID)
+        {
+            var query = _context.BasicInformation.Where(u => !u.IsDeleted && u.TerminalID == terminalID)
+                .WhereIf(basicinformationId.IsNotBlank(), u => u.Id != basicinformationId);
+            return await query.AnyAsync();
+        }
+
+        /// <summary>
+        /// 分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<BasicInformationDto>> SearchAsync(BasicInformationFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<BasicInformationDto>(1, 1);
+
+            var query = _context.BasicInformation.Where(item => !item.IsDeleted);
+
+            if (filters.InstallationMode.IsNotBlank())
+            {
+                query = query.Where(x => x.InstallationMode == filters.InstallationMode);
+            }
+            if (filters.CarType.IsNotBlank())
+            {
+                query = query.Where(x => x.CarType == filters.CarType);
+            }
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
+            }
+            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+            }
+            if (filters.MotorCade.IsNotBlank())
+            {
+                query = query.Where(x => x.MotorCade.Contains(filters.MotorCade));
+            }
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.CostomerType.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerType == filters.CostomerType);
+            }
+            if (filters.BusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BusinessId == filters.BusinessId);
+            }
+            if (filters.StartInstallDate != null)
+            {
+                query = query.Where(x => x.InstallDate.Value >= filters.StartInstallDate);
+            }
+            if (filters.EndInstallDate != null)
+            {
+                query = query.Where(x => x.InstallDate.Value <= filters.EndInstallDate);
+            }
+            if (filters.StartNextTimePayDate != null)
+            {
+                query = query.Where(x => x.NextTimePayDate.Value >= filters.StartNextTimePayDate);
+            }
+            if (filters.EndNextTimePayDate != null)
+            {
+                query = query.Where(x => x.NextTimePayDate.Value <= filters.EndNextTimePayDate);
+            }
+            if (filters.PlatformType.IsNotBlank())
+            {
+                query = query.Where(x => x.PlatformType.Contains(filters.PlatformType));
+            }
+            if (filters.BusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BusinessId == filters.BusinessId);
+            }
+            if (filters.FirstSignerId.IsNotBlank())
+            {
+                query = query.Where(x => x.FirstSignerId == filters.FirstSignerId);
+            }
+            if (filters.DepartmentId.IsNotBlank())
+            {
+                query = query.Where(x => x.DepartmentId == filters.DepartmentId);
+            }
+            if (filters.PaymentMode.IsNotBlank())
+            {
+                query = query.Where(x => x.PaymentMode == filters.PaymentMode);
+            }
+            if (filters.UseState.IsNotBlank())
+            {
+                query = query.Where(x => x.UseState == filters.UseState);
+            }
+            if (filters.IsOnAccount.IsNotBlank())
+            {
+                query = query.Where(x => filters.IsOnAccount == "1" ? x.IsOnAccount : !x.IsOnAccount);
+            }
+            if (filters.InstallId.IsNotBlank())
+            {
+                query = query.Where(x => filters.InstallId == "1" ? (x.InstallId != null && x.InstallId != "") : (x.InstallId == null || x.InstallId == ""));
+            }
+            if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+            }
+            if (filters.StartEntryDate != null)
+            {
+                query = query.Where(x => x.LastPayDate.Value >= filters.StartEntryDate);
+            }
+            if (filters.EndEntryDate != null)
+            {
+                query = query.Where(x => x.LastPayDate.Value <= filters.EndEntryDate);
+            }
+            if (filters.CheckStatus.IsNotBlank())
+            {
+                query = query.Where(x => x.CheckStatus == filters.CheckStatus);
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID == filters.TerminalID);
+            }
+            if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum));
+
+                string[] queryCarNumArray = await query.Select(a => a.CarNum.Trim()).ToArrayAsync();
+                string[] differenceCarNumArray = filters.CarNumArray.Except(queryCarNumArray).ToArray();//filters.CarNumArray中有queryCarNumArray中没有的
+                var differenceCarNumArrayString = differenceCarNumArray.Join(",");
+                if (string.IsNullOrEmpty(differenceCarNumArrayString))
+                    differenceCarNumArrayString = "空值";
+                MemoryCacheEntryOptions options = new MemoryCacheEntryOptions
+                {
+                    AbsoluteExpiration = DateTime.Now.AddSeconds(120)
+                };
+                var flag = _dataCacheService.AddDataCache(filters.BatchQueryId, differenceCarNumArrayString, options);
+            }
+
+            var queryList = query.ToList();
+            var querySelect = queryList.Select(x => new BasicInformationDto
+            {
+                InstallId = x.InstallId,
+                CKSIMInfoId = x.CKSIMInfoId,
+                InstallationMode = x.InstallationMode,
+                CarNum = x.CarNum,
+                SecondCarNum = x.SecondCarNum,
+                SelfMadeNumber = x.SelfMadeNumber,
+                CostomerUnit = x.CostomerUnit,
+                CostomerType = x.CostomerType,
+                SimID = x.SimID,
+                TerminalID = x.TerminalID,
+                FrameNumber = x.FrameNumber,
+                MotorCade = x.MotorCade,
+                EquipmentName = x.EquipmentName,
+                InstallDate = x.InstallDate,
+                DepartmentId = x.DepartmentId,
+                DepartmentName = x.DepartmentName,
+                BusinessId = x.BusinessId,
+                Business = x.Business,
+                EntryBusinessId = x.EntryBusinessId,
+                EntryBusiness = x.EntryBusiness,
+                FirstSignerId = x.FirstSignerId,
+                FirstSigner = x.FirstSigner,
+                FirstSigningTime = x.FirstSigningTime,
+                PlatformType = x.PlatformType,
+                ServiceFee = x.ServiceFee,
+                ServiceFeeUnit = x.ServiceFeeUnit,
+                PaymentMode = x.PaymentMode,
+                InstallFee = x.InstallFee,
+                ThisTimePayDate = x.ThisTimePayDate,
+                NextTimePayDate = x.NextTimePayDate,
+                LastPayDate = x.LastPayDate,
+                UseState = x.UseState,
+                UseStateDate = x.UseStateDate,
+                ContactMode = x.ContactMode,
+                MarketFee = x.MarketFee,
+                IsOnAccount = x.IsOnAccount,
+                IsRead = x.IsRead,
+                Remarks = x.Remarks,
+                ModifiedContents = x.ModifiedContents,
+                CheckStatus = x.CheckStatus,
+                CarType = x.CarType,
+                Id = x.Id,
+                CreateDateTime = x.CreateDateTime,
+                Creator = x.Creator,
+                Updater = x.Updater,
+                UpdateTime = x.UpdateTime,
+                IsDeleted = x.IsDeleted,
+
+            });
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                querySelect = querySelect.OrderByDescending(x => x.CreateDateTime);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    querySelect = querySelect.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                }
+                else
+                {
+                    querySelect = querySelect.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                }
+            }
+
+            querySelect = querySelect.Skip(skip).Take(filters.rows).ToList();
+            return new PagedResult<BasicInformationDto>
+            {
+                rows = querySelect.ToList(),
+                records = queryList.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
+        /// 分页搜索异常数据
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<AbnormalPaymentDto>> SearchAbnormalAsync(AbnormalFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<AbnormalPaymentDto>(1, 1);
+
+            var installAccount = _context.InstallAccount.Where(item => !item.IsDeleted && item.ReceivableAmount != item.ReceivedAmount); //挂账异常数据（应收不等于已收） 
+            var installPayment = _context.InstallPayment.Where(item => !item.IsDeleted && item.PreferentialAmount > 0); //新装回款异常数据（有优惠金额）
+            var serviceFeeRecords = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && (item.IsAbnormal || item.PreferentialAmount > 0 || item.PreferentialMonths > 0 || (item.ReceivableAmount != item.EntryAmount))); //服务费收款异常数据（手动修改下次缴费时间时为“服务时间异常”或是有优惠金额、月数或是应收不等于入账）
+            var commission = _context.Commission.Where(item => !item.IsDeleted && item.IsAbnormal);
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                installAccount = installAccount.Where(x => x.CarNum.Contains(filters.CarNum));
+                installPayment = installPayment.Where(x => x.CarNum.Contains(filters.CarNum));
+                serviceFeeRecords = serviceFeeRecords.Where(x => x.CarNum.Contains(filters.CarNum));
+                commission = commission.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+            if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                installAccount = installAccount.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                installPayment = installPayment.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                serviceFeeRecords = serviceFeeRecords.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                commission = commission.Where(x => filters.CarNumArray.Contains(x.CarNum));
+            }
+            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                installAccount = installAccount.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                installPayment = installPayment.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                serviceFeeRecords = serviceFeeRecords.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+            }
+            if (filters.DepartmentId.IsNotBlank())
+            {
+                installAccount = installAccount.Where(x => x.DepartmentId == filters.DepartmentId);
+                installPayment = installPayment.Where(x => x.DepartmentId == filters.DepartmentId);
+                serviceFeeRecords = serviceFeeRecords.Where(x => x.DepartmentId == filters.DepartmentId);
+                commission = commission.Where(x => x.DepartmentId == filters.DepartmentId);
+            }
+            if (filters.BusinessId.IsNotBlank())
+            {
+                installAccount = installAccount.Where(x => x.BusinessId == filters.BusinessId);
+                installPayment = installPayment.Where(x => x.BusinessId == filters.BusinessId);
+                serviceFeeRecords = serviceFeeRecords.Where(x => x.BusinessId == filters.BusinessId);
+                commission = commission.Where(x => x.BusinessId == filters.BusinessId);
+            }
+            if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                installAccount = installAccount.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                installPayment = installPayment.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                serviceFeeRecords = serviceFeeRecords.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                commission = commission.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+            }
+
+            var installAccountList = installAccount.ToList();
+            var installPaymentList = installPayment.ToList();
+            var serviceFeeRecordsList = serviceFeeRecords.ToList();
+            var commissionList = commission.ToList();
+
+            var _installAccount = installAccountList.Select(x => new AbnormalPaymentDto()
+            {
+                Id = x.Id,
+                AbnormalType = "金额异常",
+                DepartmentName = x.DepartmentName,
+                Business = x.Business,
+                FirstSigner = x.FirstSigner,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                MotorCade = x.MotorCade,
+                EquipmentName = x.EquipmentName,
+                InstallDate = x.InstallDate,
+                EntryDate = null,
+                EntryAmount = x.ReceivedAmount,
+                ReceivableAmount = x.ReceivableAmount,
+                PreferentialAmount = x.ReceivableAmount - x.ReceivedAmount - x.NotReceivedAmount,
+                PreferentialMonths = 0,
+                Remarks = x.Remarks,
+                IsAbnormal = false
+            });
+
+            var _installPayment = installPaymentList.Select(x => new AbnormalPaymentDto()
+            {
+                Id = x.Id,
+                AbnormalType = "申请优惠",
+                DepartmentName = x.DepartmentName,
+                Business = x.Business,
+                FirstSigner = x.FirstSigner,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                MotorCade = x.MotorCade,
+                EquipmentName = x.EquipmentName,
+                InstallDate = x.InstallDate,
+                EntryDate = x.EntryDate,
+                EntryAmount = x.EntryAmount,
+                ReceivableAmount = x.InstallFee,
+                PreferentialAmount = x.PreferentialAmount,
+                PreferentialMonths = 0,
+                Remarks = x.Remarks,
+                IsAbnormal = x.IsAbnormal
+            });
+
+            var _serviceFeeRecords = serviceFeeRecordsList.Select(x => new AbnormalPaymentDto()
+            {
+                Id = x.Id,
+                AbnormalType = ServiceFeeRecordsAbnormal(x.IsAbnormal,x.PreferentialAmount,x.PreferentialMonths,x.ReceivableAmount,x.EntryAmount),
+                DepartmentName = x.DepartmentName,
+                Business = x.Business,
+                FirstSigner = x.FirstSigner,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                MotorCade = x.MotorCade,
+                EquipmentName = x.EquipmentName,
+                InstallDate = x.InstallDate,
+                EntryDate = x.EntryDate,
+                EntryAmount = x.EntryAmount,
+                ReceivableAmount = x.ReceivableAmount,
+                PreferentialAmount = x.PreferentialAmount,
+                PreferentialMonths = x.PreferentialMonths,
+                Remarks = x.Remarks,
+                IsAbnormal = x.IsAbnormal
+            });
+
+            var _commission = commissionList.Select(x => new AbnormalPaymentDto()
+            {
+                Id = x.Id,
+                AbnormalType = "提成异常",
+                DepartmentName = x.DepartmentName,
+                Business = x.Business,
+                FirstSigner = x.FirstSigner,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                MotorCade = "",
+                EquipmentName = "",
+                InstallDate = x.InstallDate,
+                EntryDate = x.CollectionDate,
+                EntryAmount = x.EntryAmount,
+                ReceivableAmount = x.EntryAmount,
+                PreferentialAmount = 0,
+                PreferentialMonths = 0,
+                Remarks = x.Remarks,
+                IsAbnormal = x.IsAbnormal
+            });
+
+            IEnumerable<AbnormalPaymentDto> query = null;
+
+            if (filters.AbnormalType.IsNotBlank())
+            {
+                if (filters.AbnormalType == "金额异常")
+                {
+                    _serviceFeeRecords = _serviceFeeRecords.Where(item => item.ReceivableAmount != item.EntryAmount);
+                    query = _installAccount.Concat(_serviceFeeRecords);
+                }
+                else if (filters.AbnormalType == "申请优惠")
+                {
+                    _serviceFeeRecords = _serviceFeeRecords.Where(item => item.PreferentialAmount > 0 || item.PreferentialMonths > 0);
+                    query = _installPayment.Concat(_serviceFeeRecords);
+                }
+                else if (filters.AbnormalType == "服务时间异常")
+                {
+                    query = _serviceFeeRecords.Where(item => item.IsAbnormal);
+                }
+                else if (filters.AbnormalType == "提成异常")
+                {
+                    query = _commission;
+                }
+            }
+            else
+            {
+                query = _installAccount.Concat(_installPayment);
+                query = query.Concat(_serviceFeeRecords);
+                query = query.Concat(_commission);
+            }
+
+            var skip = 0;
+            var queryList = query;
+            skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                queryList = query.OrderByDescending(x => x.CreateDateTime);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    queryList = query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                }
+                else
+                {
+                    queryList = query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                }
+            }
+
+            queryList = query.Select(x => new AbnormalPaymentDto
+            {
+                Id = x.Id,
+                AbnormalType = x.AbnormalType,
+                DepartmentName = x.DepartmentName,
+                Business = x.Business,
+                FirstSigner = x.FirstSigner,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                MotorCade = x.MotorCade,
+                EquipmentName = x.EquipmentName,
+                InstallDate = x.InstallDate,
+                EntryDate = x.EntryDate,
+                EntryAmount = x.EntryAmount,
+                ReceivableAmount = x.ReceivableAmount,
+                PreferentialAmount = x.PreferentialAmount,
+                PreferentialMonths = x.PreferentialMonths,
+                Remarks = x.Remarks
+            }).Skip(skip).Take(filters.rows).ToList();
+
+            return new PagedResult<AbnormalPaymentDto>
+            {
+                rows = queryList.ToList(),
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
+        /// 计算服务费回款异常数据
+        /// </summary>
+        /// <param name="isAbnormal">服务时间异常</param>
+        /// <param name="preferentialAmount">优惠金额</param>
+        /// <param name="preferentialMonths">优惠月数</param>
+        /// <param name="receivableAmount">应收金额</param>
+        /// <param name="entryAmount">入账金额</param>
+        /// <returns></returns>
+        private string ServiceFeeRecordsAbnormal(bool isAbnormal,decimal? preferentialAmount, decimal? preferentialMonths, decimal? receivableAmount, decimal? entryAmount)
+        {
+            if (isAbnormal)
+                return "服务时间异常";
+            if (preferentialAmount>0 || preferentialMonths>0)
+                return "申请优惠";
+            if (receivableAmount != entryAmount)
+                return "金额异常";
+
+            return "";
+        }
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        public async Task<bool> ImportExcel(BasicInformationFilters filters)
+        {
+            int count = 0;
+            try
+            {
+                System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
+                sw.Start();
+
+                var query = _context.BasicInformation.Where(item => !item.IsDeleted);
+                query = query.OrderBy(x => x.CreateDateTime);
+
+                if (filters.CarNum.IsNotBlank())
+                {
+                    query = query.Where(x => x.CarNum.Contains(filters.CarNum));
+                }
+                if (filters.TerminalID.IsNotBlank())
+                {
+                    query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
+                }
+                if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
+                {
+                    query = query.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                }
+                if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+                {
+                    query = query.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                }
+                if (filters.MotorCade.IsNotBlank())
+                {
+                    query = query.Where(x => x.MotorCade.Contains(filters.MotorCade));
+                }
+                if (filters.CostomerUnit.IsNotBlank())
+                {
+                    query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+                }
+                if (filters.CostomerType.IsNotBlank())
+                {
+                    query = query.Where(x => x.CostomerType == filters.CostomerType);
+                }
+                if (filters.BusinessId.IsNotBlank())
+                {
+                    query = query.Where(x => x.BusinessId == filters.BusinessId);
+                }
+                if (filters.StartInstallDate != null)
+                {
+                    query = query.Where(x => x.InstallDate.Value >= filters.StartInstallDate);
+                }
+                if (filters.EndInstallDate != null)
+                {
+                    query = query.Where(x => x.InstallDate.Value <= filters.EndInstallDate);
+                }
+                if (filters.StartNextTimePayDate != null)
+                {
+                    query = query.Where(x => x.NextTimePayDate.Value >= filters.StartNextTimePayDate);
+                }
+                if (filters.EndNextTimePayDate != null)
+                {
+                    query = query.Where(x => x.NextTimePayDate.Value <= filters.EndNextTimePayDate);
+                }
+                if (filters.PlatformType.IsNotBlank())
+                {
+                    query = query.Where(x => x.PlatformType.Contains(filters.PlatformType));
+                }
+                if (filters.BusinessId.IsNotBlank())
+                {
+                    query = query.Where(x => x.BusinessId == filters.BusinessId);
+                }
+                if (filters.FirstSignerId.IsNotBlank())
+                {
+                    query = query.Where(x => x.FirstSignerId == filters.FirstSignerId);
+                }
+                if (filters.DepartmentId.IsNotBlank())
+                {
+                    query = query.Where(x => x.DepartmentId == filters.DepartmentId);
+                }
+                if (filters.PaymentMode.IsNotBlank())
+                {
+                    query = query.Where(x => x.PaymentMode == filters.PaymentMode);
+                }
+                if (filters.UseState.IsNotBlank())
+                {
+                    query = query.Where(x => x.UseState == filters.UseState);
+                }
+                if (filters.IsOnAccount.IsNotBlank())
+                {
+                    query = query.Where(x => filters.IsOnAccount == "1" ? x.IsOnAccount : !x.IsOnAccount);
+                }
+                if (filters.InstallId.IsNotBlank())
+                {
+                    query = query.Where(x => filters.InstallId == "1" ? (x.InstallId != null && x.InstallId != "") : (x.InstallId == null || x.InstallId == ""));
+                }
+                if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+                {
+                    query = query.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                }
+                if (filters.StartEntryDate != null)
+                {
+                    query = query.Where(x => x.LastPayDate.Value >= filters.StartEntryDate);
+                }
+                if (filters.EndEntryDate != null)
+                {
+                    query = query.Where(x => x.LastPayDate.Value <= filters.EndEntryDate);
+                }
+                if (filters.CheckStatus.IsNotBlank())
+                {
+                    query = query.Where(x => x.CheckStatus == filters.CheckStatus);
+                }
+
+                //添加Excel列头
+                DataTable dt = new DataTable();
+                dt.Columns.Add("数据来源", typeof(string));
+                dt.Columns.Add("是否挂账", typeof(string));
+                dt.Columns.Add("车牌号", typeof(string));
+                dt.Columns.Add("第二车牌号", typeof(string));
+                dt.Columns.Add("自编号", typeof(string));
+                dt.Columns.Add("客户单位名称", typeof(string));
+                dt.Columns.Add("客户类型", typeof(string));
+                dt.Columns.Add("SIM卡号", typeof(string));
+                dt.Columns.Add("车载号", typeof(string));
+                dt.Columns.Add("车架号", typeof(string));
+                dt.Columns.Add("隶属车队", typeof(string));
+                dt.Columns.Add("设备名称", typeof(string));
+                dt.Columns.Add("安装日期", typeof(string));
+                dt.Columns.Add("部门", typeof(string));
+                dt.Columns.Add("安装业务员", typeof(string));
+                dt.Columns.Add("入账业务员", typeof(string));
+                dt.Columns.Add("第一签约人", typeof(string));
+                dt.Columns.Add("第一签约时间", typeof(string));
+                dt.Columns.Add("平台名称", typeof(string));
+                dt.Columns.Add("服务费", typeof(string));
+                dt.Columns.Add("服务费单位", typeof(string));
+                dt.Columns.Add("缴费方式", typeof(string));
+                dt.Columns.Add("安装费", typeof(string));
+                dt.Columns.Add("上次缴费时间", typeof(string));
+                dt.Columns.Add("下次缴费时间", typeof(string));
+                dt.Columns.Add("最后入账时间", typeof(string));
+                dt.Columns.Add("使用状态", typeof(string));
+                dt.Columns.Add("退网/暂停时间", typeof(string));
+                dt.Columns.Add("车主联系方式", typeof(string));
+                dt.Columns.Add("市场费", typeof(string));
+                dt.Columns.Add("变更内容", typeof(string));
+
+
+                foreach (BasicInformationEntity ve in query)
+                {
+
+                    //添加Excel值
+                    DataRow row = dt.NewRow();
+
+                    if (ve.InstallId.IsBlank())
+                        row["数据来源"] = "手动录入";
+                    else
+                        row["数据来源"] = "新装结单";
+
+                    if (ve.IsOnAccount == true)
+                        row["是否挂账"] = "已挂账";
+                    else
+                        row["是否挂账"] = "未挂账";
+
+
+                    row["车牌号"] = ve.CarNum;
+                    row["第二车牌号"] = ve.SecondCarNum;
+                    row["自编号"] = ve.SelfMadeNumber;
+                    row["客户单位名称"] = ve.CostomerUnit;
+                    row["客户类型"] = ve.CostomerType;
+                    row["SIM卡号"] = ve.SimID;
+                    row["车载号"] = ve.TerminalID;
+                    row["车架号"] = ve.FrameNumber;
+                    row["隶属车队"] = ve.MotorCade;
+                    row["设备名称"] = ve.EquipmentName;
+
+                    if (ve.InstallDate != null)
+                        row["安装日期"] = Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
+                    else
+                        row["安装日期"] = "";
+
+                    row["部门"] = ve.DepartmentName;
+                    row["安装业务员"] = ve.Business;
+                    row["入账业务员"] = ve.EntryBusiness;
+                    row["第一签约人"] = ve.FirstSigner;
+
+                    if (ve.FirstSigningTime != null)
+                        row["第一签约时间"] = Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd");
+                    else
+                        row["第一签约时间"] = "";
+
+                    row["平台名称"] = ve.PlatformType;
+                    row["服务费"] = ve.ServiceFee;
+                    row["服务费单位"] = ve.ServiceFeeUnit;
+                    row["缴费方式"] = ve.PaymentMode;
+                    row["安装费"] = ve.InstallFee;
+
+                    if (ve.ThisTimePayDate != null)
+                        row["上次缴费时间"] = Convert.ToDateTime(ve.ThisTimePayDate).ToString("yyyy-MM-dd");
+                    else
+                        row["上次缴费时间"] = "";
+
+                    if (ve.NextTimePayDate != null)
+                        row["下次缴费时间"] = Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
+                    else
+                        row["下次缴费时间"] = "";
+
+                    if (ve.LastPayDate != null)
+                        row["最后入账时间"] = Convert.ToDateTime(ve.LastPayDate).ToString("yyyy-MM-dd");
+                    else
+                        row["最后入账时间"] = "";
+
+                    row["使用状态"] = ve.UseState;
+
+                    if (ve.UseStateDate != null)
+                        row["退网/暂停时间"] = Convert.ToDateTime(ve.UseStateDate).ToString("yyyy-MM-dd");
+                    else
+                        row["退网/暂停时间"] = "";
+
+                    row["车主联系方式"] = ve.ContactMode;
+                    row["市场费"] = ve.MarketFee;
+                    row["变更内容"] = ve.ModifiedContents;
+
+
+
+                    dt.Rows.Add(row);
+                }
+                //IO文件流
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "财务基础资料.xls";
+                //引用样式
+                ExcelHelper eh = new ExcelHelper(path);
+                var sheetname = "财务基础资料";//title
+                                         //var columnnum = "A2: AI2"; | ｜ | | | |
+                count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
+
+                sw.Stop();
+                TimeSpan ts = sw.Elapsed;
+                log.Info("【财务基础资料导出】操作时间：" + DateTime.Now + "，导出" + (count - 2) + "条数据，执行时间（秒数）：" + ts.ToString());
+
+            }
+            catch (Exception ex)
+            {
+                log.Error("【财务基础资料导出】" + ex.ToString());
+            }
+
+            if (count == 0 || count == -1)
+            {
+                return false;
+            }
+            else
+            {
+                return true;
+
+            }
+        }
+
+        /// <summary>
+        /// 导出excel-服务费入账
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        public async Task<bool> ImportExcel_FWFRZ(BasicInformationFilters filters)
+        {
+            var query = _context.BasicInformation.Where(item => !item.IsDeleted);
+            query = query.OrderBy(x => x.CreateDateTime);
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
+            }
+            if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum));
+            }
+            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+            }
+            if (filters.MotorCade.IsNotBlank())
+            {
+                query = query.Where(x => x.MotorCade.Contains(filters.MotorCade));
+            }
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.CostomerType.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerType == filters.CostomerType);
+            }
+            if (filters.BusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BusinessId == filters.BusinessId);
+            }
+            if (filters.StartInstallDate != null)
+            {
+                query = query.Where(x => x.InstallDate.Value >= filters.StartInstallDate);
+            }
+            if (filters.EndInstallDate != null)
+            {
+                query = query.Where(x => x.InstallDate.Value <= filters.EndInstallDate);
+            }
+            if (filters.StartNextTimePayDate != null)
+            {
+                query = query.Where(x => x.NextTimePayDate.Value >= filters.StartNextTimePayDate);
+            }
+            if (filters.EndNextTimePayDate != null)
+            {
+                query = query.Where(x => x.NextTimePayDate.Value <= filters.EndNextTimePayDate);
+            }
+            if (filters.PlatformType.IsNotBlank())
+            {
+                query = query.Where(x => x.PlatformType.Contains(filters.PlatformType));
+            }
+            if (filters.BusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BusinessId == filters.BusinessId);
+            }
+            if (filters.FirstSignerId.IsNotBlank())
+            {
+                query = query.Where(x => x.FirstSignerId == filters.FirstSignerId);
+            }
+            if (filters.DepartmentId.IsNotBlank())
+            {
+                query = query.Where(x => x.DepartmentId == filters.DepartmentId);
+            }
+            if (filters.PaymentMode.IsNotBlank())
+            {
+                query = query.Where(x => x.PaymentMode == filters.PaymentMode);
+            }
+            if (filters.UseState.IsNotBlank())
+            {
+                query = query.Where(x => x.UseState == filters.UseState);
+            }
+            if (filters.IsOnAccount.IsNotBlank())
+            {
+                query = query.Where(x => filters.IsOnAccount == "1" ? x.IsOnAccount : !x.IsOnAccount);
+            }
+            if (filters.InstallId.IsNotBlank())
+            {
+                query = query.Where(x => filters.InstallId == "1" ? (x.InstallId != null && x.InstallId != "") : (x.InstallId == null || x.InstallId == ""));
+            }
+            if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+            }
+
+            //添加Excel列头
+            DataTable dt = new DataTable();
+            dt.Columns.Add("是否挂账", typeof(string));
+            dt.Columns.Add("车牌号", typeof(string));
+            dt.Columns.Add("第二车牌号", typeof(string));
+            dt.Columns.Add("自编号", typeof(string));
+            dt.Columns.Add("客户单位名称", typeof(string));
+            dt.Columns.Add("客户类型", typeof(string));
+            dt.Columns.Add("SIM卡号", typeof(string));
+            dt.Columns.Add("车载号", typeof(string));
+            dt.Columns.Add("车架号", typeof(string));
+            dt.Columns.Add("隶属车队", typeof(string));
+            dt.Columns.Add("设备名称", typeof(string));
+            dt.Columns.Add("安装日期", typeof(string));
+            dt.Columns.Add("部门", typeof(string));
+            dt.Columns.Add("安装业务员", typeof(string));
+            dt.Columns.Add("入账业务员", typeof(string));
+            dt.Columns.Add("第一签约人", typeof(string));
+            dt.Columns.Add("第一签约时间", typeof(string));
+            dt.Columns.Add("平台名称", typeof(string));
+            dt.Columns.Add("服务费", typeof(string));
+            dt.Columns.Add("服务费单位", typeof(string));
+            dt.Columns.Add("缴费方式", typeof(string));
+            dt.Columns.Add("安装费", typeof(string));
+            dt.Columns.Add("上次缴费时间", typeof(string));
+            dt.Columns.Add("下次缴费时间", typeof(string));
+            dt.Columns.Add("最后入账时间", typeof(string));
+            dt.Columns.Add("使用状态", typeof(string));
+            dt.Columns.Add("退网/暂停时间", typeof(string));
+            dt.Columns.Add("车主联系方式", typeof(string));
+            dt.Columns.Add("市场费", typeof(string));
+
+            foreach (BasicInformationEntity ve in query)
+            {
+
+                //添加Excel值
+                DataRow row = dt.NewRow();
+
+                if (ve.IsOnAccount == true)
+                    row["是否挂账"] = "已挂账";
+                else
+                    row["是否挂账"] = "未挂账";
+
+
+                row["车牌号"] = ve.CarNum;
+                row["第二车牌号"] = ve.SecondCarNum;
+                row["自编号"] = ve.SelfMadeNumber;
+                row["客户单位名称"] = ve.CostomerUnit;
+                row["客户类型"] = ve.CostomerType;
+                row["SIM卡号"] = ve.SimID;
+                row["车载号"] = ve.TerminalID;
+                row["车架号"] = ve.FrameNumber;
+                row["隶属车队"] = ve.MotorCade;
+                row["设备名称"] = ve.EquipmentName;
+
+                if (ve.InstallDate != null)
+                    row["安装日期"] = Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
+                else
+                    row["安装日期"] = "";
+
+                row["部门"] = ve.DepartmentName;
+                row["安装业务员"] = ve.Business;
+                row["入账业务员"] = ve.EntryBusiness;
+                row["第一签约人"] = ve.FirstSigner;
+
+                if (ve.CreateDateTime != null)
+                    row["第一签约时间"] = ve.CreateDateTime.ToString("yyyy-MM-dd");
+                else
+                    row["第一签约时间"] = "";
+
+                row["平台名称"] = ve.PlatformType;
+                row["服务费"] = ve.ServiceFee;
+                row["服务费单位"] = ve.ServiceFeeUnit;
+                row["缴费方式"] = ve.PaymentMode;
+                row["安装费"] = ve.InstallFee;
+
+                if (ve.ThisTimePayDate != null)
+                    row["上次缴费时间"] = Convert.ToDateTime(ve.ThisTimePayDate).ToString("yyyy-MM-dd");
+                else
+                    row["上次缴费时间"] = "";
+
+                if (ve.NextTimePayDate != null)
+                    row["下次缴费时间"] = Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
+                else
+                    row["下次缴费时间"] = "";
+
+                if (ve.LastPayDate != null)
+                    row["最后入账时间"] = Convert.ToDateTime(ve.LastPayDate).ToString("yyyy-MM-dd");
+                else
+                    row["最后入账时间"] = "";
+
+                row["使用状态"] = ve.UseState;
+
+                if (ve.UseStateDate != null)
+                    row["退网/暂停时间"] = Convert.ToDateTime(ve.UseStateDate).ToString("yyyy-MM-dd");
+                else
+                    row["退网/暂停时间"] = "";
+
+                row["车主联系方式"] = ve.ContactMode;
+                row["市场费"] = ve.MarketFee;
+
+                dt.Rows.Add(row);
+            }
+            //IO文件流
+            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "财务服务费入账资料.xls";
+            //引用样式
+            ExcelHelper eh = new ExcelHelper(path);
+            var sheetname = "财务服务费入账资料";//title
+            //var columnnum = "A2: AI2"; | ｜ | | | |
+            int count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
+
+            if (count == 0 || count == -1)
+            {
+                return false;
+            }
+            else
+            {
+                return true;
+
+            }
+        }
+
+        /// <summary>
+        /// 导出excel-异常数据
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        public async Task<bool> ImportExcel_Abnormal(AbnormalFilters filters)
+        {
+            var installAccount = _context.InstallAccount.Where(item => !item.IsDeleted && item.ReceivableAmount != item.ReceivedAmount); //挂账异常数据（应收不等于已收） 
+            var installPayment = _context.InstallPayment.Where(item => !item.IsDeleted && item.PreferentialAmount > 0); //新装回款异常数据（有优惠金额）
+            var serviceFeeRecords = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && (item.IsAbnormal || item.PreferentialAmount > 0 || item.PreferentialMonths > 0 || (item.ReceivableAmount != item.EntryAmount))); //服务费收款异常数据（手动修改下次缴费时间时为“服务时间异常”或是有优惠金额、月数或是应收不等于入账）
+            var commission = _context.Commission.Where(item => !item.IsDeleted && item.IsAbnormal);
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                installAccount = installAccount.Where(x => x.CarNum.Contains(filters.CarNum));
+                installPayment = installPayment.Where(x => x.CarNum.Contains(filters.CarNum));
+                serviceFeeRecords = serviceFeeRecords.Where(x => x.CarNum.Contains(filters.CarNum));
+                commission = commission.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+            if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                installAccount = installAccount.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                installPayment = installPayment.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                serviceFeeRecords = serviceFeeRecords.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                commission = commission.Where(x => filters.CarNumArray.Contains(x.CarNum));
+            }
+            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                installAccount = installAccount.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                installPayment = installPayment.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                serviceFeeRecords = serviceFeeRecords.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+            }
+            if (filters.DepartmentId.IsNotBlank())
+            {
+                installAccount = installAccount.Where(x => x.DepartmentId == filters.DepartmentId);
+                installPayment = installPayment.Where(x => x.DepartmentId == filters.DepartmentId);
+                serviceFeeRecords = serviceFeeRecords.Where(x => x.DepartmentId == filters.DepartmentId);
+                commission = commission.Where(x => x.DepartmentId == filters.DepartmentId);
+            }
+            if (filters.BusinessId.IsNotBlank())
+            {
+                installAccount = installAccount.Where(x => x.BusinessId == filters.BusinessId);
+                installPayment = installPayment.Where(x => x.BusinessId == filters.BusinessId);
+                serviceFeeRecords = serviceFeeRecords.Where(x => x.BusinessId == filters.BusinessId);
+                commission = commission.Where(x => x.BusinessId == filters.BusinessId);
+            }
+            if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                installAccount = installAccount.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                installPayment = installPayment.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                serviceFeeRecords = serviceFeeRecords.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                commission = commission.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+            }
+
+            var installAccountList = installAccount.ToList();
+            var installPaymentList = installPayment.ToList();
+            var serviceFeeRecordsList = serviceFeeRecords.ToList();
+            var commissionList = commission.ToList();
+
+            var _installAccount = installAccountList.Select(x => new AbnormalPaymentDto()
+            {
+                Id = x.Id,
+                AbnormalType = "金额异常",
+                DepartmentName = x.DepartmentName,
+                Business = x.Business,
+                FirstSigner = x.FirstSigner,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                MotorCade = x.MotorCade,
+                EquipmentName = x.EquipmentName,
+                InstallDate = x.InstallDate,
+                EntryDate = null,
+                EntryAmount = x.ReceivedAmount,
+                ReceivableAmount = x.ReceivableAmount,
+                PreferentialAmount = 0,
+                PreferentialMonths = 0,
+                Remarks = x.Remarks,
+                IsAbnormal = false
+            });
+
+            var _installPayment = installPaymentList.Select(x => new AbnormalPaymentDto()
+            {
+                Id = x.Id,
+                AbnormalType = "申请优惠",
+                DepartmentName = x.DepartmentName,
+                Business = x.Business,
+                FirstSigner = x.FirstSigner,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                MotorCade = x.MotorCade,
+                EquipmentName = x.EquipmentName,
+                InstallDate = x.InstallDate,
+                EntryDate = x.EntryDate,
+                EntryAmount = x.EntryAmount,
+                ReceivableAmount = x.InstallFee,
+                PreferentialAmount = x.PreferentialAmount,
+                PreferentialMonths = 0,
+                Remarks = x.Remarks,
+                IsAbnormal = x.IsAbnormal
+            });
+
+            var _serviceFeeRecords = serviceFeeRecordsList.Select(x => new AbnormalPaymentDto()
+            {
+                Id = x.Id,
+                AbnormalType = ServiceFeeRecordsAbnormal(x.IsAbnormal, x.PreferentialAmount, x.PreferentialMonths, x.ReceivableAmount, x.EntryAmount),
+                DepartmentName = x.DepartmentName,
+                Business = x.Business,
+                FirstSigner = x.FirstSigner,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                MotorCade = x.MotorCade,
+                EquipmentName = x.EquipmentName,
+                InstallDate = x.InstallDate,
+                EntryDate = x.EntryDate,
+                EntryAmount = x.EntryAmount,
+                ReceivableAmount = x.ReceivableAmount,
+                PreferentialAmount = x.PreferentialAmount,
+                PreferentialMonths = x.PreferentialMonths,
+                Remarks = x.Remarks,
+                IsAbnormal = x.IsAbnormal
+            });
+
+            var _commission = commissionList.Select(x => new AbnormalPaymentDto()
+            {
+                Id = x.Id,
+                AbnormalType = "提成异常",
+                DepartmentName = x.DepartmentName,
+                Business = x.Business,
+                FirstSigner = x.FirstSigner,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                MotorCade = "",
+                EquipmentName = "",
+                InstallDate = x.InstallDate,
+                EntryDate = x.CollectionDate,
+                EntryAmount = x.EntryAmount,
+                ReceivableAmount = x.EntryAmount,
+                PreferentialAmount = 0,
+                PreferentialMonths = 0,
+                Remarks = x.Remarks,
+                IsAbnormal = x.IsAbnormal
+            });
+
+            IEnumerable<AbnormalPaymentDto> query = null;
+
+            if (filters.AbnormalType.IsNotBlank())
+            {
+                if (filters.AbnormalType == "金额异常")
+                {
+                    _serviceFeeRecords = _serviceFeeRecords.Where(item => item.ReceivableAmount != item.EntryAmount);
+                    query = _installAccount.Concat(_serviceFeeRecords);
+                }
+                else if (filters.AbnormalType == "申请优惠")
+                {
+                    _serviceFeeRecords = _serviceFeeRecords.Where(item => item.PreferentialAmount > 0 || item.PreferentialMonths > 0);
+                    query = _installPayment.Concat(_serviceFeeRecords);
+                }
+                else if (filters.AbnormalType == "服务时间异常")
+                {
+                    query = _serviceFeeRecords.Where(item => item.IsAbnormal);
+                }
+                else if (filters.AbnormalType == "提成异常")
+                {
+                    query = _commission;
+                }
+            }
+            else
+            {
+                query = _installAccount.Concat(_installPayment);
+                query = query.Concat(_serviceFeeRecords);
+                query = query.Concat(_commission);
+            }
+
+            //添加Excel列头
+            DataTable dt = new DataTable();
+
+            dt.Columns.Add("车牌号", typeof(string));
+            dt.Columns.Add("客户单位名称", typeof(string));
+            dt.Columns.Add("异常类型", typeof(string));
+            dt.Columns.Add("部门", typeof(string));
+            dt.Columns.Add("业务员", typeof(string));
+            dt.Columns.Add("第一签约人", typeof(string));
+            dt.Columns.Add("应收金额", typeof(string));
+            dt.Columns.Add("入账金额", typeof(string));
+            dt.Columns.Add("入账时间", typeof(string));
+            dt.Columns.Add("优惠金额", typeof(string));
+            dt.Columns.Add("优惠月数", typeof(string));
+            dt.Columns.Add("备注", typeof(string));
+
+
+            foreach (AbnormalPaymentDto ve in query)
+            {
+                DataRow row = dt.NewRow();
+                row["车牌号"] = ve.CarNum;
+                row["客户单位名称"] = ve.CostomerUnit;
+                row["异常类型"] = ve.AbnormalType;
+                row["部门"] = ve.DepartmentName;
+                row["业务员"] = ve.Business;
+                row["第一签约人"] = ve.FirstSigner;
+                row["应收金额"] = ve.ReceivableAmount;
+                row["入账金额"] = ve.EntryAmount;
+                row["入账时间"] = ve.EntryDate == null ? "" : Convert.ToDateTime(ve.EntryDate).ToString("yyyy-MM-dd");
+                row["优惠金额"] = ve.PreferentialAmount;
+                row["优惠月数"] = ve.PreferentialMonths;
+                row["备注"] = ve.Remarks;
+
+                dt.Rows.Add(row);
+            }
+            //IO文件流
+            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "异常数据.xls";
+            //引用样式
+            ExcelHelper eh = new ExcelHelper(path);
+            var sheetname = "异常数据";
+            int count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
+
+            if (count == 0 || count == -1)
+            {
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// 导入excel
+        /// </summary>
+        /// <param name="files"></param>
+        /// <returns></returns>
+        public async Task<string> UploadFiles(IFormFile files, string username)
+        {
+            //导入数据总数
+            int sum = 0;
+            DataRow dr;
+            long size = files.Length;
+            //验证车辆信息表列表字段  间隔符用英文，
+            string column = "车牌号(必填),第二车牌号,自编号,客户单位名称(必填),客户类型,SIM卡号,车载号(必填),车架号,隶属车队,设备名称,安装日期(必填),部门(必填),安装业务员(必填),入账业务员(拥有此条数据权限的人员),第一签约人(必填),第一签约时间(必填),平台名称,服务费(必填),服务费单位(必填),缴费方式(必填),安装费(必填),上次缴费时间,下次缴费时间(必填),最后入账时间,使用状态,退网/暂停时间,车主联系方式,市场费";
+            try
+            {
+                var formFile = files;
+                if (formFile.Length > 0)
+                {
+                  
+                    List<BasicInformationEntity> BasicInformationEntitys = new List<BasicInformationEntity>();
+
+                    DataTable data = ExcelHelper.ExcelToDataTable(formFile.FileName, "财务基础资料表", true, formFile.OpenReadStream());
+                    //  验证列表字段
+                    bool flag = ExcelHelper.ContainAllColumns(data, column);
+                    //列表字段不符合直接返回
+                    if (!flag) return "列表字段不符合，请核对财务基础资料表列表字段";
+
+                    using (var transaction = _context.Database.BeginTransaction())
+                    {
+                        try
+                        {
+                            foreach (DataRow rows in data.Rows)
+                            {
+                                if (sum == 0)
+                                {
+                                    sum++;
+                                    continue;
+                                }
+                                dr = rows;
+
+                                BasicInformationEntity sptBasicInformation = new BasicInformationEntity();
+                                if (rows["车牌号(必填)"].ToString() == null || rows["车牌号(必填)"].ToString() == "")
+                                {
+
+                                    return "第" + sum + "条数据 -" + "车牌号必填";
+                                }
+                                else
+                                {
+                                    sptBasicInformation.CarNum = rows["车牌号(必填)"].ToString();
+                                }
+                                sptBasicInformation.SecondCarNum = rows["第二车牌号"].ToString();
+                                sptBasicInformation.SelfMadeNumber = rows["自编号"].ToString();
+
+                                if (rows["客户单位名称(必填)"].ToString() == null || rows["客户单位名称(必填)"].ToString() == "")
+                                {
+                                    return "第" + sum + "条数据 -" + "客户单位名称必填";
+                                }
+                                else
+                                {
+                                    sptBasicInformation.CostomerUnit = rows["客户单位名称(必填)"].ToString();
+                                }
+                                if (rows["客户类型"].ToString()!=null&& rows["客户类型"].ToString() !="")
+                                {
+                                    var costomerTypeEntity = await _context.Type.FirstOrDefaultAsync(item => !item.IsDeleted && item.TypeName == rows["客户类型"].ToString());//查询字典
+                                    if (costomerTypeEntity == null)
+                                    {
+
+                                        return "系统不存在：" + "第" + sum + "条数据 -" + "客户类型--" + rows["客户类型"].ToString() + "\r\n" + "请和系统管理员了解相关信息";
+                                    }
+                                    else
+                                    {
+                                        sptBasicInformation.CostomerType = rows["客户类型"].ToString();
+                                    }
+                                }
+                               
+                                sptBasicInformation.SimID = rows["SIM卡号"].ToString();
+
+                                if (rows["车载号(必填)"].ToString() == null || rows["车载号(必填)"].ToString() == "")
+                                {
+
+                                   
+                                    return "第" + sum + "条数据 -" + "车载号必填";
+                                }
+                                else
+                                {
+                                    sptBasicInformation.TerminalID = rows["车载号(必填)"].ToString();
+                                }
+                                sptBasicInformation.FrameNumber = rows["车架号"].ToString();
+                                sptBasicInformation.MotorCade = rows["隶属车队"].ToString();
+                                sptBasicInformation.EquipmentName = rows["设备名称"].ToString();
+                               
+                                if (rows["安装日期(必填)"].ToString() != null&& rows["安装日期(必填)"].ToString() != "")
+                                {
+                                    if (rows["安装日期(必填)"].ToString() == "0001-01-01" || rows["安装日期(必填)"].ToString() == "0001/01/01" || rows["安装日期(必填)"].ToString() == "0001/1/01")
+                                    {
+
+                                    }
+                                    {
+                                        DateTime dt;
+                                        //验证日期
+                                        if (DateTime.TryParse(rows["安装日期(必填)"].ToString(), out dt))
+                                        {
+                                            sptBasicInformation.InstallDate = dt;
+                                        }
+                                        else
+                                        {
+
+                                            return "第" + sum + "条数据 -" + "安装日期(必填)格式不正确" + "\r\n"+ "正确时间格式:2021/01/01";
+                                        }
+                                    }
+                                  
+                                }
+                                else
+                                {
+                                   
+                                        return "第" + sum + "条数据 -" + "安装日期必填";
+                                  
+                                  
+                                }
+                                if (rows["部门(必填)"].ToString() != null && rows["部门(必填)"].ToString() != "")
+                                {
+                                    var departmentNameEntity = await _context.Departments.FirstOrDefaultAsync(item => !item.IsDeleted && item.Name == rows["部门(必填)"].ToString());//查询字典
+                                    if (departmentNameEntity == null)
+                                    {
+
+                                        return "系统不存在" + "第" + sum + "条数据 -" + "部门--" + rows["部门(必填)"].ToString() + "\r\n" + "请和系统管理员了解相关信息";
+                                    }
+                                    else
+                                    {
+                                        sptBasicInformation.DepartmentName = rows["部门(必填)"].ToString();
+                                        sptBasicInformation.DepartmentId = departmentNameEntity.Id.ToString();
+                                    }
+                                }
+                                else
+                                {
+                                    return "第" + sum + "条数据 -" + "部门必填";
+                                }
+                                   
+                                if (rows["安装业务员(必填)"].ToString() == null || rows["安装业务员(必填)"].ToString() == "")
+                                {
+
+                                    return "第" + sum + "条数据 -" + "安装业务员必填";
+
+                                    
+                                }
+                                else
+                                {
+                                  
+                                    var usersEntity =await _context.Users.FirstOrDefaultAsync(item => !item.IsDeleted && item.RealName == rows["安装业务员(必填)"].ToString());//查询字典
+                                    if (usersEntity!=null) 
+                                    {
+                                        sptBasicInformation.Business = rows["安装业务员(必填)"].ToString();
+                                        sptBasicInformation.BusinessId = usersEntity.Id.ToString(); 
+                                    }
+                                    else
+                                    {
+                                        return "系统不存在" + "第" + sum + "条数据 -" + "安装业务员--" + rows["安装业务员"].ToString() + "\r\n" + "请和系统管理员了解相关信息";
+                                    }
+                                }
+                                if (rows["入账业务员(拥有此条数据权限的人员)"].ToString() == null || rows["入账业务员(拥有此条数据权限的人员)"].ToString() == "")
+                                {
+                                    if (rows["安装业务员(必填)"].ToString() != null && rows["安装业务员(必填)"].ToString() != "")
+                                    {
+                                        var usersEntity = await _context.Users.FirstOrDefaultAsync(item => !item.IsDeleted && item.RealName == rows["安装业务员(必填)"].ToString());//查询字典
+                                        if (usersEntity != null)
+                                        {
+                                            sptBasicInformation.EntryBusiness = rows["安装业务员(必填)"].ToString();
+                                            sptBasicInformation.EntryBusinessId = usersEntity.Id.ToString();
+                                        }
+                                        else
+                                        {
+
+                                            return "系统不存在" + "第" + sum + "条数据 -" + "入账业务员--" + rows["入账业务员(拥有此条数据权限的人员)"].ToString() + "\r\n" + "请和系统管理员了解相关信息";
+                                        }
+                                    }
+                                        
+                                }
+                                else
+                                {
+                                    var usersEntity = await _context.Users.FirstOrDefaultAsync(item => !item.IsDeleted && item.RealName == rows["入账业务员(拥有此条数据权限的人员)"].ToString());//查询字典
+                                    if (usersEntity != null)
+                                    {
+                                        sptBasicInformation.EntryBusiness = rows["入账业务员(拥有此条数据权限的人员)"].ToString();
+                                        sptBasicInformation.EntryBusinessId = usersEntity.Id.ToString();
+                                    }
+                                    else
+                                    {
+                                        return "系统不存在" + "第" + sum + "条数据 -" + "入账业务员--" + rows["入账业务员(拥有此条数据权限的人员)"].ToString() + "\r\n" + "请和系统管理员了解相关信息";
+                                    }
+                                }
+
+                                if (rows["第一签约人(必填)"].ToString() == null || rows["第一签约人(必填)"].ToString() == "")
+                                {
+                                    return "第" + sum + "条数据 -" + "第一签约人必填";
+
+                                }
+                                else
+                                {
+
+                                    var usersEntity = await _context.Users.FirstOrDefaultAsync(item => !item.IsDeleted && item.RealName == rows["第一签约人(必填)"].ToString());//查询字典
+                                    if (usersEntity != null)
+                                    {
+                                        sptBasicInformation.FirstSigner = rows["第一签约人(必填)"].ToString();
+                                        sptBasicInformation.FirstSignerId = usersEntity.Id.ToString();
+                                    }
+                                    else
+                                    {
+                                        return "系统不存在" + "第" + sum + "条数据 -" + "第一签约人--" + rows["第一签约人(必填)"].ToString() + "\r\n" + "请和系统管理员了解相关信息";
+                                    }
+
+                                }
+                                if (rows["第一签约时间(必填)"].ToString() != null&& rows["第一签约时间(必填)"].ToString() != "" )
+                                {
+                                    if (rows["第一签约时间(必填)"].ToString() == "0001-01-01" || rows["第一签约时间(必填)"].ToString() == "0001/01/01" || rows["第一签约时间(必填)"].ToString() == "0001/1/01")
+                                    {
+
+                                    }
+                                    {
+                                        DateTime dt;
+                                        //验证日期
+                                        if (DateTime.TryParse(rows["第一签约时间(必填)"].ToString(), out dt))
+                                        {
+                                            sptBasicInformation.FirstSigningTime = dt;
+                                        }
+                                        else
+                                        {
+                                            return "第" + sum + "条数据 -" + "第一签约时间格式不正确" + "\r\n" + "正确时间格式:2021/01/01";
+                                        }
+                                    }
+
+                                }
+                                else
+                                {
+                                    return "第" + sum + "条数据 -" + "第一签约时间必填";
+                                }
+                               
+                                if (rows["平台名称"].ToString() == null || rows["平台名称"].ToString() == "")
+                                {
+                                    
+                                }
+                                else
+                                {
+                                    if (rows["平台名称"].ToString().IndexOf(',') != -1)
+                                    {
+                                        bool aa = true;
+                                        var bb = "";
+                                        //多个平台
+                                        //分割
+                                        string[] strArr = rows["平台名称"].ToString().Split(",");
+                                        for (int i = 0; i < strArr.Count(); i++)
+                                        {
+                                            var platformTypeEntity = await _context.Type.FirstOrDefaultAsync(item => !item.IsDeleted && item.TypeName == strArr[i]);//查询字典
+                                            if (platformTypeEntity==null)
+                                            {
+                                                aa = false;
+                                                bb = strArr[i];
+                                                break;
+                                            }
+                                        }
+                                        if (aa==true)
+                                        {
+                                            sptBasicInformation.PlatformType = rows["平台名称"].ToString();
+                                        }
+                                        else
+                                        {
+                                            return "系统不存在" + "第" + sum + "条数据 -" + "平台名称--" + bb  + "\r\n" + "请认真核实";
+                                        }
+                                       
+                                    }
+                                    else
+                                    {
+                                        var platformTypeEntity = await _context.Type.FirstOrDefaultAsync(item => !item.IsDeleted && item.TypeName == rows["平台名称"].ToString());//查询字典
+                                        if (platformTypeEntity == null)
+                                        {
+                                            return "系统不存在" + "第" + sum + "条数据 -" + "平台名称--" + rows["平台名称"].ToString() + "\r\n" + "请认真核实或者和管理员联系了解详情";
+                                        }
+                                        else
+                                        {
+                                            sptBasicInformation.PlatformType = rows["平台名称"].ToString();
+                                        }
+                                    }
+                                }
+
+
+                               
+                                if (rows["服务费(必填)"].ToString() == null || rows["服务费(必填)"].ToString() == "")
+                                {
+
+                                    return "第" + sum + "条数据 -" + "服务费(必填)";
+                                }
+                                else
+                                {
+                                    decimal temp = 0;
+                                    if (decimal.TryParse(rows["服务费(必填)"].ToString(), out temp))
+                                    {
+                                        decimal temp1 = Convert.ToDecimal(rows["服务费(必填)"]);
+
+                                        string temp2 = temp1.ToString("#0.00");
+                                        if (temp2!= "0.00")
+                                        {
+                                            sptBasicInformation.ServiceFee = Convert.ToDecimal(rows["服务费(必填)"]);
+                                        }
+                                        else
+                                        {
+                                            return "第" + sum + "条数据 -" + "服务费不能为0";
+                                        }
+                                       
+                                    }
+                                    else
+                                    {
+                                        return "第" + sum + "条数据 -" + "服务费格式不对";
+                                    }
+
+
+                                }
+                                if (rows["服务费单位(必填)"].ToString() != null && rows["服务费单位(必填)"].ToString() != "")
+                                {
+                                    //var serviceFeeUnitTypeEntity = await _context.Type.FirstOrDefaultAsync(item => !item.IsDeleted && item.TypeName == rows["服务费单位(必填)"].ToString());//查询字典
+
+                                    TypeEntity serviceFeeUnitTypeEntity = await (from tg in _context.TypeGroup
+                                                                                 join t in _context.Type on tg.Id equals t.TypeGroupId
+                                                                                 where !tg.IsDeleted && !t.IsDeleted && tg.TypeGroupCode == "ServiceFeeUnit" && t.TypeName == rows["服务费单位(必填)"].ToString()
+                                                                                 select t).FirstOrDefaultAsync();
+
+                                    if (rows["服务费单位(必填)"].ToString() == null || rows["服务费单位(必填)"].ToString() == "")
+                                    {
+
+                                        return "第" + sum + "条数据 -" + "服务费单位(必填)";
+                                    }
+                                    else
+                                    {
+                                        if (serviceFeeUnitTypeEntity != null)
+                                        {
+                                            sptBasicInformation.ServiceFeeUnit = rows["服务费单位(必填)"].ToString();
+                                        }
+                                        else
+                                        {
+                                            return "第" + sum + "条数据 -" + "服务费单位(必填)不正确";
+                                        }
+
+                                    }
+                                }
+                                   
+                                if (rows["缴费方式(必填)"].ToString() == null || rows["缴费方式(必填)"].ToString() == "")
+                                {
+
+                                    return "第" + sum + "条数据 -" + "缴费方式(必填)";
+                                }
+                                else
+                                {
+                                    var paymentModeTypeEntity = await _context.Type.FirstOrDefaultAsync(item => !item.IsDeleted && item.TypeName == rows["缴费方式(必填)"].ToString());//查询字典
+                                    if (paymentModeTypeEntity != null)
+                                    {
+                                        sptBasicInformation.PaymentMode = rows["缴费方式(必填)"].ToString();
+                                    }
+                                    else
+                                    {
+                                        return "第" + sum + "条数据 -" + "缴费方式(必填)不正确";
+                                    }
+                                    
+                                }
+                                if (rows["安装费(必填)"].ToString() == null || rows["安装费(必填)"].ToString() == "")
+                                {
+
+                                    return "第" + sum + "条数据 -" + "安装费(必填)";
+                                }
+                                else
+                                {
+                                    decimal temp = 0;
+                                    if (decimal.TryParse(rows["安装费(必填)"].ToString(), out temp))
+                                    {
+                                        sptBasicInformation.InstallFee = Convert.ToDecimal(rows["安装费(必填)"]);
+                                    }
+                                    else
+                                    {
+                                        return "第" + sum + "条数据 -" + "安装费格式不对";
+                                    }
+                                   
+                                }
+                                if (rows["上次缴费时间"].ToString() != null&& rows["上次缴费时间"].ToString() != "" )
+                                {
+                                    if (rows["上次缴费时间"].ToString() == "0001-01-01" || rows["上次缴费时间"].ToString() == "0001/01/01" || rows["上次缴费时间"].ToString() == "0001/1/01")
+                                    {
+
+                                    }
+                                    {
+                                        DateTime dt;
+                                        //验证日期
+                                        if (DateTime.TryParse(rows["上次缴费时间"].ToString(), out dt))
+                                        {
+                                            sptBasicInformation.ThisTimePayDate = dt;
+                                        }
+                                        else
+                                        {
+                                            return "第" + sum + "条数据 -" + "上次缴费时间格式不正确" + "\r\n" + "正确时间格式:2021/01/01";
+                                        }
+                                    }
+
+                                }
+                               
+                                if (rows["下次缴费时间(必填)"].ToString() != null&& rows["下次缴费时间(必填)"].ToString() != "" )
+                                {
+                                    if (rows["下次缴费时间(必填)"].ToString() == "0001-01-01" || rows["下次缴费时间(必填)"].ToString() == "0001/01/01" || rows["下次缴费时间(必填)"].ToString() == "0001/1/01")
+                                    {
+
+                                    }
+                                    {
+                                        DateTime dt;
+                                        //验证日期
+                                        if (DateTime.TryParse(rows["下次缴费时间(必填)"].ToString(), out dt))
+                                        {
+                                            sptBasicInformation.NextTimePayDate = dt;
+                                        }
+                                        else
+                                        {
+                                            return "第" + sum + "条数据 -" + "下次缴费时间(必填)格式不正确" + "\r\n" + "正确时间格式:2021/01/01";
+                                        }
+                                    }
+                                   
+                                }
+                                else
+                                {
+                                   
+                                        return "第" + sum + "条数据 -" + "下次缴费时间(必填)";
+                                   
+                                   
+                                }
+                                if (rows["最后入账时间"].ToString() != null&& rows["最后入账时间"].ToString() != "" && rows["最后入账时间"].ToString().IndexOf('/') == -1)
+                                {
+                                    if (rows["最后入账时间"].ToString() == "0001-01-01" || rows["最后入账时间"].ToString() == "0001/01/01" || rows["最后入账时间"].ToString() == "0001/1/01")
+                                    {
+
+                                    }
+                                    {
+                                        DateTime dt;
+                                        //验证日期
+                                        if (DateTime.TryParse(rows["最后入账时间"].ToString(), out dt))
+                                        {
+                                            sptBasicInformation.LastPayDate = dt;
+                                        }
+                                        else
+                                        {
+                                            return "第" + sum + "条数据 -" + "最后入账时间格式不正确" + "\r\n" + "正确时间格式:2021/01/01";
+                                        }
+                                    }
+                                   
+                                }
+                               
+                                if (rows["使用状态"].ToString() != null && rows["使用状态"].ToString() != "")
+                                {
+                                    var useStateTypeEntity = _context.Type.FirstOrDefaultAsync(item => !item.IsDeleted && item.TypeName == rows["使用状态"].ToString());//查询字典
+                                    if (useStateTypeEntity == null)
+                                    {
+                                        return "系统不存在：" + "第" + sum + "条数据 -" + "使用状态--" + rows["使用状态"].ToString() + "\r\n" + "请和系统管理员了解相关信息";
+                                    }
+                                    else
+                                    {
+                                        sptBasicInformation.UseState = rows["使用状态"].ToString();
+                                    }
+                                }
+                                   
+                                if (rows["退网/暂停时间"].ToString() != null && rows["退网/暂停时间"].ToString() != "" )
+                                {
+                                    if (rows["退网/暂停时间"].ToString()== "0001-01-01" || rows["退网/暂停时间"].ToString() == "0001/01/01" || rows["退网/暂停时间"].ToString() == "0001/1/01")
+                                    {
+
+                                    }
+                                    else 
+                                    {
+                                        DateTime dt;
+                                        //验证日期
+                                        if (DateTime.TryParse(rows["退网/暂停时间"].ToString(), out dt))
+                                        {
+                                            sptBasicInformation.UseStateDate = dt;
+                                        }
+                                        else
+                                        {
+                                            return "第" + sum + "条数据 -" + "退网/暂停时间格式不正确" + "\r\n" + "正确时间格式:2021/01/01";
+                                        }
+                                    }
+                                }
+                               
+
+
+                                sptBasicInformation.ContactMode = rows["车主联系方式"].ToString();
+
+                                if (rows["市场费"].ToString()==null|| rows["市场费"].ToString()=="")
+                                {
+                                    
+                                }
+                                else 
+                                {
+                                    decimal temp = 0;
+                                    if (decimal.TryParse(rows["市场费"].ToString(), out temp))
+                                    {
+                                        sptBasicInformation.MarketFee = Convert.ToDecimal(rows["市场费"]);
+                                    }
+                                    else
+                                    {
+                                        return "第" + sum + "条数据 -" + "市场费格式不对";
+                                    }
+                                   
+                                }
+                               
+                                sptBasicInformation.IsOnAccount = false;
+                                sptBasicInformation.IsRead = false;
+                                sptBasicInformation.Creator = username;
+                                sptBasicInformation.CheckStatus = "未审核";
+                                sptBasicInformation.Init();
+
+
+
+                                await _context.BasicInformation.AddAsync(sptBasicInformation);
+
+                                //sptGPSInfo.CarInfoID = spt.Id;
+
+                                //await _context.SaveChangesAsync();
+                                //sptCarParameter.Init();
+                                //await _context.CarParameter.AddAsync(sptCarParameter);
+                                //await _context.SaveChangesAsync();
+                                //sptGPSInfo.Init();
+                                //await _context.GPSInfo.AddAsync(sptGPSInfo);
+                                await _context.SaveChangesAsync();
+
+                                //CarsEntitys.Add(spt);
+                                //CarParameterEntitys.Add(sptCarParameter);
+                                //GPSInfoEntitys.Add(sptGPSInfo);
+                                sum++;
+                                //Console.WriteLine("=========================================" + sum);
+                            }
+                            transaction.Commit();
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine(ex.ToString());
+                            return "第" +  sum  + "条数据 -"+ex.Message+"报错";
+                        }
+                    }
+
+                    //_context.CarInfo.AddRange(CarsEntitys);
+                    //var count = await _context.SaveChangesAsync();
+                    //_context.CarParameter.AddRange(CarParameterEntitys);
+                    //_context.GPSInfo.AddRange(GPSInfoEntitys);
+                    //var counta = await _context.SaveChangesAsync();
+
+                    if (sum > 1)
+                    {
+                        return "导入成功 " + "导入：" + (sum - 1) + "条数据 -";
+                    }
+                    else
+                    {
+                        return "导入失败";
+                    }
+
+                }
+
+                else
+                {
+                    return "文件为空，请选择文件";
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+
+
+                var msg = ex.Message;
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// 单条审核
+        /// </summary>
+        /// <param name="id">主键ID</param>
+        /// <param name="updater">更新人</param>
+        /// <returns></returns>
+        public async Task<bool> CheckAsync(string id, string updater)
+        {
+            var entity = await _context.BasicInformation.FirstOrDefaultAsync(u => u.Id == id);
+            entity.CheckStatus = "已审核";
+            entity.Updater = updater;
+            entity.UpdateTime = DateTime.Now;
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 单条取消审核
+        /// </summary>
+        /// <param name="id">主键ID</param>
+        /// <param name="updater">更新人</param>
+        /// <returns></returns>
+        public async Task<bool> CancelCheckAsync(string id, string updater)
+        {
+            var entity = await _context.BasicInformation.FirstOrDefaultAsync(u => u.Id == id);
+            entity.CheckStatus = "未审核";
+            entity.Updater = updater;
+            entity.UpdateTime = DateTime.Now;
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 批量审核
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <param name="updater">更新人</param>
+        /// <returns></returns>
+        public async Task<bool> BatchCheckAsync(IEnumerable<string> ids, string updater)
+        {
+            var entities = _context.BasicInformation.Where(item => ids.Contains(item.Id));
+            entities.ToList().ForEach(item =>
+            {
+                item.CheckStatus = "已审核";
+                item.Updater = updater;
+                item.UpdateTime = DateTime.Now;
+            });
+            return await _context.SaveChangesAsync() > 0;
+        }
+    }
+}

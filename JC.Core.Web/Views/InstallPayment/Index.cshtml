@@ -1,0 +1,201 @@
+@{
+    ViewBag.Title = "新装回款列表首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                <button id="btnBatchQuery" type="button" class="btn btn-info" >
+                    <i class="fa fa-search"></i><span class="bold">批量查询</span>
+                </button>
+                <button id="btnBatchEidt" type="button" class="btn btn-info" onclick="batchEdit()">
+                    <img src="~/images/tianjia.png"><span class="bold">批量编辑</span>
+                </button>
+                <button id="btnBatchCheck" type="button" class="btn btn-info" onclick="batchCheck()">
+                    <img src="~/images/tianjia.png"><span class="bold">&nbsp;批量审核</span>
+                </button>
+                <button id="btnBatchCancelCheck" type="button" class="btn btn-info" onclick="batchCancelCheck()">
+                    <img src="~/images/tianjia.png"><span class="bold">&nbsp;批量取消审核</span>
+                </button>
+                <button id="btnBatchMarketFee" type="button" class="btn btn-info" onclick="batch()">
+                    <img src="~/images/tianjia.png"><span class="bold">&nbsp;批量录入市场费</span>
+                </button>
+                <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
+                <button id="btnFieldSet" type="button" class="btn btn-info" onclick="common.fieldSet('InstallPayment')"><i class="fa fa-gear"></i>字段设置</button>
+                &nbsp;&nbsp;&nbsp;
+                <span id="calculateSum">
+                </span>
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right">
+                            客户单位
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="CostomerUnit" name="CostomerUnit" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            隶属车队
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="MotorCade" name="MotorCade" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            车牌号
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            车载号
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="TerminalID" name="TerminalID" type="text" class="input form-control" placeholder="" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right">
+                            设备名称
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="EquipmentName" name="EquipmentName" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            安装业务员
+                        </td>
+                        <td>
+                            <select id="BusinessId" style="width:200px" name="BusinessId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td align="right">
+                            入账业务员
+                        </td>
+                        <td>
+                            <select id="EntryBusinessId" style="width:200px" name="EntryBusinessId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td align="right">
+                            第一签约人
+                        </td>
+                        <td>
+                            <select id="FirstSignerId" style="width:200px" name="FirstSignerId" class="form-control" placeholder=""></select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            安装日期
+                        </td>
+                        <td>
+                            <input id="StartInstallDate" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndInstallDate" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td align="right">
+                            入账金额
+                        </td>
+                        <td>
+                            <input id="EntryAmount" type="text" onkeyup="value=value.replace(/[^\d|.]/g,'')" style="width:200px" class="input form-control" />
+                        </td>
+                        <td align="right">
+                            入账方式
+                        </td>
+                        <td>
+                            <select id="EntryType" style="width:200px" name="EntryType" class="form-control" placeholder=""></select>
+                            <input id="EntryTypeName" name="EntryTypeName" type="hidden" value="">
+                        </td>
+
+                    </tr>
+                    <tr>
+                        <td>
+                            入账日期
+                        </td>
+                        <td>
+                            <input id="StartEntryDate" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndEntryDate" type="text" style="width:200px" class="input form-control" />
+                        </td>
+
+                        <td align="right">
+                            审核状态
+                        </td>
+                        <td>
+                            <select id="CheckStatus" name="CheckStatus" class="form-control">
+                                <option value="" selected="selected"></option>
+                                <option value="已审核">已审核</option>
+                                <option value="未审核">未审核</option>
+                            </select>
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+            <input id="SelectRight" name="SelectRight" hidden="hidden" value="'@ViewBag.SelectRight'" />
+            <input id="CheckRight" name="CheckRight" hidden="hidden" value="'@ViewBag.CheckRight'" />
+            <input id="BatchCheckRight" name="BatchCheckRight" hidden="hidden" value="'@ViewBag.BatchCheckRight'" />
+            <input id="ImportExcel" name="ImportExcel" hidden="hidden" value="'@ViewBag.ImportExcel'" />
+            <input id="Entry" name="Entry" hidden="hidden" value="'@ViewBag.Entry'" />
+            <input id="BatchCancelCheck" name="BatchCancelCheck" hidden="hidden" value="'@ViewBag.BatchCancelCheck'" />
+            <input id="Delete" name="Delete" hidden="hidden" value="'@ViewBag.DeleteRight'" />
+            <input id="BatchEdit" name="BatchEdit" hidden="hidden" value="'@ViewBag.BatchEdit'" />
+            <input id="BatchMarketFee" name="BatchMarketFee" hidden="hidden" value="'@ViewBag.BatchMarketFee'" />
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/Finance/InstallPaymentIndex.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Finance/InstallPaymentIndex.min.js" asp-append-version="true"></script>
+    </environment>
+}

@@ -1,0 +1,181 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model JC.Core.Models.LoginDto
+@{
+    Layout = null;
+}
+
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="Cache-Control" content="no-siteapp" />
+
+    <link href="~/css/bksystem.css" rel="stylesheet" type="text/css" />
+    <link href="~/skin/black/skin.css" rel="stylesheet" type="text/css" id="skin" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/font-awesome.css" rel="stylesheet" />
+
+    <title>佳创OA管理系统</title>
+    <script src="~/js/jquery.js" type="text/javascript"></script>
+    <script src="~/js/jquery.cookie.js" type="text/javascript"></script>
+    <script src="~/js/jquery.nicescroll.js" type="text/javascript"></script>
+    <script src="~/js/BKframe.js" type="text/javascript"></script>
+</head>
+<body class="login-layout Reg_log_style" id="loginstyle">
+    <div class="logintop">
+        <span></span>
+        <ul>
+            <li>
+                <a href="#"></a>
+            </li>
+            <li>
+                <a href="#"></a>
+            </li>
+            <li>
+                <a href="#"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="loginbody">
+        <div class="login-container">
+            <div class="center" >
+                @*<img src="/images/logo.png" />*@
+                <font size="7" color="white"> &nbsp;海&nbsp;南&nbsp;佳&nbsp;创&nbsp;办&nbsp;公&nbsp;O&nbsp;A&nbsp;系&nbsp;统 </font>
+               
+                
+            </div>
+            <div class="space-6"></div>
+            <div class="position-relative">
+                <div id="login-box" class="login-box widget-box no-border visible">
+                    <div class="login-main">
+                        <!--皮肤选择-->
+                        <div class="skin-section">
+                            <a href="javascript:void(0)" class="skin-btn clickBombbox iconfont icon-pifushezhi" id="skin-btn"></a>
+                            <div class="Bombbox">
+                                <ul class="skin-list">
+                                    <li>
+                                        <a class="colorpick-btn" href="javascript:void(0)" data-val="black" id="default" style="background-color:#222A2D"></a>
+                                    </li>
+                                    <li>
+                                        <a class="colorpick-btn" href="javascript:void(0)" data-val="blue" style="background-color:#438EB9;"></a>
+                                    </li>
+                                    <li>
+                                        <a class="colorpick-btn" href="javascript:void(0)" data-val="green" style="background-color:#72B63F;"></a>
+                                    </li>
+                                    <li>
+                                        <a class="colorpick-btn" href="javascript:void(0)" data-val="gray" style="background-color:#067350;"></a>
+                                    </li>
+                                    <li>
+                                        <a class="colorpick-btn" href="javascript:void(0)" data-val="red" style="background-color:#FF6868;"></a>
+                                    </li>
+                                    <li>
+                                        <a class="colorpick-btn" href="javascript:void(0)" data-val="purple" style="background-color:#6F036B;"></a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="clearfix">
+                            <div class="login_icon">&nbsp;</div>
+                            <form class="fm" action="/Home/Login" id="loginFrm" method="post">
+                                @Html.HiddenFor(m => m.ReturnUrl)
+                                <h4 class="title_name">欢迎您登录！</h4>
+                                <fieldset>
+                                    <ul class="ul_top">
+                                        <li class="frame_style form_error">
+                                            <label class="fa fa-user">
+                                            </label><input name="LoginName" type="text" data-name="用户名" id="LoginName" />
+                                            <i>用户名</i>
+                                            
+                                        </li>
+                                        <li class="frame_style form_error">
+                                            <label class="fa fa-lock"></label>
+                                            <input name="Password" type="password" data-name="密码" id="Password" />
+                                            <i>密码</i>
+                                        </li>
+                                    </ul>
+                                    <div class="space">
+                                        @Html.ValidationMessageFor(m => m.LoginName)
+                                        @Html.ValidationMessageFor(m => m.Password)
+                                    </div>
+                                    <div class="clearfix">
+                                        <label class="inline">
+                                            @*<input type="checkbox" class="ace">
+                                            <span class="lbl">保存密码</span>*@
+                                        </label>
+                                        <button type="submit" class="login_btn" id="login_btn"> 登&nbsp;陆 </button>
+                                    </div>
+
+                                    <div class="space-4"></div>
+                                </fieldset>
+                            </form>
+                        </div>
+
+                        <div class="social-login ">
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="loginbm">© @DateTime.Now.Year 海南佳创天狮科技有限公司 保留所有权利 </div>
+</body>
+</html>
+<script type="text/javascript">
+    $(document).keyup(function (event) {
+        if (event.keyCode == 13) {
+            $("#login_btn").trigger("click");
+            if ($("#LoginName").val() != "" && $("#Password").val() != "") {
+                $("#login_btn").attr('disabled', true);
+                $("#login_btn").text("登陆中……");
+            }
+        }
+    });
+    //验证登录
+    $(document).ready(function () { 
+        $("input[type='text'],input[type='password']").blur(function () {
+            var $el = $(this);
+            var inputname = 0;
+            var $parent = $el.parent();
+            $parent.attr('class', 'frame_style').removeClass(' form_error');
+            if ($el.val() == '') {
+                var name = $el.attr("data-name");
+                $parent.attr('class', 'frame_style').addClass(' form_error form_prompt');
+                $parent.find('i').eq(inputname).html(name + "不能为空").addClass("prompt");
+            }
+        });
+        $("input[type='text'],input[type='password']").focus(function () {
+            var $el = $(this);
+            var $parent = $el.parent();
+            if ($el.val() == '') {
+                $parent.attr('class', 'frame_style').addClass(' form_errors');
+            } else {
+                $parent.attr('class', 'frame_style').removeClass(' form_errors');
+            }
+        });
+        $('#login_btn').on('click', function () {
+            var num = 0;
+            var str = "";
+            $("input[type$='text'],input[type$='password']").each(function (n) {
+                var $el = $(this);
+                var inputname = 0;
+                var $parent = $el.parent();
+                if ($el.val() == "") {
+                    var name = $el.attr("data-name");
+                    $parent.attr('class', 'frame_style').addClass(' form_error form_prompt');
+                    $parent.find('i').eq(inputname).html(name + "不能为空").addClass("prompt");
+                    num++;
+                    return false;
+                }
+            });
+            if (num > 0) {
+                return false;
+            } else {
+                $("#login_btn").text("登陆中……");
+            }
+        });
+    })
+</script>

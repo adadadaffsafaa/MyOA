@@ -1,0 +1,2608 @@
+using AutoMapper;
+using JC.Core.Interfaces.Install;
+using JC.Core.Models.Install;
+using JC.Core.Models.Filters.Install;
+using JctsSafe.Core.Infrastructure.Utilities;
+using Microsoft.EntityFrameworkCore;
+using JC.Core.Data;
+using JC.Core.Data.Entity;
+using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Extentions;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using JC.Core.Data.Entity.XJData;
+using JC.Core.Models;
+using JC.Core.Models.parts;
+using JC.Core.Data.Entity.Install;
+using JC.Core.Models.CKSIMInfo;
+using log4net;
+using JC.Core.Infrastructure.Utilities;
+using System.Data;
+using System.IO;
+using Jcts.Core.Infrastructure.Utilities;
+
+namespace JC.Core.Services.AppServices.Install
+{
+    public class InstallService : IInstallService
+    {
+        private readonly MySQLContext _context;
+        private readonly IMapper _mapper;
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
+
+        /// <summary>
+        /// ctor
+        /// </summary>
+        /// <param name="context"></param>
+        /// <param name="mapper"></param>
+        public InstallService(MySQLContext context, IMapper mapper)
+        {
+            _mapper = mapper;
+            _context = context;
+        }
+
+        /// <summary>
+        /// 添加
+        /// </summary>
+        /// <param name="Install"></param>
+        /// <returns></returns>
+        public async Task<string> AddAsync(InstallAddDto install)
+        {
+
+            var entity = _mapper.Map<InstallAddDto, InstallEntity>(install);
+
+            //-----------------------新装主表添加---------------------------------
+            var User = await _context.Users.FirstOrDefaultAsync(x => x.Id == install.Bussiness);
+            if (User != null)
+            {
+                entity.Bussiness = User.RealName;//业务负责人
+            }
+            entity.Init();
+
+            entity.Ordertime = entity.CreateDateTime;
+
+            entity.IsStock = "未备货";
+            entity.IsdistributeLeaflets = "否";
+
+
+            //新增单时初始化状态为“未阅”
+            entity.YNConsult = "未阅";
+
+            var area = await _context.DistributionArea.FirstOrDefaultAsync(x => x.AreaName == install.InstallArea);
+
+            if (area != null)
+            {
+                entity.xJAreaName = area.XJAreaName;//业务负责人
+            }
+
+            //默认数量正常
+            entity.NumberYNAbnormal = "数量正常";
+
+            //是否需要仓库备货
+            if (install.YNCKStockUp == true)
+            {
+                #region--------------------------添加配件表----------------------------
+                var SBID = "";
+                var CGID = "";
+                var SXTID = "";
+                var CCID = "";
+
+                //设备
+                if (install.Equipment != null)
+                {
+                    //判断设备进行添加到配件表【设备】
+                    if (install.Equipment.IndexOf(',') != -1)
+                    {
+                        //多个设备
+                        //分割
+                        string[] strArr = install.Equipment.Split(",");
+                        string[] strArr_Num = install.EquipmentNumber.Split(",");
+                        //始终是同一长度的数组
+                        for (int i = 0; i < strArr.Count(); i++)
+                        {
+                            partsAddDto Dto = new partsAddDto()
+                            {
+                                PartsName = strArr[i],//设备名称
+                                PartsNum = strArr_Num[i],//设备数量
+                                PartsType = "设备",//设备类型
+                                InstallID = entity.Id,//新装表关联ID
+                            };
+                            //var x = _partsService.AddAsync(Dto);
+                            var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                            entity_parts.Init();
+                            _context.parts.Add(entity_parts);
+
+                            SBID += entity_parts.Id + ",";
+                        }
+                    }
+                    else
+                    {
+                        //单个设备
+                        partsAddDto Dto = new partsAddDto()
+                        {
+                            PartsName = install.Equipment,//设备名称
+                            PartsNum = install.EquipmentNumber,//设备数量
+                            PartsType = "设备",//配件类型
+                            InstallID = entity.Id,//新装表关联ID
+                        };
+
+                        var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                        entity_parts.Init();
+                        _context.parts.Add(entity_parts);
+
+                        SBID += entity_parts.Id + ",";
+                    }
+                    SBID = SBID.ToString().TrimEnd(',');
+                }
+                entity.EquipmentID = SBID;
+
+                if (install.RegularAccessories != null)
+                {
+                    //判断配件进行添加到配件表【常规配件】
+                    if (install.RegularAccessories.IndexOf(',') != -1)
+                    {
+                        //多个配件
+                        //分割
+                        string[] strArr = install.RegularAccessories.Split(",");
+                        string[] strArr_Num = install.RegularAccessoriesNumber.Split(",");
+                        //始终是同一长度的数组
+                        for (int i = 0; i < strArr.Count(); i++)
+                        {
+                            partsAddDto Dto = new partsAddDto()
+                            {
+                                PartsName = strArr[i],//配件名称
+                                PartsNum = strArr_Num[i],//配件数量
+                                PartsType = "常规配件",//配件类型
+                                InstallID = entity.Id,//新装表关联ID
+                            };
+                            //var x = _partsService.AddAsync(Dto);
+                            var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                            entity_parts.Init();
+                            _context.parts.Add(entity_parts);
+
+                            CGID += entity_parts.Id + ",";
+                        }
+                    }
+                    else
+                    {
+                        //单个配件
+                        partsAddDto Dto = new partsAddDto()
+                        {
+                            PartsName = install.RegularAccessories,//配件名称
+                            PartsNum = install.RegularAccessoriesNumber,//配件数量
+                            PartsType = "常规配件",//配件类型
+                            InstallID = entity.Id,//新装表关联ID
+                        };
+                        //var x = _partsService.AddAsync(Dto);
+                        var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                        entity_parts.Init();
+                        _context.parts.Add(entity_parts);
+
+                        CGID += entity_parts.Id + ",";
+                    }
+                    CGID = CGID.ToString().TrimEnd(',');
+                }
+                entity.RegularAccessoriesID = CGID;
+
+                if (install.CameraAccessories != null)
+                {
+                    //判断配件进行添加到配件表【摄像头配件】
+                    if (install.CameraAccessories.IndexOf(',') != -1)
+                    {
+                        //分割
+                        string[] strArr = install.CameraAccessories.Split(",");
+                        string[] strArr_Num = install.CameraAccessoriesNumber.Split(",");
+                        for (int i = 0; i < strArr.Count(); i++)
+                        {
+                            partsAddDto Dto = new partsAddDto()
+                            {
+                                PartsName = strArr[i],//配件名称
+                                PartsNum = strArr_Num[i],//配件数量
+                                PartsType = "摄像头配件",//配件类型
+                                InstallID = entity.Id,//新装表关联ID
+                            };
+                            //var x = _partsService.AddAsync(Dto);
+                            var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                            entity_parts.Init();
+                            _context.parts.Add(entity_parts);
+
+                            SXTID += entity_parts.Id + ",";
+                        }
+                    }
+                    else
+                    {
+                        partsAddDto Dto = new partsAddDto()
+                        {
+                            PartsName = install.CameraAccessories,//配件名称
+                            PartsNum = install.CameraAccessoriesNumber,//配件数量
+                            PartsType = "摄像头配件",//配件类型
+                            InstallID = entity.Id,//新装表关联ID
+                        };
+                        //var x = _partsService.AddAsync(Dto);
+                        var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                        entity_parts.Init();
+                        _context.parts.Add(entity_parts);
+
+                        SXTID += entity_parts.Id + ",";
+                    }
+                    SXTID = SXTID.ToString().TrimEnd(',');
+                }
+                entity.CameraAccessoriesID = SXTID;
+
+                if (install.StorageAccessories != null)
+                {
+                    //判断配件进行添加到配件表【存储配件】
+                    if (install.StorageAccessories.IndexOf(',') != -1)
+                    {
+                        //分割
+                        string[] strArr = install.StorageAccessories.Split(",");
+                        string[] strArr_Num = install.StorageAccessoriesNumber.Split(",");
+                        for (int i = 0; i < strArr.Count(); i++)
+                        {
+                            partsAddDto Dto = new partsAddDto()
+                            {
+                                PartsName = strArr[i],//配件名称
+                                PartsNum = strArr_Num[i],//配件数量
+                                PartsType = "存储配件",//配件类型
+                                InstallID = entity.Id,//新装表关联ID
+                            };
+                            //var x = _partsService.AddAsync(Dto);
+                            var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                            entity_parts.Init();
+                            _context.parts.Add(entity_parts);
+
+                            CCID += entity_parts.Id + ",";
+                        }
+                    }
+                    else
+                    {
+                        partsAddDto Dto = new partsAddDto()
+                        {
+                            PartsName = install.StorageAccessories,//配件名称
+                            PartsNum = install.StorageAccessoriesNumber,//配件数量
+                            PartsType = "存储配件",//配件类型
+                            InstallID = entity.Id,//新装表关联ID
+                        };
+                        //var x = _partsService.AddAsync(Dto);
+                        var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                        entity_parts.Init();
+                        _context.parts.Add(entity_parts);
+
+                        CCID += entity_parts.Id + ",";
+                    }
+                    CCID = CCID.ToString().TrimEnd(',');
+                }
+                entity.StorageAccessoriesID = CCID;
+
+                #endregion
+            }
+
+            //是否上平台
+            if (install.OnThePlatform == "否")
+            {
+                install.PlatformName = "";
+            }
+
+            _context.Install.Add(entity);
+            return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
+        }
+
+        /// <summary>
+        /// 更新
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        public async Task<bool> UpdateAsync(InstallUpdateDto dto)
+        {
+            var entity = _context.Install.FirstOrDefault(u => u.Id == dto.Id);
+
+            #region--------------------------更新主表----------------------------
+            //业务负责人
+            var SelectUser = _context.Users.FirstOrDefault(u => u.Id == dto.Bussiness);
+            if (SelectUser != null)
+            {
+                entity.Bussiness = SelectUser.RealName;
+            }
+            else
+            {
+                entity.Bussiness = dto.Bussiness;
+            }
+
+            entity.Updater = dto.Updater; //操作人
+            entity.UpdateTime = DateTime.Now; //更新时间
+            entity.CarType = dto.CarType;
+            entity.CostomerName = dto.CostomerName;
+            entity.ContactTel = dto.ContactTel;
+            entity.VehicleOwnerTel = dto.VehicleOwnerTel;
+            entity.Costomerunit = dto.Costomerunit;
+            entity.InstallArea = dto.InstallArea;
+            entity.xJAreaName = dto.xJAreaName;
+            entity.InstallAddress = dto.InstallAddress;
+            entity.CostomerType = dto.CostomerType;
+            entity.YNTechnologyScene = dto.YNTechnologyScene; //是否需要技术到现场
+            entity.PlatformName = dto.PlatformName; //平台名称
+            entity.InstallationMode = dto.InstallationMode;
+            entity.InstallationStandard = dto.InstallationStandard;
+            entity.SiteRequirements = dto.SiteRequirements;
+            entity.CustomerPayment = dto.CustomerPayment;
+            entity.PlannedInstallationTime = dto.PlannedInstallationTime;
+            entity.Attention = dto.Attention;
+            entity.NewAndOldCostomer = dto.NewAndOldCostomer;
+            entity.NewAccount = dto.NewAccount;
+            entity.JoinAccount = dto.JoinAccount;
+            entity.JoinPlatform = dto.JoinPlatform;
+            entity.SubjectionMotorcade = dto.SubjectionMotorcade;
+            entity.PlanInstalledQuantity = dto.PlanInstalledQuantity;
+            entity.PlatformRequirement = dto.PlatformRequirement;
+            entity.VehicleContact = dto.VehicleContact;
+            entity.ServiceFee = dto.ServiceFee;//服务费
+            entity.ServiceFeeUnit = dto.ServiceFeeUnit;//服务费单位
+            entity.PaymentMode = dto.PaymentMode;//缴费方式
+            entity.InstallFee = dto.InstallFee;//安装费
+            entity.OnThePlatform = dto.OnThePlatform; //是否上平台
+            #endregion
+
+            #region 计算安装数量是否异常
+            var InstallSBNumber = 0;//主表设备数量
+            //判断数量是否为异常
+            var InstallData = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.Id);//查出主表计划数量
+            //算出设备数量
+            if (InstallData.EquipmentNumber != null)
+            {
+                if (InstallData.EquipmentNumber.IndexOf(',') != -1)
+                {//多个
+                    string[] strArr_SBNum = InstallData.EquipmentNumber.Split(",");//配件数量
+                    foreach (var item in strArr_SBNum)
+                    {
+                        InstallSBNumber += Convert.ToInt32(item);
+                    }
+                }
+                else
+                {
+                    //单个
+                    InstallSBNumber = Convert.ToInt32(InstallData.EquipmentNumber);
+                }
+            }
+            var CKSimCarCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == InstallData.Id).Count();
+            if (CKSimCarCount > InstallSBNumber)
+            {
+                InstallData.NumberYNAbnormal = "数量异常";
+            }
+            else
+            {
+                InstallData.NumberYNAbnormal = "数量正常";
+            }
+            #endregion
+
+            //是否需要仓库备货
+            entity.YNCKStockUp = dto.YNCKStockUp;
+            if (dto.YNCKStockUp == true)
+            {
+                #region--------------------------更新配件表----------------------------
+
+                //设备
+                if (dto.EquipmentID != null)
+                {
+                    //存放不删除的配件id
+                    List<string> IDList = new List<string>();
+
+                    //查出所有的设备
+                    var AllSelecctSB = _context.parts.Where(x => !x.IsDeleted && x.InstallID == dto.Id && x.PartsType == "设备").ToList();
+
+                    //判断单个设备或多个设备
+                    //多个
+                    if (dto.EquipmentID.IndexOf(',') != -1)
+                    {
+
+                        string[] strArr_SBID = dto.EquipmentID.Split(",");//配件id
+                        string[] strArr_SB = dto.Equipment.Split(",");//配件名称
+                        string[] strArr_SBNum = dto.EquipmentNumber.Split(",");//配件数量
+                                                                               //进行判断：判断配件表增删改
+                        for (int i = 0; i < strArr_SBID.Count(); i++)
+                        {
+                            //看配件表中是否存在，如果【存在就更新】，【id为空就新增】，【不存在就删除】
+                            var SelectPartsSB = await _context.parts.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == strArr_SBID[i]);
+
+                            if (SelectPartsSB != null)
+                            {//更新配件
+                                SelectPartsSB.PartsName = strArr_SB[i];//配件名称
+                                SelectPartsSB.PartsNum = strArr_SBNum[i];//配件数量
+                                SelectPartsSB.Updater = dto.Updater;//更新人
+                                SelectPartsSB.UpdateTime = DateTime.Now;//更新的时间
+
+                                IDList.Add(SelectPartsSB.Id);
+                            }
+                            else if (strArr_SBID[i] == "")
+                            {//新增配件
+                                partsAddDto Dto = new partsAddDto()
+                                {
+                                    PartsName = strArr_SB[i],//配件名称
+                                    PartsNum = strArr_SBNum[i],//配件数量
+                                    PartsType = "设备",//配件类型
+                                    InstallID = dto.Id,//新装表关联主表ID
+                                    Creator = dto.Updater,//更新人
+                                };
+                                var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                                entity_parts.Init();
+
+                                IDList.Add(entity_parts.Id);
+
+                                _context.parts.Add(entity_parts);
+                            }
+                        }
+
+                        //字典进行比较删除
+                        //创建一个字典，作为容器
+                        Dictionary<string, string> dic = new Dictionary<string, string>();
+                        foreach (var item in IDList)
+                        {
+                            //往容器内加要去作为对比的数据
+                            dic.Add(item, item);
+                        }
+                        foreach (var item_ in AllSelecctSB)
+                        {
+                            //对比的key去对比整个集合,不相等的删除
+                            if (!dic.ContainsKey(item_.Id))
+                            {
+                                //删除
+                                var entities = _context.parts.Attach(item_);
+                                //Remove()起到了标记当前对象为删除状态，可以删除
+                                _context.parts.Remove(item_);
+                            }
+                        }
+
+                        //存到主表
+                        var InstallSBID = "";
+                        foreach (var item_ID in IDList)
+                        {
+                            InstallSBID += item_ID + ",";
+                        }
+                        //去尾逗号
+                        entity.EquipmentID = InstallSBID.Substring(0, InstallSBID.LastIndexOf(","));
+                        entity.Equipment = dto.Equipment;
+                        entity.EquipmentNumber = dto.EquipmentNumber;
+
+                    }
+                    //单个
+                    else
+                    {
+                        //看配件表中是否存在，如果【存在就更新】，【id为空就新增】，【不存在就删除】
+                        var SelectPartsSB = await _context.parts.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.EquipmentID);
+
+                        if (SelectPartsSB != null)
+                        {//更新配件
+                            SelectPartsSB.PartsName = dto.Equipment;//配件名称
+                            SelectPartsSB.PartsNum = dto.EquipmentNumber;//配件数量
+                            SelectPartsSB.Updater = dto.Updater;//更新人
+                            SelectPartsSB.UpdateTime = DateTime.Now;//更新的时间
+
+                            IDList.Add(SelectPartsSB.Id);
+                        }
+                        else if (dto.EquipmentID == "")
+                        {//新增配件
+                            partsAddDto Dto = new partsAddDto()
+                            {
+                                PartsName = dto.Equipment,//配件名称
+                                PartsNum = dto.EquipmentNumber,//配件数量
+                                PartsType = "设备",//配件类型
+                                InstallID = dto.Id,//新装表关联主表ID
+                                Creator = dto.Updater,//更新人
+                            };
+                            var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                            entity_parts.Init();
+
+                            IDList.Add(entity_parts.Id);
+
+                            _context.parts.Add(entity_parts);
+                        }
+
+                        //字典进行比较删除
+                        //创建一个字典，作为容器
+                        Dictionary<string, string> dic = new Dictionary<string, string>();
+                        foreach (var item in IDList)
+                        {
+                            //往容器内加要去作为对比的数据
+                            dic.Add(item, item);
+                        }
+                        foreach (var item_ in AllSelecctSB)
+                        {
+                            //对比的key去对比整个集合,不相等的删除
+                            if (!dic.ContainsKey(item_.Id))
+                            {
+                                //删除
+                                var entities = _context.parts.Attach(item_);
+                                //Remove()起到了标记当前对象为删除状态，可以删除
+                                _context.parts.Remove(item_);
+                            }
+                        }
+
+                        //存到主表
+                        var InstallSBID = "";
+                        foreach (var item_ID in IDList)
+                        {
+                            InstallSBID += item_ID + ",";
+                        }
+                        //去尾逗号
+                        entity.EquipmentID = InstallSBID.Substring(0, InstallSBID.LastIndexOf(","));
+                        entity.Equipment = dto.Equipment;
+                        entity.EquipmentNumber = dto.EquipmentNumber;
+                    }
+                }
+                else
+                {
+                    //当设备id为空，设备不为空时，为新增
+                    if (dto.Equipment != null)
+                    {
+                        //存放拼接id
+                        List<string> IDList = new List<string>();
+
+                        if (dto.Equipment.IndexOf(',') != -1)
+                        {
+                            string[] strArr_SB = dto.Equipment.Split(",");//配件名称
+                            string[] strArr_SBNum = dto.EquipmentNumber.Split(",");//配件数量
+                                                                                   //多个新增设备
+                            for (int i = 0; i < strArr_SB.Count(); i++)
+                            {
+                                //新增配件
+                                partsAddDto Dto = new partsAddDto()
+                                {
+                                    PartsName = strArr_SB[i],//配件名称
+                                    PartsNum = strArr_SBNum[i],//配件数量
+                                    PartsType = "设备",//配件类型
+                                    InstallID = dto.Id,//新装表关联主表ID
+                                    Creator = dto.Updater,//更新人
+                                };
+                                var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                                entity_parts.Init();
+
+                                IDList.Add(entity_parts.Id);
+
+                                _context.parts.Add(entity_parts);
+
+                            }
+
+                            //存到主表
+                            var InstallSBID = "";
+                            foreach (var item_ID in IDList)
+                            {
+                                InstallSBID += item_ID + ",";
+                            }
+                            //去尾逗号
+                            entity.EquipmentID = InstallSBID.Substring(0, InstallSBID.LastIndexOf(","));
+                            entity.Equipment = dto.Equipment;
+                            entity.EquipmentNumber = dto.EquipmentNumber;
+                        }
+                        else
+                        {
+                            //单个新增设备
+                            partsAddDto Dto = new partsAddDto()
+                            {
+                                PartsName = dto.Equipment,//配件名称
+                                PartsNum = dto.EquipmentNumber,//配件数量
+                                PartsType = "设备",//配件类型
+                                InstallID = dto.Id,//新装表关联主表ID
+                                Creator = dto.Updater,//更新人
+                            };
+                            var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                            entity_parts.Init();
+                            _context.parts.Add(entity_parts);
+
+                            //存到主表
+                            entity.EquipmentID = entity_parts.Id;
+                            entity.Equipment = dto.Equipment;
+                            entity.EquipmentNumber = dto.EquipmentNumber;
+                        }
+                    }
+                    else
+                    {
+                        //当无配件时,配件表关联配件删除，主表配件值清空
+                        //更新主表
+                        entity.EquipmentID = "";//设备ID
+                        entity.Equipment = null;//设备名称
+                        entity.EquipmentNumber = null;//设备数量
+
+                        //查出配件表所属id的所有的设备
+                        var AllSelecctSB = _context.parts.Where(x => !x.IsDeleted && x.InstallID == dto.Id && x.PartsType == "设备").ToList();
+                        //循环删除
+                        foreach (var item in AllSelecctSB)
+                        {
+                            //删除
+                            var entities = _context.parts.Attach(item);
+                            //Remove()起到了标记当前对象为删除状态，可以删除
+                            _context.parts.Remove(item);
+                        }
+                    }
+                }
+
+                //常规配件
+                if (dto.RegularAccessoriesID != null)
+                {
+                    //存放不删除的配件id
+                    List<string> IDList = new List<string>();
+
+                    //查出所有的常规配件
+                    var AllSelecctCGPJ = _context.parts.Where(x => !x.IsDeleted && x.InstallID == dto.Id && x.PartsType == "常规配件").ToList();
+
+                    //判断单个配件或多个配件
+                    //多个
+                    if (dto.RegularAccessories.IndexOf(',') != -1)
+                    {
+                        string[] strArr_CGPJID = dto.RegularAccessoriesID.Split(",");//配件id
+                        string[] strArr_CGPJ = dto.RegularAccessories.Split(",");//配件名称
+                        string[] strArr_CGPJNum = dto.RegularAccessoriesNumber.Split(",");//配件数量
+                                                                                          //进行判断：判断配件表增删改
+                        for (int i = 0; i < strArr_CGPJID.Count(); i++)
+                        {
+                            //看配件表中是否存在，如果【存在就更新】，【id为空就新增】，【不存在就删除】
+                            var SelectParts = await _context.parts.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == strArr_CGPJID[i]);
+
+                            //更新配件
+                            if (SelectParts != null)
+                            {
+                                SelectParts.PartsName = strArr_CGPJ[i];//配件名称
+                                SelectParts.PartsNum = strArr_CGPJNum[i];//配件数量
+                                SelectParts.Updater = dto.Updater;//更新人
+                                SelectParts.UpdateTime = DateTime.Now;//更新的时间
+
+
+                                IDList.Add(SelectParts.Id);
+                            }
+                            //新增配件
+                            else if (strArr_CGPJID[i] == "")
+                            {
+                                partsAddDto Dto = new partsAddDto()
+                                {
+                                    PartsName = strArr_CGPJ[i],//配件名称
+                                    PartsNum = strArr_CGPJNum[i],//配件数量
+                                    PartsType = "常规配件",//配件类型
+                                    InstallID = dto.Id,//新装表关联主表ID
+                                    Creator = dto.Updater,//更新人
+                                };
+                                var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                                entity_parts.Init();
+
+                                IDList.Add(entity_parts.Id);
+
+                                _context.parts.Add(entity_parts);
+                            }
+                        }
+
+                        //字典进行比较删除
+                        //创建一个字典，作为容器
+                        Dictionary<string, string> dic = new Dictionary<string, string>();
+                        foreach (var item in IDList)
+                        {
+                            //往容器内加要去作为对比的数据
+                            dic.Add(item, item);
+                        }
+                        foreach (var item_ in AllSelecctCGPJ)
+                        {
+                            //对比的key去对比整个集合,不相等的删除
+                            if (!dic.ContainsKey(item_.Id))
+                            {
+                                //删除
+                                var entities = _context.parts.Attach(item_);
+                                //Remove()起到了标记当前对象为删除状态，可以删除
+                                _context.parts.Remove(item_);
+                            }
+                        }
+
+                        //存到主表
+                        var InstallCGPJID = "";
+                        foreach (var item_ID in IDList)
+                        {
+                            InstallCGPJID += item_ID + ",";
+                        }
+                        //去尾逗号
+                        entity.RegularAccessoriesID = InstallCGPJID.Substring(0, InstallCGPJID.LastIndexOf(","));
+                        entity.RegularAccessories = dto.RegularAccessories;
+                        entity.RegularAccessoriesNumber = dto.RegularAccessoriesNumber;
+                    }
+                    //单个
+                    else
+                    {
+                        //看配件表中是否存在，如果【存在就更新】，【id为空就新增】，【不存在就删除】
+                        var SelectParts = await _context.parts.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.RegularAccessoriesID);
+
+                        if (SelectParts != null)
+                        {//更新配件
+                            SelectParts.PartsName = dto.RegularAccessories;//配件名称
+                            SelectParts.PartsNum = dto.RegularAccessoriesNumber;//配件数量
+                            SelectParts.Updater = dto.Updater;//更新人
+                            SelectParts.UpdateTime = DateTime.Now;//更新的时间
+
+
+                            IDList.Add(SelectParts.Id);
+                        }
+                        else if (dto.RegularAccessoriesID == "")
+                        {//新增配件
+                            partsAddDto Dto = new partsAddDto()
+                            {
+                                PartsName = dto.RegularAccessories,//配件名称
+                                PartsNum = dto.RegularAccessoriesNumber,//配件数量
+                                PartsType = "常规配件",//配件类型
+                                InstallID = dto.Id,//新装表关联主表ID
+                                Creator = dto.Updater,//更新人
+                            };
+                            var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                            entity_parts.Init();
+
+                            IDList.Add(entity_parts.Id);
+
+                            _context.parts.Add(entity_parts);
+                        }
+
+                        //字典进行比较删除
+                        //创建一个字典，作为容器
+                        Dictionary<string, string> dic = new Dictionary<string, string>();
+                        foreach (var item in IDList)
+                        {
+                            //往容器内加要去作为对比的数据
+                            dic.Add(item, item);
+                        }
+                        foreach (var item_ in AllSelecctCGPJ)
+                        {
+                            //对比的key去对比整个集合,不相等的删除
+                            if (!dic.ContainsKey(item_.Id))
+                            {
+                                //删除
+                                var entities = _context.parts.Attach(item_);
+                                //Remove()起到了标记当前对象为删除状态，可以删除
+                                _context.parts.Remove(item_);
+                            }
+                        }
+
+                        //存到主表
+                        var InstallCGPJID = "";
+                        foreach (var item_ID in IDList)
+                        {
+                            InstallCGPJID += item_ID + ",";
+                        }
+                        //去尾逗号
+                        entity.RegularAccessoriesID = InstallCGPJID.Substring(0, InstallCGPJID.LastIndexOf(","));
+                        entity.RegularAccessories = dto.RegularAccessories;
+                        entity.RegularAccessoriesNumber = dto.RegularAccessoriesNumber;
+
+                    }
+
+
+
+                }
+                else
+                {
+                    //当常规配件id为空，配件名不为空时，为新增
+                    if (dto.RegularAccessories != null)
+                    {
+                        //存放拼接id
+                        List<string> IDList = new List<string>();
+
+                        if (dto.RegularAccessories.IndexOf(',') != -1)
+                        {
+                            string[] strArr_CGPJ = dto.RegularAccessories.Split(",");//配件名称
+                            string[] strArr_CGPJNum = dto.RegularAccessoriesNumber.Split(",");//配件数量
+                                                                                              //多个新增配件
+                            for (int i = 0; i < strArr_CGPJ.Count(); i++)
+                            {
+                                //新增配件
+                                partsAddDto Dto = new partsAddDto()
+                                {
+                                    PartsName = strArr_CGPJ[i],//配件名称
+                                    PartsNum = strArr_CGPJNum[i],//配件数量
+                                    PartsType = "常规配件",//配件类型
+                                    InstallID = dto.Id,//新装表关联主表ID
+                                    Creator = dto.Updater,//更新人
+                                };
+                                var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                                entity_parts.Init();
+
+                                IDList.Add(entity_parts.Id);
+
+                                _context.parts.Add(entity_parts);
+                            }
+
+                            //存到主表
+                            var InstallCGPJID = "";
+                            foreach (var item_ID in IDList)
+                            {
+                                InstallCGPJID += item_ID + ",";
+                            }
+                            //去尾逗号
+                            entity.RegularAccessoriesID = InstallCGPJID.Substring(0, InstallCGPJID.LastIndexOf(","));
+                            entity.RegularAccessories = dto.RegularAccessories;
+                            entity.RegularAccessoriesNumber = dto.RegularAccessoriesNumber;
+
+                        }
+                        else
+                        {
+                            //单个新增配件
+                            partsAddDto Dto = new partsAddDto()
+                            {
+                                PartsName = dto.RegularAccessories,//配件名称
+                                PartsNum = dto.RegularAccessoriesNumber,//配件数量
+                                PartsType = "常规配件",//配件类型
+                                InstallID = dto.Id,//新装表关联主表ID
+                                Creator = dto.Updater,//更新人
+                            };
+                            var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                            entity_parts.Init();
+                            _context.parts.Add(entity_parts);
+
+                            //存到主表
+                            entity.RegularAccessoriesID = entity_parts.Id;
+                            entity.RegularAccessories = dto.RegularAccessories;
+                            entity.RegularAccessoriesNumber = dto.RegularAccessoriesNumber;
+                        }
+                    }
+                    else
+                    {
+                        //当无配件时
+                        //更新主表
+                        entity.RegularAccessoriesID = "";//常规配件ID
+                        entity.RegularAccessories = null;//常规配件名称
+                        entity.RegularAccessoriesNumber = null;//常规配件数量
+
+                        //查出所有的常规配件
+                        var AllSelecctCGPJ = _context.parts.Where(x => !x.IsDeleted && x.InstallID == dto.Id && x.PartsType == "常规配件").ToList();
+
+                        //循环删除
+                        foreach (var item in AllSelecctCGPJ)
+                        {
+                            //删除
+                            var entities = _context.parts.Attach(item);
+                            //Remove()起到了标记当前对象为删除状态，可以删除
+                            _context.parts.Remove(item);
+                        }
+                    }
+                }
+
+                //摄像头配件
+                if (dto.CameraAccessoriesID != null)
+                {
+                    //存放不删除的配件id
+                    List<string> IDList = new List<string>();
+
+                    //查出所有的设备
+                    var AllSelecctSXTPJ = _context.parts.Where(x => !x.IsDeleted && x.InstallID == dto.Id && x.PartsType == "摄像头配件").ToList();
+
+                    //判断单个配件或多个配件
+                    //多个
+                    if (dto.CameraAccessories.IndexOf(',') != -1)
+                    {
+                        string[] strArr_SXTPJID = dto.CameraAccessoriesID.Split(",");//配件id
+                        string[] strArr_SXTPJ = dto.CameraAccessories.Split(",");//配件名称
+                        string[] strArr_SXTPJNum = dto.CameraAccessoriesNumber.Split(",");//配件数量
+
+                        //进行判断：判断配件表增删改
+                        for (int i = 0; i < strArr_SXTPJID.Count(); i++)
+                        {
+                            //看配件表中是否存在，如果【存在就更新】，【id为空就新增】，【不存在就删除】
+                            var SelectParts = await _context.parts.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == strArr_SXTPJID[i]);
+
+                            if (SelectParts != null)
+                            {//更新配件
+                                SelectParts.PartsName = strArr_SXTPJ[i];//配件名称
+                                SelectParts.PartsNum = strArr_SXTPJNum[i];//配件数量
+                                SelectParts.Updater = dto.Updater;//更新人
+                                SelectParts.UpdateTime = DateTime.Now;//更新的时间
+
+                                IDList.Add(SelectParts.Id);
+                            }
+                            else if (strArr_SXTPJID[i] == "")
+                            {//新增配件
+                                partsAddDto Dto = new partsAddDto()
+                                {
+                                    PartsName = strArr_SXTPJ[i],//配件名称
+                                    PartsNum = strArr_SXTPJNum[i],//配件数量
+                                    PartsType = "摄像头配件",//配件类型
+                                    InstallID = dto.Id,//新装表关联主表ID
+                                    Creator = dto.Updater,//更新人
+                                };
+                                var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                                entity_parts.Init();
+
+                                IDList.Add(entity_parts.Id);
+
+                                _context.parts.Add(entity_parts);
+                            }
+                        }
+
+                        //字典进行比较删除
+                        //创建一个字典，作为容器
+                        Dictionary<string, string> dic = new Dictionary<string, string>();
+                        foreach (var item in IDList)
+                        {
+                            //往容器内加要去作为对比的数据
+                            dic.Add(item, item);
+                        }
+                        foreach (var item_ in AllSelecctSXTPJ)
+                        {
+                            //对比的key去对比整个集合,不相等的删除
+                            if (!dic.ContainsKey(item_.Id))
+                            {
+                                //删除
+                                var entities = _context.parts.Attach(item_);
+                                //Remove()起到了标记当前对象为删除状态，可以删除
+                                _context.parts.Remove(item_);
+                            }
+                        }
+
+                        //存到主表
+                        var InstallSXTPJID = "";
+                        foreach (var item_ID in IDList)
+                        {
+                            InstallSXTPJID += item_ID + ",";
+                        }
+                        //去尾逗号
+                        entity.CameraAccessoriesID = InstallSXTPJID.Substring(0, InstallSXTPJID.LastIndexOf(","));
+                        entity.CameraAccessories = dto.CameraAccessories;
+                        entity.CameraAccessoriesNumber = dto.CameraAccessoriesNumber;
+
+                    }
+                    //单个
+                    else
+                    {
+                        //看配件表中是否存在，如果【存在就更新】，【id为空就新增】，【不存在就删除】
+                        var SelectParts = await _context.parts.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.CameraAccessoriesID);
+
+                        if (SelectParts != null)
+                        {//更新配件
+                            SelectParts.PartsName = dto.CameraAccessories;//配件名称
+                            SelectParts.PartsNum = dto.CameraAccessoriesNumber;//配件数量
+                            SelectParts.Updater = dto.Updater;//更新人
+                            SelectParts.UpdateTime = DateTime.Now;//更新的时间
+
+                            IDList.Add(SelectParts.Id);
+                        }
+                        else if (dto.CameraAccessoriesID == "")
+                        {//新增配件
+                            partsAddDto Dto = new partsAddDto()
+                            {
+                                PartsName = dto.CameraAccessories,//配件名称
+                                PartsNum = dto.CameraAccessoriesNumber,//配件数量
+                                PartsType = "摄像头配件",//配件类型
+                                InstallID = dto.Id,//新装表关联主表ID
+                                Creator = dto.Updater,//更新人
+                            };
+                            var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                            entity_parts.Init();
+
+                            IDList.Add(entity_parts.Id);
+
+                            _context.parts.Add(entity_parts);
+                        }
+
+                        //字典进行比较删除
+                        //创建一个字典，作为容器
+                        Dictionary<string, string> dic = new Dictionary<string, string>();
+                        foreach (var item in IDList)
+                        {
+                            //往容器内加要去作为对比的数据
+                            dic.Add(item, item);
+                        }
+                        foreach (var item_ in AllSelecctSXTPJ)
+                        {
+                            //对比的key去对比整个集合,不相等的删除
+                            if (!dic.ContainsKey(item_.Id))
+                            {
+                                //删除
+                                var entities = _context.parts.Attach(item_);
+                                //Remove()起到了标记当前对象为删除状态，可以删除
+                                _context.parts.Remove(item_);
+                            }
+                        }
+
+                        //存到主表
+                        var InstallSXTPJID = "";
+                        foreach (var item_ID in IDList)
+                        {
+                            InstallSXTPJID += item_ID + ",";
+                        }
+                        //去尾逗号
+                        entity.CameraAccessoriesID = InstallSXTPJID.Substring(0, InstallSXTPJID.LastIndexOf(","));
+                        entity.CameraAccessories = dto.CameraAccessories;
+                        entity.CameraAccessoriesNumber = dto.CameraAccessoriesNumber;
+                    }
+                }
+                else
+                {
+                    //当常规配件id为空，配件名不为空时，为新增
+                    if (dto.CameraAccessories != null)
+                    {
+                        //存放拼接id
+                        List<string> IDList = new List<string>();
+
+                        if (dto.CameraAccessories.IndexOf(',') != -1)
+                        {
+                            string[] strArr_SXTPJ = dto.CameraAccessories.Split(",");//配件名称
+                            string[] strArr_SXTPJNum = dto.CameraAccessoriesNumber.Split(",");//配件数量
+                                                                                              //多个新增配件
+                            for (int i = 0; i < strArr_SXTPJ.Count(); i++)
+                            {
+                                //新增配件
+                                partsAddDto Dto = new partsAddDto()
+                                {
+                                    PartsName = strArr_SXTPJ[i],//配件名称
+                                    PartsNum = strArr_SXTPJNum[i],//配件数量
+                                    PartsType = "摄像头配件",//配件类型
+                                    InstallID = dto.Id,//新装表关联主表ID
+                                    Creator = dto.Updater,//更新人
+                                };
+                                var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                                entity_parts.Init();
+
+                                IDList.Add(entity_parts.Id);
+
+                                _context.parts.Add(entity_parts);
+                            }
+
+                            //存到主表
+                            var InstallSXTPJID = "";
+                            foreach (var item_ID in IDList)
+                            {
+                                InstallSXTPJID += item_ID + ",";
+                            }
+                            //去尾逗号
+                            entity.CameraAccessoriesID = InstallSXTPJID.Substring(0, InstallSXTPJID.LastIndexOf(","));
+                            entity.CameraAccessories = dto.CameraAccessories;
+                            entity.CameraAccessoriesNumber = dto.CameraAccessoriesNumber;
+
+                        }
+                        else
+                        {
+                            //单个新增配件
+                            //新增配件
+                            partsAddDto Dto = new partsAddDto()
+                            {
+                                PartsName = dto.CameraAccessories,//配件名称
+                                PartsNum = dto.CameraAccessoriesNumber,//配件数量
+                                PartsType = "摄像头配件",//配件类型
+                                InstallID = dto.Id,//新装表关联主表ID
+                                Creator = dto.Updater,//更新人
+                            };
+                            var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                            entity_parts.Init();
+                            _context.parts.Add(entity_parts);
+
+                            //存到主表
+                            entity.CameraAccessoriesID = entity_parts.Id;
+                            entity.CameraAccessories = dto.CameraAccessories;
+                            entity.CameraAccessoriesNumber = dto.CameraAccessoriesNumber;
+                        }
+                    }
+                    else
+                    {
+                        //当无配件时
+                        //更新主表
+                        entity.CameraAccessoriesID = "";//摄像头配件ID
+                        entity.CameraAccessories = null;//摄像头配件名称
+                        entity.CameraAccessoriesNumber = null;//摄像头配件数量
+
+                        //查出所有的摄像头配件
+                        var AllSelecctSXTPJ = _context.parts.Where(x => !x.IsDeleted && x.InstallID == dto.Id && x.PartsType == "摄像头配件").ToList();
+
+                        //循环删除
+                        foreach (var item in AllSelecctSXTPJ)
+                        {
+                            //删除
+                            var entities = _context.parts.Attach(item);
+                            //Remove()起到了标记当前对象为删除状态，可以删除
+                            _context.parts.Remove(item);
+                        }
+                    }
+                }
+
+                //存储配件
+                if (dto.StorageAccessoriesID != null)
+                {
+                    //存放不删除的配件id
+                    List<string> IDList = new List<string>();
+
+                    //查出所有的设备
+                    var AllSelecctCCPJ = _context.parts.Where(x => !x.IsDeleted && x.InstallID == dto.Id && x.PartsType == "存储配件").ToList();
+
+                    //判断单个配件或多个配件
+                    //多个
+                    if (dto.StorageAccessories.IndexOf(',') != -1)
+                    {
+                        string[] strArr_CCPJID = dto.StorageAccessoriesID.Split(",");//配件id
+                        string[] strArr_CCPJ = dto.StorageAccessories.Split(",");//配件名称
+                        string[] strArr_CCPJNum = dto.StorageAccessoriesNumber.Split(",");//配件数量
+
+                        //进行判断：判断配件表增删改
+                        for (int i = 0; i < strArr_CCPJID.Count(); i++)
+                        {
+                            //看配件表中是否存在，如果【存在就更新】，【id为空就新增】，【不存在就删除】
+                            var SelectParts = await _context.parts.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == strArr_CCPJID[i]);
+
+                            if (SelectParts != null)
+                            {//更新配件
+                                SelectParts.PartsName = strArr_CCPJ[i];//配件名称
+                                SelectParts.PartsNum = strArr_CCPJNum[i];//配件数量
+                                SelectParts.Updater = dto.Updater;//更新人
+                                SelectParts.UpdateTime = DateTime.Now;//更新的时间
+
+                                IDList.Add(SelectParts.Id);
+                            }
+                            else if (strArr_CCPJID[i] == "")
+                            {//新增配件
+                                partsAddDto Dto = new partsAddDto()
+                                {
+                                    PartsName = strArr_CCPJ[i],//配件名称
+                                    PartsNum = strArr_CCPJNum[i],//配件数量
+                                    PartsType = "存储配件",//配件类型
+                                    InstallID = dto.Id,//新装表关联主表ID
+                                    Creator = dto.Updater,//更新人
+                                };
+                                var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                                entity_parts.Init();
+
+                                IDList.Add(entity_parts.Id);
+
+                                _context.parts.Add(entity_parts);
+                            }
+                        }
+
+                        //字典进行比较删除
+                        //创建一个字典，作为容器
+                        Dictionary<string, string> dic = new Dictionary<string, string>();
+                        foreach (var item in IDList)
+                        {
+                            //往容器内加要去作为对比的数据
+                            dic.Add(item, item);
+                        }
+                        foreach (var item_ in AllSelecctCCPJ)
+                        {
+                            //对比的key去对比整个集合,不相等的删除
+                            if (!dic.ContainsKey(item_.Id))
+                            {
+                                //删除
+                                var entities = _context.parts.Attach(item_);
+                                //Remove()起到了标记当前对象为删除状态，可以删除
+                                _context.parts.Remove(item_);
+                            }
+                        }
+
+                        //存到主表
+                        var InstallCCPJID = "";
+                        foreach (var item_ID in IDList)
+                        {
+                            InstallCCPJID += item_ID + ",";
+                        }
+                        //去尾逗号
+                        entity.StorageAccessoriesID = InstallCCPJID.Substring(0, InstallCCPJID.LastIndexOf(","));
+                        entity.StorageAccessories = dto.StorageAccessories;
+                        entity.StorageAccessoriesNumber = dto.StorageAccessoriesNumber;
+
+                    }
+                    //单个
+                    else
+                    {
+                        //看配件表中是否存在，如果【存在就更新】，【id为空就新增】，【不存在就删除】
+                        var SelectParts = await _context.parts.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.StorageAccessoriesID);
+
+                        if (SelectParts != null)
+                        {//更新配件
+                            SelectParts.PartsName = dto.StorageAccessories;//配件名称
+                            SelectParts.PartsNum = dto.StorageAccessoriesNumber;//配件数量
+                            SelectParts.Updater = dto.Updater;//更新人
+                            SelectParts.UpdateTime = DateTime.Now;//更新的时间
+
+                            IDList.Add(SelectParts.Id);
+                        }
+                        else if (dto.StorageAccessoriesID == "")
+                        {//新增配件
+                            partsAddDto Dto = new partsAddDto()
+                            {
+                                PartsName = dto.StorageAccessories,//配件名称
+                                PartsNum = dto.StorageAccessoriesNumber,//配件数量
+                                PartsType = "存储配件",//配件类型
+                                InstallID = dto.Id,//新装表关联主表ID
+                                Creator = dto.Updater,//更新人
+                            };
+                            var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                            entity_parts.Init();
+
+                            IDList.Add(entity_parts.Id);
+
+                            _context.parts.Add(entity_parts);
+                        }
+
+                        //字典进行比较删除
+                        //创建一个字典，作为容器
+                        Dictionary<string, string> dic = new Dictionary<string, string>();
+                        foreach (var item in IDList)
+                        {
+                            //往容器内加要去作为对比的数据
+                            dic.Add(item, item);
+                        }
+                        foreach (var item_ in AllSelecctCCPJ)
+                        {
+                            //对比的key去对比整个集合,不相等的删除
+                            if (!dic.ContainsKey(item_.Id))
+                            {
+                                //删除
+                                var entities = _context.parts.Attach(item_);
+                                //Remove()起到了标记当前对象为删除状态，可以删除
+                                _context.parts.Remove(item_);
+                            }
+                        }
+
+                        //存到主表
+                        var InstallCCPJID = "";
+                        foreach (var item_ID in IDList)
+                        {
+                            InstallCCPJID += item_ID + ",";
+                        }
+                        //去尾逗号
+                        entity.StorageAccessoriesID = InstallCCPJID.Substring(0, InstallCCPJID.LastIndexOf(","));
+                        entity.StorageAccessories = dto.StorageAccessories;
+                        entity.StorageAccessoriesNumber = dto.StorageAccessoriesNumber;
+                    }
+                }
+                else
+                {
+                    //当存储配件id为空，配件名不为空时，为新增
+                    if (dto.StorageAccessories != null)
+                    {
+                        //存放拼接id
+                        List<string> IDList = new List<string>();
+
+                        if (dto.StorageAccessories.IndexOf(',') != -1)
+                        {
+                            string[] strArr_CCPJ = dto.StorageAccessories.Split(",");//配件名称
+                            string[] strArr_CCPJNum = dto.StorageAccessoriesNumber.Split(",");//配件数量
+                                                                                              //多个新增配件
+                            for (int i = 0; i < strArr_CCPJ.Count(); i++)
+                            {
+                                //新增配件
+                                partsAddDto Dto = new partsAddDto()
+                                {
+                                    PartsName = strArr_CCPJ[i],//配件名称
+                                    PartsNum = strArr_CCPJNum[i],//配件数量
+                                    PartsType = "存储配件",//配件类型
+                                    InstallID = dto.Id,//新装表关联主表ID
+                                    Creator = dto.Updater,//更新人
+                                };
+                                var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                                entity_parts.Init();
+
+                                IDList.Add(entity_parts.Id);
+
+                                _context.parts.Add(entity_parts);
+                            }
+
+                            //存到主表
+                            var InstallCCPJID = "";
+                            foreach (var item_ID in IDList)
+                            {
+                                InstallCCPJID += item_ID + ",";
+                            }
+                            //去尾逗号
+                            entity.StorageAccessoriesID = InstallCCPJID.Substring(0, InstallCCPJID.LastIndexOf(","));
+                            entity.StorageAccessories = dto.StorageAccessories;
+                            entity.StorageAccessoriesNumber = dto.StorageAccessoriesNumber;
+
+                        }
+                        else
+                        {
+                            //单个新增配件
+                            //新增配件
+                            partsAddDto Dto = new partsAddDto()
+                            {
+                                PartsName = dto.StorageAccessories,//配件名称
+                                PartsNum = dto.StorageAccessoriesNumber,//配件数量
+                                PartsType = "存储配件",//配件类型
+                                InstallID = dto.Id,//新装表关联主表ID
+                                Creator = dto.Updater,//更新人
+                            };
+                            var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                            entity_parts.Init();
+
+                            _context.parts.Add(entity_parts);
+
+                            //存到主表
+                            entity.StorageAccessoriesID = entity_parts.Id;
+                            entity.StorageAccessories = dto.StorageAccessories;
+                            entity.StorageAccessoriesNumber = dto.StorageAccessoriesNumber;
+                        }
+                    }
+                    else
+                    {
+                        //当无配件时
+                        //更新主表
+                        entity.StorageAccessoriesID = "";//存储配件ID
+                        entity.StorageAccessories = null;//存储配件名称
+                        entity.StorageAccessoriesNumber = null;//存储配件数量
+
+                        //查出所有的存储配件
+                        var AllSelecctCCPJ = _context.parts.Where(x => !x.IsDeleted && x.InstallID == dto.Id && x.PartsType == "存储配件").ToList();
+
+                        //循环删除
+                        foreach (var item in AllSelecctCCPJ)
+                        {
+                            //删除
+                            var entities = _context.parts.Attach(item);
+                            //Remove()起到了标记当前对象为删除状态，可以删除
+                            _context.parts.Remove(item);
+                        }
+                    }
+                }
+
+                #endregion
+            }
+
+            var cksiminfoentitys = _context.CKSIMInfo.Where(u => u.InstallID == entity.Id);
+            foreach (var cksiminfoentity in cksiminfoentitys)
+            {
+                if (dto.OnThePlatform == "是" && dto.YNTechnologyScene == false && cksiminfoentity.CarInfoISComplete == true)
+                {
+                    cksiminfoentity.XTYNExamine = "已审核";//已审核
+                }
+                else
+                {
+                    cksiminfoentity.XTYNExamine = "未审核";//未审核
+                }
+
+
+            }
+
+
+
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 更新
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        public async Task<bool> ProcessAsync(InstallUpdateDto dto, string username)
+        {
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var entity = _context.Install.FirstOrDefault(u => u.Id == dto.Id);
+                entity.Iscomplete = dto.Iscomplete;
+                //【是否结单业务】：结单将数据添加到【财务管理-基础资料】
+                if (dto.Iscomplete == "是")
+                {
+                    entity.Coordinate = username;
+                    entity.JdDistributeLeafletsTime = DateTime.Now;
+                    //本来只有安装单进入基础资料表
+                    //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
+                    //if (entity.InstallationMode == "移装" || entity.InstallationMode == "平移" || entity.InstallationMode == "安装" || entity.InstallationMode == "对接+新安装" || entity.InstallationMode == "对接")
+                    //    await AddDateToBasicInformation(dto, username, entity);
+                    //else
+                    //    await AddFinanceOtherTasks(dto, username, entity);
+                }
+
+                if (dto.followup != null)
+                {
+                    if (entity.Historicalfollowup != null)
+                    {
+                        entity.Historicalfollowup = entity.Historicalfollowup + "\r\n" + dto.followup + "-" + username + "-" + DateTime.Now;
+                    }
+                    else
+                    {
+                        entity.Historicalfollowup = dto.followup + "-" + username + "-" + DateTime.Now;
+                    }
+                }
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 新装结单--安装模式--不为移装、平移、安装、对接+新安装、对接时；将此单存入“财务管理--其他任务”
+        /// </summary>
+        /// <returns></returns>
+        private async Task AddFinanceOtherTasks(string username, InstallEntity entity, CKSIMInfoEntity CKSIMInfo)
+        {
+            try
+            {
+                var basicInformationEntity = await _context.BasicInformation.OrderByDescending(u => u.CreateDateTime).FirstOrDefaultAsync(u => !u.IsDeleted && u.CostomerUnit == entity.Costomerunit);
+                string firstSignerId = null; //第一签约人ID
+                string firstSigner = null; //第一签约人姓名
+                DateTime? firstSigningTime = null; //第一签约时间
+                string departmentId = null; //部门ID
+                string departmentName = null; //部门名称
+                string businessId = null; //业务负责人ID
+                string business = entity.Bussiness; //业务负责人姓名
+
+                var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == entity.Bussiness); //获取业务负责人在用户表中的实体数据
+                if (null != userEntity)
+                {
+                    businessId = userEntity.Id;
+                    departmentId = userEntity.DepartmentId;
+                }
+
+                //客户单位在基础资料中若存在且安装单为行业车，则获取此条数据的第一签约人ID、第一签约人姓名、第一签约时间
+                if (null != basicInformationEntity && entity.CarType == "行业车")
+                {
+                    firstSignerId = basicInformationEntity.FirstSignerId;
+                    firstSigner = basicInformationEntity.FirstSigner;
+                    firstSigningTime = basicInformationEntity.FirstSigningTime;
+                }
+                else //若不存在，则第一签约人为安装任务中业务负责人、第一签约时间为此任务中安装日期
+                {
+                    firstSignerId = businessId;
+                    firstSigner = entity.Bussiness;
+                    firstSigningTime = entity.PlannedInstallationTime;
+                }
+
+                if (!string.IsNullOrEmpty(departmentId))
+                {
+                    var departmentsEntity = await _context.Departments.FirstOrDefaultAsync(x => x.Id == departmentId);
+                    if (null != departmentsEntity)
+                        departmentName = departmentsEntity.Name;
+                }
+
+                _context.FinanceOtherTask.Add(new FinanceOtherTaskEntity
+                {
+                    Id = Guid.NewGuid().ToString("N"),
+                    CreateDateTime = DateTime.Now,
+                    Creator = username,
+                    IsDeleted = false,
+                    InstallId = entity.Id,
+                    CKSIMInfoId = CKSIMInfo.Id,
+                    CarNum = CKSIMInfo.CarNum,
+                    SecondCarNum = CKSIMInfo.SecondCarNum,
+                    SelfMadeNumber = CKSIMInfo.SelfNumbering,
+                    CostomerUnit = entity.Costomerunit,
+                    CostomerType = entity.CostomerType,
+                    SimID = CKSIMInfo.SimNumber,
+                    TerminalID = CKSIMInfo.EquipmentID,
+                    FrameNumber = CKSIMInfo.FrameNumber,
+                    MotorCade = entity.SubjectionMotorcade,
+                    EquipmentName = CKSIMInfo.CKSimEquipment,
+                    InstallDate = CKSIMInfo.installTime,
+                    DepartmentId = departmentId,
+                    DepartmentName = departmentName,
+                    BusinessId = businessId,
+                    Business = business,
+                    FirstSignerId = firstSignerId,
+                    FirstSigner = firstSigner,
+                    FirstSigningTime = firstSigningTime,
+                    PlatformType = entity.PlatformName,
+                    ThisTimePayDate = null,
+                    NextTimePayDate = firstSigningTime,
+                    LastPayDate = null,
+                    UseState = "在网",
+                    UseStateDate = null,
+                    ContactMode = null,
+                    MarketFee = null,
+                    IsRead = false,
+                    Remarks = "",
+                    InstallationMode = entity.InstallationMode,//安装模式
+                    ServiceFee = entity.ServiceFee,//服务费
+                    ServiceFeeUnit = entity.ServiceFeeUnit,//服务费单位
+                    PaymentMode = entity.PaymentMode,//缴费方式
+                    InstallFee = entity.InstallFee,//安装费
+                    CarType = entity.CarType,
+                });
+            }
+            catch (Exception ex)
+            {
+                log.Error("新装结单其他任务：" + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 新装结单--安装模式为移装、平移、安装、对接+新安装、对接的数据，添加到基础资料表
+        /// </summary>
+        /// <returns></returns>
+        public async Task AddDateToBasicInformation(string username, InstallEntity entity, CKSIMInfoEntity CKSIMInfo)
+        {
+            try
+            {
+                var basicInformationEntity = await _context.BasicInformation.OrderByDescending(u => u.CreateDateTime).FirstOrDefaultAsync(u => !u.IsDeleted && u.CostomerUnit == entity.Costomerunit);
+                string firstSignerId = null; //第一签约人ID
+                string firstSigner = null; //第一签约人姓名
+                DateTime? firstSigningTime = null; //第一签约时间
+                string departmentId = null; //部门ID
+                string departmentName = null; //部门名称
+                string businessId = null; //业务负责人ID
+                string business = entity.Bussiness; //业务负责人姓名
+
+                var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == entity.Bussiness); //获取业务负责人在用户表中的实体数据
+                if (null != userEntity)
+                {
+                    businessId = userEntity.Id;
+                    departmentId = userEntity.DepartmentId;
+                }
+
+                //客户单位在基础资料中若存在且安装单为行业车，则获取此条数据的第一签约人ID、第一签约人姓名、第一签约时间
+                if (null != basicInformationEntity && entity.CarType == "行业车")
+                {
+                    firstSignerId = basicInformationEntity.FirstSignerId;
+                    firstSigner = basicInformationEntity.FirstSigner;
+                    firstSigningTime = basicInformationEntity.FirstSigningTime;
+                }
+                else //若不存在，则第一签约人为安装任务中业务负责人、第一签约时间为此任务中安装日期
+                {
+                    firstSignerId = businessId;
+                    firstSigner = entity.Bussiness;
+                    firstSigningTime = entity.PlannedInstallationTime;
+                }
+
+                if (!string.IsNullOrEmpty(departmentId))
+                {
+                    var departmentsEntity = await _context.Departments.FirstOrDefaultAsync(x => x.Id == departmentId);
+                    if (null != departmentsEntity)
+                        departmentName = departmentsEntity.Name;
+                }
+
+                _context.BasicInformation.Add(new BasicInformationEntity
+                {
+                    Id = Guid.NewGuid().ToString("N"),
+                    CreateDateTime = DateTime.Now,
+                    Creator = username,
+                    IsDeleted = false,
+                    InstallId = entity.Id,
+                    CKSIMInfoId = CKSIMInfo.Id,
+                    CarNum = CKSIMInfo.CarNum,
+                    SecondCarNum = CKSIMInfo.SecondCarNum,
+                    SelfMadeNumber = CKSIMInfo.SelfNumbering,
+                    CostomerUnit = entity.Costomerunit,
+                    CostomerType = entity.CostomerType,
+                    SimID = CKSIMInfo.SimNumber,
+                    TerminalID = CKSIMInfo.EquipmentID,
+                    FrameNumber = CKSIMInfo.FrameNumber,
+                    MotorCade = entity.SubjectionMotorcade,
+                    EquipmentName = CKSIMInfo.CKSimEquipment,
+                    InstallDate = CKSIMInfo.installTime,
+                    DepartmentId = departmentId,
+                    DepartmentName = departmentName,
+                    BusinessId = businessId,
+                    Business = business,
+                    EntryBusinessId = businessId,
+                    EntryBusiness = business,
+                    FirstSignerId = firstSignerId,
+                    FirstSigner = firstSigner,
+                    FirstSigningTime = firstSigningTime,
+                    PlatformType = entity.PlatformName,
+                    ThisTimePayDate = null,
+                    NextTimePayDate = firstSigningTime,
+                    LastPayDate = null,
+                    UseState = "在网",
+                    UseStateDate = null,
+                    ContactMode = null,
+                    MarketFee = null,
+                    IsRead = false,
+                    Remarks = "",
+                    InstallationMode = entity.InstallationMode,//安装模式
+                    ServiceFee = entity.ServiceFee,//服务费
+                    ServiceFeeUnit = entity.ServiceFeeUnit,//服务费单位
+                    PaymentMode = entity.PaymentMode,//缴费方式
+                    InstallFee = entity.InstallFee,//安装费
+                    CarType = entity.CarType,
+                });
+            }
+            catch (Exception ex)
+            {
+                log.Error("新装结单基础资料：" + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 协调审核
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// /// <param name="username">用户名</param>
+        /// <returns></returns>
+        public async Task<CKSIMInfoEntity> ExamineAsync(InstallCKSIMInfoDto dto, string id, string username)
+        {
+            var data = await _context.CKSIMInfo.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                data.ShCoordinate = username;
+                data.ShCompleteTime = DateTime.Now;
+                data.XTYNExamine = "已审核";
+                data.CarNum = dto.CarNum;
+                data.EquipmentID = dto.EquipmentID;
+                data.SimNumber = dto.SimNumber;
+                data.FrameNumber = dto.FrameNumber;
+                data.CKSimEquipment = dto.CKEquipment;
+                data.CKSimEquipmentNumber = dto.CKEquipmentNumber;
+                data.RegularAccessories = dto.CKRegularAccessories;
+                data.RegularAccessoriesNumber = dto.CKRegularAccessoriesNumber;
+                data.CameraAccessories = dto.CKCameraAccessories;
+                data.CameraAccessoriesNumber = dto.CKCameraAccessoriesNumber;
+                data.StorageAccessories = dto.CKStorageAccessories;
+                data.StorageAccessoriesNumber = dto.CKStorageAccessoriesNumber;
+                data.ContractNo = dto.ContractNo;
+                data.CertificateNo = dto.CertificateNo;
+                data.CollectionOrNot = dto.CollectionOrNot;
+                data.AmountCollected = dto.AmountCollected;
+                var installdata = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == data.InstallID);
+                if (installdata.ShStartTime == null)
+                {
+                    installdata.ShStartTime = data.ShCompleteTime;
+                }
+                //本来只有安装单进入基础资料表
+                //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
+                if (installdata.InstallationMode == "移装" || installdata.InstallationMode == "平移" || installdata.InstallationMode == "安装" || installdata.InstallationMode == "对接+新安装" || installdata.InstallationMode == "对接")
+                    await AddDateToBasicInformation(username, installdata, data);
+                else
+                    await AddFinanceOtherTasks(username, installdata, data);
+
+                await _context.SaveChangesAsync();
+
+                transaction.Commit();
+            }
+
+            return data;
+        }
+
+        /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        public async Task<InstallDto> FindAsync(string id)
+        {
+            var entity = await _context.Install.FirstOrDefaultAsync(u => u.Id == id);
+            var dto = _mapper.Map<InstallEntity, InstallDto>(entity);
+            dto.PlannedInstallationTimeString = entity.PlannedInstallationTime != null ? Convert.ToDateTime(entity.PlannedInstallationTime).ToString("yyyy-MM-dd") : "";
+
+
+            //-------读取配件表为查询数据来源------
+            var partsSB = _context.parts.Where(x => !x.IsDeleted && x.InstallID == id && x.PartsType == "设备").ToList();
+            var SBName = "";
+            var SBNum = "";
+            foreach (var item in partsSB)
+            {
+                SBName += item.PartsName + ",";
+                SBNum += item.PartsNum + ",";
+            }
+            dto.Equipment = SBName;
+            dto.EquipmentNumber = SBNum;
+
+            var partsCGPJ = _context.parts.Where(x => !x.IsDeleted && x.InstallID == id && x.PartsType == "常规配件").ToList();
+            var CGPJName = "";
+            var CGPJNum = "";
+            foreach (var item in partsCGPJ)
+            {
+                CGPJName += item.PartsName + ",";
+                CGPJNum += item.PartsNum + ",";
+            }
+            dto.RegularAccessories = CGPJName;
+            dto.RegularAccessoriesNumber = CGPJNum;
+
+            var partsSXTPJ = _context.parts.Where(x => !x.IsDeleted && x.InstallID == id && x.PartsType == "摄像头配件").ToList();
+            var SXTPJName = "";
+            var SXTPJNum = "";
+            foreach (var item in partsSXTPJ)
+            {
+                SXTPJName += item.PartsName + ",";
+                SXTPJNum += item.PartsNum + ",";
+            }
+            dto.CameraAccessories = SXTPJName;
+            dto.CameraAccessoriesNumber = SXTPJNum;
+
+            var partsCCSB = _context.parts.Where(x => !x.IsDeleted && x.InstallID == id && x.PartsType == "存储配件").ToList();
+            var CCPJName = "";
+            var CCPJNum = "";
+            foreach (var item in partsCCSB)
+            {
+                CCPJName += item.PartsName + ",";
+                CCPJNum += item.PartsNum + ",";
+            }
+            dto.StorageAccessories = CCPJName;
+            dto.StorageAccessoriesNumber = CCPJNum;
+
+            return dto;
+        }
+
+
+        /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        public async Task<InstallCKSIMInfoDto> SelectProcessFindAsync(string id)
+        {
+            var cksiminfoentity = await _context.CKSIMInfo.FirstOrDefaultAsync(u => u.Id == id);
+            var installentity = await _context.Install.FirstOrDefaultAsync(u => u.Id == cksiminfoentity.InstallID);
+            InstallCKSIMInfoDto dto = new InstallCKSIMInfoDto();
+            dto.Id = cksiminfoentity.Id;
+            dto.InstallID = installentity.Id;
+            dto.Bussiness = installentity.Bussiness;
+            dto.CostomerName = installentity.CostomerName;
+            dto.ContactTel = installentity.ContactTel;
+            dto.VehicleOwnerTel = installentity.VehicleOwnerTel;
+            dto.Costomerunit = installentity.Costomerunit;
+            dto.InstallArea = installentity.InstallArea;
+            dto.InstallAddress = installentity.InstallAddress;
+            dto.CostomerType = installentity.CostomerType;
+            dto.Equipment = installentity.Equipment;
+            dto.RegularAccessories = installentity.RegularAccessories;
+            dto.CameraAccessories = installentity.CameraAccessories;
+            dto.StorageAccessories = installentity.StorageAccessories;
+            dto.EquipmentNumber = installentity.EquipmentNumber;
+            dto.RegularAccessoriesNumber = installentity.RegularAccessoriesNumber;
+            dto.CameraAccessoriesNumber = installentity.CameraAccessoriesNumber;
+            dto.StorageAccessoriesNumber = installentity.StorageAccessoriesNumber;
+            dto.CKRemarks = installentity.CKRemarks;
+            dto.PTRemarks = installentity.PTRemarks;
+            dto.InstallationMode = installentity.InstallationMode;
+            dto.InstallationStandard = installentity.InstallationStandard;
+            dto.SiteRequirements = installentity.SiteRequirements;
+            dto.CustomerPayment = installentity.CustomerPayment;
+            dto.Attention = installentity.Attention;
+            dto.NewAndOldCostomer = installentity.NewAndOldCostomer;
+            dto.NewAccount = installentity.NewAccount;
+            dto.JoinAccount = installentity.JoinAccount;
+            dto.JoinPlatform = installentity.JoinPlatform;
+            dto.SubjectionMotorcade = installentity.SubjectionMotorcade;
+            dto.PlanInstalledQuantity = installentity.PlanInstalledQuantity;
+            dto.PlatformRequirement = installentity.PlatformRequirement;
+            dto.VehicleContact = installentity.VehicleContact;
+            dto.followup = installentity.followup;
+            dto.Historicalfollowup = installentity.Historicalfollowup;
+
+            dto.PlannedInstallationTimeString = installentity.PlannedInstallationTime != null ? Convert.ToDateTime(installentity.PlannedInstallationTime).ToString("yyyy-MM-dd") : "";
+            dto.CarNum = cksiminfoentity.CarNum;
+            dto.EquipmentID = cksiminfoentity.EquipmentID;
+            dto.SimNumber = cksiminfoentity.SimNumber;
+            dto.OilNeedle = cksiminfoentity.OilNeedle;
+            dto.FrameNumber = cksiminfoentity.FrameNumber;
+            dto.ContractNo = cksiminfoentity.ContractNo;
+            dto.CertificateNo = cksiminfoentity.CertificateNo;
+            dto.CKEquipment = cksiminfoentity.CKSimEquipment;
+            dto.CKRegularAccessories = cksiminfoentity.RegularAccessories;
+            dto.CKCameraAccessories = cksiminfoentity.CameraAccessories;
+            dto.CKStorageAccessories = cksiminfoentity.StorageAccessories;
+            dto.CKEquipmentNumber = cksiminfoentity.CKSimEquipmentNumber;
+            dto.CKRegularAccessoriesNumber = cksiminfoentity.RegularAccessoriesNumber;
+            dto.CKCameraAccessoriesNumber = cksiminfoentity.CameraAccessoriesNumber;
+            dto.CKStorageAccessoriesNumber = cksiminfoentity.StorageAccessoriesNumber;
+            dto.OaOperator = installentity.OaOperator;
+            dto.XTYNExamine = cksiminfoentity.XTYNExamine;
+            dto.Ordertimestring = installentity.Ordertime != null ? Convert.ToDateTime(installentity.Ordertime).ToString("yyyy-MM-dd") : "";
+            dto.CkOperator = cksiminfoentity.CkOperator;
+            dto.CkCompleteTimestring = cksiminfoentity.CkCompleteTime != null ? Convert.ToDateTime(cksiminfoentity.CkCompleteTime).ToString("yyyy-MM-dd") : "";
+            dto.PdCoordinate = cksiminfoentity.PdCoordinate;
+            dto.XTDistributeLeafletsTimestring = cksiminfoentity.XTDistributeLeafletsTime != null ? Convert.ToDateTime(cksiminfoentity.XTDistributeLeafletsTime).ToString("yyyy-MM-dd") : "";
+            dto.XMPerson = cksiminfoentity.XMPerson;
+            dto.TechnicalService = cksiminfoentity.TechnicalService;
+            dto.JFCompleteTimestring = cksiminfoentity.JFCompleteTime != null ? Convert.ToDateTime(cksiminfoentity.JFCompleteTime).ToString("yyyy-MM-dd") : "";
+            dto.PtOperator = cksiminfoentity.PtOperator;
+            dto.PtCompleteTimestring = cksiminfoentity.PtCompleteTime != null ? Convert.ToDateTime(cksiminfoentity.PtCompleteTime).ToString("yyyy-MM-dd") : "";
+            dto.Coordinate = installentity.Coordinate;
+            dto.JdDistributeLeafletsTimestring = installentity.JdDistributeLeafletsTime != null ? Convert.ToDateTime(installentity.JdDistributeLeafletsTime).ToString("yyyy-MM-dd") : "";
+            dto.ShCoordinate = cksiminfoentity.ShCoordinate;
+            dto.ShCompleteTimestring = cksiminfoentity.ShCompleteTime != null ? Convert.ToDateTime(cksiminfoentity.ShCompleteTime).ToString("yyyy-MM-dd") : "";
+            dto.JSYNComplete = cksiminfoentity.JSYNComplete;
+            dto.InstallersPeople = cksiminfoentity.InstallersPeople;
+            dto.CollectionOrNot = cksiminfoentity.CollectionOrNot;
+            dto.AmountCollected = Math.Round(Convert.ToDecimal(cksiminfoentity.AmountCollected),2);
+            dto.installTimestring = cksiminfoentity.installTime != null ? Convert.ToDateTime(cksiminfoentity.installTime).ToString("yyyy-MM-dd") : "";
+            dto.installLevel = cksiminfoentity.installLevel;
+            dto.installLevelRegion = cksiminfoentity.installLevelRegion;
+            dto.VehicleUserPhone = cksiminfoentity.VehicleUserPhone;
+            dto.VehicleUserInstallAddress = cksiminfoentity.InstallAddress;
+            dto.AbnormalRegister = cksiminfoentity.AbnormalRegister;
+            dto.JFYNWCAZ = cksiminfoentity.JFSFWCAZ;
+            dto.JFRemarks = cksiminfoentity.JFRemarks;
+            dto.CarInfoISComplete = cksiminfoentity.CarInfoISComplete;
+            dto.OnThePlatform = installentity.OnThePlatform;
+            dto.YNTechnologyScene = installentity.YNTechnologyScene;
+
+            return dto;
+        }
+
+        /// <summary>
+        /// 更新
+        /// </summary>
+        /// <param name="id">安装信息</param>
+        /// <returns></returns>
+        public async Task<bool> SelectProcessUpdateAsync(InstallCKSIMInfoDto dto)
+        {
+            var cksiminfoentity = await _context.CKSIMInfo.FirstOrDefaultAsync(u => u.Id == dto.Id);
+            var installentity = await _context.Install.FirstOrDefaultAsync(u => u.Id == cksiminfoentity.InstallID);
+            cksiminfoentity.Id = dto.Id;
+            cksiminfoentity.CarNum = dto.CarNum;
+            cksiminfoentity.EquipmentID = dto.EquipmentID;
+            cksiminfoentity.SimNumber = dto.SimNumber;
+            cksiminfoentity.OilNeedle = dto.OilNeedle;
+            cksiminfoentity.FrameNumber = dto.FrameNumber;
+            cksiminfoentity.ContractNo = dto.ContractNo;
+            cksiminfoentity.CertificateNo = dto.CertificateNo;
+            cksiminfoentity.CKSimEquipment = dto.CKEquipment;
+            cksiminfoentity.RegularAccessories = dto.CKRegularAccessories;
+            cksiminfoentity.CameraAccessories = dto.CKCameraAccessories;
+            cksiminfoentity.StorageAccessories = dto.CKStorageAccessories;
+            cksiminfoentity.CKSimEquipmentNumber = dto.CKEquipmentNumber;
+            cksiminfoentity.RegularAccessoriesNumber = dto.CKRegularAccessoriesNumber;
+            cksiminfoentity.CameraAccessoriesNumber = dto.CKCameraAccessoriesNumber;
+            cksiminfoentity.StorageAccessoriesNumber = dto.CKStorageAccessoriesNumber;
+            cksiminfoentity.InstallersPeople = dto.InstallersPeople;
+            cksiminfoentity.CollectionOrNot = dto.CollectionOrNot;
+            cksiminfoentity.AmountCollected = dto.AmountCollected;
+            cksiminfoentity.AbnormalRegister = dto.AbnormalRegister;
+            cksiminfoentity.JFRemarks = dto.JFRemarks;
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 批量逻辑删除
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <returns></returns>
+        public async Task<bool> DeleteAsync(IEnumerable<string> ids)
+        {
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var entities = _context.Install.Where(item => ids.Contains(item.Id));
+                entities.ForEach(item => item.IsDeleted = true);
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                var iaEntities = _context.CKSIMInfo.Where(item => ids.Contains(item.InstallID));
+                if (null != iaEntities && iaEntities.Count() > 0)
+                {
+                    iaEntities.ForEach(item => item.IsDeleted = true);
+                    boolFlag = await _context.SaveChangesAsync() > 0;
+                }
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
+
+        public PagedResult<InstallDto> SelectList(InstallFilters filters, IEnumerable<InstallDto> querySelect, List<InstallEntity> queryList)
+        {
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                querySelect = querySelect.OrderByDescending(x => x.CreateDateTime);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    querySelect = querySelect.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                }
+                else
+                {
+                    querySelect = querySelect.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                }
+            }
+            querySelect = querySelect.Skip(skip).Take(filters.rows).ToList();
+            return new PagedResult<InstallDto>
+            {
+                rows = querySelect.ToList(),
+                records = queryList.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
+        /// 分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<InstallDto>> SearchAsync(InstallFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<InstallDto>(1, 0);
+
+            //默认显示未结单数据
+            var query = _context.Install.Where(item => !item.IsDeleted && item.Iscomplete != "是");
+
+            if (filters.keywords.IsNotBlank())
+            {
+                query = query.Where(x => x.Id.Contains(filters.keywords));
+            }
+            if (filters.carNum.IsNotBlank())
+            {
+                var CKSIMInfo_InstallID = (from c in _context.CKSIMInfo where !c.IsDeleted && c.CarNum == filters.carNum select c.InstallID).ToArray();
+                query = query.Where(x => CKSIMInfo_InstallID.Contains(x.Id));
+            }
+            if (filters.equipmentID.IsNotBlank())
+            {
+                var CKSIMInfo_InstallID1 = (from c in _context.CKSIMInfo where !c.IsDeleted && c.EquipmentID == filters.equipmentID select c.InstallID).ToArray();
+                query = query.Where(x => CKSIMInfo_InstallID1.Contains(x.Id));
+
+            }
+            if (filters.FrameNumber.IsNotBlank())
+            {
+                var CKSIMInfo_InstallID2 = (from c in _context.CKSIMInfo where !c.IsDeleted && c.FrameNumber == filters.FrameNumber select c.InstallID).ToArray();
+
+                query = query.Where(x => CKSIMInfo_InstallID2.Contains(x.Id));
+
+            }
+            if (filters.bussiness.IsNotBlank())
+            {
+                query = query.Where(x => x.Bussiness.Contains(filters.bussiness));
+            }
+            if (filters.costomerunit.IsNotBlank())
+            {
+                query = query.Where(x => x.Costomerunit.Contains(filters.costomerunit));
+            }
+            if (filters.costomerName.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerName.Contains(filters.costomerName));
+            }
+            if (filters.costomerType.IsNotBlank())
+            {
+                var type_costomerType = await _context.Type.FirstOrDefaultAsync(m => m.Id == filters.costomerType);
+                query = query.Where(x => x.CostomerType.Contains(type_costomerType.TypeName));
+            }
+            if (filters.isdistributeLeaflets.IsNotBlank())
+            {
+                query = query.Where(x => x.IsdistributeLeaflets.Contains(filters.isdistributeLeaflets));
+            }
+            if (filters.xJAreaName.IsNotBlank())
+            {
+                query = query.Where(x => x.xJAreaName == filters.xJAreaName);
+            }
+            if (filters.installArea.IsNotBlank())
+            {
+                var type_areaName = await _context.DistributionArea.FirstOrDefaultAsync(m => m.Id == filters.installArea);
+                query = query.Where(x => x.InstallArea.Contains(type_areaName.AreaName));
+            }
+            if (filters.startInstallationTime != null)
+            {
+                query = query.Where(x => x.StartInstallationTime >= filters.startInstallationTime);
+            }
+            if (filters.startInstallationTime_end != null)
+            {
+                DateTime aa = new DateTime();
+                aa = DateTime.Parse(filters.startInstallationTime_end.ToString());
+                aa = aa.AddHours(23);
+                aa = aa.AddMinutes(59);
+                aa = aa.AddSeconds(59);
+
+                query = query.Where(x => x.StartInstallationTime <= aa);
+            }
+            if (filters.ordertime != null)
+            {
+
+
+                query = query.Where(x => x.Ordertime >= filters.ordertime);
+            }
+            if (filters.ordertime_end != null)
+            {
+                DateTime aa = new DateTime();
+                aa = DateTime.Parse(filters.ordertime_end.ToString());
+                aa = aa.AddHours(23);
+                aa = aa.AddMinutes(59);
+                aa = aa.AddSeconds(59);
+
+
+                query = query.Where(x => x.Ordertime <= aa);
+            }
+            //是否查阅
+            if (filters.YNConsult == "未阅")
+            {
+                query = query.Where(x => x.YNConsult == filters.YNConsult);
+            }
+            //数量是否异常
+            if (filters.NumberYNAbnormal == "数量异常")
+            {
+                query = query.Where(x => x.NumberYNAbnormal == filters.NumberYNAbnormal);
+            }
+
+            var queryList = query.ToList();
+            var querySelect = queryList.Select(x => new InstallDto
+            {
+                Bussiness = x.Bussiness,
+                CostomerName = x.CostomerName,
+                ContactTel = x.ContactTel,
+                VehicleOwnerTel = x.VehicleOwnerTel,
+                Costomerunit = x.Costomerunit,
+                InstallArea = x.InstallArea,
+                InstallAddress = x.InstallAddress,
+                CostomerType = x.CostomerType,
+                Equipment = x.Equipment,
+                RegularAccessories = x.RegularAccessories,
+                CameraAccessories = x.CameraAccessories,
+                StorageAccessories = x.StorageAccessories,
+                InstallationMode = x.InstallationMode,
+                InstallationStandard = x.InstallationStandard,
+                SiteRequirements = x.SiteRequirements,
+                CustomerPayment = x.CustomerPayment,
+                PlannedInstallationTime = x.PlannedInstallationTime,
+                PlannedInstallationTimeString = Convert.ToDateTime(x.PlannedInstallationTime).ToString("yyyy-MM-dd"),//计划安装时间string
+                InstalledQuantity = x.InstalledQuantity,
+                Attention = x.Attention,
+                XZRemarks = x.XZRemarks,
+                XZISTH = x.XZISTH,
+                EquipmentNumber = x.EquipmentNumber,
+                RegularAccessoriesNumber = x.RegularAccessoriesNumber,
+                CameraAccessoriesNumber = x.CameraAccessoriesNumber,
+                StorageAccessoriesNumber = x.StorageAccessoriesNumber,
+                PlannedCSTime = x.PlannedCSTime,
+                CompleteStock = x.CompleteStock,
+                ExpectedArrivalTime = x.ExpectedArrivalTime,
+                CKRemarks = x.CKRemarks,
+                CKISTH = x.CKISTH,
+                NewAndOldCostomer = x.NewAndOldCostomer,
+                NewAccount = x.NewAccount,
+                JoinAccount = x.JoinAccount,
+                JoinPlatform = x.JoinPlatform,
+                SubjectionMotorcade = x.SubjectionMotorcade,
+                FrameNumber = x.FrameNumber,
+                PlanInstalledQuantity = x.PlanInstalledQuantity,
+                StartInstallationTime = x.StartInstallationTime,
+                StartInstallationTimestring = x.StartInstallationTime != null ? Convert.ToDateTime(x.StartInstallationTime).ToString("yyyy-MM-dd") : "",
+                Ordertime = x.Ordertime,
+                Ordertimestring = Convert.ToDateTime(x.Ordertime).ToString("yyyy-MM-dd"),//下单时间string
+                followup = x.followup,
+                Historicalfollowup = x.Historicalfollowup,
+                IsStock = x.IsStock,
+                IsdistributeLeaflets = x.IsdistributeLeaflets,
+                OnThePlatform = x.OnThePlatform,
+                PTRemarks = x.PTRemarks,
+                PTISTH = x.PTISTH,
+                Id = x.Id,
+                CreateDateTime = x.CreateDateTime,
+                Creator = x.Creator,
+                Updater = x.Updater,
+                UpdateTime = x.UpdateTime,
+                IsDeleted = x.IsDeleted,
+                YNConsult = x.YNConsult,//是否已阅
+                YNConsultText = x.YNConsult,//查阅显示
+                YNUnlocking = x.YNUnlocking,//是否解锁
+                NumberYNAbnormal = x.NumberYNAbnormal//数量是否异常
+
+            });
+
+            return SelectList(filters, querySelect, queryList);
+        }
+
+
+        /// <summary>
+        /// 分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        /// 系统首页-【安装】数据看板
+        public async Task<PagedResult<InstallDto>> SearchAsyncKB(InstallFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<InstallDto>(1, 0);
+
+            var query = _context.Install.Where(item => !item.IsDeleted);
+
+            #region---------过滤条件-----------
+            if (filters.keywords.IsNotBlank())
+            {
+                query = query.Where(x => x.Id.Contains(filters.keywords));
+            }
+            //是否安排安装
+            if (filters.isdistributeLeaflets.IsNotBlank())
+            {
+                query = query.Where(x => x.IsdistributeLeaflets.Contains(filters.isdistributeLeaflets) && x.YNTechnologyScene == true);
+            }
+            if (filters.xJAreaName.IsNotBlank())
+            {
+                query = query.Where(x => x.xJAreaName == filters.xJAreaName);
+            }
+            //是否查阅
+            if (filters.YNConsult == "未阅")
+            {
+                query = query.Where(x => x.YNConsult == filters.YNConsult);
+            }
+            //数量是否异常
+            if (filters.NumberYNAbnormal == "数量异常")
+            {
+                query = query.Where(x => x.NumberYNAbnormal == filters.NumberYNAbnormal);
+            }
+
+            if (filters.costomerName.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerName == filters.costomerName);
+            }
+
+            if (filters.costomerunit.IsNotBlank())
+            {
+                query = query.Where(x => x.Costomerunit == filters.costomerunit);
+            }
+
+            if (filters.costomerType.IsNotBlank())
+            {
+                var Type = await _context.Type.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.costomerType);
+                query = query.Where(x => x.CostomerType == Type.TypeName);
+            }
+
+            if (filters.bussiness.IsNotBlank())
+            {
+                query = query.Where(x => x.Bussiness == filters.bussiness);
+            }
+
+            if (filters.installArea.IsNotBlank())
+            {
+                query = query.Where(x => x.InstallArea == filters.installArea);
+            }
+
+            if (filters.startInstallationTime != null)
+            {
+                DateTime aa = new DateTime();
+                aa = DateTime.Parse(filters.startInstallationTime.ToString());
+                aa = aa.AddHours(23);
+                aa = aa.AddMinutes(59);
+                aa = aa.AddSeconds(59);
+
+                query = query.Where(x => x.StartInstallationTime >= aa);
+            }
+
+            if (filters.startInstallationTime_end != null)
+            {
+                DateTime aa = new DateTime();
+                aa = DateTime.Parse(filters.startInstallationTime_end.ToString());
+                aa = aa.AddHours(23);
+                aa = aa.AddMinutes(59);
+                aa = aa.AddSeconds(59);
+
+                query = query.Where(x => x.StartInstallationTime <= aa);
+            }
+
+            if (filters.plannedInstallationTime != null)
+            {
+                DateTime aa = new DateTime();
+                aa = DateTime.Parse(filters.plannedInstallationTime.ToString());
+                aa = aa.AddHours(23);
+                aa = aa.AddMinutes(59);
+                aa = aa.AddSeconds(59);
+
+                query = query.Where(x => x.PlannedInstallationTime >= aa);
+            }
+
+            if (filters.plannedInstallationTime_end != null)
+            {
+                DateTime aa = new DateTime();
+                aa = DateTime.Parse(filters.plannedInstallationTime_end.ToString());
+                aa = aa.AddHours(23);
+                aa = aa.AddMinutes(59);
+                aa = aa.AddSeconds(59);
+
+                query = query.Where(x => x.PlannedInstallationTime <= aa);
+            }
+
+            #endregion
+
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                return await query.OrderByDescending(x => x.CreateDateTime)
+                .Select(x => new InstallDto
+                {
+                    Bussiness = x.Bussiness,
+                    CostomerName = x.CostomerName,
+                    ContactTel = x.ContactTel,
+                    VehicleOwnerTel = x.VehicleOwnerTel,
+                    Costomerunit = x.Costomerunit,
+                    InstallArea = x.InstallArea,
+                    InstallAddress = x.InstallAddress,
+                    CostomerType = x.CostomerType,
+                    Equipment = x.Equipment,
+                    RegularAccessories = x.RegularAccessories,
+                    CameraAccessories = x.CameraAccessories,
+                    StorageAccessories = x.StorageAccessories,
+                    InstallationMode = x.InstallationMode,
+                    InstallationStandard = x.InstallationStandard,
+                    SiteRequirements = x.SiteRequirements,
+                    CustomerPayment = x.CustomerPayment,
+                    PlannedInstallationTime = x.PlannedInstallationTime,
+                    PlannedInstallationTimeString = Convert.ToDateTime(x.PlannedInstallationTime).ToString("yyyy-MM-dd"),//计划安装时间string
+                    InstalledQuantity = x.InstalledQuantity,
+                    Attention = x.Attention,
+                    XZRemarks = x.XZRemarks,
+                    XZISTH = x.XZISTH,
+                    EquipmentNumber = x.EquipmentNumber,
+                    RegularAccessoriesNumber = x.RegularAccessoriesNumber,
+                    CameraAccessoriesNumber = x.CameraAccessoriesNumber,
+                    StorageAccessoriesNumber = x.StorageAccessoriesNumber,
+                    PlannedCSTime = x.PlannedCSTime,
+                    CompleteStock = x.CompleteStock,
+                    ExpectedArrivalTime = x.ExpectedArrivalTime,
+                    CKRemarks = x.CKRemarks,
+                    CKISTH = x.CKISTH,
+                    NewAndOldCostomer = x.NewAndOldCostomer,
+                    NewAccount = x.NewAccount,
+                    JoinAccount = x.JoinAccount,
+                    JoinPlatform = x.JoinPlatform,
+                    SubjectionMotorcade = x.SubjectionMotorcade,
+                    FrameNumber = x.FrameNumber,
+                    PlanInstalledQuantity = x.PlanInstalledQuantity,
+                    StartInstallationTime = x.StartInstallationTime,
+
+                    StartInstallationTimestring = x.StartInstallationTime != null ? Convert.ToDateTime(x.StartInstallationTime).ToString("yyyy-MM-dd") : "",
+                    Ordertime = x.Ordertime,
+                    Ordertimestring = Convert.ToDateTime(x.Ordertime).ToString("yyyy-MM-dd"),//下单时间string
+                    followup = x.followup,
+                    Historicalfollowup = x.Historicalfollowup,
+                    IsStock = x.IsStock,
+                    IsdistributeLeaflets = x.IsdistributeLeaflets,
+                    OnThePlatform = x.OnThePlatform,
+                    PTRemarks = x.PTRemarks,
+                    PTISTH = x.PTISTH,
+                    Id = x.Id,
+                    CreateDateTime = x.CreateDateTime,
+                    Creator = x.Creator,
+                    Updater = x.Updater,
+                    UpdateTime = x.UpdateTime,
+                    IsDeleted = x.IsDeleted,
+                    YNConsult = x.YNConsult,//是否已阅
+                    YNConsultText = x.YNConsult,//查阅显示
+                    YNUnlocking = x.YNUnlocking,//是否解锁
+                    NumberYNAbnormal = x.NumberYNAbnormal,//数量是否异常
+
+                }).PagingAsync(filters.page, filters.rows);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    return await query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
+                    .Select(x => new InstallDto
+                    {
+                        Bussiness = x.Bussiness,
+                        CostomerName = x.CostomerName,
+                        ContactTel = x.ContactTel,
+                        VehicleOwnerTel = x.VehicleOwnerTel,
+                        Costomerunit = x.Costomerunit,
+                        InstallArea = x.InstallArea,
+                        InstallAddress = x.InstallAddress,
+                        CostomerType = x.CostomerType,
+                        Equipment = x.Equipment,
+                        RegularAccessories = x.RegularAccessories,
+                        CameraAccessories = x.CameraAccessories,
+                        StorageAccessories = x.StorageAccessories,
+                        InstallationMode = x.InstallationMode,
+                        InstallationStandard = x.InstallationStandard,
+                        SiteRequirements = x.SiteRequirements,
+                        CustomerPayment = x.CustomerPayment,
+                        PlannedInstallationTime = x.PlannedInstallationTime,
+                        PlannedInstallationTimeString = Convert.ToDateTime(x.PlannedInstallationTime).ToString("yyyy-MM-dd"),//计划安装时间string
+                        InstalledQuantity = x.InstalledQuantity,
+                        Attention = x.Attention,
+                        XZRemarks = x.XZRemarks,
+                        XZISTH = x.XZISTH,
+                        EquipmentNumber = x.EquipmentNumber,
+                        RegularAccessoriesNumber = x.RegularAccessoriesNumber,
+                        CameraAccessoriesNumber = x.CameraAccessoriesNumber,
+                        StorageAccessoriesNumber = x.StorageAccessoriesNumber,
+                        PlannedCSTime = x.PlannedCSTime,
+                        CompleteStock = x.CompleteStock,
+                        ExpectedArrivalTime = x.ExpectedArrivalTime,
+                        CKRemarks = x.CKRemarks,
+                        CKISTH = x.CKISTH,
+                        NewAndOldCostomer = x.NewAndOldCostomer,
+                        NewAccount = x.NewAccount,
+                        JoinAccount = x.JoinAccount,
+                        JoinPlatform = x.JoinPlatform,
+                        SubjectionMotorcade = x.SubjectionMotorcade,
+                        FrameNumber = x.FrameNumber,
+                        PlanInstalledQuantity = x.PlanInstalledQuantity,
+                        StartInstallationTime = x.StartInstallationTime,
+                        StartInstallationTimestring = x.StartInstallationTime != null ? Convert.ToDateTime(x.StartInstallationTime).ToString("yyyy-MM-dd") : "",
+                        Ordertime = x.Ordertime,
+                        Ordertimestring = Convert.ToDateTime(x.Ordertime).ToString("yyyy-MM-dd"),//下单时间string
+                        followup = x.followup,
+                        Historicalfollowup = x.Historicalfollowup,
+                        IsStock = x.IsStock,
+                        IsdistributeLeaflets = x.IsdistributeLeaflets,
+                        OnThePlatform = x.OnThePlatform,
+                        PTRemarks = x.PTRemarks,
+                        PTISTH = x.PTISTH,
+                        Id = x.Id,
+                        CreateDateTime = x.CreateDateTime,
+                        Creator = x.Creator,
+                        Updater = x.Updater,
+                        UpdateTime = x.UpdateTime,
+                        IsDeleted = x.IsDeleted,
+                        YNConsult = x.YNConsult,//是否已阅
+                        YNConsultText = x.YNConsult,//查阅显示
+                        YNUnlocking = x.YNUnlocking,//是否解锁
+                        NumberYNAbnormal = x.NumberYNAbnormal,//数量是否异常
+
+                    }).PagingAsync(filters.page, filters.rows);
+                }
+                else
+                {
+                    return await query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
+                    .Select(x => new InstallDto
+                    {
+                        Bussiness = x.Bussiness,
+                        CostomerName = x.CostomerName,
+                        ContactTel = x.ContactTel,
+                        VehicleOwnerTel = x.VehicleOwnerTel,
+                        Costomerunit = x.Costomerunit,
+                        InstallArea = x.InstallArea,
+                        InstallAddress = x.InstallAddress,
+                        CostomerType = x.CostomerType,
+                        Equipment = x.Equipment,
+                        RegularAccessories = x.RegularAccessories,
+                        CameraAccessories = x.CameraAccessories,
+                        StorageAccessories = x.StorageAccessories,
+                        InstallationMode = x.InstallationMode,
+                        InstallationStandard = x.InstallationStandard,
+                        SiteRequirements = x.SiteRequirements,
+                        CustomerPayment = x.CustomerPayment,
+                        PlannedInstallationTime = x.PlannedInstallationTime,
+                        PlannedInstallationTimeString = Convert.ToDateTime(x.PlannedInstallationTime).ToString("yyyy-MM-dd"),//计划安装时间string
+                        InstalledQuantity = x.InstalledQuantity,
+                        Attention = x.Attention,
+                        XZRemarks = x.XZRemarks,
+                        XZISTH = x.XZISTH,
+                        EquipmentNumber = x.EquipmentNumber,
+                        RegularAccessoriesNumber = x.RegularAccessoriesNumber,
+                        CameraAccessoriesNumber = x.CameraAccessoriesNumber,
+                        StorageAccessoriesNumber = x.StorageAccessoriesNumber,
+                        PlannedCSTime = x.PlannedCSTime,
+                        CompleteStock = x.CompleteStock,
+                        ExpectedArrivalTime = x.ExpectedArrivalTime,
+                        CKRemarks = x.CKRemarks,
+                        CKISTH = x.CKISTH,
+                        NewAndOldCostomer = x.NewAndOldCostomer,
+                        NewAccount = x.NewAccount,
+                        JoinAccount = x.JoinAccount,
+                        JoinPlatform = x.JoinPlatform,
+                        SubjectionMotorcade = x.SubjectionMotorcade,
+                        FrameNumber = x.FrameNumber,
+                        PlanInstalledQuantity = x.PlanInstalledQuantity,
+                        StartInstallationTime = x.StartInstallationTime,
+                        StartInstallationTimestring = x.StartInstallationTime != null ? Convert.ToDateTime(x.StartInstallationTime).ToString("yyyy-MM-dd") : "",
+                        Ordertime = x.Ordertime,
+                        Ordertimestring = Convert.ToDateTime(x.Ordertime).ToString("yyyy-MM-dd"),//下单时间string
+                        followup = x.followup,
+                        Historicalfollowup = x.Historicalfollowup,
+                        IsStock = x.IsStock,
+                        IsdistributeLeaflets = x.IsdistributeLeaflets,
+                        OnThePlatform = x.OnThePlatform,
+                        PTRemarks = x.PTRemarks,
+                        PTISTH = x.PTISTH,
+                        Id = x.Id,
+                        CreateDateTime = x.CreateDateTime,
+                        Creator = x.Creator,
+                        Updater = x.Updater,
+                        UpdateTime = x.UpdateTime,
+                        IsDeleted = x.IsDeleted,
+                        YNConsult = x.YNConsult,//是否已阅
+                        YNConsultText = x.YNConsult,//查阅显示
+                        YNUnlocking = x.YNUnlocking,//是否解锁
+                        NumberYNAbnormal = x.NumberYNAbnormal,//数量是否异常
+
+                    }).PagingAsync(filters.page, filters.rows);
+                }
+
+            }
+        }
+
+
+        /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        public async Task<List<CKSIMInfoDto>> FindcarAsync(string id)
+        {
+            var entity = await _context.Install.FirstOrDefaultAsync(u => u.Id == id);
+            var query = _context.CKSIMInfo.Where(item => !item.IsDeleted && item.InstallID == entity.Id);
+            CKSIMInfoDto dto = new CKSIMInfoDto();
+            List<CKSIMInfoDto> list = new List<CKSIMInfoDto>();
+            foreach (var cksimentity in query)
+            {
+
+                if (cksimentity.XTYNExamine == "未审核")
+                {
+                    dto.CarNum = cksimentity.CarNum;
+                    dto.XTYNExamine = cksimentity.XTYNExamine;
+                    list.Add(dto);
+                    break;
+                }
+
+
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 补全车辆信息
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public async Task<int> CompletionCarInfo(CKSIMInfoUpdateDto dto)
+        {
+            int count = 0;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var entity = await _context.CKSIMInfo.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.Id);
+                if (null != entity)
+                {
+                    entity.UsedCar = dto.UsedCar;
+                    entity.CarNum = dto.CarNum;
+                    entity.FrameNumber = dto.FrameNumber;
+                    entity.SimNumber = dto.SimNumber;
+                    entity.EquipmentID = dto.EquipmentID;
+                    entity.CarInfoISComplete = dto.CarInfoISComplete;//车辆资料是否齐全
+                    entity.ZLSFBQ = dto.ZLSFBQ;//货运资料是否齐全
+                    entity.OwnerPhone = dto.OwnerPhone;//车主实名认证电话
+                    entity.Enclosure = dto.Enclosure;//图片附件
+
+                    //一辆车对应一条CKSIMInfo表数据，用CKSIMInfo表Id才能精准获取需要更新的基础资料数据
+                    var basicInformationEntity = await _context.BasicInformation.FirstOrDefaultAsync(u => !u.IsDeleted && u.CKSIMInfoId == dto.Id);
+                    if (null != basicInformationEntity)
+                    {
+                        basicInformationEntity.CarNum = dto.CarNum; //车牌号
+                        basicInformationEntity.FrameNumber = dto.FrameNumber; //车架号
+                        basicInformationEntity.SimID = dto.SimNumber; //SIM卡号
+                        basicInformationEntity.TerminalID = dto.EquipmentID; //D（即车载号）
+                    }
+                }
+
+                count = await _context.SaveChangesAsync();
+                transaction.Commit();
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        public async Task<bool> ExportExcel(InstallFilters filters)
+        {
+            var query = _context.Install.Where(item => !item.IsDeleted && item.Iscomplete != "是");
+
+            if (filters.keywords.IsNotBlank())
+            {
+                query = query.Where(x => x.Id.Contains(filters.keywords));
+            }
+            if (filters.carNum.IsNotBlank())
+            {
+                var CKSIMInfo_InstallID = (from c in _context.CKSIMInfo where !c.IsDeleted && c.CarNum == filters.carNum select c.InstallID).ToArray();
+                query = query.Where(x => CKSIMInfo_InstallID.Contains(x.Id));
+            }
+            if (filters.equipmentID.IsNotBlank())
+            {
+                var CKSIMInfo_InstallID1 = (from c in _context.CKSIMInfo where !c.IsDeleted && c.EquipmentID == filters.equipmentID select c.InstallID).ToArray();
+                query = query.Where(x => CKSIMInfo_InstallID1.Contains(x.Id));
+
+            }
+            if (filters.FrameNumber.IsNotBlank())
+            {
+                var CKSIMInfo_InstallID2 = (from c in _context.CKSIMInfo where !c.IsDeleted && c.FrameNumber == filters.FrameNumber select c.InstallID).ToArray();
+
+                query = query.Where(x => CKSIMInfo_InstallID2.Contains(x.Id));
+
+            }
+            if (filters.bussiness.IsNotBlank())
+            {
+                query = query.Where(x => x.Bussiness.Contains(filters.bussiness));
+            }
+            if (filters.costomerunit.IsNotBlank())
+            {
+                query = query.Where(x => x.Costomerunit.Contains(filters.costomerunit));
+            }
+            if (filters.costomerName.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerName.Contains(filters.costomerName));
+            }
+            if (filters.costomerType.IsNotBlank())
+            {
+                var type_costomerType = await _context.Type.FirstOrDefaultAsync(m => m.Id == filters.costomerType);
+                query = query.Where(x => x.CostomerType.Contains(type_costomerType.TypeName));
+            }
+            if (filters.isdistributeLeaflets.IsNotBlank())
+            {
+                query = query.Where(x => x.IsdistributeLeaflets.Contains(filters.isdistributeLeaflets));
+            }
+            if (filters.xJAreaName.IsNotBlank())
+            {
+                query = query.Where(x => x.xJAreaName == filters.xJAreaName);
+            }
+            if (filters.installArea.IsNotBlank())
+            {
+                var type_areaName = await _context.DistributionArea.FirstOrDefaultAsync(m => m.Id == filters.installArea);
+                query = query.Where(x => x.InstallArea.Contains(type_areaName.AreaName));
+            }
+            if (filters.startInstallationTime != null)
+            {
+                query = query.Where(x => x.StartInstallationTime >= filters.startInstallationTime);
+            }
+            if (filters.startInstallationTime_end != null)
+            {
+                DateTime aa = new DateTime();
+                aa = DateTime.Parse(filters.startInstallationTime_end.ToString());
+                aa = aa.AddHours(23);
+                aa = aa.AddMinutes(59);
+                aa = aa.AddSeconds(59);
+
+                query = query.Where(x => x.StartInstallationTime <= aa);
+            }
+            if (filters.ordertime != null)
+            {
+
+
+                query = query.Where(x => x.Ordertime >= filters.ordertime);
+            }
+            if (filters.ordertime_end != null)
+            {
+                DateTime aa = new DateTime();
+                aa = DateTime.Parse(filters.ordertime_end.ToString());
+                aa = aa.AddHours(23);
+                aa = aa.AddMinutes(59);
+                aa = aa.AddSeconds(59);
+
+
+                query = query.Where(x => x.Ordertime <= aa);
+            }
+            //是否查阅
+            if (filters.YNConsult == "未阅")
+            {
+                query = query.Where(x => x.YNConsult == filters.YNConsult);
+            }
+            //数量是否异常
+            if (filters.NumberYNAbnormal == "数量异常")
+            {
+                query = query.Where(x => x.NumberYNAbnormal == filters.NumberYNAbnormal);
+            }
+
+
+            DataTable dt = new DataTable();
+            dt.Columns.Add("查阅显示", typeof(string));
+            dt.Columns.Add("数量是否异常", typeof(string));
+            dt.Columns.Add("备货情况", typeof(string));
+            dt.Columns.Add("是否安排安装", typeof(string));
+            dt.Columns.Add("业务负责人", typeof(string));
+            dt.Columns.Add("客户单位", typeof(string));
+            dt.Columns.Add("客户类型", typeof(string));
+            dt.Columns.Add("安装区域", typeof(string));
+            dt.Columns.Add("预计安装时间", typeof(string));
+            dt.Columns.Add("开始安装时间", typeof(string));
+            dt.Columns.Add("计划安装数量", typeof(string));
+            dt.Columns.Add("已安装数量", typeof(string));
+            dt.Columns.Add("跟进历史情况", typeof(string));
+            dt.Columns.Add("下单时间", typeof(string));
+
+            foreach (InstallEntity ve in query)
+            {
+                DataRow dataRow = dt.NewRow();
+                dataRow["查阅显示"] = ve.YNConsult;
+                dataRow["数量是否异常"] = ve.NumberYNAbnormal;
+                dataRow["备货情况"] = ve.IsStock;
+                dataRow["是否安排安装"] = ve.IsdistributeLeaflets;
+                dataRow["业务负责人"] = ve.Bussiness;
+                dataRow["客户单位"] = ve.Costomerunit;
+                dataRow["客户类型"] = ve.CostomerType;
+                dataRow["安装区域"] = ve.InstallArea;
+                dataRow["预计安装时间"] = Convert.ToDateTime(ve.PlannedInstallationTime).ToString("yyyy-MM-dd hh:mm:ss");
+                dataRow["开始安装时间"] = Convert.ToDateTime(ve.StartInstallationTime).ToString("yyyy-MM-dd hh:mm:ss");
+                dataRow["计划安装数量"] = ve.PlanInstalledQuantity;
+                dataRow["已安装数量"] = ve.InstalledQuantity;
+                dataRow["跟进历史情况"] = ve.Historicalfollowup;
+                dataRow["下单时间"] = ve.Ordertime;
+
+                dt.Rows.Add(dataRow);
+            }
+            //IO文件流
+            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "安装数据.xls";
+            //引用样式
+            ExcelHelper eh = new ExcelHelper(path);
+            var sheetname = "安装数据";//title
+            //var columnnum = "A2: AI2"; | ｜ | | | |
+            int count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
+
+            if (count == 0 || count == -1)
+            {
+                return false;
+            }
+            else
+            {
+                return true;
+
+            }
+
+        }
+    }
+}

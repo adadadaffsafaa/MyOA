@@ -1,0 +1,130 @@
+﻿
+@{
+    ViewBag.Title = "操作日志";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<style type="text/css">
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none;
+    }
+
+    .layui-layer-btn {
+        margin-right: 45%;
+    }
+</style>
+<div class="clear"></div>
+<div class="wrapper-content">
+    <div class="ibox-content">
+        <div class="jqGrid_wrapper">
+            <input hidden="hidden" id="id" name="id" value="@ViewBag.id" />
+            <input hidden="hidden" id="carNum" value="@ViewBag.carNum" />
+            <input hidden="hidden" id="modelName" value="@ViewBag.modelName" />
+            <input hidden="hidden" id="entityKey" value="@ViewBag.entityKey" />
+            <table id="table_list"></table>
+            <div id="pager_list"></div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        var entityKey = $("#entityKey").val();
+        var modelName = $("#modelName").val();
+        //查看
+        function selectModel(operateId) {
+            if (operateId != null) {
+                parent.layer.open({
+                    title: "查看操作详情",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/OperateDataLog/DataLogIndexSelectDetails?operateId=' + operateId + "&entityKey=" + entityKey + "&modelName=" + modelName],
+                    area: ['60%', '65%'],
+                    //关闭了后执行我
+                    end: function () {
+
+                        $("#table_list").trigger("reloadGrid");
+
+                    }
+                });
+            } else {
+                alert("请选择查看的数据！");
+            }
+        }
+
+        $(document).ready(function () {
+            var config = {
+                title: '操作记录列表',
+                url: '@Url.Action("GetListWithPager_EsOperateDataLog")?modelName=' + modelName + '&EntityKey=' + entityKey,
+                colNames: ['操作日志ID','功能名称', '操作类型', '操作人', '操作时间', '详情'],
+                colModel: [
+                    { name: 'operateId', index: 'operateId', width: 250, hidden: true},
+                    { name: 'name', index: 'name', width: 250 },
+                    {
+                        name: 'operateType', index: 'operateType', width: 200, formatter: function (cellvalue, options, rowObject) {
+                            switch (cellvalue) {
+                                case 0: return "查询"; break;
+                                case 10: return "新建"; break;
+                                case 20: return "更新"; break;
+                                case 30: return "删除"; break;
+                            }
+                        }
+                    },
+                    { name: 'operatorName', index: 'operatorName', width: 150 },
+                    {
+                        name: 'timestamp',
+                        index: 'timestamp',
+                        width: 150,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' }
+                    },
+                    {
+                        name: 'operateId', index: 'operateId', width: 90,
+                        formatter: function (cellvalue, options, rowObject) {
+                            return "<div class=\"btnPrice\" onclick=\"selectModel('" + cellvalue + "')\"></div>";
+                        }
+                    }
+                ]
+            };
+            JucheapGrid.Load(config);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+        });
+    </script>
+}

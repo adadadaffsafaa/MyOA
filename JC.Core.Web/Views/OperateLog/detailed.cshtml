@@ -1,0 +1,77 @@
+﻿
+@{
+    ViewBag.Title = "详细信息";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="form-group">
+
+            </div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+                <button class="btn btn-white " type="button" onclick="window.location.href='@Url.Action("Index")'">返回操作日志</button>
+                <input id="detailedID" type="hidden" value="@ViewBag.detailedID" />
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        $(document).ready(function () {
+            var detailedID = $("#detailedID").val();
+            var config = {
+                title: '详细信息',
+                url: '@Url.Action("GETdetailed")/' + detailedID,
+                colNames: ['主键','数据类型', '字段', '新值', '旧值'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 200, key: true, hidden: true },
+                    { name: 'dataType', index: 'dataType', width: 60 },
+                    { name: 'fieldName', index: 'fieldName', width: 60 },
+                    { name: 'newValue', index: 'newValue', width: 60 },
+                    { name: 'originalValue', index: 'originalValue', width: 30, sortable: false }
+                ],
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        var id = ids[i];
+                        var cancel = "<button class=\"btn btn btn-primary btn-sm-sm\" type=\"button\" onclick=\"editModel('" + id + "')\">详细</button>";
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Cancel: cancel });
+                    }
+                },
+            };
+           JucheapGrid.Load(config);
+            //$("#btnSearch").bind("click", searchData);
+        });
+        //返回操作列表
+        $("#btnBack").bind("click", function(e) {
+                XPage.GoTo(e.target, "@Url.Action("Index")");
+            });
+    </script>
+}

@@ -1,0 +1,102 @@
+﻿
+@{
+    ViewBag.Title = "操作详情";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="form-group">
+
+            </div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+                <button class="btn btn-white " type="button" onclick="window.location.href='@Url.Action("Index")'">返回操作日志</button>
+                <input id="detailsID" type="hidden" value="@ViewBag.detailsID" />
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        //编辑（详细页面）
+        function editModel(detailedID) {
+            var row = JucheapGrid.GetData();
+            if (detailedID != null) {
+                $("#btnEdit").button("loading");
+                window.location.href = "@Url.Action("detailed")/" + detailedID;
+
+            } else {
+                alert("请选择要查看的详细信息");
+            }
+        }
+
+        $(document).ready(function () {
+            var detailsID = $("#detailsID").val();
+            var config = {
+                title: '操作详情页面',
+                url: '@Url.Action("GETdetails")/' + detailsID,
+                colNames: ['主键', '表名', '类型名称','操作类型', '操作时间','操作'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 200, key: true, hidden: true },
+                    { name: 'name', index: 'name', width: 60 },
+                    { name: 'entityName', index: 'entityName', width: 60 },
+
+                    {
+                        name: 'operateType', index: 'operateType', width: 60, formatter: function (cellvalue, options, rowObject) {
+                            switch (cellvalue) {
+                                case 0: return "查询"; break;
+                                case 10: return "新建"; break;
+                                case 20: return "更新"; break;
+                                case 30: return "删除"; break;
+                            }
+                        }
+                    },
+
+                    { name: 'createDateTime', index: 'createDateTime', width: 60 },
+                    { name: 'Cancel', index: 'Cancel', width: 30, sortable: false }
+                ],
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        var id = ids[i];
+                        var cancel = "<button class=\"btn btn btn-primary btn-sm-sm\" type=\"button\" onclick=\"editModel('" + id + "')\">详细</button>";
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Cancel: cancel });
+                    }
+                },
+            };
+           JucheapGrid.Load(config);
+            //$("#btnSearch").bind("click", searchData);
+        });
+        //返回操作列表
+        $("#btnBack").bind("click", function(e) {
+                XPage.GoTo(e.target, "@Url.Action("Index")");
+            });
+    </script>
+}

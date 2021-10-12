@@ -1,0 +1,103 @@
+using JC.Core.Models.Install;
+using JC.Core.Models.Filters.Install;
+using JC.Core.Infrastructure;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using JC.Core.Models;
+using JC.Core.Models.CKSIMInfo;
+using JC.Core.Data.Entity.XJData;
+
+namespace JC.Core.Interfaces.Install
+{
+    public interface IInstallService
+    {
+        /// <summary>
+        /// 添加
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        Task<string> AddAsync(InstallAddDto dto);
+
+        /// <summary>
+        /// 更新
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        Task<bool> UpdateAsync(InstallUpdateDto dto);
+      
+        Task<bool> SelectProcessUpdateAsync(InstallCKSIMInfoDto dto);
+
+        /// <summary>
+        /// 更新
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        Task<bool>ProcessAsync(InstallUpdateDto dto,string username);
+
+        /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        Task<InstallDto> FindAsync(string id);
+
+        /// <summary>
+        /// 协调审核
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <param name="username">用户名</param>
+        /// <returns></returns>
+        Task<CKSIMInfoEntity> ExamineAsync(InstallCKSIMInfoDto dto,string id,string username);
+
+        /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        Task<InstallCKSIMInfoDto> SelectProcessFindAsync(string id);
+
+        /// <summary>
+        /// 批量删除
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <returns></returns>
+        Task<bool> DeleteAsync(IEnumerable<string> ids);
+
+        /// <summary>
+        /// 分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<PagedResult<InstallDto>> SearchAsync(InstallFilters filters);
+
+        PagedResult<InstallDto> SelectList(InstallFilters filters, IEnumerable<InstallDto> querySelect, List<InstallEntity> queryList);
+
+        /// <summary>
+        /// 分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<PagedResult<InstallDto>> SearchAsyncKB(InstallFilters filters);
+
+        /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        Task<List<CKSIMInfoDto>> FindcarAsync(string id);
+
+        /// <summary>
+        /// 补全车辆信息
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        Task<int> CompletionCarInfo(CKSIMInfoUpdateDto dto);
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        /// <returns></returns>
+        Task<bool> ExportExcel(InstallFilters filters);
+    }
+}

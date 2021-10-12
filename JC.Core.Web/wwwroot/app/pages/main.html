@@ -1,0 +1,125 @@
+﻿
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2196f3">
+    <meta http-equiv="Content-Security-Policy" content="default-src * 'self' 'unsafe-inline' 'unsafe-eval' data: gap:">
+    <title>Framework7</title>
+    <link rel="stylesheet" href="css/framework7.bundle.min.css">
+    <link rel="stylesheet" href="css/app.css">
+
+    <link rel="stylesheet" href="css/jquery-ui-1.9.2.custom.css" type="text/css" />
+    <script src="js/jquery-ui-1.9.2.custom.js"></script>
+    <script src="js/jquery-1.8.3.js"></script>
+    <script src="js/share.js"></script>
+
+    <link rel="apple-touch-icon" href="img/f7-icon-square.png">
+    <link rel="icon" href="img/f7-icon.png">
+</head>
+<body>
+    <div id="app">
+
+
+        <div class="view view-main view-init safe-areas" data-master-detail-breakpoint="800" data-url="/">
+            <div class="toolbar tabbar tabbar-labels toolbar-bottom">
+                <div class="toolbar-inner">
+                    <a href="/menu/" class="tab-link tab-link-active">
+                        <i class="icon f7-icons home">star_half</i>
+                        <span class="tabbar-label">车务服务</span>
+                    </a>
+                    <a href="#tab-2" class="tab-link">
+                        <i class="icon f7-icons if-not-md">today_fill<span class="badge color-red">5</span></i>
+
+                        <span class="tabbar-label">订单</span>
+                    </a>
+
+                    <a href="#tab-3" class="tab-link">
+                        <i class="icon f7-icons">person_round_fill</i>
+                        <span class="tabbar-label">我的</span>
+                    </a>
+                </div>
+            </div>
+            <div class="page">
+                <div class="navbar">
+                    <div class="navbar-bg"></div>
+                    <div class="navbar-inner sliding">
+                        <div class="left">
+                            <a href="#" class="link back">
+                                <i class="icon icon-back"></i>
+                                <span class="if-not-md">返回</span>
+                            </a>
+                        </div>
+                        <div class="title">首 页</div>
+                    </div>
+                </div>
+
+
+                <div class="page-content">
+                    <div class="block_home_slider">
+                        <img src="img/banner_top.png" class="slides_img" />
+                        <div class="caption">
+                            <!--有车牌-->
+                            <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <th rowspan="2" scope="col" align="center"><img src="img/cp001.png" alt="" class="p_img"></th>
+                                    <th align="left" scope="col" class="f18 ">琼A 36547<span class="open-popup" data-popup=".popup-about"><img src="img/icon-dow.png" alt="" style="width:15px; margin-left:15px;"></span></th>
+                                    <th rowspan="2" align="right" scope="col" class="confirm-ok"><img src="img/add_ico.png" alt=""></th>
+                                </tr>
+                                <tr>
+                                    <th align="left" scope="row" class="f12" style="font-weight:normal">距离办理还有56天</th>
+                                </tr>
+                            </table>
+                            <!--有车牌 end-->
+                            <!--无车牌-->
+                            <!--<div class="carInfoBottom " ><span class="dspl fb f16">暂未添加车辆</span>点击添加车辆</div>-->
+                            <!--无车牌 end-->
+                        </div>
+                    </div>
+                    <div class="grids-contant3">
+
+                        <div class="grids-grid3">
+                            <div class="grids-grid3-cont">
+                                <div class="grids-grid-icon"><img src="img/icon-ax-2.png" alt=""></div>
+                                <p class="grids-grid-label">车辆检侧</p>
+                            </div>
+                        </div>
+
+                        <div class="grids-grid3">
+                            <div class="grids-grid3-cont">
+                                <div class="grids-grid-icon"><img src="img/icon-y-5.png" alt=""></div>
+                                <p class="grids-grid-label">车辆保险</p>
+                            </div>
+                        </div>
+                        <div class="grids-grid3">
+                            <div class="grids-grid3-cont">
+                                <div class="grids-grid-icon"><img src="img/icon-y-7.png" alt=""></div>
+                                <p class="grids-grid-label">证件代办</p>
+                            </div>
+                        </div>
+                        <div class="grids-grid3">
+                            <div class="grids-grid3-cont">
+                                <div class="grids-grid-icon"><img src="img/icon-y-8.png" alt=""></div>
+                                <p class="grids-grid-label">GPS缴纳</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="about.html">跳转到“关于”页面</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/framework7.bundle.min.js"></script>
+    <script src="js/routes.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>
+
+

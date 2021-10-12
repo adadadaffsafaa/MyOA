@@ -1,0 +1,73 @@
+﻿@model JC.Core.Models.XJData.HistoryContactsDto
+
+@{
+    ViewBag.Title = "查看老板历史联系信息";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+
+            <input id="MotorCadeInfo_id" value="@ViewBag.MotorCadeInfo_id" type="hidden" />
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script>
+
+
+        $(document).ready(function () {
+            var id = $("#MotorCadeInfo_id").val();
+            var Type = "老板";
+            var config = {
+                title: '老板历史联系列表',
+                url: '@Url.Action("GetListWithPager_MotorCadeName")/?id=' + id + "&Type=" + Type,
+                colNames: ['主键', '车百路账号', '老板电话', '变更时间', '变更原因', '变更人'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'name', index: 'name', width: 140 },
+                    { name: 'tel', index: 'tel', width: 160 },
+                    { name: 'nowTimeString', index: 'nowTime', width: 160 },
+                    { name: 'reasonChange', index: 'reasonChange', width: 430 },
+                    { name: 'alteredPerson', index: 'alteredPerson', width: 100 },
+
+                ],
+
+                autoScroll: false,
+                shrinkToFit: false
+            };
+            JucheapGrid.Load(config);
+            //$("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+
+        });
+    </script>
+}

@@ -1,0 +1,282 @@
+﻿
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2196f3">
+    <meta http-equiv="Content-Security-Policy" content="default-src * 'self' 'unsafe-inline' 'unsafe-eval' data: gap:">
+    <title>Framework7</title>
+    <link rel="stylesheet" href="css/framework7.bundle.min.css">
+    <link rel="stylesheet" href="css/app.css">
+
+    <link rel="stylesheet" href="css/jquery-ui-1.9.2.custom.css" type="text/css" />
+    <script src="js/jquery-ui-1.9.2.custom.js"></script>
+    <script src="js/share.js"></script>
+    <link rel="apple-touch-icon" href="img/f7-icon-square.png">
+    <link rel="icon" href="img/f7-icon.png">
+    <script type="text/javascript" src="js/svg.js"></script><!--图片上传-->
+    <script type="text/javascript" src="js/jquery.min.js"></script><!--图片上传-->
+    <script type="text/javascript" src="js/mdui.js"></script>
+</head>
+<body>
+    <div id="app">
+
+
+        <div class="view view-main view-init safe-areas" data-master-detail-breakpoint="800" data-url="/">
+
+            <div class="page no-navbar">
+                <div class="navbar">
+
+                    <div class="navbar-inner sliding">
+                        <div class="left">                        </div>
+                    </div>
+                </div>
+                <div class="toolbar tabbar tabbar-labels toolbar-bottom">
+                    <div class="toolbar-inner">
+                        <a href="/main/" class="tab-link tab-link-active">
+                            <i class="icon f7-icons home">star_half</i>
+                            <span class="tabbar-label">车务服务</span>                        </a>
+                        <a href="/swipeout0/" class="tab-link">
+                            <i class="icon f7-icons if-not-md">today_fill<span class="badge color-red">5</span></i>
+
+                            <span class="tabbar-label">订单</span>                        </a>
+
+                        <a href="/my/" class="tab-link">
+                            <i class="icon f7-icons">person_round_fill</i>
+                            <span class="tabbar-label">我的</span>                        </a>                    </div>
+                </div>
+
+                <div class="page-content">
+
+                    <div class="block_home_slider">
+                        <img src="img/banner_top.png" class="slides_img" />
+                        <div class="caption">
+                            <!--有车牌-->
+                            <table width="100%" border="0" cellspacing="0" cellpadding="0" class=" popup-open" data-popup=".demo-popup">
+                                <tr>
+                                    <th rowspan="2" scope="col" align="center"><img src="img/cp001.png" alt="" class="p_img"></th>
+                                    <th align="left" scope="col" class="f18 ">琼A 36547</th>
+                                    <th rowspan="2" align="right" scope="col" class="confirm-ok"><img src="img/add_ico.png" alt=""></th>
+                                </tr>
+                                <tr>
+                                    <th align="left" scope="row" class="f12" style="font-weight:normal">距离办理还有56天/<font color="#ff0000">严重逾期【显示什么业务】</font></th>
+                                </tr>
+                            </table>
+                            <!--有车牌 end-->
+                            <!--无车牌-->
+                            <!--<div class="carInfoBottom " ><table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td align="right"><img src="./img/add_car.png" width="40"></td>
+                                    <td align="left"><span class="dspl fb f16">暂未添加车辆</span><a href="/calendar/" class="tab-link">点击添加车辆</a></td>
+                                </tr>
+                            </table></div>-->
+                            <!--无车牌 end-->
+                        </div>
+                    </div>
+
+
+
+
+                    <div class="popup demo-popup">
+                        <div class="page">
+                            <div class="navbar">
+                                <div class="navbar-bg"></div>
+                                <div class="navbar-inner">
+                                    <div class="title">车辆选择</div>
+                                    <div class="right">
+                                        <a href="/calendar/" class="tab-link popup-close">
+                                            <i class="icon f7-icons">+</i>                                        </a>                                    </div>
+                                </div>
+                            </div>
+                            <div class="page-content">
+                                <div class="tab_div">
+                                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                        <tr>
+                                            <td align="center"><img src="img/cp001.png" alt="" class="p_img"></td>
+                                            <td align="left"><span class="f18 dspl fb"><a href="/about/" class="tab-link popup-close">琼A 36547</a></span><span class="f12 dspl">距离办理 <font color="#52b3ec">GPS服务费缴纳</font> <font color="#ff0000">256</font> 天</span><span class="f12">缴纳时间：2019-11-30</span><br><span class="f12 dspl">距离办理 <font color="#52b3ec">年检</font> <font color="#ff0000">256</font> 天</span><span class="f12">年检时间：2019-11-30</span></td>
+                                            <td>
+                                                <label class="el-radio">
+
+                                                    <input type="radio" name="radio_size">
+                                                    <span class="el-radio-style  pull-right"></span>                                                </label>                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+
+                                <div class="tab_div">
+                                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                        <tr>
+                                            <td align="center"><img src="img/cp001.png" alt="" class="p_img"></td>
+                                            <td align="left"><span class="f18 dspl fb"><a href="/about/" class="tab-link popup-close">琼A 467799</a></span><span class="f12 dspl">距离办理 <font color="#52b3ec">GPS服务费缴纳</font> <font color="#ff0000">256</font> 天</span><span class="f12">缴纳时间：2019-11-30</span><br><span class="f12 dspl">距离办理 <font color="#52b3ec">年检</font> <font color="#ff0000">256</font> 天</span><span class="f12">年检时间：2019-11-30</span></td>
+                                            <td>
+                                                <label class="el-radio">
+
+                                                    <input type="radio" name="radio_size" checked>
+                                                    <span class="el-radio-style  pull-right"></span>                                                </label>                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+
+                                <div class="block">
+
+                                    <p class="row">
+
+                                        <button class="col button button-large button-raised popup-close">取 消</button>
+                                        <button class="col button button-large button-raised button-fill">确 定</button>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grids-contant33">
+                        <a href="/inspection1/" class="tab-link1">
+                            <div class="grids-grid3">
+                                <div class="grids-grid3-cont">
+                                    <div class="grids-grid-icon"><img src="./img/icon-2.png" alt=""></div>
+                                    <p class="grids-grid-label">年检办理</p>                                    
+                                </div>
+                            </div>
+                        </a>
+                        <a href="/inspection1/" class="tab-link1">
+                            <div class="grids-grid3">
+                                <div class="grids-grid3-cont">
+                                    <div class="grids-grid-icon"><img src="./img/icon-ax-2.png" alt=""></div>
+                                    <p class="grids-grid-label">买车险</p>                                    
+                                </div>
+                            </div>
+                        </a>
+                        <a href="/inspection1/" class="tab-link1">
+                            <div class="grids-grid3">
+                                <div class="grids-grid3-cont">
+                                    <div class="grids-grid-icon"><img src="./img/icon-1.png" alt=""></div>
+                                    <p class="grids-grid-label">GPS续费</p>                                    
+                                </div>
+                            </div>
+                        </a>            
+						<a href="/inspection1/" class="tab-link1">
+                            <div class="grids-grid3">
+                                <div class="grids-grid3-cont">
+                                    <div class="grids-grid-icon"><img src="./img/icon-4.png" alt=""></div>
+                                    <p class="grids-grid-label">推荐有礼</p>                                    
+                                </div>
+                            </div>
+                        </a> 
+						<a href="/inspection1/" class="tab-link1">
+                            <div class="grids-grid3">
+                                <div class="grids-grid3-cont">
+                                    <div class="grids-grid-icon"><img src="./img/icon-4.png" alt=""></div>
+                                    <p class="grids-grid-label">积分管理</p>                                    
+                                </div>
+                            </div>
+                        </a>    
+						                    </div>
+                    <div class="grids-contant3">
+
+                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                            <tr>
+                                <td rowspan="2" class="r_btm" style="text-align:center; width:50%"><a href="/inspection1/" class="tab-link1"><img src="img/jpg007.png" alt=""><p>GPS服务费缴纳</p><span>足不出户，轻松缴费 </span></a></td>
+                                <td class="btm"><a href="/menu/" class="tab-link"><img src="img/icon-ax-1.png" alt="" class="fl"><div class="fl"><p>车辆保险</p><span>一键搞定 </span></div></a></td>
+                            </tr>
+                            <tr>
+                                <td class="btm"><a href="/inspection/" class="tab-link"><img src="img/jpg006.png" alt="" class="fl"><div class="fl"><p> 车辆年检</p><span>告别排队 </span></div></a></td>
+                            </tr>
+                            <tr>
+                                <td class="r_btm"><a href="/tick/" class="tab-link"><img src="img/jpg005.png" alt="" class="fl"><div class="fl"><p>营运证办理</p><span>一键搞定 </span></div></a></td>
+                                <td class="btm"><a href="/points/" class="tab-link"><img src="img/icon-y-10.png" alt="" class="fl"><div class="fl"><p>违障查询</p><span>一键搞定 </span></div></a></td>
+                            </tr>
+                            <tr>
+
+                                <td class="r_ing btm"><a href="/regis/" class="tab-link"><img src="img/jpg003.png" alt="" class="fl"><div class="fl"><p>新车上牌</p><span>一键搞定 </span></div></a></td>
+                                <td class="btm"><a href="/change/" class="tab-link"><img src="img/jpg001.png" alt="" class="fl"><div class="fl"><p>车辆过户</p><span>一键搞定 </span></div></a></td>
+                            </tr>
+                            <tr>
+                                <td class="r_ing btm"><a href="/rescue/" class="tab-link"><img src="img/icon-s-2.png" alt="" class="fl"><div class="fl"><p>道路救援</p><span>一键搞定 </span></div></a></td>
+                                <td class="btm"><a href="/insurance1/" class="tab-link"><img src="img/icon-y-12.png" alt="" class="fl"><div class="fl"><p>车辆维修</p><span>一键搞定 </span></div></a></td>
+                            </tr>
+                            <tr>
+                                <td class="r_ing"><a href="/swipeout1/" class="tab-link"><img src="img/jpg004.png" alt="" class="fl"><div class="fl"><p>二手车市场</p><span>一键搞定 </span></div></a></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/framework7.bundle.min.js"></script>
+    <script src="js/routes.js"></script>
+    <script src="js/app.js"></script>
+    <script type="text/javascript" src="js/jquery.min.js"></script>
+    <script type="text/javascript">
+        //选择图片
+        var loadImg = function (obj) {
+            $(obj).parent().find(".upload_input").click();
+        }
+        //图片删除
+        var deleteImg = function (obj) {
+            $(obj).parent().find('input').val('');
+            $(obj).parent().find('.preview').html('');
+            $(obj).hide();
+        }
+    </script>
+
+    <!-- 图片预览 -->
+    <script type="text/javascript">
+        function preview(file) {
+            var prevDiv = $(file).parent().find('.preview');
+            if (file.files && file.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (evt) {
+                    prevDiv.html('<img src="' + evt.target.result + '" />');
+                }
+                reader.readAsDataURL(file.files[0]);
+            } else {//IE
+                prevDiv.html('<div class="img" style="filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(sizingMethod=scale,src=\'' + file.value + '\'"></div>');
+            }
+            $(file).parent().find('.delete').show();
+        }
+        function SetDivHeight() {
+            document.getElementById('cphdlb').style.height = (document.documentElement.clientHeight - 25) + 'px';
+        }
+    </script>
+    <script src="js/ui-choose.js"></script><!--复选框选中，选中标签-->
+    <script type="text/javascript">
+        function switchItem1(tag1) {
+            var s1 = document.getElementById('s1');
+           
+
+            if (tag1 == '投保') {
+                s1.style.display = '';
+
+            }
+            else {
+                s1.style.display = 'none';
+               
+
+            }
+        }
+        
+        function switchItem2(tag1) {
+            var s2 = document.getElementById('s2');
+           
+
+            if (tag1 == '投保') {
+                s2.style.display = '';
+
+            }
+            else {
+                s2.style.display = 'none';
+              
+
+            }
+        }
+    </script>
+</body>
+</html >
+
+

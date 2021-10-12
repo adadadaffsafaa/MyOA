@@ -1,0 +1,198 @@
+﻿@model JC.Core.Models.MotorCadeInfoDto
+
+@{
+    ViewBag.Title = "查看车队信息";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+     .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+
+    .gray-bg {
+        background-color: #fff;
+    }
+
+    .form-control, input[type="text"] {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="wra-content">
+    <div class="ibox float-e-margins">
+
+        @*<div class="pdi_h6">编辑车辆: @ViewBag.Carbrand </div>
+            <div class="blan10"></div>*@
+
+        <div class="box-content_b">
+
+            @using (Html.BeginForm("SelectProcess", "XJData", FormMethod.Post, new { @class = "form-horizontal", id = "FromUpdateXJData" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">车百路账号：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.CBLAccount, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.CBLAccount)
+                    </div>
+                    <label class="col-sm-2 control-label">车队名称：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.MotorCadeName, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.MotorCadeName)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">客户名称 ：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.CostomerName, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.CostomerName)
+                      
+                    </div>
+                    <label class="col-sm-2 control-label">车辆数量：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.CarNum)
+                        
+                    </div>
+
+                </div>
+
+                <div>
+                    <label class="col-sm-2 control-label">客户类型：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.UserType, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.UserType)
+                       
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">区域 ：</label>
+                    <div class="col-sm-3 ">
+                        @Html.TextBoxFor(m => m.MotorCadeArea, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.MotorCadeArea)
+                        
+                    </div>
+
+
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">车队联系人：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.MotorCadeTel, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.MotorCadeTel)
+                      
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">客户级别：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.CostomerTypeName, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.CostomerTypeName)
+                        
+                    </div>
+                    <div class="form-group" hidden id="listb">
+                        <label class="col-sm-2 control-label">截止时间：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.EndDate, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.EndDate)
+                            @*<input type="text" name="EndDate" id="EndDate" value="@Model.EndDate" class="input form-control" />*@
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">老板电话：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.BossTel, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.BossTel)
+                        
+                    </div>
+
+                    <label class="col-sm-2 control-label">业务负责人：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.Business, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.Business)
+                      
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">服务标准：</label>
+                    <div class="col-sm-8">
+                        <textarea rows="3" id="ServiceStandard" name="ServiceStandard" class="form-control" placeholder=""  >@Model.ServiceStandard</textarea>
+                        <span asp-validation-for="ServiceStandard"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">备注：</label>
+                    <div class="col-sm-8">
+                        <textarea rows="3" id="Remarks" name="Remarks" class="form-control"  disabled = "disabled">@Model.Remarks</textarea>
+                        <span asp-validation-for="Remarks"></span>
+                    </div>
+                </div>
+           
+                <div class="box_btm">
+                  
+                    <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
+                  
+
+                </div>
+
+                @*<input id="CarAbnormal" value="@ViewBag.EditID" type="hidden" />
+                <input id="MotorCadeInfoId_id" value="@Model.MotorCadeInfoId" type="hidden" />
+                <input id="TERMINALS_ID" value="@Model.TerminalID" type="hidden" placeholder="用于地图SimID定位" />*@
+            }
+
+        </div>
+        <div style="height:80px"></div>
+    </div>
+</div>
+@section scripts
+    {
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script>
+        //文档就绪函数
+      
+
+            //返回
+        $("#btnBack").bind("click", function(e) {
+            //XPage.GoTo(e.target, "@Url.Action("Index")");
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+           //返回
+        $("#btnSetMotorCadeName").bind("click", function(e) {
+            //XPage.GoTo(e.target, "@Url.Action("Index")");
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+      
+
+    </script>
+}

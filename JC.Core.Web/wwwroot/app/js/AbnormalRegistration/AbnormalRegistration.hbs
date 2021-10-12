@@ -1,0 +1,131 @@
+
+<div class="blank9 "></div>
+<div>
+    <!--class="page-content MaintainData-edit-form"-->
+    <form id="AbnormalRegistrationForm" name="AbnormalRegistrationForm">
+        <div class="list inline-labels no-hairlines-md">
+            <input id="MaintainDataID" type="hidden" name="MaintainDataID" value="{{MaintainDataID}}" />
+            <ul>
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">车牌号</div>
+                        <div class="item-input-wrap">
+                            <input type="text" id="CarNum" name="CarNum" placeholder="车牌号" value="{{carNum}}">
+                            <span class="input-clear-button"></span>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">故障类型</div>
+                        <div class="item-input-wrap">
+                            <input id="FaultType" name="FaultType" type="text" placeholder="故障类型" value="{{AbnormalType}}">
+                            <span class="input-clear-button"></span>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">异常类型</div>
+                        <div class="item-input-wrap ">
+                            <label class="radio pd20">
+                                <label class="radio">
+                                    <input class="radio-link" type="radio" name="AbnormalType" value="客户">
+                                    <i class="icon-radio"></i>
+                                </label>
+                                <font style="vertical-align: inherit;">客 户</font>
+                            </label>
+                            <label class="radio">
+                                <label class="radio">
+                                    <input class="radio-link" type="radio" name="AbnormalType" value="自己内部">
+                                    <i class="icon-radio"></i>
+                                </label>
+                                <font style="vertical-align: inherit;">自己内部</font>
+                            </label>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input" id="t2" style="display:none">
+                    <div class="item-inner">
+                        <div class="item-title item-label">异常情况</div>
+                        <div class="item-input-wrap">
+
+                            {{#each HKAbnormalSituationData.results}}
+                            <label class="radio item-content">
+                                <input type="radio" name="AbnormalSituation" value="{{text}}">
+                                <i class="icon icon-radio"></i>
+                                <div class="item-inner">{{text}}</div>
+                            </label>
+                            {{/each}}
+
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input" id="t3" style="display:none">
+                    <div class="item-inner">
+                        <div class="item-title item-label">异常情况</div>
+                        <div class="item-input-wrap">
+
+                            {{#each NBAbnormalSituationData.results}}
+                            <label class="radio item-content">
+                                <input type="radio" name="AbnormalSituation" value="{{text}}">
+                                <i class="icon icon-radio"></i>
+                                <div class="item-inner">{{text}}</div>
+                            </label>
+                            {{/each}}
+
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label" style="width:40%">下次预约时间</div>
+                        <div class="item-input-wrap" style="margin-left:0px;">
+                            <input type="date" placeholder="选择日期" id="NexTimeOfAppointment" name="NexTimeOfAppointment" />
+                        </div>
+                        <!--<div class="item-content item-input">
+                            <div class="item-inner">
+                                <div class="item-input-wrap GetTimeBtn">
+                                    <input type="date" placeholder="选择日期" id="NexTimeOfAppointment" name="NexTimeOfAppointment" />
+                                </div>
+                            </div>
+                        </div>-->
+                    </div>
+                </li>
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">拍照</div>
+                        <div class="item-input-wrap">
+                            <input id="TechnicalProposal" name="TechnicalProposal" type="text" placeholder="技术建议">
+                            <span class="input-clear-button"></span>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">定位地址</div>
+                        <div class="item-input-wrap">
+
+                        </div>
+                    </div>
+                </li>
+
+            </ul>
+            <br> <br><br>
+        </div>
+    </form>
+</div>
+<div class="btm_ner">
+    <p class="row">
+        <a class="col button button-large button-raised button-fill AbnormalRegistration-save-link">提交</a>
+    </p>
+</div>
+
+

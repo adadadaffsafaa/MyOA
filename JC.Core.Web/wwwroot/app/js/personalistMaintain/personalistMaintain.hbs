@@ -1,0 +1,77 @@
+<div class="page">
+
+    <div class="page-content">
+
+        <div class="searchbar-backdrop"></div>
+        <div class="list simple-list searchbar-not-found">
+            <ul>
+                <li>没有查询结果</li>
+            </ul>
+        </div>
+		
+		
+        <div class="sub_top">
+            <div>{{CostomerName}}<span class="f14 fl">{{maintainDate}}</span></div>
+        </div>
+		
+        <div class="blank9 "></div>
+		
+        <div class="list search-list searchbar-found">
+            <ul>
+
+                {{#each model}}
+                <li data-id="{{id}}" class="contact-item">
+
+                    {{#if this.id}}
+                    <a href="/personalistMaintainprocess/id/{{id}}/" class="item-link item-content">
+                    {{else}}
+                        <a href="/personalistMaintainprocess_AddGet/carNum/{{carNum}}/" class="item-link item-content">
+                    {{/if}}
+
+                            <div class="item-inner">
+                                <div class="item-title">{{carNum}}</div>
+								
+								<div class="item-after item-title"><a href="javascript:Callphone('{{thisDriverTel}}')" id="contactsPhone" class="item-link item-content">{{thisDriverTel}}</a></div>
+								
+								{{#if abnormalType}}
+                                <div class="item-after item-title">{{abnormalType}}</div>
+								{{else}}
+								<div class="item-after item-title">正常</div>
+								{{/if}}
+
+                                {{#if this.id}}
+                                
+                                {{else}}
+                                <div class="chip color-red item-after">
+                                    <div class="chip-label">
+                                        <font style="vertical-align: inherit;">
+                                            <font style="vertical-align: inherit;">未安排维护</font>
+                                        </font>
+                                    </div>
+                                </div>
+                                {{/if}}
+
+                            </div>
+                        </a>
+                </li>
+                {{/each}}
+
+            </ul>
+        </div>
+    </div>
+    <div class="fab fab-left-bottom fab-morph" data-morph-to=".demo-fab-sheet.fab-morph-target" style="opacity: 1;">
+        <a href="#" class="">
+            <i class="icon f7-icons if-not-md">plus</i>
+
+        </a>
+    </div>
+    <div class="list links-list demo-fab-sheet fab-morph-target">
+        <ul>
+            <li><a href="/personalistMaintainprocess_Add/" class="fab-close">新增维护</a></li>
+            <li><a href="/vi-xinde/" class="fab-close">技术心得</a></li>
+
+        </ul>
+    </div>
+
+</div>
+

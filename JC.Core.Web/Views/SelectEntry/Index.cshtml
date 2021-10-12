@@ -1,0 +1,475 @@
+
+@{
+    ViewBag.Title = "入账查询列表首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<style type="text/css">
+    /*加上水平滚动条*/
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
+    .ui-jqgrid-btable ui-common-table table table-bordered {
+        height: 50px !important;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table style="width:100%">
+                    <tr>
+                        <td align="right">车牌号</td>
+                        <td>
+                            <input id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="输入车牌号" />
+                        </td>
+                        <td align="right">部门</td>
+                        <td>
+                            <select id="DepartmentId" style="width:150px" name="DepartmentId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td>
+                            入账日期
+                        </td>
+                        <td>
+                            <input id="StartEntryDate" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndEntryDate" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                    </tr>
+                    <tr><td height="10px"></td> </tr>
+                    <tr>
+                        <td align="right">车载号</td>
+                        <td>
+                            <input id="TerminalId" name="TerminalId" type="text" class="input form-control" placeholder="输入车载号" />
+                        </td>
+                        <td align="right">安装业务员</td>
+                        <td>
+                            <select id="Business" style="width:150px" name="Business" class="form-control" placeholder=""></select>
+                        </td>
+                        <td align="right">入账业务员</td>
+                        <td>
+                            <select id="EntryBusiness" style="width:200px" name="EntryBusiness" class="form-control" placeholder=""></select>
+                        </td>
+                        <td align="right">
+                            客户单位
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="CostomerUnit" name="CostomerUnit" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+            <div id="loading" style="display:none">
+                <img src="~/img/loading.gif">
+            </div>
+            <input id="ImportExcel" name="ImportExcel" hidden="hidden" value="'@ViewBag.ImportExcel'" />
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+
+        $('#DepartmentId').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                url: '/Department/GetDepartments',
+                dataType: 'json'
+            }
+        });
+
+        $('#Business').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                url: '/TypeGroup/GetTypes_UserExt',
+                dataType: 'json'
+            }
+        });
+
+        $('#EntryBusiness').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                url: '/TypeGroup/GetTypes_UserExt',
+                dataType: 'json'
+            }
+        });
+
+        $('#StartEntryDate').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        $('#EndEntryDate').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        $("#Select").click(function (e) {
+            if ($("#SelectDiv").attr("style") == "display: none;") {
+                $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
+            } else {
+                $("#table_list").setGridHeight($(window).height() * 0.7);
+            }
+            $("#SelectDiv").toggle();
+        });
+
+        function searchData() { //搜索
+            var json = {
+                CarNum: $("#CarNum").val(),
+                DepartmentId: $("#DepartmentId").val(),
+                BusinessId: $("#Business").val(),
+                EntryBusinessId: $("#EntryBusiness").val(),
+                StartEntryDate: $("#StartEntryDate").val(),
+                EndEntryDate: $("#EndEntryDate").val(),
+                CostomerUnit: $("#CostomerUnit").val(),
+                TerminalID: $("#TerminalId").val(),
+            };
+            XPage.Search(json);
+            document.getElementById("Select").click();
+        }
+
+        //导出
+        function Exprot() {
+            var ImportExcel = $("#ImportExcel").val();
+
+            var filters = new Object();
+            filters.CarNum = $("#CarNum").val();
+            filters.DepartmentId = $("#DepartmentId").val();
+            filters.BusinessId = $("#Business").val();
+            filters.EntryBusinessId = $("#EntryBusiness").val();
+            filters.StartEntryDate = $("#StartEntryDate").val();
+            filters.EndEntryDate = $("#EndEntryDate").val();
+            filters.CostomerUnit = $("#CostomerUnit").val();
+
+            if (ImportExcel == "'True'") {
+                var o = jQuery("#table_list");
+                var rowNum = o.jqGrid('getRowData'); //获取列表行数量
+                if (rowNum.length > 0) {
+                    $('#loading').show();
+                    layer.msg("正在导出...");
+                    $.ajax({
+                        url: '@Url.Action("ImportExcel", "SelectEntry")',
+                        data: filters,
+                        async: true,
+                        success: function (data) {
+                            if (data) {
+                                window.location.href = "/UploadFile/财务入账查询资料.xls";//数据的文件路径
+                                $('#loading').hide();
+                            }
+                        }
+                    });
+                } else {
+                    alert("无数据，无法导出！");
+                }
+            } else {
+                layer.msg("没有导出权限，请联系管理员...");
+            }
+        }
+
+        //查看
+        function selectModel(ID) {
+            var rowData = $("#table_list").jqGrid("getRowData", ID);//根据上面的id获得本行的所有数据
+            var val = rowData["costType"]; //获得制定列的值 （auditStatus 为colModel的name）
+            if (val == "安装费") {
+                if (ID != null) {
+                    parent.layer.open({
+                        title: "查看新装入账",
+                        offset: 'auto',
+                        skin: 'demo-class',
+                        type: 2,
+                        content: ['/InstallPayment/Select?id=' + ID],
+                        area: ['95%', '95%'],
+                        //关闭了后执行我
+                        end: function () {
+                            $("#table_list").trigger("reloadGrid");
+                        }
+                    });
+                } else {
+                    alert("请选择查看的数据！");
+                }
+            }
+            if (val == "服务费") {
+                if (ID != null) {
+                    parent.layer.open({
+                        title: "查看服务费入账",
+                        offset: 'auto',
+                        skin: 'demo-class',
+                        type: 2,
+                        content: ['/ServiceFeeRecords/Select?id=' + ID],
+                        area: ['95%', '95%'],
+                        //关闭了后执行我
+                        end: function () {
+                            $("#table_list").trigger("reloadGrid");
+                        }
+                    });
+                } else {
+                    alert("请选择查看的数据！");
+                }
+            }
+
+        }
+
+        $(document).ready(function() {
+            var config = {
+                title: '列表',
+                shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
+                autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
+                autoScroll: false,
+                frozen: true,
+                url: '@Url.Action("GetListWithPager")',
+                //排序如下：单位、车牌、车载号、安装日期、入账业务员、费用类型、入账金额、入账时间、入账方式、下次缴费时间，
+                colNames: ['查看', '审核状态', '单位名称', '车牌', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '应回款时间', '入账方式', '下次缴费时间', '主键', '新装表Id', '自编号', '隶属车队', '设备名称', '部门ID', '部门名称', '安装业务员ID', '入账业务员ID', '第一签约人ID', '第一签约人', '第一签约时间',  '提成金额', '扣款金额', '部门经费', '提成点数', '剩余提成金额', '安装费', '市场费', '应收金额',  '优惠金额', '是否异常', '优惠月数', '安装业务员','备注'],
+                colModel: [
+                    { name: 'Select', index: 'Select', width: 50, sortable: false, frozen: true },
+                    { name: 'checkStatus', index: 'checkStatus', width: 80, sortable: false, frozen: true },
+                    { name: 'costomerUnit', index: 'costomerUnit', width: 200, frozen: true },
+                    { name: 'carNum', index: 'carNum', width: 150, frozen: true },
+                    { name: 'terminalID', index: 'terminalID', width: 120, frozen: true },
+                    {
+                        name: 'installDate',
+                        index: 'installDate',
+                        width: 100,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                    },
+
+                    { name: 'entryBusiness', index: 'entryBusiness', width: 150 },
+                    { name: 'costType', index: 'costType', width: 100 },
+                    { name: 'entryAmount', index: 'entryAmount', width: 100 },
+                    {
+                        name: 'entryDate',
+                        index: 'entryDate',
+                        width: 100,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                    },
+                    {
+                        name: 'receivablesTime',
+                        index: 'receivablesTime',
+                        width: 100,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                        hidden: common.fieldVisible('ReceivablesTime')
+                    },
+                    { name: 'entryType', index: 'entryType', width: 100 },
+                    {
+                        name: 'nextTimePayDate',
+                        index: 'nextTimePayDate',
+                        width: 100,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                    },
+                    { name: 'id', index: 'id', width: 100, key: true, hidden: true},
+                    { name: 'installId', index: 'installId', width: 100, hidden: true },
+                    { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 100 },
+                    { name: 'motorCade', index: 'motorCade', width: 100 },
+                    { name: 'equipmentName', index: 'equipmentName', width: 100 },
+                    { name: 'departmentId', index: 'departmentId', width: 100, hidden: true },
+                    { name: 'departmentName', index: 'departmentName', width: 200 },
+                    { name: 'businessId', index: 'businessId', width: 100, hidden: true },
+                    { name: 'entryBusinessId', index: 'entryBusinessId', width: 100, hidden: true},
+                    { name: 'firstSignerId', index: 'firstSignerId', width: 100, hidden: true },
+                    { name: 'firstSigner', index: 'firstSigner', width: 100 },
+                    {
+                        name: 'firstSigningTime',
+                        index: 'firstSigningTime',
+                        width: 200,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                    },
+
+                    //{
+                    //    name: 'collectionDate',
+                    //    index: 'collectionDate',
+                    //    width: 200,
+                    //    formatter: "date",
+                    //    formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                    //    hidden: common.fieldVisible('CollectionDate')
+                    //},
+                    { name: 'commissionAmount', index: 'commissionAmount', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('CommissionAmount') },
+                    { name: 'deductionAmount', index: 'deductionAmount', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('DeductionAmount') },
+                    { name: 'departmentFee', index: 'departmentFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('DepartmentFee') },
+                    { name: 'commissionPoint', index: 'commissionPoint', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('CommissionPoint') },
+                    { name: 'surplusCommissionAmount', index: 'surplusCommissionAmount', width: 100, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('SurplusCommissionAmount') },
+
+                    { name: 'installFee', index: 'installFee', width: 80 },
+
+                    { name: 'marketFee', index: 'marketFee', width: 80 },
+                    { name: 'receivableAmount', index: 'receivableAmount', width: 80 },
+
+                    { name: 'preferentialAmount', index: 'preferentialAmount', width: 80 },
+                    {
+                        name: 'isAbnormal', index: 'isAbnormal', width: 80,
+                        formatter: function (value, options, row) {
+                            if (value == true) {
+                                return '<span>是</span>';
+                            } else {
+                                return '<span>否</span>';
+                            }
+                        }
+                    },
+                    { name: 'preferentialMonths', index: 'preferentialMonths', width: 80 },
+                    { name: 'business', index: 'business', width: 80 },
+                    { name: 'remarks', index: 'remarks', width: 200 },
+                ],
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        //debugger
+                        var id = ids[i];
+                        var aaa = id.split("|");
+                        var select = "";
+                        var edit = "";
+                        var datalog = "";
+                        var distributeLeaflets = "";
+                          //查看
+                        if ('@ViewBag.Select' == "True") {
+                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
+                        } else {
+                            //动态显示列头
+                            $("#table_list").setGridParam().hideCol("Select");
+                        }
+
+                        //var id = $("#table_list").jqGrid('getGridParam', 'selrow');//根据点击行获得点击行的id（id为jsonReader: {id: "id" },）
+                        var rowData = $("#table_list").jqGrid("getRowData", id);//根据上面的id获得本行的所有数据
+                        var val = rowData["ynConsult"]; //获得制定列的值 （auditStatus 为colModel的name）
+                        //alert(val);
+
+                        //编辑
+                        if ('@ViewBag.Edit' == "True" && val=="未阅") {
+                            edit = "<div class=\"btnexit\" onclick=\"editModel('" + aaa[0] + "')\"></div>";
+                        } else {
+                            //动态显示列头
+                            $("#table_list").setGridParam().hideCol("edit");
+                        }
+
+                         //派单
+                        if ('@ViewBag.DistributeLeafletsdistributeLeaflets' == "True") {
+                            distributeLeaflets = "<div class=\"btnPrice\" onclick=\"distributeLeaflets('" + aaa[0] + "')\"></div>";
+                        } else {
+                            //动态显示列头
+                            $("#table_list").setGridParam().hideCol("distributeLeaflets");
+                        }
+
+
+                        //操作记录
+                        if ('@ViewBag.DataLog' == "True") {
+                            datalog = "<div class=\"btnPrice\" onclick=\"GetDataLog('" + aaa[0] + "')\"></div>";
+                        } else {
+                            //动态显示列头
+                            $("#table_list").setGridParam().hideCol("DataLog");
+                        }
+
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Edit: edit });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { DataLog: datalog });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { DistributeLeaflets: distributeLeaflets });
+                        //冻结列
+                        jQuery("#table_list").setRowData(ids[i], false, { height: 55 });
+                    }
+
+                },
+            };
+            JucheapGrid.Load(config);
+
+            //冻结列
+            $("#table_list").jqGrid('setFrozenColumns');
+            $(".frozen-div").css("top", "0px");
+            $(".frozen-bdiv").css("top", "40px");
+
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+        });
+    </script>
+}

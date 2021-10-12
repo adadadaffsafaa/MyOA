@@ -1,0 +1,306 @@
+﻿<template>
+    <div class="page">
+        <div class="toolbar tabbar tabbar-labels toolbar-bottom" style="height:45px;">
+            <button class="col button button-fill color-orange" style="height:45px; border-radius:0px;">新增商机 </button>
+        </div>
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">商机首页</div>
+                
+                <div class="subnavbar" style=" background-color: #f3f3f3">
+                    <div class="list ter" >
+                        <ul>
+                            <li>
+                                <a class="item-link smart-select smart-select-init" data-open-in="sheet">
+                                    <select name="mac-windows" class="input-with-value">
+                                        <option value="mac" selected="">所有</option>
+                                        <option value="windows">我的</option>
+                                    </select>
+                                    <div class="item-content" >
+                                        <div class="item-inner">
+                                            <div class="item-title"></div>
+                                            <div class="item-after">所有</div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <form data-search-container=".search-list" data-search-in=".item-title" class="searchbar searchbar-init">
+                        <div class="searchbar-inner">
+                            <div class="searchbar-input-wrap">
+                                <input type="search" placeholder="Search" style="background-color:#fff" />
+                                <i class="searchbar-icon"></i>
+                                <span class="input-clear-button"></span>
+                            </div>
+                            <span class="searchbar-disable-button if-not-aurora" style="color:#333">取消</span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="list-index" style="display:none"></div>
+        <div class="page-content">
+            
+            <div class="diagram"><img src="./img/img013.png" alt=""></div>
+            <div class="searchbar-backdrop"></div>
+            <div class="list simple-list searchbar-not-found" style="margin:0">
+                <ul class="list_ps">
+                    <li class="list-group-title">
+
+
+                        <a style="border-right: 0px solid #eee;border-left: 0px solid #eee;">
+                            <div class="nav" id="nav">
+                                <p class="set">综合排序</p>
+                                <ul class="new" style="padding-left:0px;">
+                                    <li>综合排序</li>
+                                    <li>价络降序</li>
+                                    <li>价络升序</li>
+
+                                </ul>
+                            </div>
+                        </a>
+                        <a href="#" style="border-left: 0px solid #eee;">跟进时间</a>
+                        <a href="#">创建时间</a>
+                        <a href="#" class=" panel-open" data-panel="right">筛选 <img src="./img/sarch.png" width="15" height="15"></a>
+
+
+                    </li>
+                    <li>没有相关信息</li>
+                </ul>
+            </div>
+
+
+
+            <div class="list contacts-list search-list searchbar-found">
+                <div class="list media-list">
+                    <ul class="list_ps">
+                        <li class="list-group-title">
+
+
+                            <a style="border-right: 0px solid #eee;border-left: 0px solid #eee;">
+                                <div class="nav" id="nav">
+                                    <p class="set">综合排序</p>
+                                    <ul class="new" style="padding-left:0px;">
+                                        <li>综合排序</li>
+                                        <li>价络降序</li>
+                                        <li>价络升序</li>
+
+                                    </ul>
+                                </div>
+                            </a>
+                            <a href="#" style="border-left: 0px solid #eee;">跟进时间</a>
+                            <a href="#">创建时间</a>
+                            <a href="#" class=" panel-open" data-panel="right">筛选 <img src="./img/sarch.png" width="15" height="15"></a>
+
+
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-title-row">
+                                        <div class="item-title">GPS销售</div>
+                                        <div class="item-after"><span class="pishi">有批示</span> <span class="pishi">¥2000</span></div>
+                                    </div>
+                                    <div class="item-subtitle">海南*****公司</div>
+                                    <div class="item-text">当前阶段：<span class="yellow-color">合同报价</span>（跟进3次，已停留3天）</div>
+                                    <div class="item-text">业务3部：张三三（跟进3次，已停留3天）</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-title-row">
+                                        <div class="item-title">汽车保险</div>
+                                        <div class="item-after"><span class="pishi">重点商机</span> <span class="pishi">¥2000</span></div>
+                                    </div>
+                                    <div class="item-subtitle">海南*****公司</div>
+                                    <div class="item-text">当前阶段：<span class="yellow-color">合同报价</span>（跟进3次，已停留3天）</div>
+                                    <div class="item-text">业务3部：张三三（跟进3次，已停留3天）</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-title-row">
+                                        <div class="item-title">GPS销售</div>
+                                        <div class="item-after"><span class="pishi">有批示</span> <span class="pishi">¥2000</span></div>
+                                    </div>
+                                    <div class="item-subtitle">海南*****公司</div>
+                                    <div class="item-text">当前阶段：<span class="yellow-color">合同报价</span>（跟进3次，已停留3天）</div>
+                                    <div class="item-text">业务3部：张三三（跟进3次，已停留3天）</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-title-row">
+                                        <div class="item-title">GPS销售</div>
+                                        <div class="item-after"><span class="pishi">有批示</span> <span class="pishi">¥2000</span></div>
+                                    </div>
+                                    <div class="item-subtitle">海南*****公司</div>
+                                    <div class="item-text">当前阶段：<span class="yellow-color">合同报价</span>（跟进3次，已停留3天）</div>
+                                    <div class="item-text">业务3部：张三三（跟进3次，已停留3天）</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-title-row">
+                                        <div class="item-title">汽车保险</div>
+                                        <div class="item-after"><span class="pishi">有批示</span> <span class="pishi">¥2000</span></div>
+                                    </div>
+                                    <div class="item-subtitle">海南*****公司</div>
+                                    <div class="item-text">当前阶段：<span class="yellow-color">合同报价</span>（跟进3次，已停留3天）</div>
+                                    <div class="item-text">业务3部：张三三（跟进3次，已停留3天）</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-title-row">
+                                        <div class="item-title">GPS销售</div>
+                                        <div class="item-after"><span class="pishi">有批示</span> <span class="pishi">¥2000</span></div>
+                                    </div>
+                                    <div class="item-subtitle">海南*****公司</div>
+                                    <div class="item-text">当前阶段：<span class="yellow-color">合同报价</span>（跟进3次，已停留3天）</div>
+                                    <div class="item-text">业务3部：张三三（跟进3次，已停留3天）</div>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <!--右侧打开层-->
+                <div class="panel panel-right panel-cover panel-resizable panel-init">
+                    <div class="page">
+                        <div class="page-content bgcolor_w">
+                            <h1>筛选</h1>
+                            <div class="mdui_cen" id="cphdlb" style=" overflow-y: auto;">
+                                <div class="blan15"></div>
+                                <div class="blan18"></div>
+                                <h2>车辆品牌</h2>
+
+
+
+                                <ul class="ad">
+
+                                    <li><input type="checkbox" name="checkbox" data-labelauty="有批示"></li>
+                                    <li><input type="checkbox" name="checkbox" data-labelauty="重点商机"></li>
+                                    <li><input type="checkbox" name="checkbox" data-labelauty="已报价"></li>
+
+                                </ul>
+                                <div class="clear"></div>
+                                <h2>价格区间（元）</h2>
+                                <div class="label">
+                                    <input type="text" value="最低价" Onclick="this.value=''"><span> - </span>
+                                    <input type="text" value="最高价" Onclick="this.value=''">
+
+                                </div>
+                                <div class="clear"></div>
+
+                                <div style=" height:500px;"></div>
+                            </div>
+                            <div class="div_btm">
+                                <button class="col button button-fill color-gray panel-close">取 消</button>
+                                <button class="col button button-fill color-blue panel-close">确 定</button>
+
+                            </div>
+
+
+
+
+                        </div>
+                    </div>
+                </div>
+                <!--右侧打开层end-->
+
+
+
+
+
+
+
+
+
+            </div>
+        </div>
+    </div>
+    
+</template>
+<script>
+    return {
+        data: function () {
+            return {};
+        },
+        on: {
+            pageBeforeRemove(e, page) {
+                var self = this;
+                // Destroy list index instance on page remove
+                if (self.listIndex) {
+                    self.listIndex.destroy();
+                }
+            },
+            pageInit: function (e, page) { /*当页面加载并初始化完毕后执行一些代码*/
+                $('.ad input').labelauty();/*复选框初始化*/
+                SetDivHeight();/*自动获取高*/
+                var self = this;
+                var app = self.$app;
+                // Create list index instance
+                self.listIndex = app.listIndex.create({
+                    // List el where to look indexes and scroll for
+                    listEl: self.$el.find('.list'),
+                    // ".list-index" element
+                    el: self.$el.find('.list-index'),
+                    // Generate indexes automatically based on ".list-group-title" and ".item-divider"
+                    indexes: 'auto',
+                    // Scroll list on indexes click and touchmove
+                    scrollList: true,
+                    // Enable bubble label when swiping over indexes
+                    label: true,
+                });
+                $(".nav p").click(function () {/*下拉框美化*/
+                    var ul = $(".new");
+                    if (ul.css("display") == "none") {
+                        ul.slideDown();
+                    } else {
+                        ul.slideUp();
+                    }
+                });
+
+                $(".set").click(function () {
+                    var _name = $(this).attr("name");
+                    if ($("[name=" + _name + "]").length > 1) {
+                        $("[name=" + _name + "]").removeClass("select");
+                        $(this).addClass("select");
+                    } else {
+                        if ($(this).hasClass("select")) {
+                            $(this).removeClass("select");
+                        } else {
+                            $(this).addClass("select");
+                        }
+                    }
+                });
+
+                $(".nav li").click(function () {
+                    var li = $(this).text();
+                    $(".nav p").html(li);
+                    $(".new").hide();
+                    $(".set").css({ color: '#ff0000' });
+                    $("p").removeClass("select");
+                });/*下拉框美化end*/
+            }
+        },
+    }
+</script>

@@ -1,0 +1,153 @@
+<template>
+  <div class="page">
+    <div class="navbar">
+      <div class="navbar-bg"></div>
+      <div class="navbar-inner sliding">
+        <div class="left">
+          <a href="#" class="link back">
+            <i class="icon icon-back"></i>
+            <span class="if-not-md">返回</span>
+          </a>
+        </div>
+        <div class="title">任务分配</div>
+      </div>
+    </div>
+    <div class="page-content blk">
+        <div class="blank9 "></div>
+
+        <div class="list">
+            <ul>
+
+                <li class="accordion-item">
+                    <label class="item-checkbox item_c">
+                        <input type="checkbox"
+                               name="demo-checkbox"
+                               {{#js_if "this.movies.length === 2"}} checked{{/js_if}}
+                               {{#js_if "this.movies.length === 1"}} indeterminate{{/js_if}}
+                               @change="onMoviesChange" />
+                        <i class="icon icon-checkbox"></i>
+                    </label>
+                    <a href="#" class="item-link">
+                        <div class="item-inner">
+                            海丰运单（3）
+                        </div>
+                    </a>
+                    <ul class="accordion-item-content left15" style="" aria-hidden="true">
+                        <li>
+                            <label class="item-checkbox item-content">
+                                <input type="checkbox"
+                                       name="demo-checkbox"
+                                       value="Movie 1"
+                                       {{#js_if "this.movies.indexOf('Movie 1') >= 0"}} checked{{/js_if}}
+                                       @change="onMovieChange" />
+                                <i class="icon icon-checkbox"></i>
+                                <div class="item-inner">
+                                    <div class="item-title">琼b123456</div>
+                                </div>
+                            </label>
+                        </li>
+                        <li>
+                            <label class="item-checkbox item-content">
+                                <input type="checkbox"
+                                       name="demo-checkbox"
+                                       value="Movie 2"
+                                       {{#js_if "this.movies.indexOf('Movie 2') >= 0"}} checked{{/js_if}}
+                                       @change="onMovieChange" />
+                                <i class="icon icon-checkbox"></i>
+                                <div class="item-inner">
+                                    <div class="item-title">琼A12345</div>
+                                </div>
+                            </label>
+                        </li>
+                    </ul>
+                </li>
+                <li class="accordion-item">
+                    <label class="item-checkbox item_c">
+                        <input type="checkbox"
+                               name="demo-checkbox1"
+                               {{#js_if "this.movies.length === 2"}} checked{{/js_if}}
+                               {{#js_if "this.movies.length === 1"}} indeterminate{{/js_if}}
+                               @change="onMoviesChange" />
+                        <i class="icon icon-checkbox"></i>
+                    </label>
+                    <a href="#" class="item-link">
+                        <div class="item-inner">
+                            海南佳创（3）
+                        </div>
+                    </a>
+                    <ul class="accordion-item-content left15" style="" aria-hidden="true">
+                        <li>
+                            <label class="item-checkbox item-content">
+                                <input type="checkbox"
+                                       name="demo-checkbox1"
+                                       value="Movie 1"
+                                       {{#js_if "this.movies.indexOf('Movie 1') >= 0"}} checked{{/js_if}}
+                                       @change="onMovieChange" />
+                                <i class="icon icon-checkbox"></i>
+                                <div class="item-inner">
+                                    <div class="item-title">琼b123456</div>
+                                </div>
+                            </label>
+                        </li>
+                        <li>
+                            <label class="item-checkbox item-content">
+                                <input type="checkbox"
+                                       name="demo-checkbox1"
+                                       value="Movie 2"
+                                       {{#js_if "this.movies.indexOf('Movie 2') >= 0"}} checked{{/js_if}}
+                                       @change="onMovieChange" />
+                                <i class="icon icon-checkbox"></i>
+                                <div class="item-inner">
+                                    <div class="item-title">琼A12345</div>
+                                </div>
+                            </label>
+                        </li>
+                    </ul>
+                </li>
+
+            </ul>
+
+        </div>
+        <p class="pd10">
+            <a class="col button button-large button-raised button-fill" href="/chips/">
+                分 配
+            </a>
+
+        </p>
+
+
+    </div>
+  </div>
+</template>
+<script>
+  return {
+    data: function () {
+      return {
+        movies: ['Movie 1'],
+      };
+    },
+    methods: {
+      onMovieChange: function (e) {
+        var self = this;
+        var value = e.target.value;
+        var movies = self.movies;
+        if (e.target.checked) {
+          movies.push(value);
+        } else {
+          movies.splice(movies.indexOf(value), 1);
+        }
+        self.$setState({ movies: movies });
+      },
+      onMoviesChange: function (e) {
+        var self = this;
+        var movies = self.movies;
+        if (movies.length === 1 || movies.length === 0) {
+          movies = ['Movie 1', 'Movie 2'];
+        } else if (movies.length === 2) {
+          movies = [];
+        }
+        self.$setState({ movies: movies });
+      },
+    }
+  }
+</script>

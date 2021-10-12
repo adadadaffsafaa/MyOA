@@ -1,0 +1,46 @@
+
+<div class="blank9 "></div>
+
+<div class="list">
+    <ul>
+        {{#each JFAreaList}}
+        <li class="accordion-item">
+            <label class="item-checkbox item_c item-link-All">
+                <input type="checkbox" name="demo-" id="checkbox{{@index}}" value="{{key}}" />
+                <i class="icon icon-checkbox" id="medicineCheck"></i>
+            </label>
+            <a href="#" class="item-link">
+                <div class="item-inner">
+                    {{key}}（{{count}}）
+                </div>
+            </a>
+            <ul class="accordion-item-content left15" style="" aria-hidden="true">
+                {{#each list}}
+                <li class="item-link-checkbox">
+                    <label class="item-checkbox item-content item-link-this">
+                        <input type="checkbox" name="demo-checkbox" id="demo-checkbox{{@../index}}" value="{{carNum}}" />
+                        <i class="icon icon-checkbox"></i>
+                        <div class="item-inner">
+                            <div class="item-title">{{carNum}}</div>
+							<div class="item-title">{{../maintainDataString}}</div>
+                        </div>
+                    </label>
+                </li>
+                {{/each}}
+
+            </ul>
+        </li>
+        {{/each}}
+    </ul>
+
+</div>
+<p class="pd10">
+
+    <a class="col button button-large button-raised button-fill item-link-FP" href="/TaskAllocationListEdit/">
+        分 配
+    </a>
+
+</p>
+
+
+

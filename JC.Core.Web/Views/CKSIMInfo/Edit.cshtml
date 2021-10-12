@@ -1,0 +1,227 @@
+@using JC.Core.Infrastructure.Extentions
+@model JC.Core.Models.CKSIMInfo.CKSIMInfoUpdateDto
+
+@{
+    ViewBag.Title = "编辑";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>编辑</h5>
+            <div class="ibox-tools">
+                <a class="collapse-link">
+                    <i class="fa fa-chevron-up"></i>
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            <form asp-controller="CKSIMInfo" asp-action="Edit" class="form-horizontal" method="POST">
+                <input asp-for="Id" type="hidden" />
+                <div class="form-group" hidden>
+                    <label class="col-sm-3 control-label" asp-for="InstallID"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="InstallID" class="form-control" placeholder="新装表关联id" />
+                        <span asp-validation-for="InstallID"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" asp-for="CarNum"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="CarNum" class="form-control" placeholder="车牌" />
+                        <span asp-validation-for="CarNum"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" asp-for="EquipmentID"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="EquipmentID" class="form-control" placeholder="设备ID" />
+                        <span asp-validation-for="EquipmentID"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" asp-for="SimNumber"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="SimNumber" class="form-control" placeholder="sim卡号" />
+                        <span asp-validation-for="SimNumber"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" asp-for="ContractNo"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="ContractNo" class="form-control" placeholder="合同号" />
+                        <span asp-validation-for="ContractNo"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" asp-for="CertificateNo"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="CertificateNo" class="form-control" placeholder="证明编号" />
+                        <span asp-validation-for="CertificateNo"></span>
+                    </div>
+                </div>
+
+                @*<div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="SecondCarNum"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="SecondCarNum" class="form-control" placeholder="第二车牌" />
+                            <span asp-validation-for="SecondCarNum"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="SelfNumbering"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="SelfNumbering" class="form-control" placeholder="自编号" />
+                            <span asp-validation-for="SelfNumbering"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="OilNeedle"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="OilNeedle" class="form-control" placeholder="油针（长宽高）" />
+                            <span asp-validation-for="OilNeedle"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="JFRemarks"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="JFRemarks" class="form-control" placeholder="技服备注" />
+                            <span asp-validation-for="JFRemarks"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="XTYNDistributeLeaflets"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="XTYNDistributeLeaflets" class="form-control" placeholder="协调是否派单" />
+                            <span asp-validation-for="XTYNDistributeLeaflets"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="JSYNComplete"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="JSYNComplete" class="form-control" placeholder="技术是否完成" />
+                            <span asp-validation-for="JSYNComplete"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="XTYNExamine"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="XTYNExamine" class="form-control" placeholder="协调是否审核" />
+                            <span asp-validation-for="XTYNExamine"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="XMPerson"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="XMPerson" class="form-control" placeholder="项目负责人" />
+                            <span asp-validation-for="XMPerson"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="TechnicalService"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="TechnicalService" class="form-control" placeholder="技服" />
+                            <span asp-validation-for="TechnicalService"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="XTDistributeLeafletsTime"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="XTDistributeLeafletsTime" class="form-control" placeholder="协调派单时间" />
+                            <span asp-validation-for="XTDistributeLeafletsTime"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="JFCompleteTime"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="JFCompleteTime" class="form-control" placeholder="技服完成日期" />
+                            <span asp-validation-for="JFCompleteTime"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="YNPlatform"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="YNPlatform" class="form-control" placeholder="是否上平台" />
+                            <span asp-validation-for="YNPlatform"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="FrameNumber"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="FrameNumber" class="form-control" placeholder="车架号" />
+                            <span asp-validation-for="FrameNumber"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="XTReviewTime"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="XTReviewTime" class="form-control" placeholder="协调核审时间" />
+                            <span asp-validation-for="XTReviewTime"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="UpperPlatform"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="UpperPlatform" class="form-control" placeholder="上平台时间" />
+                            <span asp-validation-for="UpperPlatform"></span>
+                        </div>
+                    </div>*@
+
+                <div class="form-group">
+                    <div class="box_btm">
+                        <button class="btn btn-info" type="submit"><i class="fa fa-floppy-o"></i>保存</button>
+                        <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script>
+        @*$("#btnBack").bind("click", function (e) {
+            XPage.GoTo(e.target, "@Url.Action("Index")");
+		});*@
+
+
+
+        $("#btnBack").bind("click", function (e) {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+    </script>
+}

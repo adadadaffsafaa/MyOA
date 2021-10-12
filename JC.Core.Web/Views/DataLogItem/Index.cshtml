@@ -1,0 +1,103 @@
+﻿
+@{
+    ViewBag.Title = "数据日志明细";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none
+    }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        @*<div class="ibox-title">
+                <h5>数据日志明细</h5>
+                <div class="ibox-tools">
+                    <a class="collapse-link">
+                        <i class="fa fa-chevron-up"></i>
+                    </a>
+                </div>
+            </div>*@
+        <div class="ibox-content">
+            <div class="form-group">
+                <div class="input-group">
+                    <input id="txtSearchKey" type="text" class="input form-control" placeholder="搜索关键字" />
+                    <span class="input-group-btn">
+                        <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>
+                    </span>
+                </div>
+            </div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        function searchData() {//搜索
+            var json = {
+                keywords: $("#txtSearchKey").val()
+            };
+            XPage.Search(json);
+        }
+
+        $(document).ready(function () {
+            var config = {
+                title: '数据日志明细列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '字段', '字段名称', '旧值','新值','数据类型'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'field', index: 'field', width: 30 },
+                    { name: 'fieldName', index: 'fieldName', width: 30 },
+                    { name: 'originalValue', index: 'originalValue', width: 30 },
+                    { name: 'newValue', index: 'newValue', width: 30 },
+                    { name: 'dataType', index: 'dataType', width: 30 },
+                ]
+            };
+           JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+        });
+    </script>
+}

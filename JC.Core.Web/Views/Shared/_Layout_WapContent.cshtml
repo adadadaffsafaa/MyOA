@@ -1,0 +1,40 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+
+
+<head>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta charset="utf-8">
+    <title>佳创OA管理系统</title>
+    <script type="text/javascript" src="~/wapjs/svg.js"></script><!--上传附件-->
+    <!--日期控件-->
+    <script src="~/wapjs/jquery.1.7.2.min.js" type="text/javascript"></script>
+    <script src="~/wapjs/mobiscroll_002.js" type="text/javascript"></script>
+    <script src="~/wapjs/mobiscroll_004.js" type="text/javascript"></script>
+    <link href="~/wapcss/mobiscroll_002.css" rel="stylesheet" type="text/css">
+    @*<link href="css/mobiscroll.css" rel="stylesheet" type="text/css">*@
+    <script src="~/wapjs/mobiscroll.js" type="text/javascript"></script>
+    <script src="~/wapjs/mobiscroll_003.js" type="text/javascript"></script>
+    <link href="~/wapcss/mobiscroll_003.css" rel="stylesheet" type="text/css">
+    <!--日期控件end-->
+
+    <link rel="stylesheet" href="~/wapcss/ectouch.css"/>
+
+
+
+    @RenderSection("styles", false)
+</head>
+
+<body>
+    @RenderBody()
+
+    @RenderSection("scripts", false)
+</body>
+</html>

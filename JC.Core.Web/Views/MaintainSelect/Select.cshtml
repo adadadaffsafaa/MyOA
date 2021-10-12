@@ -1,0 +1,231 @@
+﻿@model JC.Core.Models.MaintainSelectDto
+
+@{
+    ViewBag.Title = "查看维护数据";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+
+    <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    <link href="~/js/plugins/jquery.editable-select/jquery.editable-select.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/js/plugins/autocomplete/style.css" />
+    <link rel="stylesheet" href="~/js/plugins/autocomplete/jquery-ui.min.css" />
+
+    <link href="~/css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="~/css/plugins/chosen/chosen.css" rel="stylesheet">
+    <link href="~/css/plugins/colorpicker/css/bootstrap-colorpicker.min.css" rel="stylesheet">
+    <link href="~/css/plugins/cropper/cropper.min.css" rel="stylesheet">
+    <link href="~/css/plugins/switchery/switchery.css" rel="stylesheet">
+    <link href="~/css/plugins/jasny/jasny-bootstrap.min.css" rel="stylesheet">
+    <link href="~/css/plugins/nouslider/jquery.nouislider.css" rel="stylesheet">
+    <link href="~/css/plugins/datapicker/datepicker3.css" rel="stylesheet">
+    <link href="~/css/plugins/ionRangeSlider/ion.rangeSlider.css" rel="stylesheet">
+    <link href="~/css/plugins/ionRangeSlider/ion.rangeSlider.skinFlat.css" rel="stylesheet">
+    <link href="~/css/plugins/awesome-bootstrap-checkbox/awesome-bootstrap-checkbox.css" rel="stylesheet">
+    <link href="~/css/plugins/clockpicker/clockpicker.css" rel="stylesheet">
+    <link href="~/css/animate.css" rel="stylesheet">
+}
+
+
+@*加上水平滚动条*@
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+
+    .gray-bg {
+        background-color: #fff;
+    }
+
+    .form-control, input[type="text"] {
+        background-color: #e5e6e7;
+    }
+</style>
+
+
+<div class="wra-content">
+    <div class="ibox float-e-margins">
+
+        @*<div class="pdi_h6">编辑车辆: @ViewBag.Carbrand </div>
+            <div class="blan10"></div>*@
+
+        <div class="box-content_b">
+
+            @using (Html.BeginForm("Edit", "MaintainSelect", FormMethod.Post, new { @class = "form-horizontal", id = "FromUpdateMaintainSelect" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">车牌号：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", disabled = "disabled" })
+                        @Html.ValidationMessageFor(m => m.CarNum)
+                    </div>
+                    <button class="btn btn-info " type="submit"><i class="fa fa-floppy-o"></i> 查看位置</button>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">自编号：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.CarNumber, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.CarNumber)
+                    </div>
+
+                    <label class="col-sm-2 control-label">车队名称：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.MotorCadeName, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.MotorCadeName)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">业务负责人：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.Bussiness, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.Bussiness)
+                    </div>
+
+                    <label class="col-sm-2 control-label">异常类型：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.AbnormalType, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.AbnormalType)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">异常时间：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.AbnormalTime, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.AbnormalTime)
+                    </div>
+
+                    <label class="col-sm-2 control-label">维护日期：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.MaintainDate, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.MaintainDate)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">故障描述：</label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.troubleMess, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.troubleMess)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">维护跟进情况：</label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.maintainMess, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.maintainMess)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">维护注意事项：</label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.MaintainMatter, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.MaintainMatter)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">维护区域：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.Area, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.Area)                       
+                    </div>
+
+                    <label class="col-sm-2 control-label">责任人：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.DutyMan, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.DutyMan)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">技服：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.WorkMan, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.WorkMan)
+                    </div>
+
+                    <label class="col-sm-2 control-label">技服：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.WorkMan1, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.WorkMan1)
+                    </div>
+                </div>
+
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">处理情况：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.ProcessMess, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.ProcessMess)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">备注：</label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.Remarks, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.Remarks)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">客户签名：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.Remarks, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.Remarks)
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">是否完成：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.IsSign, new { @class = "form-control", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.IsSign)                           
+                        </div>
+                    </div>
+                </div>
+
+                <div class="box_btm">
+                    <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
+                </div>
+
+                <input id="XJDataId" value="@ViewBag.EditID" type="hidden" />
+            }
+
+        </div>
+    </div>
+</div>
+@section scripts
+    {
+    <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+    <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+    <script src="~/js/jqgrid-list.js"></script>
+    <script src="~/js/json2.js"></script>
+    <script src="~/js/base.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+
+    <script src="~/js/plugins/datetimepicker/bootstrap-datetimepicker.min.js"></script>
+    <script src="~/js/plugins/datetimepicker/locales/bootstrap-datetimepicker.zh-CN.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script>
+
+
+            //返回
+        $("#btnBack").bind("click", function(e) {
+            //XPage.GoTo(e.target, "@Url.Action("Index")");
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+    </script>
+}

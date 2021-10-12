@@ -1,0 +1,346 @@
+
+@{
+    ViewBag.Title = "列表首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+    <style type="text/css">
+
+            .ui-autocomplete {
+                z-index: 1000000000;
+            }
+            /*.category-top .search{position:fixed; left:0; bottom:0; right:0; z-index: 11; background:#F6F6F9; height:5rem; }
+        .category-top .search ul{ padding:0 0.5rem}
+        .category-top .search ul li{ float:left; width:100%; line-height:3.1rem; }
+        .category-top .search ul li img{ vertical-align:middle; padding-right:10px;}*/
+
+            .ui-jqgrid-bdiv {
+                overflow: auto !important;
+            }
+            /*列表头居中*/
+            .ui-jqgrid-hbox th {
+                text-align: center;
+            }
+            /**页数数字居中*/
+            .ui-pg-input {
+                text-align: center;
+            }
+
+            .ui-helper-hidden-accessible {
+                display: none
+            }
+
+            .ui-helper-hidden-accessible {
+                display: none
+            }
+
+            /*layui复选框*/
+            .layui-form-checkbox i {
+                height: 30px;
+            }
+
+            .layui-form-checked i, .layui-form-checked:hover i {
+                height: 30px;
+            }
+    </style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+                @*<button id="btnAdd" type="button" class="btn btn-info " onclick="addModel()"><i class="fa fa-check"></i>&nbsp;添加</button>*@
+                <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+                @*<input id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />
+        <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>*@
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right"> 车牌号：</td>
+                        <td><input style="width:150px;" id="carNum" name="carNum" type="text" class="input form-control" placeholder="" /></td>
+
+                        <td align="right"> 车队名称：</td>
+                        <td><input style="width:150px;" id="motorCadeName" name="motorCadeName" type="text" class="input form-control" placeholder="" /></td>
+
+                        <td align="right"> 异常类型：</td>
+                        <td>
+                            <select id="yclx" name="yclx" class="form-control" placeholder="">
+                                <option value="" selected="selected">全部</option>
+                                <option value="0Ω">0Ω</option>
+                                <option value="车跑直线">车跑直线</option>
+                                <option value="曲线凌乱">曲线凌乱</option>
+                            </select>
+                        </td>
+                        
+
+                        <td><button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button></td>
+                    </tr>
+
+                    <tr>
+                        
+                        <td align="right"> 处理状态：</td>
+                        <td>
+                            <select id="clzt" name="clzt" class="form-control" placeholder="">
+                                <option value="" selected="selected">全部</option>
+                                <option value="未处理">未处理</option>
+                                <option value="正在维护">正在维护</option>
+                            </select>
+                        </td>
+                        <td align="right"> 是否安排维护：</td>
+                        <td>
+                            <select id="sfapwh" name="sfapwh" class="form-control" placeholder="">
+                                <option value="" selected="selected">全部</option>
+                                <option value="未安排">未安排</option>
+                                <option value="已安排">已安排</option>
+                            </select>
+                        </td>
+                        <td align="right"> 所属区域：</td>
+                        <td>
+                            <select id="areaName" name="areaName" class="form-control" placeholder=""></select>
+                        </td>
+
+                        
+                    </tr>
+
+                </table>
+            </div>
+            <div class="ThreeUpdate">
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;本次油检时间：<font id="bcxjsj" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;总油检车辆数：<font id="SumNum" style="color:#f00;">0</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;正常车辆数：<font id="NormalNum" style="color:#f00;">0</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;油量异常车辆数：<font id="AbnormalNum" style="color:#f00;">0</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;油针故障车辆数：<font id="ProcessNum" style="color:#f00;">0</font>
+            </div>
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+
+        $('#areaName').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                //url: '@Url.Action("GetareaName")',
+                url: '@Url.Action("GetTypes", "TypeGroup",new { q = "维护区域" })',
+                dataType: 'json'
+            }
+        });
+
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+        @*function addModel() {
+            $("#btnAdd").button("loading");
+            window.location.href = "@Url.Action("Add")";
+        }*@
+
+        function selectModel(id) {
+            parent.layer.open({
+                title: "油量速度线性图",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/OilAbnormal/Curve?id=' + id],
+                area: ['80%', '100%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                },
+                end: function () {
+                    jQuery("#table_list").trigger("reloadGrid");
+                }
+            });
+
+        }
+
+        function addModel() {
+            parent.layer.open({
+                title: "添加油针故障车辆",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/OilNeedleAbnormal/AddHandle'],
+                area: ['80%', '100%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                },
+                end: function () {
+                    jQuery("#table_list").trigger("reloadGrid");
+                }
+            });
+
+        }
+
+        function editModel(id) { //编辑
+            parent.layer.open({
+                title: "处理油量异常信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/OilNeedleAbnormal/Handle?id=' + id],
+                area: ['80%', '100%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                },
+                end: function () {
+                    jQuery("#table_list").trigger("reloadGrid");
+                }
+            });
+        }
+
+        function delData() { //删除
+            XPage.DelData("@Url.Action("Delete")");
+        }
+
+        function searchData() { //搜索
+            var json = {
+                carnum: $("#carNum").val(),
+                motorcadename: $("#motorCadeName").val(),
+                abnormaltype: $("#yclx").val(),
+                handletype: $("#clzt").val(),
+                areaName: $("#areaName").val(),
+                ismaintain: $("#sfapwh").val()
+            };
+            XPage.Search(json);
+        }
+
+        $(document).ready(function () {
+            $.ajax({
+                url: "/XJData/GetCountyj",    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                //data: { "id": "value" },    //参数值
+                type: "GET",   //请求方式
+                success: function (req) {
+                    //请求成功时处理
+                    console.log("返回的数据：" + req);
+                    $("#bcxjsj").text(req);
+                },
+            });
+
+            $.ajax({
+                url: "/OilAbnormal/GetOilcarnum",    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                //data: { "id": "value" },    //参数值
+                type: "GET",   //请求方式
+                success: function (req) {
+                    //请求成功时处理
+                    console.log("返回的数据：" + req);
+                    var arr = req.split("|");
+                    $("#SumNum").text(arr[0]);
+                    $("#NormalNum").text(arr[1]);
+                    $("#AbnormalNum").text(arr[2]);
+                    $("#ProcessNum").text(arr[3]);
+                },
+            });
+
+            var config = {
+                title: '列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '油量曲线', '处理', "所属区域", '终端ID', '车牌号', '车队名称', '开始时间', '结束时间', '异常类型', '登录名', '处理状态', '处理时间', '处理人', '是否安排维护','维护日期','备注'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'Select', index: 'Select', width: 75, sortable: false },
+                    { name: 'Cancel', index: 'Cancel', width: 50, sortable: false },
+                    { name: 'region', index: 'region', width: 100 },
+                    { name: 'simId', index: 'simId', width: 110 },
+		            { name: 'carNum', index: 'carNum', width: 100 },
+                    { name: 'motorCadeName', index: 'motorCadeName', width: 150 },
+                    { name: 'startTimestring', index: 'startTimestring', width: 150 },
+                    { name: 'endTimestring', index: 'endTimestring', width: 150 },
+                    {
+                        name: 'type', index: 'type', width: 80, formatter: function (cellvalue, options, rowObject) {
+                            var temp;
+                            if (cellvalue == "1") { temp = "0Ω"; }
+                            if (cellvalue == "2") { temp = "车跑直线"; }
+                            if (cellvalue == "5") { temp = "曲线凌乱"; }
+                            return temp;
+                        }
+                    },
+                    { name: 'userLogin', index: 'userLogin', width: 80 },
+                    {
+                        name: 'handleType', index: 'handleType', width: 80, formatter: function (cellvalue, options, rowObject) {
+                            var temp;
+                            if (rowObject["handleType"] == 0) { temp = "未处理"; }
+                            if (rowObject["handleType"] == 1) { temp = "正在维护"; }
+                            if (rowObject["handleType"] == 2) { temp = "已处理"; }
+                            return temp;
+                        }
+                    },
+                    { name: 'updateTimestring', index: 'updateTimestring', width: 150 },
+                    { name: 'updater', index: 'updater', width: 100 },
+                    { name: 'isMaintain', index: 'isMaintain', width: 100 },
+                    { name: 'maintainDatestring', index: 'maintainDatestring', width: 150 },
+                    { name: 'remarks', index: 'remarks', width: 100 }
+                ],
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        debugger
+                        var id = ids[i];
+                        console.log("id====="+id);
+                        var aaa = id.split("|");
+                        var rowData = $("#table_list").jqGrid('getRowData', aaa);
+                        var select = "";
+                        var cancel = "";
+                        var yjcl = "";
+                        //查看
+              //          if ('@ViewBag.Select' == "True") {
+                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + id + "')\"></div>";
+              //          }
+
+                        //编辑
+               //         if ('@ViewBag.Edit' == "True") {
+                        cancel = "<div class=\"btnexit\" onclick=\"editModel('" + id + "')\"></div>";
+               //         }
+                        //yjcl = "<div style=\"background - color: aqua\"  onclick=\"editModel('" + id + "')\">" + rowData["oilcarSum"]+"</div>";
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Cancel: cancel });
+                        //jQuery("#table_list").jqGrid('setRowData', ids[i], { oilcarSum: yjcl });
+                    }
+                },
+                autoScroll: false,
+                shrinkToFit: false
+            };
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+        });
+    </script>
+}

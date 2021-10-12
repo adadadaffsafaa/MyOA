@@ -1,0 +1,153 @@
+<template>
+    <div class="page toobar_n">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">道路救援</div>
+
+            </div>
+        </div>
+        <div class="toolbar tabbar tabbar-labels toolbar-bottom">
+            <a class="col button button-large button-raised button-fill item-link"  @click="openVerticalButtons">立即下单</a>
+
+        </div>
+        <!--<div class="toolbar tabbar toolbar-top">
+            <div class="toolbar-inner">
+                <a href="#tab-1" class="tab-link tab-link-active boder_r">六年免检</a>
+                <a href="#tab-2" class="tab-link">上线检测</a>
+
+            </div>
+        </div>-->
+
+        <div class="page-content tab tab-active acc">
+            <div class="acc_h2"><img src="./img/jiedian.png" alt="" class="tab_img"></div>
+            <style>
+                .acc .list {
+                    margin: 8px 0;
+                }
+            </style>
+            <div class="list inline-labels no-hairlines-md">
+                <div class="block-title">业务服务</div>
+                <ul>
+
+                    <li>
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">服务项目</div>
+                                <div class="item-after">紧急接电</div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">车牌号码</div>
+                                <div class="item-after"><input type="text" placeholder="请输入车牌号码" class="text_right"></div>
+                            </div>
+                        </div>
+                    </li>
+                    
+
+                    <li>
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">办理流程</div>
+                                <div class="item-after"><a href="#" class="popup-open" data-popup=".demo-popup1">点击查看</a></div>
+                            </div>
+                        </div>
+                    </li>
+
+                </ul>
+                
+            </div>
+            <div class="list inline-labels no-hairlines-md">
+                <div class="block-title">联系信息</div>
+                <ul>
+
+                    <li>
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">联系人</div>
+                                <div class="item-after"><input type="text" placeholder="请输入姓名" class="text_right" /></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">联系方式</div>
+                                <div class="item-after"><input type="text" placeholder="请输入联系方式" class="text_right" /></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">验证码</div>
+                                <div class="item-after"><input type="text" placeholder="请输入验证码" class="text_right" /></div>
+                            </div>
+                        </div>
+                    </li>
+
+                </ul>
+            </div>
+            
+            
+
+
+
+
+
+            <div class="statement">
+                <img src="./img/checked.png"> <span>点击支付即同意 <a>用户服务起义</a> 和 <a>平台隐私政策</a></span>
+                <img src="./img/checked.png"> <span>平台承诺:你的个人信息只用于业务代办,绝不做其它用途</span><div class="clear"></div>
+                <div class="blan15 clear"></div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+</template>
+<script>
+    return {
+        methods: {
+
+            openVerticalButtons: function () {
+                var app = this.$app;
+
+                app.dialog.create({
+                    title: '下单成功，我们的客服将于24小时内与您联系',
+                    buttons: [
+                        {
+                            text: '立即联系客服',
+                        },
+                        {
+                            text: '<a  href="/swipeout/">确定</a>',
+                        },
+
+                    ],
+                    verticalButtons: true,
+                }).open();
+            },
+
+
+
+
+        }
+    }
+</script>
+
+

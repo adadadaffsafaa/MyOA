@@ -1,0 +1,441 @@
+﻿@model JC.Core.Models.InstallCKSIMInfoDto
+
+@{
+    ViewBag.Title = "查看车辆信息";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+}
+
+@*加上水平滚动条*@
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none;
+    }
+
+    .layui-layer-btn {
+        margin-right: 45%;
+    }
+</style>
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none
+    }
+
+
+
+    .layui-form-checkbox i {
+        height: 30px;
+    }
+
+    .form-control, input[type="text"] {
+        background-color: #e5e6e7;
+    }
+</style>
+
+
+
+<div class="wra-content">
+
+
+
+
+
+    <form asp-controller="StoreHouse" asp-action="Select" id="FromAddInstall" class="form-horizontal" method="POST">
+
+
+
+        <div class="layui-tab">
+            <ul class="layui-tab-title">
+                <li class="layui-this">实际安装车辆信息</li>
+                <li>派单详情</li>
+                <li>进度处理信息</li>
+            </ul>
+            <div class="layui-tab-content">
+                <div class="layui-tab-item layui-show">
+                    <input id="id" asp-for="Id" hidden />
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">车牌：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.CarNum)
+                        </div>
+
+                        <label class="col-sm-2 control-label">ID：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.EquipmentID, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.EquipmentID)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">SIM：</label>
+                        <div class="col-sm-3">
+
+                            @Html.TextBoxFor(m => m.SimNumber, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.SimNumber)
+                        </div>
+
+                        <label class="col-sm-2 control-label">车架号：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.FrameNumber, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.FrameNumber)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">设备名称：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.CKEquipment, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.CKEquipment)
+                        </div>
+
+                        <label class="col-sm-2 control-label">数量：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.CKEquipmentNumber, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.CKEquipmentNumber)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">常规配件：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.CKRegularAccessories, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.CKRegularAccessories)
+                        </div>
+
+                        <label class="col-sm-2 control-label">数量：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.CKRegularAccessoriesNumber, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.CKRegularAccessoriesNumber)
+                        </div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">摄像头配件：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.CKCameraAccessories, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.CKCameraAccessories)
+                        </div>
+
+                        <label class="col-sm-2 control-label">数量：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.CKCameraAccessoriesNumber, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.CKCameraAccessoriesNumber)
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">存储配件：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.CKStorageAccessories, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.CKStorageAccessories)
+                        </div>
+
+                        <label class="col-sm-2 control-label">数量：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.CKStorageAccessoriesNumber, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.CKStorageAccessoriesNumber)
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">油箱长*宽*高（cm）</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.OilNeedle, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.OilNeedle)
+                        </div>
+                        <label class="col-sm-2 control-label">安装人：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.InstallersPeople, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.InstallersPeople)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">客户付款情况：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.CustomerPayment, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.CustomerPayment)
+                        </div>
+                        <div id="collectionornot">
+                            <label class="col-sm-2 control-label">技服是否收款：</label>
+                            <div class="col-sm-3">
+                                <select id="CollectionOrNot" name="CollectionOrNot" class="form-control" disabled="disabled">
+                                    @if (Model.CollectionOrNot == "是")
+                                    {
+                                        <option value=是 selected>是</option>
+                                        <option value=否>否</option>
+                                    }
+                                    else
+                                    {
+                                        <option value=是>是</option>
+                                        <option value=否 selected>否</option>
+                                    }
+
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" id="amountcollected">
+                        <label class="col-sm-2 control-label">收款金额：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.AmountCollected, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.AmountCollected)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">异常备注：</label>
+                        <div class="col-sm-8">
+                            <textarea rows="5" cols="20" class="form-control" asp-for="AbnormalRegister" readonly></textarea>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">技服备注：</label>
+                        <div class="col-sm-8">
+                            <textarea rows="5" cols="20" class="form-control" asp-for="JFRemarks" readonly></textarea>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:100px"></div>
+                </div>
+                <div class="layui-tab-item  ">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">项目负责人：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.XMPerson, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.XMPerson)
+                        </div>
+
+                        <label class="col-sm-2 control-label">项目组员：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.TechnicalService, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.TechnicalService)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">安装区域：</label>
+                        <div class="col-sm-3">
+
+                            @Html.TextBoxFor(m => m.installLevelRegion, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.installLevelRegion)
+                        </div>
+
+                        <label class="col-sm-2 control-label">安装级别：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.installLevel, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.installLevel)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">安装时间：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.installTimestring, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.installTimestring)
+                        </div>
+
+                        <label class="col-sm-2 control-label">安装联系电话：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.VehicleUserPhone, new { @class = "form-control" })
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">安装地址：</label>
+                        <div class="col-sm-8">
+                            @Html.TextBoxFor(m => m.VehicleUserInstallAddress, new { @class = "form-control" })
+                        </div>
+                    </div>
+                        <div style="margin-bottom:100px"></div>
+                    </div>
+                    <div class="layui-tab-item">
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">下单人：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.OaOperator, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.OaOperator)
+                            </div>
+                            <label class="col-sm-2 control-label">下单时间：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.Ordertimestring, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.Ordertimestring)
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">备货处理人：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.CkOperator, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.CkOperator)
+                            </div>
+                            <label class="col-sm-2 control-label">备货时间：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.CkCompleteTimestring, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.CkCompleteTimestring)
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">派单人：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.PdCoordinate, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.PdCoordinate)
+                            </div>
+
+                            <label class="col-sm-2 control-label">派单时间：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.XTDistributeLeafletsTimestring, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.XTDistributeLeafletsTimestring)
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">项目负责人：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.XMPerson, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.XMPerson)
+                            </div>
+                            <label class="col-sm-2 control-label">技术结单时间：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.JFCompleteTimestring, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.JFCompleteTimestring)
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">项目组员：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.TechnicalService, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.TechnicalService)
+                            </div>
+                            <label class="col-sm-2 control-label">安装人：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.InstallersPeople, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.InstallersPeople)
+                            </div>
+
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">审核人：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.ShCoordinate, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.ShCoordinate)
+                            </div>
+
+                            <label class="col-sm-2 control-label">协调审核时间：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.ShCompleteTimestring, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.ShCompleteTimestring)
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">平台处理人：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.PtOperator, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.PtOperator)
+                            </div>
+                            <label class="col-sm-2 control-label">平台处理时间：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.PtCompleteTimestring, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.PtCompleteTimestring)
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">OA结单人：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.Coordinate, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.Coordinate)
+                            </div>
+
+                            <label class="col-sm-2 control-label">OA结单时间：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.JdDistributeLeafletsTimestring, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.JdDistributeLeafletsTimestring)
+                            </div>
+                        </div>
+                        <div style="margin-bottom:100px"></div>
+                    </div>
+
+
+
+                </div>
+        </div>
+        <div class="box_btm">
+            <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
+        </div>
+
+        <input id="XJDataId" value="@ViewBag.EditID" type="hidden" />
+
+    </form>
+
+
+</div>
+@section scripts
+    {
+
+
+    <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+    <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+    <script src="~/js/jqgrid-list.js"></script>
+    <script src="~/js/json2.js"></script>
+    <script src="~/js/base.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+
+    <script src="~/layui/layui.js" charset="utf-8"></script>
+
+    <script src="~/js/plugins/datetimepicker/bootstrap-datetimepicker.min.js"></script>
+    <script src="~/js/plugins/datetimepicker/locales/bootstrap-datetimepicker.zh-CN.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script type="text/javascript">
+
+        //是否收款（显示/隐藏）事件
+        $(function () {
+            var customerpayment = $("#CustomerPayment").val();
+            var collectionOrNot = $("#CollectionOrNot").val();
+            if (customerpayment != "技服代收" || common.isEmpty(customerpayment)) {
+                $("#collectionornot").css('display', 'none');
+                $("#amountcollected").css('display', 'none');
+            } else {
+                $("#collectionornot").css('display', '');
+                if (collectionOrNot == "否" || common.isEmpty(collectionOrNot)) {
+                    $("#amountcollected").css('display', 'none');
+                } else {
+                    $("#amountcollected").css('display', '');
+                }
+            }
+
+        });
+            //返回
+        $("#btnBack").bind("click", function(e) {
+            //XPage.GoTo(e.target, "@Url.Action("Index")");
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+        //选项卡
+        layui.use('element', function () {
+            var $ = layui.jquery
+                , element = layui.element; //Tab的切换功能，切换事件监听等，需要依赖element模块
+        });
+
+    </script>
+}

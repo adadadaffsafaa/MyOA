@@ -1,0 +1,112 @@
+﻿
+
+
+
+@{
+    ViewBag.Title = "批量编辑车队信息";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+<script language="javascript" type="text/javascript">
+    function SetDivHeight() {
+        document.getElementById('hei').style.height = (document.documentElement.clientHeight * 0.82) + 'px';
+    }
+</script>
+<style>
+    .ui-jqgrid tr.jqgrow td {
+        padding-top: 3px;
+        padding-bottom: 3px;
+    }
+</style>
+@*<link href="~/css/bksystem.css" rel="stylesheet" type="text/css" />*@
+<div class="clear"></div>
+<div class=" wrapper-content_a">
+    <div class="ibox-content">
+        @using (Html.BeginForm("Edit", "XJUser", FormMethod.Post, new { @class = "form-horizontal", id = "FromAddXJUser", onsubmit = "return checkData()" }))
+        {
+            <div id="hei" class="hei">
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">所属区域：</label>
+                    <div class="col-sm-3 input-group">
+                        <input id="Area" name="Area" class="form-control" placeholder="" onclick="editoptions()" />
+                    </div>
+
+                    <label class="col-sm-2 control-label">联系人：</label>
+                    <div class="col-sm-3 input-group">
+                        <input id="motorCadeTel" name="motorCadeTel" class="form-control" placeholder="" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">备注：</label>
+                    <div class="col-sm-8 input-group">
+                        <textarea id="remarks" name="remarks" rows="5" cols="20" class="form-control" placeholder=""></textarea>
+                    </div>
+                </div>
+            </div>
+
+            @*<div class="box_btm_a">
+                <button class="btn btn-info" type="button" onclick="Over()"><i class="fa fa-floppy-o"></i>保 存</button>
+                <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+            </div>*@
+        }
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+}
+@section scripts{
+    <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+    <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+    <script src="~/js/jqgrid-list.js"></script>
+    <script src="~/js/json2.js"></script>
+    <script src="~/js/jquery.validate.js"></script>
+    <script src="~/js/jquery.validate.unobtrusive.js"></script>
+    <script src="~/js/base.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script type="text/javascript">
+        $("#btnBack").bind("click", function(e) {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+                        parent.layer.close(index); //再执行关闭
+        });
+
+        function Over() {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        }
+        var i = 1;
+        SetDivHeight();
+
+        function editoptions() {
+            parent.layer.open({
+                type: 2,
+                title: '所属区域',
+                area: ['850px', '650px'],
+                content: '@Url.Action("SelectM", "DistributionArea")',
+                btn: ['确定', '关闭'],
+                yes: function (index, layero) {
+                    //do something
+                    var res =parent.window["layui-layer-iframe" + index].callbackdata();
+                    //打印返回的值，看是否有我们想返回的值。
+                    if (typeof (res) != "undefined") {
+                        parent.layer.close(index); //如果设定了yes回调，需进行手工关闭
+                        var newData = new Object();
+                        newData.motorCadeAreaId = res.id;
+                        $("#Area").val(res.areaName);//获取区域名称
+                        //alert(res.areaName);
+                    }
+                }
+            });
+        }
+
+        var callbackdata = function () {
+            data = {
+                 Area : $("#Area").val(),
+                motorCadeTel: $("#motorCadeTel").val(),
+                remarks: $("#remarks").val()
+            };
+            return data;
+        }
+
+    </script>
+}

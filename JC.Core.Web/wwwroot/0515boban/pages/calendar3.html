@@ -1,0 +1,111 @@
+<template>
+    <div class="page">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">注册帐户</div>
+            </div>
+        </div>
+        <div class="page-content acc">
+
+
+            <div class="blan10"></div>
+            <div class="list">
+                <ul>
+                    <li>
+                        <div class="item-content">
+
+                            <div class="item-inner">
+                                <div class="item-title">
+                                    帐号：13876529565<br>
+                                    姓名：张三
+                                </div>
+                                <div class="item-after"><img src="./img/icon_bianji.png">&nbsp;&nbsp;&nbsp;<img src="./img/icon_bianji1.png"></div>
+
+                            </div>
+                        </div>
+                    </li>
+
+                </ul>
+            </div>
+            <div class="blan10"></div>
+            <div class="list">
+                <ul>
+                    <li>
+                        <div class="item-content">
+
+                            <div class="item-inner">
+                                <div class="item-title">
+                                    帐号：13876529565<br>
+                                    姓名：李四
+                                </div>
+                                <div class="item-after"><img src="./img/icon_bianji.png">&nbsp;&nbsp;&nbsp;<img src="./img/icon_bianji1.png"></div>
+
+                            </div>
+                        </div>
+                    </li>
+
+                </ul>
+            </div><br><br><br><br><br>
+            <div class="statement">
+
+                <a class="col button button-large button-raised button-fill item-link" href="/calendar4/">添加用户</a>
+
+            </div>
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        </div>
+    </div>
+</template>
+<script>
+    return {
+        on: {
+            pageInit: function (e, page) {
+                var self = this;
+                var today = new Date();
+                var app = self.$app;
+                var $ = self.$;
+                // 请选择注册日期
+                self.calendarDefault = app.calendar.create({
+                    inputEl: '#demo-calendar-default',
+                });
+
+
+
+
+
+
+
+            },
+            pageBeforeRemove() {
+                var self = this;
+                self.calendarDefault.destroy();
+
+
+
+
+
+            },
+        },
+    }
+
+</script>

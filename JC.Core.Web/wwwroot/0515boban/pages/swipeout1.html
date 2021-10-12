@@ -1,0 +1,254 @@
+<template>
+    <div class="page">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">精选二手车</div>
+                <div class="right">
+                    <a class="link icon-only searchbar-enable" data-searchbar=".searchbar-demo">
+                        <i class="icon f7-icons if-not-md">search</i>
+                        <i class="icon material-icons md-only">search</i>
+                    </a>
+                </div>
+                <form data-search-container=".search-list" data-search-in=".item-title" class="searchbar searchbar-expandable searchbar-demo searchbar-init">
+                    <div class="searchbar-inner">
+                        <div class="searchbar-input-wrap">
+                            <input type="search" placeholder="请输入车型" />
+                            <i class="searchbar-icon"></i>
+                            <span class="input-clear-button"></span>
+                        </div>
+                        <span class="searchbar-disable-button if-not-aurora">取消</span>
+                    </div>
+                </form>
+            </div>
+        </div>
+       
+
+        <div class="page-content bgcolor_w">
+
+            <div class="list simple-list searchbar-not-found">
+                <ul>
+                    <li>没有查询结果</li>
+                </ul>
+            </div>
+            <!-- screening -->
+            <div class="screening">
+                <ul>
+
+                    <li class="Brand border-right"><span>默认排序</span></li>
+                    <li class="button-raised button-fill panel-open" data-panel="right">筛选 <img src="./img/sarch.png" width="15" height="15"></li>
+                </ul>
+            </div>
+            <!-- End screening -->
+            <!--默认排序-->
+            <div class="Category-eject" style="z-index:2">
+                <div class="list">
+
+                    <ul>
+                        <li>
+                            <label class="item-radio item-content">
+                                <input type="radio" name="demo-radio" value="Books" checked />
+                                <i class="icon icon-radio"></i>
+                                <div class="item-inner">
+                                    <div class="item-title">默认排序</div>
+                                </div>
+                            </label>
+                        </li>
+                        <li>
+                            <label class="item-radio item-content">
+                                <input type="radio" name="demo-radio" value="Movies" />
+                                <i class="icon icon-radio"></i>
+                                <div class="item-inner">
+                                    <div class="item-title">里程最少</div>
+                                </div>
+                            </label>
+                        </li>
+                        <li>
+                            <label class="item-radio item-content">
+                                <input type="radio" name="demo-radio" value="Food" />
+                                <i class="icon icon-radio"></i>
+                                <div class="item-inner">
+                                    <div class="item-title">车价最低</div>
+                                </div>
+                            </label>
+                        </li>
+                        <li>
+                            <label class="item-radio item-content">
+                                <input type="radio" name="demo-radio" value="Drinks" />
+                                <i class="icon icon-radio"></i>
+                                <div class="item-inner">
+                                    <div class="item-title">车价最高</div>
+                                </div>
+                            </label>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+            <!-- End 默认排序 -->
+
+            <div class="list car_w">
+
+                <ul>
+                    <li>
+                        <a href="/swipeout2/" class="item-link item-content">
+                            <div class="item-media"><img src="./img/car1.jpg"></div>
+                            <div class="item-inner">
+                                <div class="item-title">
+                                    再不冲动就老了,梦想的车宝马320iM购车随笔
+                                    <div class="item-footer">2018-02上牌 | 2.9万公里 | 海口</div>
+                                    <div class=" c_red">18.3万</div>
+
+                                </div>
+
+                            </div>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/swipeout2/" class="item-link item-content">
+                            <div class="item-media"><img src="./img/car2.jpg"></div>
+                            <div class="item-inner">
+                                <div class="item-title">
+                                    BMWX5家人自驾一路向北6000公里至中国最北！！！
+                                    <div class="item-footer">2018-02上牌 | 2.9万公里 | 海口</div>
+                                    <div class=" c_red">18.3万</div>
+
+                                </div>
+
+                            </div>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/swipeout2/" class="item-link item-content">
+                            <div class="item-media"><img src="./img/car1.jpg"></div>
+                            <div class="item-inner">
+                                <div class="item-title">
+                                    再不冲动就老了,梦想的车宝马320iM购车随笔
+                                    <div class="item-footer">2018-02上牌 | 2.9万公里 | 海口</div>
+                                    <div class=" c_red">18.3万</div>
+
+                                </div>
+
+                            </div>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/swipeout2/" class="item-link item-content">
+                            <div class="item-media"><img src="./img/car2.jpg"></div>
+                            <div class="item-inner">
+                                <div class="item-title">
+                                    BMWX5家人自驾一路向北6000公里至中国最北！！！
+                                    <div class="item-footer">2018-02上牌 | 2.9万公里 | 海口</div>
+                                    <div class=" c_red">18.3万</div>
+
+                                </div>
+
+                            </div>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/swipeout2/" class="item-link item-content">
+                            <div class="item-media"><img src="./img/car1.jpg"></div>
+                            <div class="item-inner">
+                                <div class="item-title">
+                                    再不冲动就老了,梦想的车宝马320iM购车随笔
+                                    <div class="item-footer">2018-02上牌 | 2.9万公里 | 海口</div>
+                                    <div class=" c_red">18.3万</div>
+
+                                </div>
+
+                            </div>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/swipeout2/" class="item-link item-content">
+                            <div class="item-media"><img src="./img/car2.jpg"></div>
+                            <div class="item-inner">
+                                <div class="item-title">
+                                    BMWX5家人自驾一路向北6000公里至中国最北！！！
+                                    <div class="item-footer">2018-02上牌 | 2.9万公里 | 海口</div>
+                                    <div class=" c_red">18.3万</div>
+
+                                </div>
+
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+
+
+
+        <div class="panel panel-right panel-cover panel-resizable panel-init dowebok">
+            <h1>筛选</h1>
+            <div class="mdui_cen" id="cphdlb" style=" overflow-y: auto;">
+                <div class="blan18"></div>
+                <h2>车辆品牌</h2>
+
+
+
+                <ul class="ad">
+
+                    <li><input type="checkbox" name="checkbox" data-labelauty="GPS订单"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="车辆年审"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="车险订单"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="营运证办理"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="违章查询"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="新车辆上牌"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="车辆过户"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="道路救援"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="车辆维修"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="二手车市场"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="退单/售后"></li>
+                </ul>
+                <div class="clear"></div>
+                <h2>价格区间（元）</h2>
+                <div class="label">
+                    <input type="text" value="最低价" Onclick="this.value=''"><span> - </span>
+                    <input type="text" value="最高价" Onclick="this.value=''">
+
+                </div>
+                <div class="clear"></div>
+
+               
+            </div>
+            <div class="div_btm">
+                <button class="col button button-fill color-gray panel-close">取消</button>
+                <button class="col button button-fill color-blue panel-close">确定</button>
+               
+            </div>
+        </div>
+</template>
+<script>//复选框美化及默认排序
+    return {
+        on: {
+
+            pageInit: function () {
+
+                $('.ad input').labelauty();
+                SetDivHeight()
+                $(".Brand").click(function () {
+                    if ($('.Category-eject').hasClass('grade-w-roll')) {
+                        $('.Category-eject').removeClass('grade-w-roll');
+                        $(this).removeClass('current');
+
+                    } else {
+                        $('.Category-eject').addClass('grade-w-roll');
+
+                        $(this).addClass('current');
+                    }
+                });
+            },
+        }
+    }
+
+</script>
+

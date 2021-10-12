@@ -1,0 +1,72 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model JC.Core.Models.LoginDto
+<div class="login">
+    <p class="logo"><img src="/wapimages/logo.png"></p>
+    <div class="Reg_log_style">
+        <form class="" action="/Wap/Login/Login" id="loginFrm" method="post">
+            @Html.HiddenFor(m => m.ReturnUrl)
+            <fieldset>
+                <ul>
+                    <li class="frame_style form_error"><label class="user_icon iconfont"><img src="/wapimages/gerenzhongxin.png"></label><input name="LoginName" type="text" data-name="用户名" id="LoginName" class="inputw" onFocus="if(this.value==this.defaultValue){this.value=''}" onBlur="if(this.value==''){this.value=this.defaultValue}" /><i>用户名</i></li>
+                    <li class="frame_style form_error"><label class="password_icon iconfont"><img src="/wapimages/mima.png"></label><input name="Password" type="password" data-name="密码" id="Password" class="inputw" onFocus="if(this.value==this.defaultValue){this.value=''}" onBlur="if(this.value==''){this.value=this.defaultValue}" /><i>密码</i></li>
+                    @*<li class="frame_style form_error">
+                            <label class="Codes_icon iconfont"><img src="/wapimages/baogao.png"></label><input name="" type="text" data-name="验证码" id="Codes_text" class="w50" onFocus="if(this.value==this.defaultValue){this.value=''}" onBlur="if(this.value==''){this.value=this.defaultValue}" /><i>验证码</i>
+                            <div class="Codes_region"><img src="/wapimages/yanzhengma.png" width="100%" height="38px"></div>
+                        </li>*@
+                </ul>
+                <div class="clearfix">
+                    <button type="button" class="login_btn" id="login_btn"> 登&nbsp;陆 </button>
+                </div>
+
+            </fieldset>
+        </form>
+    </div>
+</div>
+<script type="text/javascript">
+    //验证登录
+    $(document).ready(function () {
+        $("input[type='text'],input[type='password']").blur(function () {
+            var $el = $(this);
+            var inputname = 0;
+            var $parent = $el.parent();
+            $parent.attr('class', 'frame_style').removeClass(' form_error');
+            if ($el.val() == '') {
+                var name = $el.attr("data-name");
+                $parent.attr('class', 'frame_style').addClass(' form_error form_prompt');
+                $parent.find('i').eq(inputname).html(name + "不能为空").addClass("prompt");
+            }
+        });
+        $("input[type='text'],input[type='password']").focus(function () {
+            var $el = $(this);
+            var $parent = $el.parent();
+            if ($el.val() == '') {
+                $parent.attr('class', 'frame_style').addClass(' form_errors');
+            } else {
+                $parent.attr('class', 'frame_style').removeClass(' form_errors');
+            }
+        });
+        $('#login_btn').on('click', function () {
+            var num = 0;
+            var str = "";
+            $("input[type$='text'],input[type$='password']").each(function (n) {
+                var $el = $(this);
+                var inputname = 0;
+                var $parent = $el.parent();
+                if ($el.val() == "") {
+                    var name = $el.attr("data-name");
+                    $parent.attr('class', 'frame_style').addClass(' form_error form_prompt');
+                    $parent.find('i').eq(inputname).html(name + "不能为空").addClass("prompt");
+                    num++;
+                    return false;
+                }
+            });
+            if (num > 0) {
+                return false;
+            } else {
+                //ajax 判断用户名是否存在
+                //location.href = "index_in.html";
+                $("#loginFrm").submit();
+            }
+        });
+    })
+</script>

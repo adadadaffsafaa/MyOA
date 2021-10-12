@@ -1,0 +1,557 @@
+﻿@model JC.Core.Models.InstallDto
+
+@{
+    ViewBag.Title = "安装--仓库处理";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+@*加上水平滚动条*@
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none;
+    }
+
+    .layui-layer-btn {
+        margin-right: 45%;
+    }
+
+    .form-control, input[type="text"] {
+        background-color: #e5e6e7;
+    }
+
+    /**备货情况样式颜色*/
+    .form_Select {
+        background-color: white;
+    }
+</style>
+<!--导入数据操作层-->
+<div id="import" class="modal fade bs-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
+                <h4 class="modal-title">文件导入</h4>
+            </div>
+            <div class="modal-body">
+                <a href="~/UploadFile/ID-SIM等资料导入模板.xls" download="ID-SIM等资料导入模板.xls" style="color: #ff0000; text-decoration: none;"><u>Excel模板下载</u></a>
+                <input style="margin-top:10px" id="input-b9" name="input-b9[]" multiple type="file" />
+                <div id="kartik-file-errors"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnUpload" class="btn btn-info" style="width:100px" onclick="Upload()">上 传</button>
+                <button type="button" id="btnUpload1" class="btn btn-info" style="display:none; width:100px;">上 传 中...</button>
+                <button type="button" class="btn btn-info" style="width:100px" data-dismiss="modal">关 闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="wra-content">
+    <div class="ibox float-e-margins">
+
+        @*<div class="pdi_h6">编辑车辆: @ViewBag.Carbrand </div>
+            <div class="blan10"></div>*@
+
+        <div class="box-content_b">
+
+            @using (Html.BeginForm("Process", "StoreHouse", FormMethod.Post, new { @class = "form-horizontal", id = "FromUpdateMaintainData", onsubmit = "return checkData()" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+
+                <input id="id" asp-for="Id" hidden="hidden" />
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">业务负责人：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.Bussiness, new { @class = "form-control", disabled = "disabled"@*, style = "background:#e5e6e7"*@ })
+                        @Html.ValidationMessageFor(m => m.Bussiness)
+                    </div>
+
+                    <label class="col-sm-2 control-label">客户单位：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.Costomerunit, new { @class = "form-control", disabled = "disabled"@*, style = "background:#e5e6e7"*@ })
+                        @Html.ValidationMessageFor(m => m.Costomerunit)
+
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">设备名称：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.Equipment, new { @class = "form-control", disabled = "disabled"@*, style = "background:#e5e6e7"*@ })
+                        @Html.ValidationMessageFor(m => m.Equipment)
+
+                    </div>
+
+                    <label class="col-sm-2 control-label">数量：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.EquipmentNumber, new { @class = "form-control", disabled = "disabled"@*, style = "background:#e5e6e7"*@ })
+                        @Html.ValidationMessageFor(m => m.EquipmentNumber)
+
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">常规配件：</label>
+                    <div class="col-sm-3">
+
+                        @Html.TextBoxFor(m => m.RegularAccessories, new { @class = "form-control", disabled = "disabled"@*, style = "background:#e5e6e7"*@ })
+                        @Html.ValidationMessageFor(m => m.RegularAccessories)
+                    </div>
+
+                    <label class="col-sm-2 control-label">数量：</label>
+                    <div class="col-sm-3">
+
+                        @Html.TextBoxFor(m => m.RegularAccessoriesNumber, new { @class = "form-control", disabled = "disabled"@*, style = "background:#e5e6e7"*@ })
+                        @Html.ValidationMessageFor(m => m.RegularAccessoriesNumber)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">摄像头配件：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.CameraAccessories, new { @class = "form-control", disabled = "disabled"@*, style = "background:#e5e6e7"*@ })
+                        @Html.ValidationMessageFor(m => m.CameraAccessories)
+                    </div>
+                    <label class="col-sm-2 control-label">数量：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.CameraAccessoriesNumber, new { @class = "form-control", disabled = "disabled"@*, style = "background:#e5e6e7"*@ })
+                        @Html.ValidationMessageFor(m => m.CameraAccessoriesNumber)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">存储配件：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.StorageAccessories, new { @class = "form-control", disabled = "disabled"@*, style = "background:#e5e6e7"*@ })
+                        @Html.ValidationMessageFor(m => m.StorageAccessories)
+                    </div>
+                    <label class="col-sm-2 control-label">数量：</label>
+                    <div class="col-sm-3">
+
+                        @Html.TextBoxFor(m => m.StorageAccessoriesNumber, new { @class = "form-control", disabled = "disabled"@*, style = "background:#e5e6e7"*@ })
+                        @Html.ValidationMessageFor(m => m.StorageAccessoriesNumber)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">计划安装时间：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.PlannedInstallationTimeString, new { @class = "form-control", disabled = "disabled" })
+                    </div>
+                    <label class="col-sm-2 control-label">计划安装数量：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.PlanInstalledQuantity, new { @class = "form-control", disabled = "disabled"@*, style = "background:#e5e6e7"*@ })
+                        @Html.ValidationMessageFor(m => m.PlanInstalledQuantity)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label" style="color:red">备货情况：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <select id="IsStock " name="IsStock" class="form-control form_Select" placeholder="">
+                            @if (Model.IsStock == "未备货")
+                            {
+                                <option value="未备货" selected="selected">未备货</option>
+                                <option value="未备齐">未备齐</option>
+                                <option value="已备齐">已备齐</option>
+                            }
+                            @if (Model.IsStock == "未备齐")
+                            {
+                                <option value="未备货">未备货</option>
+                                <option value="未备齐" selected="selected">未备齐</option>
+                                <option value="已备齐">已备齐</option>
+                            }
+                            @if (Model.IsStock == "已备齐")
+                            {
+                                <option value="未备货">未备货</option>
+                                <option value="未备齐">未备齐</option>
+                                <option value="已备齐" selected="selected">已备齐</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">仓库备注：</label>
+                    <div class="col-sm-8">
+                        <textarea rows="5" cols="20" asp-for="CKRemarks" class="form-control" style="background-color: #FFFFFF"></textarea>
+                        <span asp-validation-for="CKRemarks"></span>
+                    </div>
+                </div>
+                <div class="tool-div" style="margin-left:1%">
+                    <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+                    <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="~/images/tianjia.png">添加</button>
+                    <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+                    <button id="btnUp" type="button" class="btn btn-info" data-toggle="modal" data-target="#import"><i class="fa fa-download"></i>批量导入</button>
+                    <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                        <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">批量删除</span>
+                    </button>
+                </div>
+                <div id="SelectDiv" style="display: none;">
+                    <table>
+                        <tr>
+
+                            <td align="right"> 佳创号/车牌：</td>
+                            <td><input style="background-color: #FFFFFF;width:150px" id="carNum" name="carNum" type="text" class="input form-control" placeholder="" /></td>
+                            <td align="right"> ID：</td>
+                            <td><input style="background-color: #FFFFFF;width:150px" id="equipmentID" name="equipmentID" type="text" class="input form-control" placeholder="" /></td>
+                            <td>
+                                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                            </td>
+                        </tr>
+                        <tr>
+                        </tr>
+
+                    </table>
+                </div>
+                <input style="display: none" id="guid" name="guid" />
+                <div class="jqGrid_wrapper">
+                    <table id="table_list"></table>
+                    <div id="pager_list"></div>
+                </div>
+                <div class="box_btm">
+                    <button class="btn btn-info " type="submit"><i class="fa fa-floppy-o"></i> 保 存</button>
+                    <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
+                </div>
+                <input id="installId" value="@ViewBag.EditID" type="hidden" />
+
+            }
+
+        </div>
+    </div>
+</div>
+@section scripts
+    {
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.52 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.54);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+        $("#btnBack").bind("click", function (e) {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+        //点击按钮，列表添加一行
+        function addModel() {
+            var ID = $("#id").val();
+
+            parent.layer.open({
+                title: "新增Sim卡车辆",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/CKSIMInfo/Add?id=' + ID],
+                area: ['70%', '70%'],
+                //关闭了后执行我
+                end: function () {
+                    //alert("关闭了后执行我！");//单独刷新文本框
+                    //刷新列表
+                    $("#table_list").trigger("reloadGrid");
+                }
+            });
+
+        }
+
+        function searchData() { //搜索
+            var json = {
+                keywords: $("#txtSearchKey").val(),
+                carNum: $("#carNum").val(),
+                equipmentID: $("#equipmentID").val(),
+
+
+            };
+            XPage.Search(json);
+        }
+
+        //编辑
+        function editModel(ID) {
+            var rowData = $("#table_list").jqGrid('getRowData', ID);
+            var jfsfwcaz = rowData["jfsfwcaz"];
+            var carnum = rowData["carNum"];
+            console.log(jfsfwcaz);
+
+            if (jfsfwcaz != "已完成") {
+            if (ID != null) {
+                parent.layer.open({
+                    title: "编辑车牌-SIM-ID等信息",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/CKSIMInfo/Edit?id=' + ID],
+                    area: ['70%', '70%'],
+                    //关闭了后执行我
+                    //success: function () {
+                    //    //alert("关闭了后执行我！");//单独刷新文本框
+                    //    // 查询维护表，根据id得到某一条数据，判断是否是结单
+
+                    //    //var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+                    //    //parent.layer.close(index); //再执行关闭
+                    //    $("#table_list").trigger("reloadGrid");
+
+                    //},
+
+                    end: function () {
+                        //alert("关闭了后执行我！");//单独刷新文本框
+                        // 查询维护表，根据id得到某一条数据，判断是否是结单
+
+                        //var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+                        //parent.layer.close(index); //再执行关闭
+                        $("#table_list").trigger("reloadGrid");
+
+                    }
+                });
+            } else {
+                alert("请选择查看的数据！");
+                }
+            } else {
+
+                if (jfsfwcaz == "已完成") {
+                    layer.msg("车辆" + carnum + "已安装，不能编辑！");
+                }
+
+            }
+
+        }
+
+             //导入
+        function Upload() {
+            $("#btnUpload1").show();
+            $("#btnUpload").hide();
+            var height = $(window).height();
+            var width = $(window).width();
+            var htmlValue = '<div class="loading_masker" style="height:' + height + 'px;width:' + width + 'px;position:fixed;top:0px;left:0px;text-align:center;verticle-align:middle;"><img style="margin-top:400px;" src="https://hf.egongli.net/js/plugins/layer/skin/default/loading-0.gif"><div>';
+            $("#aaa").append(htmlValue);
+
+            var fileUpload = $("#input-b9").get(0);
+            var files = fileUpload.files;
+            var data = new FormData();
+            for (var i = 0; i < files.length; i++) {
+                data.append(files[i].name,files[i]);
+            }
+            var id = $("#installId").val();//获得当前单id
+            console.log(id);
+            $.ajax({
+                type: "POST",
+
+                url:"/CKSIMInfo/UploadFiles?id=" + id,
+                contentType: false,
+                processData: false,
+                data: data,
+                success: function (message) {
+
+                    alert(message);
+                    console.log("返回的信息：" + message);
+                    $("#btnUpload").show();
+                    $("#btnUpload1").hide();
+                    var str = message.indexOf("导入成功");
+
+                    if (str != -1)
+                    {
+                        window.location.href = "/StoreHouse/Process?id=" + id;
+                    }
+                },
+                error: function () {
+                    debugger
+                    $("#btnUpload").show();
+                    $("#btnUpload1").hide();
+                    alert("文件上传错误");
+
+                 }
+            });
+        }
+
+        function delData() { //删除
+
+                //获取所有选中的ID
+                var ids = $('#table_list').jqGrid('getGridParam', 'selarrrow');
+                var rowid = $("#table_list").jqGrid("getGridParam", "selrow");//用来判断是否选中了
+
+                var jfsfwcaz = "";
+
+                var carnum = "";
+                for (var i = 0; i < ids.length; i++) {
+                    //debugger
+                    var id = ids[i];
+                    var aaa = id.split("|");
+                    var rowData = $("#table_list").jqGrid('getRowData', aaa);
+                    if (rowData["jfsfwcaz"] == "已完成") {
+                        jfsfwcaz = "已完成";
+                        carnum = rowData["carNum"];
+                    }
+
+                }
+                if (jfsfwcaz != "已完成") {
+                  var delDatas = JucheapGrid.GetDataTableDeleteData();
+                  if (delDatas.Len > 0 && delDatas.Data.length > 0) {
+                      parent.layer.confirm("确认要操作这" + delDatas.Len + "条数据？", function () {
+                          var btn = $("#btnDel");
+
+                          $.ajax({
+                              url: "@Url.Action("Delete")",
+                              type: "POST",
+                              dataType: "json",
+                              data: JSON.stringify(delDatas.Data),
+                              contentType: "application/json, charset=utf-8",
+                              success: function (res) {
+                                  //btn.button('reset');
+                                  if (res.flag) {
+                                      parent.layer.msg("操作成功", { icon: 1 });
+                                      $("#table_list").trigger("reloadGrid");
+                                  } else {
+                                      parent.layer.msg("操作失败：" + res.msg, { icon: 2 });
+                                  }
+                              }
+                          });
+                      });
+                  } else {
+                      parent.layer.alert("请选择要操作的数据！");
+                    }
+                } else {
+
+                    if (jfsfwcaz == "已完成") {
+                        layer.msg("批量派单中车辆" + carnum + "已安装，不能删除！");
+                    }
+
+                }
+
+        }
+
+
+
+
+        $(document).ready(function () {
+            var ID = $("#id").val();
+            var config = {
+                title: '仓库-处理安装单列表',
+                @*url: '@Url.Action("GetListWithPager_process")',*@
+                url: "/StoreHouse/GetListWithPager_process?id=" + ID,
+                colNames: ['主键', '编辑', '技服是否完成安装', '车牌', '车主实名验证电话', '车架号', 'ID', 'SIM', '合同号', '证明编号','货运资料是否齐全'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'Edit', index: 'Edit', width: 50, sortable: false },
+                    { name: 'jfsfwcaz', index: 'jfsfwcaz', width: 100 },
+                    { name: 'carNum', index: 'carNum', width: 120 },
+                    { name: 'ownerPhone', index: 'ownerPhone', width: 150 },
+                    { name: 'frameNumber', index: 'frameNumber', width: 120 },
+                    { name: 'equipmentID', index: 'equipmentID', width: 120 },
+                    { name: 'simNumber', index: 'simNumber', width: 120 },
+                    { name: 'contractNo', index: 'contractNo', width: 120 },
+                    { name: 'certificateNo', index: 'certificateNo', width: 120 },
+                    {
+                        name: 'zlsfbq', index: 'zlsfbq', width: 130,
+                        formatter: function (value, options, row) {
+                            if (value == true) {
+                                return '<span class="label label-primary pointer error">是</span>';
+                            } else {
+                                return '<span class="label label-danger pointer error">否</span>';
+                            }
+                        }
+                    },
+                ],
+
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        //debugger
+                        var id = ids[i];
+                        var aaa = id.split("|");
+                        var select = "";
+                        var edit = "";
+                        var datalog = "";
+                        var distributeLeaflets = "";
+
+
+                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
+
+
+
+                           edit = "<div class=\"btnexit\" onclick=\"editModel('" + aaa[0] + "')\"></div>";
+
+
+
+                        datalog = "<div class=\"btnPrice\" onclick=\"GetDataLog('" + aaa[0] + "')\"></div>";
+
+                        distributeLeaflets = "<div class=\"btnPrice\" onclick=\"distributeLeaflets('" + aaa[0] + "')\"></div>";
+
+
+
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Edit: edit });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { DataLog: datalog });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { DistributeLeaflets: distributeLeaflets });
+                    }
+
+                },
+
+                autoScroll: false,
+                shrinkToFit: false
+            };
+
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.5);
+             var add = '@ViewBag.AddRight'
+            if (add == "False") {
+                $("#btnAdd").hide();
+            }
+
+            var del = '@ViewBag.DelRight'
+            if (del == "False") {
+                $("#btnDel").hide();
+            }
+
+            var up = '@ViewBag.UpRight'
+            if (up == "False") {
+                $("#btnUp").hide();
+            }
+
+        });
+    </script>
+}

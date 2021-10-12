@@ -1,0 +1,225 @@
+﻿@model JC.Core.Models.XJCarDataDto
+
+@{
+    ViewBag.Title = "查看所有车辆";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <div class="tool-div">
+                    <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+                    <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+                    <button type="button" class="btn btn-info " onclick="AllProcess()"><i class="fa fa-paste"></i> 批量处理</button>
+                    <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot1()"><i class="fa fa-upload"></i> 导出</button>
+                    &nbsp;&nbsp;<font style="color:#f00;"><b>注意：打开此页面需获取车百路最新数据</b></font>
+                </div>
+
+                <div id="SelectDiv" style="display: none;">
+                    <table>
+                        <tr>
+                            <td align="right"> 车牌号：</td>
+                            <td><input style="width:120px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" /></td>
+
+                            <td align="right"> 是否异常：</td>
+                            <td>
+                                <select id="AbnormalFLg" style="width:150px" name="AbnormalFLg" class="form-control" placeholder="">
+                                    <option value="" selected="selected"></option>
+                                    <option value="是">是</option>
+                                    <option value="否">否</option>                                    
+                                </select>
+                            </td>
+
+                            <td align="right"> 异常类型：</td>
+                            <td>
+                                <select id="AbnormalType" style="width:150px" name="AbnormalType" class="form-control" placeholder="">
+                                    <option value="" selected="selected"></option>
+                                    <option value="不在线">不在线</option>
+                                    <option value="不定位">不定位</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </td>
+
+                            <td align="right"> 是否处理：</td>
+                            <td>
+                                <select id="ProcessFlg" style="width:150px" name="ProcessFlg" class="form-control" placeholder="">
+                                    <option value="" selected="selected"></option>
+                                    <option value="未处理">未处理</option>
+                                    <option value="已处理">已处理</option>
+                                </select>
+                            </td>                       
+                            <td><button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button></td>
+                        </tr>
+                    </table>
+                </div>
+
+               
+
+            </div>
+            <div class="mb15">&nbsp;</div>
+
+            <div class="ThreeUpdate">
+                巡检时间：<font id="test" style="color:#f00;">2019-10-20 24:00:00</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                账号：<font id="test" style="color:#f00;">hksstwl</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                客户：<font id="test1" style="color:#f00;">海口速速通</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                车队：<font id="test2" style="color:#f00;">海口速速通洋浦</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                联系人：<font id="test3" style="color:#f00;">董18876994560</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                老板：<font id="test4" style="color:#f00;">陈总18876994560</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                业务：<font id="test5" style="color:#f00;">李小毛</font>
+            </div>
+            <input id="XJDataID" value="@ViewBag.XJDataID" type="hidden" />
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script>
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+
+        //查看
+        function selectModel(ID) {
+            alert("asdasdasd");
+            parent.layer.open({
+                title: "查看保险信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/Insurance/SelectInsurance?id=' + ID],
+                area: ['50%', '60%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                }
+            });
+        }
+
+        function editModel(ID) {          
+            parent.layer.open({
+                title: "处理车辆异常信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/XJData/Process?id=' + ID],
+                area: ['80%', '100%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                }
+            });
+        }
+
+        function AllProcess() {
+            parent.layer.open({
+                title: "批量处理车辆异常信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/XJData/AllProcess'],
+                area: ['80%', '100%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                }
+            });
+        }
+
+        function searchData() { //搜索
+            var json = {
+                keywords: $("#txtSearchKey").val(),
+            };
+            XPage.Search(json);
+        }
+
+        $(document).ready(function () {
+            var ID = $("#XJDataID").val();
+
+            var config = {
+                title: '车辆数据列表',
+                url: '@Url.Action("GetListWithPager_CarData")/' + ID,
+                colNames: ['主键', '查看', '处理', '车牌号', '司机电话',/*'巡检时间',*/ '是否异常', '异常类型', '异常时间', '异常时长', '本次跟进情况', '前三次维护情况', '备注'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'Select', index: 'Select', width: 50, sortable: false },
+                    { name: 'Cancel', index: 'Cancel', width: 50, sortable: false },
+                    { name: 'carNum', index: 'carNum', width: 80 },
+                    { name: 'driverTel', index: 'driverTel', width: 120 },
+                    //{ name: 'checkTime', index: 'checkTime', width: 160 },
+                    { name: 'normalFlg', index: 'normalFlg', width: 70 },
+                    { name: 'abnormalType', index: 'abnormalType', width: 80 },
+                    { name: 'abnormalTime', index: 'abnormalTime', width: 140 },
+                    { name: 'abnormalDate', index: 'abnormalDate', width: 90 },
+                    { name: 'followUp', index: 'followUp', width: 170 },
+                    { name: 'qThreemaintain', index: 'qThreemaintain', width: 170 },
+                    { name: 'remarks', index: 'remarks', width: 100 }
+                ],
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        var id = ids[i];
+                        var rowData = $("#table_list").jqGrid('getRowData', id);
+                        var select = "";
+                        var cancel = "";
+                      
+                            //查看
+              //        if ('@ViewBag.Select' == "True") {
+                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + id + "')\"></div>";
+              //        }
+
+                        //编辑
+                        if (rowData["normalFlg"] == "是") {
+                            //处理
+                            //if ('@ViewBag.Edit' == "True") {
+                                cancel = "<div class=\"btnexit\" onclick=\"editModel('" + id + "')\"></div>";
+                            //}
+                        }  
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Cancel: cancel });
+                    }             
+                },
+
+                autoScroll: false,
+                shrinkToFit: false
+            };
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+
+        });
+    </script>
+}

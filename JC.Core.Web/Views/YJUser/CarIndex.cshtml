@@ -1,0 +1,609 @@
+﻿
+@{
+    ViewBag.Title = "巡检用户";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+    <link href="~/css/plugins/iCheck/custom.css" rel="stylesheet" />
+}
+
+@*加上水平滚动条*@
+<style type="text/css">
+
+    .ui-autocomplete {
+        z-index: 1000000000;
+    }
+    /*.category-top .search{position:fixed; left:0; bottom:0; right:0; z-index: 11; background:#F6F6F9; height:5rem; }
+        .category-top .search ul{ padding:0 0.5rem}
+        .category-top .search ul li{ float:left; width:100%; line-height:3.1rem; }
+        .category-top .search ul li img{ vertical-align:middle; padding-right:10px;}*/
+
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none
+    }
+
+    /*layui复选框*/
+    .layui-form-checkbox i {
+        height: 30px;
+    }
+
+    .layui-form-checked i, .layui-form-checked:hover i {
+        height: 30px;
+    }
+</style>
+<div class="clear"></div>
+<div class="wrapper-content">
+    <div class="ibox-content">
+        <div class="tool-div">
+            <button id="qbyj" type="button" onclick="qbwyjcl()" class="btn btn-info">设为油检车辆</button>
+            <button id="qbbuyj" type="button" onclick="qbwfyjcl()" class="btn btn-info">设为非油检车辆</button>
+            <button id="qbbc" type="button" onclick="qbwbc()" class="btn btn-info">设为泵车</button>
+            <button id="qbbubc" type="button" onclick="qbwfbc()" class="btn btn-info">设为非泵车</button>
+            <button id="xgclxx" type="button" onclick="xgclxx()" class="btn btn-info">批量修改车辆信息</button>
+
+            @*&nbsp;&nbsp;<font style="color:#f00"><b>注意：编辑时需要重新获取车百路车队信息，车百路账号下车队信息变更后，需要在此页面重新修改</b></font>*@
+
+        </div>
+
+        <div id="SelectDiv" style="display: none;">
+            <table>
+                <tr>
+                    <td align="right"> 账号名称：</td>
+                    <td><input style="width:229px;" id="CBLAccount" name="CBLAccount" type="text" class="input form-control" placeholder="" /></td>
+
+                    @*<td align="right"> 车队名称：</td>
+                        <td><input id="MotorCadeName" name="MotorCadeName" type="text" class="input form-control" placeholder="" /></td>*@
+
+                    <td align="right"> 客户名称：</td>
+                    <td><input id="CostomerName" name="CostomerName" type="text" class="input form-control" placeholder="" /></td>
+
+                    <td align="right"> 客户级别：</td>
+                    <td>
+                        <div class="input-group">
+                            <input id="CostomerTypeName" name="CostomerTypeName" type="text" class="input form-control" />
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td align="right"> 客户类型：</td>
+                    <td>
+                        <div class="input-group">
+                            <input id="UserType" name="UserType" type="text" class="input form-control" />
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                    </td>
+
+                    @*<td align="right" id="xjarea" hidden> 巡检区域：</td>
+                        <td id="xjdata1" hidden>
+                            <div class="input-group">
+                                <input id="XJAreaName" name="XJAreaName" type="text" class="input form-control" />
+                                <div class="input-group-btn">
+                                    <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                        <span class="caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                                </div>
+                            </div>
+                        </td>*@
+
+
+                    <td><button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button></td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="ThreeUpdate">
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;车队名称：<span id="carTotal" style="color:#f00;"></span>
+            <span id="xjUserSum"></span>
+        </div>
+
+        <div class="jqGrid_wrapper">
+            <table id="table_list"></table>
+            @*<div id="pager_list"></div>*@
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script src="~/js/plugins/iCheck/icheck.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $(".i-checks").iCheck({ checkboxClass: "icheckbox_square-green", radioClass: "iradio_square-green" });
+        });
+    </script>
+    <script>
+
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+
+        //用户巡检区域是否为空
+        //$.ajax({
+        //    url: "/XJData/GetXjArea",    //请求的url地址
+        //    dataType: "json",   //返回格式为json
+        //    async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+        //    //data: { "id": "value" },    //参数值
+        //    type: "GET",   //请求方式
+        //    success: function (req) {
+        //        //请求成功时处理
+        //        console.log("返回的数据：" + req);
+        //        $("#xJAreaName").text(req);
+        //        if (req != "") {
+        //            $("#xjarea").hide();
+        //            $("#xjdata1").hide();
+        //        } else {
+        //            $("#xjarea").show();
+        //            $("#xjdata1").show();
+        //        }
+        //    },
+        //});
+
+        function qbwyjcl() {
+            //("#btnAdd").button("loading");
+            var ids = $("#table_list").jqGrid('getGridParam', 'selarrrow');
+            if (ids.length > 0) {
+                $.each(ids, function (index, value, array) {
+                    $("#table_list").setCell(value, "isNeedlestring", "是");//
+                });
+            } else {
+                alert("请选择要修改的车辆");
+            }
+            
+        }
+
+        function qbwfyjcl() {
+            //("#btnAdd").button("loading");
+            var ids = $("#table_list").jqGrid('getGridParam', 'selarrrow');
+            if (ids.length > 0) {
+                $.each(ids, function (index, value, array) {
+                    $("#table_list").setCell(value, "isNeedlestring", "否");//
+                });
+            } else {
+                alert("请选择要修改的车辆");
+            }
+            
+        }
+
+        function qbwbc() {
+            //("#btnAdd").button("loading");
+            var ids = $("#table_list").jqGrid('getGridParam', 'selarrrow');
+            if (ids.length > 0) {
+                $.each(ids, function (index, value, array) {
+                    $("#table_list").setCell(value, "isPumpCarstring", "是");//
+                });
+            } else {
+                alert("请选择要修改的车辆");
+            }
+            
+            
+        }
+
+        function qbwfbc() {
+            //("#btnAdd").button("loading");
+            var ids = $("#table_list").jqGrid('getGridParam', 'selarrrow');
+            if (ids.length > 0)
+            {
+                $.each(ids, function (index, value, array) {
+                    $("#table_list").setCell(value, "isPumpCarstring", "否");//
+                });
+            } else {
+                alert("请选择要修改的车辆");
+            }
+            
+        }
+        function xgclxx()
+        {
+            debugger
+            var ids = $("#table_list").jqGrid('getGridParam', 'selarrrow');
+            if (ids.length > 0) {
+                parent.layer.open({
+                    title: "批量修改油检车辆信息",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/YJUser/Editcar'],
+                    btn: ['确定', '取消'],
+                    area: ['80%', '50%'],
+                    yes: function (index, layero) {
+                        debugger
+                        //contentsfwyz = layero.find("iframe")[0].contentWindow.$("#IsNeedle").val();
+                        //contentsfwbc = layero.find("iframe")[0].contentWindow.$("#IsPumpCar").val();
+                        contentchang = layero.find("iframe")[0].contentWindow.$("#TankLong").val();
+                        contentkuan = layero.find("iframe")[0].contentWindow.$("#TankWide").val();
+                        contentgao = layero.find("iframe")[0].contentWindow.$("#TankHigh").val();
+                        for (var i = 0; i < ids.length; i++)
+                        {
+                            var rowData = $("#table_list").jqGrid('getRowData', ids[i]);
+                            //$("#table_list").jqGrid('setCell', rowData["id"], 8, contentsfwyz);
+                            //$("#table_list").jqGrid('setCell', rowData["id"], 9, contentsfwbc);
+                            $("#table_list").jqGrid('setCell', rowData["id"], 12, contentchang);
+                            $("#table_list").jqGrid('setCell', rowData["id"], 13, contentkuan);
+                            $("#table_list").jqGrid('setCell', rowData["id"], 14, contentgao);
+                        }
+
+                        picPath = layero.find("iframe")[0].contentWindow.picPath;
+                        parent.layer.close(index);
+
+                    },
+                    btn2: function (index) {
+                        parent.layer.close(index);
+                    },
+
+                });
+            } else
+            {
+                alert("请选择要修改的车辆");
+            }
+
+        }
+
+        function addModel() {
+            $("#btnAdd").button("loading");
+            window.location.href = "@Url.Action("Add")";
+        }
+
+        function editModel(ID) {
+            window.location.href = "@Url.Action("Edit")?id=" + ID;
+        }
+
+        function delData() { //删除
+            XPage.DelData("@Url.Action("Delete")");
+        }
+
+        function searchData() { //搜索
+            var json = {
+                CBLAccount: $("#CBLAccount").val(),
+                MotorCadeName: $("#MotorCadeName").val(),
+                CostomerName: $("#CostomerName").val(),
+                CostomerTypeName: $("#CostomerTypeName").val(),
+                UserType: $("#UserType").val(),
+                XJAreaName: $("#XJAreaName").val()
+            };
+            XPage.Search(json);
+        }
+
+
+          //查看
+        function selectModel(ID) {
+            if (ID != null) {
+                parent.layer.open({
+                    title: "查看巡检用户数据",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/XJUser/Select?id=' + ID],
+                    area: ['90%', '95%'],
+                });
+            } else {
+                alert("请选择查看的数据！");
+            }
+        }
+
+
+        $(document).ready(function () {
+            var lastsel2;
+            var config = {
+                title: '巡检用户列表',
+                url: '@Url.Action("GetListWithPagercar")' + "?cdid=" + '@ViewBag.cdid'+ "&yhid=" + '@ViewBag.yhid',
+                //autoScroll: false,
+                //shrinkToFit: false,
+                //rowNum: -1,
+                colNames: ['主键', 'CBL车队ID','SimId', '终端ID','编辑', '车牌号', '自编号', '车队名', '是否有油针', '油针高(cm)','是否是泵车', '油箱长(cm)', '油箱宽(cm)', '油箱高(cm)',  '司机电话'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'cblMotorcadeId', index: 'cblMotorcadeId', width: 60, hidden: true },
+                    { name: 'simId', index: 'simId', width: 60, hidden: true },
+                    { name: 'terminalId', index: 'terminalId', width: 160, hidden: true },
+                    { name: 'Cancel', index: 'Cancel', width: 50, sortable: false },
+                    { name: 'carNum', index: 'carNum', width: 120 },
+                    { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 140 },
+                    { name: 'motorcadeName', index: 'motorcadeName', width: 120, hidden: true },
+                    {
+                        name: 'isNeedlestring', index: 'isNeedlestring', width: 140,
+                        editable: false,
+                        edittype: "checkbox",
+                        editoptions: {
+                            //value: "true:是;false:否"
+                            //value: "true:true;false:false"
+                            value: "是:否"
+                        }
+                    },
+                    {
+                        name: 'oilNeedleHigh', index: 'oilNeedleHigh', width: 110,
+
+                        editable: false,
+                        edittype: "text",
+                        // editrules: { required: true }
+                    },
+                    {
+                        name: 'isPumpCarstring', index: 'isPumpCarstring', width: 140,
+                        editable: false,
+                        edittype: "checkbox",
+                        editoptions: {
+                            value: "是:否"
+                        }
+                    },
+                    {
+                        name: 'tankLong', index: 'tankLong', width: 110,
+
+                        editable: false,
+                        edittype: "text",
+                       // editrules: { required: true }
+                    },
+                    {
+                        name: 'tankWide', index: 'tankWide', width: 110,
+                        editable: false,
+                        edittype: "text",
+                       // editrules: { required: true }
+                    },
+                    {
+                        name: 'tankHigh', index: 'tankHigh', width: 110,
+                        editable: false,
+                        edittype: "text",
+                        //editrules: { required: true }
+                    },
+                    {
+                        name: 'drivePhoneNum', index: 'drivePhoneNum', width: 250,
+                        editable: false,
+                        edittype: "text",
+                        //editrules: { required: true }
+                    },
+                ],
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    var rowData = $("#table_list").jqGrid('getRowData', ids[0]);
+                    $("#carTotal").html(rowData["motorcadeName"]);
+
+                    //var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        debugger
+                        var id = ids[i];
+                        console.log("id====="+id);
+                        var aaa = id.split("|");
+                        var rowData = $("#table_list").jqGrid('getRowData', aaa);
+                        var select = "";
+                        var cancel = "";
+                        var yjcl = "";
+
+
+                        cancel = "<div class=\"btnexit\" onclick=\"editModel('" + id + "')\"></div>";
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Cancel: cancel });
+                    }
+                },
+                onSelectRow: function (id) {
+                    if (id && id !== lastsel2) {
+                        jQuery('#table_list').jqGrid('restoreRow', lastsel2);
+                        jQuery('#table_list').jqGrid('editRow', id, true);
+                        lastsel2 = id;
+                    }
+                },
+                rowNum: -1,
+                autoScroll: false,
+                shrinkToFit: false
+            };
+
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+
+        });
+
+        function mvalue(elem, operation, value) {
+            if (operation === 'get') {
+                return $(elem).find('input').val() || '';
+            } else if (operation === 'set') {
+                $('input', elem).val(value);
+            }
+        }
+
+        var callbackdata = function () {
+            //拿到grid对象
+            var obj = $("#table_list");
+            //获取grid表中所有的rowid值
+            var rowIds = obj.getDataIDs();
+            //初始化一个数组arrayData容器，用来存放rowData
+            var arrayData = new Array();
+            if (rowIds.length > 0) {
+                for (var i = 0; i < rowIds.length; i++) {
+                    //rowData=obj.getRowData(rowid);//这里rowid=rowIds[i];
+                    arrayData.push(obj.getRowData(rowIds[i]));
+                }
+            }
+            return arrayData;
+        }
+
+        function editModel(ID) {
+            
+            parent.layer.open({
+                title: "修改油检车辆信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/YJUser/Editsinglecar'],
+                btn: ['确定', '取消'],
+                area: ['80%', '50%'],
+                yes: function (index, layero) {
+                    debugger
+                    contentsfwyz = layero.find("iframe")[0].contentWindow.$("#IsNeedle").val();
+                    contentyzgao = layero.find("iframe")[0].contentWindow.$("#OilNeedleHigh").val();
+                    contentsfwbc = layero.find("iframe")[0].contentWindow.$("#IsPumpCar").val();
+                    contentchang = layero.find("iframe")[0].contentWindow.$("#TankLong").val();
+                    contentkuan = layero.find("iframe")[0].contentWindow.$("#TankWide").val();
+                    contentgao = layero.find("iframe")[0].contentWindow.$("#TankHigh").val();
+                    contentlxdh = layero.find("iframe")[0].contentWindow.$("#DrivePhoneNum").val();
+                    
+                    var rowData = $("#table_list").jqGrid('getRowData', ID);
+                    $("#table_list").jqGrid('setCell', rowData["id"], 9, contentsfwyz);
+                    $("#table_list").jqGrid('setCell', rowData["id"], 10, contentyzgao);
+                    $("#table_list").jqGrid('setCell', rowData["id"], 11, contentsfwbc);
+                    $("#table_list").jqGrid('setCell', rowData["id"], 12, contentchang);
+                    $("#table_list").jqGrid('setCell', rowData["id"], 13, contentkuan);
+                    $("#table_list").jqGrid('setCell', rowData["id"], 14, contentgao);
+                    $("#table_list").jqGrid('setCell', rowData["id"], 15, contentlxdh);
+                   
+
+                    picPath = layero.find("iframe")[0].contentWindow.picPath;
+                    parent.layer.close(index);
+
+                },
+                btn2: function (index) {
+                    parent.layer.close(index);
+                },
+
+            });
+            
+        }
+
+        //json过虑重复并实现累加
+        function sum(data) {
+			var result = [];
+			var newData = data;
+			var delData = [];
+			data1:
+				for (var i in data) {
+                    var json = data[i];
+                    console.log(data[i]);
+					var countUser = data[i].areUser;
+					var number = 1;
+					data2:
+						for (var j in newData) {
+							if (delData != null) {
+								for (var h in delData) {
+									if (i == delData[h]) {
+										continue data1;
+									}
+									if (j == delData[h]) {
+										continue data2;
+									}
+								}
+							}
+							if (i != j && data[i].xjAreaName == newData[j].xjAreaName ) {
+								delData.push(j);
+								number++;
+								countUser += newData[j].areUser;
+							}
+						}
+					json.areUser = countUser;
+					json.number = number;
+					result.push(json);
+				}
+				console.log(result);
+			return result;
+        }
+
+        //客户类型
+        $("#UserType").bsSuggest({
+                allowNoKeyword: true,
+                multiWord: true,
+                showHeader: true,
+                effectiveFieldsAlias: { typeName: "客户类型" },
+                effectiveFields: ["typeName"],
+                getDataMethod: "url",
+                url: "/Type/GetTypeListWithTypeCode?typeGroupCode=UserType&typeGroupName=",
+                idField: "typeCode",
+                keyField: "typeName"
+            }).on('onSetSelectValue', function (e, data) {
+                console.log(data);
+                console.log(data.id);
+
+            }).on('onUnsetSelectValue', function () {
+            });
+
+        //客户级别
+        $("#CostomerTypeName").bsSuggest({
+                allowNoKeyword: true,
+                multiWord: true,
+                showHeader: true,
+                effectiveFieldsAlias: { costomerType: "客户级别" },
+                effectiveFields: ["costomerType"],
+                getDataMethod: "url",
+                url: "/CostomerType/GetCostomerTypeListWithKeywords?keywords=",
+                idField: "id",
+                keyField: "costomerType"
+            }).on('onSetSelectValue', function (e, data) {
+                console.log(data);
+                console.log(data.id);
+
+
+            }).on('onUnsetSelectValue', function () {
+
+            });
+
+        //巡检区域
+        $("#XJAreaName").bsSuggest({
+                allowNoKeyword: true,
+                multiWord: true,
+                showHeader: true,
+                effectiveFieldsAlias: { typeName: "巡检区域" },
+                effectiveFields: ["typeName"],
+                getDataMethod: "url",
+                url: "/Type/GetTypeListWithTypeCode?typeGroupCode=XJArea&typeGroupName=",
+                idField: "typeCode",
+                keyField: "typeName"
+            }).on('onSetSelectValue', function (e, data) {
+                console.log(data);
+                console.log(data.id);
+
+            }).on('onUnsetSelectValue', function () {
+
+            });
+
+
+    </script>
+}

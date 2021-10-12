@@ -1,0 +1,292 @@
+<template>
+  <div class="page page-home">
+    <div class="navbar">
+      <div class="navbar-bg"></div>
+      <div class="navbar-inner sliding">
+        <div class="left">
+          <a href="#" class="link back">
+            <i class="icon icon-back"></i>
+            <span class="if-not-md">返回</span>
+          </a>
+        </div>
+        <div class="title">提成核对</div>
+
+      </div>
+    </div>
+    <div class="page-content">
+      <script type="text/javascript">
+        function switchItem1(tag1) {
+          var s1 = document.getElementById('s1');
+          var myid = document.getElementById('myid');
+          var myid1 = document.getElementById('myid1');
+
+          if (tag1 == '是') {
+            s1.style.display = '';
+
+          }
+          else {
+            s1.style.display = 'none';
+            myid.style.display = 'none';
+            myid1.style.display = 'none';
+
+          }
+        }
+        function chk(obj) {
+          if (obj.checked) {
+            $("#myid").show();
+          } else {
+            $("#myid").hide();
+          }
+        }
+        function chk1(obj) {
+          if (obj.checked) {
+            $("#myid1").show();
+          } else {
+            $("#myid1").hide();
+          }
+        }
+      </script>
+
+
+      <div class="list inline-labels no-hairlines-md">
+
+        <ul>
+          <li class="item-content item-input">
+            <div class="item-inner">
+              <div class="item-title item-label">车牌号</div>
+              <div class="item-input-wrap">
+                <input type="email" placeholder="车牌号">
+                <span class="input-clear-button"></span>
+              </div>
+            </div>
+          </li>
+          <li class="item-content item-input">
+
+            <div class="item-inner">
+              <div class="item-title item-label">异常类型</div>
+              <div class="item-input-wrap">
+                <input type="email" placeholder="异常类型">
+                <span class="input-clear-button"></span>
+              </div>
+            </div>
+          </li>
+          <li class="item-content item-input">
+
+            <div class="item-inner">
+              <div class="item-title item-label">技术建议</div>
+              <div class="item-input-wrap">
+                <input type="email" placeholder="技术建议">
+                <span class="input-clear-button"></span>
+              </div>
+            </div>
+          </li>
+          <li class="item-content item-input">
+
+            <div class="item-inner">
+              <div class="item-title item-label">是否更换配件</div>
+              <div class="item-input-wrap ">
+                <label class="radio pd20">
+                  <label class="radio"><input type="radio" name="demo-radio-inline" onclick="switchItem1('是')"><i class="icon-radio"></i></label> <font style="vertical-align: inherit;">是</font>
+                </label>
+                <label class="radio">
+                  <label class="radio"><input type="radio" name="demo-radio-inline" onclick="switchItem1('否')"><i class="icon-radio"></i></label> <font style="vertical-align: inherit;"> 否</font>
+                </label>
+
+
+
+              </div>
+            </div>
+          </li>
+          <li class="item-content item-input" id="s1" style="display:none">
+
+            <div class="item-inner">
+              <div class="item-title item-label">配件信息</div>
+              <div class="item-input-wrap">
+                <label class="item-checkbox item-content">
+                  <input type="checkbox" name="demo-checkbox" value="">
+                  <i class="icon icon-checkbox"></i>
+                  <div class="item-inner">
+                    油针
+                  </div>
+                </label>
+                <label class="item-checkbox item-content">
+                  <input type="checkbox" name="demo-checkbox" value="">
+                  <i class="icon icon-checkbox"></i>
+                  <div class="item-inner">
+                    正反转
+                  </div>
+                </label>
+
+                <label class="item-checkbox item-content">
+                  <input type="checkbox" name="demo-checkbox" value="" onclick="chk(this)">
+                  <i class="icon icon-checkbox"></i>
+                  <div class="item-inner">
+                    设备
+                  </div>
+                </label>
+                <label class="item-checkbox item-content">
+                  <input type="checkbox" name="demo-checkbox" value="" onclick="chk1(this)">
+                  <i class="icon icon-checkbox"></i>
+                  <div class="item-inner">
+                    sim卡
+                  </div>
+                </label>
+
+
+
+
+              </div>
+            </div>
+          </li>
+          <span id="myid">
+            <li class="item-content item-input">
+              <div class="item-inner">
+                <div class="item-title item-label">设备种类</div>
+                <div class="item-input-wrap input-dropdown-wrap">
+                  <select placeholder="Please choose...">
+                    <option value="Male">智能设备</option>
+                    <option value="Female">GPS</option>
+                    <option value="Male">视频设备</option>
+                  </select>
+                </div>
+              </div>
+            </li>
+
+            <li class="item-content item-input">
+              <div class="item-inner">
+                <div class="item-title item-label">设备型号</div>
+                <div class="item-input-wrap">
+                  <input type="email" placeholder="设备型号">
+                  <span class="input-clear-button"></span>
+                </div>
+              </div>
+            </li>
+
+            <li class="item-content item-input">
+
+              <div class="item-inner">
+                <div class="item-title item-label">设备类型</div>
+                <div class="item-input-wrap input-dropdown-wrap">
+                  <select placeholder="Please choose...">
+                    <option value="Male">新</option>
+                    <option value="Female">旧 </option>
+                  </select>
+                </div>
+              </div>
+            </li>
+          </span>
+          <li class="item-content item-input" id="myid1">
+
+            <div class="item-inner">
+              <div class="item-title item-label">sim卡号</div>
+              <div class="item-input-wrap">
+                <input type="email" placeholder="sim卡号">
+                <span class="input-clear-button"></span>
+              </div>
+            </div>
+          </li>
+          <li class="item-content item-input inline-label">
+            <div class="item-inner">
+              <div class="item-title item-label">维护情况</div>
+              <div class="item-input-wrap">
+                <input type="text" placeholder="请输入A试下" id="autocomplete-dropdown" />
+              </div>
+            </div>
+          </li>
+          <li class="item-content item-input">
+
+            <div class="item-inner">
+              <div class="item-title item-label">维护心得</div>
+              <div class="item-input-wrap">
+                <textarea placeholder="维护心得"></textarea>
+              </div>
+            </div>
+          </li>
+
+        </ul>
+        <br> <br>
+      </div>
+      <div class="btm_ner">
+        <p class="row">
+          <button class="col button button-large button-raised button-fill" @click="openConfirm">提交</button>
+          <button class="col button button-large button-raised button-fill ">返回</button>
+        </p>
+      </div>
+      <input type="hidden" />
+    </div>
+  </div>
+</template>
+
+<script>
+  // 模糊输入
+  return {
+    data: function () {
+      return {
+        fruits: 'Apple Apricot Avocado Banana Melon Orange Peach Pear Pineapple'.split(' '),
+      };
+    },
+    on: {
+      pageBeforeRemove() {
+        var self = this;
+        // Destroy all autocompletes
+        self.autocompleteDropdownSimple.destroy();
+        self.autocompleteDropdownExpand.destroy();
+        self.autocompleteDropdownAll.destroy();
+        self.autocompleteDropdownPlaceholder.destroy();
+        self.autocompleteDropdownTypeahead.destroy();
+        self.autocompleteDropdownAjax.destroy();
+        self.autocompleteDropdownAjaxTypeahead.destroy();
+        self.autocompleteStandaloneSimple.destroy();
+        self.autocompleteStandalonePopup.destroy();
+        self.autocompleteStandaloneMultiple.destroy();
+        self.autocompleteStandaloneAjax.destroy();
+      },
+      pageInit: function () {
+        var self = this;
+        var app = self.$app;
+        var fruits = self.fruits;
+        var $ = self.$;
+
+        // Simple Dropdown
+        self.autocompleteDropdownSimple = app.autocomplete.create({
+          inputEl: '#autocomplete-dropdown',
+          openIn: 'dropdown',
+          source: function (query, render) {
+            console.log(query);
+            var results = [];
+            if (query.length === 0) {
+              render(results);
+              return;
+            }
+            // Find matched items
+            for (var i = 0; i < fruits.length; i++) {
+              if (fruits[i].toLowerCase().indexOf(query.toLowerCase()) >= 0) results.push(fruits[i]);
+            }
+            // Render items by passing array with result items
+            render(results);
+          }
+        });
+        self.searchbar = app.searchbar.create({
+          el: '#searchbar-autocomplete',
+          customSearch: true,
+          on: {
+            search: function (sb, query) {
+              console.log(query);
+            }
+          }
+        })
+      }
+    },
+    // 添加车辆弹出层
+    methods: {
+
+      openConfirm: function () {
+        var app = this.$app;
+        app.dialog.confirm('您确定保存吗?', function () {
+          //app.dialog.alert('Great!');
+        });
+      }
+    }
+  }
+</script>
+

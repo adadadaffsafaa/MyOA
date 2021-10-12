@@ -1,0 +1,64 @@
+<div class="page">
+
+    <div class="page-content">
+
+        <div class="searchbar-backdrop"></div>
+        <div class="list simple-list searchbar-not-found">
+            <ul>
+                <li>没有查询结果</li>
+            </ul>
+        </div>
+        <div class="sub_top">
+            <div>{{CostomerName}}<span class="f14 fl">{{maintainDate}}</span></div>
+        </div>
+		
+        <div class="blank9 "></div>
+		
+        <div class="list search-list searchbar-found">
+            <ul>
+
+                {{#each model}}
+                <li data-id="{{id}}" class="contact-item">
+				
+                    <a href="/AbnormalSumListMaintainprocess/id/{{id}}/" class="item-link item-content">
+					
+                            <div class="item-inner">
+                                <div class="item-title">{{carNum}}</div>
+								
+								<div class="item-after item-title">{{thisDriverTel}}</div>
+								
+								{{#if abnormalType}}
+                                <div class="item-after item-title">{{abnormalType}}</div>
+								{{else}}
+								<div class="chip color-orange item-after">
+								    <div class="chip-label">
+								        <font style="vertical-align: inherit;">
+								            <font style="vertical-align: inherit;">异常</font>
+								        </font>
+								    </div>
+								</div>
+								{{/if}}
+
+                                {{#if this.id}}
+                                
+                                {{else}}
+                                <div class="chip color-red item-after">
+                                    <div class="chip-label">
+                                        <font style="vertical-align: inherit;">
+                                            <font style="vertical-align: inherit;">未安排维护</font>
+                                        </font>
+                                    </div>
+                                </div>
+                                {{/if}}
+
+                            </div>
+                        </a>
+                </li>
+                {{/each}}
+
+            </ul>
+        </div>
+    </div>
+
+</div>
+

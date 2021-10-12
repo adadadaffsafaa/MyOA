@@ -1,0 +1,460 @@
+﻿using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using AutoMapper;
+using JC.Core.Data;
+using JC.Core.Data.Entity;
+using JC.Core.Infrastructure;
+using JC.CoreInterfaces;
+using JC.Core.Models;
+using JC.Core.Models.Enum;
+using JC.Core.Models.Filters;
+using JC.Core.Infrastructure.Extentions;
+using Microsoft.EntityFrameworkCore;
+using System;
+using JctsSafe.Core.Infrastructure.Utilities;
+using HanSa.Core.Models.Sys;
+using JC.Core.Interfaces;
+
+namespace JC.CoreServices.AppServices
+{
+    /// <summary>
+    /// 用户实现类
+    /// </summary>
+    public class UserService : IUserService
+    {
+        private readonly MySQLContext _context;
+        private readonly IMapper _mapper;
+        private readonly IUsersGroupRelationService _usersGroupRelationService;
+        private readonly ITGroupService _tGroupService;
+
+        /// <summary>
+        /// ctor
+        /// </summary>
+        /// <param name="context"></param>
+        /// <param name="mapper"></param>
+        public UserService(MySQLContext context, IMapper mapper, IUsersGroupRelationService usersGroupRelationService, ITGroupService tGroupService)
+        {
+            _mapper = mapper;
+            _context = context;
+            _usersGroupRelationService = usersGroupRelationService;
+            _tGroupService = tGroupService;
+        }
+
+        /// <summary>
+        /// 添加用户
+        /// </summary>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        public async Task<string> AddAsync(UserAddDto user)
+        {
+            var entity = _mapper.Map<UserAddDto, UserEntity>(user);
+
+            entity.Init();
+            if (entity.UserRoles.AnyOne())
+            {
+                entity.UserRoles.ForEach(r => r.UserId = entity.Id);
+            }
+            entity.Password = entity.Password.ToMd5();
+            _context.Users.Add(entity);
+
+            return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
+        }
+
+        /// <summary>
+        /// 更新用户
+        /// </summary>
+        /// <param name="dto">菜单模型</param>
+        /// <returns></returns>
+        public async Task<bool> UpdateAsync(UserUpdateDto dto)
+        {
+            var entity = _context.Users.FirstOrDefault(u => u.Id == dto.Id);
+            entity.LoginName = dto.LoginName;
+            entity.RealName = dto.RealName;
+            entity.Email = dto.Email;
+
+            entity.DepartmentId = dto.DepartmentId;
+
+            entity.PostName = dto.PostName;
+            entity.XJArea = dto.XJArea;
+            entity.JFArea = dto.JFArea;
+            if (dto.Password.IsNotBlank())
+            {
+                entity.Password = dto.Password.ToMd5();
+            }
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 更新用户密码
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public async Task<bool> UpdateUserPwdAsync(UserPwdDto dto)
+        {
+            var entity = _context.Users.FirstOrDefault(u => u.Id == dto.Id);
+            entity.Password = dto.Password.ToMd5();
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        public async Task<UserDto> FindAsync(string id)
+        {
+            var entity = await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
+            var Department = await _context.Departments.FirstOrDefaultAsync(u => u.Id == entity.DepartmentId);
+            //if (Department != null)
+            //    entity.Department = Department;
+
+            var dto = _mapper.Map<UserEntity, UserDto>(entity);
+            if (Department != null)
+            { dto.DepartmentName = Department.FullName; }
+
+
+            return dto;
+        }
+
+        /// <summary>
+        /// 批量逻辑删除
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <returns></returns>
+        public async Task<bool> DeleteAsync(IEnumerable<string> ids)
+        {
+            var entities = _context.Users.Where(item => ids.Contains(item.Id));
+            entities.ForEach(item => item.IsDeleted = true);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 登陆
+        /// </summary>
+        /// <param name="dto">登录信息</param>
+        /// <returns></returns>
+        public async Task<UserLoginDto> LoginAsync(LoginDto dto)
+        {
+            var reslt = new UserLoginDto();
+            var logDbSet = _context.LoginLogs;
+            var loginName = dto.LoginName.Trim();
+            var entity = await _context.Users.FirstOrDefaultAsync(item => item.LoginName == loginName && item.IsDeleted == false);
+            var loginLog = new LoginLogEntity
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                LoginName = dto.LoginName,
+                IP = dto.LoginIP,
+                CreateDateTime = DateTime.Now
+            };
+            if (entity == null)
+            {
+                reslt.Message = "账号不存在";
+                reslt.Result = LoginResult.AccountNotExists;
+                loginLog.UserId = string.Empty;
+            }
+            else
+            {
+                if (entity.Password == dto.Password.ToMd5())
+                {
+                    reslt.LoginSuccess = true;
+                    reslt.Message = "登陆成功";
+                    reslt.Result = LoginResult.Success;
+                    reslt.User = _mapper.Map<UserEntity, UserDto>(entity);
+                    if (!string.IsNullOrEmpty(entity.DepartmentId))
+                    {
+                        var department = await _context.Departments.FirstOrDefaultAsync(item => item.Id == entity.DepartmentId);
+                        reslt.User.DepartmentName = department.Name;
+                    }
+                }
+                else
+                {
+                    reslt.Message = "登陆密码错误";
+                    reslt.Result = LoginResult.WrongPassword;
+                }
+                loginLog.UserId = entity.Id;
+            }
+            loginLog.Message = reslt.Message;
+            logDbSet.Add(loginLog);
+            await _context.SaveChangesAsync();
+            return reslt;
+        }
+
+        /// <summary>
+        /// 用户角色授权
+        /// </summary>
+        /// <param name="userId">用户ID</param>
+        /// <param name="roleId">角色ID</param>
+        /// <returns></returns>
+        public async Task<bool> GiveAsync(string userId, string roleId)
+        {
+            if (await _context.UserRoles.AnyAsync(item => item.UserId == userId && item.RoleId == roleId))
+                return true;
+            _context.UserRoles.Add(new UserRoleEntity
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                UserId = userId,
+                RoleId = roleId
+            });
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 用户角色取消
+        /// </summary>
+        /// <param name="userId">用户ID</param>
+        /// <param name="roleId">角色ID</param>
+        /// <returns></returns>
+        public async Task<bool> CancelAsync(string userId, string roleId)
+        {
+            var userRole = await _context.UserRoles.FirstOrDefaultAsync(item => item.UserId == userId && item.RoleId == roleId);
+            _context.UserRoles.Remove(userRole);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<UserDto>> SearchAsync(UserFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<UserDto>(1, 0);
+
+            var query = _context.Users.Where(item => !item.IsDeleted);
+
+            if (filters.keywords.IsNotBlank())
+            {
+                query = query.Where(x => x.LoginName.Contains(filters.keywords) || x.RealName.Contains(filters.keywords));
+            }
+
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                return await query.OrderByDescending(x => x.CreateDateTime)
+                .Select(x => new UserDto
+                {
+                    Id = x.Id,
+                    LoginName = x.LoginName,
+                    RealName = x.RealName,
+                    Email = x.Email,
+                    DepartmentName = x.Department.FullName,
+                    CreateDateTime = x.CreateDateTime,
+                    PostName = x.PostName,
+                    XJArea = x.XJArea,
+                    JFArea = x.JFArea
+                }).PagingAsync(filters.page, filters.rows);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    return await query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
+                    .Select(x => new UserDto
+                    {
+                        Id = x.Id,
+                        LoginName = x.LoginName,
+                        RealName = x.RealName,
+                        DepartmentName = x.Department.FullName,
+                        CreateDateTime = x.CreateDateTime,
+                        PostName = x.PostName,
+                        XJArea = x.XJArea,
+                        JFArea = x.JFArea
+                    }).PagingAsync(filters.page, filters.rows);
+                }
+                else
+                {
+                    return await query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
+                    .Select(x => new UserDto
+                    {
+                        Id = x.Id,
+                        LoginName = x.LoginName,
+                        RealName = x.RealName,
+                        DepartmentName = x.Department.FullName,
+                        CreateDateTime = x.CreateDateTime,
+                        PostName = x.PostName,
+                        XJArea = x.XJArea,
+                        JFArea = x.JFArea
+                    }).PagingAsync(filters.page, filters.rows);
+                }
+
+            }
+        }
+
+        /// <summary>
+        /// 是否拥有此权限
+        /// </summary>
+        /// <param name="userId">用户ID</param>
+        /// <param name="url">url地址</param>
+        /// <returns></returns>
+        public async Task<bool> HasRightAsync(string userId, string url)
+        {
+            var menus = _context.Menus;
+            var userRoles = _context.UserRoles;
+            var roleMenus = _context.RoleMenus;
+            var query = menus.Where(item => !item.IsDeleted);
+            var roleIds = await userRoles.Where(item => item.UserId == userId)
+                .Select(item => item.RoleId).ToListAsync();
+            var menuIds = await roleMenus.Where(item => roleIds.Contains(item.RoleId))
+                .Select(item => item.MenuId)
+                .ToListAsync();
+            return await query.AnyAsync(x => menuIds.Contains(x.Id) && url.StartsWith(x.Url));
+        }
+
+        /// <summary>
+        /// 记录访问记录
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public async Task<bool> VisitAsync(VisitDto dto)
+        {
+            var entity = _mapper.Map<VisitDto, PageViewEntity>(dto);
+            entity.Init();
+            _context.PageViews.Add(entity);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 检测是否存在用户名
+        /// </summary>
+        /// <param name="userId">用户ID，可以为空</param>
+        /// <param name="loginName">用户名</param>
+        /// <returns></returns>
+        public async Task<bool> ExistsLoginNameAsync(string userId, string loginName)
+        {
+            var query = _context.Users.Where(u => !u.IsDeleted && u.LoginName == loginName)
+                .WhereIf(userId.IsNotBlank(), u => u.Id != userId);
+            return await query.AnyAsync();
+        }
+
+        public async Task<PagedResult<UserDto>> Search(BaseFilter filters)
+        {
+            if (filters == null)
+                return new PagedResult<UserDto>();
+
+            var query = _context.Users.Where(item => !item.IsDeleted)
+                    .WhereIf(filters.keywords.IsNotBlank(),
+                        x => x.RealName.Contains(filters.keywords) || x.LoginName.Contains(filters.keywords));
+
+            if (filters.keywords.IsNotBlank())
+            {
+                query = query.Where(x => x.LoginName.Contains(filters.keywords) || x.RealName.Contains(filters.keywords));
+            }
+
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                return await query.OrderByDescending(x => x.CreateDateTime)
+                .Select(x => new UserDto
+                {
+                    Id = x.Id,
+                    LoginName = x.LoginName,
+                    RealName = x.RealName,
+                    Email = x.Email,
+                    DepartmentName = x.Department.FullName,
+                    CreateDateTime = x.CreateDateTime
+                }).PagingAsync(filters.page, filters.rows);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    return await query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
+                    .Select(x => new UserDto
+                    {
+                        Id = x.Id,
+                        LoginName = x.LoginName,
+                        RealName = x.RealName,
+                        DepartmentName = x.Department.FullName,
+                        CreateDateTime = x.CreateDateTime
+                    }).PagingAsync(filters.page, filters.rows);
+                }
+                else
+                {
+                    return await query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
+                    .Select(x => new UserDto
+                    {
+                        Id = x.Id,
+                        LoginName = x.LoginName,
+                        RealName = x.RealName,
+                        DepartmentName = x.Department.FullName,
+                        CreateDateTime = x.CreateDateTime
+                    }).PagingAsync(filters.page, filters.rows);
+                }
+
+            }
+        }
+
+        /// <summary>
+        /// 校验密码是否正确
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="pwd"></param>
+        /// <returns></returns>
+        public async Task<bool> ExistsUserPwdAsync(string userId, string pwd)
+        {
+            var pwdmd5 = pwd.ToMd5();
+            var query = _context.Users.Where(u => !u.IsDeleted && u.Id == userId && u.Password == pwdmd5);
+            return await query.AnyAsync();
+        }
+
+        /// <summary>
+        /// 获取组成员
+        /// </summary>
+        /// <param name="userId">用户ID</param>
+        /// <returns></returns>
+        public async Task<string[]> FindGroupUsersByUserId(string userId)
+        {
+            string[] groupId0;
+            string[] groupId1;
+            string[] groupId2;
+            groupId0 = await _usersGroupRelationService.FindGroupIdByUserId(userId);
+            if (null != groupId0 && !groupId0.Any(x => string.IsNullOrEmpty(x)))
+            {
+                groupId1 = await _tGroupService.FindGroupIdByParentGroupId(groupId0);
+                if (null != groupId1 && !groupId1.Any(x => string.IsNullOrEmpty(x)))
+                {
+                    groupId0 = groupId0.Concat(groupId1).ToArray();
+                    groupId2 = await _tGroupService.FindGroupIdByParentGroupId(groupId1);
+                    if (null != groupId2 && !groupId2.Any(x => string.IsNullOrEmpty(x)))
+                    {
+                        groupId0 = groupId0.Concat(groupId2).ToArray();
+                    }
+                }
+
+                return await _usersGroupRelationService.FindUserIdByGroupId(groupId0);
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// 获取组成员(真实名称)
+        /// </summary>
+        /// <param name="userId">用户ID</param>
+        /// <returns></returns>
+        public async Task<string[]> FindGroupUsersNameByUserId(string userId)
+        {
+            string[] groupId0;
+            string[] groupId1;
+            string[] groupId2;
+            groupId0 = await _usersGroupRelationService.FindGroupIdByUserId(userId);
+            if (null != groupId0 && !groupId0.Any(x => string.IsNullOrEmpty(x)))
+            {
+                groupId1 = await _tGroupService.FindGroupIdByParentGroupId(groupId0);
+                if (null != groupId1 && !groupId1.Any(x => string.IsNullOrEmpty(x)))
+                {
+                    groupId0 = groupId0.Concat(groupId1).ToArray();
+                    groupId2 = await _tGroupService.FindGroupIdByParentGroupId(groupId1);
+                    if (null != groupId2 && !groupId2.Any(x => string.IsNullOrEmpty(x)))
+                    {
+                        groupId0 = groupId0.Concat(groupId2).ToArray();
+                    }
+                }
+
+                return await _usersGroupRelationService.FindUsersNameByUserId(groupId0);
+            }
+
+            return null;
+        }
+    }
+}

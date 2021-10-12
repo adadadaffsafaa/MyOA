@@ -1,0 +1,112 @@
+﻿
+@{
+    ViewBag.Title = "操作日志";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none
+    }
+</style>
+<script src="~/js/jquery.min.js"></script>
+<div class="wrapper wrapper-content">
+    <div class="ibox-content">
+        <div class="form-group">
+            <div class="input-group">
+                <input id="txtSearchKey" type="text" class="input form-control" placeholder="搜索关键字" />
+                <span class="input-group-btn">
+                    <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>
+                </span>
+            </div>
+        </div>
+
+        <div class="jqGrid_wrapper">
+            <table id="table_list"></table>
+            <div id="pager_list"></div>
+        </div>
+
+    </div>
+</div>
+
+@section scripts
+    {
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        function searchData() {//搜索
+            var json = {
+                keywords: $("#txtSearchKey").val()
+            };
+            XPage.Search(json);
+        }
+        //编辑（详情页面）
+        function editModel(Id) {
+            var row = JucheapGrid.GetData();
+            if (Id != null) {
+                $("#btnEdit").button("loading");
+                //转跳页面+传参id
+                window.location.href = "@Url.Action("details")/" + Id;
+
+            } else {
+                alert("请选择要编辑的数据");
+            }
+        }
+
+        $(document).ready(function () {
+            var config = {
+                title: '操作日志列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '功能名称', '操作人', '操作时间','详情'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 200, key: true, hidden: true },
+                    { name: 'functionName', index: 'functionName', width: 60 },
+                    { name: 'operatorName', index: 'operatorName', width: 60 },
+                    { name: 'createDateTimeString', index: 'createDateTime', width: 60 },
+                    { name: 'Cancel', index: 'Cancel', width: 30, sortable: false }
+                ],
+                gridComplete: function () {
+                    //获得列表所有id
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    //循环所有id
+                    for (var i = 0; i < ids.length; i++) {
+                        //获得点击的id
+                        var id = ids[i];
+                        var cancel = "<button class=\"btn btn btn-primary btn-sm-sm\" type=\"button\" onclick=\"editModel('" + id + "')\">详情</button>";
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Cancel: cancel });
+                    }
+                },
+            };
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+        });
+    </script>
+}

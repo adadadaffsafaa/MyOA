@@ -1,0 +1,165 @@
+@model JC.Core.Models.CKSIMInfo.CKSIMInfoUpdateDto
+
+@{
+    ViewBag.Title = "编辑ID等信息";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+<script language="javascript" type="text/javascript">
+    function SetDivHeight() {
+        document.getElementById('hei').style.height = (document.documentElement.clientHeight * 0.82) + 'px';
+    }
+</script>
+<style>
+    .ui-jqgrid tr.jqgrow td {
+        padding-top: 3px;
+        padding-bottom: 3px;
+    }
+
+</style>
+@*<link href="~/css/bksystem.css" rel="stylesheet" type="text/css" />*@
+<div class="clear"></div>
+<div class=" wrapper-content_a">
+    <div class="ibox-content">
+       
+
+
+        @using (Html.BeginForm("Edit", "Platform", FormMethod.Post, new { @class = "form-horizontal", @*id = "FromAddXJUser",*@ onsubmit = "return checkData()" }))
+        {
+        <div id="hei" class="hei">
+            <div class="form-group">
+                <label class="col-sm-2 control-label">车牌：<span class="red">*</span></label>
+                <div class="col-sm-3">
+                    @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.CarNum)
+                </div>
+
+                <label class="col-sm-2 control-label">ID：<span class="red">*</span></label>
+                <div class="col-sm-3">
+                    @Html.TextBoxFor(m => m.EquipmentID, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.EquipmentID)
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label">SIM：</label>
+                <div class="col-sm-3">
+
+                    @Html.TextBoxFor(m => m.SimNumber, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.SimNumber)
+                </div>
+
+                <label class="col-sm-2 control-label">车架号：</label>
+                <div class="col-sm-3">
+                    @Html.TextBoxFor(m => m.FrameNumber, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.FrameNumber)
+                </div>
+            </div>
+            <div class="form-group">
+
+                <label class="col-sm-2 control-label">第二车牌：</label>
+                <div class="col-sm-3">
+                    @Html.TextBoxFor(m => m.SecondCarNum, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.SecondCarNum)
+                </div>
+                <label class="col-sm-2 control-label">自编号：</label>
+                <div class="col-sm-3">
+                    @Html.TextBoxFor(m => m.SelfNumbering, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.SelfNumbering)
+                </div>
+
+            </div>
+            <div class="form-group">
+
+                <label class="col-sm-2 control-label">是否上平台：</label>
+                <div class="col-sm-3">
+                    <select id="YNPlatform " name="YNPlatform" class="form-control" placeholder="" onchange="GetTelNumber(this.value)">
+
+                       
+                        @if (Model.YNPlatform == "是")
+                        {
+                            <option value="" >-请选择-</option>
+                            <option value="是" selected="selected">是</option>
+                            <option value="否">否</option>
+                        }
+                        @if (Model.YNPlatform == "否")
+                        {
+                            <option value="" >-请选择-</option>
+                            <option value="是">是</option>
+                            <option value="否"  selected="selected">否</option>
+                        }
+
+                    </select>
+                  
+                    @Html.ValidationMessageFor(m => m.YNPlatform)
+                </div>
+              
+            </div>
+            <div class="form-group">
+                <input id="id" asp-for="Id" hidden="hidden" />
+            </div>
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper" style="padding-left:10px; padding-right:10px;">
+                <table id="table_list"></table>
+                <div id="pager_list" style="display:none"></div>
+            </div>
+           
+        </div>
+
+
+            <div class="box_btm_a">
+                <button id="TJ-box" class="btn btn-info" type="submit"><i class="fa fa-floppy-o"></i>保 存</button>
+                <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+            </div>
+        }
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+}
+@section scripts{
+    <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+    <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+    <script src="~/js/jqgrid-list.js"></script>
+    <script src="~/js/json2.js"></script>
+    <script src="~/js/jquery.validate.js"></script>
+    <script src="~/js/jquery.validate.unobtrusive.js"></script>
+    <script src="~/js/base.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script type="text/javascript">
+        $("#btnBack").bind("click", function(e) {
+            XPage.GoTo(e.target, "@Url.Action("Index")");
+        });
+        var i = 1;
+        SetDivHeight();
+
+
+            //返回
+        $("#btnBack").bind("click", function(e) {
+            //XPage.GoTo(e.target, "@Url.Action("Index")");
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+       
+        function checkData() {
+            if ($("#CarNum").val() == "" || $("#CarNum").val() == null || $("#CarNum").val() == "undefined") {
+                layer.msg("车牌不能为空");
+                $("#CBLAccount").focus();
+                return false;
+            }
+
+            else if ($("#EquipmentID").val() == "" || $("#EquipmentID").val() == null || $("#EquipmentID").val() == "undefined") {
+                layer.msg("ID不能为空");
+                $("#EquipmentID").focus();
+                return false;
+            }
+        }
+
+
+
+
+    </script>
+
+
+}

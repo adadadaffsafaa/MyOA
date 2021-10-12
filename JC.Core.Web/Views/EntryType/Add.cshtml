@@ -1,0 +1,98 @@
+﻿@model JC.Core.Models.TypeDto
+
+@{
+    ViewBag.Title = "添加入账方式";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            @using (Html.BeginForm("Add", "Type", FormMethod.Post, new { @class = "form-horizontal", id = "EntryType" }))
+            {
+                @Html.HiddenFor(m => m.TypeGroupId)
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">收款方式</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.TypeName, new { @class = "form-control", placeholder = "收款方式" })
+                        </div>
+                        <label class="col-sm-2 control-label">序号</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.TypeCode, new { @class = "form-control", placeholder = "序号" })
+                        </div>
+                    </div>
+                </div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnSave">添加</button>
+                    <button class="btn btn-white" type="button" id="btnBack" data-type="window" style="margin-left:20px;">返回</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script>
+        $("#btnBack").bind("click", function (e) {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+        $("#btnSave").click(function () {
+            var TypeName = $("#TypeName").val();
+            var TypeCode = $("#TypeCode").val();
+
+            if (common.isEmpty(TypeName)) {
+                parent.layer.msg("收款方式不能为空！");
+                return false;
+            }
+
+            if (common.isEmpty(TypeCode)) {
+                parent.layer.msg("序号不能为空！");
+                return false;
+            }
+
+            entryTypeAdd();
+        });
+
+        function entryTypeAdd() {
+            $.ajax({
+                url: '/EntryType/Add',
+                dataType: "json",
+                async: true,
+                type: "POST",
+                data: $('#EntryType').serialize(),
+                success: function (result) {
+                    if (result) {
+                        parent.layer.msg('添加成功！');
+                        var index = parent.layer.getFrameIndex(window.name);
+                        parent.layer.close(index);
+                    } else {
+                        parent.layer.msg('添加失败！');
+                    }
+                },
+            });
+        }
+    </script>
+}

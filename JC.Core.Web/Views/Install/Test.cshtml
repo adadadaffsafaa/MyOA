@@ -1,0 +1,166 @@
+﻿
+
+@{
+    ViewBag.Title = "测试页面";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+
+    <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet">
+
+    <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
+
+}
+
+
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+
+   /* #table_list td {
+        text-align: center;
+        line-height: 0px;
+    }*/
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+
+
+    <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+    <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+    <script src="~/js/jqgrid-list.js"></script>
+    <script src="~/js/json2.js"></script>
+    <script src="~/js/base.js"></script>
+
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+
+    <script src="~/js/grid.min.js" asp-append-version="true"></script>
+
+    <script src="~/layui/layui.js" charset="utf-8"></script>
+
+    <script src="~/js/plugins/datetimepicker/bootstrap-datetimepicker.min.js"></script>
+    <script src="~/js/plugins/datetimepicker/locales/bootstrap-datetimepicker.zh-CN.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script>
+
+
+        $(document).ready(function () {
+            var config = {
+                title: '学生列表',
+                shrinkToFit: false,
+                autowidth: true,
+                autoScroll: false,
+                frozen: true,
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['户籍','状态','主键','状态标志','全国学籍号','家庭地址','毕业学校','班级', '报读学校', '操作'],
+                colModel: [
+                    { name: 'householAddress', index: 'householAddress', width: 120, frozen: true },
+                    {
+                        name: 'isToStatusName', index: 'isToStatusName', width: 150,frozen: true
+                    },
+                    { name: 'id', index: 'id', width: 60 },
+                    { name: 'historicalfollowup', index: 'historicalfollowup', width: 60},
+                    { name: 'historicalfollowup', index: 'historicalfollowup', width: 120},
+                    { name: 'historicalfollowup', index: 'historicalfollowup', width: 150 },
+                    { name: 'historicalfollowup', index: 'historicalfollowup', width: 150 },
+                    { name: 'historicalfollowup', index: 'historicalfollowup', width: 80 },
+                    { name: 'historicalfollowup', index: 'historicalfollowup', width: 150 },
+                    { name: 'historicalfollowup', index: 'historicalfollowup', width: 450}
+
+                ],
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+
+                    hackHeight(ids);
+
+                    for (var i = 0; i < ids.length; i++) {
+                        var id = ids[i];
+
+                        var rowData = $("#table_list").jqGrid('getRowData', id);
+                        var isTo=rowData["isTo"];
+                        var btn = "<button type=\"button\" class=\"btn btn-w-m btn-danger\" onclick=\"editModel('" + rowData["id"] + "')\">信息填报</button>";
+                        var btn1 = "<button type=\"button\" class=\"btn btn-w-m btn-warning\" onclick=\"checkModel('" + rowData["id"] + "')\">审核提交</button>";
+                        var btn2 = "<button type=\"button\" class=\"btn btn-w-m btn-info\" onclick=\"print('" + rowData["id"] + "')\">打印报名表</button>";
+                        if (isTo != 0) {
+                            btn1 = "";
+                        }
+                        if (isTo > 0) {
+                            btn = "";
+                        }
+
+                        var cellvalue = rowData["isToStatusName"];
+                        var cstatus = "";
+                        if (cellvalue == "学籍导入") {
+                            cstatus = "default";
+                            cellvalue = "未报名";
+                        } else if (cellvalue == "已录取") {
+                            cstatus = "primary active";
+                        } else if (cellvalue.indexOf("通过")!=-1) {
+                            cstatus = "primary";
+                        }
+                        else {
+                            cstatus = "danger";
+                        }
+
+                        var checkbtn ="<button type=\"button\"  onclick=\"openCheckLog('" + rowData["id"] + "')\" class=\"btn btn-w-m btn-"+cstatus+"\">"+cellvalue+"</button>";
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { isToStatusName: checkbtn });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: btn + "  " + btn1 + "  " + btn2 });
+                        jQuery("#table_list").setRowData (ids[i], false, {height: 55} );
+                    }
+                }
+            };
+            JucheapGrid.Load(config);
+
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+
+
+
+            //固定列
+            jQuery("#table_list").jqGrid('setFrozenColumns');
+            $(".frozen-div").css("top", "0px");
+            $(".frozen-bdiv").css("top", "40px");
+        });
+
+        //不对等的行高
+        //【解决思路】ps：采取hack方法解决
+        //出现的两种情况：1.未冻结的列高度比冻结列高度高，2.未冻结列高比冻结列低
+        //获得冻结列的行高,获得不冻结列的行高
+        //将两者进行比较，如果 不冻结的列高 > 冻结的列，则给冻结列重新赋行高，让其同等高
+        function hackHeight(listId) {
+            debugger;
+            $('table_list_frozen tr').slice(1).each(function () {
+
+                var rowId = $(this).attr('id');
+                debugger;
+                var frozenTdHeight = parseFloat($('td:first', this).height());
+                var normalHeight = parseFloat($(listId + ' #' + $(this).attr('id')).find('td:first').height());
+
+            });
+
+        }
+
+       
+
+    </script>
+}

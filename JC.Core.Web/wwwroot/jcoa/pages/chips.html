@@ -1,0 +1,128 @@
+<template>
+    <div class="page">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">任务分配</div>
+            </div>
+        </div>
+        <div class="page-content inp">
+            <div class="blank9 "></div>
+            <div class="list inline-labels no-hairlines-md">
+                <ul class="corlor_grey">
+
+                    <li class="item-content item-input">
+                        <div class="item-inner">
+                            <div class="item-title item-label">客户名称</div>
+                            <div class="item-input-wrap">
+                                XXX客户
+                            </div>
+                        </div>
+                    </li>
+                    <li class="item-content item-input">
+
+                        <div class="item-inner">
+                            <div class="item-title item-label">车牌号</div>
+                            <div class="item-input-wrap">
+                                琼A12345
+                            </div>
+                        </div>
+                    </li>
+                    <li class="item-content item-input">
+
+                        <div class="item-inner">
+                            <div class="item-title item-label">维护日期</div>
+                            <div class="item-input-wrap">
+                                <input type="text" placeholder="请选择日期范围" readonly="readonly" id="demo-calendar-range"  />
+                            </div>
+                        </div>
+                    </li>
+                    <li class="item-content item-input">
+
+                        <div class="item-inner">
+                            <div class="item-title item-label">联系人</div>
+                            <div class="item-input-wrap ">
+
+                                XXX
+
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <a class="item-link smart-select smart-select-init" data-open-in="popup" data-searchbar="true" data-searchbar-placeholder="Search car" >
+                            <select name="car" multiple>
+                                <optgroup label="一组">
+                                    <option value="honda" selected>李三</option>
+                                    <option value="lexus">李4</option>
+                                    <option value="mazda">李5a</option>
+                                    <option value="nissan">李6</option>
+                                    <option value="toyota">李7</option>
+                                </optgroup>
+                                <optgroup label="二组">
+                                    <option value="audi" selected>王1</option>
+                                    <option value="bmw">王2</option>
+                                    <option value="mercedes">王3</option>
+                                    <option value="vw">王4</option>
+                                    <option value="volvo">王5</option>
+                                </optgroup>
+
+                            </select>
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">技服</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                   
+
+                </ul>
+
+                <div class="blank9"></div>
+
+
+            </div>
+            <p class="pd10">
+                <a class="col button button-large button-raised button-fill">
+                    提 交
+                </a>
+
+            </p>
+
+        </div>
+
+
+
+    </div>
+</template>
+<script>
+    return {
+        on: {
+            pageInit: function (e, page) {
+                var self = this;
+                var today = new Date();
+                var app = self.$app;
+                var $ = self.$;
+
+                // Range Picker
+                self.calendarRange = app.calendar.create({
+                    inputEl: '#demo-calendar-range',
+                    rangePicker: true
+                });
+
+            },
+            pageBeforeRemove() {
+                var self = this;
+                
+                self.calendarDateTime.destroy();
+            
+            },
+        },
+    }
+</script>

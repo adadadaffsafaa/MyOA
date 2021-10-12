@@ -1,0 +1,168 @@
+using AutoMapper;
+using JC.Core.Data.Entity.SMS;
+using JC.Core.Interfaces.SMS;
+using JC.Core.Models.SMS;
+using JC.Core.Models.Filters.SMS;
+using JctsSafe.Core.Infrastructure.Utilities;
+using Microsoft.EntityFrameworkCore;
+using JC.Core.Data;
+using JC.Core.Data.Entity;
+using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Extentions;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JC.Core.Services.AppServices.SMS
+{
+    public class SMSDataService:ISMSDataService
+    {
+        private readonly MySQLContext _context;
+        private readonly IMapper _mapper;
+
+        /// <summary>
+        /// ctor
+        /// </summary>
+        /// <param name="context"></param>
+        /// <param name="mapper"></param>
+        public SMSDataService(MySQLContext context, IMapper mapper)
+        {
+            _mapper = mapper;
+            _context = context;
+        }
+
+        /// <summary>
+        /// 添加
+        /// </summary>
+        /// <param name="SMSData"></param>
+        /// <returns></returns>
+        public async Task<string> AddAsync(SMSDataAddDto smsdata)
+        {
+            var entity = _mapper.Map<SMSDataAddDto, SMSDataEntity>(smsdata);
+            entity.Init();
+            _context.SMSData.Add(entity);
+
+            return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
+        }
+
+        /// <summary>
+        /// 更新
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        public async Task<bool> UpdateAsync(SMSDataUpdateDto dto)
+        {
+            var entity = _context.SMSData.FirstOrDefault(u => u.Id == dto.Id);
+            			entity.Content=dto.Content;
+			entity.Phone=dto.Phone;
+			entity.CreateDateTime=dto.CreateDateTime;
+			entity.Creator=dto.Creator;
+			entity.Updater=dto.Updater;
+			entity.UpdateTime=dto.UpdateTime;
+			entity.IsDeleted=dto.IsDeleted;
+
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        public async Task<SMSDataDto> FindAsync(string id)
+        {
+            var entity = await _context.SMSData.FirstOrDefaultAsync(u => u.Id == id);
+            var dto = _mapper.Map<SMSDataEntity, SMSDataDto>(entity);
+            return dto;
+        }
+
+        /// <summary>
+        /// 批量逻辑删除
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <returns></returns>
+        public async Task<bool> DeleteAsync(IEnumerable<string> ids)
+        {
+            var entities = _context.SMSData.Where(item => ids.Contains(item.Id));
+            entities.ForEach(item => item.IsDeleted = true);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<SMSDataDto>> SearchAsync(SMSDataFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<SMSDataDto>(1, 0);
+
+            var query = _context.SMSData.Where(item => !item.IsDeleted);
+
+            if (filters.keywords.IsNotBlank())
+            {
+                query = query.Where(x => x.Id.Contains(filters.keywords));
+            }
+
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                return await query.OrderByDescending(x => x.CreateDateTime)
+                .Select(x => new SMSDataDto
+                {
+                    					Id=x.Id,
+					Content=x.Content,
+					Phone=x.Phone,
+					CreateDateTime=x.CreateDateTime,
+					Creator=x.Creator,
+					Updater=x.Updater,
+					UpdateTime=x.UpdateTime,
+					IsDeleted=x.IsDeleted
+
+
+                }).PagingAsync(filters.page, filters.rows);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    return await query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
+                    .Select(x => new SMSDataDto
+                    {
+                        					Id=x.Id,
+					Content=x.Content,
+					Phone=x.Phone,
+					CreateDateTime=x.CreateDateTime,
+					Creator=x.Creator,
+					Updater=x.Updater,
+					UpdateTime=x.UpdateTime,
+					IsDeleted=x.IsDeleted
+
+
+                    }).PagingAsync(filters.page, filters.rows);
+                }
+                else
+                {
+                    return await query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
+                    .Select(x => new SMSDataDto
+                    {
+                        					Id=x.Id,
+					Content=x.Content,
+					Phone=x.Phone,
+					CreateDateTime=x.CreateDateTime,
+					Creator=x.Creator,
+					Updater=x.Updater,
+					UpdateTime=x.UpdateTime,
+					IsDeleted=x.IsDeleted
+
+
+                    }).PagingAsync(filters.page, filters.rows);
+                }
+
+            }
+        }
+    }
+}

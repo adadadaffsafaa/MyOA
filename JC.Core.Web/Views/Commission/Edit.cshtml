@@ -1,0 +1,179 @@
+@model JC.Core.Models.CommissionUpdateDto
+
+@{
+    ViewBag.Title = "编辑";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .bg-color-grey {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            @using (Html.BeginForm("Edit", "Commission", FormMethod.Post, new { @class = "form-horizontal", id = "CommissionEdit" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+                @Html.HiddenFor(m => m.ForeignKeysId)
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CostomerUnit)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CostomerUnit, new { @class = "form-control bg-color-grey", placeholder = "", disabled = "disabled" })
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CostType)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CostType, new { @class = "form-control bg-color-grey", placeholder = "", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarNum)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control bg-color-grey", placeholder = "", disabled = "disabled" })
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MarketFee)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.MarketFee, new { @type = "number", @class = "form-control bg-color-grey", placeholder = "", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.MarketFee)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallDate)</label>
+                        <div class="col-sm-4">
+                            <input id="InstallDate" name="InstallDate" class="form-control bg-color-grey" value="@Model.InstallDateStr" disabled="disabled" />
+                        </div>
+                        @Html.HiddenFor(m => m.BusinessId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Business)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.Business, new { @class = "form-control bg-color-grey", placeholder = "", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.Business)
+                        </div>
+                        @Html.HiddenFor(m => m.BusinessExt)
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        @Html.HiddenFor(m => m.DepartmentId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.DepartmentName)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.DepartmentName, new { @class = "form-control bg-color-grey", placeholder = "", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.DepartmentName)
+                        </div>
+                        @Html.HiddenFor(m => m.DepartmentNameExt)
+                        @Html.HiddenFor(m => m.FirstSignerId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigner)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.FirstSigner, new { @class = "form-control bg-color-grey", placeholder = "", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.FirstSigner)
+                        </div>
+                        @Html.HiddenFor(m => m.FirstSignerExt)
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigningTime)</label>
+                        <div class="col-sm-4">
+                            <input id="FirstSigningTime" name="FirstSigningTime" class="form-control bg-color-grey" value="@Model.FirstSigningTimeStr" disabled="disabled" />
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ReceivablesTime)</label>
+                        <div class="col-sm-4">
+                            <input id="ReceivablesTime" name="ReceivablesTime" class="form-control bg-color-grey" value="@Model.ReceivablesTimeStr" disabled="disabled" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CollectionDate)</label>
+                        <div class="col-sm-4">
+                            <input id="CollectionDate" name="CollectionDate" class="form-control bg-color-grey" value="@Model.CollectionDateStr" disabled="disabled" />
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryAmount)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.EntryAmount, new { @type = "number", @class = "form-control bg-color-grey", placeholder = "", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.EntryAmount)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionAmount)</label>
+                        <div class="col-sm-4">
+                            <input id="CommissionAmount" name="CommissionAmount" class='form-control bg-color-grey' type="number" asp-for="CommissionAmount" class="input form-control" readonly="readonly" />
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionPoint)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <input id="CommissionPoint" name="CommissionPoint" class='form-control' type="number" min="0" asp-for="CommissionPoint" class="input form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.DepartmentFee)</label>
+                        <div class="col-sm-4">
+                            <input id="DepartmentFee" name="DepartmentFee" class='form-control bg-color-grey' type="number" asp-for="DepartmentFee" class="input form-control" readonly="readonly" />
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.DeductionAmount)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <input id="DeductionAmount" name="DeductionAmount" class='form-control' type="number" min="0" asp-for="DeductionAmount" class="input form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.SurplusCommissionAmount)</label>
+                        <div class="col-sm-4">
+                            <input id="SurplusCommissionAmount" name="SurplusCommissionAmount" class='form-control bg-color-grey' type="number" asp-for="SurplusCommissionAmount" class="input form-control" readonly="readonly" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Remarks)</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control bg-color-grey", placeholder = "备注", rows = "7", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.Remarks)
+                        </div>
+                    </div>
+                </div>
+                @Html.HiddenFor(m => m.IsAbnormal)
+                @Html.HiddenFor(m => m.CreateDateTime)
+                @Html.HiddenFor(m => m.Creator)
+                @Html.HiddenFor(m => m.DeductionReason)
+                <div style="margin-bottom:165px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnSave"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/Finance/Commission.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Finance/Commission.min.js" asp-append-version="true"></script>
+    </environment>
+}

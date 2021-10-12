@@ -1,0 +1,287 @@
+﻿
+@{
+    ViewBag.Title = "查询车辆";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+@*加上水平滚动条*@
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none
+    }
+</style>
+<div class="clear"></div>
+<div class=" wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                &nbsp;&nbsp;
+                <table>
+                    <tr>
+                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                        <td align="right"> 车牌号：</td>
+                        <td><input style="width:150px;" id="carnum" name="carnum" type="text" class="input form-control" placeholder="" /></td>
+                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+
+                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                        <td align="right"> 自编号：</td>
+                        <td><input style="width:150px;" id="selfNumber" name="selfNumber" type="text" class="input form-control" placeholder="" /></td>
+                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+
+                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                        <td align="right"> 终端ID：</td>
+                        <td><input style="width:150px;" id="simid" name="simid" type="text" class="input form-control" placeholder="" /></td>
+                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+
+                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                        <td align="right"> 车队名称：</td>
+                        <td><input style="width:150px;" id="motorCadeName" name="motorCadeName" type="text" class="input form-control" placeholder="" /></td>
+                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+
+                        <td><button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts
+    {
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        function addModel() {
+            $("#btnAdd").button("loading");
+            window.location.href = "@Url.Action("Add")";
+        }
+
+        function editModel() { //编辑
+            var row = JucheapGrid.GetData();
+            if (row != null) {
+                $("#btnEdit").button("loading");
+                window.location.href = "@Url.Action("Edit")/" + row.id;
+            } else {
+                parent.layer.alert("请选择要编辑的数据");
+            }
+        }
+
+        function delData(ids) { //删除
+            ///车辆名称
+            var id = JucheapGrid.GetData();
+            if (id != null) {
+                if (id.length = 1) {
+                    var ids = id.id;
+                    $.ajax({
+                        type: "post", //数据发送的方式（post 或者 get）
+                        url: "/CostomerType/Deletepl?ids=" + ids,    //请求的url地址
+                        dataType: "json", //后台处理后返回的数据格式
+                        success: function (result) {//ajax请求成功后触发的方法
+                            alert(result)
+                            $("#table_list").trigger("reloadGrid");
+                        },
+                        error: function (msg) {//ajax请求失败后触发的方法
+                        }
+                    });
+                }
+                else {
+                    alert("请只选择一条数据来删除")
+                }
+            }
+            else {
+                alert("请选择删除数据")
+            }
+        }
+
+        //处理
+        function editModel(ID) {
+            var rowinfo = $("#table_list").jqGrid('getRowData', ID);
+            /* ID = ID + "|" + rowinfo["carNum"] + "|" + rowinfo["abnormalDateString"] + "|" + rowinfo["abnormalType"] + "|" + rowinfo["abnormalDuration"]*/
+            parent.layer.open({
+                title: "处理车辆异常信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/XJData/Process?id=' + ID],
+                area: ['80%', '100%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                }, end: function () {
+                    jQuery("#table_list").trigger("reloadGrid");
+                }
+            });
+        }
+
+        //查看
+        function selectModel(ID) {
+            //alert("asdasdasd");
+            var rowinfo = $("#table_list").jqGrid('getRowData', ID);
+            /*ID = ID + "|" + rowinfo["carNum"] + "|" + rowinfo["abnormalDateString"] + "|" + rowinfo["abnormalType"] + "|" + rowinfo["abnormalDuration"]*/
+            parent.layer.open({
+                title: "查看车辆异常信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/XJData/SelectProcess?id=' + ID],
+                area: ['80%', '100%']
+            });
+        }
+
+        //查看油量
+        function selectModel1(id) {
+            var rowData = $("#table_list").jqGrid('getRowData', id);
+            var id = rowData["simID"];
+            var carNum = rowData["carNum"];
+            parent.layer.open({
+                title: "油量速度线性图",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/OilAbnormal/Curve?id=' + id + "&carNum=" + carNum,],
+                area: ['80%', '100%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                },
+                end: function () {
+                    jQuery("#table_list").trigger("reloadGrid");
+                }
+            });
+        }
+
+        function searchData() { //搜索
+            var json = {
+                CarNum: $("#carnum").val(),
+                SelfNumber: $("#selfNumber").val(),
+                SimId: $("#simid").val(),
+                MotorCadeName: $("#motorCadeName").val()
+            };
+            XPage.Search(json);
+        }
+
+        var aaab = 0;
+        $(document).ready(function () {
+            ///车队名称
+            $.ajax({
+                type: "post", //数据发送的方式（post 或者 get）
+                url: '@Url.Action("GetmotorCadeName1", "XJData")',
+                dataType: "json", //后台处理后返回的数据格式
+                success: function (data) {//ajax请求成功后触发的方法
+                    var Carbrand = new Array();
+                    for (var i = 0; i < data.length; i++) {
+                        Carbrand[i] = data[i]["motorCadeName"]
+                    }
+                    $("#motorCadeName").autocomplete({
+                        source: Carbrand
+                    });
+                },
+                error: function (msg) {//ajax请求失败后触发的方法
+                }
+            });
+
+            var config = {
+                title: '车辆查询列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '查看', '油量曲线', '处理', '车牌号', '自编号', '终端ID', '司机电话', '客户名称', '车队名称', '是否异常', '异常类型', '异常时间', '异常时长', '异常时长', '本次跟进情况', /*'前三次维护情况',*/ '备注'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'Select', index: 'Select', width: 50, sortable: false },
+                    { name: 'Select1', index: 'Select1', width: 120, sortable: false },
+                    { name: 'Cancel', index: 'Cancel', width: 50, sortable: false },
+                    { name: 'carNum', index: 'carNum', width: 120 },
+                    { name: 'carNumber', index: 'carNumber', width: 200 },
+                    { name: 'simID', index: 'simID', width: 200 },
+                    { name: 'driverTel', index: 'driverTel', width: 200 },
+                    { name: 'customeR_NAME', index: 'customeR_NAME', width: 200 },
+                    { name: 'motorCadeName', index: 'motorCadeName', width: 200 },
+                    { name: 'ynAbnormal', index: 'ynAbnormal', width: 200 },
+                    { name: 'abnormalType', index: 'abnormalType', width: 200 },
+                    {
+                        name: 'abnormalDateString', index: 'abnormalDate', width: 200, formatter: function (value) {
+                            if (value == "0001-01-01 0:00") {
+                                return "";
+                            } else {
+                                return value;
+                            }
+                        }
+                    },
+                    { name: 'abnormalDuration', index: 'abnormalDuration', width: 200, hidden: true },
+                    { name: 'abnormalDurationString', index: 'abnormalDurationString', width: 200 },
+                    { name: 'followUp', index: 'followUp', width: 250 },
+                    { name: 'remarks', index: 'remarks', width: 200 }
+                ],
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        debugger
+                        var id = ids[i];
+                        var aaa = id.split("|");
+                        var select = "";
+                        var select1 = "";
+                        var cancel = "";
+                        //查看
+                        select = "<div class=\"btnPrice\" onclick=\"selectModel('" + id + "')\"></div>";
+                        select1 = "<div class=\"btnPrice\" onclick=\"selectModel1('" + id + "')\"></div>";
+                        //编辑
+                        cancel = "<div class=\"btnexit\" onclick=\"editModel('" + id + "')\"></div>";
+                        jQuery("#table_list").jqGrid('setRowData', id, { Select: select });
+                        jQuery("#table_list").jqGrid('setRowData', id, { Select1: select1 });
+                        jQuery("#table_list").jqGrid('setRowData', id, { Cancel: cancel });
+                    }
+                    if (ids.length == 0 && aaab != 0) {
+                        alert("未查询到车辆信息");
+                    }
+                    aaab = aaab + 1;
+                },
+                autoScroll: false,
+                shrinkToFit: false
+            };
+
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+            var add = '@ViewBag.AddRight'
+            if (add == "False") {
+                $("#btnAdd").hide();
+            }
+
+            var del = '@ViewBag.DelRight'
+            if (del == "False") {
+                $("#btnDel").hide();
+            }
+
+            var up = '@ViewBag.UpRight'
+            if (up == "False") {
+                $("#btnUp").hide();
+            }
+
+        });
+    </script>
+}

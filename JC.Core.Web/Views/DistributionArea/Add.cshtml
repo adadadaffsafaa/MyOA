@@ -1,0 +1,175 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model JC.Core.Models.DistributionAreaAddDto
+
+@{
+    ViewBag.Title = "添加区域";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>添加区域</h5>
+            <div class="ibox-tools">
+                <a class="collapse-link">
+                    <i class="fa fa-chevron-up"></i>
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            @using (Html.BeginForm("Add", "DistributionArea", FormMethod.Post, new { @class = "form-horizontal" }))
+            {
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">@Html.LabelFor(m => m.AreaName)：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.AreaName, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.AreaName)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">@Html.LabelFor(m => m.XJAreaName)：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <div class="input-group">
+                            <input asp-for="XJAreaName" class="form-control" placeholder="巡检区域" />
+                            <span asp-validation-for="XJAreaName"></span>
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">@Html.LabelFor(m => m.JFAreaName)：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <div class="input-group">
+                            <input asp-for="JFAreaName" class="form-control" placeholder="技服区域" />
+                            <span asp-validation-for="JFAreaName"></span>
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="loading">
+                    <img src="~/img/loading.gif">
+                </div>
+
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-8">
+                        <button id="TJ-box" class="btn btn-info" type="submit">保存</button>
+                        <button class="btn btn-white" type="button" id="btnBack">返回</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/base.js"></script>
+        <script src="~/js/page/menu.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/menu.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script>
+        $(function () {
+            //加载遮盖层
+            $('#loading').hide();
+        });
+
+        $("#btnBack").bind("click", function(e) {
+            XPage.GoTo(e.target, "@Url.Action("Index")");
+        });
+
+        //loding
+        $("#TJ-box").click(function () {
+            if ($("#AreaName").val() == "" || $("#AreaName").val() == null || $("#AreaName").val() == "undefined") {
+                layer.msg("请输入行政区域名称");
+                $("#AreaName").focus();
+                return false;
+            }
+            else if ($("#XJAreaName").val() == "" || $("#XJAreaName").val() == null || $("#XJAreaName").val() == "undefined") {
+                layer.msg("请输入巡检区域");
+                $("#XJAreaName").focus();
+                return false;
+            }
+            else if ($("#JFAreaName").val() == "" || $("#JFAreaName").val() == null || $("#JFAreaName").val() == "undefined") {
+                layer.msg("请输入技服区域");
+                $("#JFAreaName").focus();
+                return false;
+            }
+            else {
+                $('#loading').show();
+                $("#TJ-box").button("loading");
+            }
+        });
+
+        $("#XJAreaName").bsSuggest({
+                allowNoKeyword: true,
+                multiWord: true,
+                showHeader: true,
+                effectiveFieldsAlias: { typeName: "巡检区域" },
+                effectiveFields: ["typeName"],
+                getDataMethod: "url",
+                url: "/Type/GetTypeListWithTypeCode?typeGroupCode=XJArea&typeGroupName=",
+                idField: "typeCode",
+                keyField: "typeName"
+            }).on('onSetSelectValue', function (e, data) {
+                console.log(data);
+                console.log(data.id);
+
+            }).on('onUnsetSelectValue', function () {
+                console.log("没有选择");
+            });
+        $("#JFAreaName").bsSuggest({
+                allowNoKeyword: true,
+                multiWord: true,
+                showHeader: true,
+                effectiveFieldsAlias: { typeName: "技服区域" },
+                effectiveFields: ["typeName"],
+                getDataMethod: "url",
+                url: "/Type/GetTypeListWithTypeCode?typeGroupCode=JFArea&typeGroupName=",
+                idField: "typeCode",
+                keyField: "typeName"
+            }).on('onSetSelectValue', function (e, data) {
+                console.log(data);
+                console.log(data.id);
+
+            }).on('onUnsetSelectValue', function () {
+            });
+    </script>
+}

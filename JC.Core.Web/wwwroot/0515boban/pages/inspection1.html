@@ -1,0 +1,403 @@
+<template>
+    <div class="page toobar_n">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">GPS服务</div>
+                
+            </div>
+        </div>
+       
+        <div class="toolbar tabbar toolbar-top">
+            <div class="toolbar-inner">
+                <a href="#tab-1" class="tab-link boder_r">年检</a>
+                <a href="#tab-2" class="tab-link boder_r">保险</a>
+                <a href="#tab-3" class="tab-link tab-link-active boder_r" >GPS</a>
+                <a href="#tab-4" class="tab-link ">违章</a>
+
+            </div>
+    </div>
+        <div class="tabs bgcolor_w">
+            <div id="tab-1" class="page-content tab mhei">
+                <div class="carInfo"><span class="dspl f16">暂未添加车辆 </span><a href="/calendar/" class="tab-link">点击添加车辆<!--<img src="./img/jpg038.png" alt="" class="img_vli">--></a><div class="clear"></div></div><!--无车辆-->
+                <div style="display:none">
+                    <div class="car_p">
+                        <!--有车辆-->
+                        <a class="item-link smart-select smart-select-init" data-searchbar="true" data-searchbar-placeholder="搜索" style="background-color:#ff6a00">
+                            <select name="fruits">
+                                <optgroup label="请选择车辆">
+                                    <option value="apple">琼A36547</option>
+                                    <option value="pineapple">琼A35482</option>
+                                    <option value="pear">琼A48558</option>
+
+                                </optgroup>
+
+                            </select>
+
+                            <span class="item-title">   </span>
+                        </a>
+                    </div>
+                    <div class="tabs_h1">年检有效期截止至——2020年03月03日</div>
+                </div>
+                <div class="blan18"></div>
+                <div class="col text-align-center">
+                    <div class="gauge gauge-init"
+                         data-type="semicircle"
+                         data-value="0.5"
+                         data-value-text="30"
+                         data-value-text-color="#4caf50"
+                         data-border-color="#4caf50"
+                         data-label-text="佳创为您保驾护航"
+                         data-label-text-color="#333"></div>
+                </div>
+                <h2 class="red">您的车辆年检即将到期，请及时办理</h2>
+                <h3>您可于2020年02月03日 起进行年检办理</h3>
+
+
+                <div class="statement">
+
+                    <a class="col button button-large button-raised button-fill item-link" href="/toolbar-tabbar1/">立即办理（已预约提醒）</a>
+
+                </div>
+
+                <div class="bg_cllor_h">年检记录</div>
+                <div class="list media-list chevron-center">
+                    <ul>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-subtitle">服务项目：车辆年检</div>
+                                    <div class="item-subtitle">服务年限：2020</div>
+                                    <div class="item-subtitle">代办机构：海南佳创</div>
+                                    <div class="item-subtitle">合　　计：<span>￥</span>200.0</div>
+                                </div>
+                            </a>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+            <div id="tab-2" class="page-content tab mhei acc">
+                
+                <!--有保险的车辆-->
+                <div >
+                    <div class="car_p carInfo">
+                        <!--有车辆-->
+                        <a class="item-link smart-select smart-select-init" data-searchbar="true" data-searchbar-placeholder="搜索" style="background-color:#ff6a00">
+                            <select name="fruits">
+                                <optgroup label="请选择车辆">
+                                    <option value="apple">琼A36547</option>
+                                    <option value="pineapple">琼A35482</option>
+                                    <option value="pear">琼A48558</option>
+
+                                </optgroup>
+
+                            </select>
+
+                            <span class="item-title">   </span>
+                        </a>
+                        <div class="tabs_h1">保险有效期截止至——2020年03月03日</div>
+                    </div>
+                   
+
+                    <div class="blan18"></div>
+                    <div class="col text-align-center">
+                        <div class="gauge gauge-init"
+                             data-type="semicircle"
+                             data-value="0.5"
+                             data-value-text="30"
+                             data-value-text-color="#4caf50"
+                             data-border-color="#4caf50"
+                             data-label-text="佳创为您保驾护航"
+                             data-label-text-color="#333"></div>
+                    </div>
+                    <h2 class="red">您的车辆保检即将到期，请及时办理</h2>
+                    <h3>您可于2020年02月03日 起进行保检办理</h3>
+
+
+                    <div class="statement">
+
+                        <a class="col button button-large button-raised button-fill item-link" href="/service_insurance2/">立即办理（已预约提醒）</a>
+
+                    </div>
+                </div>
+                <!--有保险的车辆end-->
+                <div class="bg_cllor_h">车险记录</div>
+                <div class="list media-list chevron-center">
+                    <ul>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-subtitle">服务项目：车辆年检</div>
+                                    <div class="item-subtitle">服务年限：2020</div>
+                                    <div class="item-subtitle">代办机构：海南佳创</div>
+                                    <div class="item-subtitle">合　　计：<span>￥</span>200.0</div>
+                                </div>
+                            </a>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+
+            <div id="tab-3" class="page-content tab mhei tab-active">
+
+                <div class="car_p carInfo">
+                    <a class="item-link smart-select smart-select-init" data-searchbar="true" data-searchbar-placeholder="搜索" style="background-color:#ff6a00">
+                        <select name="fruits">
+                            <optgroup label="请选择车辆">
+                                <option value="apple">琼A36547</option>
+                                <option value="pineapple">琼A35482</option>
+                                <option value="pear">琼A48558</option>
+
+                            </optgroup>
+
+                        </select>
+
+                        <span class="item-title">   </span>
+                    </a>
+                    <div class="tabs_h1">
+                        GPS有效期截止至——2020年03月03日
+                    </div>
+                </div>
+               
+                <div class="blan18"></div>
+                <div class="col text-align-center">
+                    <div class="gauge gauge-init"
+                         data-type="semicircle"
+                         data-value="0.5"
+                         data-value-text="30"
+                         data-value-text-color="#4caf50"
+                         data-border-color="#4caf50"
+                         data-label-text="佳创为您保驾护航"
+                         data-label-text-color="#333"></div>
+                </div>
+                <h2 class="green">目前尚无需进行办理，可放心驾驭</h2>
+                <h3>您可于2020年02月03日 起进行GPS办理</h3>
+
+                <div class="statement">
+
+                    <a class="col button button-large button-raised button-fill item-link" href="/gps/">立即办理</a>
+
+                </div>
+
+                <div class="bg_cllor_h">缴纳记录</div>
+                <div class="list media-list chevron-center">
+                    <ul>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-subtitle">服务项目：GPS服务费缴纳</div>
+                                    <div class="item-subtitle">购买期限：1 年</div>
+                                    <div class="item-subtitle">代办机构：海南佳创</div>
+                                    <div class="item-subtitle">合　　计：<span>￥</span>200.0</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-subtitle">服务项目：GPS服务费缴纳</div>
+                                    <div class="item-subtitle">购买期限：1 年</div>
+                                    <div class="item-subtitle">代办机构：海南佳创</div>
+                                    <div class="item-subtitle">合　　计：<span>￥</span>200.0</div>
+                                </div>
+                            </a>
+                        </li>
+
+                    </ul>
+                </div>
+
+
+
+
+
+            </div>
+            <div id="tab-4" class="page-content tab mhei">
+
+                <div class="car_p carInfo">
+                    <a class="item-link smart-select smart-select-init" data-searchbar="true" data-searchbar-placeholder="搜索" style="background-color:#ff6a00">
+                        <select name="fruits">
+                            <optgroup label="请选择车辆">
+                                <option value="apple">琼A36547</option>
+                                <option value="pineapple">琼A35482</option>
+                                <option value="pear">琼A48558</option>
+
+                            </optgroup>
+
+                        </select>
+
+                        <span class="item-title">   </span>
+                    </a>
+                    <div class="tabs_h1">
+                        共 <span class="huang ">4</span> 条违章，扣 <span class="huang">5</span> 分，罚 <span class="huang ">400</span>元
+                    </div>
+                    <div class="tabs_h1">
+                        未已处理罚款 <span class="huang ">400</span> 未处理扣分 <span class="huang ">5</span> 待处理/已处理
+                    </div>
+                </div>
+               
+               
+                <div class="list media-list chevron-center">
+                    <ul>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-subtitle">时间：2020-10-20　15:20:04  </div>
+                                    <div class="item-subtitle">地点：[海口]国贸大道</div>
+                                    <div class="item-subtitle">违章：闯红灯</div>
+                                    <div class="item-subtitle pd_left"><span>扣</span>2 &nbsp;&nbsp; <span>￥</span>0.0</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-subtitle">时间：2020-10-20　15:20:04</div>
+                                    <div class="item-subtitle">地点：[海口]国贸大道</div>
+                                    <div class="item-subtitle">违章：闯红灯</div>
+                                    <div class="item-subtitle pd_left"><span>扣</span>2 &nbsp;&nbsp; <span>￥</span>0.0</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-subtitle">时间：2020-10-20　15:20:04</div>
+                                    <div class="item-subtitle">地点：[海口]国贸大道</div>
+                                    <div class="item-subtitle">违章：闯红灯</div>
+                                    <div class="item-subtitle pd_left"><span>扣</span>2 &nbsp;&nbsp; <span>￥</span>0.0</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-subtitle">时间：2020-10-20　15:20:04</div>
+                                    <div class="item-subtitle">地点：[海口]国贸大道</div>
+                                    <div class="item-subtitle">违章：闯红灯</div>
+                                    <div class="item-subtitle pd_left"><span>扣</span>2 &nbsp;&nbsp; <span>￥</span>0.0</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-subtitle">时间：2020-10-20　15:20:04</div>
+                                    <div class="item-subtitle">地点：[海口]国贸大道</div>
+                                    <div class="item-subtitle">违章：闯红灯</div>
+                                    <div class="item-subtitle pd_left"><span>扣</span>2 &nbsp;&nbsp; <span>￥</span>0.0</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-subtitle">时间：2020-10-20　15:20:04</div>
+                                    <div class="item-subtitle">地点：[海口]国贸大道</div>
+                                    <div class="item-subtitle">违章：闯红灯</div>
+                                    <div class="item-subtitle pd_left"><span>扣</span>2 &nbsp;&nbsp; <span>￥</span>0.0</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-subtitle">时间：2020-10-20　15:20:04</div>
+                                    <div class="item-subtitle">地点：[海口]国贸大道</div>
+                                    <div class="item-subtitle">违章：闯红灯</div>
+                                    <div class="item-subtitle pd_left"><span>扣</span>2 &nbsp;&nbsp; <span>￥</span>0.0</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-subtitle">时间：2020-10-20　15:20:04</div>
+                                    <div class="item-subtitle">地点：[海口]国贸大道</div>
+                                    <div class="item-subtitle">违章：闯红灯</div>
+                                    <div class="item-subtitle pd_left"><span>扣</span>2 &nbsp;&nbsp; <span>￥</span>0.0</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-subtitle">时间：2020-10-20　15:20:04</div>
+                                    <div class="item-subtitle">地点：[海口]国贸大道</div>
+                                    <div class="item-subtitle">违章：闯红灯</div>
+                                    <div class="item-subtitle pd_left"><span>扣</span>2 &nbsp;&nbsp; <span>￥</span>0.0</div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="item-link item-content">
+                                <div class="item-inner">
+                                    <div class="item-subtitle">时间：2020-10-20　15:20:04</div>
+                                    <div class="item-subtitle">地点：[海口]国贸大道</div>
+                                    <div class="item-subtitle">违章：闯红灯</div>
+                                    <div class="item-subtitle pd_left"><span>扣</span>2 &nbsp;&nbsp; <span>￥</span>0.0</div>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+
+
+
+
+            </div>
+
+        </div>
+    </div>
+</template>
+<script>
+    return {
+        data: function () {
+            return {
+                gaugeValue: 50,
+            }
+        },
+        methods: {
+            setGaugeValue: function (value) {
+                var self = this;
+                self.$setState({
+                    gaugeValue: value,
+                });
+                self.demoGauge.update({
+                    value: value / 100,
+                    valueText: value + '%',
+                });
+            },
+        },
+        on: {
+            pageInit: function (e, page) {
+                var self = this;
+                var app = self.$app;
+                self.demoGauge = app.gauge.create({
+                    el: '.demo-gauge',
+                    type: 'circle',
+                    value: 0.5,
+                    size: 250,
+                    borderColor: '#2196f3',
+                    borderWidth: 10,
+                    valueText: '50%',
+                    valueFontSize: 41,
+                    valueTextColor: '#2196f3',
+                    labelText: 'amount of something',
+                });
+            },
+            pageBeforeRemove: function (e, page) {
+                if (this.demoGauge) this.demoGauge.destroy();
+            },
+        }
+    }
+</script>
+

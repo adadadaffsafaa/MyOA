@@ -1,0 +1,359 @@
+@using JC.Core.Infrastructure.Extentions
+@model JC.Core.Models.YjCar.YjCarDto
+
+@{
+    ViewBag.Title = "编辑油检车辆";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+<script type="text/javascript" src="https://api.map.baidu.com/api?v=3.0&ak=BuZTPI9Fg7sMYwabaAGlVK2ArpGjVhYo&s=1"></script>
+
+<div class="wra-content">
+    <div class="ibox float-e-margins">
+
+        <div class="box-content_b">
+            <form asp-controller="YjCar" asp-action="Edit" class="form-horizontal" method="POST">
+                <input asp-for="Id" hidden="hidden" />
+                <div class="form-group">
+                    <label class="col-sm-2 control-label" asp-for="SimId">终端Id<span style="color:red">*</span></label>
+                    <div class="col-sm-3">
+                        <input id="simid" asp-for="SimId" class="form-control" placeholder="" />
+                        <span asp-validation-for="SimId"></span>
+                    </div>
+
+                    <label class="col-sm-2 control-label" asp-for="CarNum">车牌号<span style="color:red">*</span></label>
+                    <div class="col-sm-3">
+                        <input id="carnum" asp-for="CarNum" class="form-control" placeholder="" />
+                        <span asp-validation-for="CarNum"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label" asp-for="MotorcadeName">车队名称<span style="color:red">*</span></label>
+                    <div class="col-sm-3">
+                        <input asp-for="MotorcadeName" id="MotorcadeName" class="form-control" placeholder="" readonly="readonly" />
+                        <span asp-validation-for="MotorcadeName"></span>
+                    </div>
+
+                    <label class="col-sm-2 control-label">司机联系方式</label>
+                    <div class="col-sm-3">
+                        <input asp-for="DrivePhoneNum" class="form-control" placeholder="" />
+                        <span asp-validation-for="DrivePhoneNum"></span>
+                    </div>
+                </div>
+
+                <div class="form-group" hidden="hidden">
+                    <label class="col-sm-2 control-label" asp-for="CBLMotorcadeId"></label>
+                    <div class="col-sm-3">
+                        <input asp-for="CBLMotorcadeId" id="CBLMotorcadeId" class="form-control" placeholder="" readonly="readonly" />
+                        <span asp-validation-for="CBLMotorcadeId"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    @*<label class="col-sm-2 control-label" asp-for="TerminalId"></label>
+            <div class="col-sm-3">
+                <input asp-for="TerminalId" id="TerminalId" class="form-control" placeholder="" readonly="readonly" />
+                <span asp-validation-for="TerminalId"></span>
+            </div>*@
+
+                    <label class="col-sm-2 control-label">自编号</label>
+                    <div class="col-sm-3">
+                        <input asp-for="SelfMadeNumber" id="SelfMadeNumber" class="form-control" placeholder="" readonly="readonly" />
+                        <span asp-validation-for="SelfMadeNumber"></span>
+                    </div>
+
+                    <label class="col-sm-2 control-label">客户类型：<span style="color:red">*</span></label>
+                    <div class="col-sm-3">
+                        <div class="input-group">
+                            <input asp-for="CustomerType" type="text" class="input form-control" placeholder="客户类型" />
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">客户级别：<span style="color:red">*</span></label>
+                    <div class="col-sm-3">
+                        <div class="input-group">
+                            <input asp-for="CustomerLevel" type="text" class="input form-control" placeholder="客户级别" />
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <label class="col-sm-2 control-label">区域 ：</label>
+                    <div class="col-sm-3 ">
+                        <input asp-for="Region" type="text" readonly onclick="chooseArea()" class="input form-control" placeholder="区域" />
+                        @Html.HiddenFor(m => m.RegionId)
+                        <span asp-validation-for="Region"></span>
+                    </div>
+
+
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">车队联系方式</label>
+                    <div class="col-sm-3">
+                        <input asp-for="MotorcadeContacts" class="form-control" placeholder="车队联系方式" />
+                        <span asp-validation-for="MotorcadeContacts"></span>
+                    </div>
+
+                    <label class="col-sm-2 control-label">老板联系方式</label>
+                    <div class="col-sm-3">
+                        <input asp-for="BoosPhoneNum" class="form-control" placeholder="老板联系方式" />
+                        <span asp-validation-for="BoosPhoneNum"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+
+                    <label class="col-sm-2 control-label">业务负责人</label>
+                    <div class="col-sm-3">
+                        <input asp-for="Business" class="form-control" placeholder="业务负责人" />
+                        <span asp-validation-for="Business"></span>
+                    </div>
+                    
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">沟通天数：</label>
+                    <div class="col-sm-3">
+                        <input id="CommunicateDays" asp-for="CommunicateDays" name="CommunicateDays" class="form-control" />
+                    </div>
+
+                    <label class="col-sm-2 control-label">维护天数：</label>
+                    <div class="col-sm-3">
+                        <input id="MaintainDays" asp-for="MaintainDays" name="MaintainDays" class="form-control" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">是否有油针</label>
+                    <div class="col-sm-3">
+                        <select asp-for="IsNeedle" id="IsNeedle" name="IsNeedle" class="form-control">
+                            @if (Model.IsNeedle == true)
+                            {
+                                <option value="@Model.IsNeedle" selected>是</option>
+                                <option value="false">否</option>
+                            }
+                            @if (Model.IsNeedle == false)
+                            {
+                                <option value="@Model.IsNeedle" selected>否</option>
+                                <option value="true">是</option>
+                            }
+
+                        </select>
+                        <span asp-validation-for="IsNeedle"></span>
+                    </div>
+
+                    <label class="col-sm-2 control-label">油针高(cm)</label>
+                    <div class="col-sm-3">
+                        <input asp-for="OilNeedleHigh" class="form-control" placeholder="" />
+                        <span asp-validation-for="OilNeedleHigh"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">油箱长(cm)</label>
+                    <div class="col-sm-3">
+                        <input asp-for="TankLong" class="form-control" placeholder="" />
+                        <span asp-validation-for="TankLong"></span>
+                    </div>
+
+                    <label class="col-sm-2 control-label">油箱宽(cm)</label>
+                    <div class="col-sm-3">
+                        <input asp-for="TankWide" class="form-control" placeholder="" />
+                        <span asp-validation-for="TankWide"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">油箱高(cm)</label>
+                    <div class="col-sm-3">
+                        <input asp-for="TankHigh" class="form-control" placeholder="" />
+                        <span asp-validation-for="TankHigh"></span>
+                    </div>
+
+                    <label class="col-sm-2 control-label">是否为泵车</label>
+                    <div class="col-sm-3">
+                        <select asp-for="IsPumpCarstring" id="IsPumpCarstring" name="IsPumpCarstring" class="form-control">
+                            <option value="是">是</option>
+                            <option value="否">否</option>
+                        </select>
+                        <span asp-validation-for="IsPumpCarstring"></span>
+                    </div>
+
+                </div>
+
+
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label" asp-for="Remarks"></label>
+                    <div class="col-sm-8">
+                        <textarea rows="3" cols="20" asp-for="Remarks" class="form-control" placeholder=""></textarea>
+                        <span asp-validation-for="Remarks"></span>
+                    </div>
+                </div>
+                <div id="allmap" hidden="hidden"></div>
+
+
+                <div class="box_btm">
+                    <button id="TJ-box" class="btn btn-info " type="submit"><i class="fa fa-floppy-o"></i> 保 存</button>
+                    <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
+
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    @*<script type="text/javascript" src="https://api.map.baidu.com/api?v=3.0&ak=BuZTPI9Fg7sMYwabaAGlVK2ArpGjVhYo&s=1"></script>*@
+    <script>
+        $("#btnBack").bind("click", function (e) {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+        $("#simid").change(function () {
+            var simid = $("#simid").val();
+            $.ajax({
+                url: "/YJUser/Getcarinfo",    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                data: { "val": simid },    //参数值
+                type: "GET",   //请求方式
+                success: function (req) {
+                    debugger
+                    var arr = req.split("|");
+                    $("#carnum").val(arr[1]);
+                    $("#TerminalId").val(arr[0]);
+                    $("#MotorcadeName").val(arr[4]);
+                    $("#SelfMadeNumber").val(arr[2]);
+                    $("#CBLMotorcadeId").val(arr[3]);
+                },
+            });
+        });
+
+        $("#carnum").change(function () {
+            var carnum = $("#carnum").val();
+            $.ajax({
+                url: "/YJUser/Getcarinfocarnum",    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                data: { "val": carnum },    //参数值
+                type: "GET",   //请求方式
+                success: function (req) {
+                    debugger
+                    var arr = req.split("|");
+                    $("#simid").val(arr[1]);
+                    $("#TerminalId").val(arr[0]);
+                    $("#MotorcadeName").val(arr[4]);
+                    $("#SelfMadeNumber").val(arr[2]);
+                    $("#CBLMotorcadeId").val(arr[3]);
+                },
+            });
+        });
+
+         //客户类型
+        $("#CustomerType").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "客户类型" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=UserType&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+            console.log(data);
+            console.log(data.id);
+
+        }).on('onUnsetSelectValue', function () {
+        });
+
+        //客户级别
+    $("#CustomerLevel").bsSuggest({
+                allowNoKeyword: true,
+                multiWord: true,
+                showHeader: true,
+                effectiveFieldsAlias: { costomerType: "客户级别" },
+                effectiveFields: ["costomerType"],
+                getDataMethod: "url",
+                url: "/CostomerType/GetCostomerTypeListWithKeywords?keywords=",
+                idField: "id",
+                keyField: "costomerType"
+            }).on('onSetSelectValue', function (e, data) {
+
+
+            }).on('onUnsetSelectValue', function () {
+
+            });
+    //选区域
+        function chooseArea(rowid, elemId) {
+            parent.layer.open({
+                type: 2,
+                title: '区域',
+                area: ['800px', '600px'],
+                content: '@Url.Action("SelectM", "DistributionArea")',
+                btn: ['确定', '关闭'],
+                yes: function (index, layero) {
+                    //do something
+                    var res =parent.window["layui-layer-iframe" + index].callbackdata();
+                    //打印返回的值，看是否有我们想返回的值。
+                    if (typeof (res) != "undefined") {
+                        parent.layer.close(index); //如果设定了yes回调，需进行手工关闭
+                        $('#Region').val(res.areaName);
+                        $('#RegionId').val(res.id);
+                    }
+                }
+            });
+        }
+
+        $("#TJ-box").click(function () {
+            //alert("点击提交");
+            if ($("#simid").val() == "" || $("#simid").val() == null || $("#simid").val() == "undefined") {
+                layer.msg("simid不能为空");
+                $("#simid").focus();
+                return false;
+            }
+            else if ($("#carnum").val() == "" || $("#carnum").val() == null || $("#carnum").val() == "undefined") {
+                layer.msg("车牌号不能为空");
+                $("#carnum").focus();
+                return false;
+            }
+            else if ($("#MotorcadeName").val() == "" || $("#MotorcadeName").val() == null || $("#MotorcadeName").val() == "undefined") {
+                layer.msg("车队名称不能为空");
+                $("#MotorcadeName").focus();
+                return false; CustomerType
+            }
+            else if ($("#CustomerType").val() == "" || $("#CustomerType").val() == null || $("#CustomerType").val() == "undefined") {
+                layer.msg("客户类型不能为空");
+                $("#CustomerType").focus();
+                return false;
+            }
+            else if ($("#CustomerLevel").val() == "" || $("#CustomerLevel").val() == null || $("#CustomerLevel").val() == "undefined") {
+                layer.msg("客户级别不能为空");
+                $("#CustomerType").focus();
+                return false;
+            }
+
+        });
+
+    </script>
+}

@@ -1,0 +1,140 @@
+﻿
+@{
+    ViewBag.Title = "用户首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+    <div class="clear"></div>
+<div class=" wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="btnAdd" type="button" class="btn btn-info " onclick="addModel()"><i class="fa fa-check"></i>&nbsp;添加</button>
+                <button id="btnEdit" type="button" class="btn btn-info " onclick="editModel()"><i class="fa fa-paste"></i> 编辑</button>
+                <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                    <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
+                </button>
+                <button id="btnSetRole" type="button" class="btn btn-info "><i class="fa fa-user"></i> 角色设置</button>
+                <button id="btnSetGroup" type="button" class="btn btn-info"><i class="fa fa-user"></i> 分组设置</button>
+
+                &nbsp;&nbsp;
+                <input id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />
+                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>
+            </div>
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        function addModel() {
+            $("#btnAdd").button("loading");
+            window.location.href = "@Url.Action("Add")";
+        }
+
+        function editModel() { //编辑
+            var row = JucheapGrid.GetData();
+            if (row != null) {
+                $("#btnEdit").button("loading");
+                window.location.href = "@Url.Action("Edit")/" + row.id;
+            } else {
+                parent.layer.alert("请选择要编辑的数据");
+            }
+        }
+
+        function delData() { //删除
+            XPage.DelData("@Url.Action("Delete")");
+        }
+
+        function searchData() { //搜索
+            var json = {
+                keywords: $("#txtSearchKey").val()
+            };
+            XPage.Search(json);
+        }
+
+        $(document).ready(function() {
+            var config = {
+                title: '用户列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '登录名', '真实姓名', '所属部门', '岗位', '巡检所属区域', '技服所属区域','注册时间'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'loginName', index: 'loginName', width: 60 },
+                    { name: 'realName', index: 'realName', width: 60 },
+                    { name: 'departmentName', index: 'departmentName', width: 120 },
+                    { name: 'postName', index: 'postName', width: 120 },
+                    { name: 'xjArea', index: 'xjArea', width: 120 },
+                    { name: 'jfArea', index: 'jfArea', width: 120 },
+           //         { name: 'email', index: 'email', width: 60 },
+                    {
+                        name: 'createDateTime',
+                        index: 'createDateTime',
+                        width: 150,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' }
+                    }
+                ]
+            };
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+            $("#btnSetRole").bind("click", function () {
+                var row = JucheapGrid.GetData();
+                if (row != null) {
+                    //弹出即全屏
+                    var layerIndex = parent.parent.layer.open({
+                        title: "用户角色授权",
+                        type: 2,
+                        content: '@Url.Action("Authen")/' + row.id + "?username=" + row.loginName,
+                        area: ['800px', '600px'],
+                        maxmin: true
+                    });
+                    parent.layer.full(layerIndex);
+                } else {
+                    parent.layer.alert("请选择要授权的用户");
+                }
+            });
+
+            $("#btnSetGroup").bind("click", function () {
+                var row = JucheapGrid.GetData();
+                if (row != null) {
+                    var layerIndex = parent.parent.layer.open({
+                        title: "用户分组",
+                        type: 2,
+                        content: '@Url.Action("Group")/' + row.id + "?username=" + row.realName,
+                        area: ['600px', '500px'],
+                        maxmin: true
+                    });
+                } else {
+                    parent.layer.alert("请选择要分组的用户");
+                }
+            });
+        });
+    </script>
+}

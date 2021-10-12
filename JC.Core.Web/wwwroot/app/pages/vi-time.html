@@ -1,0 +1,238 @@
+<template>
+    <div class="page">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">异常登记</div>
+            </div>
+        </div>
+        <div class="page-content inp">
+            <div class="blank9 "></div>
+            <script type="text/javascript">
+                function switchItem3(tag3) {
+                    var t2 = document.getElementById('t2');
+                    var t3 = document.getElementById('t3');
+
+                    if (tag3 == '客户') {
+                        t2.style.display = '';
+                        t3.style.display = 'none';
+
+                    }
+                    else {
+                        t2.style.display = 'none';
+                        t3.style.display = '';
+
+
+                    }
+                }
+
+            </script>
+            
+            <div class="list inline-labels no-hairlines-md">
+
+
+                <div class="list no-hairlines-md">
+                    <ul>
+                        <li class="item-content item-input">
+                            <div class="item-inner">
+                                <div class="item-title item-label">车牌号</div>
+                                <div class="item-input-wrap">
+                                    <input type="text" placeholder="车牌号">
+                                    <span class="input-clear-button"></span>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="item-content item-input">
+
+                            <div class="item-inner">
+                                <div class="item-title item-label">故障类型</div>
+                                <div class="item-input-wrap">
+                                    <input type="text" placeholder="故障类型">
+                                    <span class="input-clear-button"></span>
+                                </div>
+                            </div>
+                        </li>
+
+
+                        <li class="item-content item-input">
+
+                            <div class="item-inner">
+                                <div class="item-title item-label">异常类型</div>
+                                <div class="item-input-wrap ">
+                                    <label class="radio pd20">
+                                        <label class="radio"><input type="radio" name="demo-radio-inline" onclick="switchItem3('客户')"><i class="icon-radio"></i></label> <font style="vertical-align: inherit;">客 户</font>
+                                    </label>
+                                    <label class="radio">
+                                        <label class="radio"><input type="radio" name="demo-radio-inline" onclick="switchItem3('自己内部')"><i class="icon-radio"></i></label> <font style="vertical-align: inherit;">自己内部</font>
+                                    </label>
+
+
+
+                                </div>
+                            </div>
+                        </li>
+                        <li class="item-content item-input" id="t2" style="display:none">
+
+                            <div class="item-inner">
+                                <div class="item-title item-label">异常情况</div>
+                                <div class="item-input-wrap">
+
+                                    <label class="item-checkbox item-content">
+                                        <input type="checkbox" name="demo-checkbox" value="">
+                                        <i class="icon icon-checkbox"></i>
+                                        <div class="item-inner">
+                                            过保修期
+                                        </div>
+                                    </label>
+                                    <label class="item-checkbox item-content">
+                                        <input type="checkbox" name="demo-checkbox" value="">
+                                        <i class="icon icon-checkbox"></i>
+                                        <div class="item-inner">
+                                            司机不配合
+                                        </div>
+                                    </label>
+
+                                    <label class="item-checkbox item-content">
+                                        <input type="checkbox" name="demo-checkbox" value="" onclick="chk(this)">
+                                        <i class="icon icon-checkbox"></i>
+                                        <div class="item-inner">
+                                            客户不接电话
+                                        </div>
+                                    </label>
+                                    <label class="item-checkbox item-content">
+                                        <input type="checkbox" name="demo-checkbox" value="" onclick="chk1(this)">
+                                        <i class="icon icon-checkbox"></i>
+                                        <div class="item-inner">
+                                            没钥匙
+                                        </div>
+                                    </label>
+                                    <label class="item-checkbox item-content">
+                                        <input type="checkbox" name="demo-checkbox" value="" onclick="chk1(this)">
+                                        <i class="icon icon-checkbox"></i>
+                                        <div class="item-inner">
+                                            车在修理
+                                        </div>
+                                    </label>
+                                    <label class="item-checkbox item-content">
+                                        <input type="checkbox" name="demo-checkbox" value="" onclick="chk1(this)">
+                                        <i class="icon icon-checkbox"></i>
+                                        <div class="item-inner">
+                                            车被扣了
+                                        </div>
+                                    </label>
+                                    <label class="item-checkbox item-content">
+                                        <input type="checkbox" name="demo-checkbox" value="" onclick="chk1(this)">
+                                        <i class="icon icon-checkbox"></i>
+                                        <div class="item-inner">
+                                            车没电
+                                        </div>
+                                    </label>
+
+
+
+
+                                </div>
+                            </div>
+                        </li>
+                        <li class="item-content item-input" id="t3" style="display:none">
+
+                            <div class="item-inner">
+                                <div class="item-title item-label">异常情况</div>
+                                <div class="item-input-wrap">
+
+                                    <label class="item-checkbox item-content">
+                                        <input type="checkbox" name="demo-checkbox" value="">
+                                        <i class="icon icon-checkbox"></i>
+                                        <div class="item-inner">
+                                            没按时到达地点
+                                        </div>
+                                    </label>
+                                    <label class="item-checkbox item-content">
+                                        <input type="checkbox" name="demo-checkbox" value="">
+                                        <i class="icon icon-checkbox"></i>
+                                        <div class="item-inner">
+                                            配件不齐全
+                                        </div>
+                                    </label>
+
+                                    <label class="item-checkbox item-content">
+                                        <input type="checkbox" name="demo-checkbox" value="" onclick="chk(this)">
+                                        <i class="icon icon-checkbox"></i>
+                                        <div class="item-inner">
+                                            型号不匹配
+                                        </div>
+                                    </label>
+                                    <label class="item-checkbox item-content">
+                                        <input type="checkbox" name="demo-checkbox" value="" onclick="chk1(this)">
+                                        <i class="icon icon-checkbox"></i>
+                                        <div class="item-inner">
+                                            车坏
+                                        </div>
+                                    </label>
+                                    <label class="item-checkbox item-content">
+                                        <input type="checkbox" name="demo-checkbox" value="" onclick="chk1(this)">
+                                        <i class="icon icon-checkbox"></i>
+                                        <div class="item-inner">
+                                            技术故障难点
+                                        </div>
+                                    </label>
+
+
+
+
+                                </div>
+                            </div>
+                        </li>
+                        <li class="item-content item-input">
+
+                            <div class="item-inner">
+                                <div class="item-title item-label">下次预约时间</div>
+                                <div class="item-input-wrap">
+                                    <input type="text" placeholder="请选择日期范围" readonly="readonly" id="demo-calendar-range" />
+                                </div>
+                            </div>
+                        </li>
+                        <li class="item-content item-input">
+
+                            <div class="item-inner">
+                                <div class="item-title item-label">拍照</div>
+                                <div class="item-input-wrap">
+                                    <input type="text" placeholder="技术建议">
+                                    <span class="input-clear-button"></span>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="item-content item-input">
+
+                            <div class="item-inner">
+                                <div class="item-title item-label">定位地址</div>
+                                <div class="item-input-wrap">
+
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+
+
+
+
+                </div>
+                <p class="pd10">
+                    <a class="col button button-large button-raised button-fill" >提 交</a>
+
+                </p>
+
+            </div>
+
+
+
+        </div>
+</template>
+
+

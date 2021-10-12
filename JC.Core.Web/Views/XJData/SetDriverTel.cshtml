@@ -1,0 +1,121 @@
+﻿@model JC.Core.Models.CarInfoDto
+
+@{
+    ViewBag.Title = "变更司机电话";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+
+    <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    <link href="~/js/plugins/jquery.editable-select/jquery.editable-select.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/js/plugins/autocomplete/style.css" />
+    <link rel="stylesheet" href="~/js/plugins/autocomplete/jquery-ui.min.css" />
+
+    <link href="~/css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="~/css/plugins/chosen/chosen.css" rel="stylesheet">
+    <link href="~/css/plugins/colorpicker/css/bootstrap-colorpicker.min.css" rel="stylesheet">
+    <link href="~/css/plugins/cropper/cropper.min.css" rel="stylesheet">
+    <link href="~/css/plugins/switchery/switchery.css" rel="stylesheet">
+    <link href="~/css/plugins/jasny/jasny-bootstrap.min.css" rel="stylesheet">
+    <link href="~/css/plugins/nouslider/jquery.nouislider.css" rel="stylesheet">
+    <link href="~/css/plugins/datapicker/datepicker3.css" rel="stylesheet">
+    <link href="~/css/plugins/ionRangeSlider/ion.rangeSlider.css" rel="stylesheet">
+    <link href="~/css/plugins/ionRangeSlider/ion.rangeSlider.skinFlat.css" rel="stylesheet">
+    <link href="~/css/plugins/awesome-bootstrap-checkbox/awesome-bootstrap-checkbox.css" rel="stylesheet">
+    <link href="~/css/plugins/clockpicker/clockpicker.css" rel="stylesheet">
+    <link href="~/css/animate.css" rel="stylesheet">
+}
+
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+</style>
+
+<div class="wra-content">
+    <div class="ibox float-e-margins">
+
+        @*<div class="pdi_h6">编辑车辆: @ViewBag.Carbrand </div>
+            <div class="blan10"></div>*@
+
+        <div class="box-content_b">
+
+            @using (Html.BeginForm("SetDriverTel", "XJData", FormMethod.Post, new { @class = "form-horizontal", id = "FromUpdateXJData",onsubmit="return checkData()" }))
+            {
+                @*@Html.HiddenFor(m => m.Id)*@                             
+
+                <div class="form-group">                  
+
+                    <label class="col-sm-3 control-label">车辆牌号：</label>
+                    <div class="col-sm-8">
+                        <input asp-for="CarNum" class="form-control" placeholder="" readonly="readonly" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">司机电话：</label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.DriverTel, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.DriverTel)
+                    </div>                   
+                </div>               
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">变更原因：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <textarea rows="5" cols="20" asp-for="ReasonChange" class="form-control" placeholder=""></textarea>
+                        <span asp-validation-for="ReasonChange"></span>
+                    </div>
+                </div>                          
+
+                <div class="box_btm">
+                    <button class="btn btn-info " type="submit"><i class="fa fa-floppy-o"></i> 确认变更</button>
+                    <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
+                </div>
+
+                <input id="Id" value="@ViewBag.id"  asp-for="Id" type="hidden" />
+            }
+
+        </div>
+    </div>
+</div>
+@section scripts
+    {
+    <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+    <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+    <script src="~/js/jqgrid-list.js"></script>
+    <script src="~/js/json2.js"></script>
+    <script src="~/js/base.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+
+    <script src="~/js/plugins/datetimepicker/bootstrap-datetimepicker.min.js"></script>
+    <script src="~/js/plugins/datetimepicker/locales/bootstrap-datetimepicker.zh-CN.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script>        
+
+            //返回
+        $("#btnBack").bind("click", function(e) {
+            //XPage.GoTo(e.target, "@Url.Action("Index")");
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });  
+
+
+         function checkData() {
+            console.log("提交校验");
+             if ($("#ReasonChange").val() == "" || $("#ReasonChange").val() == null) {
+                alert("请填写变更原因")
+                return false;
+            }
+           
+           
+        }
+
+    </script>
+}

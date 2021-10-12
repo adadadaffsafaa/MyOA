@@ -1,0 +1,147 @@
+<div class="content-title">
+    次日安装任务
+</div>
+<div class="grids-contant2">
+
+    <a href="#">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon  f38 fB">1</div>
+                <p class="grids-grid-label">立 即 </p>
+
+            </div>
+        </div>
+    </a>
+    <a href="/list/">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon f38 fB">44</div>
+                <p class="grids-grid-label">当 天</p>
+
+            </div>
+        </div>
+    </a>
+    <a href="#">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon f38 fB">7</div>
+                <p class="grids-grid-label">常 规</p>
+
+            </div>
+        </div>
+    </a>
+</div>
+<div class="content-title">
+    次日维护任务
+</div>
+<div class="grids-contant2">
+
+    <a href="/personalist/Maintainlevel/立即/Sameday/{{Sameday}}/" class="item-link">
+        <div class="grids-grid3">
+
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon  f38 fB">{{c1}}</div>
+                <p class="grids-grid-label">立 即 </p>
+            </div>
+
+        </div>
+    </a>
+    <a href="/personalist/Maintainlevel/当天/Sameday/{{Sameday}}/" class="item-link">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon f38 fB">{{c2}}</div>
+                <p class="grids-grid-label">当 天</p>
+
+            </div>
+        </div>
+    </a>
+    <a href="/personalist/Maintainlevel/常规/Sameday/{{Sameday}}/" class="item-link">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon f38 fB">{{c3}}</div>
+                <p class="grids-grid-label">常 规</p>
+
+            </div>
+        </div>
+    </a>
+</div>
+<div class="content-title">
+    异常汇总
+</div>
+<div class="grids-contant2">
+
+    <a href="#">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon  f38 fB">1</div>
+                <p class="grids-grid-label">安 装</p>
+
+            </div>
+        </div>
+    </a>
+    <a href="/AbnormalSumList/Sameday/{{Sameday}}/">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon f38 fB">{{AbnormalSum}}</div>
+                <p class="grids-grid-label">维 护</p>
+
+            </div>
+        </div>
+    </a>
+</div>
+
+<div class="content-title">
+    完成情况
+</div>
+<div class="grids-contant2">
+
+    <a href="#">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon  f38 fB">1</div>
+                <p class="grids-grid-label">安 装</p>
+            </div>
+        </div>
+    </a>
+
+    <a href="/MaintainCompletionStatus/Sameday/{{Sameday}}/">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon f38 fB">{{CompletedMaintain}}</div>
+                <p class="grids-grid-label">维 护</p>
+            </div>
+        </div>
+    </a>
+
+</div>
+
+<div class="content-title">
+    成员列表
+</div>
+<div class="list">
+    <ul>
+        {{#each List}}
+        <li>
+            {{#if ../biaoshi}}
+            <a href="#" class="item-link item-content">
+                <div class="item-inner">
+                    {{this}}
+                </div>
+            </a>
+            {{else}}
+
+				<a href="/TeamMemberTask_NextDay/Sameday/次日任务/JFName/{{this}}/" class="item-link item-content">
+					<div class="item-media imgb"><img src="https://cdn.framework7.io/placeholder/fashion-88x88-4.jpg" width="30"></div>
+					<div class="item-inner">
+						<div class="item-title-row">
+							<div class="item-title">{{this}}</div>
+						</div>
+					</div>
+				</a>
+			
+            {{/if}}
+        </li>
+        {{/each}}
+    </ul>
+</div>
+<div class="blank9 "></div>

@@ -1,0 +1,281 @@
+
+@{
+    ViewBag.Title = "油量曲线图";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <label class="col-md-1 control-label text-right">车牌号</label>
+                <div class="col-md-2">
+                    <input type="text" @*style="width:80px"*@ id="carnum" value="@ViewBag.CarNum" class="form-control" readonly />
+                    <input type="text" id="simid" value="@ViewBag.SimId" hidden="hidden" />
+                </div>
+                <label class="col-md-1 control-label text-right">曲线开始时间</label>
+                <div class="col-md-3">
+                    <input type="datetime-local" value="@ViewBag.StartTime" id="startdate" class="form-control" />
+                </div>
+                <label class="col-md-1 control-label text-right">曲线结束时间</label>
+                <div class="col-md-3">
+                    <input type="datetime-local" value="@ViewBag.Endtime" id="enddate" class="form-control" />
+                </div>
+                @*<input id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />*@
+                <button id="btnSearch" class="btn btn btn-info" onclick="check()" type="button"> <i class="fa fa-search"></i> 搜索</button>
+            </div>
+            <div class="tool-div" style="padding-bottom: 42px;">
+                <label class="col-md-1 control-label text-right">异常类型</label>
+                <div class="col-md-2">
+                    <input type="text" value="@ViewBag.Type" id="type" class="form-control" readonly />
+                </div>
+                <label class="col-md-1 control-label text-right">异常时长</label>
+                <div class="col-md-3">
+                    <input type="text" value="@ViewBag.AbnormalDuration" id="ycsc" class="form-control" readonly />
+                </div>
+                <label class="col-md-1 control-label text-right">异常下降油量</label>
+                <div class="col-md-4">
+                    <input type="text" value="@ViewBag.OilUnusual" id="ycxjyl" class="form-control" readonly />
+                </div>
+                @*<button id="btnSearch" class="btn btn btn-info" onclick="check()" type="button" > 搜索</button>*@
+            </div>
+            <div class="tool-div" style="padding-bottom: 42px;">
+                <label class="col-md-1 control-label text-right">异常开始时间</label>
+                <div class="col-md-2">
+                    <input type="text" value="@ViewBag.YCStartTime" class="form-control" readonly />
+                </div>
+                <label class="col-md-1 control-label text-right">异常结束时间</label>
+                <div class="col-md-3">
+                    <input type="text" value="@ViewBag.YCEndtime" class="form-control" readonly />
+                </div>
+
+            </div>
+            <div class="mb15"></div>
+            @*<div class="ThreeUpdate">
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;本次油检时间：<font id="bcxjsj" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;总油检车辆数：<font id="SumNum" style="color:#f00;">59</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;正常车辆数：<font id="NormalNum" style="color:#f00;">57</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;油量异常车辆数：<font id="AbnormalNum" style="color:#f00;">2</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;油针故障车辆数：<font id="ProcessNum" style="color:#f00;">2</font>
+                </div>*@
+            <div id="chart" style="width:1050px;height:450px;">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/echarts/echarts.min.js"></script>
+    @*<script src=" https://cdnjs.cloudflare.com/ajax/libs/echarts/3.4.0/echarts.min.js "></script>*@
+    <script>
+        function check() {
+            var simid = $("#simid").val();
+            var starttime = $("#startdate").val();
+            var endtime = $("#enddate").val();
+            var alldate = starttime + "," + endtime + "," + simid;
+            var myChart = echarts.init(document.getElementById('chart'));
+            // 显示标题，图例和空的坐标轴
+            myChart.setOption({
+                title: {
+                    text: '油量速度线性图'
+                },
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    data: ['速度', '油量']
+                },
+                toolbox: {
+                    show: true,
+                    feature: {
+                        mark: { show: true },
+                        dataView: { show: true, readOnly: false },
+                        magicType: { show: true, type: ['line', 'bar'] },
+                        restore: { show: true },
+                        saveAsImage: { show: true }
+                    }
+                },
+                calculable: true,
+
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false, //取消左侧的间距
+                    data: [],
+                },
+                yAxis: {
+                    type: 'value',
+                    splitLine: { show: false },//去除网格线
+                    name: ''
+                },
+                series: [{
+                    name: '速度',
+                    type: 'line',
+                    symbol: 'emptydiamond',    //设置折线图中表示每个坐标点的符号 emptycircle：空心圆；emptyrect：空心矩形；circle：实心圆；emptydiamond：菱形
+                    data: []
+                },
+                {
+                    name: '油量',
+                    type: 'line',
+                    symbol: 'emptydiamond',    //设置折线图中表示每个坐标点的符号 emptycircle：空心圆；emptyrect：空心矩形；circle：实心圆；emptydiamond：菱形
+                    data: []
+                }]
+            });
+            myChart.showLoading();    //数据加载完之前先显示一段简单的loading动画
+            var names = [];    //类别数组（实际用来盛放X轴坐标值）
+            var series1 = [];
+            var series2 = [];
+            $.ajax({
+                url: "/OilAbnormal/GetOilCurve?q=" + alldate,
+                dataType: 'json',       //返回数据形式为json
+                success: function (result) {
+                    //请求成功时执行该函数内容，result即为服务器返回的json对象
+                    $.each(result.velocity, function (index, item) {
+                        names.push(item.AREA);    //挨个取出类别并填入类别数组
+                        series1.push(item.LANDNUM);
+                    });
+                    $.each(result.oilquantity, function (index, item) {
+                        series2.push(item.LANDNUM);
+                    });
+                    myChart.hideLoading();    //隐藏加载动画
+                    myChart.setOption({        //加载数据图表
+                        xAxis: {
+                            data: names
+                        },
+                        series: [{
+                            data: series1
+                        },
+                        {
+                            data: series2
+                        }]
+                    });
+                },
+                error: function (errorMsg) {
+                    //请求失败时执行该函数
+                    alert("图表请求数据失败!");
+                    myChart.hideLoading();
+                }
+            });
+
+        }
+
+
+        $(document).ready(function () {
+            var simid = $("#simid").val();
+            var starttime = $("#startdate").val();
+            var endtime = $("#enddate").val();
+            var alldate = starttime + "," + endtime + "," + simid;
+            var myChart = echarts.init(document.getElementById('chart'));
+            // 显示标题，图例和空的坐标轴
+            myChart.setOption({
+                title: {
+                    text: '油量速度线性图'
+                },
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    data: ['速度', '油量']
+                },
+                toolbox: {
+                    trigger: 'axis',
+                    show: true,
+                    feature: {
+                        mark: { show: true },
+                        dataView: { show: true, readOnly: false },
+                        magicType: { show: true, type: ['line', 'bar'] },
+                        restore: { show: true },
+                        saveAsImage: { show: true },
+                        dataZoom: {
+                            yAxisIndex: "none"
+                        },
+                    }
+                },
+                dataZoom:
+                    [
+                        {
+                            show: true,
+                        },
+                        {
+                            type: 'inside',
+                        }
+                    ],
+                calculable: true,
+
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false, //取消左侧的间距
+                    data: [],
+                },
+                yAxis: {
+                    type: 'value',
+                    splitLine: { show: false },//去除网格线
+                    name: ''
+                },
+                series: [{
+                    name: '速度',
+                    type: 'line',
+                    symbol: 'emptydiamond',    //设置折线图中表示每个坐标点的符号 emptycircle：空心圆；emptyrect：空心矩形；circle：实心圆；emptydiamond：菱形
+                    data: []
+                },
+                {
+                    name: '油量',
+                    type: 'line',
+                    symbol: 'emptydiamond',    //设置折线图中表示每个坐标点的符号 emptycircle：空心圆；emptyrect：空心矩形；circle：实心圆；emptydiamond：菱形
+                    data: []
+                }]
+            });
+            myChart.showLoading();    //数据加载完之前先显示一段简单的loading动画
+            var names = [];    //类别数组（实际用来盛放X轴坐标值）
+            var series1 = [];
+            var series2 = [];
+            $.ajax({
+                url: "/OilAbnormal/GetOilCurve?q=" + alldate,
+                dataType: 'json',       //返回数据形式为json
+                success: function (result) {
+                    //请求成功时执行该函数内容，result即为服务器返回的json对象
+                    $.each(result.velocity, function (index, item) {
+                        names.push(item.AREA);    //挨个取出类别并填入类别数组
+                        series1.push(item.LANDNUM);
+                    });
+                    $.each(result.oilquantity, function (index, item) {
+                        series2.push(item.LANDNUM);
+                    });
+                    myChart.hideLoading();    //隐藏加载动画
+                    myChart.setOption({        //加载数据图表
+                        xAxis: {
+                            data: names
+                        },
+                        series: [{
+                            data: series1
+                        },
+                        {
+                            data: series2
+                        }]
+                    });
+                },
+                error: function (errorMsg) {
+                    //请求失败时执行该函数
+                    alert("图表请求数据失败!");
+                    myChart.hideLoading();
+                }
+            });
+        });
+    </script>
+}

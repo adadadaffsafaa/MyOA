@@ -1,0 +1,25 @@
+<div class="content-block-title">
+    总车辆数：{{CarCount}}
+</div>
+<div class="list links-list">
+    <ul>
+        {{#each HistoryMaitainData}}
+        <li>
+            <a href="/HistoryInstallEdit/id/{{id}}/">
+                <input id="id" value="{{id}}" hidden="hidden" />
+                {{carNum}}
+                <div style="position:absolute;margin-left:50%;" >
+                    <font style="vertical-align: inherit;">
+                        {{status}}
+                    </font>
+                </div>
+                <div class="item-after">
+                    <font style="vertical-align: inherit;">
+                        {{installTimestring}}
+                    </font>
+                </div>
+            </a>
+        </li>
+        {{/each}}
+    </ul>
+</div>

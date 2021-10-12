@@ -1,0 +1,147 @@
+﻿
+@{
+    ViewBag.Title = "实体信息日志";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox-content">
+
+        <div class="tool-div">
+            <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+            @*<button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="~/images/tianjia.png">添加</button>*@
+            <button id="btnEdit" type="button" class="btn btn-info" onclick="editModel()"><img src="~/images/tianjia.png">编辑</button>
+            <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+            @*<button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot1()"><i class="fa fa-upload"></i> 导出</button>*@
+            @*<button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                    <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
+                </button>*@
+            &nbsp;&nbsp;<font style="color:#f00"><b></b></font>
+
+        </div>
+
+        <div id="SelectDiv" style="display: none;">
+            <hr />
+            <table>
+                <tr>
+                    <td align="right"> 搜索关键字：</td>
+                    <td>
+                        <input id="txtSearchKey" name="txtSearchKey" type="text" class="input form-control" placeholder="" />
+                    </td>
+                    <td>
+                        <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="jqGrid_wrapper">
+            <table id="table_list"></table>
+            <div id="pager_list"></div>
+        </div>
+
+    </div>
+</div>
+
+@section scripts
+    {
+
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+
+        function editModel() { //编辑
+            var row = JucheapGrid.GetData();
+            if (row != null) {
+                //window.location.href = "@Url.Action("Edit")/" + row.id;
+                parent.layer.open({
+                    title: "编辑实体信息日志",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: "@Url.Action("Edit")/" + row.id,
+                    area: ['40%', '60%'],
+                    //关闭了后执行我
+                    end: function () {
+                        //alert("关闭了后执行我！");
+                        jQuery("#table_list").trigger("reloadGrid");
+                    }
+                });
+            } else {
+                layer.msg('请选择要编辑的数据');
+            }
+        }
+
+        function searchData() {//搜索
+            var json = {
+                keywords: $("#txtSearchKey").val()
+            };
+            XPage.Search(json);
+        }
+
+        $(document).ready(function () {
+
+            //搜索栏高度控制
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+
+            var config = {
+                title: '车辆列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '类型全名','实体名称', '是否启用实体日志'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'className', index: 'className', width: 30 },
+                    { name: 'name', index: 'name', width: 30 },
+                    { name: 'dataLogEnabled', index: 'dataLogEnabled', width: 30 }
+                ]
+            };
+           JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+        });
+    </script>
+}

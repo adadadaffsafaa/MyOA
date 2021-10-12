@@ -1,0 +1,198 @@
+
+@{
+    ViewBag.Title = "提成列表首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="ibox-content">
+                <div class="tool-div">
+                    <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                    <button id="btnBatchQuery" type="button" class="btn btn-info" onclick="common.batchQuery()">
+                        <i class="fa fa-search"></i><span class="bold">批量查询</span>
+                    </button>
+                    <button id="btnSetCommission" type="button" class="btn btn-info " onclick="setCommission()">
+                        <i class="fa fa-dedent"></i><span class="bold">设置已提成</span>
+                    </button>
+                    <button id="btnExport" type="button" class="btn btn-info " onclick="exportExcel()">
+                        <i class="fa fa-dedent"></i><span class="bold">导出</span>
+                    </button>
+                    <button id="btnFieldSet" type="button" class="btn btn-info" onclick="common.fieldSet('Commission')"><i class="fa fa-gear"></i>字段设置</button>
+                    &nbsp;&nbsp;&nbsp;
+                    <span id="calculateSum">
+                    </span>
+                </div>
+                <div id="SelectDiv" style="display: none;">
+                    <table>
+                        <tr>
+                            <td align="right">
+                                单位名称
+                            </td>
+                            <td>
+                                <input style="width:200px;" id="CostomerUnit" name="CostomerUnit" type="text" class="input form-control" placeholder="" />
+                            </td>
+                            <td align="right">
+                                车牌号
+                            </td>
+                            <td>
+                                <input style="width:200px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                            </td>
+                            <td align="right">
+                                业务员
+                            </td>
+                            <td>
+                                <select id="BusinessId" style="width:200px" name="BusinessId" class="form-control" placeholder=""></select>
+                            </td>
+                            <td align="right">
+                                第一签约人
+                            </td>
+                            <td>
+                                <select id="FirstSignerId" style="width:200px" name="FirstSignerId" class="form-control" placeholder=""></select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                安装日期
+                            </td>
+                            <td>
+                                <input id="StartInstallDate" type="text" style="width:200px" class="input form-control" />
+                            </td>
+                            <td style="text-align:center">
+                                至
+                            </td>
+                            <td>
+                                <input id="EndInstallDate" type="text" style="width:200px" class="input form-control" />
+                            </td>
+                            <td align="right">
+                                第一签约时间
+                            </td>
+                            <td>
+                                <input id="FirstSigningTime" type="text" style="width:200px" class="input form-control" />
+                            </td>
+                            <td align="right">
+                                应回款时间
+                            </td>
+                            <td>
+                                <input id="ReceivablesTime" type="text" style="width:200px" class="input form-control" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td align="right">
+                                收款时间
+                            </td>
+                            <td>
+                                <input id="StartCollectionDate" type="text" style="width:200px" class="input form-control" />
+                            </td>
+                            <td style="text-align:center">
+                                至
+                            </td>
+                            <td>
+                                <input id="EndCollectionDate" type="text" style="width:200px" class="input form-control" />
+                            </td>
+                            <td align="right">
+                                部门
+                            </td>
+                            <td>
+                                <select id="DepartmentId" style="width:200px" name="DepartmentId" class="form-control" placeholder=""></select>
+                            </td>
+                            <td align="center" style="width:100px;">
+                                费用类型
+                            </td>
+                            <td>
+                                <select id="CostType" name="CostType" class="form-control">
+                                    <option value="" selected="selected"></option>
+                                    <option value="安装费">安装费</option>
+                                    <option value="服务费">服务费</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td align="right">
+                                提成状态
+                            </td>
+                            <td>
+                                <select id="IsCommission" name="IsCommission" class="form-control">
+                                    <option value="" selected="selected"></option>
+                                    <option value="1">已提成</option>
+                                    <option value="0">未提成</option>
+                                </select>
+                            </td>
+                            @*<td align="right">
+                                审核状态
+                            </td>
+                            <td>
+                                <select id="CheckStatus" name="CheckStatus" class="form-control">
+                                    <option value="" selected="selected">全部</option>
+                                    <option value="已审核">已审核</option>
+                                    <option value="待审核">待审核</option>
+                                </select>
+                            </td>*@
+                            <td>
+                                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="mb15"></div>
+                <div class="jqGrid_wrapper">
+                    <table id="table_list"></table>
+                    <div id="pager_list"></div>
+                </div>
+                <input id="SetCommissionRight" name="SelectRight" hidden="hidden" value="'@ViewBag.SetCommissionRight'" />
+                <input id="SetNoCommissionRight" name="BatchAccountRight" hidden="hidden" value="'@ViewBag.SetNoCommissionRight'" />
+                <input id="ExportRight" name="DataLogRight" hidden="hidden" value="'@ViewBag.ExportRight'" />
+                <input id="Edit" name="Edit" hidden="hidden" value="'@ViewBag.Edit'" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+        <script src="~/js/page/Finance/CommissionIndex.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Finance/CommissionIndex.min.js" asp-append-version="true"></script>
+    </environment>
+}

@@ -1,0 +1,200 @@
+﻿
+
+
+
+@{
+    ViewBag.Title = "编辑图片信息";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+<style>
+    .ui-jqgrid tr.jqgrow td {
+        padding-top: 3px;
+        padding-bottom: 3px;
+    }
+</style>
+@*<link href="~/css/bksystem.css" rel="stylesheet" type="text/css" />*@
+<div class="clear"></div>
+<div class=" wrapper-content_a">
+    <div class="ibox-content">
+        @using (Html.BeginForm("Edit", "XJUser", FormMethod.Post, new { @class = "form-horizontal", id = "FromAddXJUser" }))
+        {
+            
+       
+            <div class="form-group" hidden="hidden">
+                <label class="col-sm-2 control-label">附件：</label>
+                <div class="col-sm-3">
+                    <input type="text" id="Enclosure" name="Enclosure" value="@ViewBag.Enclosure" />
+                </div>
+            </div>
+            <h2 class="pdi_h2" align="center" style="font-size:15px;">【图&nbsp;片&nbsp;编&nbsp;辑】</h2>
+            <div class="form-group">
+                <div class="col-sm-12">
+                    <div class="file-loading">
+                        <input type="file" class="file" id="file-fr2" multiple data-browse-on-zone-click="true">
+                    </div>
+                    <div id="errorBlock" class="help-block"></div>
+
+                </div>
+            </div>
+
+        
+        }
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+}
+@section scripts{
+    <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+    <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+    <script src="~/js/jqgrid-list.js"></script>
+    <script src="~/js/json2.js"></script>
+    <script src="~/js/jquery.validate.js"></script>
+    <script src="~/js/jquery.validate.unobtrusive.js"></script>
+    <script src="~/js/base.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script type="text/javascript">
+        $("#btnBack").bind("click", function (e) {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+        function Over() {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        }
+
+        //------------------------------------上传图片-------------------------------------
+        //附件
+       var ImageUrl2 = [];//创建集合
+        ImageUrl2 = "@ViewBag.Enclosure";
+        var imgarr2 = ImageUrl2.split("|");//以|为分隔
+        console.log("分隔好的URL："+imgarr2);
+        //var Last_urllist4 = ""
+        //Last_urllist4 += ImageUrl4;//原先图路径
+        //console.log("旧图：" + Last_urllist4);
+
+        var initialPreview2 = []; //图片集合
+        var initialPreviewConfig2 = [
+            { type: "image", caption: "Nature-1.jpg", size: 847000, url: "/Install/Deletefileinput", key: 1, downloadUrl: "" },
+            { type: "image", caption: "Nature-2.jpg", size: 847000, url: "/Install/Deletefileinput", key: 2, downloadUrl: ""},  // set as raw markup
+            { type: "image", caption: "Nature-3.jpg", size: 847000, url: "/Install/Deletefileinput", key: 3, downloadUrl: ""},
+            { type: "image", caption: "Nature-4.jpg", size: 847000, url: "/Install/Deletefileinput", key: 4, downloadUrl: "" },
+            { type: "image", caption: "Nature-5.jpg", size: 847000, url: "/Install/Deletefileinput", key: 5, downloadUrl: "" },
+            { type: "image", caption: "Nature-6.jpg", size: 847000, url: "/Install/Deletefileinput", key: 6, downloadUrl: ""}
+        ];
+        //初始化文件预览
+        function initFile2() {
+            for (var i = 0; i < imgarr2.length; i++) {
+                if (imgarr2 != "")
+                {
+
+                    console.log(window.location.host);
+                    var aaa = imgarr2[i];
+                    var name = aaa.split("_");
+                    if (imgarr2[i] != "") {
+                        imgarr2[i] = "http://" + window.location.host + imgarr2[i];//拼接路径
+                        console.log("拼接好的显示的URL路径：" + imgarr2[i]);
+                        initialPreview2.push(imgarr2[i]);
+                        debugger
+                        var type = aaa.split(".");
+                        if (type[1] == "jpg" || type[1] == "png" || type[1] == "gif"|| type[1] == "jpeg") {
+                            initialPreviewConfig2[i]["type"] = "image";
+                            initialPreviewConfig2[i]["caption"] = '图片';
+                        } else {
+                            initialPreviewConfig2[i]["type"] = "object";
+                            initialPreviewConfig2[i]["caption"] = name[1];
+                        }
+                        initialPreviewConfig2[i]["size"] = 847000;
+                        initialPreviewConfig2[i]["url"] = "/Install/Deletefileinput";
+                        initialPreviewConfig2[i]["key"] = aaa;
+                        initialPreviewConfig2[i]["downloadUrl"] = aaa;
+                    }
+
+                }
+            }
+        }
+        initFile2();
+
+        var urllist2 = "";//拼接好的url
+        //车辆照片(上传照片)
+        $('#file-fr2').fileinput({
+            theme: 'fas',
+            language: 'zh',
+            initialPreviewAsData: true,
+            uploadUrl: '@Url.Action("OnPostUpload", "Home")',
+            allowedFileExtensions: ['jpg', 'png', 'gif', 'xls','jpeg', 'txt', 'docx','xlsx','doc'],
+            maxFileCount: 6,//最大上传文件数
+            initialPreview: initialPreview2,//图片的集合
+            initialPreviewConfig: initialPreviewConfig2,
+            overwriteInitial: false,
+        }).on('fileuploaded', function (event, data, previewId, index) {
+            var dataresponse = JSON.stringify(data.response);
+            var obj = JSON.parse(dataresponse);
+            urllist2 = obj[0].url;//新图路径
+            var Last_urllist = $("#Enclosure").val();
+            $("#" + previewId).attr("name", obj[0].url);
+            if (Last_urllist == "") {
+                document.getElementById("Enclosure").value = urllist2;//新图+旧图
+            } else {
+                document.getElementById("Enclosure").value = Last_urllist + "|" + urllist2;//新图+旧图
+            }
+            console.log("拼接好的URL：" + document.getElementById("Enclosure").value);
+            }).on('filepredelete', function (event, key) {
+                debugger
+                var url = key;
+                console.log(url);
+                var allurl = $('#Enclosure').val();
+                var fkurl = allurl.split("|");
+                var newurl = ""
+                for (var i = 0; i < fkurl.length; i++) {
+                    if (fkurl[i] != url) {
+                        if (fkurl[i] !== "") {
+                            if (newurl == "") {
+                                newurl = fkurl[i];
+                            } else {
+                                newurl = newurl + "|" + fkurl[i];
+                            }
+                        }
+
+                    }
+                }
+
+                document.getElementById("Enclosure").value = newurl;
+            }).on('filesuccessremove', function (event, data, previewId, id) {
+                debugger
+                var url = $('#' + data).attr("name")
+                console.log(url);
+                var allurl = $('#Enclosure').val();
+                var fkurl = allurl.split("|");
+                var newurl = ""
+                for (var i = 0; i < fkurl.length; i++) {
+                    if (fkurl[i] != url) {
+                        if (fkurl[i] !== "") {
+                            if (newurl == "") {
+                                newurl = fkurl[i];
+                            } else {
+                                newurl = newurl + "|" + fkurl[i];
+                            }
+                        }
+
+                    }
+                }
+                document.getElementById("Enclosure").value = newurl;
+            }).on('filebatchselected', function (event, files) {//选中文件事件
+                $(this).fileinput("upload");
+
+
+            });
+
+
+        var callbackdata = function () {
+            data = {
+                Enclosure: $("#Enclosure").val(),
+            };
+            return data;
+        }
+
+    </script>
+}

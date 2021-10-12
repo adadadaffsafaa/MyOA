@@ -1,0 +1,412 @@
+﻿
+@{
+    ViewBag.Title = "安装--平台首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+@*加上水平滚动条*@
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none;
+    }
+
+    .layui-layer-btn {
+        margin-right: 45%;
+    }
+</style>
+<div class="clear"></div>
+<div class="wrapper-content">
+    <div class="ibox-content">
+        <div class="tool-div">
+            <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+
+            <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+            @*<button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot1()"><i class="fa fa-upload"></i> 导出</button>*@
+
+        </div>
+
+        <div id="SelectDiv" style="display: none;">
+            <table>
+                <tr>
+                    <td align="right"> 业务负责人：</td>
+                    <td><input style="width:150px;" id="bussiness" name="bussiness" type="text" class="input form-control" placeholder="" /></td>
+                    <td align="right"> 客户单位：</td>
+
+                    <td><input style="width:150px;" id="costomerunit" name="costomerunit" type="text" class="input form-control" placeholder="" /></td>
+                    <td align="right"> 车架号：</td>
+                    <td>
+                        <input id="frameNumber" name="frameNumber" type="text" style="background-color: #FFFFFF;width:150px" class="input form-control" />
+
+                    </td>
+                    <td align="right"> 是否已上货运：</td>
+                    <td>
+                        <select class="form-control" id="YNPlatformNameHYText" name="YNPlatformNameHYText">
+                            <option value="" selected="selected">全部</option>
+                            <option value="1">是</option>
+                            <option value="0">否</option>
+                        </select>
+                    </td>
+
+                </tr>
+                <tr>
+                    <td align="right"> 是否上平台：</td>
+                    <td>
+                        <select class="form-control" id="ynPlatform" name="ynPlatform">
+                            <option value="" selected="selected">全部</option>
+                            <option value="是">是</option>
+                            <option value="否">否</option>
+                        </select>
+                    </td>
+                    <td align="right"> 佳创号/车牌：</td>
+                    <td><input style="background-color: #FFFFFF;width:150px" id="carNum" name="carNum" type="text" class="input form-control" placeholder="" /></td>
+
+                    <td align="right"> ID：</td>
+                    <td>
+                        <input id="equipmentID" name="equipmentID" type="text" style="background-color: #FFFFFF;width:150px" class="input form-control" />
+
+                    </td>
+                    <td align="right"> 平台名称：</td>
+                    <td>
+                        <input id="platform" name="platform" type="text" style="background-color: #FFFFFF;width:150px" class="input form-control" />
+
+                    </td>
+
+                </tr>
+                <tr>
+                    <td>协调审核日期：</td>
+                    <td>
+                        <input id="shCompleteTime" type="text" style="width:150px" class="input form-control" />
+                    </td>
+                    <td style="text-align:center"> 至</td>
+                    <td><input id="shCompleteTime_end" type="text" style="width:150px" class="input form-control" /></td>
+
+                    <td>平台处理日期：</td>
+                    <td>
+                        <input id="ptCompleteTime" type="text" style="width:150px" class="input form-control" />
+                    </td>
+                    <td style="text-align:center"> 至</td>
+                    <td><input id="ptCompleteTime_end" type="text" style="width:150px" class="input form-control" /></td>
+                </tr>
+                <tr>
+                    <td align="right"> 处理情况：</td>
+                    <td>
+                        <select class="form-control" id="Treatment" name="Treatment">
+                            <option value="全部">全部</option>
+                            <option value="已处理">已处理</option>
+                            <option value="未处理" selected="selected">未处理</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <input style="display: none" id="guid" name="guid" />
+
+        <div class="jqGrid_wrapper">
+            <table id="table_list"></table>
+            <div id="pager_list"></div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+
+
+
+         $(function () {
+
+
+
+
+             //-----------------------------------------时间控件-----------------------------------------------
+             //日期
+             $('#shCompleteTime').datetimepicker({
+                 format: 'yyyy-mm-dd',
+                 language: 'zh-CN',
+                 weekStart: 1,
+                 todayBtn: 1,
+                 autoclose: 1,
+                 todayHighlight: 1,
+                 startView: 2,
+                 minView: 2,
+                 forceParse: 0
+             });
+
+             //日期-截止
+             $('#shCompleteTime_end').datetimepicker({
+                 format: 'yyyy-mm-dd',
+                 language: 'zh-CN',
+                 weekStart: 1,
+                 todayBtn: 1,
+                 autoclose: 1,
+                 todayHighlight: 1,
+                 startView: 2,
+                 minView: 2,
+                 forceParse: 0
+             });
+             //日期
+             $('#ptCompleteTime').datetimepicker({
+                 format: 'yyyy-mm-dd',
+                 language: 'zh-CN',
+                 weekStart: 1,
+                 todayBtn: 1,
+                 autoclose: 1,
+                 todayHighlight: 1,
+                 startView: 2,
+                 minView: 2,
+                 forceParse: 0
+             });
+
+             //日期-截止
+             $('#ptCompleteTime_end').datetimepicker({
+                 format: 'yyyy-mm-dd',
+                 language: 'zh-CN',
+                 weekStart: 1,
+                 todayBtn: 1,
+                 autoclose: 1,
+                 todayHighlight: 1,
+                 startView: 2,
+                 minView: 2,
+                 forceParse: 0
+             });
+          });
+
+        //编辑
+        function editModel(ID) {
+            var rowData = $("#table_list").jqGrid('getRowData', ID);
+            var ynplatform = rowData["ynPlatform"];
+            var carnum = rowData["carNum"];
+
+            if (ID != null)
+            {
+                parent.layer.open({
+                    title: "平台-处理安装单数据",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/Platform/Process?id=' + ID],
+                    area: ['90%', '95%'],
+                    //关闭了后执行我
+
+                    end: function () {
+                        //alert("关闭了后执行我！");//单独刷新文本框
+
+                        $("#table_list").trigger("reloadGrid");
+                    }
+                });
+            } else {
+                alert("请选择查看的数据！");
+                }
+        }
+
+        function delData() { //删除
+            XPage.DelData("@Url.Action("Delete")");
+        }
+
+
+
+        //查看
+        function selectModel(ID) {
+            if (ID != null) {
+                parent.layer.open({
+                    title: "查看安装单",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/InstallCar/Select?id=' + ID],
+                    area: ['90%', '95%'],
+                });
+            } else {
+                alert("请选择查看的数据！");
+            }
+        }
+
+
+        function searchData() { //搜索
+            var json = {
+                keywords: $("#txtSearchKey").val(),
+                bussiness: $("#bussiness").val(),
+                costomerunit: $("#costomerunit").val(),
+                frameNumber: $("#frameNumber").val(),
+                carNum: $("#carNum").val(),
+                equipmentID: $("#equipmentID").val(),
+                ynPlatform: $("#ynPlatform").val(),
+                platform: $("#platform").val(),
+                shCompleteTime: $("#shCompleteTime").val(),
+                shCompleteTime_end: $("#shCompleteTime_end").val(),
+                ptCompleteTime: $("#ptCompleteTime").val(),
+                ptCompleteTime_end: $("#ptCompleteTime_end").val(),
+                YNPlatformNameHYText: $("#YNPlatformNameHYText").val(),
+                Treatment: $("#Treatment").val(),
+
+            };
+            XPage.Search(json);
+        }
+
+
+
+
+
+        $(document).ready(function () {
+            var config = {
+                title: '安装数据列表',
+                url: '@Url.Action("GetListWithPager_car")',
+                colNames: ['主键', '查看', '处理', '操作记录', '是否已上平台', '是否已上货运', '平台名称', '佳创号/车牌', 'ID', 'SIM', '车架号', '业务负责人', '客户单位', '新老客户', '车百路账号',  '平台要求', '平台备注', '协调审核时间', '平台处理时间'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'Select', index: 'Select', width: 50, sortable: false },
+                    { name: 'Edit', index: 'Edit', width: 50, sortable: false },
+                    { name: 'DataLog', index: 'DataLog', width: 80, sortable: false },
+                    {
+                        name: 'ynPlatform', index: 'ynPlatform', width: 100,
+                        formatter: function (value, options, row) {
+                            if (value == "是") {
+                                return '<span class="label label-primary pointer error">' + value +'</span>';
+                            } else{
+                                return '<span class="label label-danger pointer error">' + value+'</span>';
+                            }
+                        }
+                    },
+                    {
+                        name: 'ynPlatformNameHY', index: 'ynPlatformNameHY', width: 100,
+                        formatter: function (value, options, row) {
+                            if (value == true) {
+                                return '<span class="label label-primary pointer error">是</span>';
+                            }
+                            if (value == false) {
+                                return '<span class="label label-danger pointer error">否</span>';
+                            }
+                        }
+                    },
+                    { name: 'platformName', index: 'platformName', width: 120 },
+                    { name: 'carNum', index: 'carNum', width: 120 },
+                    { name: 'equipmentID', index: 'equipmentID', width: 120 },
+                    { name: 'simNumber', index: 'simNumber', width: 120 },
+                    { name: 'frameNumber', index: 'frameNumber', width: 120 },
+                    { name: 'bussiness', index: 'bussiness', width: 80 },
+                    { name: 'costomerunit', index: 'costomerunit', width: 80 },
+                    { name: 'newAndOldCostomer', index: 'newAndOldCostomer', width: 120 },
+                    { name: 'joinAccount', index: 'joinAccount', width: 120 },
+                   
+                    { name: 'platformRequirement', index: 'platformRequirement', width: 120 },
+                    { name: 'ckptRemarks', index: 'ckptRemarks', width: 120 },
+                    { name: 'shCompleteTimestring', index: 'shCompleteTimestring', width: 120 },
+                    { name: 'ptCompleteTimestring', index: 'ptCompleteTimestring', width: 120 },
+
+
+                ],
+
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        //debugger
+                        var id = ids[i];
+                        var aaa = id.split("|");
+                        var select = "";
+                        var edit = "";
+                        var datalog = "";
+                        var distributeLeaflets = "";
+
+
+                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
+
+
+
+                           edit = "<div class=\"btnexit\" onclick=\"editModel('" + aaa[0] + "')\"></div>";
+
+
+
+                        datalog = "<div class=\"btnPrice\" onclick=\"GetDataLog('" + aaa[0] + "')\"></div>";
+
+                        distributeLeaflets = "<div class=\"btnPrice\" onclick=\"distributeLeaflets('" + aaa[0] + "')\"></div>";
+
+
+
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Edit: edit });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { DataLog: datalog });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { DistributeLeaflets: distributeLeaflets });
+                    }
+
+                },
+
+                autoScroll: false,
+                shrinkToFit: false
+            };
+
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+             var add = '@ViewBag.AddRight'
+            if (add == "False") {
+                $("#btnAdd").hide();
+            }
+
+            var del = '@ViewBag.DelRight'
+            if (del == "False") {
+                $("#btnDel").hide();
+            }
+
+            var up = '@ViewBag.UpRight'
+            if (up == "False") {
+                $("#btnUp").hide();
+            }
+
+        });
+    </script>
+}

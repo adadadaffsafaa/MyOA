@@ -1,0 +1,66 @@
+using JC.Core.Models.Filters;
+using JC.Core.Models.Filters;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace JC.Core.Models.Filters.XJData
+{
+    public class HistoryMaintainDataFilters :BaseFilter
+    {
+
+        /// <summary>
+        /// 车牌号
+        /// </summary>
+        public string carNum { get; set; }
+
+        /// <summary>
+        /// 车队名称
+        /// </summary>
+        public string motorCadeName { get; set; }
+
+        /// <summary>
+        /// 客户名称
+        /// </summary>
+        public string costomerName { get; set; }
+
+        /// <summary>
+        /// 客户级别
+        /// </summary>
+        public string costomerLevel { get; set; }
+
+
+        /// <summary>
+        /// 维护区域
+        /// </summary>
+        public string area { get; set; }
+
+
+        /// <summary>
+        /// 技服
+        /// </summary>
+        public string workMan { get; set; }
+
+        /// <summary>
+        /// 技服
+        /// </summary>
+        public string khAutograph { get; set; }
+
+
+
+        /// <summary>
+        /// 巡检时间开始
+        /// </summary>
+        public DateTime? maintainDate { get; set; }
+
+        /// <summary>
+        /// 巡检时间开始
+        /// </summary>
+        public DateTime? maintainDate_end { get; set; }
+
+        /// <summary>
+        /// 异常类型
+        /// </summary>
+        public string AbnormalType { get; set; }
+    }
+}

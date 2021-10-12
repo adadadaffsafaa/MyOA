@@ -1,0 +1,125 @@
+
+@{
+    ViewBag.Title = "列表首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="btnAdd" type="button" class="btn btn-info " onclick="addModel()"><i class="fa fa-check"></i>&nbsp;添加</button>
+                <button id="btnEdit" type="button" class="btn btn-info " onclick="editModel()"><i class="fa fa-paste"></i> 编辑</button>
+                <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                    <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
+                </button>
+                <input id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />
+                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>
+            </div>
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        function addModel() {
+            $("#btnAdd").button("loading");
+            window.location.href = "@Url.Action("Add")";
+        }
+
+        function editModel() { //编辑
+            var row = JucheapGrid.GetData();
+            if (row != null) {
+                $("#btnEdit").button("loading");
+                window.location.href = "@Url.Action("Edit")/" + row.id;
+            } else {
+                parent.layer.alert("请选择要编辑的数据");
+            }
+        }
+
+        function delData() { //删除
+            XPage.DelData("@Url.Action("Delete")");
+        }
+
+        function searchData() { //搜索
+            var json = {
+                keywords: $("#txtSearchKey").val()
+            };
+            XPage.Search(json);
+        }
+
+        $(document).ready(function() {
+            var config = {
+                title: '列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '新装表关联id','车牌','设备ID','sim卡号','合同号','证明编号','第二车牌','自编号','油针（长宽高）','技服备注','协调是否派单','技术是否结单','协调是否审核','项目负责人','技服','协调派单时间','技服完成日期','是否上平台','车架号','协调核审时间','上平台时间','创建者','更新人','更新时间','是否删除', '添加时间'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'installID', index: 'installID', width: 60 },
+		            { name: 'carNum', index: 'carNum', width: 60 },
+		            { name: 'equipmentID', index: 'equipmentID', width: 60 },
+		            { name: 'simNumber', index: 'simNumber', width: 60 },
+		            { name: 'contractNo', index: 'contractNo', width: 60 },
+		            { name: 'certificateNo', index: 'certificateNo', width: 60 },
+		            { name: 'secondCarNum', index: 'secondCarNum', width: 60 },
+		            { name: 'selfNumbering', index: 'selfNumbering', width: 60 },
+		            { name: 'oilNeedle', index: 'oilNeedle', width: 60 },
+		            { name: 'jFRemarks', index: 'jFRemarks', width: 60 },
+		            { name: 'xTYNDistributeLeaflets', index: 'xTYNDistributeLeaflets', width: 60 },
+		            { name: 'jSYNComplete', index: 'jSYNComplete', width: 60 },
+		            { name: 'xTYNExamine', index: 'xTYNExamine', width: 60 },
+		            { name: 'xMPerson', index: 'xMPerson', width: 60 },
+		            { name: 'technicalService', index: 'technicalService', width: 60 },
+		            { name: 'xTDistributeLeafletsTime', index: 'xTDistributeLeafletsTime', width: 60 },
+		            { name: 'jFCompleteTime', index: 'jFCompleteTime', width: 60 },
+		            { name: 'yNPlatform', index: 'yNPlatform', width: 60 },
+		            { name: 'frameNumber', index: 'frameNumber', width: 60 },
+		            { name: 'xTReviewTime', index: 'xTReviewTime', width: 60 },
+		            { name: 'upperPlatform', index: 'upperPlatform', width: 60 },
+		            { name: 'creator', index: 'creator', width: 60 },
+		            { name: 'updater', index: 'updater', width: 60 },
+		            { name: 'updateTime', index: 'updateTime', width: 60 },
+		            { name: 'isDeleted', index: 'isDeleted', width: 60 },
+
+
+                    {
+                        name: 'createDateTime',
+                        index: 'createDateTime',
+                        width: 150,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' }
+                    }
+                ]
+            };
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+        });
+    </script>
+}

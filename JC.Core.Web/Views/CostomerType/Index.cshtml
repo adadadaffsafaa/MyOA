@@ -1,0 +1,168 @@
+﻿
+@{
+    ViewBag.Title = "客户分类";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+    <div class="clear"></div>
+<div class=" wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                @*<button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>*@
+                <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="~/images/tianjia.png">添加</button>
+                <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+                <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                    <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
+                </button>
+
+                &nbsp;&nbsp;
+                @*<select id="CostomerType" style="width:150px" name="CostomerType" class="form-control" placeholder="">
+                    <option value="" selected="selected"></option>
+                    <option value="新客户">新客户</option>
+                    <option value="VIP">VIP</option>
+                </select>*@
+                <input id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />
+                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>
+            </div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts
+    {
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+
+        function addModel() {
+            $("#btnAdd").button("loading");
+            window.location.href = "@Url.Action("Add")";
+        }
+
+        function editModel() { //编辑
+            var row = JucheapGrid.GetData();
+            if (row != null) {
+                $("#btnEdit").button("loading");
+                window.location.href = "@Url.Action("Edit")/" + row.id;
+            } else {
+                parent.layer.alert("请选择要编辑的数据");
+            }
+        }
+
+        function delData(ids) { //删除
+            @*XPage.DelData("@Url.Action("Delete")");*@
+             ///车辆名称
+             var id = JucheapGrid.GetData();
+           debugger
+            if (id!=null) {
+                if (id.length= 1) {
+                     var ids = id.id;
+                    $.ajax({
+                        type: "post", //数据发送的方式（post 或者 get）
+                        url: "/CostomerType/Deletepl?ids=" + ids,    //请求的url地址
+                        dataType: "json", //后台处理后返回的数据格式
+                        success: function (result) {//ajax请求成功后触发的方法
+                            console.log(result)
+                            alert(result)
+                             $("#table_list").trigger("reloadGrid");
+
+                        },
+                        error: function (msg) {//ajax请求失败后触发的方法
+                        }
+                    });
+                }
+                else
+                {
+                    alert("请只选择一条数据来删除")
+                }
+            }
+            else
+            {
+                 alert("请选择删除数据")
+            }
+
+        }
+
+
+
+
+        function searchData() { //搜索
+            var json = {
+                keywords: $("#txtSearchKey").val()
+            };
+            XPage.Search(json);
+        }
+
+        $(document).ready(function() {
+            var config = {
+                title: '客户分类列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '编辑', '客户级别', '服务标准', '沟通天数', '维护天数','备注'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'Select', index: 'Select', width: 50, sortable: false },
+                    { name: 'costomerType', index: 'costomerType', width: 120 },
+                    { name: 'serviceStandard', index: 'serviceStandard', width: 420 },
+                    { name: 'xjDay', index: 'xjDay', width: 100 },
+                    { name: 'maintainDay', index: 'maintainDay', width: 100 },
+                    { name: 'remarks', index: 'remarks', width: 240 }
+                ],
+
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        var id = ids[i];
+                        var aaa = id.split("|");
+                        var select = "";
+                        var cancel = "";
+
+                            cancel = "<div class=\"btnexit\" onclick=\"editModel('" + aaa[0] + "')\"></div>";
+
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: cancel });
+
+                    }
+                },
+            };
+
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+             var add = '@ViewBag.AddRight'
+            if (add == "False") {
+                $("#btnAdd").hide();
+            }
+
+            var del = '@ViewBag.DelRight'
+            if (del == "False") {
+                $("#btnDel").hide();
+            }
+
+            var up = '@ViewBag.UpRight'
+            if (up == "False") {
+                $("#btnUp").hide();
+            }
+
+        });
+    </script>
+}

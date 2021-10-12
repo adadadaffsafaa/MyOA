@@ -1,0 +1,248 @@
+﻿
+@model JC.Core.Models.BasicData.CarInfoAddDto
+
+
+@{
+    ViewBag.Title = "添加车辆资料";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+<script language="javascript" type="text/javascript">
+    function SetDivHeight() {
+        document.getElementById('hei').style.height = (document.documentElement.clientHeight * 0.82) + 'px';
+    }
+</script>
+@*<link href="~/css/bksystem.css" rel="stylesheet" type="text/css" />*@
+<div class="clear"></div>
+<div class=" wrapper-content_a">
+    <div class="ibox-content">
+
+        @using (Html.BeginForm("Add", "CarInfo", FormMethod.Post, new { @class = "form-horizontal", id = "FromAddCarInfo" }))
+        {
+        <div id="hei" class="hei">
+            <div class="form-group">
+                <label class="col-sm-2 control-label">车百路账号：<span style="color:red">*</span></label>
+                <div class="col-sm-3">
+                    <div class="input-group" >
+                        <input asp-for="CBLAccount" class="form-control" placeholder="车百路账号" />
+                        @Html.HiddenFor(m => m.CBLAccountId)
+                        @Html.HiddenFor(m => m.CBLId)
+                        @Html.HiddenFor(m=>m.MotorCadeInfoId)
+                        <span asp-validation-for="CBLAccount"></span>
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label">车牌号：<span style="color:red">*</span></label>
+                <div class="col-sm-3">
+                    <div class="input-group">
+                        <input asp-for="CarNum" class="form-control"  placeholder="车牌号" />
+                        <span asp-validation-for="CarNum"></span>
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+
+                    </div>
+                </div>
+
+                <label class="col-sm-2 control-label">自编号：</label>
+                <div class="col-sm-3">
+                    <input asp-for="CarNumber" placeholder="自动获取"  style="background:#e5e6e7"   readonly  class="form-control" />
+                    <span asp-validation-for="CarNumber"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="col-sm-2 control-label">终端ID：<span style="color:red">*</span></label>
+                <div class="col-sm-3">
+                    <input asp-for="TerminalID"  style="background:#e5e6e7"   readonly  class="form-control" />
+                    <span asp-validation-for="TerminalID"></span>
+                </div>
+
+                <label class="col-sm-2 control-label">Sim卡号：</label>
+                <div class="col-sm-3">
+                    <input asp-for="SimID"  style="background:#e5e6e7"   readonly  class="form-control" />
+                    <span asp-validation-for="SimID"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="col-sm-2 control-label">客户名称 ：</label>
+                <div class="col-sm-3">
+                    <input asp-for="CostomerName"   style="background:#e5e6e7"     readonly class="form-control" />
+                    <span asp-validation-for="CostomerName"></span>
+                </div>
+
+                <label class="col-sm-2 control-label">老板电话：</label>
+                <div class="col-sm-3">
+                    <input asp-for="BossTel" class="form-control" />
+                    <span asp-validation-for="BossTel"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="col-sm-2 control-label">车队名称：</label>
+                <div class="col-sm-3">
+                    <input asp-for="MotorCadeInfoName"  style="background:#e5e6e7"   readonly class="form-control" />
+                    <span asp-validation-for="MotorCadeInfoName"></span>
+                </div>
+
+                <label class="col-sm-2 control-label">车队联系人：</label>
+                <div class="col-sm-3">
+                    <input asp-for="MotorCadeTel" class="form-control" />
+                    <span asp-validation-for="MotorCadeTel"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="col-sm-2 control-label">司机电话 ：</label>
+                <div class="col-sm-3">
+                    <input asp-for="DriverTel" class="form-control" />
+                    <span asp-validation-for="DriverTel"></span>
+                </div>
+
+                <label class="col-sm-2 control-label">业务负责人：</label>
+                <div class="col-sm-3">
+                    <input asp-for="Business" class="form-control" />
+                    <span asp-validation-for="Business"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="col-sm-2 control-label">备注：</label>
+                <div class="col-sm-8">
+                    <textarea rows="3" id="Remarks" name="Remarks" class="form-control">@Model.Remarks</textarea>
+                    <span asp-validation-for="Remarks"></span>
+                </div>
+            </div>
+        </div>
+            <div class="box_btm_a">
+                <button class="btn btn-info" type="submit"><i class="fa fa-floppy-o"></i>保 存</button>
+                <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+            </div>
+        }
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+
+    <script src="~/js/jquery.validate.js"></script>
+    <script src="~/js/jquery.validate.unobtrusive.js"></script>
+    <script src="~/js/base.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script type="text/javascript">
+        $("#btnBack").bind("click", function(e) {
+            XPage.GoTo(e.target, "@Url.Action("Index")");
+        });
+
+        SetDivHeight();
+
+        $("#CBLAccount").bsSuggest({
+                allowNoKeyword: false,
+                multiWord: true,
+                showHeader: true,
+                effectiveFieldsAlias: { USER_NAME: "车百路账号" },
+                effectiveFields: ["USER_NAME"],
+                getDataMethod: "url",
+                url: "/XJUser/GetCBLUsers?userName=",
+                idField: "USER_ID",
+                keyField: "USER_NAME"
+            }).on('onSetSelectValue', function (e, data) {
+                console.log(data);
+                console.log(data.id);
+                $("#CostomerName").val("");
+                $("#CBLAccountId").val(data.id);
+                cblUserId = $("#CBLAccountId").val();
+                console.log("CBLID======"+$("#CBLAccountId").val());
+                //获取用户信息
+
+                $("#CarNum").bsSuggest({
+                    allowNoKeyword: true,
+                    multiWord: true,
+                    showHeader: true,
+                    effectiveFieldsAlias: { carNum: "车牌号",simID:"SIMid" },
+                    effectiveFields: ["carNum",'simID'],
+                getDataMethod: "url",
+                    url: "/CarInfo/GetCarByUserId?userId=" + cblUserId + "&carNum=",
+                    idField: "id",
+                    keyField: "carNum"
+                }).on('onSetSelectValue', function (e, data) {
+                    console.log(data);
+                    console.log(data.id);
+                    $("#CBLId").val(data.id);
+                    $("#CarNum").val(data.key);
+                    $.ajax({
+                        url: '@Url.Action("ExistsCarNumAsync", "CarInfo")?carNum=' + data.key,
+                        dataType: "json",
+                        async: false,
+                        success: function (vData) {
+                            console.log(vData);
+                            if (vData === "车牌号已经存在") {
+                                $("#MotorCadeName").val("");
+                                parent.layer.msg(data.key + "车牌号已经存在！", { icon: 2 });
+                            } else {
+                                //获取车辆信息
+                                $.ajax({
+                                    url: '@Url.Action("GetCarInfoById", "CarInfo")?terminalsId=' + data.id,
+                                    dataType: "json",
+                                    async: false,
+                                    success: function (cdata) {
+                                        var jsonObj = $.parseJSON(cdata);
+                                        console.log(cdata + "cccc");
+                                        console.log(jsonObj.data[0] + "bbb");
+                                        $("#TerminalID").val(jsonObj.data[0].TERMINALS_ID);
+                                        $("#SimID").val(jsonObj.data[0].SIM_ID);
+                                        $("#CarNumber").val(jsonObj.data[0].DEVICE_ID);
+                                        //获取车队信息
+                                        $.ajax({
+                                            url: '@Url.Action("GetMotorCade", "XJUser")?motorCadeId=' + jsonObj.data[0].MOTORCADE_ID,
+                                            dataType: "json",
+                                            async: false,
+                                            success: function (mdata) {
+                                                //console.log(JSON.parse(mdata) + "bbbb");
+                                                
+                                                $("#MotorCadeInfoId").val(mdata.data[0].MOTORCADE_ID);
+                                                $("#MotorCadeInfoName").val(mdata.data[0].MOTORCADE_NAME);
+                                        
+                                            }
+                                        });
+                                    }
+                                });
+
+                                
+                            }
+                        }
+                    });
+
+                }).on('onUnsetSelectValue', function () {
+                    $("#CostomerName").val("");
+                });
+
+                $.ajax({
+                    url: '@Url.Action("GetUserInfo", "XJUser")?userId=' + data.id,
+                    dataType: "json",
+                    async: false,
+                    success: function (data) {
+                        console.log(data);
+                        console.log(data.rows[0].USER_NICKNAME);
+                        $("#CostomerName").val(data.rows[0].USER_NICKNAME);
+                    }
+                });
+
+            }).on('onUnsetSelectValue', function () {
+                $("#CostomerName").val("");
+            });
+
+    </script>
+
+}

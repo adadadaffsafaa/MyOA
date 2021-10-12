@@ -1,0 +1,224 @@
+<template>
+    <div class="page">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">道路救援</div>
+            </div>
+        </div>
+        <div class="toolbar tabbar tabbar-labels toolbar-bottom">
+            <a class="col button button-large button-raised button-fill item-link" href="/tick1/">下一步</a>
+
+        </div>
+        <div class="page-content acc bgcolor_w" style="padding-left:0; padding-right:0">
+            <div style="height:60%; overflow:hidden"><img src="./img/emp.png" width="100%"></div>
+
+            <div style="font-size:14px; padding-left:10px; padding-top:10px; padding-bottom:10px;">请选择救援项目 <img src="./img/icon_ti.png" alt="" width="15" height="15" class="popover-open" data-popover=".popover-menu2" style="vertical-align:middle; margin-bottom:3px;"></div>
+
+            <ul class="ui-choose" id="uc_01">
+                <li @click="showToastWithButton">接电</li>
+                <li @click="showToastLargeMessage">换胎</li>
+                <li @click="showToastWithCustomButton">故障拖车</li>
+                <li @click="showToastIcon">紧急脱困</li>
+
+            </ul>
+            <!--提示层--><div class="popover popover-menu2 imgw popover-close" style="width:97%"><img src="./img/instructions.jpg" alt=""></div>
+            <div class="blan10"></div>
+            <div class="list inline-labels no-hairlines-md">
+
+                <ul>
+
+                    <li>
+                        <a class="item-link smart-select smart-select-init" data-open-in="sheet">
+                            <select name="mac-windows">
+                                <option value="ma">海口</option>
+                                <option value="window">三亚</option>
+
+                            </select>
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title"><img src="./img/icon-ad444.png" alt="" width="20" class="img_middle"> 自动获取当前位置</div><div class="item-after">海口</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="item-link smart-select smart-select-init" data-open-in="sheet">
+                            <select name="mac-windows">
+                                <option value="ma">海口</option>
+                                <option value="window">三亚</option>
+
+                            </select>
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title"><img src="./img/icon-ad44.png" alt="" width="20" class="img_middle"> 终点</div><div class="item-after">海口</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+            <div class="clear"></div>
+
+
+
+
+
+
+
+        </div>
+
+
+
+    </div>
+</template>
+
+<script>
+    return {
+        methods: {
+            showToastBottom: function () {
+                var self = this;
+                // Create toast
+                if (!self.toastBottom) {
+                    self.toastBottom = self.$app.toast.create({
+                        text: 'This is default bottom positioned toast',
+                        closeTimeout: 2000,
+                    });
+                }
+                // Open it
+                self.toastBottom.open();
+            },
+            showToastTop: function () {
+                var self = this;
+                // Create toast
+                if (!self.toastTop) {
+                    self.toastTop = self.$app.toast.create({
+                        text: 'Top positioned toast',
+                        position: 'top',
+                        closeTimeout: 2000,
+                    });
+                }
+                // Open it
+                self.toastTop.open();
+            },
+            showToastCenter: function () {
+                var self = this;
+                // Create toast
+                if (!self.toastCenter) {
+                    self.toastCenter = self.$app.toast.create({
+                        text: 'I\'m on center',
+                        position: 'center',
+                        closeTimeout: 2000,
+                    });
+                }
+                // Open it
+                self.toastCenter.open();
+            },
+            showToastIcon: function () {
+                var self = this;
+                // Create toast
+                if (!self.toastIcon) {
+                    self.toastIcon = self.$app.toast.create({
+                        text: '说明2222222。。。。。。。。。。。。。。。。',
+                        closeButton: true,
+                        closeButtonText: 'x',
+                        closeButtonColor: 'white',
+                        position: 'top',
+                    });
+                }
+                // Open it
+                self.toastIcon.open();
+            },
+            showToastLargeMessage: function () {
+                var self = this;
+                // Create toast
+                if (!self.toastLargeMessage) {
+                    self.toastLargeMessage = self.$app.toast.create({
+                        text: '说明11111111111。。。。。。。。。。。。。。。。',
+                        closeButton: true,
+                        closeButtonText: 'x',
+                        closeButtonColor: 'white',
+                        position: 'top',
+                    });
+                }
+                // Open it
+                self.toastLargeMessage.open();
+            },
+            showToastWithButton: function () {
+                var self = this;
+                // Create toast
+                if (!self.toastWithButton) {
+                    self.toastWithButton = self.$app.toast.create({
+                        text: '24小时紧急接电',
+                        closeButton: true,
+                        closeButtonText: 'x',
+                        closeButtonColor: 'white',
+                        position: 'top',
+                    });
+                }
+                // Open it
+                self.toastWithButton.open();
+            },
+            showToastWithCustomButton: function () {
+                var self = this;
+                // Create toast
+                if (!self.toastWithCustomButton) {
+                    self.toastWithCustomButton = self.$app.toast.create({
+                        text: '此服务仅限故障拖车，如您的车辆发生碰撞无法行驶，请联系查勘员或拨打95511申请事故拖车',
+                        closeButton: true,
+                        closeButtonText: 'x',
+                        closeButtonColor: 'white',
+                        position: 'top',
+                    });
+                }
+                // Open it
+                self.toastWithCustomButton.open();
+            },
+            showToastWithCallback: function () {
+                var self = this;
+                // Create toast
+                if (!self.toastWithCallback) {
+                    self.toastWithCallback = self.$app.toast.create({
+                        text: 'Callback on close',
+                        closeButton: true,
+                        on: {
+                            close: function () {
+                                self.$app.dialog.alert('Toast closed');
+                            },
+                        }
+                    });
+                }
+                // Open it
+                self.toastWithCallback.open();
+            },
+        },
+        on: {
+            pageBeforeOut: function () {
+                var self = this;
+                self.$app.toast.close();
+            },
+            pageBeforeRemove: function () {
+                var self = this;
+                // Destroy toasts when page removed
+                if (self.toastBottom) self.toastBottom.destroy();
+                if (self.toastTop) self.toastTop.destroy();
+                if (self.toastCenter) self.toastCenter.destroy();
+                if (self.toastIcon) self.toastIcon.destroy();
+                if (self.toastLargeMessage) self.toastLargeMessage.destroy();
+                if (self.toastWithButton) self.toastWithButton.destroy();
+                if (self.toastWithCustomButton) self.toastWithCustomButton.destroy();
+                if (self.toastWithCallback) self.toastWithCallback.destroy();
+            },
+        }
+    }
+</script>
+
+

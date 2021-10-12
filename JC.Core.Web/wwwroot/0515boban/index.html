@@ -1,0 +1,166 @@
+﻿
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2196f3">
+    <meta http-equiv="Content-Security-Policy" content="default-src * 'self' 'unsafe-inline' 'unsafe-eval' data: gap:">
+    <title>Framework7</title>
+    <link rel="stylesheet" href="css/framework7.bundle.min.css">
+  
+    <link rel="stylesheet" href="css/app.css">
+
+
+    <link rel="apple-touch-icon" href="img/f7-icon-square.png">
+    <link rel="icon" href="img/f7-icon.png">
+    <script type="text/javascript" src="js/svg.js"></script><!--图片上传-->
+    <script type="text/javascript" src="js/jquery.min.js"></script><!--图片上传-->
+    <script type="text/javascript" src="js/mdui.js"></script>
+
+
+
+</head>
+<body>
+    <div id="app">
+
+
+        <div class="view view-main view-init safe-areas" data-master-detail-breakpoint="800" data-url="/">
+
+            <div class="page no-navbar">
+                <div class="navbar">
+
+                    <div class="navbar-inner sliding">
+                        <div class="left">                        </div>
+                    </div>
+                </div>
+
+                <div class="page-content">
+
+
+
+
+                    <div class="block-title">常用模板</div>
+                    <div class="list links-list">
+                        <ul>
+                            <li><a href="main1.html" class="link external">登录页</a></li>
+                            <li><a href="main.html" class="link external">首页1</a></li>
+                            <li><a href="/swipeout0/">首页2</a></li>
+                            <li><a href="main3.html" class="link external">首页3</a></li>
+                            <li><a href="main4.html" class="link external">首页4</a></li>
+                            <li><a href="main5.html" class="link external">首页5</a></li>
+                            <li><a href="main6.html" class="link external">工作台</a></li>
+                            <li><a href="/main7/">商机首页1</a></li>
+                            <li><a href="/main8/">商机详情</a></li>
+                            <li><a href="/main9/">商机跟进</a></li>
+                            <li><a href="/main10/">所有跟进</a></li>
+                            <li><a href="/main11/">绿色CRM</a></li>
+                            <li><a href="/main12/">绿色CRM--客户管理</a></li>
+                            <li><a href="/main13/">绿色CRM--客户</a></li>
+                            <li><a href="/main14/">绿色CRM--添加客户</a></li>
+                            <li><a href="/main15/">绿色CRM--客户详情</a></li>
+                            <li><a href="/main16/">绿色CRM--联系人</a></li>
+                            <li><a href="/main17/">绿色CRM--销售动态</a></li>
+                            <li><a href="/main18/">绿色CRM--回款详情</a></li>
+                            <li><a href="/main19/">绿色CRM--新建回款</a></li>
+                            <li><a href="/main20/">数据表单</a></li>
+                            <li><a href="/main21/">数据表单1</a></li>
+                            <li><a href="/main22/">选择更多栏目</a></li>
+                            <li><a href="/main23/">选择更多栏目1</a></li>
+                            <li><a href="/main24/">表格输入</a></li>
+                            <li><a href="/main25/">上传图片控件</a></li>
+                            <li><a href="pages/example/cityPicker.html" class="link external">地区三联动</a></li>
+                        </ul>
+
+                    </div>
+
+
+
+
+
+
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/framework7.bundle.min.js"></script>
+    <script src="js/routes.js"></script>
+    <script src="js/app.js"></script>
+    <script type="text/javascript" src="js/jquery.min.js"></script>
+    <script src="js/regionsObject2.js"></script><!--地区控件-->
+    <script src="js/cityPicker.js"></script><!--地区控件-->
+    <script type="text/javascript">
+        //选择图片
+        var loadImg = function (obj) {
+            $(obj).parent().find(".upload_input").click();
+        }
+        //图片删除
+        var deleteImg = function (obj) {
+            $(obj).parent().find('input').val('');
+            $(obj).parent().find('.preview').html('');
+            $(obj).hide();
+        }
+    </script>
+
+    <!-- 图片预览 -->
+    <script type="text/javascript">
+        function preview(file) {
+            var prevDiv = $(file).parent().find('.preview');
+            if (file.files && file.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (evt) {
+                    prevDiv.html('<img src="' + evt.target.result + '" />');
+                }
+                reader.readAsDataURL(file.files[0]);
+            } else {//IE
+                prevDiv.html('<div class="img" style="filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(sizingMethod=scale,src=\'' + file.value + '\'"></div>');
+            }
+            $(file).parent().find('.delete').show();
+        }
+        function SetDivHeight() {
+            document.getElementById('cphdlb').style.height = (document.documentElement.clientHeight - 25) + 'px';
+        }
+    </script>
+    <script src="js/ui-choose.js"></script><!--复选框选中，选中标签-->
+    <script type="text/javascript">
+        function switchItem1(tag1) {
+            var s1 = document.getElementById('s1');
+
+
+            if (tag1 == '投保') {
+                s1.style.display = '';
+
+            }
+            else {
+                s1.style.display = 'none';
+
+
+            }
+        }
+
+        function switchItem2(tag1) {
+            var s2 = document.getElementById('s2');
+
+
+            if (tag1 == '投保') {
+                s2.style.display = '';
+
+            }
+            else {
+                s2.style.display = 'none';
+
+
+            }
+        }
+    </script>
+
+</body>
+</html>
+
+

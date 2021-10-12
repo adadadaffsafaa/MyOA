@@ -1,0 +1,964 @@
+﻿@model JC.Core.Models.XJData.CarAbnormalUpdateDto
+
+@{
+    ViewBag.Title = "处理异常车辆信息";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+
+<div class="wra-content">
+    <div class="ibox float-e-margins">
+
+        @*<div class="pdi_h6">编辑车辆: @ViewBag.Carbrand </div>
+            <div class="blan10"></div>*@
+
+        <div class="box-content_b">
+
+            @using (Html.BeginForm("Process", "XJData", FormMethod.Post, new { @class = "form-horizontal", id = "FromUpdateXJData", onsubmit = "return checkData()" }))
+            {
+
+                <input id="idd" name="Id" value="@ViewBag.EditID" type="hidden" />
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">车牌号：</label>
+                    <div class="col-sm-3">
+                        @*@Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.CarNum)*@
+                        <input id="CarNum" name="CarNum" class="form-control" value="@Model.CarNum" readonly="readonly" />
+                    </div>
+                    <button class="btn btn-info " type="button" onclick="mapModel()"><i class="fa fa-floppy-o"></i> 查看位置</button>
+                    <font style="color:#f00"><b>打开地图页面，显示车辆最后状态【在线、定位、ACC、正反转、油量等】</b></font>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">近3次巡检情况：</label>
+                    <div class="col-sm-8">
+                        <textarea rows="5" cols="20" asp-for="FollowUp" class="form-control" placeholder="" readonly="readonly"></textarea>
+                        <span asp-validation-for="FollowUp"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">近3次维护情况：</label>
+                    <div class="col-sm-8">
+                        <textarea rows="5" cols="20" asp-for="QThreemaintain" class="form-control" placeholder="" readonly="readonly"></textarea>
+                        <span asp-validation-for="QThreemaintain"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">业务负责人：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.Business, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.Business)
+                    </div>
+
+                    <label class="col-sm-2 control-label">车队名称：</label>
+                    <div class="col-sm-3">
+                        <input asp-for="MotorCadeName" id="MotorCadeName" name="MotorCadeName" class="form-control" readonly="readonly" />
+                        <span asp-validation-for="MotorCadeName"></span>
+                        @*@Html.TextBoxFor(m => m.MotorCadeName, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.MotorCadeName)*@
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">车队联系人：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.MotorCadeTel, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.MotorCadeTel)
+                    </div>
+                    <button id="MotorCadeBtn" class="btn btn-info " type="button" onclick="SetMotorCadeName('@Model.MotorCadeInfoId')"><i class="fa fa-floppy-o"></i> 变更车队电话</button>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<button class="btn btn-info " type="button" onclick="SelectMotorCadeName()"><i class="fa fa-floppy-o"></i> 查看历史</button>
+                    <font style="color:#f00"><b>变更保存到车辆、车队资料</b></font>
+
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">老板电话：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.BossTel, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.BossTel)
+                    </div>
+                    <button id="BossBtn" class="btn btn-info " type="button" onclick="SetXJUserBossTel('@Model.MotorCadeInfoId')"><i class="fa fa-floppy-o"></i> 变更老板电话</button>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<button class="btn btn-info " type="button" onclick="SelectXJUser()"><i class="fa fa-floppy-o"></i> 查看历史</button>
+                    <font style="color:#f00"><b>变更保存到车辆、车队资料</b></font>
+
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">司机电话：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.DriverTel, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.DriverTel)
+                    </div>
+                    <button id="DriverBtn" class="btn btn-info " type="button" onclick="SetDriverTel('@Model.MotorCadeInfoId')"><i class="fa fa-floppy-o"></i> 变更司机电话</button>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<button class="btn btn-info " type="button" onclick="SelectDriver()"><i class="fa fa-floppy-o"></i> 查看历史</button>
+                    <font style="color:#f00"><b>变更保存到车辆资料</b></font>
+
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">异常类型：</label>
+                    <div class="col-sm-3">
+                        <input asp-for="AbnormalType" class="form-control" type="text" placeholder="自动生成或手输">
+                        <span asp-validation-for="AbnormalType"></span>
+                        @*@Html.TextBoxFor(m => m.AbnormalType, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.AbnormalType)*@
+                    </div>
+
+                    <label class="col-sm-2 control-label">异常时间：</label>
+                    <div class="col-sm-3">
+                        <input asp-for="AbnormalDate" class="form-control" type="datetime" placeholder="" readonly="readonly">
+                        <span asp-validation-for="AbnormalDate"></span>
+                        @*@Html.TextBoxFor(m => m.AbnormalDate, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.AbnormalDate)*@
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">异常时长：</label>
+                    <div class="col-sm-3">
+                        @*@Html.TextBoxFor(m => m.AbnormalDuration, new { @class = "form-control", placeholder = "" })
+                                @Html.ValidationMessageFor(m => m.AbnormalDuration)
+                            <input id="AbnormalDuration" name="AbnormalDuration" asp-for="AbnormalDuration" style="text-align:center" readonly="readonly" class="form-control" />
+                                    <label>@Model.TimeUnit</label>*@
+
+                        <input value="@ViewBag.day 天 @ViewBag.hour 小时 @ViewBag.minutes 分" style="text-align:center" class="form-control" readonly="readonly" />
+                        @*<input asp-for="AbnormalDuration" class="form-control" />*@
+                    </div>
+                    @*<label class="col-sm-2 control-label">维护日期：</label>
+                        <div class="col-sm-3">
+                            <input id="MaintainDate" name="MaintainDate" type="text" class="input form-control" />
+                        </div>*@
+                </div>
+
+
+
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">故障描述：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <div class="input-group" style="padding-left: 0px;">
+                            <input asp-for="FaultDescription" id="FaultDescription" type="text" class="input form-control" onchange="FaultDescriptionOnChang()" placeholder="故障描述" />
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">本次联系人：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <select id="ThisContact " name="ThisContact" class="form-control" placeholder="" onchange="GetTelNumber(this.value)">
+
+                            @if (Model.ThisContact == null)
+                            {
+                                <option value="" selected="selected"></option>
+                                <option value="老板">老板</option>
+                                <option value="车队">车队</option>
+                                <option value="司机">司机</option>
+                            }
+                            @if (Model.ThisContact == "老板")
+                            {
+                                <option value=""></option>
+                                <option value="老板" selected="selected">老板</option>
+                                <option value="车队">车队</option>
+                                <option value="司机">司机</option>
+                            }
+                            @if (Model.ThisContact == "车队")
+                            {
+                                <option value=""></option>
+                                <option value="老板">老板</option>
+                                <option value="车队" selected="selected">车队</option>
+                                <option value="司机">司机</option>
+                            }
+                            @if (Model.ThisContact == "司机")
+                            {
+                                <option value=""></option>
+                                <option value="老板">老板</option>
+                                <option value="车队">车队</option>
+                                <option value="司机" selected="selected">司机</option>
+                            }
+
+                        </select>
+                        @Html.ValidationMessageFor(m => m.ThisContact)
+                    </div>
+
+                    <label class="col-sm-2 control-label">联系人电话：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <input id="thisDriverTel" name="thisDriverTel" asp-for="thisDriverTel" class="form-control" placeholder="选联系人时自动获取，可修改" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">沟通情况：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        @*@Html.TextBoxFor(m => m.CommunicationSituation, new { @class = "form-control", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.CommunicationSituation)*@
+                        <textarea rows="2" cols="20" id="CommunicationSituation" name="CommunicationSituation" class="form-control"></textarea>
+
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">其他备注：</label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.Remarks, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.Remarks)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">巡检停止天数：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.XJStopDays, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.XJStopDays)
+                    </div>
+
+                    <label class="col-sm-2 control-label">是否需要维护：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <select id="IsFollow" name="IsFollow" class="form-control" placeholder="">
+                            @if (Model.IsFollow == null)
+                            {
+                                <option value="" selected="selected">-请选择-</option>
+                                <option value="是">需要</option>
+                                <option value="否">不需要</option>
+                            }
+                            @if (Model.IsFollow == "是")
+                            {
+                                <option value="">-请选择-</option>
+                                <option value="是" selected="selected">需要</option>
+                                <option value="否">不需要</option>
+                            }
+                            @if (Model.IsFollow == "否")
+                            {
+                                <option value="">-请选择-</option>
+                                <option value="是">需要</option>
+                                <option value="否" selected="selected">不需要</option>
+                            }
+                        </select>
+
+                    </div>
+                </div>
+
+                <div class="form-group" id="IsMaintaingrous" hidden>
+
+                    <label class="col-sm-2 control-label">是否安排维护：</label>
+                    <div class="col-sm-3">
+                        <select id="IsMaintain" name="IsMaintain" class="form-control" placeholder="">
+                            @if (Model.IsMaintain == null)
+                            {
+                                <option value=null selected="selected">-请选择-</option>
+                                <option value="已安排">是</option>
+                                <option value="未安排">否</option>
+                            }
+                            @if (Model.IsMaintain == "已安排")
+                            {
+                                <option value=null>-请选择-</option>
+                                <option value="已安排" selected="selected">是</option>
+                                <option value="未安排">否</option>
+                            }
+                            @if (Model.IsMaintain == "未安排")
+                            {
+                                <option value=null>-请选择-</option>
+                                <option value="已安排">是</option>
+                                <option value="未安排" selected="selected">否</option>
+                            }
+
+                        </select>
+                    </div>
+
+                    <div id="label_MaintainDate" hidden>
+                        <label class="col-sm-2 control-label">维护日期：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.MaintainDate, new { @class = "form-control", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.MaintainDate)
+
+                        </div>
+                    </div>
+                </div>
+                <div class="ibox-content" id="lista" hidden="hidden">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">维护区域：<span class="red">*</span></label>
+                        <div class="col-sm-3 input-group">
+                            <input asp-for="Area" class="form-control" placeholder="维护区域" />
+                            <span asp-validation-for="Area"></span>
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+
+                        <label class="col-sm-2 control-label">维护级别：</label>
+                        <div class="col-sm-3">
+                            <select id="Maintainlevel" name="Maintainlevel" class="form-control" placeholder="">
+                                @*<option value="正常单" selected="selected">正常单</option>
+                                    <option value="紧急单">紧急单</option>*@
+                                <option value="立即">立即</option>
+                                <option value="当天">当天</option>
+                                <option value="常规" selected="selected">常规</option>
+                            </select>
+                            @*<span asp-validation-for="Area"></span>*@
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">维护注意事项：</label>
+                        <div class="col-sm-8">
+                            @Html.TextBoxFor(m => m.MaintainCarefulMatter, new { @class = "form-control", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.MaintainCarefulMatter)
+                        </div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">责任人：</label>
+                        <div class="col-sm-3 input-group">
+                            <input asp-for="PersonLiable" class="form-control" placeholder="责任人姓名" />
+                            <span asp-validation-for="PersonLiable"></span>
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+
+                        <label class="col-sm-2 control-label">技服1：</label>
+                        <div class="col-sm-3 input-group">
+                            <input asp-for="JFOne" class="form-control" placeholder="技服1人员姓名" />
+                            <span asp-validation-for="JFOne"></span>
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">技服2：</label>
+                        <div class="col-sm-3 input-group">
+                            <input asp-for="JFTwo" class="form-control" placeholder="技服2人员姓名" />
+                            <span asp-validation-for="JFTwo"></span>
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="loading">
+                    <img src="~/img/loading.gif">
+                </div>
+
+                <div class="box_btm">
+                    <button id="TJ-box" class="btn btn-info " type="submit"><i class="fa fa-floppy-o"></i> 保 存</button>
+                    <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
+                    @*<button class="btn btn-danger " type="button" id="btnDel" onclick="delData()"><i class="fa fa-times"></i> 删 除</button>*@
+                    <font style="color:#f00"><b>注意：需要维护保存到“维护跟进”，不需要维护保存到“历史巡检数据”</b></font>
+
+                </div>
+                <input asp-for="CUSTOMER_ID" id="CUSTOMER_ID" name="CUSTOMER_ID" hidden="hidden" />
+                <input asp-for="IscarAbnormal" id="IscarAbnormal" name="IscarAbnormal" type="hidden" />
+
+                <input id="CarAbnormal" value="@ViewBag.EditID" type="hidden" />
+                <input id="MotorCadeInfoId_id" value="@Model.MotorCadeInfoId" type="hidden" />
+                <input id="TERMINALS_ID" value="@Model.TerminalID" type="hidden" placeholder="用于地图SimID定位" />
+                <input id="UserID" name="UserID" value="@ViewBag.UserID" type="hidden" />
+            }
+
+        </div>
+        <div style="height:80px"></div>
+    </div>
+</div>
+@section scripts
+    {
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script>
+        //文档就绪函数
+        $(function () {
+            //加载遮盖层
+            $('#loading').hide();
+
+            //让文本域的滑动条加载时就显示在底下
+            var textarea = document.getElementById('FollowUp');
+            textarea.scrollTop = textarea.scrollHeight;
+
+
+
+
+            var postis = "";
+            postis = $('#IsFollow').val();
+            var post = "";
+            post = $('#IsMaintain').val();
+            if (postis == "是") {
+
+                $("#IsMaintaingrous").show();
+
+                if (post == "已安排") {
+                    $("#lista").show();
+                    $("#label_MaintainDate").show();
+                }
+                else {
+                    $("#lista").hide();
+                    $("#label_MaintainDate").hide();
+                }
+            }
+            else
+            {
+
+                  $("#IsMaintaingrous").hide();
+                $("#lista").hide();
+            }
+
+            //获得当前日期+1天
+            //明天的时间
+            var tomorrow = new Date();
+            tomorrow.setTime(tomorrow.getTime() + 24 * 60 * 60 * 1000);
+            var tomorrowStr = tomorrow.getFullYear() + "-" + (tomorrow.getMonth() + 1) + "-" + tomorrow.getDate();
+            $("#MaintainDate").val(tomorrowStr);
+        });
+
+        //loding
+        $("#TJ-box").click(function () {
+            //alert("点击提交");
+            if ($("#thisDriverTel").val() == "" || $("#thisDriverTel").val() == null || $("#thisDriverTel").val() == "undefined") {
+                layer.msg("请选择联系电话");
+                $("#thisDriverTel").focus();
+                return false;
+            }
+            else if ($("#CommunicationSituation").val() == "" || $("#CommunicationSituation").val() == null || $("#CommunicationSituation").val() == "undefined") {
+                layer.msg("请输入沟通情况");
+                $("#CommunicationSituation").focus();
+                return false;
+            }
+            else if ($("#FaultDescription").val() == "") {
+                layer.msg("故障描述不可为空！");
+                $("#FaultDescription").focus();
+                return false;
+            }
+            else if ($("#IsFollow").val() == "" || $("#IsFollow").val() == null || $("#IsFollow").val() == "undefined") {
+                layer.msg("请选择是否需要维护");
+                $("#IsFollow").focus();
+                return false;
+            } else if ($("#IsFollow").val() == "是") {
+
+                if ($("#IsMaintain").val() == "已安排") {
+
+                    if ($("#Area").val() == "" || $("#Area").val() == null || $("#Area").val() == "undefined") {
+                        layer.msg("维护区域不能为空");
+                        $("#IsFollow").focus();
+                        return false;
+                    } else {
+                        $('#loading').show();
+                        $("#TJ-box").button("loading");
+                    }
+                } else {
+                    $('#loading').show();
+                    $("#TJ-box").button("loading");
+                }
+
+            }else {
+                $('#loading').show();
+                $("#TJ-box").button("loading");
+            }
+
+        });
+        //$("#IsMaintain").change(function () {
+        //    debugger
+        //    var post = "";
+        //    post = $('#IsMaintain').val(); console.log(post)
+        //    if (post == "未安排") {
+        //        $("#lista").hide();
+        //          $("#label_MaintainDate").hide();
+        //    }
+        //    else {
+        //        $("#lista").show();
+        //          $("#label_MaintainDate").show();
+        //    }
+        //});
+
+
+
+         $("#IsFollow").change(function () {
+            debugger
+            var postis = "";
+            postis = $('#IsFollow').val();   /* console.log(post)*/
+              post = $('#IsMaintain').val();
+            if (postis == "是") {
+                $("#IsMaintaingrous").show();
+                if (post == "已安排") {
+                    $("#lista").show();
+                    $("#label_MaintainDate").show();
+                }
+                else {
+                    $("#lista").hide();
+                    $("#label_MaintainDate").hide();
+                }
+            }
+            else
+            {
+                $("#IsMaintaingrous").hide();
+                $("#lista").hide();
+                $("#label_MaintainDate").hide();
+            }
+        });
+
+         $("#IsMaintain").change(function () {
+                debugger
+                var post = "";
+                post = $('#IsMaintain').val(); console.log(post)
+                if (post == "已安排") {
+                    $("#lista").show();
+                    $("#label_MaintainDate").show();
+                }
+                else {
+                    $("#lista").hide();
+                    $("#label_MaintainDate").hide();
+                }
+            });
+
+            //返回
+        $("#btnBack").bind("click", function(e) {
+            //XPage.GoTo(e.target, "@Url.Action("Index")");
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+           //返回
+        $("#btnSetMotorCadeName").bind("click", function(e) {
+            //XPage.GoTo(e.target, "@Url.Action("Index")");
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+        //查看位置
+        function mapModel() {
+            var CarNum = $("#CarNum").val();
+            var TERMINALS_ID = $("#TERMINALS_ID").val();
+            //alert("查看位置！" + TERMINALS_ID);
+            parent.layer.open({
+                title: "查看【" + CarNum+"】位置",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/XJData/Map?TERMINALS_ID=' + TERMINALS_ID],
+                area: ['75%', '75%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                }
+            });
+        }
+
+        //根据联系人获取联系人电话
+        function GetTelNumber(value) {
+            var id = $("#CarNum").val();
+            //alert(id + value);
+            $.ajax({
+                url: "/XJData/GetTelNumber?id=" + id + "&value=" + value,    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                //data: { "id": "value" },    //参数值
+                type: "Post",   //请求方式
+                success: function (req) {
+                    //请求成功时处理
+                    console.log("联系人电话：" + req);
+                    $("#thisDriverTel").val(req);
+                    if (req != "") {
+
+                    } else {
+                        layer.msg('此联系人不存在联系方式！');
+                    }
+                },
+
+            });
+        }
+
+        //故障描述
+        $("#FaultDescription").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { faultDescription: "故障描述" },
+            effectiveFields: ["faultDescription"],
+            getDataMethod: "url",
+            url: "/FaultDescription/GetFaultDescription?keywords=",
+            idField: "id",
+            keyField: "faultDescription"
+        }).on('onSetSelectValue', function (e, data) {
+            console.log(data);
+            console.log(data.id);
+        }).on('onUnsetSelectValue', function () {
+        });
+
+        //维护区域
+        $("#Area").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "维护区域" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=WHArea&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+            console.log(data);
+            console.log(data.id);
+
+        }).on('onUnsetSelectValue', function () {
+        });
+
+        //获取责任人（用户表）
+        $("#PersonLiable").bsSuggest({
+                allowNoKeyword: true,
+                multiWord: true,
+                showHeader: true,
+                effectiveFieldsAlias: { realName: "技服人员姓名" },
+                effectiveFields: ["realName"],
+                getDataMethod: "url",
+            url: "/TypeGroup/GetListWithTypeCode_UserJF?RealName=",
+                idField: "typeCode",
+                keyField: "realName"
+        }).on('onSetSelectValue', function (e, data) {//点击下拉框值时触发
+                console.log(data);
+                console.log(data.id);
+            }).on('onUnsetSelectValue', function () {
+                console.log("没有选择");
+            });
+
+        //获取技服1人员名称
+        $("#JFOne").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { realName: "技服人员姓名" },
+            effectiveFields: ["realName"],
+            getDataMethod: "url",
+            url: "/TypeGroup/GetListWithTypeCode_UserJF?RealName=",
+            idField: "typeCode",
+            keyField: "realName"
+        }).on('onSetSelectValue', function (e, data) {//点击下拉框值时触发
+            console.log(data);
+            console.log(data.id);
+        }).on('onUnsetSelectValue', function () {
+            console.log("没有选择");
+        });
+
+        //获取技服2人员名称
+        $("#JFTwo").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { realName: "技服人员姓名" },
+            effectiveFields: ["realName"],
+            getDataMethod: "url",
+            url: "/TypeGroup/GetListWithTypeCode_UserJF?RealName=",
+            idField: "typeCode",
+            keyField: "realName"
+        }).on('onSetSelectValue', function (e, data) {//点击下拉框值时触发
+            console.log(data);
+            console.log(data.id);
+        }).on('onUnsetSelectValue', function () {
+            console.log("没有选择");
+        });
+
+        //变更车队电话
+        function SetMotorCadeName(id) {
+            var MotorCadeTel = $("#MotorCadeTel").val();
+            //if (MotorCadeTel == "") {
+            //    layer.msg('此车队不存在联系方式！');
+            //    $("#MotorCadeBtn").attr("disabled", "true");//不可点击
+            //    $("#MotorCadeBtn").css({ 'background-color': 'gray' });
+            //}
+            //} else {
+                parent.layer.open({
+                    title: "变更车队电话",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/XJData/SetMotorCadeName?id=' + id],
+                    area: ['60%', '60%'],
+                    success: function (layero, index) {
+                        layer.iframeAuto(index);
+                    },
+                    //关闭了后执行我
+                    end: function () {
+                        //alert("关闭了后执行我！");//单独刷新文本框
+                        var title = "车队";
+                        $.ajax({
+                            url: 'GetTel?id=' + id + "&title=" + title,    //请求的url地址
+                            dataType: "json",   //返回格式为json
+                            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                            type: "GET",   //请求方式
+                            success: function (req) {
+                                //请求成功时处理
+                                console.log("返回值：" + req);
+                                $("#MotorCadeTel").val(req);
+                            },
+                        });
+
+                    }
+                });
+        }
+        //变更老板电话
+        function SetXJUserBossTel(id) {
+            var BossTel = $("#BossTel").val();
+            //if (BossTel == "") {
+            //    layer.msg('此老板不存在联系方式！');
+            //    $("#BossBtn").attr("disabled", "true");//不可点击
+            //    $("#BossBtn").css({ 'background-color': 'gray' });
+            //} else { }
+                parent.layer.open({
+                    title: "变更老板电话",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/XJData/SetXJUserTel?id=' + id],
+                    area: ['60%', '60%'],
+                    success: function (layero, index) {
+                        layer.iframeAuto(index);
+                    },
+                    //关闭了后执行我
+                    end: function () {
+                        //alert("关闭了后执行我！");//单独刷新文本框
+                        var title = "老板";
+                        $.ajax({
+                            url: 'GetTel?id=' + id + "&title=" + title,    //请求的url地址
+                            dataType: "json",   //返回格式为json
+                            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                            type: "GET",   //请求方式
+                            success: function (req) {
+                                //请求成功时处理
+                                console.log("返回值：" + req);
+                                $("#BossTel").val(req);
+                            },
+                        });
+
+                    }
+                });
+
+        }
+        //变更司机电话
+        function SetDriverTel(id) {
+            var DriverTel = $("#DriverTel").val();
+
+            var id = $("#MotorCadeInfoId_id").val();
+            var id1 = $("#CarNum").val();
+            var CarNum=id1
+            var id2 = $("#CarAbnormal").val();
+            //if (DriverTel == "") {
+            //    layer.msg('此司机不存在联系方式！');
+            //    $("#DriverBtn").attr("disabled", "true");//不可点击
+            //    $("#DriverBtn").css({ 'background-color': 'gray' });
+            //} else { }
+                parent.layer.open({
+                    title: "变更司电话",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/XJData/SetDriverTel?id=' + id+"&id1="+id1+"&id2="+id2],
+                    area: ['60%', '60%'],
+                    success: function (layero, index) {
+                        layer.iframeAuto(index);
+                    },
+                    //关闭了后执行我
+                    end: function () {
+                        //alert("关闭了后执行我！");//单独刷新文本框
+                        var title = "司机";
+
+                        $.ajax({
+                            url: 'GetTel?id=' + id + "&title=" + title+"&CarNum=" + CarNum,    //请求的url地址
+                            dataType: "json",   //返回格式为json
+                            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                            type: "GET",   //请求方式
+                            success: function (req) {
+                                //请求成功时处理
+                                console.log("返回值：" + req);
+                                $("#DriverTel").val(req);
+                            },
+                        });
+
+                    }
+                });
+
+
+
+        }
+
+        //查看车队历史联系人
+        function SelectMotorCadeName() {
+            var MotorCadeInfoId = $("#MotorCadeInfoId_id").val();
+            parent.layer.open({
+                title: "车队历史联系人信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/XJData/SelectMotorCadeName?id=' + MotorCadeInfoId],
+                area: ['80%', '60%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                }
+            });
+        }
+
+        //查看历史车辆联系
+        function SelectDriver() {
+            var MotorCadeInfoId = $("#MotorCadeInfoId_id").val();
+             var CarNum = $("#CarNum").val();
+            parent.layer.open({
+                title: "司机历史联系信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                  content: ['/XJData/SelectDriver?id=' + MotorCadeInfoId+"&CarNum=" + CarNum],
+                //content: ['/XJData/SelectDriver?id=' + MotorCadeInfoId+"&CarNum=" + CarNum],
+                area: ['80%', '60%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                }
+            });
+            }
+
+          //查看巡检用户老板联系方式
+        function SelectXJUser() {
+            var MotorCadeInfoId = $("#MotorCadeInfoId_id").val();
+            parent.layer.open({
+                title: "老板历史联系信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/XJData/SelectXJUser?id=' + MotorCadeInfoId],
+                area: ['80%', '60%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                }
+            });
+            }
+
+        //维护日期
+        $('#MaintainDate').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        $(document).ready(function () {
+            var id = $("#MotorCadeInfoId_id").val();
+             var CarNum = $("#CarNum").val();
+             var title = "司机";
+                        $.ajax({
+                            url: 'GetTel?id=' + id + "&title=" + title+"&CarNum=" + CarNum,    //请求的url地址
+                            dataType: "json",   //返回格式为json
+                            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                            type: "GET",   //请求方式
+                            success: function (req) {
+                                //请求成功时处理
+                                console.log("返回值：" + req);
+                                $("#DriverTel").val(req);
+                            },
+                        });
+        });
+
+
+        function FaultDescriptionOnChang() {
+            var aaa = $("#FaultDescription").val();
+
+            if (aaa == "") {
+                alert("也是空");
+                $("#FaultDescription").focus();
+            }
+
+
+        };
+
+
+        //表单校验
+         function checkData() {
+            // console.log("正在校验表单...");
+            // debugger
+            // if ($("#thisDriverTel").val() == "" || $("#thisDriverTel").val() == null || $("#thisDriverTel").val() == "undefined")
+            // {
+            //     layer.msg("请选择联系电话");
+            //     $("#thisDriverTel").focus();
+            //    return false;
+            //}
+            // if ($("#CommunicationSituation").val() == "" || $("#CommunicationSituation").val() == null || $("#CommunicationSituation").val() == "undefined")
+            // {
+            //     layer.msg("请输入沟通情况");
+            //     $("#CommunicationSituation").focus();
+            //    return false;
+            //}
+            // if ($("#IsFollow").val() == "" || $("#IsFollow").val() == null || $("#IsFollow").val() == "undefined")
+            // {
+            //     layer.msg("请选择是否需要维护");
+            //     $("#IsFollow").focus();
+            //    return false;
+            // }
+            // if ($("#FaultDescription").val() == "")
+            // {
+            //     layer.msg("故障描述不可为空！");
+            //     $("#FaultDescription").focus();
+            //     return false;
+            // }
+
+         }
+
+
+    </script>
+}

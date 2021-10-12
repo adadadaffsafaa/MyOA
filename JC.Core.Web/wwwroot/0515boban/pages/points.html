@@ -1,0 +1,125 @@
+<template>
+    <div class="page toobar_n">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">驾照查分</div>
+
+            </div>
+        </div>
+        
+
+
+        <div class="page-content tab tab-active acc">
+            <div class="acc_h2"><img src="./img/poin.png" alt="" class="tab_img"></div>
+            <style>
+                .acc .list {
+                    margin: 8px 0;
+                }
+            </style>
+
+            <div class="list inline-labels no-hairlines-md">
+
+                <ul>
+                    <li>
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">车主姓名</div>
+                                <div class="item-after"><input type="text" placeholder="请输入车主姓名" class="text_right" /></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">驾驭证号 <img src="./img/icon_ti.png" alt="" width="15" height="15" class="popover-open" data-popover=".popover-pion1"></div>
+                                <div class="item-after"><input type="text" placeholder="驭证号完整15或18位数" class="text_right" /></div>
+                            </div>
+                        </div>
+                        <!--提示层--><div class="popover popover-pion1 imgw popover-close" style="width:97%"><img src="./img/pion_a.jpg" alt=""></div>
+                    </li>
+                    <li>
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">档案编号 <img src="./img/icon_ti.png" alt="" width="15" height="15" class="popover-open" data-popover=".popover-pion2"></div>
+                                <div class="item-after"><input type="text" placeholder="档案编号完整12位数" class="text_right" /></div>
+                            </div>
+                        </div>
+                        <!--提示层--><div class="popover popover-pion2 imgw popover-close" style="width:97%"><img src="./img/pion_b.jpg" alt=""></div>
+                    </li>
+                    <li>
+                        <a class="item-link smart-select smart-select-init">
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title" style="width:60%">初次领证日期</div>
+                                    <div class="item-after" style="width:40%"><input type="text" placeholder="请选择初次领证日期" readonly="readonly" id="demo-calendar-default1" class="text_right" /></div>
+                                </div>
+                            </div>
+
+                        </a>
+
+                    </li>
+
+
+                </ul>
+                <div class="blan15"></div>
+                <ul>
+
+                    <li>
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">清分周期提醒服务</div>
+                                <div class="item-after">
+                                    <label class="toggle toggle-init">
+                                        <input type="checkbox" checked="">
+                                        <span class="toggle-icon"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">驾驭证绑定手机号</div>
+                                <div class="item-after"><input type="text" placeholder="请输入手机号码" class="text_right" /></div>
+                            </div>
+                        </div>
+                    </li>
+
+
+
+                </ul>
+
+            </div>
+
+
+
+
+            <div class="explain">
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;支持全国驾照查分，数据来源当地交管局，当天扣分情况可能会有延迟
+            </div>
+            
+
+            <div class="statement">
+
+                <button class="col button button-large button-raised button-fill">保存并查询</button>
+                <div class="blan15 clear"></div>
+                <img src="./img/checked.png"> <span>温馨提示：点击保存并查询即表示同意 <a href="#" class="popover-open">用户服务协议</a> 请正确填写您的车辆信息，以免下错单。</span> <div class="clear"></div>
+            </div>
+
+        </div>
+
+    </div>
+</template>
+
+

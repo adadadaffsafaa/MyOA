@@ -1,0 +1,116 @@
+@model JC.Core.Models.XJData.AbnormalRecordDto
+
+@{
+    ViewBag.Title = "添加";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>添加</h5>
+            <div class="ibox-tools">
+                <a class="collapse-link">
+                    <i class="fa fa-chevron-up"></i>
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            <form asp-controller="AbnormalRecord" asp-action="Add" class="form-horizontal" method="POST">
+                				<div class="form-group">
+					<label class="col-sm-3 control-label" asp-for="MaintainDataID"></label>
+					<div class="col-sm-8">
+						<input asp-for="MaintainDataID" class="form-control" placeholder="维护跟进表id" />
+						<span asp-validation-for="MaintainDataID"></span>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label class="col-sm-3 control-label" asp-for="CarNum"></label>
+					<div class="col-sm-8">
+						<input asp-for="CarNum" class="form-control" placeholder="车牌号" />
+						<span asp-validation-for="CarNum"></span>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label class="col-sm-3 control-label" asp-for="FaultType"></label>
+					<div class="col-sm-8">
+						<input asp-for="FaultType" class="form-control" placeholder="故障类型" />
+						<span asp-validation-for="FaultType"></span>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label class="col-sm-3 control-label" asp-for="AbnormalType"></label>
+					<div class="col-sm-8">
+						<input asp-for="AbnormalType" class="form-control" placeholder="异常类型" />
+						<span asp-validation-for="AbnormalType"></span>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label class="col-sm-3 control-label" asp-for="AbnormalSituation"></label>
+					<div class="col-sm-8">
+						<input asp-for="AbnormalSituation" class="form-control" placeholder="异常情况" />
+						<span asp-validation-for="AbnormalSituation"></span>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label class="col-sm-3 control-label" asp-for="NexTimeOfAppointment"></label>
+					<div class="col-sm-8">
+						<input asp-for="NexTimeOfAppointment" class="form-control" placeholder="下次预约时间" />
+						<span asp-validation-for="NexTimeOfAppointment"></span>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label class="col-sm-3 control-label" asp-for="TechnicalProposal"></label>
+					<div class="col-sm-8">
+						<input asp-for="TechnicalProposal" class="form-control" placeholder="技术建议" />
+						<span asp-validation-for="TechnicalProposal"></span>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label class="col-sm-3 control-label" asp-for="GPSAddress"></label>
+					<div class="col-sm-8">
+						<input asp-for="GPSAddress" class="form-control" placeholder="定位地址" />
+						<span asp-validation-for="GPSAddress"></span>
+					</div>
+				</div>
+
+
+
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-8">
+                        <button class="btn btn-info" type="submit">保存</button>
+                        <button class="btn btn-white" type="button" id="btnBack">返回</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section styles{    
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>    
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script>
+        $("#btnBack").bind("click", function (e) {
+            XPage.GoTo(e.target, "@Url.Action("Index")");
+        });
+    </script>
+}

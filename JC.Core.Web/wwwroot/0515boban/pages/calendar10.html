@@ -1,0 +1,93 @@
+<template>
+    <div class="page">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">我的年检</div>
+            </div>
+        </div>
+        <div class="page-content ">
+            
+          
+            <div class="flacg10">
+                <div class="blan20" style=" height:1.5rem"></div>
+
+                <div class="col text-align-center">
+                    <div class="gauge gauge-init"
+                         data-type="circle"
+                         data-value="0.12"
+                         data-value-text="102"
+                         data-value-text-color="#fff"
+                         data-border-color="#4caf50"
+                         data-label-text="距离年检期天数"
+                         data-label-text-color="#fff"
+                         data-label-font-weight="700"></div>
+                </div>
+                <div class="blan20" style=" height:4rem"></div>
+                <div style="text-align:center;color:#006ef1; line-height:38px; font-size:20px">车辆未进入年检周期 无法办理</div>
+                <div style="text-align:center; color:#808080; line-height:28px;">逾期不办理出事故无法理赔</div>
+                <div style="text-align:center;color:#808080; line-height:28px;">且有扣分罚款、扣车等风险</div>
+                <br>
+                <button class="col button button-fill color-gray" style="line-height:38px; height:38px;">立即办理</button>
+
+
+            </div>
+             
+
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        </div>
+    </div>
+</template>
+<script>
+    return {
+        on: {
+            pageInit: function (e, page) {
+                var self = this;
+                var today = new Date();
+                var app = self.$app;
+                var $ = self.$;
+                // 请选择注册日期
+                self.calendarDefault = app.calendar.create({
+                    inputEl: '#demo-calendar-default',
+                });
+
+
+
+
+
+
+
+            },
+            pageBeforeRemove() {
+                var self = this;
+                self.calendarDefault.destroy();
+
+
+
+
+
+            },
+        },
+    }
+
+</script>

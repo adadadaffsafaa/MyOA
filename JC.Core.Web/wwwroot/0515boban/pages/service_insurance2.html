@@ -1,0 +1,243 @@
+<template>
+    <div class="page toobar_n">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">车辆保险</div>
+
+            </div>
+        </div>
+        <div class="toolbar tabbar tabbar-labels toolbar-bottom btm_fot">
+
+            <a href="/service_insurance/" class="a4">
+               下一步
+            </a>
+            <a class="a5">
+                <img src="./img/kefu.png" alt="" width="28" style="display:block; margin:3px auto;">联系客服
+            </a>
+        </div>
+
+
+        <div class="page-content acc bg-color-white">
+            <div class="acc_h2"><img src="./img/service.png" alt="" class="tab_img"></div>
+
+            <div class="list inline-labels no-hairlines-md">
+                <div class="block-title">业务服务：<span class="lan">车辆保险</span></div>
+                <ul>
+
+                    <li>
+                        <a class="item-link smart-select smart-select-init" data-open-in="sheet">
+                            <select name="mac-windows">
+                                <option value="mac">海口</option>
+                                <option value="windows">三亚</option>
+
+                            </select>
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">投保城市</div><div class="item-after">请选择</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    <li>
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">车牌号码</div>
+                                <div class="item-after"><input type="text" placeholder="自动获取可输入可选" class="text_right"></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <a class="item-link smart-select smart-select-init" data-searchbar="true" data-searchbar-placeholder="搜索">
+                            <select name="fruits">
+                                <optgroup label="大众">
+                                    <option value="apple">上汽大众</option>
+                                    <option value="pineapple">一汽大众</option>
+                                    <option value="pear">大众（进口）</option>
+
+                                </optgroup>
+                                <optgroup label="宝马">
+                                    <option value="apple2">华晨宝马</option>
+                                    <option value="pineapple3">宝马（进口）</option>
+                                    <option value="pear4">宝马M</option>
+
+                                </optgroup>
+                                <optgroup label="奔驰">
+                                    <option value="apple1">北京奔驰</option>
+                                    <option value="pineapple1">福建奔驰</option>
+                                    <option value="pear1">奔驰（进口）</option>
+                                    <option value="pineapple1">梅赛德斯-AMG</option>
+                                    <option value="pear1">梅赛德斯-迈巴赫</option>
+
+                                </optgroup>
+                            </select>
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">品牌车系</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="item-link smart-select smart-select-init" data-open-in="sheet">
+                            <select name="mac-windows">
+                                <option value="mac" selected>2座车辆</option>
+                                <option value="windows">3座车辆</option>
+                                <option value="mac1">4座车辆</option>
+                                <option value="windows1">5座车辆</option>
+                                <option value="mac2">6座车辆</option>
+                                <option value="windows3">7座车辆</option>
+                                <option value="mac4">8座车辆</option>
+
+                            </select>
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">车座位数</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="text_pdri">
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">车架号码 <img src="./img/icon_ti.png" alt="" width="15" height="15" class="popover-open" data-popover=".popover-menu2"></div>
+                                <div class="item-after"><input type="text" placeholder="请选输入车架号码" class="text_right" /></div>
+                            </div>
+                        </div>
+
+
+
+                    </li>
+                    <li class="text_pdri">
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">发动机号 <img src="./img/icon_ti.png" alt="" width="15" height="15" class="popover-open" data-popover=".popover-menu2"></div>
+                                <div class="item-after"><input type="text" placeholder="请选输入发动机号" class="text_right" /></div>
+                            </div>
+                        </div>
+                        <!--提示层--><div class="popover popover-menu2 imgw popover-close" style="width:97%"><img src="./img/pion_c.png" alt=""></div>
+
+
+                    </li>
+                    <li>
+                        <a class="item-link smart-select smart-select-init">
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title" style="width:60%">车辆注册日期 <img src="./img/icon_ti.png" alt="" width="15" height="15" class="popover-open" data-popover=".popover-menu2"></div>
+                                    <div class="item-after" style="width:40%"><input type="text" placeholder="请选择注册日期" readonly="readonly" id="demo-calendar-default" class="text_right" /></div>
+                                </div>
+                            </div>
+
+                        </a>
+
+                    </li>
+
+
+
+
+                    <li>
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">去年未上牌今年续保</div>
+                                <div class="item-after">
+                                    <label class="toggle toggle-init">
+                                        <input type="checkbox">
+                                        <span class="toggle-icon"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">新车上牌</div>
+                                <div class="item-after">
+                                    <label class="toggle toggle-init">
+                                        <input type="checkbox">
+                                        <span class="toggle-icon"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <a class="item-link smart-select smart-select-init" data-open-in="sheet">
+                            <select name="mac-windows">
+                                <option value="mac">1月</option>
+                                <option value="windows">2月</option>
+
+                            </select>
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">到期月份</div><div class="item-after">请选择</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="red">
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title"><label class="checkbox"><input type="checkbox" checked=""><i class="icon-checkbox"></i></label> <span class="lan">报价后自动绑定爱车</span></div>
+
+                            </div>
+                        </div>
+
+                    </li>
+
+
+                </ul>
+
+            </div>
+        </div>
+
+
+    </div>
+</template>
+
+<script>
+  return {
+    on: {
+      pageInit: function(e, page) {
+        var self = this;
+        var today = new Date();
+        var app = self.$app;
+        var $ = self.$;
+        // 请选择注册日期
+        self.calendarDefault = app.calendar.create({
+          inputEl: '#demo-calendar-default',
+          });
+
+
+
+
+
+
+
+      },
+      pageBeforeRemove() {
+        var self = this;
+        self.calendarDefault.destroy();
+
+
+
+
+
+      },
+    },
+    }
+
+</script>
+

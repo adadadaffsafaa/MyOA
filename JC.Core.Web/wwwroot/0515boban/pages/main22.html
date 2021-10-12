@@ -1,0 +1,211 @@
+<template>
+    <div class="page">
+        <div class="navbar" style="overflow:hidden">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title" style=" width:120px">
+
+                    更多栏目
+                </div>
+            </div>
+        </div>
+        <div class="page-content">
+            <div class="blan10"></div>
+            <div class="more">
+                <div class="block-contant">
+                    <a class="grids-grid" href="service_appoin1.html">
+                        <div class="grids-grid-icon"><img src="./img/jpg023.png" alt=""></div>
+                        <p class="grids-grid-label">跟进记录</p>
+                    </a>
+                    <a class="grids-grid" href="service_rescue.html">
+                        <div class="grids-grid-icon"><img src="./img/icon-s-16.png" alt=""></div>
+                        <p class="grids-grid-label">商机</p>
+                    </a>
+                    <a class="grids-grid" rel="service_violation" href="service_violation.html">
+                        <div class="grids-grid-icon"><img src="./img/icon-y-58.png" alt=""></div>
+                        <p class="grids-grid-label">合同</p>
+                    </a>
+                    <a class="grids-grid" href="my-featured.html">
+                        <div class="grids-grid-icon"><img src="./img/jpg028.png" alt=""></div>
+                        <p class="grids-grid-label">联系人</p>
+                    </a>
+                    <a class="grids-grid tab-link" href="/main23/">
+                        <div class="grids-grid-icon"><img src="./img/more.png" alt=""></div>
+                        <p class="grids-grid-label">更多</p>
+                    </a>
+                </div>
+            </div>
+            <div class="blan10"></div>
+            <div class="block-contant">
+                <div class="grids-contant3">
+                    <div class="hk-title">本月个人简报</div>
+                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                        <tbody>
+
+                            <tr>
+                                <td><a href="/tick/" class="tab-link"><img src="img/jpg005.png" alt="" class="fl"><div class="fl"><p>营运办理</p><span>一键搞定 </span></div></a></td>
+                                <td><a href="/points/" class="tab-link"><img src="img/icon-y-10.png" alt="" class="fl"><div class="fl"><p>违障查询</p><span>一键搞定 </span></div></a></td>
+                            </tr>
+                            <tr>
+
+                                <td><a href="/regis/" class="tab-link"><img src="img/jpg003.png" alt="" class="fl"><div class="fl"><p>新车上牌</p><span>一键搞定 </span></div></a></td>
+                                <td><a href="/change/" class="tab-link"><img src="img/jpg001.png" alt="" class="fl"><div class="fl"><p>车辆过户</p><span>一键搞定 </span></div></a></td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+            <div class="blan10"></div>
+            <div class="block-contant">
+                
+                <div class="grids-contant3">
+                    <div class="hk-title">本月公司简报</div>
+                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                        <tbody>
+
+                            <tr>
+                                <td><a href="/tick/" class="tab-link"><img src="img/jpg005.png" alt="" class="fl"><div class="fl"><p>营运办理</p><span>一键搞定 </span></div></a></td>
+                                <td><a href="/points/" class="tab-link"><img src="img/icon-y-10.png" alt="" class="fl"><div class="fl"><p>违障查询</p><span>一键搞定 </span></div></a></td>
+                            </tr>
+                            <tr>
+
+                                <td><a href="/regis/" class="tab-link"><img src="img/jpg003.png" alt="" class="fl"><div class="fl"><p>新车上牌</p><span>一键搞定 </span></div></a></td>
+                                <td><a href="/change/" class="tab-link"><img src="img/jpg001.png" alt="" class="fl"><div class="fl"><p>车辆过户</p><span>一键搞定 </span></div></a></td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        </div>
+        </div>
+</template>
+
+<script>
+    return {
+        on: {
+            pageInit: function (e, page) {
+                var self = this;
+                var today = new Date();
+                var app = self.$app;
+                var $ = self.$;
+                // Default
+                self.calendarDefault = app.calendar.create({
+                    inputEl: '#demo-calendar-default',
+                });
+
+                // With custom date format
+                self.calendarDateFormat = app.calendar.create({
+                    inputEl: '#demo-calendar-date-format',
+                    dateFormat: { weekday: 'long', month: 'long', day: '2-digit', year: 'numeric' },
+                });
+
+                // Date + Time
+                self.calendarDateTime = app.calendar.create({
+                    inputEl: '#demo-calendar-date-time',
+                    timePicker: true,
+                    dateFormat: { month: 'numeric', day: 'numeric', year: 'numeric', hour: 'numeric', minute: 'numeric' },
+                });
+
+                // With multiple values
+                self.calendarMultiple = app.calendar.create({
+                    inputEl: '#demo-calendar-multiple',
+                    dateFormat: { month: 'short', day: 'numeric' },
+                    multiple: true
+                });
+                // Range Picker
+                self.calendarRange = app.calendar.create({
+                    inputEl: '#demo-calendar-range',
+                    rangePicker: true
+                });
+                // Custom modal
+                self.calendarModal = app.calendar.create({
+                    inputEl: '#demo-calendar-modal',
+                    openIn: 'customModal',
+                    header: true,
+                    footer: true,
+                });
+                // Inline with custom toolbar
+                var monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                self.calendarInline = app.calendar.create({
+                    containerEl: '#demo-calendar-inline-container',
+                    value: [new Date()],
+                    renderToolbar: function () {
+                        return '<div class="toolbar calendar-custom-toolbar no-shadow">' +
+                            '<div class="toolbar-inner">' +
+                            '<div class="left">' +
+                            '<a href="#" class="link icon-only"><i class="icon icon-back"></i></a>' +
+                            '</div>' +
+                            '<div class="center"></div>' +
+                            '<div class="right">' +
+                            '<a href="#" class="link icon-only"><i class="icon icon-forward"></i></a>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>';
+                    },
+                    on: {
+                        init: function (c) {
+                            $('.calendar-custom-toolbar .center').text(monthNames[c.currentMonth] + ', ' + c.currentYear);
+                            $('.calendar-custom-toolbar .left .link').on('click', function () {
+                                self.calendarInline.prevMonth();
+                            });
+                            $('.calendar-custom-toolbar .right .link').on('click', function () {
+                                self.calendarInline.nextMonth();
+                            });
+                        },
+                        monthYearChangeStart: function (c) {
+                            $('.calendar-custom-toolbar .center').text(monthNames[c.currentMonth] + ', ' + c.currentYear);
+                        }
+                    }
+                });
+            },
+            pageBeforeRemove() {
+                var self = this;
+                self.calendarDefault.destroy();
+                self.calendarDateFormat.destroy();
+                self.calendarDateTime.destroy();
+                self.calendarMultiple.destroy();
+                self.calendarRange.destroy();
+                self.calendarModal.destroy();
+                self.calendarInline.destroy();
+            },
+        },
+    }
+</script>

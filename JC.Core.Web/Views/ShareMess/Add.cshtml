@@ -1,0 +1,88 @@
+﻿@model JC.Core.Models.ShareMessAddDto
+
+@{
+    ViewBag.Title = "技术心得";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+</style>
+
+<div class="wra-content">
+    <div class="ibox float-e-margins">
+        <div class="box-content_b">
+
+            @using (Html.BeginForm("Add", "ShareMess", FormMethod.Post, new { @class = "form-horizontal", id = "FromAddShareMess" }))
+            {
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">分享人：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <select id="ShareMan" name="ShareMan" class="form-control" placeholder=""></select>
+                        <span asp-validation-for="ShareMan"></span>
+                    </div>
+                    <label class="col-sm-2 control-label">分享时间：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <input type="text" id="ShareDate" name="ShareDate" class="input form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" readonly="readonly" />
+                        <span asp-validation-for="ShareDate"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">故障描述：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.TroubleMess, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.TroubleMess)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">分享内容：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <textarea rows="10" asp-for="ShareMess" class="form-control" placeholder="请填写你要分享的内容..."></textarea>
+                        <span asp-validation-for="ShareMess"></span>
+                    </div>
+                </div>
+
+                <div class="box_btm">
+                    <button class="btn btn-info " type="submit"><i class="fa fa-floppy-o"></i> 保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                    @*<button class="btn btn-danger " type="button" id="btnDel" onclick="delData()"><i class="fa fa-times"></i> 删 除</button>*@
+                </div>
+
+                <input id="ShareMessId" value="@ViewBag.AddID" type="hidden" />
+            }
+
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+
+    <script src="~/js/jquery.validate.js"></script>
+    <script src="~/js/jquery.validate.unobtrusive.js"></script>
+    <script src="~/js/base.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script type="text/javascript">
+        //文档就绪函数
+        $(function () {
+
+            //分享人
+            $('#ShareMan').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                    url: '@Url.Action("GetTypes_User", "TypeGroup")',
+                    dataType: 'json'
+                }
+            });
+
+        });
+         $("#btnBack").bind("click", function(e) {
+            XPage.GoTo(e.target, "@Url.Action("Index")");
+        });
+    </script>
+}

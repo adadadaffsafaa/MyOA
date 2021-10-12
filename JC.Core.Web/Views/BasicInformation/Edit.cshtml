@@ -1,0 +1,330 @@
+@model JC.Core.Models.BasicInformationUpdateDto
+
+@{
+    ViewBag.Title = "编辑";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            @using (Html.BeginForm("Edit", "BasicInformation", FormMethod.Post, new { @class = "form-horizontal", id = "FromBasicInformation" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+                @Html.HiddenFor(m => m.InstallId)
+                @Html.HiddenFor(m => m.CKSIMInfoId)
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallationMode)<span class="red">*</span></label>
+                        <div class="col-sm-4 input-group">
+                            <input asp-for="InstallationMode" class="form-control" />
+                            <span asp-validation-for="InstallationMode"></span>
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarType)<span class="red">*</span></label>
+                        <div class="col-sm-4 input-group">
+                            <input asp-for="CarType" class="form-control" />
+                            <span asp-validation-for="CarType"></span>
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarNum)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", placeholder = "车牌号" })
+                            @Html.ValidationMessageFor(m => m.CarNum)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.SecondCarNum)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.SecondCarNum, new { @class = "form-control", placeholder = "第二车牌号" })
+                            @Html.ValidationMessageFor(m => m.SecondCarNum)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.SelfMadeNumber)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.SelfMadeNumber, new { @class = "form-control", placeholder = "自编号" })
+                            @Html.ValidationMessageFor(m => m.SelfMadeNumber)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CostomerUnit)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CostomerUnit, new { @class = "form-control", placeholder = "客户单位名称" })
+                            @Html.ValidationMessageFor(m => m.CostomerUnit)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CostomerType)</label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.CostomerType, new { @class = "form-control", placeholder = "客户类型" })
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                            </div>
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.SimID)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.SimID, new { @class = "form-control", placeholder = "SIM 卡号" })
+                            @Html.ValidationMessageFor(m => m.SimID)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.TerminalID)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.TerminalID, new { @class = "form-control", placeholder = "车载号" })
+                            @Html.ValidationMessageFor(m => m.TerminalID)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FrameNumber)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.FrameNumber, new { @class = "form-control", placeholder = "车架号" })
+                            @Html.ValidationMessageFor(m => m.FrameNumber)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MotorCade)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.MotorCade, new { @class = "form-control", placeholder = "隶属车队" })
+                            @Html.ValidationMessageFor(m => m.MotorCade)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EquipmentName)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.EquipmentName, new { @class = "form-control", placeholder = "设备名称" })
+                            @Html.ValidationMessageFor(m => m.EquipmentName)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallDate)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <input id="InstallDate" name="InstallDate" class="form-control" value="@Model.InstallDateStr" />
+                        </div>
+                        @Html.HiddenFor(m => m.DepartmentId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.DepartmentName)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <select id="DepartmentName" name="DepartmentName" class="form-control">
+                                @if (Model.DepartmentName != null)
+                                {
+                                    <option value="@Model.DepartmentName" selected="selected">@Model.DepartmentName</option>
+                                }
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.DepartmentNameExt)
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        @Html.HiddenFor(m => m.BusinessId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Business)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <select id="Business" name="Business" class="form-control">
+                                @if (Model.Business != null)
+                                {
+                                    <option value="@Model.Business" selected="selected">@Model.Business</option>
+                                }
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.BusinessExt)
+                        @Html.HiddenFor(m => m.FirstSignerId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigner)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <select id="FirstSigner" name="FirstSigner" class="form-control">
+                                @if (Model.FirstSigner != null)
+                                {
+                                    <option value="@Model.FirstSigner" selected="selected">@Model.FirstSigner</option>
+                                }
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.FirstSignerExt)
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigningTime)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <input id="FirstSigningTime" name="FirstSigningTime" class="form-control" value="@Model.FirstSigningTimeStr" />
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContactMode)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.ContactMode, new { @class = "form-control", placeholder = "车主联系方式" })
+                            @Html.ValidationMessageFor(m => m.ContactMode)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFee)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.ServiceFee, new { @type = "number", @class = "form-control", placeholder = "服务费" })
+                            @Html.ValidationMessageFor(m => m.ServiceFee)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFeeUnit)<span class="red">*</span></label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.ServiceFeeUnit, new { @class = "form-control", placeholder = "服务费单位" })
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PaymentMode)<span class="red">*</span></label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.PaymentMode, new { @class = "form-control", placeholder = "缴费方式" })
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                            </div>
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallFee)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.InstallFee, new { @type = "number", @class = "form-control", placeholder = "安装费" })
+                            @Html.ValidationMessageFor(m => m.InstallFee)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ThisTimePayDate)</label>
+                        <div class="col-sm-4">
+                            <input id="ThisTimePayDate" name="ThisTimePayDate" class="form-control" value="@Model.ThisTimePayDateStr" />
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextTimePayDate)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <input id="NextTimePayDate" name="NextTimePayDate" class="form-control" value="@Model.NextTimePayDateStr" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.LastPayDate)</label>
+                        <div class="col-sm-4">
+                            <input id="LastPayDate" name="LastPayDate" class="form-control" value="@Model.LastPayDateStr" />
+                        </div>
+
+                        @Html.HiddenFor(m => m.EntryBusinessId)
+                        <label class="col-sm-2 control-label" hidden>@Html.LabelFor(m => m.EntryBusiness)<span class="red">*</span></label>
+                        <div class="col-sm-4" hidden>
+                            <select id="EntryBusiness" name="EntryBusiness" class="form-control">
+                                @if (Model.EntryBusiness != null)
+                                {
+                                    <option value="@Model.EntryBusiness" selected="selected">@Model.EntryBusiness</option>
+                                }
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.EntryBusinessExt)
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.UseState)</label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.UseState, new { @class = "form-control", placeholder = "使用状态" })
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.UseStateDate)</label>
+                        <div class="col-sm-4">
+                            <input id="UseStateDate" name="UseStateDate" class="form-control" value="@Model.UseStateDateStr" />
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MarketFee)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.MarketFee, new { @class = "form-control", placeholder = "市场费" })
+                            @Html.ValidationMessageFor(m => m.MarketFee)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">平台名称</label>
+                        <div class="col-sm-8">
+                            <div id="checkbox_list">
+
+                            </div>
+                            @Html.HiddenFor(m => m.PlatformType)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Remarks)</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "备注", rows = "7" })
+                            @Html.ValidationMessageFor(m => m.Remarks)
+                        </div>
+                    </div>
+                </div>
+                @Html.HiddenFor(m => m.IsOnAccount)
+                @Html.HiddenFor(m => m.IsRead)
+                @Html.HiddenFor(m => m.Remarks)
+                @Html.HiddenFor(m => m.CheckStatus)
+                @Html.HiddenFor(m => m.CreateDateTime)
+                @Html.HiddenFor(m => m.Creator)
+                @Html.HiddenFor(m => m.OldContent)
+                <div style="margin-bottom:165px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnSave"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/Finance/BasicInformation.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Finance/BasicInformation.min.js" asp-append-version="true"></script>
+    </environment>
+}

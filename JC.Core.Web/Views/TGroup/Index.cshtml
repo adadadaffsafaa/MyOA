@@ -1,0 +1,175 @@
+
+@{
+    ViewBag.Title = "列表首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<style type="text/css">
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="btnAdd" type="button" class="btn btn-info " onclick="addModel()"><i class="fa fa-plus"></i>添加</button>
+                <button id="btnEdit" type="button" class="btn btn-info " onclick="editModel()"><i class="fa fa-pencil"></i> 编辑</button>
+                <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                    <i class="fa fa-remove"></i><span class="bold">删除</span>
+                </button>
+                <input id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />
+                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>
+            </div>
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        function addModel() {
+            parent.layer.open({
+                title: "添加分组",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/TGroup/Add'],
+                shadeClose: true,
+                area: ['70%', '75%'],
+                //是否显示右上角关闭图标，默认为1，显示
+                closeBtn: 1,
+                end: function () {
+                    //layer.msg("关闭窗口触发！");
+                    $("#table_list").trigger("reloadGrid");
+                },
+            });
+        }
+
+        function editModel() {
+            var row = JucheapGrid.GetData();
+            if (row != null) {
+                parent.layer.open({
+                    title: "编辑分组",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/TGroup/edit?id=' + row.id],
+                    area: ['70%', '75%'],
+                    closeBtn: 1,
+                    end: function () {
+                        $("#table_list").trigger("reloadGrid");
+                    }
+                });
+            } else {
+                parent.layer.alert("请选择要编辑的数据");
+            }
+        }
+
+        function delData() { //删除
+            XPage.DelData("@Url.Action("Delete")");
+        }
+
+        function searchData() { //搜索
+            var json = {
+                keywords: $("#txtSearchKey").val()
+            };
+            XPage.Search(json);
+        }
+
+        $(document).ready(function() {
+            var config = {
+                title: '列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '组名称', '父组名称', '组描述', '创建者', '添加时间','更新人','更新时间'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'groupName', index: 'groupName', width: 60 },
+                    { name: 'parentGroupName', index: 'parentGroupName', width: 60 },
+		            { name: 'description', index: 'description', width: 200 },
+		            { name: 'creator', index: 'creator', width: 60 },
+                    {
+                        name: 'createDateTime',
+                        index: 'createDateTime',
+                        width: 120,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' }
+                    },
+                    { name: 'updater', index: 'updater', width: 60 },
+                    {
+                        name: 'updateTime',
+                        index: 'updateTime',
+                        width: 120,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' }
+                    }
+                ],
+                subGrid: true, // (1)开启子表格支持
+                subGridRowExpanded: function (subgrid_id, row_id) {  // (2)子表格容器的id和需要展开子表格的行id，将传入此事件函数  
+                    var subgrid_table_id;
+                    subgrid_table_id = subgrid_id + "_t";   // (3)根据subgrid_id定义对应的子表格的table的id  
+
+                    var subgrid_pager_id;
+                    subgrid_pager_id = subgrid_id + "_pgr"  // (4)根据subgrid_id定义对应的子表格的pager的id  
+
+                    // (5)动态添加子报表的table和pager   
+                    $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "' class='scroll'></table><div id='" + subgrid_pager_id + "' class='scroll'></div>");
+
+                    // (6)创建jqGrid对象   
+                    $("#" + subgrid_table_id).jqGrid({
+                        rownumbers: true,  //显示序列号
+                        rownumWidth: 50,　　//序号列宽
+                        url: "/UsersGroupRelation/GetListWithPager?GroupId=" + row_id,  // (7)子表格数据对应的url，注意传入的contact.id参数  
+                        datatype: "json",
+                        colNames: ['编号', '真实姓名'],
+                        colModel: [
+                            { name: "id", index: "id", width: 180, key: true, hidden: true},
+                            { name: "usersName", index: "usersName", width: 580 }
+                        ],
+                        styleUI: 'Bootstrap',
+                        prmNames: { search: "search" },
+                        pager: subgrid_pager_id,
+                        viewrecords: true,
+                        height: "100%",
+                        rowNum: 5
+                    });
+                }
+            };
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+        });
+    </script>
+}

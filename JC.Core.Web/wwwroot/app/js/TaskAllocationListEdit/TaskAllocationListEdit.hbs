@@ -1,0 +1,60 @@
+
+<div class="blank9 "></div>
+<div class="page-content TaskAllocationListEdit-form">
+    <form id="TaskAllocationListEditForm" name="TaskAllocationListEditForm">
+
+        <div class="list inline-labels no-hairlines-md">
+            <ul class="corlor_grey">
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">客户名称</div>
+                        <div class="item-input-wrap">
+                            <input type="text" id="CostomerName" name="CostomerName" placeholder="客户名称" value="{{hk}}">
+                        </div>
+                    </div>
+                </li>
+                <li class="item-content item-input">
+
+                    <div class="item-inner">
+                        <div class="item-title item-label">车牌号</div>
+                        <div class="item-input-wrap">
+                            <input type="text" id="CarNum" name="CarNum" placeholder="车牌号" value="{{car}}">
+                        </div>
+                    </div>
+                </li>
+
+                
+                <li>
+                    <!-- Open In Popover -->
+                    <a class="item-link smart-select smart-select-init" data-open-in="popover">
+                        <select id="DutyManValue" name="DutyManValue" multiple maxlength="3">
+                            {{#each GetJFperson}}
+								<option value="{{realName}}">{{realName}}</option>
+                            {{/each}}
+                        </select>
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">技服</div>
+                            </div>
+                        </div>
+						<input type="hidden" id="DutyMan" name="DutyMan">
+                    </a>
+                </li>
+            </ul>
+
+            <div class="blank9"></div>
+
+
+        </div>
+    </form>
+</div>
+<p class="pd10">
+    <a class="col button button-large button-raised button-fill item-link-Edit">
+        提 交
+    </a>
+
+</p>
+
+
+

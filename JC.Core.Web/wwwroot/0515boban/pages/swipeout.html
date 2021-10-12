@@ -1,0 +1,271 @@
+<template>
+    <div class="page">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">我的订单</div>
+                <div class="right">
+                    <a class="link icon-only searchbar-enable" data-searchbar=".searchbar-demo">
+                        <i class="icon f7-icons if-not-md">search</i>
+                        <i class="icon material-icons md-only">search</i>
+                    </a>
+                </div>
+                <form data-search-container=".search-list" data-search-in=".item-title" class="searchbar searchbar-expandable searchbar-demo searchbar-init">
+                    <div class="searchbar-inner">
+                        <div class="searchbar-input-wrap">
+                            <input type="search" placeholder="Search" />
+                            <i class="searchbar-icon"></i>
+                            <span class="input-clear-button"></span>
+                        </div>
+                        <span class="searchbar-disable-button if-not-aurora">取消</span>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="toolbar toolbar-top tabbar">
+            <div class="toolbar-inner">
+                <a href="#tab-a1" class="tab-link tab-link-active">
+                    全部
+                </a>
+                <a href="#tab-a2" class="tab-link">
+                    待付款
+                </a>
+                <a href="#tab-a3" class="tab-link">
+                    服务中
+                </a>
+                <a href="#tab-a4" class="tab-link">
+                    已完成
+                </a>
+                <a href="#" class="button-raised button-fill panel-open" data-panel="right">
+                    <img src="./img/sarch.png" width="15" height="15">
+                </a>
+            </div>
+        </div>
+        <div class="fab fab-right-bottom fab-morph" data-morph-to=".toolbar.fab-morph-target">
+            <a href="#" class="">
+                <img src="./img/jpg0151.png" alt="" width="100%">
+
+            </a>
+        </div>
+        <div class="tabs">
+            <div id="tab-a1" class="page-content tab tab-active">
+                <div class="searchbar-backdrop"></div>
+                <div class="list simple-list searchbar-not-found">
+                    <ul>
+                        <li>没有查询结果</li>
+                    </ul>
+                </div>
+
+                <div class="list_dh search-list searchbar-found">
+                    <ul>
+
+                        <li>
+                            
+                            <div class="card item-title">
+                                <a href="/dialog/" class="item-link item-content">
+                                    <div class="card-header1">
+                                        <label class="plate">琼A32560</label><font>待付款</font>
+                                    </div>
+                                    <div class="card-content card-content-padding">
+                                        <p class="f">订单编号：<span>01202003</span></p>
+                                        <p class="f">服务项目：<span>车辆年检</span></p>
+                                        <p class="f">下单时间：<span>2020-03-24 20:32:50</span></p>
+                                        <p class="f">剩30分26秒 系统自动取消订单</p>
+										<p class="f">订单金额：<span class="red">￥100.00</span>
+                                    </div>
+                                </a>
+                                    <div class="card-footer_n"><div class="ok-pink ">支付订单</div><div class="cancel-pink">取消订单</div></div>
+                            </div>
+
+
+                           
+                        </li>
+                        <li>
+                           
+                            <div class="card item-title">
+                                <a href="/dialog/" class="item-link item-content">
+                                    <div class="card-header1">
+                                        <label class="plate">琼A32560</label><font>等待报价</font>
+                                    </div>
+                                    <div class="card-content card-content-padding">
+                                        <p class="f">订单编号：<span>01202003</span></p>
+                                        <p class="f">服务项目：<span>车辆年检</span></p>
+                                        <p class="f">下单时间：<span>2020-03-24 20:32:50</span></p>
+                                        <p class="f">客服人员将在24小时内与您联系！<span class="red">后台配置</span></p>
+
+                                    </div>
+                                </a>
+                                    <div class="card-footer_n"><div class="cancel-pink">取消订单</div></div>
+                            </div>
+
+
+                            
+                        </li>
+                        <li>
+                           
+                            <div class="card item-title">
+                                <a href="/dialog/" class="item-link item-content">
+                                    <div class="card-header1">
+                                        <label class="plate">琼A32560</label><font>服务中</font>
+                                    </div>
+                                    <div class="card-content card-content-padding">
+                                        <p class="f">订单编号：<span>01202003</span></p>
+                                        <p class="f">服务项目：<span>车辆年检</span></p>
+                                        <p class="f">下单时间【详情查看】：<span>2020-03-24 20:32:50</span></p>
+                                        <p class="f">付款时间【详情查看】：<span>2020-03-24 20:32:50</span></p>
+										<p class="f">系统正在为您预约中....或 请您于2020-03-24 20:32:50 至海口市XXX进行办理！逾期将要重新排队！</p>
+										
+										<p class="f">总价：￥100.00,优惠￥0.00,实付款￥100.00 </p>
+                                    </div>
+                                </a>
+                                    <div class="card-footer_n"><div class="cancel-pink">申请退单</div><div class="cancel-pink">咨询客服</div></div>
+                            </div>
+
+
+                            
+                        </li>
+                    </ul>
+
+                </div>
+            </div>
+            <div id="tab-a2" class="page-content tab list_dh">
+                <ul>
+
+
+                    <li>
+                       
+                        <div class="card item-title">
+                            <a href="/dialog/" class="item-link item-content">
+                                <div class="card-header1">
+                                    <label class="plate">琼A32560</label><font>待付款</font>
+                                </div>
+                                <div class="card-content card-content-padding">
+                                    <p class="f">订单编号：<span>01202003</span></p>
+                                    <p class="f">服务项目：<span>车辆年检</span></p>
+                                    <p class="f">下单时间：<span>2020-03-24 20:32:50</span></p>
+                                    <p class="f">过期时间：<span>2020-03-24 20:32:50</span></p>
+
+                                </div>
+                            </a>
+                                <div class="card-footer_n"><span class="red">￥100.00</span><div class="ok-pink ">支付订单</div><div class="cancel-pink">取消订单</div></div>
+                        </div>
+
+
+                        
+                    </li>
+
+                </ul>
+            </div>
+            <div id="tab-a3" class="page-content tab list_dh">
+                <ul>
+
+
+                    <li>
+                        <a href="/dialog/" class="item-link item-content">
+                            <div class="card item-title">
+                                <div class="card-header1">
+                                    <label class="plate">琼A32560</label><font>服务中</font>
+                                </div>
+                                <div class="card-content card-content-padding">
+                                    <p class="f">订单编号：<span>01202003</span></p>
+                                    <p class="f">服务项目：<span>车辆年检</span></p>
+                                    <p class="f">下单时间：<span>2020-03-24 20:32:50</span></p>
+                                    <p class="f">付款时间：<span>2020-03-24 20:32:50</span></p>
+
+
+                                </div>
+                                <div class="card-footer_n"><span class="red">￥100.00</span><div class="cancel-pink">申请退单</div></div>
+                            </div>
+
+
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+            <div id="tab-a4" class="page-content tab list_dh">
+                <ul>
+
+
+                    <li>
+                        <a href="/dialog/" class="item-link item-content">
+                            <div class="card item-title">
+                                <div class="card-header1">
+                                    <label class="plate">琼A32560</label><font>已完成</font>
+                                </div>
+                                <div class="card-content card-content-padding">
+                                    <p class="f">订单编号：<span>01202003</span></p>
+                                    <p class="f">服务项目：<span>车辆年检</span></p>
+                                    <p class="f">下单时间：<span>2020-03-24 20:32:50</span></p>
+                                    <p class="f">完成时间：<span>2020-03-24 20:32:50</span></p>
+
+
+                                </div>
+                                <div class="card-footer_n"><span class="red">￥100.00</span><div class="cancel-pink">删除订单</div></div>
+                            </div>
+
+
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+        <div class="panel panel-right panel-cover panel-resizable panel-init dowebok">
+            <h1>筛选</h1>
+            <div class="mdui_cen" id="cphdlb" style=" overflow-y: auto;">
+                <div class="blan18"></div>
+                <h2>订单类型</h2>
+
+                <ul class="ad">
+
+                    <li><input type="checkbox" name="checkbox" data-labelauty="GPS订单"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="车辆年审"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="车险订单"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="营运证办理"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="违章查询"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="新车辆上牌"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="车辆过户"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="道路救援"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="车辆维修"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="二手车市场"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="退单/售后"></li>
+                </ul>
+                <div class="clear"></div>
+                <h2>订单状态</h2>
+
+                <ul class="ad">
+
+                    <li><input type="checkbox" name="checkbox" data-labelauty="已款"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="已报价"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="已完成"></li>
+
+                </ul>
+                <div class="clear"></div>
+            </div>
+            <div class="div_btm">
+                <button class="col button button-fill color-gray panel-close">取消</button>
+                <button class="col button button-fill color-blue panel-close">确定</button>
+
+            </div>
+        </div>
+    </div>
+</template>
+<script>
+    //复选框美化
+    return {
+        on: {
+
+            pageInit: function () {
+
+                $(':input').labelauty();
+            },
+        }
+    }
+</script>

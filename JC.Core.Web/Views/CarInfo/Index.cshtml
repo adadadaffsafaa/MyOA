@@ -1,0 +1,227 @@
+﻿
+@{
+    ViewBag.Title = "车辆资料";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+@*加上水平滚动条*@
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+</style>
+<div class="clear"></div>
+<div class="wrapper-content">
+    <div class="ibox-content">
+        <div class="tool-div">
+            <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+            <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="~/images/tianjia.png">添加</button>
+            <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+            <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot1()"><i class="fa fa-upload"></i> 导出</button>
+            <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
+            </button>
+            &nbsp;&nbsp;<font style="color:#f00"><b>内容来自：1、本页面直接添加；2、处理巡检数据及维护数据时添加</b></font>
+
+        </div>
+
+        <div id="SelectDiv" style="display: none;">
+            <table>
+                <tr>
+                    @*<td align="right"> 所属单位： </td>
+        <td>
+            <select style="width:200px;" id="SubordinateCompany" name="SubordinateCompany" class="form-control" placeholder="所属单位"></select>
+        </td>*@
+                    <td align="right"> 车牌号：</td>
+                    <td><input id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" /></td>
+
+                    <td align="right"> 客户名称：</td>
+                    <td><input id="CostomerName" name="CostomerName" type="text" class="input form-control" placeholder="" /></td>
+
+                    <td align="right"> 车队名称：</td>
+                    <td><input id="MotorCadeName" name="MotorCadeName" type="text" class="input form-control" placeholder="" /></td>                   
+                   
+                    <td><button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button></td>
+                </tr>
+            </table>
+        </div>        
+
+        <div class="jqGrid_wrapper">
+            <table id="table_list"></table>
+            <div id="pager_list"></div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+        function addModel() {
+            $("#btnAdd").button("loading");
+            window.location.href = "@Url.Action("Add")";
+        }
+
+
+        function editModel(id) {
+            //编辑
+            window.location.href = "@Url.Action("Edit")/" + id;
+        }
+
+        function delData() { //删除
+            XPage.DelData("@Url.Action("Delete")");
+        }
+
+        function searchData() { //搜索
+            var json = {
+                CarNum: $("#CarNum").val(),
+                CostomerName: $("#CostomerName").val(),
+                MotorCadeName: $("#MotorCadeName").val()
+            };
+            XPage.Search(json);
+        }
+
+        //查看操作记录
+        function GetDataLog(ID, CarNum) {
+
+            var rowData = $("#table_list").jqGrid('getRowData', ID);
+            debugger
+            //var ids = jQuery("#table_list").jqGrid('getDataIDs');
+            CarNum = rowData.carNum;
+            console.log("车牌：" + CarNum);
+            if (ID != null) {
+                parent.layer.open({
+                    title: CarNum + "操作记录",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/OperateDataLog/DataLogIndex?modelName=carinfo&entityKey=' + ID + "&carNum=" + CarNum],
+                    area: ['60%', '65%'],
+                });
+            } else {
+                alert("请选择查看记录的数据！");
+            }
+        }
+
+
+
+        $(document).ready(function() {
+            var config = {
+                title: '车辆资料列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键',/* '查看',*/ '编辑', '操作记录','车牌号','自编号','终端ID','SIM卡号', '客户名称', '车队名称', '车队联系人', '老板电话', '业务负责人', '司机电话', '备注'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    //{ name: 'Select', index: 'Select', width: 50, sortable: false },
+                    { name: 'Cancel', index: 'Cancel', width: 50, sortable: false },
+                    { name: 'DataLog', index: 'DataLog', width: 80, sortable: false },
+                    { name: 'carNum', index: 'carNum', width: 80 },
+                    { name: 'carNumber', index: 'carNumber', width: 80 },
+                    { name: 'terminalID', index: 'terminalID', width: 120 },
+                    { name: 'simID', index: 'simID', width: 120 },
+                    { name: 'costomerName', index: 'costomerName', width: 160 },
+                    { name: 'motorCadeInfoName', index: 'motorCadeInfoName', width: 120 },
+                    { name: 'motorCadeTel', index: 'motorCadeTel', width: 140 },
+                    { name: 'bossTel', index: 'bossTel', width: 140 },
+                    { name: 'business', index: 'business', width: 90 },
+                    { name: 'driverTel', index: 'driverTel', width: 140 },
+                    { name: 'remarks', index: 'remarks', width: 160 }
+                ],
+
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        var id = ids[i];
+                        var aaa = id.split("|");
+                        var select = "";
+                        var cancel = "";
+                         var datalog = "";
+
+                          //查看
+                        if ('@ViewBag.Select' == "True") {
+                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
+                        } else {
+                            //动态显示列头
+                            $("#table_list").setGridParam().hideCol("Select");
+                        }
+
+                          //编辑
+                        if ('@ViewBag.Edit' == "True") {
+                            cancel = "<div class=\"btnexit\" onclick=\"editModel('" + aaa[0] + "')\"></div>";
+                        } else {
+                            //动态显示列头
+                            $("#table_list").setGridParam().hideCol("Cancel");
+                        }
+
+                          //操作记录
+                        if ('@ViewBag.DataLog' == "True") {
+                            datalog = "<div class=\"btnPrice\" onclick=\"GetDataLog('" + aaa[0] + "')\"></div>";
+                        } else {
+                            //动态显示列头
+                            $("#table_list").setGridParam().hideCol("DataLog");
+                        }
+
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Cancel: cancel });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { DataLog: datalog });
+
+                    }
+                },
+
+                autoScroll: false,
+                shrinkToFit: false
+            };
+
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+             var add = '@ViewBag.AddRight'
+            if (add == "False") {
+                $("#btnAdd").hide();
+            }
+
+            var del = '@ViewBag.DelRight'
+            if (del == "False") {
+                $("#btnDel").hide();
+            }
+
+            var up = '@ViewBag.UpRight'
+            if (up == "False") {
+                $("#btnUp").hide();
+            }
+
+        });
+    </script>
+}

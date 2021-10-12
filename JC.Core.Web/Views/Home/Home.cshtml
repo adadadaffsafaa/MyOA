@@ -1,0 +1,308 @@
+﻿
+
+@{
+    ViewBag.Title = "系统首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
+
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+@*加上水平滚动条*@
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>首页</h5>
+            <div class="ibox-tools">
+                <a class="collapse-link">
+                    <i class="fa fa-chevron-up"></i>
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            <div class="tool-div">
+                <div id="SelectDiv">
+
+                </div>
+            </div>
+            <div class="mb15"></div>
+
+
+
+            <!--折叠面板-->
+            <div class="layui-collapse" lay-accordion>
+                <div class="layui-colla-item">
+                    <input type="text" id="MaintainModular" value="@ViewBag.MaintainModular" hidden />
+                    <!--折叠标题-->
+                    <h2 class="layui-colla-title" style="font-size:17px;font-weight:bold">&nbsp;维&nbsp;护&nbsp;模&nbsp;块&nbsp;</h2>
+                    <!--内容区域,layui-show属性为默认初始展示-->
+                    <div class="layui-colla-content layui-show">
+                        <h2 class="pdi_h2" id="SBTitle" align="center" style="font-size:17px;font-weight:bold">&nbsp;维&nbsp;护&nbsp;跟&nbsp;进&nbsp;模&nbsp;块&nbsp;</h2>
+
+                        <p style="margin:20px;"><b><u>长期未维护：3台</u><font style="color:#002bff">&nbsp;&nbsp;规则待定</font></b></p>
+                        <p style="margin:20px;"><b><u>超期未沟通车队数：<font style="color:#f00" id="cqMotorcadeNum"></font></u></b></p>
+                        <p style="margin:20px;"><b><u>重复维护：5台</u><font style="color:#002bff">&nbsp;&nbsp;车辆重复维护的时间间隔小于系统设置的“重复维护时间”</font></b></p>
+                    </div>
+                </div>
+
+                <div class="layui-colla-item" id="InstallModular_Div">
+                    <input type="text" id="InstallModular" value="@ViewBag.InstallModular" hidden />
+                    <!--折叠标题-->
+                    <h2 class="layui-colla-title" style="font-size:17px;font-weight:bold">&nbsp;安&nbsp;装&nbsp;模&nbsp;块&nbsp;</h2>
+                    <!--内容区域-->
+                    <div class="layui-colla-content">
+                        <table style="width:100%">
+                            <tr>
+                                <td><h2 class="pdi_h2" align="center" style="font-size:17px;font-weight:bold">&nbsp;协&nbsp;调&nbsp;</h2></td>
+                                <td><h2 class="pdi_h2" align="center" style="font-size:17px;font-weight:bold">&nbsp;仓&nbsp;库&nbsp;</h2></td>
+                                <td><h2 class="pdi_h2" align="center" style="font-size:17px;font-weight:bold">&nbsp;平&nbsp;台&nbsp;</h2></td>
+                            </tr>
+                            <tr>
+                                <!--协调-->
+                                <td>
+                                    <table>
+                                        <tr>
+                                            <td>
+                                                <p style="margin:20px;"><b>&nbsp;未&nbsp;阅&nbsp;数&nbsp;：&nbsp;&nbsp;&nbsp;<span id="WYS"></span></b></p>
+                                            </td>
+                                            <td>
+                                                <input type="button" class="layui-btn layui-btn-normal" value="查看未阅详情" onclick="SelectInstall('未阅')" />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <p style="margin:20px;"><b>&nbsp;未&nbsp;安&nbsp;排&nbsp;数&nbsp;：&nbsp;&nbsp;&nbsp;<span id="WAPS"></span></b></p>
+                                            </td>
+                                            <td>
+                                                <input type="button" class="layui-btn layui-btn-normal" value="查看未安排详情" onclick="SelectInstall('未安排')" />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <p style="margin:20px;"><b>&nbsp;数&nbsp;量&nbsp;异&nbsp;常&nbsp;：&nbsp;&nbsp;&nbsp;<span id="SLYC"></span></b></p>
+                                            </td>
+                                            <td>
+                                                <input type="button" class="layui-btn layui-btn-normal" value="查看异常详情" onclick="SelectInstall('数量异常')" />
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <!--仓库-->
+                                <td>
+                                    <table>
+                                        <tr>
+                                            <td>
+                                                <p style="margin:20px;"><b>&nbsp;未&nbsp;备&nbsp;货&nbsp;数&nbsp;：&nbsp;&nbsp;&nbsp;<span id="WBHS"></span></b></p>
+                                            </td>
+                                            <td>
+                                                <input type="button" class="layui-btn layui-btn-normal" value="查看未备货详情" onclick="SelectStoreHouse('未备货')" />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <p style="margin:20px;"><b>&nbsp;未&nbsp;备&nbsp;齐&nbsp;数&nbsp;：&nbsp;&nbsp;&nbsp;<span id="WBQS"></span></b></p>
+                                            </td>
+                                            <td>
+                                                <input type="button" class="layui-btn layui-btn-normal" value="查看未备齐详情" onclick="SelectStoreHouse('未备齐')" />
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <!--平台-->
+                                <td>
+                                    <table>
+                                        <tr>
+                                            <td>
+                                                <p style="margin:20px;"><b>&nbsp;未&nbsp;上&nbsp;平&nbsp;台&nbsp;数&nbsp;：&nbsp;&nbsp;&nbsp;<span id="WSPTS"></span></b></p>
+                                            </td>
+                                            <td>
+                                                <input type="button" class="layui-btn layui-btn-normal" value="查看未上平台详情" onclick="SelectPlatform('未上平台')" />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <p style="margin:20px;"><b>&nbsp;未&nbsp;上&nbsp;货&nbsp;运&nbsp;数&nbsp;：&nbsp;&nbsp;&nbsp;<span id="WSHYS"></span></b></p>
+                                            </td>
+                                            <td>
+                                                <input type="button" class="layui-btn layui-btn-normal" value="查看未上货运数详情" onclick="SelectPlatform('未上货运')" />
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts
+    {
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <script src="~/layui/layui.js" charset="utf-8"></script>
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+
+        GetInstallData();
+
+        var MaintainModular = $("#MaintainModular").val();
+        var InstallModular = $("#InstallModular").val();
+        console.log("维护模块权限" + MaintainModular);
+        console.log("安装模块权限" + InstallModular);
+        //未授权的用户无法看到此面板
+        if (InstallModular == "True") {
+            $("#InstallModular_Div").show();
+        } else {
+            $("#InstallModular_Div").hide();
+        }
+
+        //注意：折叠面板 依赖 element 模块，否则无法进行功能性操作
+        layui.use('element', function () {
+            var element = layui.element;
+
+            //…
+        });
+
+        function SelectInstall(value) {
+            //alert(value);
+            parent.layer.open({
+                title: "【" + value + "】安装数据",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/HomeDataKB/Home_InstallKB?Value=' + value],
+                area: ['80%', '90%'],
+                //关闭了后执行我
+                end: function () {
+                    //alert("关闭了后执行我！");//单独刷新文本框
+                    //$("#table_list").trigger("reloadGrid");
+                    GetInstallData();
+                }
+            });
+        }
+
+        function SelectStoreHouse(value) {
+            //alert(value);
+            parent.layer.open({
+                title: "【" + value + "】仓库数据",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/HomeDataKB/Home_StoreHouseKB?Value=' + value],
+                area: ['80%', '90%'],
+                //关闭了后执行我
+                end: function () {
+                    //alert("关闭了后执行我！");//单独刷新文本框
+                    //$("#table_list").trigger("reloadGrid");
+                    GetInstallData();
+                }
+            });
+        }
+
+        function SelectPlatform(value) {
+            //alert(value);
+            parent.layer.open({
+                title: "【" + value + "】平台数据",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/HomeDataKB/Home_PlatformKB?Value=' + value],
+                area: ['80%', '90%'],
+                //关闭了后执行我
+                end: function () {
+                    //alert("关闭了后执行我！");//单独刷新文本框
+                    //$("#table_list").trigger("reloadGrid");
+                    GetInstallData();
+                }
+            });
+        }
+
+
+        //巡检时间数据来源
+        $.ajax({
+            url: "/XJData/GetCount_Overdue",    //请求的url地址
+            dataType: "json",   //返回格式为json
+            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+            //data: { "id": "value" },    //参数值
+            type: "GET",   //请求方式
+            success: function (req) {
+                //请求成功时处理
+                console.log("返回的数据：" + req);
+                $("#cqMotorcadeNum").text(req);
+            },
+        });
+
+        //PS：获取安装数据
+        function GetInstallData() {
+            $.ajax({
+                url: "/Home/GetInstallData",    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: false,//请求是否异步，默认为异步，这也是ajax重要特性
+                //data: { "id": "value" },    //参数值
+                type: "Post",   //请求方式
+                success: function (req) {
+                    //请求成功时处理
+                    console.log("返回的数据：" + req);
+                    //协调
+                    var ValueData = req;
+                    var FGA = ValueData[0].split("|");
+                    console.log("分割A" + FGA[0]);
+                    console.log("分割A" + FGA[1]);
+                    console.log("分割A" + FGA[2]);
+                    $("#WYS").text(FGA[0]);
+                    $("#WAPS").text(FGA[1]);
+                    $("#SLYC").text(FGA[2]);
+                    //仓库
+                    var FGB = ValueData[1].split("|");
+                    console.log("分割B" + FGB[0]);
+                    console.log("分割B" + FGB[1]);
+                    $("#WBHS").text(FGB[0]);
+                    $("#WBQS").text(FGB[1]);
+                    //平台
+                    var FGC = ValueData[2].split("|");
+                    console.log("分割C" + FGC[0]);
+                    console.log("分割C" + FGC[1]);
+                    $("#WSPTS").text(FGC[0]);
+                    $("#WSHYS").text(FGC[1]);
+                },
+            });
+        }
+        
+
+    </script>
+}

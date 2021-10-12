@@ -1,0 +1,212 @@
+﻿
+@{
+    ViewBag.Title = "车辆巡检设置异常间隔时间";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+@*加上水平滚动条*@
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+</style>
+<div class="clear"></div>
+<div class="wrapper-content">
+    <div class="ibox-content">
+        <div class="tool-div">
+            @*<button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>*@
+            <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="~/images/tianjia.png">添加</button>
+            <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+            <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
+            </button>
+            &nbsp;&nbsp;<font style="color:#f00"><b></b></font>
+
+        </div>
+
+        <div id="SelectDiv" style="display: none;">
+            <table>
+                <tr>
+                    <td align="right"> 账号名称：</td>
+                    <td><input style="width:150px;" id="CBLAccount" name="CBLAccount" type="text" class="input form-control" placeholder="" /></td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="jqGrid_wrapper">
+            <table id="table_list"></table>
+            <div id="pager_list"></div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script>
+
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+        function addModel() {
+            var ids = jQuery("#table_list").jqGrid('getDataIDs');//获得列表的列
+            //alert(ids);
+            if (ids != "") {
+                layer.msg('异常间隔时间数据只允许存在一条！');
+            } else {
+                parent.layer.open({
+                    title: "添加巡检异常间隔时间",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/CarXJAbnormalTime/Add'],
+                    area: ['40%', '40%'],
+                    end: function () {
+                        debugger
+                        $("#table_list").trigger("reloadGrid");
+                    }
+                });
+            }
+
+
+        }
+
+        function editModel(ID) {
+            if (ID != null) {
+                parent.layer.open({
+                    title: "编辑巡检异常间隔时间",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/CarXJAbnormalTime/Edit?id=' + ID],
+                    area: ['40%', '40%'],
+                    end: function () {
+                        debugger
+                        $("#table_list").trigger("reloadGrid");
+                    }
+
+                });
+
+            } else {
+                alert("请选择编辑的数据！");
+            }
+            //window.location.href = "@Url.Action("Edit")?id=" + ID;
+        }
+
+        function delData() { //删除
+            XPage.DelData("@Url.Action("Delete")");
+        }
+
+        function searchData() { //搜索
+            var json = {
+                CBLAccount: $("#CBLAccount").val(),
+                MotorCadeName: $("#MotorCadeName").val(),
+                CostomerName: $("#CostomerName").val(),
+                CostomerTypeName: $("#CostomerTypeName").val(),
+                UserType: $("#UserType").val(),
+                XJAreaName: $("#XJAreaName").val()
+            };
+            XPage.Search(json);
+        }
+
+        $(document).ready(function() {
+            var config = {
+                title: '巡检车辆间隔异常列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '编辑','间隔异常时间','单位'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true,align: true },
+                    { name: 'Cancel', index: 'Cancel', width: 50, sortable: false, align: true},
+                    { name: 'carXJAbnormalTime', index: 'carXJAbnormalTime', width: 400, align: true },
+                    { name: 'company', index: 'company', width: 150, align: true }
+                ],
+
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        var id = ids[i];
+                        console.log("id====="+id);
+                        var aaa = id.split("|");
+                        var select = "";
+                        var cancel = "";
+                        //获取车辆数量
+
+
+                        //查看
+              //          if ('@ViewBag.Select' == "True") {
+                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + id + "')\"></div>";
+              //          }
+
+                        //编辑
+               //         if ('@ViewBag.Edit' == "True") {
+                            cancel = "<div class=\"btnexit\" onclick=\"editModel('" + id + "')\"></div>";
+               //         }
+
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Cancel: cancel });
+                    }
+                },
+
+                autoScroll: false,
+                shrinkToFit: false
+            };
+
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+             var add = '@ViewBag.AddRight'
+            if (add == "False") {
+                $("#btnAdd").hide();
+            }
+
+            var del = '@ViewBag.DelRight'
+            if (del == "False") {
+                $("#btnDel").hide();
+            }
+
+            var up = '@ViewBag.UpRight'
+            if (up == "False") {
+                $("#btnUp").hide();
+            }
+
+        });
+
+    </script>
+}

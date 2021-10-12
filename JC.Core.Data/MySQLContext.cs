@@ -1,0 +1,636 @@
+﻿/*******************************************************************************
+* Copyright (C) Jcts.Com
+* 
+* Author: zj.feng
+* Create Date: 2018/3/21
+* Description: Automated building by service@jcts.com 
+* 
+* Revision History:
+* Date         Author               Description
+*
+*********************************************************************************/
+
+using JC.Core.Data.Configurations;
+using JC.Core.Data.Entity;
+using JC.Core.Data.Entity.logging;
+using JC.CoreInterfaces.Logging;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.Extensions.Caching.Memory;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using JC.Core.Data.Entity.Sys;
+using JC.Core.Data.Entity.XJData;
+using JC.Core.Data.Entity.SMS;
+using System.ComponentModel;
+using JC.Core.Data.Entity.Install;
+using JC.Core.Data.Entity.Finance;
+using JC.Core.Data.Entity.OtherTasks;
+using log4net;
+using JC.Core.Infrastructure.Utilities;
+
+namespace JC.Core.Data
+{
+    /// <summary>
+    /// MySQLContext
+    /// </summary>
+    public class MySQLContext : DbContext
+    {
+        private IMemoryCache _cache;
+        private IDataLogCache _dataCache;
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
+        /// <summary>
+        /// MysSQLContext
+        /// </summary>
+        public MySQLContext(DbContextOptions<MySQLContext> options, IMemoryCache cache, IDataLogCache dataCache) :
+            base(options)
+        {
+            _cache = cache;
+            _dataCache = dataCache;
+        }
+
+        /// <summary>
+        /// OnModelCreating
+        /// </summary>
+        /// <param name="modelBuilder"></param>
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            //添加FluentAPI配置
+            var typesToRegister = typeof(SystemConfigConfiguration).Assembly.GetTypes().Where(q => q.GetInterface(typeof(IEntityTypeConfiguration<>).FullName) != null);
+
+            foreach (var type in typesToRegister)
+            {
+                dynamic configurationInstance = Activator.CreateInstance(type);
+                modelBuilder.ApplyConfiguration(configurationInstance);
+            }
+        }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            base.OnConfiguring(optionsBuilder);
+        }
+
+        public override int SaveChanges()
+        {
+            int count = 0;
+            try
+            {
+                count = base.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Console.Write(ex.ToString());
+            }
+            return count;
+        }
+
+        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default(CancellationToken))
+        {
+            int count = 0;
+            //记录实体操作日志
+            List<DataLogEntity> logs = new List<DataLogEntity>();
+
+            try
+            {
+                var addEntries = ChangeTracker
+                                .Entries().Where(x => x.State == EntityState.Added);
+                var modifiedEntries = ChangeTracker
+                                .Entries().Where(x => x.State == EntityState.Modified);
+                var deleteEntries = ChangeTracker
+                                .Entries().Where(x => x.State == EntityState.Deleted);
+                foreach (var entry in addEntries)
+                {
+                    var cached = false;
+                    Console.WriteLine("测试添加结果==================" + entry.Entity.GetType());
+                    _cache.TryGetValue(entry.Entity.GetType().ToString(), out cached);
+                    Console.WriteLine("测试添加结果==================" + cached);
+                    if (cached)
+                    {
+                        Console.WriteLine("测试提交添加==================" + entry.Entity.GetType());
+                        //GetAddedLog(entry);//添加操作不记录到操作日记
+                    }
+
+
+                }
+                foreach (var entry in modifiedEntries)
+                {
+                    var cached = false;
+                    _cache.TryGetValue(entry.Entity.GetType().ToString(), out cached);
+                    if (cached)
+                    {
+                        Console.WriteLine("测试提交修改==================" + entry.Entity.GetType());
+                        GetModifiedLog(entry);
+                    }
+                }
+                foreach (var entry in deleteEntries)
+                {
+                    var cached = false;
+                    _cache.TryGetValue(entry.Entity.GetType().ToString(), out cached);
+                    if (cached)
+                    {
+                        Console.WriteLine("测试提交删除==================" + entry.Entity.GetType());
+                        GetDeletedLog(entry);
+
+                    }
+                }
+                count = await base.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                var Message = ex.Message;
+            }
+            return count;
+        }
+
+        /// <summary>
+        /// 获取添加数据的日志信息
+        /// </summary>
+        /// <param name="entry"></param>
+        private void GetAddedLog(EntityEntry entry)
+        {
+            var entityName = "";
+            _cache.TryGetValue(entry.Entity.GetType().ToString() + "-Name", out entityName);
+            DataLogEntity dataLog = new DataLogEntity();
+            dataLog.Init();
+            dataLog.Name = entityName;
+            dataLog.OperateType = 10;
+            dataLog.EntityName = entry.Entity.GetType().ToString();
+            Type t = entry.Entity.GetType();
+            PropertyInfo[] zh = t.GetProperties();
+            dataLog.LogItems = new List<DataLogItemEntity>();
+            for (int i = 0; i < entry.CurrentValues.Properties.Count; i++)
+            {
+                if (entry.CurrentValues.Properties[i].Name.Equals("Id"))
+                {
+                    dataLog.EntityKey = entry.CurrentValues[entry.CurrentValues.Properties[i].Name].ToString();
+                }
+                Console.WriteLine(entry.CurrentValues.Properties[i].Name + "==================");
+                Console.WriteLine(entry.CurrentValues[entry.CurrentValues.Properties[i].Name]);
+                object value = entry.CurrentValues[entry.CurrentValues.Properties[i].Name];
+                try
+                {
+                    DataLogItemEntity logItem = new DataLogItemEntity()
+                    {
+                        Field = entry.CurrentValues.Properties[i].Name,
+                        //FieldName = entry.CurrentValues.Properties[i].PropertyInfo.ToString(),
+                        NewValue = value == null ? null : entry.CurrentValues[entry.CurrentValues.Properties[i].Name].ToString(),
+                        DataType = value == null ? null : entry.CurrentValues.Properties[i].GetType().ToString()
+                    };
+                    foreach (var item in zh)
+                    {
+                        if (item.Name.Equals(logItem.Field))
+                        {
+                            //获取属性的描述
+                            Object[] obs = item.GetCustomAttributes(typeof(DescriptionAttribute), false);
+                            foreach (DescriptionAttribute record in obs)
+                            {
+                                logItem.FieldName = record.Description;
+                                //Console.WriteLine("类型：{0}", record.Description);
+
+                            }
+                        }
+                    }
+                    logItem.Init();
+                    dataLog.LogItems.Add(logItem);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("错误提示：==========" + ex.ToString());
+                }
+            }
+            _dataCache.AddDataLog(dataLog);
+        }
+
+        /// <summary>
+        /// 获取修改数据的日志信息
+        /// </summary>
+        /// <param name="entry"></param>
+        private void GetModifiedLog(EntityEntry entry)
+        {
+            var entityName = "";
+            _cache.TryGetValue(entry.Entity.GetType().ToString() + "-Name", out entityName);
+            DataLogEntity dataLog = new DataLogEntity();
+            dataLog.Init();
+            dataLog.Name = entityName;
+            dataLog.OperateType = 20;
+            dataLog.EntityName = entry.Entity.GetType().ToString();
+            Type t = entry.Entity.GetType();
+            PropertyInfo[] zh = t.GetProperties();
+            dataLog.LogItems = new List<DataLogItemEntity>();
+
+            for (int i = 0; i < entry.CurrentValues.Properties.Count; i++)
+            {
+                if (entry.CurrentValues.Properties[i].Name.Equals("Id"))
+                {
+                    dataLog.EntityKey = entry.CurrentValues[entry.CurrentValues.Properties[i].Name].ToString();
+                }
+                Console.WriteLine(entry.CurrentValues.Properties[i].Name + "==================");
+                Console.WriteLine(entry.CurrentValues[entry.CurrentValues.Properties[i].Name]);
+                object currentValues = entry.CurrentValues[entry.CurrentValues.Properties[i].Name];
+                object originalValues = entry.OriginalValues[entry.OriginalValues.Properties[i].Name];
+                try
+                {
+                    DataLogItemEntity logItem = new DataLogItemEntity()
+                    {
+                        Field = entry.CurrentValues.Properties[i].Name,
+                        NewValue = currentValues == null ? null : entry.CurrentValues[entry.CurrentValues.Properties[i].Name].ToString(),
+                        DataType = currentValues == null ? null : entry.CurrentValues.Properties[i].GetType().ToString(),
+                        OriginalValue = originalValues == null ? null : entry.OriginalValues[entry.OriginalValues.Properties[i].Name].ToString()
+                    };
+                    //值有变化才记录日记
+                    if (logItem.OriginalValue != logItem.NewValue)
+                    {
+                        foreach (var item in zh)
+                        {
+                            if (item.Name.Equals(logItem.Field))
+                            {
+                                //获取属性的描述
+                                Object[] obs = item.GetCustomAttributes(typeof(DescriptionAttribute), false);
+                                foreach (DescriptionAttribute record in obs)
+                                {
+                                    logItem.FieldName = record.Description;
+                                }
+                            }
+                        }
+                        logItem.Init();
+                        dataLog.LogItems.Add(logItem);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("错误提示：==========" + ex.ToString());
+                }
+            }
+            _dataCache.AddDataLog(dataLog);
+        }
+
+        /// <summary>
+        /// 获取删除数据的日志信息
+        /// </summary>
+        /// <param name="entry"></param>
+        private void GetDeletedLog(EntityEntry entry)
+        {
+            var entityName = "";
+            _cache.TryGetValue(entry.Entity.GetType().ToString() + "-Name", out entityName);
+            DataLogEntity dataLog = new DataLogEntity();
+            dataLog.Init();
+            dataLog.Name = entityName;
+            dataLog.OperateType = 30;
+            dataLog.EntityName = entry.Entity.GetType().ToString();
+            Type t = entry.Entity.GetType();
+            PropertyInfo[] zh = t.GetProperties();
+            dataLog.LogItems = new List<DataLogItemEntity>();
+            for (int i = 0; i < entry.CurrentValues.Properties.Count; i++)
+            {
+                if (entry.CurrentValues.Properties[i].Name.Equals("Id"))
+                {
+                    dataLog.EntityKey = entry.CurrentValues[entry.CurrentValues.Properties[i].Name].ToString();
+                }
+                Console.WriteLine(entry.CurrentValues.Properties[i].Name + "==================");
+                Console.WriteLine(entry.CurrentValues[entry.CurrentValues.Properties[i].Name]);
+                object value = entry.CurrentValues[entry.CurrentValues.Properties[i].Name];
+                try
+                {
+                    DataLogItemEntity logItem = new DataLogItemEntity()
+                    {
+                        Field = entry.CurrentValues.Properties[i].Name,
+                        //FieldName = entry.CurrentValues.Properties[i].PropertyInfo.ToString(),
+                        NewValue = value == null ? null : entry.CurrentValues[entry.CurrentValues.Properties[i].Name].ToString(),
+                        DataType = value == null ? null : entry.CurrentValues.Properties[i].GetType().ToString()
+                    };
+                    foreach (var item in zh)
+                    {
+                        if (item.Name.Equals(logItem.Field))
+                        {
+                            //获取属性的描述
+                            Object[] obs = item.GetCustomAttributes(typeof(DescriptionAttribute), false);
+                            foreach (DescriptionAttribute record in obs)
+                            {
+                                logItem.FieldName = record.Description;
+                                //Console.WriteLine("类型：{0}", record.Description);
+
+                            }
+                        }
+                    }
+                    logItem.Init();
+                    dataLog.LogItems.Add(logItem);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("错误提示：==========" + ex.ToString());
+                }
+            }
+            _dataCache.AddDataLog(dataLog);
+        }
+
+
+
+        #region DbSets
+
+        /// <summary>
+        /// 用户
+        /// </summary>
+        public DbSet<UserEntity> Users { get; set; }
+
+        /// <summary>
+        /// 角色
+        /// </summary>
+        public DbSet<RoleEntity> Roles { get; set; }
+
+        /// <summary>
+        /// 菜单
+        /// </summary>
+        public DbSet<MenuEntity> Menus { get; set; }
+
+        /// <summary>
+        /// 用户角色关系
+        /// </summary>
+        public DbSet<UserRoleEntity> UserRoles { get; set; }
+
+        /// <summary>
+        /// 角色菜单关系
+        /// </summary>
+        public DbSet<RoleMenuEntity> RoleMenus { get; set; }
+
+        /// <summary>
+        /// 路径码
+        /// </summary>
+        public DbSet<PathCodeEntity> PathCodes { get; set; }
+
+        /// <summary>
+        /// 页面访问记录
+        /// </summary>
+        public DbSet<PageViewEntity> PageViews { get; set; }
+
+        /// <summary>
+        /// 登录日志
+        /// </summary>
+        public DbSet<LoginLogEntity> LoginLogs { get; set; }
+
+        /// <summary>
+        /// 系统配置
+        /// </summary>
+        public DbSet<SystemConfigEntity> SystemConfigs { get; set; }
+
+        /// <summary>
+        /// 区域
+        /// </summary>
+        public DbSet<AreaEntity> Areas { get; set; }
+
+        /// <summary>
+        /// 区域分配
+        /// </summary>
+        public DbSet<DistributionAreaEntity> DistributionArea { get; set; }
+
+
+        /// <summary>
+        /// 巡检用户
+        /// </summary>
+        public DbSet<XJUserEntity> XJUser { get; set; }
+
+        /// <summary>
+        /// 巡检数据
+        /// </summary>
+        public DbSet<XJDataEntity> XJData { get; set; }
+
+        /// <summary>
+        /// 异常车辆
+        /// </summary>
+        public DbSet<CarAbnormalEntity> CarAbnormal { get; set; }
+
+        /// <summary>
+        /// 车辆巡检设置异常时间
+        /// </summary>
+        public DbSet<CarXJAbnormalTimeEntity> CarXJAbnormalTime { get; set; }
+
+        /// <summary>
+        /// 车辆资料
+        /// </summary>
+        public DbSet<CarInfoEntity> CarInfo { get; set; }
+
+        /// <summary>
+        /// 车队资料
+        /// </summary>
+        public DbSet<MotorCadeInfoEntity> MotorCadeInfo { get; set; }
+
+        /// <summary>
+        /// 客户分类
+        /// </summary>
+        public DbSet<CostomerTypeEntity> CostomerType { get; set; }
+
+        /// <summary>
+        /// 公司
+        /// </summary>
+        public DbSet<DepartmentEntity> Departments { get; set; }
+
+
+        /// <summary>
+        /// 字典组
+        /// </summary>
+        public DbSet<TypeGroupEntity> TypeGroup { get; set; }
+
+        /// <summary>
+        /// 字典
+        /// </summary>
+        public DbSet<TypeEntity> Type { get; set; }
+
+        /// <summary>
+        /// 系统-数据日志信息
+        /// </summary>
+        public DbSet<DataLogEntity> DataLog { get; set; }
+
+        /// <summary>
+        /// 系统-操作日志明细信息
+        /// </summary>
+        public DbSet<DataLogItemEntity> DataLogItem { get; set; }
+
+        /// <summary>
+        /// 操作日志信息类
+        /// </summary>
+        public DbSet<OperateLogEntity> OperateLog { get; set; }
+
+        /// <summary>
+        /// 实体类——实体信息
+        /// </summary>
+        public DbSet<EntityInfoEntity> EntityInfo { get; set; }
+
+        /// <summary>
+        /// 实体类——功能信息
+        /// </summary>
+        public DbSet<FunctionEntity> Function { get; set; }
+
+        /// <summary>
+        /// 实体类——技术心得
+        /// </summary>
+        public DbSet<ShareMessEntity> ShareMess { get; set; }
+
+        /// <summary>
+        /// 实体类——车辆审核
+        /// </summary>
+        public DbSet<admCarEntity> admCar { get; set; }
+
+        /// <summary>
+        /// 实体类——联系人历史
+        /// </summary>
+        public DbSet<HistoryContactsEntity> HistoryContacts { get; set; }
+
+        /// <summary>
+        /// 实体类——维护数据
+        /// </summary>
+        public DbSet<MaintainDataEntity> MaintainData { get; set; }
+
+        /// <summary>
+        /// 实体类——历史巡检数据
+        /// </summary>
+        public DbSet<HistoryXJDataEntity> HistoryXJData { get; set; }
+
+        /// <summary>
+        /// 实体类——历史维护数据
+        /// </summary>
+        public DbSet<HistoryMaintainDataEntity> HistoryMaintainData { get; set; }
+
+        /// <summary>
+        /// 实体类——维护单异常记录
+        /// </summary>
+        public DbSet<AbnormalRecordEntity> AbnormalRecord { get; set; }
+
+        /// <summary>
+        /// 实体类——巡检车辆的故障描述
+        /// </summary>
+        public DbSet<FaultDescriptionEntity> FaultDescription { get; set; }
+
+        /// <summary>
+        /// 测试实体
+        /// </summary>
+        public DbSet<SMSDataEntity> SMSData { get; set; }
+
+        /// <summary>
+        /// 油检车辆
+        /// </summary>
+        public DbSet<YjCarEntity> YjCar { get; set; }
+
+        /// <summary>
+        /// 油检异常
+        /// </summary>
+        public DbSet<OilAbnormalEntity> OilAbnormal { get; set; }
+
+        //--------------------OA新装模块---------------------
+        /// <summary>
+        /// 实体类——新装单
+        /// </summary>
+        public DbSet<InstallEntity> Install { get; set; }
+
+        /// <summary>
+        /// 实体类——新装单的配件
+        /// </summary>
+        public DbSet<partsEntity> parts { get; set; }
+
+        /// <summary>
+        /// 实体类——仓库Sim表
+        /// </summary>
+        public DbSet<CKSIMInfoEntity> CKSIMInfo { get; set; }
+        //--------------------OA新装模块---------------------
+
+        /// <summary>
+        /// 实体类——组表
+        /// </summary>
+        public DbSet<TGroupEntity> TGroup { get; set; }
+
+        /// <summary>
+        /// 实体类——用户组表
+        /// </summary>
+        public DbSet<UsersGroupRelationEntity> UsersGroupRelation { get; set; }
+
+        /// <summary>
+        /// 实体类——基础资料表
+        /// </summary>
+        public DbSet<BasicInformationEntity> BasicInformation { get; set; }
+
+        /// <summary>
+        /// 实体类——新装挂账表
+        /// </summary>
+        public DbSet<InstallAccountEntity> InstallAccount { get; set; }
+
+        /// <summary>
+        /// 实体类——新装回款表
+        /// </summary>
+        public DbSet<InstallPaymentEntity> InstallPayment { get; set; }
+
+        /// <summary>
+        /// 实体类——服务费收款记录表
+        /// </summary>
+        public DbSet<ServiceFeeRecordsEntity> ServiceFeeRecords { get; set; }
+
+        /// <summary>
+        /// 实体类——提成表
+        /// </summary>
+        public DbSet<CommissionEntity> Commission { get; set; }
+
+        /// <summary>
+        /// 实体类——新装批量挂账记录表
+        /// </summary>
+        public DbSet<InstallBatchAccountEntity> InstallBatchAccount { get; set; }
+
+        /// <summary>
+        /// 实体类——新装批量回款记录表
+        /// </summary>
+        public DbSet<InstallBatchPaymentEntity> InstallBatchPayment { get; set; }
+
+        /// <summary>
+        /// 实体类——服务费批量收款记录表
+        /// </summary>
+        public DbSet<ServiceFeeBatchPaymentEntity> ServiceFeeBatchPayment { get; set; }
+
+        /// <summary>
+        /// 实体类——实体字段表
+        /// </summary>
+        public DbSet<ClassFieldEntity> ClassField { get; set; }
+
+        /// <summary>
+        /// 实体类——用户实体字段表
+        /// </summary>
+        public DbSet<UserClassFieldEntity> UserClassField { get; set; }
+
+        /// <summary>
+        /// 实体类——财务其他任务表
+        /// </summary>
+        public DbSet<FinanceOtherTaskEntity> FinanceOtherTask { get; set; }
+
+        /// <summary>
+        /// 实体类——财务提成模式表
+        /// </summary>
+        public DbSet<CommissionModelEntity> CommissionModel { get; set; }
+
+        /// <summary>
+        /// 实体类——财务批量市场费记录表
+        /// </summary>
+        public DbSet<BatchMarketFeeEntity> BatchMarketFee { get; set; }
+
+        /// <summary>
+        /// 实体类——财务导出记录表
+        /// </summary>
+        public DbSet<FinanceExportRecordEntity> FinanceExportRecord { get; set; }
+
+        /// <summary>
+        /// 其他任务-常规任务
+        /// </summary>
+        public DbSet<RoutineTaskEntity> RoutineTask { get; set; }
+
+        /// <summary>
+        /// 入账数据记录表
+        /// </summary>
+        public DbSet<CustfinaRecordsEntity> CustfinaRecords { get; set; }
+
+        /// <summary>
+        /// 入账数据挂账记录表
+        /// </summary>
+        public DbSet<InstallAccountRecordsEntity> InstallAccountRecords { get; set; }
+
+        #endregion
+    }
+}

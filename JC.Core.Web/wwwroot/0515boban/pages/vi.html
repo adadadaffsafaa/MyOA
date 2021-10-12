@@ -1,0 +1,78 @@
+<template>
+  <div class="page">
+    <div class="navbar">
+      <div class="navbar-bg"></div>
+      <div class="navbar-inner sliding">
+        <div class="left">
+          <a href="#" class="link back">
+            <i class="icon icon-back"></i>
+            <span class="if-not-md">返回</span>
+          </a>
+        </div>
+        <div class="title">提成管理</div>
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="content-block-title">查询日期范围</div>
+      <div class="list no-hairlines-md">
+        <ul>
+          <li class="item-link">
+            <div class="item-content item-input">
+              <div class="item-inner">
+                <div class="item-input-wrap item-title">
+                  <input type="text" placeholder="请选择日期范围" readonly="readonly" id="demo-calendar-range" />
+                </div>
+              </div>
+            </div>
+          </li>
+        </ul>
+
+        <div class="blank9"></div>
+        <p class="row" style=" padding:0px 10px 15px 10px">
+          <button class="col button button-fill color-blue">日报</button>
+          <button class="col button button-fill color-blue">周报</button>
+          <button class="col button button-fill color-blue">月</button>
+        </p>
+      
+
+      </div>
+      <p class="pd10">
+        <a class="col button button-large button-raised button-fill" href="/data-table/">查　询</a>
+
+      </p>
+
+    </div>
+
+
+
+  </div>
+</template>
+<script>
+  return {
+    on: {
+      pageInit: function (e, page) {
+        var self = this;
+        var today = new Date();
+        var app = self.$app;
+        var $ = self.$;
+
+        // Range Picker
+        self.calendarRange = app.calendar.create({
+          inputEl: '#demo-calendar-range',
+          rangePicker: true
+        });
+
+      },
+      pageBeforeRemove() {
+        var self = this;
+        self.calendarDefault.destroy();
+        self.calendarDateFormat.destroy();
+        self.calendarDateTime.destroy();
+        self.calendarMultiple.destroy();
+        self.calendarRange.destroy();
+        self.calendarModal.destroy();
+        self.calendarInline.destroy();
+      },
+    },
+  }
+</script>

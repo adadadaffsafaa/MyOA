@@ -1,0 +1,132 @@
+
+<div class="subnavbar">
+    <div class="subnavbar-inner">
+        <div class="segmented segmented-raised">
+            <a class="button tab-link tab-link-active" href="#tab1">安装历史任务</a>
+            <a class="button tab-link" href="#tab2">维护历史任务</a>
+        </div>
+    </div>
+</div>
+
+<!--容器填充-->
+
+<div style="margin-top:15%" class="tabs">
+    <!--安装历史容器-->
+    <div class="tab tab-active" id="tab1">
+        <div class="block">
+
+            <div class="content-block-title">查询历史安装日期范围</div>
+            <div class="list no-hairlines-md">
+
+                <ul>
+                    <li class="item-link">
+                        <div class="item-content item-input">
+                            <div class="item-inner">
+                                <div class="item-input-wrap item-title">
+                                    <input style="text-align:center" type="text" placeholder="请选择日期范围" readonly="readonly" id="demo-calendar-range-AZ" />
+                                    <input id="StartTime_AZ" value=null hidden="hidden" />
+                                    <input id="EndTime_AZ" value=null hidden="hidden" />
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+
+            </div>
+
+            <span id="AZ" class="pd10">
+                <a class="col button button-large button-raised button-fill SelectAZBtn">查　询</a>
+            </span>
+
+        </div>
+    </div>
+    <!--维护历史容器-->
+    <div class="tab" id="tab2">
+        <div class="block">
+
+            <div class="content-block-title">查询历史维护日期范围</div>
+            <div class="list no-hairlines-md">
+                <ul>
+                    <li class="item-link">
+                        <div class="item-content item-input">
+                            <div class="item-inner">
+                                <div class="item-input-wrap item-title">
+                                    <input style="text-align:center" type="text" placeholder="请选择日期范围" readonly="readonly" id="demo-calendar-range" />
+                                    <input id="StartTime" value=null hidden="hidden" />
+                                    <input id="EndTime" value=null hidden="hidden" />
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="blank9"></div>
+                <ul>
+                    <li>
+                        <a class="item-link smart-select smart-select-init smart-client-select" data-open-in="popup" data-searchbar="true" data-searchbar-placeholder="查询客户">
+                            <select id="CostomerName" name="CostomerName">
+                                <optgroup label="选择客户">
+                                    <option value=null select="select">-请选择-</option>
+                                    {{#each XJUserData}}
+                                    <option value="{{id}}">{{value}}</option>
+                                    {{/each}}
+                                </optgroup>
+                            </select>
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">客户查询</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="item-link smart-select smart-select-init smart-motorcade-select" data-open-in="popup" data-searchbar="true" data-searchbar-placeholder="Search car">
+                            <select id="MotorcadeInfo" name="MotorcadeInfo">
+                                <optgroup label="选择车队">
+                                    <option value=null select="select">-请选择-</option>
+                                    {{#each MotorcadeInfoData}}
+                                    <option value="{{id}}">{{value}}</option>
+                                    {{/each}}
+                                </optgroup>
+                            </select>
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">车队查询</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="item-link smart-select smart-select-init GetCarBtn" data-open-in="popup" data-searchbar="true" data-searchbar-placeholder="Search car">
+                            <select id="car" name="car">
+                                <optgroup label="选择车辆">
+                                    <option value=null select="select">-请选择-</option>
+                                    {{#each CarinfoData}}
+                                    <option value="{{id}}">{{value}}</option>
+                                    {{/each}}
+                                </optgroup>
+
+                            </select>
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">车辆查询</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+
+
+                </ul>
+
+            </div>
+            <span id="DD" class="pd10">
+                <a class="col button button-large button-raised button-fill SelectBtn">查　询</a>
+            </span>
+
+        </div>
+    </div>
+
+</div>
+

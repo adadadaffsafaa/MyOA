@@ -1,0 +1,69 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace JC.Core.Models
+{
+    /// <summary>
+    /// 用户DTO
+    /// </summary>
+    public class UserDto
+    {
+        /// <summary>
+        /// 用户ID
+        /// </summary>
+        public string Id { get; set; }
+
+        /// <summary>
+        /// 登录账号
+        /// </summary>
+        public string LoginName { get; set; }
+
+        /// <summary>
+        /// 真实姓名
+        /// </summary>
+        public string RealName { get; set; }
+
+        /// <summary>
+        /// 邮箱
+        /// </summary>
+        public string Email { get; set; }
+
+        /// <summary>
+        /// 创建日期
+        /// </summary>
+        public DateTime CreateDateTime { get; set; }
+
+        /// <summary>
+        ///  公司Id
+        /// </summary>
+        public string DepartmentId { get; set; }
+
+        /// <summary>
+        /// 部门名称
+        /// </summary>
+        public string DepartmentName { get; set; }
+
+        /// <summary>
+        /// 用户拥有的角色
+        /// </summary>
+        public virtual IList<UserRoleDto> UserRoles { get; set; }
+
+
+
+        /// <summary>
+        /// 岗位
+        /// </summary>
+        public string PostName { get; set; }
+
+        /// <summary>
+        /// 巡检所属区域
+        /// </summary>
+        public string XJArea { get; set; }
+
+        /// <summary>
+        /// 技服所属区域
+        /// </summary>
+        public string JFArea { get; set; }
+
+    }
+}

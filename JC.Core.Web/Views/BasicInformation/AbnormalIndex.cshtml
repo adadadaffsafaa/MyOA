@@ -1,0 +1,111 @@
+@{
+    ViewBag.Title = "列表首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <table>
+                    <tr>
+                        <td align="center" style="width:100px;">
+                            车牌号
+                        </td>
+                        <td>
+                            <input style="width:120px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="center" style="width:100px;">
+                            部门
+                        </td>
+                        <td>
+                            <select id="DepartmentId" style="width:200px" name="DepartmentId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td align="center" style="width:100px;">
+                            业务员
+                        </td>
+                        <td>
+                            <select id="Business" style="width:160px" name="Business" class="form-control" placeholder=""></select>
+                        </td>
+                        <td align="center" style="width:100px;">
+                            异常类型
+                        </td>
+                        <td>
+                            <select id="AbnormalType" name="AbnormalType" class="form-control">
+                                <option value="" selected="selected"></option>
+                                <option value="金额异常">金额异常</option>
+                                <option value="申请优惠">申请优惠</option>
+                                <option value="服务时间异常">服务时间异常</option>
+                                <option value="提成异常">提成异常</option>
+                            </select>
+                        </td>
+                        <td>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<button id="btnSearch" class="btn btn btn-info" type="button"><i class="fa fa-search"></i>搜 索</button>
+                        </td>
+                        <td style="padding-left:10px">
+                            <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
+                        </td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+
+            <input id="ImportExcel" name="ImportExcel" hidden="hidden" value="'@ViewBag.ImportExcel_Abnormal'" />
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+        <script src="~/js/page/Finance/AbnormalIndex.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Finance/AbnormalIndex.min.js" asp-append-version="true"></script>
+    </environment>
+}

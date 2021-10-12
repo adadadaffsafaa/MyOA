@@ -1,0 +1,115 @@
+<template>
+  <div class="page">
+    <div class="navbar">
+      <div class="navbar-bg"></div>
+      <div class="navbar-inner sliding">
+        <div class="left">
+          <a href="#" class="link back">
+            <i class="icon icon-back"></i>
+            <span class="if-not-md">Back</span>
+          </a>
+        </div>
+        <div class="title">Picker</div>
+      </div>
+    </div>
+    <div class="page-content">
+     
+      <div class="block-title">车座位数</div>
+      <div class="list no-hairlines-md">
+        <ul>
+          <li>
+            <div class="item-content item-input">
+              <div class="item-inner">
+                <div class="item-input-wrap">
+                  <input type="text" placeholder="Your iOS device" readonly="readonly" id="demo-picker-device"/>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+     
+      
+      <div class="block-title">品牌车系</div>
+      <div class="list no-hairlines-md">
+        <ul>
+          <li>
+            <div class="item-content item-input">
+              <div class="item-inner">
+                <div class="item-input-wrap">
+                  <input type="text" placeholder="Your car" readonly="readonly" id="demo-picker-dependent"/>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+      
+      
+     
+      
+
+    </div>
+  </div>
+</template>
+<script>
+  return {
+    on: {
+      pageInit: function (e, page) {
+        var self = this;
+       
+        var app = self.$app;
+        // iOS Device picker
+        self.pickerDevice = app.picker.create({
+          inputEl: '#demo-picker-device',
+          cols: [
+            {
+              textAlign: 'center',
+              values: ['iPhone 4', 'iPhone 4S', 'iPhone 5', 'iPhone 5S', 'iPhone 6', 'iPhone 6 Plus', 'iPad 2', 'iPad Retina', 'iPad Air', 'iPad mini', 'iPad mini 2', 'iPad mini 3']
+            }
+          ]
+        });
+
+       
+
+        // Dependent values
+        var carVendors = {
+          Japanese : ['Honda', 'Lexus', 'Mazda', 'Nissan', 'Toyota'],
+          German : ['Audi', 'BMW', 'Mercedes', 'Volkswagen', 'Volvo'],
+          American : ['Cadillac', 'Chrysler', 'Dodge', 'Ford']
+        };
+        self.pickerDependent = app.picker.create({
+          inputEl: '#demo-picker-dependent',
+          rotateEffect: true,
+          formatValue: function (values) {
+            return values[1];
+          },
+          cols: [
+            {
+              textAlign: 'left',
+              values: ['Japanese', 'German', 'American'],
+              onChange: function (picker, country) {
+                if(picker.cols[1].replaceValues){
+                  picker.cols[1].replaceValues(carVendors[country]);
+                }
+              }
+            },
+            {
+              values: carVendors.Japanese,
+              width: 160,
+            },
+          ]
+        });
+
+        
+      },
+      pageBeforeRemove() {
+        var self = this;
+        self.pickerDevice.destroy();
+        self.pickerDescribe.destroy();
+        self.pickerDependent.destroy();
+        self.pickerCustomToolbar.destroy();
+      },
+    }
+  }
+</script>

@@ -1,0 +1,239 @@
+<template>
+    <div class="page">
+        <div class="navbar" style="overflow:hidden">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title" style=" width:120px">
+
+                    <div class="list ter_green">
+                        <ul>
+                            <li>
+                                <a class="item-link smart-select smart-select-init" data-open-in="sheet">
+                                    <select name="mac-windows" class="input-with-value">
+                                        <option value="mac" selected="">业务一部</option>
+                                        <option value="windows">业务二部</option>
+                                    </select>
+                                    <div class="item-content">
+                                        <div class="item-inner">
+                                            <div class="item-title"></div>
+                                            <div class="item-after">业务一部</div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="page-content acc">
+            <ul class="ui-choose_date" id="uc_01">
+                <li class="">今天</li>
+                <li class="">昨天</li>
+                <li class="">最近7天</li>
+                <li class="">最近30天</li>
+
+            </ul>
+
+
+
+
+
+
+
+
+            <div class="choose_title">自选日期</div>
+            <input type="text" placeholder=" 请选择查询时间" readonly="readonly" id="demo-calendar-range" />
+
+            <div class="list media-list ">
+                <ul class="list_ps">
+
+                    <li class="mt">
+                        <a href="#" class="item-link item-content">
+                            <div class="item-inner" style=" border-bottom:0px;">
+                                <div class="item-title-row">
+                                    <div class="item-title">总合计</div>
+                                    <div class="item-after">查看更多</div>
+                                </div>
+
+
+                                <div class="item-subtitle1">
+                                    <ul>
+                                        <li><i class="badge color-red"></i>消费金额<span>6605</span></li>
+                                        <li><i class="badge color-red"></i>实收金额<span>605</span></li>
+                                        <li><i class="badge color-red"></i>人均消费<span>65</span></li>
+                                    </ul>
+
+                                </div>
+
+                            </div>
+                        </a>
+                    </li>
+
+
+                </ul>
+
+            </div>
+            <div class="blan10"></div>
+            <div class="hk-title"><img src="./img/out-d.png">业务列表</div>
+            <div class="data-table table_bg">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="label-cell">服务项目</th>
+                            <th class="numeric-cell">消费金额</th>
+                            <th class="numeric-cell">实收金额</th>
+                            <th class="numeric-cell">待收金额</th>
+                            <th class="numeric-cell">已收金额</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="label-cell">车辆保险</td>
+                            <td class="numeric-cell">159</td>
+                            <td class="numeric-cell">6.0</td>
+                            <td class="numeric-cell">24</td>
+                            <td class="numeric-cell">4.0</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">车辆GPS</td>
+                            <td class="numeric-cell">237</td>
+                            <td class="numeric-cell">9.0</td>
+                            <td class="numeric-cell">37</td>
+                            <td class="numeric-cell">4.4</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">GPS安装</td>
+                            <td class="numeric-cell">262</td>
+                            <td class="numeric-cell">16.0</td>
+                            <td class="numeric-cell">24</td>
+                            <td class="numeric-cell">6.0</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">车辆维修</td>
+                            <td class="numeric-cell">305</td>
+                            <td class="numeric-cell">3.7</td>
+                            <td class="numeric-cell">67</td>
+                            <td class="numeric-cell">4.3</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        </div>
+    </div>
+</template>
+
+<script>
+    return {
+        on: {
+            pageInit: function (e, page) {
+                var self = this;
+                var today = new Date();
+                var app = self.$app;
+                var $ = self.$;
+                // Default
+                self.calendarDefault = app.calendar.create({
+                    inputEl: '#demo-calendar-default',
+                });
+
+                // With custom date format
+                self.calendarDateFormat = app.calendar.create({
+                    inputEl: '#demo-calendar-date-format',
+                    dateFormat: { weekday: 'long', month: 'long', day: '2-digit', year: 'numeric' },
+                });
+
+                // Date + Time
+                self.calendarDateTime = app.calendar.create({
+                    inputEl: '#demo-calendar-date-time',
+                    timePicker: true,
+                    dateFormat: { month: 'numeric', day: 'numeric', year: 'numeric', hour: 'numeric', minute: 'numeric' },
+                });
+
+                // With multiple values
+                self.calendarMultiple = app.calendar.create({
+                    inputEl: '#demo-calendar-multiple',
+                    dateFormat: { month: 'short', day: 'numeric' },
+                    multiple: true
+                });
+                // Range Picker
+                self.calendarRange = app.calendar.create({
+                    inputEl: '#demo-calendar-range',
+                    rangePicker: true
+                });
+                // Custom modal
+                self.calendarModal = app.calendar.create({
+                    inputEl: '#demo-calendar-modal',
+                    openIn: 'customModal',
+                    header: true,
+                    footer: true,
+                });
+                // Inline with custom toolbar
+                var monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                self.calendarInline = app.calendar.create({
+                    containerEl: '#demo-calendar-inline-container',
+                    value: [new Date()],
+                    renderToolbar: function () {
+                        return '<div class="toolbar calendar-custom-toolbar no-shadow">' +
+                            '<div class="toolbar-inner">' +
+                            '<div class="left">' +
+                            '<a href="#" class="link icon-only"><i class="icon icon-back"></i></a>' +
+                            '</div>' +
+                            '<div class="center"></div>' +
+                            '<div class="right">' +
+                            '<a href="#" class="link icon-only"><i class="icon icon-forward"></i></a>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>';
+                    },
+                    on: {
+                        init: function (c) {
+                            $('.calendar-custom-toolbar .center').text(monthNames[c.currentMonth] + ', ' + c.currentYear);
+                            $('.calendar-custom-toolbar .left .link').on('click', function () {
+                                self.calendarInline.prevMonth();
+                            });
+                            $('.calendar-custom-toolbar .right .link').on('click', function () {
+                                self.calendarInline.nextMonth();
+                            });
+                        },
+                        monthYearChangeStart: function (c) {
+                            $('.calendar-custom-toolbar .center').text(monthNames[c.currentMonth] + ', ' + c.currentYear);
+                        }
+                    }
+                });
+            },
+            pageBeforeRemove() {
+                var self = this;
+                self.calendarDefault.destroy();
+                self.calendarDateFormat.destroy();
+                self.calendarDateTime.destroy();
+                self.calendarMultiple.destroy();
+                self.calendarRange.destroy();
+                self.calendarModal.destroy();
+                self.calendarInline.destroy();
+            },
+        },
+    }
+</script>

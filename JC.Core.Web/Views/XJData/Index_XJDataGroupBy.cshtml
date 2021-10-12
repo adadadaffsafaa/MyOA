@@ -1,0 +1,353 @@
+﻿@model JC.Core.Models.XJData.CarAbnormalDto
+
+@{
+    ViewBag.Title = "账号分组下所有车辆";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none
+    }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <div class="tool-div">
+                    <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+                    <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+                    <button type="button" class="btn btn-info " onclick="AllProcess()"><i class="fa fa-paste"></i> 批量处理</button>
+                    <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
+                    &nbsp;&nbsp;<font style="color:#f00;"><b>注意：打开此页面需获取车百路最新数据</b></font>
+                </div>
+
+                <div id="SelectDiv" style="display: none;">
+                    <table>
+                        <tr>
+                            <td align="right"> 车牌号：</td>
+                            <td><input style="width:150px;" id="carNum" name="carNum" type="text" class="input form-control" placeholder="" /></td>
+
+                            <td align="right"> 是否异常：</td>
+                            <td>
+                                <select id="abnormalFLg" style="width:150px" name="abnormalFLg" class="form-control" placeholder="">
+                                    <option value="" selected="selected"></option>
+                                    <option value="是">是</option>
+                                    <option value="否">否</option>
+                                </select>
+                            </td>
+
+                            <td align="right"> 异常类型：</td>
+                            <td>
+                                <select id="abnormalType" style="width:150px" name="abnormalType" class="form-control" placeholder="">
+                                    <option value="" selected="selected"></option>
+                                    <option value="离线">不在线</option>
+                                    <option value="不定位">不定位</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </td>
+
+                            @*<td align="right"> 是否处理：</td>
+                                <td>
+                                    <select id="processFlg" style="width:150px" name="processFlg" class="form-control" placeholder="">
+                                        <option value="" selected="selected"></option>
+                                        <option value="未处理">未处理</option>
+                                        <option value="已处理">已处理</option>
+                                    </select>
+                                </td>*@
+                            <td><button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button></td>
+                        </tr>
+                    </table>
+                </div>
+
+
+
+            </div>
+            <div class="mb15">&nbsp;</div>
+
+            <div class="ThreeUpdate">
+                巡检时间：<font id="xjdate" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                账号：<font id="loginName" style="color:#f00;">asd</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                客户：<font id="CostomerName" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                @*车队：<font id="MotorCadeName" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                联系人：<font id="Contacts" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*@
+                老板：<font id="BossTel" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                @*业务：<font id="Business" style="color:#f00;"></font>*@
+            </div>
+            <input id="XJDataID" value="@ViewBag.XJDataID" type="hidden" />
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <script>
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.63 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.65);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+        //异常车辆状态栏的数据来源
+        var ID = $("#XJDataID").val();
+        $.ajax({
+            url: "/CarAbnormal/GetCount?id=" + ID,    //请求的url地址
+            dataType: "json",   //返回格式为json
+            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+            //data: { "id": "value" },    //参数值
+            type: "GET",   //请求方式
+            success: function (req) {
+                //请求成功时处理
+                console.log("状态栏的数据来源：" + req);
+                $("#xjdate").text(req[0]);
+                $("#loginName").text(req[1]);
+                $("#CostomerName").text(req[2]);
+                $("#MotorCadeName").text(req[3] + req[4]);
+                $("#Contacts").text(req[5]);
+                $("#BossTel").text(req[6]);
+                $("#Business").text(req[7]);
+            },
+        });
+
+            ///车辆名称
+
+             $.ajax({
+                 type: "post", //数据发送的方式（post 或者 get）
+                 url: "/XJData/GetcarNum?id=" + ID,    //请求的url地址
+                @*url: '@Url.Action("GetcarNum", "XJData")',*@
+                dataType: "json", //后台处理后返回的数据格式
+                success: function (data) {//ajax请求成功后触发的方法
+                    console.log(data)
+                var Carbrand = new Array();
+                for (var i = 0; i < data.length; i++)
+                {
+                    Carbrand[i] = data[i]["carNum"]
+                }
+                    $("#carNum").autocomplete({
+                        source: Carbrand
+                });
+                },
+                error: function (msg) {//ajax请求失败后触发的方法
+                }
+             });
+
+
+        //查看
+        function selectModel(ID) {
+            //alert("asdasdasd");
+              parent.layer.open({
+                title: "查看车辆异常信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/XJData/SelectProcess?id=' + ID],
+                area: ['80%', '100%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                }
+            });
+        }
+
+          function Exprot() { //导出
+             var filters = new Object();
+             //filters.keywords = $("#subordinateCompany").val();
+             filters.carNum = $("#carNum").val();
+              filters.abnormalFLg = $("#abnormalFLg").val();
+              filters.abnormalType = $("#abnormalType").val();
+              filters.processFlg = $("#processFlg").val();
+            
+
+              var ID = $("#XJDataID").val();
+            var o = jQuery("#table_list");
+            var rowNum = o.jqGrid('getRowData'); //获取显示配置记录数量
+             if (rowNum.length > 0) {
+                 $('#loading').show();
+                 layer.msg("正在导出");
+                 //alert("正在导出！");
+                $.ajax({
+                    //url: "@Url.Action("ImportExcel", "HistoryMaintainData")",
+                     url: '@Url.Action("ImportExcel")/' + ID,
+                    data: filters,
+                    success: function (data) {
+                        if (data)
+                        {
+                            window.location.href = "/UploadFile/巡检查看帐号下车辆信息.xls";//数据的文件路径
+                            $('#loading').hide();
+                        }
+                    }
+                });
+            } else {
+                alert("无数据，无法导出！");
+            }
+        }
+
+
+
+        //处理
+        function editModel(ID) {
+            parent.layer.open({
+                title: "处理车辆异常信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/XJData/Process?id=' + ID],
+                area: ['80%', '100%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                }, end: function () {
+                    jQuery("#table_list").trigger("reloadGrid");
+                }
+            });
+        }
+        // 批量处理
+        function AllProcess() {
+            //获取所有选中的ID
+            var ids = $('#table_list').jqGrid('getGridParam', 'selarrrow');
+            //alert(ids);
+
+            parent.layer.open({
+                title: "批量处理车辆异常信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/XJData/AllProcess?id=' + ids],
+                area: ['80%', '100%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                }, end: function () {
+                    jQuery("#table_list").trigger("reloadGrid");
+                }
+            });
+        }
+
+        function searchData() { //搜索
+            var json = {
+                keywords: $("#txtSearchKey").val(),
+                carNum: $("#carNum").val(),
+                abnormalFLg: $("#abnormalFLg").val(),
+                abnormalType: $("#abnormalType").val(),
+                processFlg: $("#processFlg").val(),
+            };
+            XPage.Search(json);
+        }
+
+        $(document).ready(function () {
+            var ID = $("#XJDataID").val();
+            //每次进入列表时，执行列表前先更新巡检用户下的所有车辆为最新数据
+            $.ajax({
+                url: "/XJData/Update_XJUser_Car?id=" + ID,    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性  改成false 加载慢，但数据会是最新的
+                //data: { "id": "value" },    //参数值
+                type: "Post",   //请求方式
+                success: function (req) {
+                    //请求成功时处理
+                    console.log("是否成功：" + req);
+                },
+            });
+            var config = {
+                title: '车辆数据列表',
+                url: '@Url.Action("GetListWithPager_groupByData")/' + ID,
+                colNames: ['主键', '查看', '处理', '车牌号', '司机电话',/*'巡检时间',*/ '是否异常', '异常类型', '异常时间', '异常时长', '本次跟进情况', /*'前三次维护情况',*/ '备注'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'Select', index: 'Select', width: 50, sortable: false },
+                    { name: 'Cancel', index: 'Cancel', width: 50, sortable: false },
+                    { name: 'carNum', index: 'carNum', width: 120 },
+                    { name: 'driverTel', index: 'driverTel', width: 120 },
+                    //{ name: 'checkTime', index: 'checkTime', width: 160 },
+                    { name: 'ynAbnormal', index: 'ynAbnormal', width: 70 },
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        { name: 'abnormalType', index: 'abnormalType', width: 80 },
+                    {
+                        name: 'abnormalDateString', index: 'abnormalDate', width: 140, formatter: function (value) {
+                            if (value == "0001-01-01 0:00") {
+                                return "";
+                            } else {
+                                return value;
+                            }
+                        }
+                    },
+                    { name: 'abnormalDurationString', index: 'abnormalDuration', width: 150},
+                    { name: 'followUp', index: 'followUp', width: 250 },
+                    //{ name: 'qThreemaintain', index: 'qThreemaintain', width: 170 },
+                    { name: 'remarks', index: 'remarks', width: 160 }
+                ],
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        debugger
+                        var id = ids[i];
+                        var aaa = id.split("|");
+                        var select = "";
+                        var cancel = "";
+                        //查看
+              //          if ('@ViewBag.Select' == "True") {
+                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
+              //          }
+
+                        //编辑
+               //         if ('@ViewBag.Edit' == "True") {
+                            cancel = "<div class=\"btnexit\" onclick=\"editModel('" + aaa[0] + "')\"></div>";
+               //         }
+
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Cancel: cancel });
+                    }
+                },
+
+                autoScroll: false,
+                shrinkToFit: false
+            };
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.65);
+
+        });
+    </script>
+}

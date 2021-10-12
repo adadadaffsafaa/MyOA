@@ -1,0 +1,85 @@
+﻿
+@{
+    ViewBag.Title = "操作日志";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<style type="text/css">
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none;
+    }
+
+    .layui-layer-btn {
+        margin-right: 45%;
+    }
+</style>
+<div class="clear"></div>
+<div class="wrapper-content">
+    <div class="ibox-content">
+        <div class="jqGrid_wrapper">
+            <input hidden="hidden" id="operateId" name="id" value="@ViewBag.operateId" />
+            <input hidden="hidden" id="modelName" value="@ViewBag.modelName" />
+            <input hidden="hidden" id="entityKey" value="@ViewBag.entityKey" />
+            <table id="table_list"></table>
+            <div id="pager_list"></div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        $(document).ready(function () {
+            var operateId = $("#operateId").val();
+            var entityKey = $("#entityKey").val();
+            var modelName = $("#modelName").val();
+            var config = {
+                title: '操作记录详情列表',
+                url: '@Url.Action("GetSubListWithPager_EsOperateDataLog")?operateId=' + operateId + "&modelName=" + modelName + "&EntityKey=" + entityKey,
+                colNames: ['字段名称', '旧值', '新值',],
+                colModel: [
+                    { name: 'fieldName', index: 'fieldName', width:20 },
+                    { name: 'originalValue', index: 'originalValue', width: 25 },
+                    { name: 'newValue', index: 'newValue', width: 25 },
+                ],
+            };
+            JucheapGrid.Load(config);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+        });
+    </script>
+}

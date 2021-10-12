@@ -1,0 +1,372 @@
+<template>
+    <div class="page toobar_n">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">确定报价</div>
+
+            </div>
+        </div>
+        <div class="toolbar tabbar tabbar-labels toolbar-bottom btm_fot">
+            <a class="a1">
+                合计：<span class="lan">￥2198</span>
+            </a>
+            <a href="/service_insurance1/" class="a2">
+                确定方案
+            </a>
+            <a class="a3">
+                <img src="./img/kefu.png" alt="" width="28" style="display:block; margin:3px auto;">联系客服
+            </a>
+        </div>
+      
+        
+        <div class="page-content acc bg-color-white">
+            <div class="list media-list">
+                <ul>
+                    <li class="item-pd">
+
+                        <div class="item-inner ">
+                            <div class="item-title-row">
+                                <div class="item-title">商业险</div>
+                                <div class="item-after">未投保</div>
+                            </div>
+                        </div>
+
+                    </li>
+                    <li class="item-pd">
+
+                        <div class="item-inner">
+                            <div class="item-title-row">
+                                <div class="item-title">是否投保</div>
+                                <div class="item-after">
+                                    <label class="radio item-content" onclick="switchItem1('投保')">
+                                        <input type="radio" name="demo-radio" value="投保">
+                                        <i class="icon icon-radio"></i>
+                                        &nbsp;投保
+                                    </label>
+
+                                    <label class="radio item-content" onclick="switchItem1('未投保')">
+                                        <input type="radio" name="demo-radio" value="未投保" checked="">
+                                        <i class="icon icon-radio"></i>
+                                        &nbsp;未投保
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                    </li>
+                    <div id="s1" style="display:none" class="input_bg">
+                        <li class="item-pd">
+
+                            <div class="item-inner ">
+                                <div class="item-title-row">
+                                    <div class="item-title">起保日期</div>
+                                    <div class="item-after">2020-04-03 00：00：00</div>
+                                </div>
+                            </div>
+
+                        </li>
+                        <li class="item-pd">
+
+                            <div class="item-inner ">
+                                <div class="item-title-row">
+                                    <div class="item-title">投保方案</div>
+                                    <div class="item-after">
+                                        <ul class="ui-choose">
+                                            <li class="">自选</li>
+                                            <li class="">高性价比</li>
+                                            <li class="">保障周全</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </li>
+                        <li>
+                            <div class="item-content">
+                                <div class="item-media"><label class="checkbox"><input type="checkbox"><i class="icon-checkbox"></i></label></div>
+                                <div class="item-inner">
+                                    <div class="item-title-row">
+                                        <div class="item-title">第三者险</div>
+                                        <div class="item-after">￥--</div>
+                                    </div>
+                                    <div class="item-subtitle"><span href="#" class="popup-open contacts" data-popup=".demo-popup-swipe-handler">不投保 <img src="./img/on_1.png" alt="" ></span></div>
+                                </div>
+                            </div>
+                            <div class="popup demo-popup-swipe-handler">
+                                <div class="page bg-color-white">
+                                    <div class="swipe-handler"></div>
+                                    <div class="page-content ">
+                                        <div class="sver-title">选择方案</div>
+                                        <div class="block_pen ad">
+                                            <h1>司机险</h1>
+                                            <p>司机责任险又统称为车上责任险，包括司机座位和乘客座位，主要是指在发生意外情况下，保险公司对司机座位的人员和乘客的人身安全进行赔偿！</p>
+                                            <ul class="dowebok">
+                                                <li><input type="radio" name="radio" data-labelauty="投保"></li>
+                                                <li><input type="radio" name="radio" data-labelauty="不投保"></li>
+
+                                                <div class="clear"></div>
+                                            </ul>
+                                            <div class="clear"></div>
+                                            <ul class="dowebok">
+                                                <li><input type="radio" name="radio1" data-labelauty="50万"></li>
+                                                <li><input type="radio" name="radio1" data-labelauty="40万"></li>
+                                                <li><input type="radio" name="radio1" data-labelauty="30万"></li>
+                                                <li><input type="radio" name="radio1" data-labelauty="20万"></li>
+                                                <li><input type="radio" name="radio1" data-labelauty="10万"></li>
+                                                <li><input type="radio" name="radio1" data-labelauty="5万"></li>
+                                                <div class="clear"></div>
+                                            </ul>
+                                            <h1>不计免赔</h1>
+                                            <p>保险事故发生后，按照对应投保的主险条款规定的免赔率计算的、应由被保险人自行承担的免赔额部分</p>
+                                            <ul class="dowebok">
+                                                <li><input type="radio" name="radio2" data-labelauty="投保"></li>
+                                                <li><input type="radio" name="radio2" data-labelauty="不投保"></li>
+
+                                                <div class="clear"></div>
+                                            </ul>
+                                        </div>
+
+                                        <div class="toolbar tabbar tabbar-labels toolbar-bottom">
+                                            <a class="col button button-large button-raised button-fill item-link popup-close">确定</a>
+
+                                        </div>
+
+                                       </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+                                <div class="item-media"><label class="checkbox"><input type="checkbox" checked=""><i class="icon-checkbox"></i></label></div>
+                                <div class="item-inner">
+                                    <div class="item-title-row">
+                                        <div class="item-title"> 司机险</div>
+                                        <div class="item-after">￥950</div>
+                                    </div>
+                                    <div class="item-subtitle"><span class="contacts">保额 100万元 | 含不计免赔 <img src="./img/on_1.png" alt=""></span></div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+                                <div class="item-media"><label class="checkbox"><input type="checkbox" checked=""><i class="icon-checkbox"></i></label></div>
+                                <div class="item-inner">
+                                    <div class="item-title-row">
+                                        <div class="item-title"> 座位险</div>
+                                        <div class="item-after">￥950</div>
+                                    </div>
+                                    <div class="item-subtitle"><span class="contacts">保额 100万元 | 含不计免赔 <img src="./img/on_1.png" alt=""></span></div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+                                <div class="item-media"><label class="checkbox"><input type="checkbox" checked=""><i class="icon-checkbox"></i></label></div>
+                                <div class="item-inner">
+                                    <div class="item-title-row">
+                                        <div class="item-title">  车损险</div>
+                                        <div class="item-after">￥950</div>
+                                    </div>
+                                    <div class="item-subtitle"><span class="contacts">保额 100万元 | 含不计免赔 <img src="./img/on_1.png" alt=""></span></div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+                                <div class="item-media"><label class="checkbox"><input type="checkbox"><i class="icon-checkbox"></i></label></div>
+                                <div class="item-inner">
+                                    <div class="item-title-row">
+                                        <div class="item-title">  玻璃险</div>
+                                        <div class="item-after">￥950</div>
+                                    </div>
+                                    <div class="item-subtitle"><span class="contacts">保额 100万元 | 含不计免赔 <img src="./img/on_1.png" alt=""></span></div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+                                <div class="item-media"><label class="checkbox"><input type="checkbox"><i class="icon-checkbox"></i></label></div>
+                                <div class="item-inner">
+                                    <div class="item-title-row">
+                                        <div class="item-title">  涉水险</div>
+                                        <div class="item-after">￥950</div>
+                                    </div>
+                                    <div class="item-subtitle"><span class="contacts">保额 100万元 | 含不计免赔 <img src="./img/on_1.png" alt=""></span></div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+                                <div class="item-media"><label class="checkbox"><input type="checkbox"><i class="icon-checkbox"></i></label></div>
+                                <div class="item-inner">
+                                    <div class="item-title-row">
+                                        <div class="item-title">燃险</div>
+                                        <div class="item-after">￥950</div>
+                                    </div>
+                                    <div class="item-subtitle"><span class="contacts">保额 100万元 | 含不计免赔 <img src="./img/on_1.png" alt=""></span></div>
+                                </div>
+                            </div>
+                        </li>
+                        
+                    </div>
+
+                </ul>
+            </div>
+            <div class="blan10"></div>
+            <div class="list inline-labels no-hairlines-md">
+
+
+
+
+
+
+
+                <ul class="input_bg">
+
+                    <li>
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">交强险</div>
+                                <div class="item-after">
+                                    <span class="corlor_lan">￥<span class="fB f20">3650</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">是否投保</div>
+                                <div class="item-after">
+                                    <label class="radio item-content" onclick="switchItem2('投保')">
+                                        <input type="radio" name="demo-radio1" value="投保" checked="">
+                                        <i class="icon icon-radio"></i>
+                                        &nbsp;投保
+                                    </label>
+
+                                    <label class="radio item-content" onclick="switchItem2('未投保')">
+                                        <input type="radio" name="demo-radio1" value="未投保">
+                                        <i class="icon icon-radio"></i>
+                                        &nbsp;未投保
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <div id="s2" style="display: block">
+                        <li>
+
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">起保日期</div>
+                                    <div class="item-after">
+                                        2020-04-03 00：00：00
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title" style="width:30%;">投保方案</div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">交强险</div>
+                                    <div class="item-after">
+                                        ￥950
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">车船税</div>
+                                    <div class="item-after">
+                                        ￥2700
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </div>
+                </ul>
+
+            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        </div>
+            
+
+    </div>
+</template>
+
+<script>
+    return {
+        methods: {
+
+            openVerticalButtons: function () {
+                var app = this.$app;
+
+                app.dialog.create({
+                    title: '下单成功，我们的客服将于24小时内与您联系',
+                    buttons: [
+                       
+                        {
+                            text: '<a  href="/swipeout/">确定</a>',
+                        },
+
+                    ],
+                    verticalButtons: true,
+                }).open();
+            },
+
+
+
+
+        }
+        ,
+        on: {
+            
+            pageInit: function () {
+                var self = this;
+                $('.ad input').labelauty();
+                self.popupSwipeHandler = self.$f7.popup.create({
+                    el: '.demo-popup-swipe-handler',
+                    swipeToClose: 'to-bottom',
+                    swipeHandler: '.swipe-handler'
+                });
+                
+            },
+        }
+    }
+</script>

@@ -1,0 +1,156 @@
+<div class="content-block-title">
+
+</div>
+<div class="list no-hairlines-md">
+    <ul>
+        <li class="item-link">
+            <div class="item-content item-input">
+                <div class="item-inner">
+                    <div class="item-input-wrap item-title">
+                        <input style="text-align:center" type="text" value="{{time}}" placeholder="请选择日期" readonly="readonly" id="SamedayTime" name="SamedayTime" />
+                    </div>
+                </div>
+            </div>
+        </li>
+    </ul>
+    <div class="blank9"></div>
+</div>
+
+
+<div class="content-title">
+    当天安装任务
+</div>
+<div class="grids-contant2">
+    <a class="item-link-AZLIJI">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon  f38 fB" id="AZLIJI">{{AZLIJI}}</div>
+                <p class="grids-grid-label">立 即</p>
+
+            </div>
+        </div>
+    </a>
+	
+    <a class="item-link-AZCG">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon f38 fB" id="AZCG">{{AZCG}}</div>
+                <p class="grids-grid-label">常 规</p>
+
+            </div>
+        </div>
+    </a>
+</div>
+
+<div class="content-title">
+    当天维护任务
+</div>
+<div class="grids-contant2">
+    <a class="item-link-LIJI">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon  f38 fB" id="LIJI">{{c1}}</div>
+                <p class="grids-grid-label">立 即 </p>
+            </div>
+
+        </div>
+    </a>
+    <a class="item-link-DANGTIAN">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon f38 fB" id="DANGTIAN">{{c2}}</div>
+                <p class="grids-grid-label">当 天</p>
+
+            </div>
+        </div>
+    </a>
+    <a class="item-link-CHANGGUI">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon f38 fB" id="CHANGGUI">{{c3}}</div>
+                <p class="grids-grid-label">常 规</p>
+
+            </div>
+        </div>
+    </a>
+</div>
+<div class="content-title">
+    异常汇总
+</div>
+<div class="grids-contant2">
+
+    <a href="#">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon  f38 fB">1</div>
+                <p class="grids-grid-label">安 装</p>
+
+            </div>
+        </div>
+    </a>
+    <a class="item-link-YICHANGWEIHU">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon f38 fB" id="YCWH">{{AbnormalSum}}</div>
+                <p class="grids-grid-label">维 护</p>
+
+            </div>
+        </div>
+    </a>
+</div>
+
+<div class="content-title">
+    完成情况
+</div>
+<div class="grids-contant2">
+
+    <a class="item-link-AZJD">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon  f38 fB" id="AZJD">{{InstallStatement}}</div>
+                <p class="grids-grid-label">安 装</p>
+            </div>
+        </div>
+    </a>
+
+    <a class="item-link-WANCHENG">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon f38 fB" id="WCQK">{{CompletedMaintain}}</div>
+                <p class="grids-grid-label">维 护</p>
+            </div>
+        </div>
+    </a>
+
+</div>
+
+<div class="content-title">
+    成员列表
+</div>
+<div class="list">
+    <ul id="ZYList">
+        {{#each List}}
+        <li>
+            {{#if ../biaoshi}}
+            <a href="#" class="item-link item-content">
+                <div class="item-inner">
+                    {{this}}
+                </div>
+            </a>
+            {{else}}
+            <a href="/TeamMemberTask/Sameday/{{../shijianchuo}}/JFName/{{this}}/" class="item-link-ZYRENWU item-content">
+                <div class="item-media imgb">
+                    <img src="https://cdn.framework7.io/placeholder/fashion-88x88-4.jpg" width="30">
+                </div>
+                <div class="item-inner">
+                    <div class="item-title-row">
+                        <div class="item-title-Btn">{{this}}</div>
+                    </div>
+                </div>
+            </a>
+            {{/if}}
+        </li>
+        {{/each}}
+    </ul>
+</div>
+<div class="blank9 "></div>

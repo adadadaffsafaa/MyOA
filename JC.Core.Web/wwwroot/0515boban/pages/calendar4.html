@@ -1,0 +1,163 @@
+<template>
+    <div class="page">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">注册帐户</div>
+            </div>
+        </div>
+        <div class="page-content acc">
+
+
+            <div class="blan10"></div>
+       
+            <div class="list no-hairlines-md ">
+                <ul>
+                    <li class="text_pdri">
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">姓名</div>
+                                <div class="item-after"><input type="text" placeholder="请选输入姓名" class="text_right" /></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="text_pdri">
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">用户名</div>
+                                <div class="item-after"><input type="text" placeholder="请选输入用户名" class="text_right" /></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <a class="item-link smart-select smart-select-init" data-open-in="sheet">
+                            <select name="mac-windows">
+                                <option value="mac" selected>财务</option>
+                                <option value="windows">人事</option>
+                                
+
+
+                            </select>
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">部门</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="item-link smart-select smart-select-init" data-open-in="sheet">
+                            <select name="mac-windows">
+                                <option value="mac" selected>经理</option>
+                                <option value="windows">助理</option>
+                              
+
+
+                            </select>
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">职位</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="text_pdri">
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">手机号</div>
+                                <div class="item-after"><input type="text" placeholder="请选输入手机号" class="text_right" /></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="text_pdri">
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">管理员</div>
+                                <div class="item-after"><label class="toggle toggle-init color-blue">
+    <input type="checkbox" >
+    <span class="toggle-icon"></span>
+</label></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="text_pdri">
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">用户ID</div>
+                                <div class="item-after"><input type="text" placeholder="请选输入用户ID" class="text_right" /></div>
+                            </div>
+                        </div>
+                    </li>
+                   
+
+
+                </ul>
+
+
+
+
+                <div class="blan15"></div>
+
+                <div class="statement">
+
+                    <a class="col button button-large button-raised button-fill tab-link" href="/calendar2/">保 存</a>
+                   
+                </div>
+
+            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        </div>
+    </div>
+</template>
+<script>
+    return {
+        on: {
+            pageInit: function (e, page) {
+                var self = this;
+                var today = new Date();
+                var app = self.$app;
+                var $ = self.$;
+                // 请选择注册日期
+                self.calendarDefault = app.calendar.create({
+                    inputEl: '#demo-calendar-default',
+                });
+
+
+
+
+
+
+
+            },
+            pageBeforeRemove() {
+                var self = this;
+                self.calendarDefault.destroy();
+
+
+
+
+
+            },
+        },
+    }
+
+</script>

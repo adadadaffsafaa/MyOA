@@ -1,0 +1,353 @@
+﻿@model JC.Core.Models.CKSIMInfo.CKSIMInfoUpdateDto
+
+@{
+    ViewBag.Title = "派单";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
+
+}
+
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none
+    }
+
+
+
+    .layui-form-checkbox i {
+        height: 30px;
+    }
+</style>
+
+<div class="wra-content">
+    <div class="ibox float-e-margins">
+        <div class="box-content_b">
+
+            <form asp-controller="Install" asp-action="DistributeLeaflets" id="FromAddDistributeLeaflets" class="form-horizontal" method="POST">
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">项目负责人：<span class="red">*</span></label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="XMPerson" class="form-control" placeholder="责任人" />
+                        <span asp-validation-for="XMPerson"></span>
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 class="pdi_h2" align="center" style="font-size:15px;">【技&nbsp;&nbsp;术&nbsp;&nbsp;人&nbsp;&nbsp;员】</h2>
+                <div class="form-group">
+                    <input type="button" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row_JF()" value="+技术" />
+                </div>
+                <!--创建一个表格-->
+                <div style="width:100%" id="addDIV_JF" name="addDIV_JF"></div>
+                <input id="TechnicalServiceID" name="TechnicalServiceID" hidden="hidden" placeholder="技术ID存放值" />
+                <input id="TechnicalService" name="TechnicalService" hidden="hidden" placeholder="技术名称存放值" />
+                <hr />
+
+
+
+                <div class="form-group">
+
+                    <label class="col-sm-2 control-label">安装区域：<span class="red">*</span></label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="installLevelRegion" class="form-control" placeholder="维护区域" />
+                        <span asp-validation-for="installLevelRegion"></span>
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+
+                    <label class="col-sm-2 control-label">安装级别：</label>
+                    <div class="col-sm-3">
+                        <select id="installLevel" name="installLevel" class="form-control" placeholder="">
+                            <option value="立即" selected="selected">立即</option>
+                            <option value="常规">常规</option>
+                        </select>
+                        <span asp-validation-for="installLevel"></span>
+                    </div>
+
+                </div>
+                
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">安装时间：<span class="red">*</span></label>
+
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.installTime, new { @class = "form-control" })
+                    </div>
+
+                    <label class="col-sm-2 control-label">安装联系电话：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.VehicleUserPhone, new { @class = "form-control" })
+                    </div>
+
+                    <input id="id" asp-for="Id" hidden />
+                </div>
+
+                
+                
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">安装地址：</label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.InstallAddress, new { @class = "form-control" })
+                    </div>
+                </div>
+
+
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info " id="TJ-box" type="button"><i class="fa fa-floppy-o"></i> 保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+
+            </form>
+            @*</form>*@
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+
+
+    <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+    <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+    <script src="~/js/jqgrid-list.js"></script>
+    <script src="~/js/json2.js"></script>
+    <script src="~/js/base.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+
+    <script src="~/layui/layui.js" charset="utf-8"></script>
+
+    <script src="~/js/plugins/datetimepicker/bootstrap-datetimepicker.min.js"></script>
+    <script src="~/js/plugins/datetimepicker/locales/bootstrap-datetimepicker.zh-CN.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script type="text/javascript">
+
+        //返回事件
+        $("#btnBack").bind("click", function (e) {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+        var numJF = 0;        //增加技术人员点击事件
+        function insert_row_JF() {
+            parent.layer.msg("添加技术人员！");
+            var tables = $('#addDIV_JF');
+            var addtr = $("<div class='form-group repTechnicalService' id='HDiv" + numJF + "' name='HDiv'>" +
+                "<label class='col-sm-2 control-label'>技术姓名：</label>" +
+                "<div class='col-sm-3'>" +
+                "<select id='TechnicalService" + numJF + "' name='TechnicalService_' class='form-control'>" +
+
+                "</select>" +
+                "</div >" +
+                "<button class='btn btn-danger ' style='width:10%;height:10%'  type='button' onclick='del_JF($(this))'><i class='layui-icon layui-icon-delete'></i>删除</button>" +
+                "</div>");
+            addtr.appendTo(tables);
+
+            //拼接加载技术人员
+            $.ajax({
+                url: "/Install/GetJFUser",//请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                //data: { "id": "value" },    //参数值
+                type: "Post",   //请求方式
+                success: function (req) {
+                    //请求成功时处理
+                    console.log("技术人员：" + req);
+                    for (var i = 0; i < req.length; i++) {
+                        console.log("技术人员：" + req[i].id);
+                        console.log("技术人员：" + req[i].value);
+                        $("#TechnicalService" + numJF).append("<option selected value='" + req[i].id + "'>" + req[i].value + "</option>");
+                    }
+                    numJF += 1;
+                },
+
+            });
+        }
+        //删除行
+        function del_JF(obj) {
+            console.log("删除技术人员");
+
+            obj.parents(".repTechnicalService").remove();
+        }
+
+        //安装区域
+        $("#installLevelRegion").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "维护区域" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=WHArea&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+            console.log(data);
+            console.log(data.id);
+
+        }).on('onUnsetSelectValue', function () {
+        });
+
+
+        //获取责任人（用户表）
+        $("#XMPerson").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { realName: "技术人员姓名" },
+            effectiveFields: ["realName"],
+            getDataMethod: "url",
+            url: "/TypeGroup/GetListWithTypeCode_UserJF?RealName=",
+            idField: "typeCode",
+            keyField: "realName"
+        }).on('onSetSelectValue', function (e, data) {//点击下拉框值时触发
+            console.log(data);
+            console.log(data.id);
+        }).on('onUnsetSelectValue', function () {
+            console.log("没有选择");
+        });
+
+
+
+        //计划安装日期
+        $('#installTime').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        var nowDate = new Date();
+        var year = nowDate.getFullYear();
+        var month = nowDate.getMonth() + 1;
+        month = month > 9 ? month : "0" + month;
+        var date = nowDate.getDate();
+        date = date > 9 ? date : "0" + date;
+        var hour = nowDate.getHours();
+        hour = hour > 9 ? hour : "0" + hour;
+        var miunte = nowDate.getMinutes();
+        miunte = miunte > 9 ? miunte : "0" + miunte;
+        var second = nowDate.getSeconds();
+        second = second > 9 ? second : "0" + second;
+
+        //var ddr = year + "-" + month + "-" + date + " " + hour + ":" + miunte + ":" + second;
+        var ddr = year + "-" + month + "-" + date
+        $("#installTime").val(ddr);
+        //表单校验
+        function checkData() {
+            console.log("正在校验表单...");
+            debugger
+            if ($("#XMPerson").val() == "" || $("#XMPerson").val() == null || $("#XMPerson").val() == "undefined") {
+                layer.msg("请选择项目负责人");
+                $("#XMPerson").focus();
+                return false;
+            }
+            if ($("#TechnicalService").val() == "" || $("#TechnicalService").val() == null || $("#TechnicalService").val() == "undefined") {
+                layer.msg("请选择技术人员");
+                $("#TechnicalService").focus();
+                return false;
+            }
+            if ($("#installLevelRegion").val() == "" || $("#installLevelRegion").val() == null || $("#installLevelRegion").val() == "undefined") {
+                layer.msg("请选择安装区域");
+                $("#installLevelRegion").focus();
+                return false;
+            }
+            if ($("#installTime").val() == "" || $("#installTime").val() == null || $("#installTime").val() == "undefined") {
+                layer.msg("请选择安装时间");
+                $("#installTime").focus();
+                return false;
+            }
+
+
+        }
+
+        //提交
+        $("#TJ-box").click(function () {
+            layer.msg("派单提交......");
+
+            var state_JFID = [];
+            $("select[name='TechnicalService_']").each(function () {
+                state_JFID.push($(this).val());
+            })
+            //数组转字符串
+            var Stringarr_box = state_JFID.toString();
+            $("#TechnicalServiceID").val(Stringarr_box);
+            console.log("技术人员ID" + Stringarr_box);
+
+            if ($("#XMPerson").val() == "" || $("#XMPerson").val() == null || $("#XMPerson").val() == "undefined") {
+                layer.msg("请选择项目负责人");
+                $("#XMPerson").focus();
+                return false;
+            }
+            //if ($("#TechnicalService").val() == "" || $("#TechnicalService").val() == null || $("#TechnicalService").val() == "undefined") {
+            //    layer.msg("请选择技服人员");
+            //    $("#TechnicalService").focus();
+            //    return false;
+            //}
+            if ($("#installLevelRegion").val() == "" || $("#installLevelRegion").val() == null || $("#installLevelRegion").val() == "undefined") {
+                layer.msg("请选择安装区域");
+                $("#installLevelRegion").focus();
+                return false;
+            }
+            if ($("#installTime").val() == "" || $("#installTime").val() == null || $("#installTime").val() == "undefined") {
+                layer.msg("请选择安装时间");
+                $("#installTime").focus();
+                return false;
+            }
+
+
+            //提交表单
+            $.ajax({
+                url: '/Install/DistributeLeaflets',    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                type: "POST",   //请求方式
+                data: $('#FromAddDistributeLeaflets').serialize(),
+                success: function (result) {
+                    ////请求成功时处理
+                    //alert("返回值：" + result);
+
+                    if (result) {
+                        parent.layer.msg('添加成功！');
+                        //关闭弹窗
+                        var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+                        parent.layer.close(index); //再执行关闭
+                    } else {
+                        parent.layer.msg('添加失败！');
+                    }
+
+                },
+            });
+
+          
+
+        });
+
+    </script>
+}

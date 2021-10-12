@@ -1,0 +1,97 @@
+﻿
+@{
+    ViewBag.Title = "日志管理";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="form-group">
+                <div class="input-group">
+                    <input id="txtSearchKey" type="text" class="input form-control" placeholder="搜索关键字" />
+                    <span class="input-group-btn">
+                        <button id="btnSearch" class="btn btn btn-primary" type="button"> <i class="fa fa-search"></i> 搜索</button>
+                    </span>
+                </div>
+            </div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        function searchData() {//搜索
+            var json = {
+                keywords: $("#txtSearchKey").val()
+            };
+            XPage.Search(json);
+        }
+        //编辑（详情页面）
+        function editModel(Id) {
+            var row = JucheapGrid.GetData();
+            if (Id != null) {
+                $("#btnEdit").button("loading");
+                //转跳页面+传参id
+                window.location.href = "@Url.Action("Edit_Administration")/" + Id;
+
+            } else {
+                alert("请选择要编辑的数据");
+            }
+        }
+
+        $(document).ready(function () {
+            var config = {
+                title: '管理日志列表',
+                url: '@Url.Action("GetListWithPager_Administration")',
+                colNames: ['主键', '功能名称', '是否启用数据日志', '是否启用操作日志','详情'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 200, key: true, hidden: true },
+                    { name: 'name', index: 'name', width: 60 },
+                    { name: 'dataLogEnabled', index: 'dataLogEnabled', width: 60 },
+                    { name: 'operateLogEnabled', index: 'operateLogEnabled', width: 60 },
+                    { name: 'Cancel', index: 'Cancel', width: 30, sortable: false }
+                ],
+                gridComplete: function () {
+                    //获得列表所有id
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    //循环所有id
+                    for (var i = 0; i < ids.length; i++) {
+                        //获得点击的id
+                        var id = ids[i];
+                        var cancel = "<button class=\"btn btn btn-primary btn-sm-sm\" type=\"button\" onclick=\"editModel('" + id + "')\">详情</button>";
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Cancel: cancel });
+                    }
+                },
+            };
+           JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+        });
+    </script>
+}

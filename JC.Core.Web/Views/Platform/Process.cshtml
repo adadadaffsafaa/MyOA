@@ -1,0 +1,492 @@
+﻿@model JC.Core.Models.InstallCKSIMInfoDto
+
+@{
+    ViewBag.Title = "安装--平台处理";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+@*加上水平滚动条*@
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none;
+    }
+
+    .layui-layer-btn {
+        margin-right: 45%;
+    }
+</style>
+
+<div class="wra-content">
+    <div class="ibox float-e-margins">
+
+        @*<div class="pdi_h6">编辑车辆: @ViewBag.Carbrand </div>
+            <div class="blan10"></div>*@
+
+        <div class="box-content_b">
+
+            @using (Html.BeginForm("Process", "Platform", FormMethod.Post, new { @class = "form-horizontal", id = "FromUpdateMaintainData", onsubmit = "return checkData()" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+
+                <input id="id" asp-for="Id" hidden="hidden" />
+                <div class="form-group">
+
+                    <label class="col-sm-2 control-label">业务负责人：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.Bussiness, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
+                        @Html.ValidationMessageFor(m => m.Bussiness)
+                    </div>
+                    <label class="col-sm-2 control-label">客户单位：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.Costomerunit, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
+                        @Html.ValidationMessageFor(m => m.Costomerunit)
+                    </div>
+
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">新老客户：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.NewAndOldCostomer, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
+                        @Html.ValidationMessageFor(m => m.NewAndOldCostomer)
+                    </div>
+
+                </div>
+                <div class="form-group" id="NewAccountDIV" style="display:none">
+                    <label class="col-sm-2 control-label">车百路账号：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.NewAccount, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
+                        @Html.ValidationMessageFor(m => m.NewAccount)
+
+                    </div>
+                </div>
+                <div class="form-group" id="JoinPlatformDIV" style="display:none">
+                    <label class="col-sm-2 control-label">车百路账号：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.JoinAccount, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
+                        @Html.ValidationMessageFor(m => m.JoinAccount)
+
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">隶属车队：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.SubjectionMotorcade, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
+                        @Html.ValidationMessageFor(m => m.SubjectionMotorcade)
+
+                    </div>
+                    <label class="col-sm-2 control-label">启动车辆联系电话：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.VehicleContact, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
+                        @Html.ValidationMessageFor(m => m.VehicleContact)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">平台名称：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.PlatformName, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
+                        @Html.ValidationMessageFor(m => m.PlatformName)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">平台要求：</label>
+                    <div class="col-sm-8">
+                        <textarea rows="5" cols="20" class="form-control" asp-for="PlatformRequirement" readonly style="background:#e5e6e7"></textarea>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">车牌：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.CarNum)
+                    </div>
+
+                    <label class="col-sm-2 control-label">ID：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.EquipmentID, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.EquipmentID)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">SIM：</label>
+                    <div class="col-sm-3">
+
+                        @Html.TextBoxFor(m => m.SimNumber, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.SimNumber)
+                    </div>
+
+                    <label class="col-sm-2 control-label">车架号：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.FrameNumber, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.FrameNumber)
+                    </div>
+                </div>
+                <div class="form-group">
+
+                    <label class="col-sm-2 control-label">第二车牌：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.SecondCarNum, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.SecondCarNum)
+                    </div>
+                    <label class="col-sm-2 control-label">自编号：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.SelfNumbering, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.SelfNumbering)
+                    </div>
+
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">是否上平台：</label>
+                    <div class="col-sm-3">
+                        <select id="YNPlatform " name="YNPlatform" class="form-control" placeholder="" onchange="GetTelNumber(this.value)">
+                            @if (Model.YNPlatform == "是")
+                            {
+                                <option value="">-请选择-</option>
+                                <option value="是" selected="selected">是</option>
+                                <option value="否">否</option>
+                            }
+                            @if (Model.YNPlatform == "否")
+                            {
+                                <option value="">-请选择-</option>
+                                <option value="是">是</option>
+                                <option value="否" selected="selected">否</option>
+                            }
+                        </select>
+                        @Html.ValidationMessageFor(m => m.YNPlatform)
+                    </div>
+                </div>
+                @if (Model.PlatformName != "" && Model.PlatformName != null)
+                {
+                    @if (Model.PlatformName.Contains("货运平台"))
+                    {
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label" style="color:red">是否上货运：<span class="red">*</span></label>
+                            <div class="col-sm-3">
+                                <select id="YNPlatformNameHY " name="YNPlatformNameHY" class="form-control" placeholder="">
+                                    @if (Model.YNPlatformNameHY == true)
+                                    {
+                                        <option value=true selected="selected">是</option>
+                                        <option value=false>否</option>
+                                    }
+                                    @if (Model.YNPlatformNameHY == false)
+                                    {
+                                        <option value=true>是</option>
+                                        <option value=false selected="selected">否</option>
+                                    }
+                                </select>
+                            </div>
+                            <label class="col-sm-2 control-label">车主实名认证电话：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.OwnerPhone, new { @class = "form-control", style = "background:white", placeholder = "车主电话" })
+                                @Html.ValidationMessageFor(m => m.OwnerPhone)
+                            </div>
+                        </div>
+                     }
+
+                 }
+
+
+                       
+                        <div class="form-group">
+                            <input id="id" asp-for="Id" hidden="hidden" />
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">平台备注：</label>
+                            <div class="col-sm-8">
+                                <textarea rows="5" cols="20" class="form-control" asp-for="CKPTRemarks"></textarea>
+
+                            </div>
+                        </div>
+                        <div class="form-group" hidden="hidden">
+                            <label class="col-sm-2 control-label">附件：</label>
+                            <div class="col-sm-3">
+                                <input type="text" id="Enclosure" name="Enclosure" value="@Model.Enclosure" />
+                            </div>
+                        </div>
+                        <h2 class="pdi_h2" align="center" style="font-size:15px;">【图&nbsp;片&nbsp;编&nbsp;辑】</h2>
+                        <div class="form-group">
+                            <div class="col-sm-10" style="margin-left:9%">
+                                <div class="file-loading">
+                                    <input type="file" class="file" id="file-fr2" multiple data-browse-on-zone-click="true">
+                                </div>
+                                <div id="errorBlock" class="help-block"></div>
+
+                            </div>
+                        </div>
+
+                        <div class="box_btm">
+                            <button class="btn btn-info " id="TJ-box" type="submit"><i class="fa fa-floppy-o"></i> 保 存</button>
+                            <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
+                        </div>
+
+
+                    }
+
+                </div>
+    </div>
+</div>
+@section scripts
+    {
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        $("#btnBack").bind("click", function (e) {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+        //获得新老客户选项
+        $(function () {
+            var newAndOldCostomer = $("#NewAndOldCostomer").val();
+            console.log(newAndOldCostomer);
+            if (newAndOldCostomer == "新客户") {
+                $("#NewAccountDIV").show();
+                $("#JoinPlatformDIV").hide();
+
+            }
+            else if (newAndOldCostomer == "老客户") {
+                $("#NewAccountDIV").hide();
+                $("#JoinPlatformDIV").show();
+            }
+
+
+        });
+
+        //编辑
+        function editModel(ID) {
+            if (ID != null) {
+                parent.layer.open({
+                    title: "编辑车牌-SIM-ID等信息",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/Platform/edit?id=' + ID],
+                    area: ['90%', '95%'],
+                    //关闭了后执行我
+
+                    end: function () {
+                        //alert("关闭了后执行我！");//单独刷新文本框
+                        // 查询维护表，根据id得到某一条数据，判断是否是结单
+
+
+                        $("#table_list").trigger("reloadGrid");
+
+                    }
+                });
+            } else {
+                alert("请选择查看的数据！");
+            }
+        }
+        function searchData() { //搜索
+            var json = {
+                keywords: $("#txtSearchKey").val(),
+                ynPlatform: $("#ynPlatform").val(),
+                carNum: $("#carNum").val(),
+
+                upperPlatform: $("#upperPlatform").val(),
+                upperPlatform_end: $("#upperPlatform_end").val(),
+            };
+            XPage.Search(json);
+        }
+
+        //-----------------------------------------时间控件-----------------------------------------------
+        //日期
+        $('#startInstallationTime').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        //日期-截止
+        $('#startInstallationTime_end').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+         //------------------------------------上传图片-------------------------------------
+        //附件
+       var ImageUrl2 = [];//创建集合
+        ImageUrl2 = "@Model.Enclosure";
+        var imgarr2 = ImageUrl2.split("|");//以|为分隔
+        console.log("分隔好的URL："+imgarr2);
+
+        var initialPreview2 = []; //图片集合
+        var initialPreviewConfig2 = [
+            { type: "image", caption: "Nature-1.jpg", size: 847000, url: "/Install/Deletefileinput", key: 1, downloadUrl: "" },
+            { type: "image", caption: "Nature-2.jpg", size: 847000, url: "/Install/Deletefileinput", key: 2, downloadUrl: ""},  // set as raw markup
+            { type: "image", caption: "Nature-3.jpg", size: 847000, url: "/Install/Deletefileinput", key: 3, downloadUrl: ""},
+            { type: "image", caption: "Nature-4.jpg", size: 847000, url: "/Install/Deletefileinput", key: 4, downloadUrl: "" },
+            { type: "image", caption: "Nature-5.jpg", size: 847000, url: "/Install/Deletefileinput", key: 5, downloadUrl: "" },
+            { type: "image", caption: "Nature-6.jpg", size: 847000, url: "/Install/Deletefileinput", key: 6, downloadUrl: "" },
+            { type: "image", caption: "Nature-7.jpg", size: 847000, url: "/Install/Deletefileinput", key: 7, downloadUrl: "" },
+            { type: "image", caption: "Nature-8.jpg", size: 847000, url: "/Install/Deletefileinput", key: 8, downloadUrl: "" },
+            { type: "image", caption: "Nature-9.jpg", size: 847000, url: "/Install/Deletefileinput", key: 9, downloadUrl: "" },
+            { type: "image", caption: "Nature-10.jpg", size: 847000, url: "/Install/Deletefileinput", key: 10, downloadUrl: "" }
+            
+        ];
+        //初始化文件预览
+        function initFile2() {
+            for (var i = 0; i < imgarr2.length; i++) {
+                if (imgarr2 != "")
+                {
+
+                    console.log("文件存储路径"+window.location.host);
+                    var aaa = imgarr2[i];
+                    var name = aaa.split("_");
+                    if (imgarr2[i] != "") {
+                        imgarr2[i] = "http://" + window.location.host + imgarr2[i];//拼接路径
+                        console.log("拼接好的显示的URL路径：" + imgarr2[i]);
+                        initialPreview2.push(imgarr2[i]);
+                        debugger
+                        var type = aaa.split(".");
+                        if (type[1] == "jpg" || type[1] == "png" || type[1] == "gif"|| type[1] == "jpeg") {
+                            initialPreviewConfig2[i]["type"] = "image";
+                            initialPreviewConfig2[i]["caption"] = '图片';
+                        } else {
+                            initialPreviewConfig2[i]["type"] = "object";
+                            initialPreviewConfig2[i]["caption"] = name[1];
+                        }
+                        initialPreviewConfig2[i]["size"] = 847000;
+                        initialPreviewConfig2[i]["url"] = "/Install/Deletefileinput";
+                        initialPreviewConfig2[i]["key"] = aaa;
+                        initialPreviewConfig2[i]["downloadUrl"] = aaa;
+                    }
+
+                }
+            }
+        }
+        initFile2();
+
+        var urllist2 = "";//拼接好的url
+        //车辆照片(上传照片)
+        $('#file-fr2').fileinput({
+            theme: 'fas',
+            language: 'zh',
+            initialPreviewAsData: true,
+            uploadUrl: '@Url.Action("OnPostUpload", "Home")',
+            allowedFileExtensions: ['jpg', 'png', 'gif', 'xls', 'jpeg', 'txt', 'docx', 'xlsx', 'doc', '7z'],
+            maxFileCount: 10,//最大上传文件数
+            initialPreview: initialPreview2,//图片的集合
+            initialPreviewConfig: initialPreviewConfig2,
+            overwriteInitial: false,
+        }).on('fileuploaded', function (event, data, previewId, index) {
+            var dataresponse = JSON.stringify(data.response);
+            var obj = JSON.parse(dataresponse);
+            urllist2 = obj[0].url;//新图路径
+            var Last_urllist = $("#Enclosure").val();
+            $("#" + previewId).attr("name", obj[0].url);
+            if (Last_urllist == "") {
+                document.getElementById("Enclosure").value = urllist2;//新图+旧图
+            } else {
+                document.getElementById("Enclosure").value = Last_urllist + "|" + urllist2;//新图+旧图
+            }
+            console.log("拼接好的URL：" + document.getElementById("Enclosure").value);
+            }).on('filepredelete', function (event, key) {
+                debugger
+                var url = key;
+                console.log(url);
+                var allurl = $('#Enclosure').val();
+                var fkurl = allurl.split("|");
+                var newurl = ""
+                for (var i = 0; i < fkurl.length; i++) {
+                    if (fkurl[i] != url) {
+                        if (fkurl[i] !== "") {
+                            if (newurl == "") {
+                                newurl = fkurl[i];
+                            } else {
+                                newurl = newurl + "|" + fkurl[i];
+                            }
+                        }
+
+                    }
+                }
+
+                document.getElementById("Enclosure").value = newurl;
+            }).on('filesuccessremove', function (event, data, previewId, id) {
+                debugger
+                var url = $('#' + data).attr("name")
+                console.log(url);
+                var allurl = $('#Enclosure').val();
+                var fkurl = allurl.split("|");
+                var newurl = ""
+                for (var i = 0; i < fkurl.length; i++) {
+                    if (fkurl[i] != url) {
+                        if (fkurl[i] !== "") {
+                            if (newurl == "") {
+                                newurl = fkurl[i];
+                            } else {
+                                newurl = newurl + "|" + fkurl[i];
+                            }
+                        }
+
+                    }
+                }
+                document.getElementById("Enclosure").value = newurl;
+            }).on('filebatchselected', function (event, files) {//选中文件事件
+                $(this).fileinput("upload");
+
+
+            });
+
+    </script>
+}

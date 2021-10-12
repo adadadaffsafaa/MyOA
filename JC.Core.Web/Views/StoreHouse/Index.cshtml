@@ -1,0 +1,389 @@
+﻿
+@{
+    ViewBag.Title = "安装--仓库处理";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+@*加上水平滚动条*@
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none;
+    }
+
+    .layui-layer-btn {
+        margin-right: 45%;
+    }
+</style>
+<div class="clear"></div>
+<div class="wrapper-content">
+    <div class="ibox-content">
+        <div class="tool-div">
+            <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+
+            <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+            @*<button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot1()"><i class="fa fa-upload"></i> 导出</button>*@
+
+        </div>
+
+        <div id="SelectDiv" style="display: none;">
+            <table>
+                <tr>
+                    <td align="right"> 业务负责人：</td>
+                    <td><input style="width:150px;" id="bussiness" name="bussiness" type="text" class="input form-control" placeholder="" /></td>
+                    <td align="right"> 客户单位：</td>
+
+                    <td><input style="width:150px;" id="costomerunit" name="costomerunit" type="text" class="input form-control" placeholder="" /></td>
+                    <td align="right"> 备货情况：</td>
+                    <td>
+                        <select id="isStock" name="isStock" class="form-control">
+                            <option value="" selected="selected">全部</option>
+                            <option value="已备齐">已备齐</option>
+                            <option value="未备齐">未备齐</option>
+                            <option value="未备货">未备货</option>
+
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+
+                    <td align="right"> 设备名称：</td>
+                    <td>
+
+                        <select id="equipment" style="width:130px" name="equipment" class="form-control" placeholder=""></select>
+                    </td>
+
+
+                    <td>计划安装日期</td>
+                    <td>
+                        <input id="plannedInstallationTime" type="text" style="width:150px" class="input form-control" />
+                    </td>
+                    <td style="text-align:center"> 至</td>
+                    <td><input id="plannedInstallationTime_end" type="text" style="width:150px" class="input form-control" /></td>
+                    <td>
+                        <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                    </td>
+                </tr>
+
+            </table>
+        </div>
+        <input style="display: none" id="guid" name="guid" />
+
+        <div class="jqGrid_wrapper">
+            <table id="table_list"></table>
+            <div id="pager_list"></div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+        $('#equipment').select2({
+                    placeholder: "",
+                        allowClear: true,
+                        ajax: {
+                            url: '@Url.Action("GetTypes", "TypeGroup",new { q = "设备名称" })',
+                            dataType: 'json'
+                        }
+        });
+
+
+
+         $(function () {
+
+
+
+
+             //-----------------------------------------时间控件-----------------------------------------------
+             //日期
+             $('#plannedInstallationTime').datetimepicker({
+                 format: 'yyyy-mm-dd',
+                 language: 'zh-CN',
+                 weekStart: 1,
+                 todayBtn: 1,
+                 autoclose: 1,
+                 todayHighlight: 1,
+                 startView: 2,
+                 minView: 2,
+                 forceParse: 0
+             });
+
+             //日期-截止
+             $('#plannedInstallationTime_end').datetimepicker({
+                 format: 'yyyy-mm-dd',
+                 language: 'zh-CN',
+                 weekStart: 1,
+                 todayBtn: 1,
+                 autoclose: 1,
+                 todayHighlight: 1,
+                 startView: 2,
+                 minView: 2,
+                 forceParse: 0
+             });
+
+          });
+
+        //编辑
+        function editModel(ID) {
+            if (ID != null) {
+                parent.layer.open({
+                    title: "仓库-处理安装单数据",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/StoreHouse/Process?id=' + ID],
+                    area: ['90%', '95%'],
+                    //关闭了后执行我
+
+                    end: function () {
+                        //alert("关闭了后执行我！");//单独刷新文本框
+                        // 查询维护表，根据id得到某一条数据，判断是否是结单
+
+                        //alert(ID);
+                        //$.ajax({
+                        //    url: '/MaintainData/GetMaintainDta_ID?id=' + ID,    //请求的url地址
+                        //    dataType: "json",   //返回格式为json
+                        //    async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                        //    type: "GET",   //请求方式
+                        //    success: function (req) {
+                        //        //请求成功时处理
+                        //        debugger
+                        //        console.log("返回值：" + req);
+                        //        //alert(req);
+                        //        if (req == "是") {
+                        //            //当已经状态为已经结单时，将此条数据删除
+                        //            $.ajax({
+                        //                url: '/MaintainData/Delete?id=' + ID,    //请求的url地址
+                        //                dataType: "json",   //返回格式为json
+                        //                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                        //                type: "GET",   //请求方式
+                        //                success: function (req) {
+                        //                    //请求成功时处理
+                        //                    console.log("返回值：" + req);
+                        //                    if (req == true) {
+                        //                        layer.msg('此条维护数据成功结单！');
+                        //                      $("#table_list").trigger("reloadGrid");
+                        //                    }
+                        //                    else {  $("#table_list").trigger("reloadGrid");}
+                        //                },
+                        //                error: function (msg) {//ajax请求失败后触发的方法
+                        //                            alert("维护跟进删除失败");
+                        //                }
+                        //            });
+                        //        }
+                        //    },
+                        //});
+                        $("#table_list").trigger("reloadGrid");
+
+                    }
+                });
+            } else {
+                alert("请选择查看的数据！");
+            }
+        }
+
+
+        function delData() { //删除
+            XPage.DelData("@Url.Action("Delete")");
+        }
+
+
+
+         //查看
+        function selectModel(ID) {
+            if (ID != null) {
+                parent.layer.open({
+                    title: "查看安装单",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/Install/Select?id=' + ID],
+                    area: ['90%', '95%'],
+                });
+            } else {
+                alert("请选择查看的数据！");
+            }
+        }
+
+        function searchData() { //搜索
+            var json = {
+                keywords: $("#txtSearchKey").val(),
+                bussiness: $("#bussiness").val(),
+                costomerunit: $("#costomerunit").val(),
+                isStock: $("#isStock").val(),
+
+                equipment: $("#equipment").val(),
+                plannedInstallationTime: $("#plannedInstallationTime").val(),
+                plannedInstallationTime_end: $("#plannedInstallationTime_end").val(),
+
+            };
+            XPage.Search(json);
+        }
+
+
+
+
+
+        $(document).ready(function () {
+            var config = {
+                title: '安装数据列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '查看', '处理','操作记录','是否需要仓库备货', '备货情况', '业务负责人', '客户单位', '计划安装时间', '设备', '常规配件', '摄像头', '存储设备'/*, '备注'*/],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'Select', index: 'Select', width: 50, sortable: false },
+                    { name: 'Edit', index: 'Edit', width: 80 },
+                    { name: 'DataLog', index: 'DataLog', width: 80, sortable: false },
+                    {
+                        name: 'ynckStockUp', index: 'ynckStockUp', width: 130,
+                        formatter: function (value, options, row) {
+                            if (value == true) {
+                                return '<span class="label label-primary pointer error">是</span>';
+                            } else {
+                                return '<span class="label label-danger pointer error">否</span>';
+                            }
+                        }
+                    },
+                    {
+                        name: 'isStock', index: 'isStock', width: 80,
+                        formatter: function (value, options, row) {
+                            if (value == "未备货")
+                            {
+                                return '<span class="label label-danger pointer error">' + value + '</span>';
+                            }
+                            if (value == "未备齐")
+                            {
+                                return '<span class="label label-warning pointer error">' + value + '</span>';
+                            }
+                            if (value == "已备齐")
+                            {
+                                return '<span class="label label-primary pointer error">' + value + '</span>';
+                            }
+                        }
+                    },
+                    { name: 'bussiness', index: 'bussiness', width: 90 },
+                    { name: 'costomerunit', index: 'costomerunit', width: 80 },
+                    { name: 'plannedInstallationTimeString', index: 'plannedInstallationTimeString', width: 120 },
+                    { name: 'equipment', index: 'equipment', width: 120 },
+
+                    { name: 'regularAccessories', index: 'regularAccessories', width: 120 },
+
+                    { name: 'cameraAccessories', index: 'cameraAccessories', width: 120 },
+
+                    { name: 'storageAccessories', index: 'storageAccessories', width: 120 },
+
+                    //{ name: 'remarks', index: 'remarks', width: 120 }
+
+
+                ],
+
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        //debugger
+                        var id = ids[i];
+                        var aaa = id.split("|");
+                        var select = "";
+                        var edit = "";
+                        var datalog = "";
+                        var distributeLeaflets = "";
+
+
+                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
+
+
+
+                           edit = "<div class=\"btnexit\" onclick=\"editModel('" + aaa[0] + "')\"></div>";
+
+
+
+                        datalog = "<div class=\"btnPrice\" onclick=\"GetDataLog('" + aaa[0] + "')\"></div>";
+
+                        distributeLeaflets = "<div class=\"btnPrice\" onclick=\"distributeLeaflets('" + aaa[0] + "')\"></div>";
+
+
+
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Edit: edit });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { DataLog: datalog });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { DistributeLeaflets: distributeLeaflets });
+                    }
+
+                },
+
+                autoScroll: false,
+                shrinkToFit: false
+            };
+
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+             var add = '@ViewBag.AddRight'
+            if (add == "False") {
+                $("#btnAdd").hide();
+            }
+
+            var del = '@ViewBag.DelRight'
+            if (del == "False") {
+                $("#btnDel").hide();
+            }
+
+            var up = '@ViewBag.UpRight'
+            if (up == "False") {
+                $("#btnUp").hide();
+            }
+
+        });
+    </script>
+}

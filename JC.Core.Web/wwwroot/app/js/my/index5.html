@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>我在搞事情</title>
+    <script src="jquery-1.8.3.min.js"></script>
+    <style>
+        *{margin: 0;padding: 0}
+        .nav1>li>ul{
+            display: none}
+        .nav1>li{color: red}
+        .nav1>li>ul>li{color: black!important;}
+		ul {
+			background: aqua;
+		}
+    </style>
+</head>
+<body style="text-align: center;">
+<ul class="nav1">
+    <li>不要点我<input type="checkbox" id="selectcheck" name="mycheck" />
+        <ul>
+            <li>我点你大爷<input type="checkbox" name="items" /></li>
+            <li>我点你二大爷<input type="checkbox" name="items" /></li>
+            <li>我是你大爷<input type="checkbox" name="items" /></li>
+            <li>我是你二大爷<input type="checkbox" name="items" /></li>
+        </ul>
+    </li>
+    <li>bbbbb
+        <ul>
+            <li>7777</li>
+            <li>3333</li>
+            <li>4444</li>
+            <li>5555</li>
+        </ul>
+    </li>
+    
+</ul>
+<script>
+    $(function () {
+        var $ali=$(".nav1 li")
+        for(var i=0;i<$ali.length;i++){
+            $ali.eq(i).click(function () {
+				if (!$(event.target).is('input')){
+					if($(this).find("ul").is(':hidden')){
+					    $(this).find("ul").show()
+					}else{
+					    $(this).find("ul").hide()
+					}
+				}
+
+            })
+        }
+		
+		$("#selectcheck").click(function() {
+			if(this.checked){
+				$("input[name=items]").prop("checked", "true");
+			}else
+			{
+			   $("input[name='items']").each(function(){
+			      this.checked=false;
+			   });
+			}
+
+		});
+    })
+</script>
+</body>
+</html>

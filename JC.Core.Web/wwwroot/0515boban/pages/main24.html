@@ -1,0 +1,276 @@
+<template>
+    <div class="page">
+        <div class="navbar" style="overflow:hidden">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title" style=" width:120px">
+
+                   输入项
+                </div>
+            </div>
+        </div>
+        <div class="page-content">
+            <div class="block-title">表单输入</div>
+            <div class="list inline-labels no-hairlines-md">
+                <ul>
+                    <li class="item-content item-input">
+                        <div class="item-media">
+                            <i class="icon demo-list-icon"></i>
+                        </div>
+                        <div class="item-inner">
+                            <div class="item-title item-label">姓名</div>
+                            <div class="item-input-wrap">
+                                <input type="text" placeholder="请输入姓名">
+                                <span class="input-clear-button"></span>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="item-content item-input">
+                        <div class="item-media">
+                            <i class="icon demo-list-icon"></i>
+                        </div>
+                        <div class="item-inner">
+                            <div class="item-title item-label">密码</div>
+                            <div class="item-input-wrap">
+                                <input type="password" placeholder="请输入密码">
+                                <span class="input-clear-button"></span>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="item-content item-input">
+                        <div class="item-media">
+                            <i class="icon demo-list-icon"></i>
+                        </div>
+                        <div class="item-inner">
+                            <div class="item-title item-label">邮箱</div>
+                            <div class="item-input-wrap">
+                                <input type="email" placeholder="请输入邮箱">
+                                <span class="input-clear-button"></span>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="item-content item-input">
+                        <div class="item-media">
+                            <i class="icon demo-list-icon"></i>
+                        </div>
+                        <div class="item-inner">
+                            <div class="item-title item-label">地址</div>
+                            <div class="item-input-wrap">
+                                <input type="url" placeholder="请输入地址">
+                                <span class="input-clear-button"></span>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="item-content item-input">
+                        <div class="item-media">
+                            <i class="icon demo-list-icon"></i>
+                        </div>
+                        <div class="item-inner">
+                            <div class="item-title item-label">手机</div>
+                            <div class="item-input-wrap">
+                                <input type="tel" placeholder="请输入手机">
+                                <span class="input-clear-button"></span>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="item-content item-input">
+                        <div class="item-media">
+                            <i class="icon demo-list-icon"></i>
+                        </div>
+                        <div class="item-inner">
+                            <div class="item-title item-label">性别</div>
+                            <div class="item-input-wrap input-dropdown-wrap">
+                                <select placeholder="请选择">
+                                    <option value="Male">男</option>
+                                    <option value="Female">女</option>
+                                </select>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="item-content item-input">
+                        <div class="item-media">
+                            <i class="icon demo-list-icon"></i>
+                        </div>
+                        <div class="item-inner">
+                            <div class="item-title item-label">出生年月</div>
+                            <div class="item-input-wrap">
+                                <input type="date" value="2014-04-30" placeholder="请选择">
+                            </div>
+                        </div>
+                    </li>
+                    <li class="item-content item-input">
+                        <div class="item-media">
+                            <i class="icon demo-list-icon"></i>
+                        </div>
+                        <div class="item-inner">
+                            <div class="item-title item-label">签约时间</div>
+                            <div class="item-input-wrap">
+                                <input type="datetime-local" placeholder="请选择">
+                            </div>
+                        </div>
+                    </li>
+                    <li class="item-content item-input">
+                        <div class="item-media">
+                            <i class="icon demo-list-icon"></i>
+                        </div>
+                        <div class="item-inner">
+                            <div class="item-title item-label">完成进度</div>
+                            <div class="item-input-wrap">
+                                <div class="range-slider range-slider-init" data-label="true">
+                                    <input type="range" value="50" min="0" max="100" step="1">
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="item-content item-input">
+                        <div class="item-media">
+                            <i class="icon demo-list-icon"></i>
+                        </div>
+                        <div class="item-inner">
+                            <div class="item-title item-label">备注</div>
+                            <div class="item-input-wrap">
+                                <textarea placeholder="备注"></textarea>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="item-content item-input">
+                        <div class="item-media">
+                            <i class="icon demo-list-icon"></i>
+                        </div>
+                        <div class="item-inner">
+                            <div class="item-title item-label">说明</div>
+                            <div class="item-input-wrap">
+                                <textarea class="resizable" placeholder="备注"></textarea>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            
+            
+
+           
+            
+
+          
+            
+
+           
+            
+
+           
+            
+
+           
+            
+
+           
+            
+
+            
+            
+
+           
+            
+        </div>
+        </div>
+</template>
+
+<script>
+    return {
+        on: {
+            pageInit: function (e, page) {
+                var self = this;
+                var today = new Date();
+                var app = self.$app;
+                var $ = self.$;
+                // Default
+                self.calendarDefault = app.calendar.create({
+                    inputEl: '#demo-calendar-default',
+                });
+
+                // With custom date format
+                self.calendarDateFormat = app.calendar.create({
+                    inputEl: '#demo-calendar-date-format',
+                    dateFormat: { weekday: 'long', month: 'long', day: '2-digit', year: 'numeric' },
+                });
+
+                // Date + Time
+                self.calendarDateTime = app.calendar.create({
+                    inputEl: '#demo-calendar-date-time',
+                    timePicker: true,
+                    dateFormat: { month: 'numeric', day: 'numeric', year: 'numeric', hour: 'numeric', minute: 'numeric' },
+                });
+
+                // With multiple values
+                self.calendarMultiple = app.calendar.create({
+                    inputEl: '#demo-calendar-multiple',
+                    dateFormat: { month: 'short', day: 'numeric' },
+                    multiple: true
+                });
+                // Range Picker
+                self.calendarRange = app.calendar.create({
+                    inputEl: '#demo-calendar-range',
+                    rangePicker: true
+                });
+                // Custom modal
+                self.calendarModal = app.calendar.create({
+                    inputEl: '#demo-calendar-modal',
+                    openIn: 'customModal',
+                    header: true,
+                    footer: true,
+                });
+                // Inline with custom toolbar
+                var monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                self.calendarInline = app.calendar.create({
+                    containerEl: '#demo-calendar-inline-container',
+                    value: [new Date()],
+                    renderToolbar: function () {
+                        return '<div class="toolbar calendar-custom-toolbar no-shadow">' +
+                            '<div class="toolbar-inner">' +
+                            '<div class="left">' +
+                            '<a href="#" class="link icon-only"><i class="icon icon-back"></i></a>' +
+                            '</div>' +
+                            '<div class="center"></div>' +
+                            '<div class="right">' +
+                            '<a href="#" class="link icon-only"><i class="icon icon-forward"></i></a>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>';
+                    },
+                    on: {
+                        init: function (c) {
+                            $('.calendar-custom-toolbar .center').text(monthNames[c.currentMonth] + ', ' + c.currentYear);
+                            $('.calendar-custom-toolbar .left .link').on('click', function () {
+                                self.calendarInline.prevMonth();
+                            });
+                            $('.calendar-custom-toolbar .right .link').on('click', function () {
+                                self.calendarInline.nextMonth();
+                            });
+                        },
+                        monthYearChangeStart: function (c) {
+                            $('.calendar-custom-toolbar .center').text(monthNames[c.currentMonth] + ', ' + c.currentYear);
+                        }
+                    }
+                });
+            },
+            pageBeforeRemove() {
+                var self = this;
+                self.calendarDefault.destroy();
+                self.calendarDateFormat.destroy();
+                self.calendarDateTime.destroy();
+                self.calendarMultiple.destroy();
+                self.calendarRange.destroy();
+                self.calendarModal.destroy();
+                self.calendarInline.destroy();
+            },
+        },
+    }
+</script>

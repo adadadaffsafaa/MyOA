@@ -1,0 +1,1670 @@
+﻿@model JC.Core.Models.Install.InstallAddDto
+
+@{
+    ViewBag.Title = "添加安装单";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
+
+}
+
+
+<style type="text/css">
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none
+    }
+
+
+
+    .layui-form-checkbox i {
+        height: 30px;
+    }
+
+
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+
+<!--导入数据操作层-->
+<div id="import" class="modal fade bs-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
+                <h4 class="modal-title">文件导入</h4>
+            </div>
+            <div class="modal-body">
+                <a href="~/UploadFile/ID-SIM等资料导入模板.xls" download="ID-SIM等资料导入模板.xls" style="color: #ff0000; text-decoration: none;"><u>Excel模板下载</u></a>
+                <input style="margin-top:10px" id="input-b9" name="input-b9[]" multiple type="file" />
+                <div id="kartik-file-errors"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnUpload" class="btn btn-info" style="width:100px" onclick="Upload()">上 传</button>
+                <button type="button" id="btnUpload1" class="btn btn-info" style="display:none; width:100px;">上 传 中...</button>
+                <button type="button" class="btn btn-info" style="width:100px" data-dismiss="modal">关 闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="wra-content">
+    <div class="ibox float-e-margins">
+        <div class="box-content_b">
+            <form asp-controller="Install" asp-action="Add" id="FromAddInstall" class="form-horizontal" method="POST">
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">车类型：<span class="red">*</span></label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="CarType" type="text" id="CarType" class="input form-control" placeholder="车类型" />
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+                    <label class="col-sm-2 control-label">业务负责人：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <select id="Bussiness" name="Bussiness" class="form-control">
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">客户单位：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <div>
+                            <input class="form-control" id="Costomerunit" name="Costomerunit" />
+                        </div>
+                    </div>
+                    <label class="col-sm-2 control-label">负责人/职务：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <div>
+                            <input class="form-control" id="CostomerName" name="CostomerName" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">负责人电话：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <div>
+                            <input class="form-control" id="ContactTel" name="ContactTel" />
+                        </div>
+                    </div>
+                    <label class="col-sm-2 control-label">安装联系电话：</label>
+                    <div class="col-sm-3">
+                        <div>
+                            <input class="form-control" id="VehicleOwnerTel" name="VehicleOwnerTel" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">客户类型：<span class="red">*</span></label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="CostomerType" type="text" id="CostomerType" class="input form-control" placeholder="客户类型" />
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+
+                    <label class="col-sm-2 control-label">安装区域：<span class="red">*</span></label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="InstallArea" class="form-control" placeholder="" />
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">安装地址：</label>
+                    <div class="col-sm-8">
+                        <input id="InstallAddress" name="InstallAddress" asp-for="InstallAddress" class="form-control" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">安装模式：<span class="red">*</span></label>
+                    <div class="col-sm-3 input-group">
+                        <input id="InstallationMode" asp-for="InstallationMode" class="form-control" placeholder="" />
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+
+                    <label class="col-sm-2 control-label">安装标准：<span class="red">*</span></label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="InstallationStandard" class="form-control" placeholder="" />
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">计划安装时间：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.PlannedInstallationTime, new { @class = "form-control" })
+                    </div>
+
+                    <label class="col-sm-2 control-label">计划安装数量：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <input class="form-control" type="number" id="PlanInstalledQuantity" name="PlanInstalledQuantity" value="0" />
+                    </div>
+
+
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">客户付款情况：<span class="red">*</span></label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="CustomerPayment" class="form-control" placeholder="" />
+                        <span asp-validation-for="CustomerPayment"></span>
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+
+                    <label class="col-sm-2 control-label">是否需要技服到现场：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <select id="YNTechnologyScene" name="YNTechnologyScene" class="form-control">
+                            <option value=true>是</option>
+                            <option value=false selected>否</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">现场要求：</label>
+                    <div class="col-sm-8">
+                        <textarea rows="5" cols="20" asp-for="SiteRequirements" class="form-control"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">注意事项：</label>
+                    <div class="col-sm-8">
+                        <textarea rows="5" cols="20" asp-for="Attention" class="form-control"></textarea>
+                    </div>
+                </div>
+                <div style="margin-bottom:100px"></div>
+
+                <h2 class="pdi_h2" id="SBTitle" align="center" style="font-size:15px;">【&nbsp;缴&nbsp;&nbsp;费&nbsp;】</h2>
+                <div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFee)</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.ServiceFee, new { @type = "number", @class = "form-control", placeholder = "服务费" })
+                            @Html.ValidationMessageFor(m => m.ServiceFee)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFeeUnit)</label>
+                        <div class="col-sm-3 input-group">
+                            @Html.TextBoxFor(m => m.ServiceFeeUnit, new { @class = "form-control", placeholder = "服务费单位" })
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PaymentMode)</label>
+                        <div class="col-sm-3 input-group">
+                            @Html.TextBoxFor(m => m.PaymentMode, new { @class = "form-control", placeholder = "缴费方式" })
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                            </div>
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallFee)</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.InstallFee, new { @type = "number", @class = "form-control", placeholder = "安装费" })
+                            @Html.ValidationMessageFor(m => m.InstallFee)
+                        </div>
+                    </div>
+                </div>
+
+
+                <!--仓库备货表单-->
+                <h2 class="pdi_h2" id="SBTitle" align="center" style="font-size:15px;">【&nbsp;仓&nbsp;&nbsp;库&nbsp;&nbsp;备&nbsp;&nbsp;货&nbsp;】</h2>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">是否需要仓库备货：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <select id="YNCKStockUp" name="YNCKStockUp" class="form-control" onchange="IsYNCKStockUp(this.value)">
+                            <option value=true selected>是</option>
+                            <option value=false>否</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="YNCKStockUp_DIV" hidden>
+
+                    <div class="form-group" id="SB_1">
+                        <input type="button" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row_SB()" value="+设备" />
+                    </div>
+                    <!--创建一个表格-->
+                    <div style="width:100%" id="addDIV_SB" name="addDIV_SB"></div>
+                    <input id="Equipment" name="Equipment" hidden="hidden" placeholder="设备存放值" />
+                    <input id="EquipmentNumber" name="EquipmentNumber" hidden="hidden" placeholder="设备数量存放值" />
+
+
+                    <div class="form-group" id="CG_1">
+                        <input type="button" id="addSBBtn" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row()" value="+常规配件" />
+                    </div>
+                    <!--创建一个表格-->
+                    <div style="width:100%" id="addDIV" name="addDIV"></div>
+                    <input id="RegularAccessories" name="RegularAccessories" hidden="hidden" placeholder="常规配件存放值" />
+                    <input id="RegularAccessoriesNumber" name="RegularAccessoriesNumber" hidden="hidden" placeholder="常规配件数量存放值" />
+
+
+
+                    <div class="form-group" id="SXT_1">
+                        <input type="button" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row_SXTPJ()" value="+摄像头配件" />
+                    </div>
+                    <!--创建一个表格-->
+                    <div style="width:100%" id="addDIV_SXTPJ" name="addDIV_SXTPJ"></div>
+                    <input id="CameraAccessories" name="CameraAccessories" hidden="hidden" placeholder="摄像头配件存放值" />
+                    <input id="CameraAccessoriesNumber" name="CameraAccessoriesNumber" hidden="hidden" placeholder="摄像头配件存放值" />
+
+
+
+                    <div class="form-group" id="CC_1">
+                        <input type="button" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row_CCPJ()" value="+存储配件" />
+                    </div>
+                    <!--创建一个表格-->
+                    <div style="width:100%" id="addDIV_CCPJ" name="addDIV_CCPJ"></div>
+                    <input id="StorageAccessories" name="StorageAccessories" hidden="hidden" placeholder="存储配件存放值" />
+                    <input id="StorageAccessoriesNumber" name="StorageAccessoriesNumber" hidden="hidden" placeholder="存储配件存放值" />
+
+                </div>
+
+                <!--平台表单-->
+                <h2 class="pdi_h2" align="center" style="font-size:15px;">【&nbsp;平&nbsp;&nbsp;台&nbsp;】</h2>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">是否上平台：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <select id="OnThePlatform" name="OnThePlatform" asp-for="OnThePlatform" class="form-control" onchange="IsPlatform(this.value)">
+                            <option value="是" selected>是</option>
+                            <option value="否">否</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="Platform_DIV" hidden>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">新老客户：</label>
+                        <div class="col-sm-3">
+                            <select id="NewAndOldCostomer" name="NewAndOldCostomer" class="form-control" onchange="GetNewAndOldCostomer(this.value)">
+                                <option value="" selected="selected">-请选择-</option>
+                                <option value="新客户">新客户</option>
+                                <option value="老客户">老客户</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="NewAccountDIV" style="display:none">
+                        <label class="col-sm-2 control-label">车百路账号：</label>
+                        <div class="col-sm-3">
+                            <input id="NewAccount" name="NewAccount" asp-for="NewAccount" class="form-control" placeholder="请输入新账号" />
+                        </div>
+                    </div>
+                    <div class="form-group" id="JoinPlatformDIV" style="display:none">
+                        <label class="col-sm-2 control-label">车百路账号：</label>
+                        <div class="col-sm-3">
+                            <input id="JoinPlatform" name="JoinAccount" asp-for="JoinAccount" class="form-control" placeholder="请输入需要加入的账号" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">隶属车队：</label>
+                        <div class="col-sm-3">
+                            <input id="SubjectionMotorcade" name="SubjectionMotorcade" asp-for="SubjectionMotorcade" class="form-control" />
+                        </div>
+                        <label class="col-sm-2 control-label">启动车辆联系电话：</label>
+                        <div class="col-sm-3">
+                            <input id="VehicleContact" name="VehicleContact" asp-for="VehicleContact" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">平台名称：<span class="red">*</span></label>
+                        <div class="col-sm-8">
+                            <div class="layui-form-item layui-form">
+                                <div style="width:100%;margin:0 auto" class="layui-input-block" id="likeCheckBox" name="likeCheckBox">
+
+                                </div>
+                            </div>
+                            <input id="PlatformName" name="PlatformName" hidden="hidden" placeholder="平台名称存放值" />
+                        </div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">平台要求：</label>
+                        <div class="col-sm-8">
+                            <textarea rows="5" cols="20" asp-for="PlatformRequirement" class="form-control"></textarea>
+                            <span asp-validation-for="PlatformRequirement"></span>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!--仓库列表容器-->
+                <div id="PTDJ_DIV" class="form-group">
+                    <div class="col-sm-12">
+                        <h2 class="pdi_h2" align="center" style="font-size:15px;">【车&nbsp;辆&nbsp;信&nbsp;息】</h2>
+                        <div class="tool-div" style="margin-left:1%">
+                            <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+                            <button id="btnAdd" type="button" class="btn btn-info" onclick="AddModel()"><img src="~/images/tianjia.png">添加</button>
+                            <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+                            <button id="btnUp" type="button" class="btn button_btn bg-deep-blue" data-toggle="modal" data-target="#import"><i class="fa fa-download"></i>批量导入</button>
+                            <button id="btnDel" type="button" class="btn btn-info " onclick="DeleteSelectRow()">
+                                <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">批量删除</span>
+                            </button>
+                        </div>
+                        <div id="SelectDiv" style="display: none;">
+                            <table>
+                                <tr>
+
+                                    <td align="right"> 佳创号/车牌：</td>
+                                    <td><input style="background-color: #FFFFFF;width:150px" id="carNum" name="carNum" type="text" class="input form-control" placeholder="" /></td>
+                                    <td align="right"> ID：</td>
+                                    <td><input style="background-color: #FFFFFF;width:150px" id="equipmentID" name="equipmentID" type="text" class="input form-control" placeholder="" /></td>
+                                    <td>
+                                        <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                </tr>
+
+                            </table>
+                        </div>
+                        <div class="jqGrid_wrapper" style="padding-left:10px; padding-right:10px;">
+                            <table id="table_list"></table>
+                        </div>
+                    </div>
+                </div>
+                <!--列表数据存放-->
+                <input type="hidden" value="" name="PostData" id="PostData" />
+
+                <!--遮盖层-->
+                <div id="loading">
+                    <img src="~/img/loading.gif">
+                </div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info " id="TJ-box" type="button"><i class="fa fa-floppy-o"></i> 保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+
+
+    <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+    <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+    <script src="~/js/jqgrid-list.js"></script>
+    <script src="~/js/json2.js"></script>
+    <script src="~/js/base.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+
+    <script src="~/layui/layui.js" charset="utf-8"></script>
+
+    <script src="~/js/plugins/datetimepicker/bootstrap-datetimepicker.min.js"></script>
+    <script src="~/js/plugins/datetimepicker/locales/bootstrap-datetimepicker.zh-CN.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script type="text/javascript">
+
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.52 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.54);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+
+            //加载遮盖层
+            $('#loading').hide();
+        });
+
+        //layui控件表单事件
+        layui.use('form', function () {
+            //【layui必须加表单修饰：只有执行了这一步，部分表单元素才会自动修饰成功】
+            var form = layui.form,
+                layer = layui.layer;
+
+            $ = layui.$;
+
+            //-------各种基于事件的操作。------
+            //checkbox点击事件
+            form.on('checkbox', function (data) {
+                //将页面全部复选框选中的值拼接到一个数组中
+                var arr_box = [];
+                console.log(arr_box);
+                $('input[type=checkbox]:checked').each(function () {
+                    arr_box.push($(this).val());
+                });
+                //数组转字符串
+                var Stringarr_box = arr_box.toString();
+
+                var strs = new Array(); //定义一数组
+                strs = Stringarr_box.split(","); //字符分割
+                //赋值给存放的文本
+                $("#PlatformName").val(Stringarr_box);
+
+            });
+            form.render();
+        });
+
+        //仓库是否备货加载事件
+        var CKSFBH = $("#YNCKStockUp").val();
+        if (CKSFBH == "true") {
+            $("#YNCKStockUp_DIV").show();
+        } else {
+            $("#YNCKStockUp_DIV").hide();
+        }
+
+        //仓库是否备货响应事件
+        function IsYNCKStockUp(value) {
+            if (value == "true") {
+                $("#YNCKStockUp_DIV").show();
+                layer.msg("请进行仓库备货");
+            } else {
+                $("#YNCKStockUp_DIV").hide();
+            }
+        }
+
+        //是否上平台加载事件
+        var SFSPT = $("#OnThePlatform").val();
+        if (SFSPT == "是") {
+            $("#Platform_DIV").show();
+            //layer.msg("填写平台信息.");
+        } else {
+            $("#Platform_DIV").hide();
+            $('#NewAndOldCostomer').val("");
+            $('#NewAccount').val("");
+            $('#JoinPlatform').val("");
+            $('#SubjectionMotorcade').val("");
+            $('#VehicleContact').val("");
+
+            //平台选中重置
+
+
+            $('#PlatformRequirement').val("");
+        }
+
+        //是否上平台货响应事件
+        function IsPlatform(value) {
+            //alert(value);
+            if (value == "是")
+            {
+                $("#Platform_DIV").show();
+                layer.msg("填写平台信息.");
+            } else {
+                $("#Platform_DIV").hide();
+                $('#NewAndOldCostomer').val("");
+                $('#NewAccount').val("");
+                $('#JoinPlatform').val("");
+                $('#SubjectionMotorcade').val("");
+                $('#VehicleContact').val("");
+
+                //平台选中重置
+
+
+                $('#PlatformRequirement').val("");
+            }
+        }
+
+
+        //------------------------设备名称---------------------------------
+        var numSB = 0;
+        function insert_row_SB() {
+            var tables = $('#addDIV_SB');
+            var addtr = $("<div class='form-group repSB' id='HDiv" + numSB + "' name='HDiv'>" +
+                "<label class='col-sm-2 control-label'>设备名称：</label>" +
+                "<div class='col-sm-3'>" +
+                "<select id='Equipment" + numSB + "' name='Equipment_' class='form-control' onchange='checkSB()'>" +
+
+                "</select>" +
+                "</div >" +
+
+                "<label class='col-sm-2 control-label'>数量：</label>" +
+                "<div class='col-sm-3'>" +
+                "<input class='form-control' id='EquipmentNumber" + numSB + "' name='EquipmentNumber_' type='number' value='1' onchange='checkSB()'/>" +
+                "</div>" +
+                "<button class='btn btn-danger ' style='width:10%;height:10%'  type='button' onclick='del_SB($(this))'><i class='layui-icon layui-icon-delete'></i>删除</button>" +
+                "</div>");
+            addtr.appendTo(tables);
+
+            //拼接加载下拉框字典
+            var typeName = "设备名称";
+            $.ajax({
+                url: "/Type/GetTypeListWithTypeCode?typeGroupCode=Equipment&typeGroupName=",//请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                //data: { "id": "value" },    //参数值
+                type: "Post",   //请求方式
+                success: function (req) {
+                    //请求成功时处理
+                    console.log("设备名称：" + req);
+                    for (k in req) {
+
+                        for (var i = 0; i < req[k].length; i++) {
+                            console.log("设备" + numSB + req[k][i]["typeName"]);
+                            $("#Equipment" + numSB).append("<option selected value='" + req[k][i]["typeName"] + "'>" + req[k][i]["typeName"] + "</option>");
+
+                        }
+                    }
+                    numSB += 1;
+                },
+
+            });
+        }
+        //删除行
+        function del_SB(obj) {
+            console.log("删除常规配件");
+            obj.parents(".repSB").remove();
+        }
+
+        //------------------------常规配件---------------------------------
+        //添加行
+        var numCGPJ = 0;
+        function insert_row() {
+            console.log(numCGPJ);
+            var tables = $('#addDIV');
+            var addtr = $("<div class='form-group rep' id='HDiv" + numCGPJ + "' name='HDiv'>" +
+                "<label class='col-sm-2 control-label'>常规配件：</label>" +
+                "<div class='col-sm-3'>" +
+                "<select id='RegularAccessories" + numCGPJ + "' name='RegularAccessories_' class='form-control' onchange='checkPJ()'>" +
+
+                "</select>" +
+                "</div >" +
+
+                "<label class='col-sm-2 control-label'>数量：</label>" +
+                "<div class='col-sm-3'>" +
+                "<input class='form-control' id='RegularAccessoriesNumber" + numCGPJ + "' name='RegularAccessoriesNumber_' type='number' value='1' onchange='checkPJ()'/>" +
+                "</div>" +
+                "<button class='btn btn-danger ' style='width:10%;height:10%'  type='button' onclick='del($(this))'><i class='layui-icon layui-icon-delete'></i>删除</button>" +
+                "</div>");
+            addtr.appendTo(tables);
+
+
+            //拼接加载下拉框字典
+            var typeName = "常规配件";
+            $.ajax({
+                url: "/Type/GetTypeListWithTypeCode?typeGroupCode=RegularAccessories&typeGroupName=",//请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                //data: { "id": "value" },    //参数值
+                type: "Post",   //请求方式
+                success: function (req) {
+                    //请求成功时处理
+                    console.log("常规配件：" + req);
+                    for (k in req) {
+
+                        for (var i = 0; i < req[k].length; i++) {
+                            console.log("拼多多" + numCGPJ + req[k][i]["typeName"]);
+                            $("#RegularAccessories" + numCGPJ).append("<option selected value='" + req[k][i]["typeName"] + "'>" + req[k][i]["typeName"] + "</option>");
+
+                        }
+                    }
+                    numCGPJ += 1;
+                },
+
+            });
+
+        }
+        //删除行
+        function del(obj) {
+            console.log("删除常规配件");
+            obj.parents(".rep").remove();
+        }
+        //------------------------摄像头配件---------------------------------
+        //添加行
+        var numSXTPJ = 0;
+        function insert_row_SXTPJ() {
+            var tables = $('#addDIV_SXTPJ');
+            var addtr = $("<div class='form-group repSXTPJ' id='HDiv" + numSXTPJ + "' name='HDiv'>" +
+                "<label class='col-sm-2 control-label'>摄像头配件：</label>" +
+                "<div class='col-sm-3'>" +
+                "<select id='CameraAccessories" + numSXTPJ + "' name='CameraAccessories_' class='form-control' onchange='checkSXTPJ()'>" +
+
+                "</select>" +
+                "</div >" +
+
+                "<label class='col-sm-2 control-label'>数量：</label>" +
+                "<div class='col-sm-3'>" +
+                "<input class='form-control' id='CameraAccessoriesNumber" + numSXTPJ + "' name='CameraAccessoriesNumber_' type='number' value='1' onchange='checkSXTPJ()'/>" +
+                "</div>" +
+                "<button class='btn btn-danger ' style='width:10%;height:10%'  type='button' onclick='del_SXTPJ($(this))'><i class='layui-icon layui-icon-delete'></i>删除</button>" +
+                "</div>");
+            addtr.appendTo(tables);
+
+            //拼接加载下拉框字典
+            var typeName = "摄像头配件";
+            $.ajax({
+                url: "/Type/GetTypeListWithTypeCode?typeGroupCode=CameraAccessories&typeGroupName=",    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                //data: { "id": "value" },    //参数值
+                type: "Post",   //请求方式
+                success: function (req) {
+                    //请求成功时处理
+                    console.log("摄像头配件：" + req);
+                    for (k in req) {
+
+                        for (var i = 0; i < req[k].length; i++) {
+                            console.log("拼多多" + numSXTPJ + req[k][i]["typeName"]);
+                            $("#CameraAccessories" + numSXTPJ).append("<option selected value='" + req[k][i]["typeName"] + "'>" + req[k][i]["typeName"] + "</option>");
+
+                        }
+                    }
+                    numSXTPJ += 1;
+                },
+
+            });
+
+        }
+        //删除行
+        function del_SXTPJ(obj) {
+            console.log("删除摄像头配件");
+            obj.parents(".repSXTPJ").remove();
+        }
+
+        //------------------------存储配件---------------------------------
+        //添加行
+        var numCCPJ = 0;
+        function insert_row_CCPJ() {
+            var tables = $('#addDIV_CCPJ');
+            var addtr = $("<div class='form-group repCCPJ' id='HDiv" + numCCPJ + "' name='HDiv'>" +
+                "<label class='col-sm-2 control-label'>存储配件：</label>" +
+                "<div class='col-sm-3'>" +
+                "<select id='StorageAccessories" + numCCPJ + "' name='StorageAccessories_' class='form-control' onchange='checkCCPJ()'>" +
+
+                "</select>" +
+                "</div >" +
+
+                "<label class='col-sm-2 control-label'>数量：</label>" +
+                "<div class='col-sm-3'>" +
+                "<input class='form-control' id='StorageAccessoriesNumber" + numCCPJ + "' name='StorageAccessoriesNumber_' type='number' value='1' onchange='checkCCPJ()'/>" +
+                "</div>" +
+                "<button class='btn btn-danger ' style='width:10%;height:10%'  type='button' onclick='del_CCPJ($(this))'><i class='layui-icon layui-icon-delete'></i>删除</button>" +
+                "</div>");
+            addtr.appendTo(tables);
+
+            //拼接加载下拉框字典
+            var typeName = "存储配件";
+            $.ajax({
+                url: "/Type/GetTypeListWithTypeCode?typeGroupCode=StorageAccessories&typeGroupName=",    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                //data: { "id": "value" },    //参数值
+                type: "Post",   //请求方式
+                success: function (req) {
+                    //请求成功时处理
+                    console.log("存储配件：" + req);
+                    for (k in req) {
+
+                        for (var i = 0; i < req[k].length; i++) {
+                            console.log("拼多多" + numCCPJ + req[k][i]["typeName"]);
+                            $("#StorageAccessories" + numCCPJ).append("<option selected value='" + req[k][i]["typeName"] + "'>" + req[k][i]["typeName"] + "</option>");
+
+                        }
+                    }
+                    numCCPJ += 1;
+                },
+
+            });
+
+        }
+        //删除行
+        function del_CCPJ(obj) {
+            console.log("删除存储配件");
+            obj.parents(".repCCPJ").remove();
+        }
+
+
+        //返回事件
+        $("#btnBack").bind("click", function (e) {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+
+        //计划安装日期
+        $('#PlannedInstallationTime').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        //业务负责人
+        $('#Bussiness').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                    url: '@Url.Action("GetTypes_User", "TypeGroup")',
+                    dataType: 'json'
+                }
+        });
+
+        //客户类型
+        $("#CostomerType").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "客户类型" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=UserType&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+            console.log(data);
+            console.log(data.id);
+        }).on('onUnsetSelectValue', function () {
+        });
+
+        //安装区域
+        $("#InstallArea").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "安装区域" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=WHArea&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+            console.log(data);
+            console.log(data.id);
+        }).on('onUnsetSelectValue', function () {
+        });
+
+        //安装模式
+        $("#InstallationMode").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "安装模式" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=InstallationMode&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+            //选中之后触发事件
+            console.log(data);
+            console.log(data.id);
+            console.log(data.key);
+
+            //if (data.key == "平台对接") {
+            //    //隐藏设备与配件
+            //    $("#SBTitle").hide();
+            //    $("#SB_1").hide();
+            //    $("#addDIV_SB").hide();
+
+            //    $("#CGTitle").hide();
+            //    $("#CG_1").hide();
+            //    $("#addDIV").hide();
+
+            //    $("#SXT_1").hide();
+            //    $("#addDIV_SXTPJ").hide();
+
+            //    $("#CC_1").hide();
+            //    $("#addDIV_CCPJ").hide();
+
+            //    //显示对接车辆列表
+            //    $("#PTDJ_DIV").show();
+
+            //} else {
+            //    //显示设备与配件
+            //    $("#SBTitle").show();
+            //    $("#SB_1").show();
+            //    $("#addDIV_SB").show();
+
+            //    $("#CGTitle").show();
+            //    $("#CG_1").show();
+            //    $("#addDIV").show();
+
+            //    $("#SXT_1").show();
+            //    $("#addDIV_SXTPJ").show();
+
+            //    $("#CC_1").show();
+            //    $("#addDIV_CCPJ").show();
+
+            //    //隐藏对接车辆列表
+            //    $("#PTDJ_DIV").hide();
+            //}
+
+        }).on('onUnsetSelectValue', function () {
+        });
+
+        //安装标准
+        $("#InstallationStandard").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "安装标准" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=InstallationStandard&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+            console.log(data);
+            console.log(data.id);
+        }).on('onUnsetSelectValue', function () {
+        });
+
+        //客户付款情况
+        $("#CustomerPayment").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "安装标准" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=CustomerPayment&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+            console.log(data);
+            console.log(data.id);
+        }).on('onUnsetSelectValue', function () {
+        });
+
+
+        $("#CarType").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "车类型" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=CarType&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+
+        }).on('onUnsetSelectValue', function () {
+
+        });
+
+
+        //设备名称校验
+        function checkSB() {
+            //alert("设备名称校验...");
+            //校验设备
+            var stateNum = [];
+            $("input[name='EquipmentNumber_']").each(function () {
+                stateNum.push($(this).val());
+            })
+            //判断数组是否存在空字符串
+            if (stateNum.indexOf("") != -1) {
+                layer.msg("设备【数量】不可为空值！");
+            }
+        }
+
+        //常规配件校验
+        function checkPJ() {
+            //校验常规配件
+            //alert("常规配件校验");
+            var stateNum = [];
+            $("input[name='RegularAccessoriesNumber_']").each(function () {
+                stateNum.push($(this).val());
+            })
+            //判断数组是否存在空字符串
+            if (stateNum.indexOf("") != -1) {
+                layer.msg("常规配件【数量】不可为空值！");
+            }
+        }
+
+        //摄像头配件校验
+        function checkSXTPJ() {
+            //摄像头配件
+            //alert("摄像头配件校验");
+            var stateNum_SXTPJ = [];
+            $("input[name='CameraAccessoriesNumber_']").each(function () {
+                stateNum_SXTPJ.push($(this).val());
+            })
+
+            //判断数组是否存在空字符串
+            if (stateNum_SXTPJ.indexOf("") != -1) {
+                layer.msg("摄像头配件【数量】不可为空值！");
+            }
+        }
+
+        //存储配件校验
+        function checkCCPJ() {
+            //存储配件
+            //alert("存储配件校验");
+            var stateNum_CCPJ = [];
+            //获得所有name为StorageAccessoriesNumber_的input标签为数组
+            $("input[name='StorageAccessoriesNumber_']").each(function () {
+                stateNum_CCPJ.push($(this).val());
+            })
+            //判断数组是否存在空字符串
+            if (stateNum_CCPJ.indexOf("") != -1)
+            {
+                layer.msg("存储配件【数量】不可为空值！");
+            }
+        }
+
+        //新老客户选项触发事件
+        function GetNewAndOldCostomer(Value) {
+            //alert(Value);
+            if (Value == "") {
+                layui.msg("请选择客户选项");
+            } else if (Value == "新客户") {
+                $("#NewAccountDIV").show();
+                $("#JoinPlatformDIV").hide();
+            } else {
+                $("#NewAccountDIV").hide();
+                $("#JoinPlatformDIV").show();
+            }
+        }
+
+        //加载平台-字典
+        //var typeName = "平台名称";
+        $.ajax({
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=PlatformName&typeGroupName=",    //请求的url地址
+            dataType: "json",   //返回格式为json
+            async: false,//请求是否异步，默认为异步，这也是ajax重要特性
+            //data: { "id": "value" },    //参数值
+            type: "Post",   //请求方式
+            success: function (req) {
+                //请求成功时处理
+                //console.log("平台名称：" + req);
+                for (k in req) {
+                    for (var i = 0; i < req[k].length; i++) {
+                        console.log("拼多多平台" + req[k][i]["typeName"]);
+                        $("#likeCheckBox").append("<input lay-filter='switchTest' type='checkbox' id='PT_' name='PT_' value='" + req[k][i]["typeName"] + "' title='" + req[k][i]["typeName"] + "'>");
+                    }
+                }
+            },
+
+        });
+
+        //缴费方式-字典
+        $("#PaymentMode").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "缴费方式" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=PaymentMode&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+            //calculateNextTimePayDate();
+        }).on('onUnsetSelectValue', function () {
+
+        });
+
+        //服务费单位-字典
+        $("#ServiceFeeUnit").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "服务费单位" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=ServiceFeeUnit&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+
+        }).on('onUnsetSelectValue', function () {
+
+        });
+
+        //用于判断子表的全局变量
+        var UsedCar_ = null;
+        var Car_FrameNumber = null;
+        var RowsNotNull = "ok";
+
+        $("#TJ-box").click(function () {
+            //alert("提交表单...");
+            var onThePlatform = $("#OnThePlatform").val();
+            var yNTechnologyScene = $("#YNTechnologyScene").val();
+            console.log(yNTechnologyScene);
+            console.log(onThePlatform);
+
+            //【设备】
+            var state_SB = [];
+            var stateNum_SB = [];
+            $("select[name='Equipment_']").each(function () {
+                state_SB.push($(this).val());
+            })
+            $("input[name='EquipmentNumber_']").each(function () {
+                stateNum_SB.push($(this).val());
+            })
+            //数组转字符串
+            var Stringarr_boxSB = state_SB.toString();
+            var StringarrNum_boxSB = stateNum_SB.toString();
+            $("#Equipment").val(Stringarr_boxSB);
+            $("#EquipmentNumber").val(StringarrNum_boxSB);
+            console.log("设备：" + Stringarr_boxSB + "数量：" + StringarrNum_boxSB);
+
+            //【常规配件拼接】
+            var state = [];
+            var stateNum = [];
+            $("select[name='RegularAccessories_']").each(function () {
+                state.push($(this).val());
+            })
+            $("input[name='RegularAccessoriesNumber_']").each(function () {
+                stateNum.push($(this).val());
+            })
+            //数组转字符串
+            var Stringarr_boxCGPJ = state.toString();
+            var StringarrNum_boxCGPJ = stateNum.toString();
+            $("#RegularAccessories").val(Stringarr_boxCGPJ);
+            $("#RegularAccessoriesNumber").val(StringarrNum_boxCGPJ);
+            console.log("常规配件：" + Stringarr_boxCGPJ + "数量：" + StringarrNum_boxCGPJ);
+
+            //【摄像头配件】
+            var state_SXTPJ = [];
+            var stateNum_SXTPJ = [];
+            $("select[name='CameraAccessories_']").each(function () {
+                state_SXTPJ.push($(this).val());
+            })
+            $("input[name='CameraAccessoriesNumber_']").each(function () {
+                stateNum_SXTPJ.push($(this).val());
+            })
+            //数组转字符串
+            var Stringarr_box_SXTPJ = state_SXTPJ.toString();
+            var StringarrNum_box_SXTPJ = stateNum_SXTPJ.toString();
+            $("#CameraAccessories").val(Stringarr_box_SXTPJ);
+            $("#CameraAccessoriesNumber").val(StringarrNum_box_SXTPJ);
+            console.log("摄像头配件：" + Stringarr_box_SXTPJ + "数量：" + StringarrNum_box_SXTPJ);
+
+            //【存储配件】
+            var state_CCPJ = [];
+            var stateNum_CCPJ = [];
+            $("select[name='StorageAccessories_']").each(function () {
+                state_CCPJ.push($(this).val());
+            })
+            $("input[name='StorageAccessoriesNumber_']").each(function () {
+                stateNum_CCPJ.push($(this).val());
+            })
+            //数组转字符串
+            var Stringarr_box_CCPJ = state_CCPJ.toString();
+            var StringarrNum_box_CCPJ = stateNum_CCPJ.toString();
+            $("#StorageAccessories").val(Stringarr_box_CCPJ);
+            $("#StorageAccessoriesNumber").val(StringarrNum_box_CCPJ);
+            console.log("摄像头配件：" + Stringarr_box_CCPJ + "数量：" + StringarrNum_box_CCPJ);
+
+            //列表赋给存放值
+            getJQAllData();
+
+            //------------------------提交校验-----------------------------
+
+            var carType = $("#CarType").val(); //车类型
+            var Bussiness = $("#Bussiness").val();
+            var RegularAccessories = $("#RegularAccessories").val();
+            var RegularAccessoriesNumber = $("#RegularAccessoriesNumber").val();
+            console.log("Bussiness：" + Bussiness);
+            console.log("RegularAccessories：" + RegularAccessories);
+            console.log("RegularAccessoriesNumber：" + RegularAccessoriesNumber);
+
+            var PlatformName = $("#PlatformName").val();//平台值
+            console.log("平台值：PlatformName：" + PlatformName);
+
+            //拿到grid对象
+            var obj = $("#table_list");
+            //获取grid表中所有的rowid值
+            var rowIds = obj.getDataIDs();
+            //if (rowIds.length > 0 && RowsNotNull == null)
+            //{
+            //    alert("我行数大于零");
+            //    alert("存在车辆信息，请填写完整...");
+            //}
+
+            if (common.isEmpty(carType)) {
+                layer.msg("车类型不能为空");
+                return false;
+            }
+            if ($("#Bussiness").val() == "" || $("#Bussiness").val() == null) {
+                layer.msg("请选择业务负责人")
+                $("#Bussiness").focus();
+                return false;
+            } else if ($("#Costomerunit").val() == "" || $("#Costomerunit").val() == null) {
+                layer.msg("请输入客户单位")
+                $("#Costomerunit").focus();
+                return false;
+            } else if ($("#CostomerName").val() == "" || $("#CostomerName").val() == null) {
+                layer.msg("请输入负责人/职务")
+                $("#CostomerName").focus();
+                return false;
+            } else if ($("#ContactTel").val() == "" || $("#ContactTel").val() == null) {
+                layer.msg("请输入负责人电话")
+                $("#ContactTel").focus();
+                return false;
+            } else if ($("#CostomerType").val() == "" || $("#CostomerType").val() == null) {
+                layer.msg("请选择客户类型")
+                $("#CostomerType").focus();
+                return false;
+            } else if ($("#InstallArea").val() == "" || $("#InstallArea").val() == null) {
+                layer.msg("请选择安装区域")
+                $("#InstallArea").focus();
+                return false;
+            } else if ($("#InstallationMode").val() == "")
+            {
+                 layer.msg("请选择安装模式");
+                $("#InstallationMode").focus();
+                 return false;
+             } else if ($("#InstallationMode").val() == "移装" && UsedCar_ == null)
+             {
+
+                 layer.msg("【移装】模式下，必须有车且旧车牌不可为空！");
+
+             } else if ($("#InstallationMode").val() == "平移" && Car_FrameNumber == null)
+             {
+
+                 layer.msg("【平移】模式下，必须有车且【车牌】或【车架号】不可为空！");
+
+             } else if (rowIds.length > 0 && RowsNotNull == null) {
+
+                 layer.msg("存在空行，请处理...");
+
+            } else if ($("#InstallationStandard").val() == "" || $("#InstallationStandard").val() == null) {
+                layer.msg("请选择安装标准")
+                $("#InstallationStandard").focus();
+                return false;
+            } else if ($("#PlannedInstallationTime").val() == "" || $("#PlannedInstallationTime").val() == null) {
+                layer.msg("请选择计划安装时间")
+                $("#PlannedInstallationTime").focus();
+                return false;
+            } else if ($("#PlanInstalledQuantity").val() == "" || $("#PlanInstalledQuantity").val() == null || $("#PlanInstalledQuantity").val() == 0) {
+                layer.msg("请输入计划安装数量")
+                $("#PlanInstalledQuantity").focus();
+                return false;
+            } else if ($("#CustomerPayment").val() == "" || $("#CustomerPayment").val() == null) {
+                layer.msg("请选择客户付款情况")
+                $("#CustomerPayment").focus();
+                return false;
+            } else if ($("#YNCKStockUp").val() == "true" && (Stringarr_boxSB == "" && Stringarr_boxCGPJ == "" && Stringarr_box_SXTPJ == "" && Stringarr_box_CCPJ == "")) {
+                //是否需要仓库备货
+                layer.msg("仓库备货不可为空！请检查后重新提交...");
+
+            } else if ($("#OnThePlatform").val() == "否" && $("#YNTechnologyScene").val() == "false") {
+                layer.msg("不上平台且不在派技服到现场的额情况不在此处下单！")
+                return false;
+            } else if ($("#OnThePlatform").val() == "是" && (PlatformName == "" || PlatformName == null))//是否上平台校验
+            {
+                layer.msg("平台名称不可为空！")
+            }else {
+                $('#loading').show();
+                document.getElementById("TJ-box").setAttribute("disabled", true);//设置不可点击
+                document.getElementById("TJ-box").style.backgroundColor = 'grey';//设置背景色
+                 layer.msg("正在提交请稍等......");
+                console.log("进入提交操作");
+
+                //提交表单
+                $.ajax({
+                    url: '/Install/Add',    //请求的url地址
+                    dataType: "json",   //返回格式为json
+                    async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                    type: "POST",   //请求方式
+                    data: $('#FromAddInstall').serialize(),
+                    success: function (result) {
+                        //请求成功时处理
+                        //alert("返回值：" + result);
+
+                        if (result != null) {
+                            parent.layer.msg('添加成功！');
+                            //关闭弹窗
+                            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+                            parent.layer.close(index); //再执行关闭
+                        } else {
+                            parent.layer.msg('添加失败！');
+                        }
+                    },
+                });
+
+            }
+
+
+        });
+
+
+        //仓库列表-----------------------------------------------------------------------------------------
+        var i = 1;
+        $(function () {
+            //加载遮盖层
+            $('#loading').hide();
+
+            var config = {
+                title: '车队列表',
+                datatype: "local",
+                rowNum: 100,
+                autoScroll: false,
+                shrinkToFit: false,
+                rownumbers: true,
+                colNames: ['旧车牌','车牌','车主实名认证电话', '车架号', 'ID', /*'SIM', '合同编号', '证明编号',*/'图片','车辆资料是否齐全', '货运资料是否齐全'],
+                colModel: [
+                    {
+                        name: 'UsedCar', index: 'UsedCar', width: 100,
+                        editable: true,
+                        edittype: 'custom',
+                        editoptions: {
+                            custom_element: melem0,
+                            custom_value: mvalue
+                        }
+                    },
+                    {
+                        name: 'CarNum', index: 'CarNum', width: 100,
+                        editable: true,
+                        edittype: 'custom',
+                        editoptions: {
+                            custom_element: melem1,
+                            custom_value: mvalue
+                        }
+                    },
+                    {
+                        name: 'OwnerPhone', index: 'OwnerPhone', width: 150,
+                        editable: true,
+                        edittype: 'custom',
+                        editoptions: {
+                            custom_element: melem2,
+                            custom_value: mvalue
+                        }
+                    },
+                    {
+                        name: 'FrameNumber', index: 'FrameNumber', width: 100,
+                        editable: true,
+                        edittype: 'custom',
+                        editoptions: {
+                            custom_element: melem3,
+                            custom_value: mvalue
+                        }
+                    },
+                    {
+                        name: 'EquipmentID', index: 'EquipmentID', width: 100,
+                        editable: true,
+                        edittype: 'custom',
+                        editoptions: {
+                            custom_element: melem4,
+                            custom_value: mvalue
+                        }
+                    },
+                    {//图片
+                        name: 'Enclosure', index: 'Enclosure', width: 200,
+                        editable: true,
+                        edittype: 'custom',
+                        editoptions: {
+                            custom_element: melem5,
+                            custom_value: mvalue
+                        }
+                    },
+                    {
+                        name: 'CarInfoISComplete', index: 'CarInfoISComplete', width: 150,
+                        editable: true,
+                        edittype: 'custom',
+                        editoptions: {
+                            custom_element: melem6,
+                            custom_value: mvalue
+                        }
+                    },
+                    {
+                        name: 'ZLSFBQ', index: 'ZLSFBQ', width: 150,
+                        editable: true,
+                        edittype: 'custom',
+                        editoptions: {
+                            custom_element: melem7,
+                            custom_value: mvalue
+                        }
+                    },
+
+                ],
+                onSelectRow: function (id) {
+                    $('#table_list').jqGrid('editRow', id, true);
+                }
+            };
+            JucheapGrid.Load(config);
+            //控制列表高度
+            $("#table_list").setGridHeight($(window).height() * 0.54);
+        });
+
+        //点击添加行事件
+        function AddModel() {
+                        //往列表中添加行
+                        debugger;
+                        var ids = $("#table_list").jqGrid('getDataIDs');
+                        console.log("ids==" + ids.length);
+
+                        //组装数据
+                        var dataRow = {
+
+                        };
+                        //使用addRowData方法把dataRow添加到表格中
+                        $("#table_list").jqGrid("addRowData", i, dataRow, "last");
+
+                        i++;
+                        //alert("rr" + i);
+                }
+
+        //删除选中行事件
+        function DeleteSelectRow() {
+            //获取选中行rowId
+            rowIds = $("#table_list").jqGrid("getGridParam", "selarrrow");
+            console.log("要删除的行" + rowIds);
+            if (rowIds.length < 1) {
+                layer.msg('请选择要删除的行!');
+            }
+
+            //删除行
+            for (var i = 0, l = rowIds.length; i < l; i++) {
+                $("#table_list").jqGrid("delRowData", rowIds[0]);
+            }
+        }
+
+        //批量导入事件（先加到列表中，提交时列表一起提交）
+        $("#btnUp").click(function () {
+            layer.msg("批量导入正在处理，请先使用正常添加按钮...");
+            debugger;
+            $("#btnUpload1").show();
+            $("#btnUpload").hide();
+            var height = $(window).height();
+            var width = $(window).width();
+            var htmlValue = '<div class="loading_masker" style="height:' + height + 'px;width:' + width + 'px;position:fixed;top:0px;left:0px;text-align:center;verticle-align:middle;"><img style="margin-top:400px;" src="https://hf.egongli.net/js/plugins/layer/skin/default/loading-0.gif"><div>';
+            $("#aaa").append(htmlValue);
+
+            var fileUpload = $("#input-b9").get(0);
+            var files = fileUpload.files;
+            var data = new FormData();
+            for (var i = 0; i < files.length; i++) {
+                data.append(files[i].name, files[i]);
+            }
+
+        });
+
+        //------------列-------------------
+        function melem0(value, options) {
+            var rowid = options.rowId;
+            var html = '<div><input id="UsedCar' + rowid + '" class="input form-control" type="text" />';
+            html += '</div>';
+            var a = $(html);
+            if (value) {
+                a.find('input').val(value);
+            }
+            return a.get(0);
+        }
+        function melem1(value, options) {
+            var rowid = options.rowId;
+            var html = '<div><input id="CarNum' + rowid + '" class="input form-control" type="text" />';
+            html += '</div>';
+            var a = $(html);
+            if (value) {
+                a.find('input').val(value);
+            }
+            return a.get(0);
+        }
+        function melem2(value, options) {
+            var rowid = options.rowId;
+            var html = '<div><input id="OwnerPhone' + rowid + '" class="input form-control" type="text" />';
+            html += '</div>';
+            var a = $(html);
+            if (value) {
+                a.find('input').val(value);
+            }
+            return a.get(0);
+        }
+        function melem3(value, options) {
+            var rowid = options.rowId;
+            var html = '<div><input id="FrameNumber' + rowid + '" class="input form-control" type="text" />';
+            html += '</div>';
+            var a = $(html);
+            if (value) {
+                a.find('input').val(value);
+            }
+            return a.get(0);
+        }
+        function melem4(value, options) {
+            var rowid = options.rowId;
+            var html = '<div><input id="EquipmentID' + rowid + '" class="input form-control" type="text"/>';
+            html += '</div>';
+            var a = $(html);
+            if (value) {
+                a.find('input').val(value);
+            }
+            return a.get(0);
+        }
+        function melem5(value, options) {
+            var rowid = options.rowId;
+            var html = '<div><input id="Enclosure' + rowid + '" class="input form-control" type="hidden"/>'+
+                '<input type = "button" class="layui-btn" onclick = "SelectImage(' + rowid+')" value = "查看" /> ' +
+                '<input type = "button" class="layui-btn" onclick = "addImage(' + rowid +')" value="编辑" />';
+            html += '</div>';
+            var a = $(html);
+            if (value) {
+                a.find('input').val(value);
+            }
+            return a.get(0);
+        }
+        function melem6(value, options) {
+            var rowid = options.rowId;
+            var html = '<select id="CarInfoISComplete' + rowid+'" class="form-control" placeholder="">' +
+                '<option value= true selected="selected">是</option>' +
+                '<option value= false >否</option>';
+            html += '</select >';
+            var a = $(html);
+            if (value) {
+                a.find('select').val(value);
+            }
+            return a.get(0);
+        }
+        function melem7(value, options) {
+            var rowid = options.rowId;
+            var html = '<select id="ZLSFBQ' + rowid + '" class="form-control" placeholder="">' +
+                '<option value= true selected="selected">是</option>' +
+                '<option value= false >否</option>';
+            html += '</select >';
+            var a = $(html);
+            if (value) {
+                a.find('select').val(value);
+            }
+            return a.get(0);
+        }
+
+
+        function mvalue(elem, operation, value) {
+            debugger
+            if (operation === 'get')
+            {
+                return $(elem).find('input').val() || '';
+            } else if (operation === 'set')
+            {
+                $('input', elem).val(value);
+            }
+        }
+
+        //查看行图片事件
+        function SelectImage(rowid) {
+            //alert("点击查看" + rowid);
+
+            //初始化时图片路径
+            var L_Enclosure = $("#Enclosure" + rowid).val();
+            alert(L_Enclosure);
+
+            parent.layer.open({
+                title: "查看图片信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/Install/SelectCKSIMInfoImage?Enclosure=' + L_Enclosure],
+                area: ['80%', '90%'],
+                btn: ['关闭'],
+                yes: function (index, layero) {
+                    var res = parent.window["layui-layer-iframe" + index].callbackdata();
+                    if (typeof (res) != "undefined") {
+                        parent.layer.close(index); //如果设定了yes回调，需进行手工关闭
+                        //
+                        //alert(res.Enclosure);
+                    }
+                }
+            });
+        }
+
+        //编辑行图片事件
+        function addImage(rowid) {
+            //alert("点击编辑" + rowid);
+
+            //旧路径是否有图片
+            var L_Enclosure = $("#Enclosure" + rowid).val();
+            //alert(L_Enclosure);
+
+            parent.layer.open({
+                title: "编辑图片信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/Install/AddCKSIMInfo?Enclosure=' + L_Enclosure],
+                area: ['80%', '90%'],
+                btn: ['确定', '关闭'],
+                yes: function (index, layero) {
+                    var res = parent.window["layui-layer-iframe" + index].callbackdata();
+                    if (typeof (res) != "undefined") {
+                        parent.layer.close(index); //如果设定了yes回调，需进行手工关闭
+                        //
+                        //alert(res.Enclosure);
+                        $("#Enclosure" + rowid).val(res.Enclosure);
+                    }
+                }
+            });
+
+        }
+
+        //列表赋值
+        function getJQAllData() {
+            debugger;
+            //拿到grid对象
+            var obj = $("#table_list");
+            //获取grid表中所有的rowid值
+            var rowIds = obj.getDataIDs();
+            //alert("有" + rowIds.length+"行数据");
+            //初始化一个数组arrayData容器，用来存放rowData
+            var arrayData = new Array();
+            if (rowIds.length > 0) {
+                for (var i = 0; i < rowIds.length; i++) {
+
+                    var newData = new Object();
+
+                    newData.UsedCar = $("#UsedCar" + rowIds[i]).val();//旧车牌
+                    //1、安装模式为移装时，旧车牌不为空
+                    if ($("#UsedCar" + rowIds[i]).val() == "" || $("#UsedCar" + rowIds[i]).val() == undefined)
+                    {
+                        UsedCar_ = null;
+                    } else {
+                        UsedCar_ = "ok";
+                    }
+                    newData.CarNum = $("#CarNum" + rowIds[i]).val();
+                    newData.OwnerPhone = $("#OwnerPhone" + rowIds[i]).val();//车主实名认证电话
+                    newData.FrameNumber = $("#FrameNumber" + rowIds[i]).val();
+                    newData.EquipmentID = $("#EquipmentID" + rowIds[i]).val();
+                    //newData.SimNumber = $("#SimNumber" + rowIds[i]).val();
+                    //newData.ContractNo = $("#ContractNo" + rowIds[i]).val();
+                    //newData.CertificateNo = $("#CertificateNo" + rowIds[i]).val();
+                    newData.Enclosure = $("#Enclosure" + rowIds[i]).val();//图片
+                    newData.CarInfoISComplete = $("#" + rowIds[i] + "_CarInfoISComplete").val();//车辆资料是否齐全
+                    newData.ZLSFBQ = $("#" + rowIds[i] + "_ZLSFBQ").val();//货运资料是否齐全
+
+                    //2、安装模式为平移时时，车牌或车架号不为空
+                    if (($("#CarNum" + rowIds[i]).val() == "" || $("#CarNum" + rowIds[i]).val() == undefined) && ($("#FrameNumber" + rowIds[i]).val() == "" || $("#FrameNumber" + rowIds[i]).val() == undefined))
+                    {
+                        Car_FrameNumber = null;
+                    } else {
+                        Car_FrameNumber = "ok";
+                    }
+                    debugger;
+                    //3.存在行时，行内数据不能为空
+                    if (($("#UsedCar" + rowIds[i]).val() == "" || $("#UsedCar" + rowIds[i]).val() == undefined) && ($("#CarNum" + rowIds[i]).val() == "" || $("#CarNum" + rowIds[i]).val() == undefined) && ($("#OwnerPhone" + rowIds[i]).val() == "" || $("#OwnerPhone" + rowIds[i]).val() == undefined) && ($("#FrameNumber" + rowIds[i]).val() == "" || $("#FrameNumber" + rowIds[i]).val() == undefined) && ($("#EquipmentID" + rowIds[i]).val() == "" || $("#EquipmentID" + rowIds[i]).val() == undefined) && ($("#Enclosure" + rowIds[i]).val() == "" || $("#Enclosure" + rowIds[i]).val() == undefined)) {
+                        RowsNotNull = null;
+                    } else {
+                        RowsNotNull = "ok";
+                    }
+
+
+                    $("#table_list").jqGrid("setRowData", rowIds[i], newData);
+
+                    //rowData=obj.getRowData(rowid);//这里rowid=rowIds[i];
+                    arrayData.push(obj.getRowData(rowIds[i]));
+                }
+            }
+
+            var jsonData = JSON.stringify(arrayData);
+            $("#PostData").val(jsonData);
+            console.log($("#PostData").val());
+        }
+
+
+
+
+    </script>
+}

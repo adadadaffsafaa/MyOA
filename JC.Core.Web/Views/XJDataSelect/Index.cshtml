@@ -1,0 +1,488 @@
+﻿
+@{
+    ViewBag.Title = "历史巡检数据";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+    <link href="~/layui/css/layui.css" rel="stylesheet" />
+}
+
+@*加上水平滚动条*@
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+<div class="clear"></div>
+<div class="wrapper-content">
+    <div class="ibox-content">
+        <div class="tool-div">
+            <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+            <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+            <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
+        </div>
+        <div id="loading">
+            <img src="~/img/loading.gif">
+        </div>
+        <div id="SelectDiv" style="display: none;">
+            <table>
+                <tr>
+                    <td align="right"> 客户名称：</td>
+                    <td><input style="width:150px;" id="costomerName" name="costomerName" type="text" class="input form-control" placeholder="" /></td>
+
+                    <td align="right"> 客户级别：</td>
+                    <td>
+                        <select id="costomerLevel" style="width:150px" name="costomerLevel" class="form-control" placeholder=""></select>
+                    </td>
+
+                    <td align="right"> 客户类型：</td>
+                    <td>
+                        <select id="costomerType" style="width:150px" name="costomerType" class="form-control" placeholder=""></select>
+                    </td>
+
+                    <td align="right"> 车队名称：</td>
+                    <td><input style="width:150px;" id="motorCadeName" name="motorCadeName" type="text" class="input form-control" placeholder="" /></td>
+                               
+                </tr>
+                <tr>
+                    <td align="right"> 异常类型：</td>
+                    <td>
+                        <select id="abnormalType" name="abnormalType" class="form-control" placeholder="">
+                            <option value="" selected="selected"></option>
+                            <option value="离线">不在线</option>
+                            <option value="不定位">不定位</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </td>
+
+                    @*<td align="right"> 巡检区域：</td>
+                        <td>
+                            <select id="xJAreaName" style="width:150px" name="xJAreaName" class="form-control" placeholder=""></select>
+                        </td>*@
+
+                    <td align="right" id="xjarea"> 巡检区域：</td>
+                    <td id="xjdata1">
+                        <div class="input-group">
+                            <input style="width:120px" id="xJAreaName" name="xJAreaName" type="text" class="input form-control" />
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>沟通时间</td>
+                    <td>
+                        <input style="width:150px" id="xJDate" type="text" class="input form-control" />
+                    </td>
+                    <td align="center"> 至</td>
+                    <td><input style="width:150px" id="xJDate_end" type="text" class="input form-control" /></td>
+                    
+                </tr>
+                <tr>
+                    <td align="right"> 车牌号：</td>
+                    <td><input style="width:150px;" id="carNum" name="carNum" type="text" class="input form-control" placeholder="" /></td>
+                    <td><button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button></td>
+                </tr>
+            </table>
+        </div>
+
+        @*<div class="ThreeUpdate">
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;本次任务时间：<font id="ysje" style="color:#f00;">2019-10-20 24:00:00</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;总车辆数：<font id="ysje" style="color:#f00;">59</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;正常车辆数：<font id="skje" style="color:#f00;">57</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;异常车辆数：<font id="skje" style="color:#f00;">2</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;已处理车辆数：<font id="skje" style="color:#f00;">2</font>
+            </div>*@
+
+        <div class="jqGrid_wrapper">
+            <table id="table_list"></table>
+            <div id="pager_list"></div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script src="~/layui/layui.all.js"></script>
+    <script>
+        $('#loading').hide();
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+            //巡检时间开始
+        $('#xJDate').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+       //巡检时间结束
+        $('#xJDate_end').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+
+          $(function () {
+            //客户类型
+                $('#costomerType').select2({
+                    placeholder: "客户类型",
+                        allowClear: true,
+                        ajax: {
+                            url: '@Url.Action("GetTypes", "TypeGroup",new { q = "客户类型" })',
+                            dataType: 'json'
+                        }
+                });
+            //客户级别
+                 $('#costomerLevel').select2({
+                    placeholder: "客户级别",
+                    allowClear: true,
+                    ajax: {
+                        url: '@Url.Action("GetcostomerLevel", "XJData")',
+
+                        dataType: 'json'
+                    }
+                 });
+
+            @*//巡检区域
+              $('#xJAreaName').select2({
+                    placeholder: "巡检区域",
+                    allowClear: true,
+                    ajax: {
+                        url: '@Url.Action("GetxJAreaName", "XJData")',
+
+                        dataType: 'json'
+                    }
+              });*@
+
+              //巡检区域
+              $("#xJAreaName").bsSuggest({
+                  allowNoKeyword: true,
+                  multiWord: true,
+                  showHeader: false,
+                  effectiveFieldsAlias: { typeName: "" },
+                  effectiveFields: ["typeName"],
+                  getDataMethod: "url",
+                  url: "/Type/GetTypeListWithTypeCode?typeGroupCode=XJArea&typeGroupName=",
+                  idField: "typeCode",
+                  keyField: "typeName"
+              }).on('onSetSelectValue', function (e, data) {
+                  console.log(data);
+                  console.log(data.id);
+
+              }).on('onUnsetSelectValue', function () {
+              });
+
+
+
+             ///车队名称
+             $.ajax({
+                type: "post", //数据发送的方式（post 或者 get）
+                url: '@Url.Action("GetmotorCadeName1", "XJData")',
+                dataType: "json", //后台处理后返回的数据格式
+                success: function (data) {//ajax请求成功后触发的方法
+                    console.log(data)
+                var Carbrand = new Array();
+                for (var i = 0; i < data.length; i++)
+                {
+                    Carbrand[i] = data[i]["motorCadeName"]
+                }
+                    $("#motorCadeName").autocomplete({
+                        source: Carbrand
+                });
+                },
+                error: function (msg) {//ajax请求失败后触发的方法
+                }
+             });
+
+              ///客户名称
+             $.ajax({
+                type: "post", //数据发送的方式（post 或者 get）
+                url: '@Url.Action("GetcostomerName", "XJData")',
+                dataType: "json", //后台处理后返回的数据格式
+                success: function (data) {//ajax请求成功后触发的方法
+                    console.log(data)
+                var Carbrand = new Array();
+                for (var i = 0; i < data.length; i++)
+                {
+                    Carbrand[i] = data[i]["costomerName"]
+                }
+                    $("#costomerName").autocomplete({
+                        source: Carbrand
+                });
+                },
+                error: function (msg) {//ajax请求失败后触发的方法
+                }
+            });
+
+          });
+        function searchData() { //搜索
+            var json = {
+                keywords: $("#txtSearchKey").val(),
+                abnormalType: $("#abnormalType").val(),
+                motorCadeName: $("#motorCadeName").val(),
+                costomerName: $("#costomerName").val(),
+                costomerLevel: $("#costomerLevel").val(),
+                costomerType: $("#costomerType").val(),
+                areaName: $("#areaName").val(),
+                xJAreaName: $("#xJAreaName").val(),
+                xJDate: $("#xJDate").val(),
+                xJDate_end: $("#xJDate_end").val(),
+                carNum: $("#carNum").val(),
+            };
+            XPage.Search(json);
+        }
+
+        function Exprot() { //导出
+             var filters = new Object();
+             //filters.keywords = $("#subordinateCompany").val();
+              filters.abnormalType = $("#abnormalType").val();
+              filters.motorCadeName = $("#motorCadeName").val();
+              filters.costomerName = $("#costomerName").val();
+              filters.costomerLevel = $("#costomerLevel").val();
+              filters.costomerType = $("#costomerType").val();
+              filters.areaName = $("#areaName").val();
+              filters.xJAreaName = $("#xJAreaName").val();
+              filters.xJDate = $("#xJDate").val();
+              filters.xJDate_end = $("#xJDate_end").val();
+
+            var o = jQuery("#table_list");
+            var rowNum = o.jqGrid('getRowData'); //获取显示配置记录数量
+            if (rowNum.length > 0) {
+                 $('#loading').show();
+                 layer.msg("正在导出");
+                 //alert("正在导出！");
+                $.ajax({
+                    url: "@Url.Action("ImportExcel", "XJDataSelect")",
+                    data: filters,
+                    success: function (data) {
+                        if (data)
+                        {
+                            window.location.href = "/UploadFile/历史巡检数据.xls";//数据的文件路径
+                            $('#loading').hide();
+                        }
+                    }
+                });
+            } else {
+                alert("无数据，无法导出！");
+            }
+        }
+
+
+
+         //查看
+        function selectModel(ID) {
+            if (ID != null) {
+                parent.layer.open({
+                    title: "查看历史巡检数据",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/XJDataSelect/Select?id=' + ID],
+                    area: ['90%', '95%'],
+                });
+            } else {
+                alert("请选择查看的数据！");
+            }
+        }
+
+        //查看操作记录
+        function GetDataLog(ID, CarNum) {
+
+            var rowData = $("#table_list").jqGrid('getRowData', ID);
+            debugger
+            //var ids = jQuery("#table_list").jqGrid('getDataIDs');
+            CarNum = rowData.carNum;
+            console.log("车牌：" + CarNum);
+            if (ID != null) {
+                parent.layer.open({
+                    title: CarNum + "操作记录",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/OperateDataLog/DataLogIndex?modelName=historyxjdata&entityKey=' + ID + "&carNum=" + CarNum],
+                    area: ['60%', '65%'],
+                });
+            } else {
+                alert("请选择查看记录的数据！");
+            }
+        }
+
+        $(document).ready(function() {
+            var config = {
+                title: '历史巡检数据列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '查看', '操作记录', '异常类型', '客户名称', '客户级别', '客户类型', '车队名称', '车牌号', '自编号', '异常时间', '异常时长', '沟通时间', '故障描述', '沟通情况', '联系人', '联系电话', '巡检区域','巡检员', '备注'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'Select', index: 'Select', width: 50, sortable: false },
+                    { name: 'DataLog', index: 'DataLog', width: 80, sortable: false },
+                    { name: 'abnormalType', index: 'abnormalType', width: 80 },
+                    { name: 'costomerName', index: 'costomerName', width: 160 },
+                    { name: 'costomerLevel', index: 'costomerLevel', width: 120 },
+                    { name: 'costomerType', index: 'costomerType', width: 120 },
+                    { name: 'motorCadeName', index: 'motorCadeName', width: 120 },
+                    { name: 'carNum', index: 'carNum', width: 80 },
+                    { name: 'carNumber', index: 'carNumber', width: 70 },
+                    { name: 'abnormalTime', index: 'abnormalTime', width: 140 },
+                    { name: 'abnormalDate', index: 'abnormalDate', width: 100 },
+                    { name: 'xjDate', index: 'xjDate', width: 100 },
+                    { name: 'troubleMess', index: 'troubleMess', width: 150 },
+                    { name: 'connectMess', index: 'connectMess', width: 260 },
+                    { name: 'contactMan', index: 'contactMan', width: 100 },
+                    { name: 'contactTel', index: 'contactTel', width: 100 },
+                    { name: 'xjAreaName', index: 'xjAreaName', width: 100 },
+                    { name: 'xjMan', index: 'xjMan', width: 100 },
+                    { name: 'remarks', index: 'remarks', width: 140 }
+                ],
+
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        debugger
+                        var id = ids[i];
+                        var aaa = id.split("|");
+                        var select = "";
+                        var datalog = "";
+
+                           //查看
+                        if ('@ViewBag.Select' == "True") {
+                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
+                        } else {
+                            //动态显示列头
+                            $("#table_list").setGridParam().hideCol("Select");
+                        }
+
+                           //操作记录
+                        if ('@ViewBag.DataLog' == "True") {
+                            datalog = "<div class=\"btnPrice\" onclick=\"GetDataLog('" + aaa[0] + "')\"></div>";
+                        } else {
+                            //动态显示列头
+                            $("#table_list").setGridParam().hideCol("DataLog");
+                        }
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { DataLog: datalog });
+
+                    }
+                },
+
+                autoScroll: false,
+                shrinkToFit: false
+            };
+
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+             var add = '@ViewBag.AddRight'
+            if (add == "False") {
+                $("#btnAdd").hide();
+            }
+
+            var del = '@ViewBag.DelRight'
+            if (del == "False") {
+                $("#btnDel").hide();
+            }
+
+            var up = '@ViewBag.UpRight'
+            if (up == "False") {
+                $("#btnUp").hide();
+            }
+
+        });
+
+        //-----------------------------------------时间控件-----------------------------------------------
+        //进厂日期
+        $('#XJDate').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        //进厂日期-截止
+        $('#XJDate_end').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+    </script>
+}

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <!-- Required meta tags-->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, minimal-ui, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <!-- Color theme for statusbar (Android only) -->
+    <meta name="theme-color" content="#2196f3">
+    <!-- Your app title -->
+    <title>佳创办公</title>
+    <!-- Path to Framework7 Library Bundle CSS -->
+    <link rel="stylesheet" href="css/framework7.bundle.min.css" />
+    <link rel="stylesheet" href="css/framework7-icons.css" />
+    <link rel="stylesheet" href="css/oa.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <!-- Path to weui Library Bundle CSS -->
+    <!--<link rel="stylesheet" type="text/css" href="css/weui.min.css" />-->
+</head>
+<body>
+    <!-- App root element -->
+    <div id="app">
+
+        <!-- Your main view, should have "view-main" class -->
+        <div class="view view-main">
+            <!-- Initial Page, "data-name" contains page name -->
+            <div class="page no-navbar">
+
+                <!-- Top Navbar -->
+                <!-- Bottom Toolbar -->
+                <!--<div class="toolbar toolbar-bottom">
+                  <div class="toolbar-inner">
+                    <a href="/contacts/" class="link">通讯录</a>
+                    <a href="#" class="link">Link 2</a>
+                  </div>
+                </div>-->
+                <!--内容区-->
+                <div class="page-content">
+                    <div class="grids-contant3">
+                        <a href="/persona/">
+                            <div class="grids-grid3">
+                                <div class="grids-grid3-cont">
+                                    <div class="grids-grid-icon"><img src="img/icon-ax-1.png" alt=""></div>
+                                    <p class="grids-grid-label">我的任务</p>
+
+                                </div>
+                            </div>
+                        </a>
+                        <a href="/TaskAllocation/">
+                            <div class="grids-grid3">
+                                <div class="grids-grid3-cont">
+                                    <div class="grids-grid-icon"><img src="img/icon-ax-1.png" alt=""></div>
+                                    <p class="grids-grid-label">任务分配</p>
+
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="/HistoryMaintainDataHome/">
+                            <div class="grids-grid3">
+                                <div class="grids-grid3-cont">
+                                    <div class="grids-grid-icon"><img src="img/icon-ax-3.png" alt=""></div>
+                                    <p class="grids-grid-label">历史任务</p>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="/calendar1/">
+                            <div class="grids-grid3">
+                                <div class="grids-grid3-cont">
+                                    <div class="grids-grid-icon"><img src="img/icon-ax-3.png" alt=""></div>
+                                    <p class="grids-grid-label">货运采集</p>
+
+                                </div>
+                            </div>
+                        </a>
+                        <a href="/vi/">
+                            <div class="grids-grid3">
+                                <div class="grids-grid3-cont">
+                                    <div class="grids-grid-icon"><img src="img/icon-ax-2.png" alt=""></div>
+                                    <p class="grids-grid-label">提成管理</p>
+
+                                </div>
+                            </div>
+                        </a>
+                        <a href="/toolbar-tabbar/">
+                            <div class="grids-grid3">
+                                <div class="grids-grid3-cont">
+                                    <div class="grids-grid-icon"><img src="img/icon-ax-4.png" alt=""></div>
+                                    <p class="grids-grid-label">提成管理</p>
+
+                                </div>
+                            </div>
+                        </a>
+                        <a href="/contacts/">
+                            <div class="grids-grid3">
+                                <div class="grids-grid3-cont">
+                                    <div class="grids-grid-icon"><img src="img/icon-ax-4.png" alt=""></div>
+                                    <p class="grids-grid-label">通讯录</p>
+
+                                </div>
+                            </div>
+                        </a>
+                        <a href="/my/">
+                            <div class="grids-grid3">
+                                <div class="grids-grid3-cont">
+                                    <div class="grids-grid-icon"><img src="img/icon-ax-4.png" alt=""></div>
+                                    <p class="grids-grid-label">个人中心</p>
+
+                                </div>
+                            </div>
+                        </a>
+                        <a href="#" onclick="dropout();">
+                            <div class="grids-grid3">
+                                <div class="grids-grid3-cont">
+                                    <div class="grids-grid-icon"><img src="img/icon-ax-6.png" alt=""></div>
+                                    <p class="grids-grid-label">退出登陆</p>
+
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <!--内容区end-->
+
+            </div>
+
+
+        </div>
+
+        <div class="login-screen modal-in">
+            <div class="view">
+                <div class="page">
+                    <div class="page-content login-screen-content login" style=" height: 100%;">
+                        <div class="login-screen-title">佳创OA</div>
+                        <form bindsubmit="submitForm" >
+                            <div class="Reg_log_style">
+                                <ul style="padding-left: 0;">
+                                    <li class="frame_style form_error"><label class="user_icon iconfont"><img src="img/gerenzhongxin.png"></label><input name="LoginName" type="text" id="LoginName" class="inputw" autocomplete= "no"><i class="iname">用户名</i></li>
+                                    <li class="frame_style form_error"><label class="password_icon iconfont"><img src="img/mima.png"></label><input name="Password" type="password" id="Password" class="inputw" autocomplete="on"><i class="ipwd">密码</i></li>
+                                </ul>
+
+                            </div><br>
+                            <div class="text_cen">
+                                <button type="button" class="loginbtn">登 陆</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="lib/lodash.js"></script>
+    <!-- Path to Framework7 Library Bundle JS-->
+    <script type="text/javascript" src="lib/framework7.bundle.min.js"><<<</script>
+    <!-- Path to your app js-->
+    <script data-main="app" src="lib/require.js"></script>
+    <script type="text/javascript">
+
+        function Callphone(contactsPhone) {
+            alert("是否拨打手机号码：" + contactsPhone)
+            window.location.href = 'tel:' + contactsPhone;
+            $("#contactsPhone").text(contactsPhone);
+        }
+
+        function dropout() {
+            //根据键值删除cookie
+            delCookie("userId");
+            delCookie("userName");
+
+            if (confirm('是否确定退出系统?')) {
+                window.location.href = "index.html";
+            }
+        }
+
+        function delCookie(name) {//为了删除指定名称的cookie，可以将其过期时间设定为一个过去的时间
+            var date = new Date();
+            date.setTime(date.getTime() - 10000);
+            document.cookie = name + "=a; expires=" + date.toGMTString();
+        }
+    </script>
+</body>
+</html>
+
+
+

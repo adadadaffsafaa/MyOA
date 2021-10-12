@@ -1,0 +1,26 @@
+
+using JC.Core.Models.Filters;
+using JC.Core.Infrastructure;
+using System.Threading.Tasks;
+using JC.Core.Models.Finance;
+
+namespace JC.Core.Interfaces
+{
+    public interface ISelectEntryService
+    {
+        /// <summary>
+        /// 分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<PagedResult<SelectEntryDto>> SearchAsync(SelectEntryFilters filters);
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        /// <param name="name">操作人</param>
+        /// <returns></returns>
+        Task<bool> ImportExcel(SelectEntryFilters filter, string name);
+    }
+}

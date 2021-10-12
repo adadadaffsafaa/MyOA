@@ -1,0 +1,216 @@
+<style type="text/css">
+    .item-title {
+        font-size: 19px;
+        font-weight: bold;
+    }
+</style>
+<div class="blank9 "></div>
+<div>
+    <form id="InstallForm" name="InstallForm">
+        <div class="list inline-labels no-hairlines-md">
+            <input id="id" type="hidden" name="id" value="{{model.id}}" />
+            <input id="userId" type="hidden" name="userId" value="{{userId}}" />
+            <!--技服的结单-->
+            <input id="jfsfwcaz_BS" type="hidden" name="jfsfwcaz_BS" value="{{model.jfsfwcaz}}" />
+            <!--项目负责人的结单-->
+            <input id="jsynComplete" type="hidden" name="jsynComplete" value="{{model.jsynComplete}}" />
+            <!--项目负责人-->
+            <input id="xmPerson" type="hidden" name="xmPerson" value="{{model.xmPerson}}" />
+            <ul>
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">车牌号</div>
+                        <div class="item-input-wrap">
+                            <input style="text-align:center" type="text" id="CarNum" name="CarNum" placeholder="车牌号" value="{{model.carNum}}" readonly="readonly">
+                            <span class="input-clear-button"></span>
+                        </div>
+                    </div>
+                </li>
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">ID</div>
+                        <div class="item-input-wrap">
+                            <input style="text-align:center" id="EquipmentID" name="EquipmentID" type="text" placeholder="设备ID" value="{{model.equipmentID}}" readonly="readonly">
+                            <span class="input-clear-button"></span>
+                        </div>
+                    </div>
+                </li>
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">SIM</div>
+                        <div class="item-input-wrap">
+                            <input style="text-align:center" id="SimNumber" name="SimNumber" type="text" placeholder="sim卡号" value="{{model.simNumber}}" readonly="readonly">
+                            <span class="input-clear-button"></span>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input">
+
+                    <div class="item-inner">
+                        <div class="item-title item-label">车架号</div>
+                        <div class="item-input-wrap">
+                            <input style="text-align:center" id="FrameNumber" name="FrameNumber" type="text" placeholder="车架号" value="{{model.frameNumber}}" readonly="readonly">
+                            <span class="input-clear-button"></span>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">车队</div>
+                        <div class="item-input-wrap">
+                            <input style="text-align:center" id="CarFleet" name="CarFleet" type="text" value="{{model.carFleet}}" placeholder="车队" readonly="readonly" />
+                        </div>
+                    </div>
+                </li>
+                <hr />
+
+                <li class="item-content item-input inline-label">
+                    <div class="item-inner">
+                        <div style="width:25%" class="item-title item-label">现场要求</div>
+                        <div class="item-input-wrap">
+                            <textarea readonly="readonly" placeholder="现场要求" id="SiteRequirements" name="SiteRequirements" readonly="readonly">{{model.siteRequirements}}</textarea>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input inline-label">
+                    <div class="item-inner">
+                        <div style="width:25%" class="item-title item-label">注意事项</div>
+                        <div class="item-input-wrap">
+                            <textarea readonly="readonly" placeholder="注意事项" id="MattersNeedingAttention" name="MattersNeedingAttention">{{model.mattersNeedingAttention}}</textarea>
+                        </div>
+                    </div>
+                </li>
+
+                <hr />
+                <!--<li class="item-content item-input">
+                    <laber style="margin:0 auto;font-size:20px;font-weight:bold">-----------【设备】-----------</laber>
+                </li>-->
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label" style="margin-top:2%;font-size:18px;width:30%">设备名称</div>
+                        <div class="item-input-wrap input-dropdown-wrap">
+                            <select class="GetSBTypeBtn" id="CKSimEquipment" name="CKSimEquipment" placeholder="Please choose..." readonly="readonly">
+                            </select>
+                        </div>
+                        <input style="text-align:center" id="CKSimEquipmentNumber" name="CKSimEquipmentNumber" type="number" placeholder="数量" value=1 readonly="readonly">
+                    </div>
+                </li>
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">设备型号</div>
+                        <div class="item-input-wrap">
+                            <input id="EquipmentModel" name="EquipmentModel" type="text" value="{{model.equipmentModel}}" placeholder="设备型号" readonly="readonly">
+                            <span class="input-clear-button"></span>
+                        </div>
+                    </div>
+                </li>
+
+
+
+                <hr />
+                <!--<li class="item-content item-input">
+                    <laber style="margin:0 auto;font-size:20px;font-weight:bold">-----------【配件】-----------</laber>
+                </li>-->
+                <li class="item-content item-input">
+                    <input class="Add_CGPJ" type="button" value="常规配件" />
+                </li>
+                <!--常规配件容器填充-->
+                <div id="CGPJ_DIV"></div>
+                <!--存放值-->
+                <input id="CGPJID" name="CGPJID" hidden="hidden" placeholder="常规配件ID存放值" />
+                <input id="RegularAccessories" name="RegularAccessories" hidden="hidden" placeholder="常规配件存放值" />
+                <input id="RegularAccessoriesNumber" name="RegularAccessoriesNumber" hidden="hidden" placeholder="常规配件数量存放值" />
+                <hr />
+
+                <li class="item-content item-input">
+                    <input class="Add_SXTPJ" type="button" value="摄像头配件" />
+                </li>
+                <!--摄像头配件容器填充-->
+                <div id="SXTPJ_DIV"></div>
+                <!--存放值-->
+                <input id="SXTPJID" name="SXTPJID" hidden="hidden" placeholder="摄像头配件ID存放值" />
+                <input id="CameraAccessories" name="CameraAccessories" hidden="hidden" placeholder="摄像头配件存放值" />
+                <input id="CameraAccessoriesNumber" name="CameraAccessoriesNumber" hidden="hidden" placeholder="摄像头配件数量存放值" />
+                <hr />
+
+                <li class="item-content item-input">
+                    <input class="Add_CCPJ" type="button" value="存储配件" />
+                </li>
+                <!--存储配件容器填充-->
+                <div id="CCPJ_DIV"></div>
+                <!--存放值-->
+                <input id="CCPJID" name="CCPJID" hidden="hidden" placeholder="存储配件ID存放值" />
+                <input id="StorageAccessories" name="StorageAccessories" hidden="hidden" placeholder="存储配件存放值" />
+                <input id="StorageAccessoriesNumber" name="StorageAccessoriesNumber" hidden="hidden" placeholder="存储配件数量存放值" />
+                <hr />
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div style="width:20%" class="item-title item-label">油针【</div>
+                        <div style="width:8%" class="item-title item-label">长</div>
+                        <div class="item-input-wrap">
+                            <input style="text-align:center;" id="OilNeedle_C" name="OilNeedle_C" type="text" placeholder="" value="0" readonly="readonly">
+                        </div>
+                        <div style="width:10%" class="item-title item-label">宽</div>
+                        <div class="item-input-wrap">
+                            <input style="text-align:center;" id="OilNeedle_K" name="OilNeedle_K" type="text" placeholder="" value="0" readonly="readonly">
+                        </div>
+                        <div style="width:10%" class="item-title item-label">高</div>
+                        <div class="item-input-wrap">
+                            <input style="text-align:center;" id="OilNeedle_G" name="OilNeedle_G" type="text" placeholder="" value="0" readonly="readonly">
+                        </div>
+                        <div style="width:15%" class="item-title item-label">】</div>
+                    </div>
+                </li>
+
+                <hr />
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div style="width:20%" class="item-title item-label">备注</div>
+                        <div class="item-input-wrap">
+                            <textarea placeholder="备注" id="JFRemarks" name="JFRemarks" readonly="readonly">{{model.jfRemarks}}</textarea>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div style="font-size:19px;font-weight:bold" class="item-title item-label">是否完成安装</div>
+                        <div class="item-input-wrap input-dropdown-wrap">
+                            <select style="text-align:center" class="GetJFSFWCAZBtn" id="JFSFWCAZ" name="JFSFWCAZ" placeholder="Please choose..." readonly="readonly">
+                            </select>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div style="width:25%;font-size:19px;font-weight:bold" class="item-title item-label">异常登记</div>
+                        <div class="item-input-wrap">
+                            <input id="AbnormalRegister" name="AbnormalRegister" type="text" placeholder="异常备注" value="" readonly="readonly">
+                            <span class="input-clear-button"></span>
+                        </div>
+                    </div>
+                </li>
+
+                <hr />
+                <li class="item-content item-input">
+                    <input class="Add_AZRY" type="button" value="安装人员" readonly="readonly" />
+                </li>
+
+                <div id="AZR_DIV"></div>
+                <!--存放值-->
+                <input id="InstallersPeople" name="InstallersPeople" hidden="hidden" placeholder="安装人存放值" />
+                <hr />
+            </ul>
+
+            <br> <br><br>
+        </div>
+    </form>
+
+</div>
+

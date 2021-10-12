@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Message xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="urn:Declaration:datamodel:standard:CN:CAM101:1">
+  <MessageHead>
+    <MessageID>20190700021</MessageID>
+    <FunctionCode>000</FunctionCode>
+    <MessageType>CAM101</MessageType>
+    <SenderID>0000007563</SenderID>
+    <ReceiverID>6402</ReceiverID>
+    <SendTime>20190725063718+08:00</SendTime>
+    <Version>1.0</Version>
+  </MessageHead>
+  <MessageBody>
+    <Declaration Xmlns="urn:Declaration:datamodel:standard:CN:CAM101:1" DataModelVersion="2" Version="1.0">
+      <GTWL>
+        <HEADER>
+          <ENTERPRISE_CODE>6400742598750</ENTERPRISE_CODE>
+          <AIRCRAFT_NO>EIGFO</AIRCRAFT_NO>
+          <FLIGHT_NO>F79734</FLIGHT_NO>
+          <FLIGHT_DATE>20190725</FLIGHT_DATE>
+          <AIRPORT>SYX/6402</AIRPORT>
+          <PRE_INPUT_NO>20190700021</PRE_INPUT_NO>
+          <I_O_FLAG>S</I_O_FLAG>
+          <DECLARE_NAME>超级管理员</DECLARE_NAME>
+          <MEMO>222</MEMO>
+        </HEADER>
+        <ITEM>
+          <SERIAL_NO>1</SERIAL_NO>
+          <MATERIEL_CODE>1002</MATERIEL_CODE>
+          <MATERIEL_NAME>可乐</MATERIEL_NAME>
+          <DECLARE_NUM>2</DECLARE_NUM>
+          <METRIC_UNIT>件</METRIC_UNIT>
+          <MEMO>222</MEMO>
+        </ITEM>
+        <ITEM>
+          <SERIAL_NO>2</SERIAL_NO>
+          <MATERIEL_CODE>1003</MATERIEL_CODE>
+          <MATERIEL_NAME>雪碧</MATERIEL_NAME>
+          <DECLARE_NUM>1</DECLARE_NUM>
+          <METRIC_UNIT>瓶</METRIC_UNIT>
+          <MEMO>111</MEMO>
+        </ITEM>
+      </GTWL>
+    </Declaration>
+  </MessageBody>
+</Message>

@@ -1,0 +1,115 @@
+<template>
+    <div class="page toobar_n">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">上传图片控件</div>
+
+            </div>
+        </div>
+        
+      
+        
+        <div class="page-content acc bg-color-white">
+            
+          
+            
+            <div class="list inline-labels no-hairlines-md">
+             
+           
+                   
+            <div class="list inline-labels no-hairlines-md three">
+                <div class="block-title">资料上传</div>
+                <ul>
+                    <li class="pvf">
+
+                        <div class="item">
+                            <svg class="addImg" aria-hidden="true">
+                                <use xlink:href="#icon-tianjiatupian"></use>
+                            </svg>
+                            <input name="url" type="file" class="upload_input" onChange="preview(this)">
+                            <div class="preview"></div>
+                            <div class="click" onClick="loadImg(this)"></div>
+                            <div class="icon_tx">img1</div>
+                        </div>
+                        <div class="item">
+                            <svg class="addImg" aria-hidden="true">
+                                <use xlink:href="#icon-tianjiatupian"></use>
+                            </svg>
+                            <input name="url" type="file" class="upload_input" onChange="preview(this)">
+                            <div class="preview"></div>
+                            <div class="click" onClick="loadImg(this)"></div>
+                            <div class="icon_tx">img2</div>
+
+                        </div>
+                        <div class="item">
+                            <svg class="addImg" aria-hidden="true">
+                                <use xlink:href="#icon-tianjiatupian"></use>
+                            </svg>
+                            <input name="url" type="file" class="upload_input" onChange="preview(this)">
+                            <div class="preview"></div>
+                            <div class="click" onClick="loadImg(this)"></div>
+                            <div class="icon_tx">img3</div>
+
+                        </div>
+                        <div class="clear"></div>
+                    </li>
+                    <li>
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title label">
+                                    所在地区
+                                    <font class="color-red">*</font>
+                                </div>
+                                <div class="item-input">
+                                    <input type="text" placeholder="请选择城市" readonly id="location" name="location">
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            
+            
+
+        </div>
+            
+
+    </div>
+</template>
+
+<script>
+    return {
+        methods: {
+
+            openVerticalButtons: function () {
+                var app = this.$app;
+
+                app.dialog.create({
+                    title: '下单成功，我们的客服将于24小时内与您联系',
+                    buttons: [
+                        {
+                            text: '立即联系客服',
+                        },
+                        {
+                            text: '<a  href="/swipeout/">确定</a>',
+                        },
+
+                    ],
+                    verticalButtons: true,
+                }).open();
+            },
+
+
+
+
+        }
+    }
+</script>

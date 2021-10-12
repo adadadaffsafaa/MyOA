@@ -1,0 +1,174 @@
+<div class="page ">
+  <div class="navbar">
+    <div class="navbar-bg"></div>
+    <div class="navbar-inner sliding">
+      <div class="left">
+        <a href="#" class="link back">
+          <i class="icon icon-back"></i>
+          <span class="if-not-md">返回</span>
+        </a>
+      </div>
+      <div class="title">任务中心</div>
+    </div>
+  </div>
+  <div class="page-content">
+
+
+    <div class="grids-contant2">
+      <div class="content-title">我的任务</div>
+      <a   href="#">
+        <div class="grids-grid3">
+          <div class="grids-grid3-cont">
+            <div class="grids-grid-icon  f38 fB">1</div>
+            <p class="grids-grid-label">安 装</p>
+
+          </div>
+        </div>
+      </a>
+      <a  href="/list/" >
+        <div class="grids-grid3">
+          <div class="grids-grid3-cont">
+            <div class="grids-grid-icon f38 fB">44</div>
+            <p class="grids-grid-label">维 护</p>
+
+          </div>
+        </div>
+      </a>
+      <a href="#" >
+        <div class="grids-grid3">
+          <div class="grids-grid3-cont">
+            <div class="grids-grid-icon f38 fB">7</div>
+            <p class="grids-grid-label">客 诉</p>
+
+          </div>
+        </div>
+      </a>
+      <a href="#">
+
+        <div class="grids-grid3">
+          <div class="grids-grid3-cont">
+            <div class="grids-grid-icon f38 fB">45</div>
+            <p class="grids-grid-label">异 常</p>
+
+          </div>
+        </div>
+      </a>
+      <a href="my.html">
+        <div class="grids-grid3">
+          <div class="grids-grid3-cont">
+            <div class="grids-grid-icon f38 fB">0</div>
+            <p class="grids-grid-label">待 结</p>
+
+          </div>
+        </div>
+      </a>
+
+
+    </div>
+    <div class="cen_pay">
+      <div class="content-block-title">
+        本月统计
+      </div>
+      <div>
+        <div class="row">
+          <div class="col text-align-center">
+            <div class="gauge gauge-init"
+                 data-type="semicircle"
+                 data-value="0.3"
+                 data-value-text="300"
+                 data-value-text-color="#f44336"
+                 data-border-color="#4caf50"
+                 data-label-text="已完成"
+                 data-label-text-color="#333">
+            </div>
+          </div>
+          <div class="col text-align-center">
+            <div class="gauge gauge-init"
+                 data-type="semicircle"
+                 data-value="0.5"
+                 data-value-text="30"
+                 data-value-text-color="#e91e63"
+                 data-border-color="#e91e63"
+                 data-label-text="不合格"
+                 data-label-text-color="#333"></div>
+          </div>
+        </div>
+      </div>
+      <p class="segmented segmented-raised">
+        <a href="#" class="button" @click="setGaugeValue(0)">今天</a>
+        <a href="#" class="button" @click="setGaugeValue(25)">昨天</a>
+        <a href="#" class="button" @click="setGaugeValue(50)">本周</a>
+        <a href="#" class="button" @click="setGaugeValue(75)">本月</a>
+
+      </p>
+    </div>
+    <div class="cen_pay">
+      <div class="content-block-title">当月安装维护订单统计图</div>
+      
+     sda
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+</div>
+<script>
+  return {
+    data: function () {
+      return {
+        gaugeValue: 50,
+      }
+    },
+    methods: {
+      setGaugeValue: function(value) {
+        var self = this;
+        self.$setState({
+          gaugeValue: value,
+        });
+        self.demoGauge.update({
+          value: value / 100,
+          valueText: value + '%',
+        });
+      },
+    },
+    on: {
+      pageInit: function (e, page) {
+        var self = this;
+        var app = self.$app;
+        self.demoGauge = app.gauge.create({
+          el: '.demo-gauge',
+          type: 'circle',
+          value: 0.5,
+          size: 250,
+          borderColor: '#2196f3',
+          borderWidth: 10,
+          valueText: '50%',
+          valueFontSize: 41,
+          valueTextColor: '#2196f3',
+          labelText: 'amount of something',
+        });
+      },
+      pageBeforeRemove: function (e, page) {
+        if (this.demoGauge) this.demoGauge.destroy();
+      },
+    }
+  }
+</script>

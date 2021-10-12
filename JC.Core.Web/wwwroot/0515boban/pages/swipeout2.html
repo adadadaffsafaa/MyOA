@@ -1,0 +1,190 @@
+<template>
+    <div class="page">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">车辆详情</div>
+
+
+            </div>
+        </div>
+        <div class="toolbar tabbar tabbar-labels toolbar-bottom">
+
+            <button class="col button button-large button-raised button-fill item-link" @click="openVerticalButtons">立即下单</button>
+        </div>
+
+        <div class="page-content bgcolor_w">
+            <div data-pagination='{"el": ".swiper-pagination"}' data-space-between="50" class="swiper-container swiper-init demo-swiper" style="height:30%">
+                <div class="swiper-pagination"></div>
+                <div class="swiper-wrapper">
+                    <div class="swiper-slide"><img src="./img/car1.jpg" width="100%"></div>
+                    <div class="swiper-slide"><img src="./img/car2.jpg" width="100%"></div>
+                </div>
+            </div>
+            <div class="car-detail-title">
+                <p class="artic-title">2016款 大众 Tiguan [途欢] 2.0TSI 手自一体 四驱标准型</p>
+                <div class="info-detail">
+                    <div class="price-info">
+                        <span class="color-pink">23.00万</span>
+                        <div class="chip chip-outline color-pink">
+                            <div class="chip-label">含过户费</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="blan15"></div>
+            <div class="bg_cllor_h">车辆信息</div>
+            <div class="car-detail-list">
+
+                <div class="info-boxes">
+                    <div class="info-box">
+                        <div class="info-detail-content">2018-08上牌</div>
+                        <div class="info-detail-tip">首次上牌日期</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-detail-content">2.80万公里</div>
+                        <div class="info-detail-tip">表显里程</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-detail-content">香槟色</div>
+                        <div class="info-detail-tip">车身颜色</div>
+                    </div>
+
+                </div>
+                <div class="list">
+                    <ul>
+                        <li>
+                            <div class="item-content">
+
+                                <div class="item-inner">
+                                    <div class="item-title">车型年款</div>
+                                    <div class="item-after">2016</div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+
+                                <div class="item-inner">
+                                    <div class="item-title">车辆长宽高 (mm)</div>
+                                    <div class="item-after">4433*1809*1686</div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+
+                                <div class="item-inner">
+                                    <div class="item-title">前轮胎规格 (mm)</div>
+                                    <div class="item-after">235/55 R17</div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+
+                                <div class="item-inner">
+                                    <div class="item-title">后轮胎规格 (mm)</div>
+                                    <div class="item-after">235/55 R17</div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+
+                                <div class="item-inner">
+                                    <div class="item-title">前轮毂</div>
+                                    <div class="item-after">17英寸</div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+
+                                <div class="item-inner">
+                                    <div class="item-title">后轮毂</div>
+                                    <div class="item-after">17英寸</div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+
+                                <div class="item-inner">
+                                    <div class="item-title">轴距 (mm)</div>
+                                    <div class="item-after">2604</div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+
+                                <div class="item-inner">
+                                    <div class="item-title">气缸容量（ml）</div>
+                                    <div class="item-after">1984</div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+
+                                <div class="item-inner">
+                                    <div class="item-title">座位数</div>
+                                    <div class="item-after">4</div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content">
+
+                                <div class="item-inner">
+                                    <div class="item-title">燃油类型</div>
+                                    <div class="item-after">汽油</div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+
+
+        </div>
+    </div>
+</template>
+<script>
+    return {
+        methods: {
+
+            openVerticalButtons: function () {
+                var app = this.$app;
+                
+                app.dialog.create({
+                    title: '下单成功，我们的客服将于24小时内与您联系',
+                    buttons: [
+                        {
+                            text: '立即联系客服',
+                        },
+                        {
+                            text: '<a  href="/swipeout/">确定</a>',
+                        },
+                        
+                    ],
+                    verticalButtons: true,
+                }).open();
+            },
+
+
+
+
+        }
+    }
+</script>
+

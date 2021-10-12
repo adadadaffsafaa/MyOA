@@ -1,0 +1,261 @@
+
+@{
+    ViewBag.Title = "油检车辆列表首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+@*加上水平滚动条*@
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+                <button id="btnAdd" type="button" class="btn btn-info " onclick="addModel()"><i class="fa fa-check"></i>&nbsp;添加</button>
+                @*<button id="btnEdit" type="button" class="btn btn-info " onclick="editModel()"><i class="fa fa-paste"></i> 编辑</button>*@
+                <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot1()"><i class="fa fa-upload"></i> 导出</button>
+                <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                    <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
+                </button>
+                <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+                @*<input id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />
+                    <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>*@
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right"> 车牌号：</td>
+                        <td><input style="width:229px;" id="carnum" name="carnum" type="text" class="input form-control" placeholder="" /></td>
+
+                        <td align="right"> 设备ID：</td>
+                        <td><input style="width:229px;" id="simid" name="simid" type="text" class="input form-control" placeholder="" /></td>
+
+                        @*<td align="right"> 车队名称：</td>
+                            <td><input id="MotorCadeName" name="MotorCadeName" type="text" class="input form-control" placeholder="" /></td>*@
+
+                        <td align="right"> 车队名称：</td>
+                        <td><input id="motorcadename" name="motorcadename" type="text" class="input form-control" placeholder="" /></td>
+
+                        <td><button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+        function addModel() {
+            parent.layer.open({
+                title: "添加油检车辆",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/YjCar/Add'],
+                area: ['90%', '95%'],
+                end: function () {
+                    jQuery("#table_list").trigger("reloadGrid");
+                }
+            });
+        }
+
+        //查看
+        function selectModel(ID) {
+            if (ID != null) {
+                parent.layer.open({
+                    title: "查看油检车辆数据",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/YjCar/Select?id=' + ID],
+                    area: ['90%', '95%'],
+                });
+            } else {
+                alert("请选择查看的数据！");
+            }
+        }
+
+        function editModel(ID) { //编辑
+           parent.layer.open({
+                title: "编辑油检车辆",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/YjCar/Edit?id=' + ID],
+                area: ['90%', '95%'],
+                end: function () {
+                   jQuery("#table_list").trigger("reloadGrid");
+                }
+            });
+        }
+
+        function delData() { //删除
+            XPage.DelData("@Url.Action("Delete")");
+        }
+
+        function searchData() { //搜索
+            var json = {
+                carnum: $("#carnum").val(),
+                simid: $("#simid").val(),
+                motorcadename: $("#motorcadename").val()
+            };
+            XPage.Search(json);
+        }
+
+        function Exprot1() {//导出
+
+            var filters = new Object();
+
+            filters.carnum = $("#carnum").val();
+            filters.simid = $("#simid").val();
+            filters.motorcadename = $("#motorcadename").val();
+
+            var o = jQuery("#table_list");
+            var rowNum = o.jqGrid('getRowData');
+            if (rowNum.length > 0) {
+                $('#loading').show();
+                layer.msg("正在导出.....");
+                $.ajax({
+
+                    url: "@Url.Action("ImportExcel", "YjCar")",
+                    data: filters,
+                    success: function (data) {
+                        if (data) {
+                            window.location.href = "/UploadFile/油检车辆资料.xls";//数据的文件路径
+                            $('#loading').hide();
+                        }
+                    }
+                });
+            } else {
+                alert("无数据，无法导出！");
+            }
+        }
+
+        $(document).ready(function() {
+            var config = {
+                title: '列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '查看', '编辑', '设备ID', '车牌号', '自编号', '司机电话', '油箱长(/cm)', '油箱宽(/cm)', '油箱高(/cm)', '是否有油针','油针高（/cm）','上次油检时间','是否是泵车','车队名称','客户类型','客户级别','所属区域','车队联系人','老板电话','业务负责人','沟通天数','维护天数','备注'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'Select', index: 'Select', width: 50, sortable: false },
+                    { name: 'Cancel', index: 'Cancel', width: 50, sortable: false },
+                    { name: 'simId', index: 'simId', width: 120 },
+                    { name: 'carNum', index: 'carNum', width: 120 },
+                    { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 120 },
+                    { name: 'drivePhoneNum', index: 'drivePhoneNum', width: 120 },
+		            { name: 'tankLong', index: 'tankLong', width: 100 },
+		            { name: 'tankWide', index: 'tankWide', width: 100 },
+		            { name: 'tankHigh', index: 'tankHigh', width: 100 },
+                    {
+                        name: 'isNeedle', index: 'isNeedle', width: 100, formatter: function (cellvalue, options, rowObject) {
+                            var temp;
+                            if (cellvalue == true) { temp = "是"; }
+                            if (cellvalue == false) { temp = "否"; }
+                            return temp;
+                        }
+                    },
+                    { name: 'oilNeedleHigh', index: 'oilNeedleHigh', width: 100 },
+                    {
+                        name: 'lasttime',
+                        index: 'lasttime',
+                        width: 150,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' }
+                    },
+                    {
+                        name: 'isPumpCar', index: 'isPumpCar', width: 100, formatter: function (cellvalue, options, rowObject) {
+                            var temp;
+                            if (cellvalue == true) { temp = "是"; }
+                            if (cellvalue == false) { temp = "否"; }
+                            return temp;
+                        }
+                    },
+		            { name: 'motorcadeName', index: 'motorcadeName', width: 200 },
+		            { name: 'customerType', index: 'customerType', width: 120 },
+                    { name: 'customerLevel', index: 'customerLevel', width: 120 },
+                    { name: 'region', index: 'region', width: 120 },
+                    { name: 'motorcadeContacts', index: 'motorcadeContacts', width: 120 },
+                    { name: 'boosPhoneNum', index: 'boosPhoneNum', width: 120 },
+                    { name: 'business', index: 'business', width: 120 },
+                    { name: 'communicateDays', index: 'communicateDays', width: 120 },
+                    { name: 'maintainDays', index: 'maintainDays', width: 120 },
+                    { name: 'remarks', index: 'remarks', width: 120 }
+                ],
+                autoScroll: false,
+                shrinkToFit: false,
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        debugger
+                        var id = ids[i];
+                        console.log("id====="+id);
+                        var aaa = id.split("|");
+                        var rowData = $("#table_list").jqGrid('getRowData', aaa);
+                        var select = "";
+                        var cancel = "";
+                        var yjcl = "";
+                        //查看
+              //          if ('@ViewBag.Select' == "True") {
+                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + id + "')\"></div>";
+              //          }
+
+                        //编辑
+               //         if ('@ViewBag.Edit' == "True") {
+                        cancel = "<div class=\"btnexit\" onclick=\"editModel('" + id + "')\"></div>";
+               //         }
+                        //yjcl = "<div style=\"background - color: aqua\"  onclick=\"editModel('" + id + "')\">" + rowData["oilcarSum"]+"</div>";
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Cancel: cancel });
+                        //jQuery("#table_list").jqGrid('setRowData', ids[i], { oilcarSum: yjcl });
+                    }
+                },
+            };
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+        });
+    </script>
+}

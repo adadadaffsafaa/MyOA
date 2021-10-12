@@ -1,0 +1,237 @@
+@using JC.Core.Infrastructure.Extentions
+@model JC.Core.Models.XJData.HistoryMaintainDataUpdateDto
+
+@{
+    ViewBag.Title = "编辑";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>编辑</h5>
+            <div class="ibox-tools">
+                <a class="collapse-link">
+                    <i class="fa fa-chevron-up"></i>
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            <form asp-controller="HistoryMaintainData" asp-action="Edit" class="form-horizontal" method="POST">
+            <input asp-for="Id" type="hidden"/>
+                				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="CostomerName"></label>
+					<div class="col - sm - 8">
+						<input asp-for="CostomerName" class="form - control" placeholder="客户名称" />
+						<span asp-validation-for="CostomerName"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="CostomerType"></label>
+					<div class="col - sm - 8">
+						<input asp-for="CostomerType" class="form - control" placeholder="客户级别" />
+						<span asp-validation-for="CostomerType"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="Area"></label>
+					<div class="col - sm - 8">
+						<input asp-for="Area" class="form - control" placeholder="区域" />
+						<span asp-validation-for="Area"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="MotorCadeName"></label>
+					<div class="col - sm - 8">
+						<input asp-for="MotorCadeName" class="form - control" placeholder="车队名称" />
+						<span asp-validation-for="MotorCadeName"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="MotorCadeTel"></label>
+					<div class="col - sm - 8">
+						<input asp-for="MotorCadeTel" class="form - control" placeholder="车队联系人" />
+						<span asp-validation-for="MotorCadeTel"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="BossTel"></label>
+					<div class="col - sm - 8">
+						<input asp-for="BossTel" class="form - control" placeholder="老板电话" />
+						<span asp-validation-for="BossTel"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="Bussiness"></label>
+					<div class="col - sm - 8">
+						<input asp-for="Bussiness" class="form - control" placeholder="业务负责人" />
+						<span asp-validation-for="Bussiness"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="CarNum"></label>
+					<div class="col - sm - 8">
+						<input asp-for="CarNum" class="form - control" placeholder="车牌号" />
+						<span asp-validation-for="CarNum"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="CarNumber"></label>
+					<div class="col - sm - 8">
+						<input asp-for="CarNumber" class="form - control" placeholder="自编号" />
+						<span asp-validation-for="CarNumber"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="DriverTel"></label>
+					<div class="col - sm - 8">
+						<input asp-for="DriverTel" class="form - control" placeholder="司机电话" />
+						<span asp-validation-for="DriverTel"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="AbnormalType"></label>
+					<div class="col - sm - 8">
+						<input asp-for="AbnormalType" class="form - control" placeholder="异常类型" />
+						<span asp-validation-for="AbnormalType"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="AbnormalTime"></label>
+					<div class="col - sm - 8">
+						<input asp-for="AbnormalTime" class="form - control" placeholder="异常时间" />
+						<span asp-validation-for="AbnormalTime"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="MaintainDate"></label>
+					<div class="col - sm - 8">
+						<input asp-for="MaintainDate" class="form - control" placeholder="维护日期" />
+						<span asp-validation-for="MaintainDate"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="MaintainMatter"></label>
+					<div class="col - sm - 8">
+						<input asp-for="MaintainMatter" class="form - control" placeholder="维护注意事项" />
+						<span asp-validation-for="MaintainMatter"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="troubleMess"></label>
+					<div class="col - sm - 8">
+						<input asp-for="troubleMess" class="form - control" placeholder="故障描述" />
+						<span asp-validation-for="troubleMess"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="maintainMess"></label>
+					<div class="col - sm - 8">
+						<input asp-for="maintainMess" class="form - control" placeholder="维护跟进情况" />
+						<span asp-validation-for="maintainMess"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="ProcessMess"></label>
+					<div class="col - sm - 8">
+						<input asp-for="ProcessMess" class="form - control" placeholder="处理情况" />
+						<span asp-validation-for="ProcessMess"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="DutyMan"></label>
+					<div class="col - sm - 8">
+						<input asp-for="DutyMan" class="form - control" placeholder="责任人" />
+						<span asp-validation-for="DutyMan"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="WorkMan"></label>
+					<div class="col - sm - 8">
+						<input asp-for="WorkMan" class="form - control" placeholder="技服" />
+						<span asp-validation-for="WorkMan"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="WorkMan1"></label>
+					<div class="col - sm - 8">
+						<input asp-for="WorkMan1" class="form - control" placeholder="技服" />
+						<span asp-validation-for="WorkMan1"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="IsSign"></label>
+					<div class="col - sm - 8">
+						<input asp-for="IsSign" class="form - control" placeholder="是否签名" />
+						<span asp-validation-for="IsSign"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="Remarks"></label>
+					<div class="col - sm - 8">
+						<input asp-for="Remarks" class="form - control" placeholder="备注" />
+						<span asp-validation-for="Remarks"></span>
+					</div>
+				</div>
+
+				<div class="form - group">
+					<label class="col - sm - 3 control - label" asp-for="MaintainData_ID"></label>
+					<div class="col - sm - 8">
+						<input asp-for="MaintainData_ID" class="form - control" placeholder="MaintainDataID" />
+						<span asp-validation-for="MaintainData_ID"></span>
+					</div>
+				</div>
+
+
+
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-8">
+                        <button class="btn btn-info" type="submit">保存</button>
+                        <button class="btn btn-white" type="button" id="btnBack">返回</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script>
+        $("#btnBack").bind("click", function (e) {
+            XPage.GoTo(e.target, "@Url.Action("Index")");
+        });
+    </script>
+}

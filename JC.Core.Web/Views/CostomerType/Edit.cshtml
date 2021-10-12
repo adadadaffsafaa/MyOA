@@ -1,0 +1,158 @@
+﻿@model JC.Core.Models.BasicData.CostomerTypeUpdateDto
+
+@{
+    ViewBag.Title = "客户分类";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+<style>
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+
+<div class="clear"></div>
+<div class="wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>添加客户分类</h5>
+            <div class="ibox-tools">
+                <a class="collapse-link">
+                    <i class="fa fa-chevron-up"></i>
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            <form asp-controller="CostomerType" asp-action="Edit" class="form-horizontal" method="POST">
+                @Html.HiddenFor(m => m.Id)
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" asp-for="CostomerType">客户类型名称：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <input asp-for="CostomerType"    id="CostomerType"  class="form-control" />
+                        <span asp-validation-for="CostomerType"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" asp-for="ServiceStandard">服务标准：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <textarea rows="3" id="ServiceStandard"   asp-for="ServiceStandard" class="form-control"></textarea>
+                        <span asp-validation-for="ServiceStandard"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" asp-for="XJDay">巡检天数：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <input type="number"  id="XJDay" asp-for="XJDay" class="form-control" />
+                        <span asp-validation-for="ServiceStandard"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" asp-for="MaintainDay">维护天数：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <input type="number" id="MaintainDay" asp-for="MaintainDay" class="form-control" />
+                        <span asp-validation-for="ServiceStandard"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">备注</label>
+                    <div class="col-sm-8">
+                        <textarea rows="3" id="Remarks" name="Remarks" class="form-control">@Model.Remarks</textarea>
+                        <span asp-validation-for="Remarks"></span>
+                    </div>
+                </div>
+
+                <div id="loading">
+                    <img src="~/img/loading.gif">
+                </div>
+
+                <div class="box_btm_a">
+                    <button id="TJ-box" class="btn btn-info" type="submit"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script>
+        $(function () {
+            //加载遮盖层
+            $('#loading').hide();
+        });
+
+        //loding
+        $("#TJ-box").click(function () {
+            if ($("#CostomerType").val() == "" || $("#CostomerType").val() == null || $("#CostomerType").val() == "undefined") {
+                layer.msg("请输入客户类型名称");
+                $("#CostomerType").focus();
+                return false;
+            }
+            else if ($("#ServiceStandard").val() == "" || $("#ServiceStandard").val() == null || $("#ServiceStandard").val() == "undefined") {
+                layer.msg("请输入服务标准");
+                $("#ServiceStandard").focus();
+                return false;
+            }
+            else if ($("#XJDay").val() == "" || $("#XJDay").val() == null || $("#XJDay").val() == "undefined") {
+                layer.msg("请输入巡检天数");
+                $("#XJDay").focus();
+                return false;
+            }
+            else if ($("#MaintainDay").val() == "" || $("#MaintainDay").val() == null || $("#MaintainDay").val() == "undefined") {
+                layer.msg("请输入维护天数");
+                $("#MaintainDay").focus();
+                return false;
+            }
+            else {
+                $('#loading').show();
+                $("#TJ-box").button("loading");
+            }
+        });
+
+        $("#btnBack").bind("click", function (e) {
+            XPage.GoTo(e.target, "@Url.Action("Index")");
+        });
+        debugger
+        @*$(function () {
+            $('#DepartmentId').select2({
+                placeholder: "",
+                ajax: {
+                    url: '@Url.Action("GetDepartments", "Department")',
+                    dataType: 'json'
+                }
+            });
+        });*@      
+
+    </script>
+}

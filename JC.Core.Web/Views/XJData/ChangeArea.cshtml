@@ -1,0 +1,83 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model JC.Core.Models.DistributionAreaAddDto
+
+@{
+    ViewBag.Title = "添加区域";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            @using (Html.BeginForm("ChangeAreaEdit", "XJData", FormMethod.Post, new { @class = "form-horizontal" }))
+            {
+                <div class="form-group">
+                    @*<label class="col-sm-3 control-label">@Html.LabelFor(m => m.XJAreaName)：</label>*@
+                    <div class="col-sm-8">
+                        <div class="input-group">
+                            <input asp-for="XJAreaName" id="XJAreaName" class="form-control" placeholder="巡检区域" />
+                            <span asp-validation-for="XJAreaName"></span>
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @*<div class="form-group">
+                        <div class="col-sm-offset-3 col-sm-8">
+                            <button class="btn btn-info" type="submit">保存</button>
+                            <button class="btn btn-white" type="button" id="btnBack">返回</button>
+                        </div>
+                    </div>*@
+            }
+        </div>
+    </div>
+</div>
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/base.js"></script>
+        <script src="~/js/page/menu.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/menu.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script>
+        $("#btnBack").bind("click", function(e) {
+            XPage.GoTo(e.target, "@Url.Action("Index")");
+        });
+
+        $("#XJAreaName").bsSuggest({
+                allowNoKeyword: true,
+                multiWord: true,
+                showHeader: true,
+                effectiveFieldsAlias: { typeName: "巡检区域" },
+                effectiveFields: ["typeName"],
+                getDataMethod: "url",
+                url: "/Type/GetTypeListWithTypeCode?typeGroupCode=XJArea&typeGroupName=",
+                idField: "typeCode",
+                keyField: "typeName"
+            }).on('onSetSelectValue', function (e, data) {
+                console.log(data);
+                console.log(data.id);
+
+            }).on('onUnsetSelectValue', function () {
+                console.log("没有选择");
+            });
+
+        var callbackdata = function () {
+            data = {
+                XJAreaName: ($("#XJAreaName").val() != "") ? $("#XJAreaName").val() : null,
+            };
+            return data;
+        }
+
+    </script>
+}

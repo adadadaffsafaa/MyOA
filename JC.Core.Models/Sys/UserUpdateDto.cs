@@ -1,0 +1,79 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+
+namespace JC.Core.Models
+{
+    /// <summary>
+    /// 用户更新DTO
+    /// </summary>
+    public class UserUpdateDto
+    {
+        /// <summary>
+        /// 用户ID
+        /// </summary>
+        public string Id { get; set; }
+
+        /// <summary>
+        /// 登录账号
+        /// </summary>
+        [Display(Name = "登录账号"), Required(ErrorMessage = "登录账号不能为空"), MinLength(4, ErrorMessage = "登录账号最少位4位"), MaxLength(20, ErrorMessage = "登录账号最多位20位")]
+        [RegularExpression("^[^_][a-zA-Z0-9_]*$", ErrorMessage = "登录账号必须是字母、数字或者下划线的组合")]
+        public string LoginName { get; set; }
+
+        /// <summary>
+        /// 真实姓名
+        /// </summary>
+        [Display(Name = "真实姓名"), Required(ErrorMessage = "真实姓名不能为空"), MinLength(2, ErrorMessage = "真实姓名最少位2位"), MaxLength(20, ErrorMessage = "真实姓名最多位20位")]
+        public string RealName { get; set; }
+
+        /// <summary>
+        /// 邮箱
+        /// </summary>
+        [Display(Name = "邮箱")]
+        //[RegularExpression(@"^[\w-]+(\.[\w-]+)*@[\w-]+(\.[\w-]+)+$", ErrorMessage = "请输入正确的邮箱地址")]
+        public string Email { get; set; }
+
+        ///<summary>
+        /// 密码
+        ///</summary>
+        [Display(Name = "登录密码")]
+        [MinLength(6, ErrorMessage = "登录密码最少位6位"), MaxLength(12, ErrorMessage = "登录密码最多位12位")]
+        public string Password { get; set; }
+
+        ///<summary>
+        /// 确认密码
+        ///</summary>
+        [Display(Name = "确认密码")]
+        [MinLength(6, ErrorMessage = "确认密码最少位6位"), MaxLength(12, ErrorMessage = "确认密码最多位12位"), Compare("Password", ErrorMessage = "确认密码和登录密码不一致")]
+        public string ConfirmPwd { get; set; }
+
+        ///<summary>
+        /// 所属部门
+        ///</summary>
+        [Display(Name = "所属部门")]
+        public string DepartmentId { get; set; }
+
+        /// <summary>
+        /// 部门名称
+        /// </summary>
+        public string DepartmentName { get; set; }
+
+        /// <summary>
+        /// 岗位
+        /// </summary>
+        [Display(Name = "岗位")]
+        public string PostName { get; set; }
+
+        /// <summary>
+        /// 巡检所属区域
+        /// </summary>
+        [Display(Name = "巡检所属区域")]
+        public string XJArea { get; set; }
+
+        /// <summary>
+        /// 技服所属区域
+        /// </summary>
+        [Display(Name = "技服所属区域")]
+        public string JFArea { get; set; }
+    }
+}

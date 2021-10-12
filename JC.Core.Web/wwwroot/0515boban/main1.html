@@ -1,0 +1,200 @@
+﻿
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2196f3">
+    <meta http-equiv="Content-Security-Policy" content="default-src * 'self' 'unsafe-inline' 'unsafe-eval' data: gap:">
+    <title>Framework7</title>
+    <link rel="stylesheet" href="css/framework7.bundle.min.css">
+    <link rel="stylesheet" href="css/app.css">
+
+    <link rel="stylesheet" href="css/jquery-ui-1.9.2.custom.css" type="text/css" />
+    <script src="js/jquery-ui-1.9.2.custom.js"></script>
+    <script src="js/share.js"></script>
+    <link rel="apple-touch-icon" href="img/f7-icon-square.png">
+    <link rel="icon" href="img/f7-icon.png">
+    <script type="text/javascript" src="js/svg.js"></script><!--图片上传-->
+    <script type="text/javascript" src="js/jquery.min.js"></script><!--图片上传-->
+    <script type="text/javascript" src="js/mdui.js"></script>
+
+</head>
+<body>
+    <div id="app">
+
+
+        <div class="view view-main view-init safe-areas" data-master-detail-breakpoint="800" data-url="/">
+
+            <div class="page no-navbar">
+                <div class="navbar">
+
+                    <div class="navbar-inner sliding">
+                        <div class="left">                        </div>
+                    </div>
+                </div>
+                
+                <div class="page-content">
+                    <div class="login">
+
+                        <div class="logo"><img src="img/logo.png" width="16%"><img src="img/logo_title.png" width="37%"></div>
+                        <div class="process tabbar_login">
+                            <a href="#tab-a1" class="tab-link tab-link-active">
+                                帐号登录
+                            </a>
+                            <a href="#tab-a2" class="tab-link">
+                                验证码登录
+                            </a>
+                           
+                            <div class="clear"></div>
+
+                        </div>
+                        <div class="tabs list_nhei">
+                            <div id="tab-a1" class="tab tab-active">
+
+                                <div id="cd-login">
+                                    <!-- 帐号登录表单 -->
+                                    <form class="cd-form">
+                                        <p class="fieldset">
+                                            <label class="image-replace cd-username" for="signin-username">用户名</label>
+                                            <input class="full-width has-padding has-border" id="signin-username" type="text" placeholder="输入用户名" >
+                                        </p>
+
+                                        <p class="fieldset">
+                                            <label class="image-replace cd-password" for="signin-password">密码</label>
+                                            <input class="full-width has-padding has-border" id="signin-password" type="text" placeholder="输入密码">
+                                        </p>
+
+                                        <!--<p class="fieldset">
+                                            <input type="checkbox" id="remember-me" checked>
+                                            <label for="remember-me">记住登录状态</label>
+                                        </p>-->
+
+                                        <p class="fieldset"><br><br>                                            <input class="full-width2" type="submit" value="登 录">
+                                        </p>
+                                    </form>
+                                </div>
+                            </div>
+                            <div id="tab-a2" class="tab">
+                                <!-- 验证码登录表单 -->
+                                <form class="cd-form">
+                                    <p class="fieldset">
+                                       
+                                        
+                                            <label class="image-replace cd-tel" for="signin-username">用户名</label>
+                                            <input class="full-width has-padding has-border" id="signin-username" type="text" placeholder="输入手机号码" >
+                                        
+                                        <a class="b_btm">发送验证码</a>
+                                        <div class="clear"></div>
+                                    </p>
+
+                                    <p class="fieldset">
+                                        <label class="image-replace cd-password" for="signin-password">密码</label>
+                                        <input class="full-width has-padding has-border" id="signin-password" type="text" placeholder="输入验证码">
+                                    </p>
+
+                                    <!--<p class="fieldset">
+            <input type="checkbox" id="remember-me" checked>
+            <label for="remember-me">记住登录状态</label>
+        </p>-->
+
+                                    <p class="fieldset">
+                                        <br><br>                                            <input class="full-width2" type="submit" value="登 录">
+                                    </p>
+                                </form>
+                            </div>
+                            
+
+                        </div>
+                        <div class="logo_fot"><a href="/swipeout0/" >用户注册</a><a>找回密码</a></div>
+                        
+                    </div>
+                    
+
+
+
+
+
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/framework7.bundle.min.js"></script>
+    <script src="js/routes.js"></script>
+    <script src="js/app.js"></script>
+    <script type="text/javascript" src="js/jquery.min.js"></script>
+    <script type="text/javascript">
+        //选择图片
+        var loadImg = function (obj) {
+            $(obj).parent().find(".upload_input").click();
+        }
+        //图片删除
+        var deleteImg = function (obj) {
+            $(obj).parent().find('input').val('');
+            $(obj).parent().find('.preview').html('');
+            $(obj).hide();
+        }
+    </script>
+
+    <!-- 图片预览 -->
+    <script type="text/javascript">
+        function preview(file) {
+            var prevDiv = $(file).parent().find('.preview');
+            if (file.files && file.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (evt) {
+                    prevDiv.html('<img src="' + evt.target.result + '" />');
+                }
+                reader.readAsDataURL(file.files[0]);
+            } else {//IE
+                prevDiv.html('<div class="img" style="filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(sizingMethod=scale,src=\'' + file.value + '\'"></div>');
+            }
+            $(file).parent().find('.delete').show();
+        }
+        function SetDivHeight() {
+            document.getElementById('cphdlb').style.height = (document.documentElement.clientHeight - 25) + 'px';
+        }
+    </script>
+    <script src="js/ui-choose.js"></script><!--复选框选中，选中标签-->
+    <script type="text/javascript">
+        function switchItem1(tag1) {
+            var s1 = document.getElementById('s1');
+
+
+            if (tag1 == '投保') {
+                s1.style.display = '';
+
+            }
+            else {
+                s1.style.display = 'none';
+
+
+            }
+        }
+
+        function switchItem2(tag1) {
+            var s2 = document.getElementById('s2');
+
+
+            if (tag1 == '投保') {
+                s2.style.display = '';
+
+            }
+            else {
+                s2.style.display = 'none';
+
+
+            }
+        }
+    </script>
+
+</body>
+</html>
+
+

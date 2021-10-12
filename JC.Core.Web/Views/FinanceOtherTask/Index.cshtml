@@ -1,0 +1,187 @@
+
+@{
+    ViewBag.Title = "其他任务列表首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<style type="text/css">
+    /*加上水平滚动条*/
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
+    .ui-jqgrid-btable ui-common-table table table-bordered {
+        height: 50px !important;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                <button id="btnBatchQuery" type="button" class="btn btn-info" onclick="common.batchQuery()">
+                    <i class="fa fa-search"></i><span class="bold">批量查询</span>
+                </button>
+                <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
+                <button id="btnFieldSet" type="button" class="btn btn-info" onclick="common.fieldSet('FinanceOtherTask')"><i class="fa fa-gear"></i>字段设置</button>
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right">
+                            车牌号
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            客户单位
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="CostomerUnit" name="CostomerUnit" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            客户类型
+                        </td>
+                        <td>
+                            <select id="CostomerType" style="width:200px" name="CostomerType" class="form-control" placeholder=""></select>
+                            <input id="CostomerTypeName" name="CostomerTypeName" type="hidden" value="">
+                        </td>
+                        <td align="right">
+                            安装业务员
+                        </td>
+                        <td>
+                            <select id="BusinessId" style="width:200px" name="BusinessId" class="form-control" placeholder=""></select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right">
+                            入账业务员
+                        </td>
+                        <td>
+                            <select id="EntryBusinessId" style="width:200px" name="EntryBusinessId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td align="right">
+                            第一签约人
+                        </td>
+                        <td>
+                            <select id="FirstSignerId" style="width:200px" name="FirstSignerId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td>
+                            安装日期
+                        </td>
+                        <td>
+                            <input id="StartInstallDate" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndInstallDate" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right">
+                            部门
+                        </td>
+                        <td>
+                            <select id="DepartmentId" style="width:200px" name="DepartmentId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td align="right">
+                            缴费方式
+                        </td>
+                        <td>
+                            <select id="PaymentMode" style="width:200px" name="PaymentMode" class="form-control" placeholder=""></select>
+                            <input id="PaymentModeName" name="PaymentModeName" type="hidden" value="">
+                        </td>
+                        <td align="right">
+                            使用状态
+                        </td>
+                        <td>
+                            <select id="UseState" style="width:200px" name="UseState" class="form-control" placeholder=""></select>
+                            <input id="UseStateName" name="UseStateName" type="hidden" value="">
+                        </td>
+                        <td align="right">
+                            安装模式
+                        </td>
+                        <td>
+                            <select id="InstallationMode" style="width:200px" name="InstallationMode" class="form-control" placeholder=""></select>
+                            <input id="InstallationModeName" name="UseStateName" type="hidden" value="">
+                        </td>
+                      
+                    </tr>
+                    <tr>
+
+                        <td align="right">
+                            处理状态
+                        </td>
+                        <td>
+                            <select id="HandleStatus" name="HandleStatus" class="form-control">
+                                <option value="" selected="selected"></option>
+                                <option value="已处理">已处理</option>
+                                <option value="未处理">未处理</option>
+                            </select>
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+            <input id="HandleRight" name="HandleRight" hidden="hidden" value="'@ViewBag.HandleRight'" />
+            <input id="SelectRight" name="SelectRight" hidden="hidden" value="'@ViewBag.SelectRight'" />
+            <input id="DataLogRight" name="DataLogRight" hidden="hidden" value="'@ViewBag.DataLogRight'" />
+            <input id="ImportExcelRight" name="ImportExcelRight" hidden="hidden" value="'@ViewBag.ImportExcelRight'" />
+
+            <input id="ImportExcel" name="ImportExcel" hidden="hidden" value="'@ViewBag.ImportExcel'" />
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+        <script src="~/js/page/Finance/FinanceOtherTaskIndex.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Finance/FinanceOtherTaskIndex.min.js" asp-append-version="true"></script>
+    </environment>
+}

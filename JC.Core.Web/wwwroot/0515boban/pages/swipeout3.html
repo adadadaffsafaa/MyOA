@@ -1,0 +1,252 @@
+<template>
+    <div class="page">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title" style="width:40%"><p class="segmented segmented-round">
+    <a class="button button-round button-outline button-active">抢单厅</a>
+
+    <a class="button button-round button-outline tab-link" href="/swipeout4/">已接单</a>
+</p></div>
+               
+                
+            </div>
+        </div>
+       
+
+        <div class="page-content">
+
+          
+            <!-- screening -->
+            <div class="screening" style="background-color:#f5f5f8">
+                <ul>
+
+                    <li class="Brand border-right"><span>默认排序</span></li>
+                    <li class="button-raised button-fill panel-open" data-panel="right">筛选 <img src="./img/sarch.png" width="15" height="15"></li>
+                </ul>
+            </div>
+            <!-- End screening -->
+            <!--默认排序-->
+            <div class="Category-eject" style="z-index:2">
+                <div class="list">
+
+                    <ul>
+                        <li>
+                            <label class="item-radio item-content">
+                                <input type="radio" name="demo-radio" value="Books" checked />
+                                <i class="icon icon-radio"></i>
+                                <div class="item-inner">
+                                    <div class="item-title">默认排序</div>
+                                </div>
+                            </label>
+                        </li>
+                        <li>
+                            <label class="item-radio item-content">
+                                <input type="radio" name="demo-radio" value="Movies" />
+                                <i class="icon icon-radio"></i>
+                                <div class="item-inner">
+                                    <div class="item-title">时间排序</div>
+                                </div>
+                            </label>
+                        </li>
+                        <li>
+                            <label class="item-radio item-content">
+                                <input type="radio" name="demo-radio" value="Food" />
+                                <i class="icon icon-radio"></i>
+                                <div class="item-inner">
+                                    <div class="item-title">价格排序</div>
+                                </div>
+                            </label>
+                        </li>
+                        <li>
+                            <label class="item-radio item-content">
+                                <input type="radio" name="demo-radio" value="Drinks" />
+                                <i class="icon icon-radio"></i>
+                                <div class="item-inner">
+                                    <div class="item-title">地区排序</div>
+                                </div>
+                            </label>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+            <!-- End 默认排序 -->
+            <div class="blan40"></div>
+            <div class="card">
+                <div class="card-header"><span class=" corlor_lan f14">订单号：4654654646</span><span class="corlor_grey f12px">1天前</span></div>
+                <div class="card-content">
+                    <div class="list media-list no-safe-areas">
+                        <ul>
+                            <li class="item-content">
+
+                                <div class="item-inner">
+                                   
+                                    <div class="item-subtitle">车牌号码：<span>琼A32560</span></div>
+                                    <div class="item-subtitle">服务项目：<span>车辆年检</span></div>
+                                    <!--<div class="item-subtitle">办理方式：<span>到站VIP代办</span></div>-->
+                                    <div class="item-subtitle">下单时间：<span>2020-03-24 00:00:00</span></div>
+                                </div>
+                                <div class="item-media pdr25" >
+                                    <img src="./img/qiang.png" alt="" class="w60" @click="openLogin">
+                                </div>
+                            </li>
+
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+            <div class="card">
+                <div class="card-header"><span class=" corlor_lan f14">订单号：4654654646</span><span class="corlor_grey f12px">1小时前</span></div>
+                <div class="card-content">
+                    <div class="list media-list no-safe-areas">
+                        <ul>
+                            <li class="item-content">
+
+                                <div class="item-inner">
+                                    <div class="item-subtitle">车牌号码：<span>琼A32560</span></div>
+                                    <div class="item-subtitle">服务项目：<span>车辆年检</span></div>
+                                    <!--<div class="item-subtitle">办理方式：<span>专人上门代办</span></div>-->
+                                    <div class="item-subtitle">下单时间：<span>2020-03-24 00:00:00</span></div>
+                                </div>
+                                <div class="item-media pdr25">
+                                    <img src="./img/qiang1.png" alt="" class="w60" @click="openVerticalButtons">
+                                </div>
+                            </li>
+
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+            <div class="card">
+                <div class="card-header"><span class=" corlor_lan f14">订单号：4654654646</span><span class="corlor_grey f12px">1分钟前</span></div>
+                <div class="card-content">
+                    <div class="list media-list no-safe-areas">
+                        <ul>
+                            <li class="item-content">
+
+                                <div class="item-inner">
+                                    <div class="item-subtitle">车牌号码：<span>琼A32560</span></div>
+                                    <div class="item-subtitle">服务项目：<span>车辆年检</span></div>
+                                    <!--<div class="item-subtitle">办理方式：<span>到站VIP代办</span></div>-->
+                                    <div class="item-subtitle">下单时间：<span>2020-03-24 00:00:00</span></div>
+                                </div>
+                                <div class="item-media pdr25">
+                                    <img src="./img/qiang.png" alt="" class="w60">
+                                </div>
+                            </li>
+
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+<font color="#FF0000">指定单跟抢单，都以抢单的方式推送，指定单只有指定的人可以看到</font>
+        </div>
+
+
+
+
+        <div class="panel panel-right panel-cover panel-resizable panel-init dowebok">
+            <h1>筛选</h1>
+            <div class="mdui_cen" id="cphdlb" style=" overflow-y: auto;">
+                <div class="blan18"></div>
+                <h2>订单类型</h2>
+
+
+
+                <ul class="ad">
+
+                    <li><input type="checkbox" name="checkbox" data-labelauty="GPS订单"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="车辆年审"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="车险订单"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="营运证办理"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="违章查询"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="新车辆上牌"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="车辆过户"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="道路救援"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="车辆维修"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="二手车市场"></li>
+                    <li><input type="checkbox" name="checkbox" data-labelauty="退单/售后"></li>
+                </ul>
+                <div class="clear"></div>
+                <h2>价格区间（元）</h2>
+                <div class="label">
+                    <input type="text" value="最低价" Onclick="this.value=''"><span> - </span>
+                    <input type="text" value="最高价" Onclick="this.value=''">
+
+                </div>
+                <div class="clear"></div>
+
+               
+            </div>
+            <div class="div_btm">
+                <button class="col button button-fill color-gray panel-close">取消</button>
+                <button class="col button button-fill color-blue panel-close">确定</button>
+               
+            </div>
+        </div>
+</template>
+<script>//复选框美化及默认排序
+    return {
+        methods: {
+
+            openVerticalButtons: function () {
+                var app = this.$app;
+
+                app.dialog.create({
+                    title: '订单详情',
+                    text: '<ul class="dan-content"><li><span class=" corlor_lan f14">订单号：4654654646</span><li><li>车牌号码：琼A32560<li><li>服务项目：车辆年检<li><li>下单时间：2020-03-24 00:00:00<li><li>失效时间【不明白何意】：2020-03-24 00:00:00<li><ul>',
+                    buttons: [
+                        {
+                            text: '<button class="col button button-fill color-blue">抢单</button>',
+                        },
+                      
+                        
+
+                    ],
+                    verticalButtons: true,
+                }).open();
+            },
+            openLogin: function () {
+                var app = this.$app;
+                app.dialog.alert('<ul class="dan-content"><li><span class=" corlor_lan f14">订单号：4654654646</span><li><li>车牌号码：琼A32560<li><li>服务项目：车辆年检<li><li>下单时间：2020-03-24 00:00:00<li><li>失效时间【不明白何意】：2020-03-24 00:00:00<li><ul>', function (username, password) {
+                    app.dialog.alert('抢单成功！请您于：2020-03-24 00:00:00时间之前联系车主，预约办理时间，逾期订单将自动取消！<br><br>车主信息：李先生：13875869535<i class="f7-icons">phone_round</i>');
+                });
+            },
+
+
+
+
+        },
+        on: {
+
+            pageInit: function () {
+
+                $('.ad input').labelauty();
+                SetDivHeight()
+                $(".Brand").click(function () {
+                    if ($('.Category-eject').hasClass('grade-w-roll')) {
+                        $('.Category-eject').removeClass('grade-w-roll');
+                        $(this).removeClass('current');
+
+                    } else {
+                        $('.Category-eject').addClass('grade-w-roll');
+
+                        $(this).addClass('current');
+                    }
+                });
+            },
+        }
+    }
+
+</script>
+

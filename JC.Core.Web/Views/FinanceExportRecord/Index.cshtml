@@ -1,0 +1,144 @@
+
+@{
+    ViewBag.Title = "财务导出记录列表首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<style type="text/css">
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                @*<button id="btnAdd" type="button" class="btn btn-info " onclick="addModel()"><i class="fa fa-check"></i>&nbsp;添加</button>
+                    <button id="btnEdit" type="button" class="btn btn-info " onclick="editModel()"><i class="fa fa-paste"></i> 编辑</button>
+                    <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                        <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
+                    </button>*@
+                <input id="ExportNameType" type="text" class="input searchKey" placeholder="请输入模块名称" />
+                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>
+                <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
+            </div>
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+
+            <input id="ImportExcel" name="ImportExcel" hidden="hidden" value="'@ViewBag.ImportExcel'" />
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        function addModel() {
+            $("#btnAdd").button("loading");
+            window.location.href = "@Url.Action("Add")";
+        }
+
+        function editModel() { //编辑
+            var row = JucheapGrid.GetData();
+            if (row != null) {
+                $("#btnEdit").button("loading");
+                window.location.href = "@Url.Action("Edit")/" + row.id;
+            } else {
+                parent.layer.alert("请选择要编辑的数据");
+            }
+        }
+
+        function delData() { //删除
+            XPage.DelData("@Url.Action("Delete")");
+        }
+
+        function searchData() { //搜索
+            var json = {
+                ExportNameType: $("#ExportNameType").val()
+            };
+            XPage.Search(json);
+        }
+
+        function Exprot() { //导出
+            var ImportExcel = $("#ImportExcel").val();
+
+             var filters = new Object();
+            filters.ExportNameType = $("#ExportNameType").val();
+             //filters.carNum = $("#carNum").val();
+
+            if (ImportExcel == "'True'") {
+                var o = jQuery("#table_list");
+                var rowNum = o.jqGrid('getRowData'); //获取列表行数量
+                if (rowNum.length > 0) {
+                    $('#loading').show();
+                    layer.msg("正在导出...");
+                    $.ajax({
+                        url: "@Url.Action("ImportExcel", "FinanceExportRecord")",
+                        data: filters,
+                        success: function (data) {
+                            if (data) {
+                                window.location.href = "/UploadFile/财务导出记录.xls";//数据的文件路径
+                                $('#loading').hide();
+                            }
+                        }
+                    });
+                } else {
+                    alert("无数据，无法导出！");
+                }
+            } else {
+                layer.msg("没有导出权限，请联系管理员...");
+            }
+        }
+
+        $(document).ready(function() {
+            var config = {
+                title: '列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '导出模块名称','操作人','导出时间'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'exportNameType', index: 'exportNameType', width: 60 },
+		            { name: 'creator', index: 'creator', width: 60 },
+                    {
+                        name: 'createDateTime',
+                        index: 'createDateTime',
+                        width: 150,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' }
+                    }
+                ]
+            };
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+        });
+    </script>
+}

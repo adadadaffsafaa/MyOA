@@ -1,0 +1,152 @@
+@model JC.Core.Models.ServiceFeeBatchPaymentAddDto
+
+@{
+    ViewBag.Title = "添加";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            @using (Html.BeginForm("Add", "ServiceFeeBatchPayment", FormMethod.Post, new { @class = "form-horizontal", id = "FromAddServiceFeeBatchPayment" }))
+            {
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ReceivableAmount)</label>
+                        <div class="col-sm-4">
+                            <input id="ReceivableAmountExt" name="ReceivableAmountExt" class="form-control" disabled="disabled" />
+                            @Html.HiddenFor(m => m.ReceivableAmount)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryAmount)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.EntryAmount, new { @class = "form-control", placeholder = "入账金额" })
+                            @Html.ValidationMessageFor(m => m.EntryAmount)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryDate)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.EntryDate, new { @class = "form-control" })
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryType)<span class="red">*</span></label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.EntryType, new { @class = "form-control", placeholder = "入账方式" })
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                            </div>
+                        </div>
+                        <input id="EntryTypeName" name="EntryTypeName" type="hidden" value="">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PreferentialAmount)（每辆车）</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.PreferentialAmount, new { @class = "form-control", placeholder = "优惠金额" })
+                            @Html.ValidationMessageFor(m => m.PreferentialAmount)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PreferentialMonths)（每辆车）</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.PreferentialMonths, new { @class = "form-control", type = "number", min = "0", max = "12", placeholder = "优惠月数" })
+                            @Html.ValidationMessageFor(m => m.PreferentialMonths)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PaymentMode)</label>
+                        <div class="col-sm-4">
+                            <input id="PaymentModeExt" name="PaymentModeExt" class="form-control" disabled="disabled" />
+                            @Html.HiddenFor(m => m.PaymentMode)
+                        </div>
+                        <label class="col-sm-2 control-label">本次应缴费时间</label>
+                        <div class="col-sm-4">
+                            <input id="LastTimePayDateExt" name="LastTimePayDateExt" class="form-control" disabled="disabled" />
+                            @Html.HiddenFor(m => m.LastTimePayDate)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextTimePayDate)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <input id="NextTimePayDate" name="NextTimePayDate" class="form-control" />
+                            <input id="NextTimePayDateExt" name="NextTimePayDateExt" type="hidden">
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MarketFee)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.MarketFee, new { @type = "number", @class = "form-control", placeholder = "市场费" })
+                            @Html.ValidationMessageFor(m => m.MarketFee)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Business)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.Business, new { @class = "form-control", placeholder = "自动读取安装业务员", @readonly = true })
+                            @Html.ValidationMessageFor(m => m.Business)
+                            @*<input id="Business" name="Business" asp-for="Business" class="form-control" readonly />*@
+                        </div>
+                        @Html.HiddenFor(m => m.EntryBusinessId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryBusiness)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <select id="EntryBusiness" name="EntryBusiness" class="form-control">
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.EntryBusinessExt)
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Remarks)</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "", rows = "16" })
+                            @Html.ValidationMessageFor(m => m.Remarks)
+                        </div>
+                    </div>
+                </div>
+                @Html.HiddenFor(m => m.BasicInformationIds)
+                @Html.HiddenFor(m => m.CarNums)
+                <div style="margin-bottom:115px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnSave"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/Finance/ServiceFeeBatchPayment.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Finance/ServiceFeeBatchPayment.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+}

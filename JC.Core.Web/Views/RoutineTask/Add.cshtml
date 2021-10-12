@@ -1,0 +1,287 @@
+@model JC.Core.Models.RoutineTask.RoutineTaskAddDto
+
+@{
+    ViewBag.Title = "添加";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>添加</h5>
+            <div class="ibox-tools">
+                <a class="collapse-link">
+                    <i class="fa fa-chevron-up"></i>
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content">
+           
+            <form asp-controller="RoutineTask" asp-action="Add" class="form-horizontal" method="POST" onsubmit="return verify()" >
+                <div class="form-group">
+
+                    <label class="col-sm-2 control-label">任务类型：<span class="red">*</span></label>
+                    @*<div class="col-sm-3 input-group">
+                        <input asp-for="TaskType" type="text" id="TaskType" class="input form-control" placeholder="任务类型" />
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>*@
+                    <div class="col-sm-3">
+                        <select id="TaskType" name="TaskType" class="form-control">
+                        </select>
+                    </div>
+                    <label class="col-sm-2 control-label">业务负责人：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <select id="Bussiness" name="Bussiness" class="form-control">
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">客户单位：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <div>
+                            <input class="form-control" id="CostomerUnit" name="CostomerUnit" />
+
+                        </div>
+                    </div>
+                    <label class="col-sm-2 control-label">客户姓名：</label>
+                    <div class="col-sm-3">
+                        <div>
+                            <input class="form-control" id="CostomerName" name="CostomerName" />
+
+                        </div>
+                    </div>
+
+
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">客户类型：</label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="CostomerType" type="text" id="CostomerType" class="input form-control" placeholder="客户类型" />
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+                    <label class="col-sm-2 control-label">联系人电话：</label>
+                    <div class="col-sm-3">
+                        <div>
+                            <input class="form-control" id="ContactTel" name="ContactTel" />
+
+                        </div>
+                    </div>
+
+
+                </div>
+
+                <div class="form-group">
+
+                    <label class="col-sm-2 control-label">任务描述：<span class="red">*</span></label>
+                    <div class="col-sm-8 input-group">
+                        <textarea rows="5" cols="20" asp-for="TaskDescribe" id="TaskDescribe" name="TaskDescribe" class="form-control"></textarea>
+                    </div>
+                </div>
+
+
+
+                <div class="form-group" hidden="hidden">
+                    <label class="col-sm-2 control-label">附件：</label>
+                    <div class="col-sm-3">
+                        <input type="text" id="Enclosure" name="Enclosure" value="" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">附&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;件：&nbsp;&nbsp;</label>
+                    <div class="col-sm-8 ">
+                        <div class="file-loading">
+                            <input type="file" class="file " id="file-fr4" multiple data-browse-on-zone-click="true">
+                        </div>
+                        <div id="errorBlock" class="help-block"></div>
+                    </div>
+                </div>
+
+
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="submit"><i class="fa fa-floppy-o"></i> 保  存</button>
+                    <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script>
+        @*$("#btnBack").bind("click", function (e) {
+            XPage.GoTo(e.target, "@Url.Action("Index")");
+        });*@
+        //返回事件
+        $("#btnBack").bind("click", function (e) {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+
+        //业务负责人
+        $('#Bussiness').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                    url: '@Url.Action("GetTypes_User", "TypeGroup")',
+                    dataType: 'json'
+                }
+        });
+
+
+              //任务类型
+        $('#TaskType').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                    url: '@Url.Action("GetTypes", "TypeGroup",new { q = "任务类型" })',
+                    dataType: 'json'
+                }
+        });
+
+        ////任务类型
+        //$("#TaskType").bsSuggest({
+        //    allowNoKeyword: true,
+        //    multiWord: true,
+        //    showHeader: true,
+        //    effectiveFieldsAlias: { typeName: "任务类型" },
+        //    effectiveFields: ["typeName"],
+        //    getDataMethod: "url",
+        //    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=TaskType&typeGroupName=",
+        //    idField: "typeCode",
+        //    keyField: "typeName"
+        //}).on('onSetSelectValue', function (e, data) {
+        //    console.log(data);
+        //    console.log(data.id);
+        //}).on('onUnsetSelectValue', function () {
+        //});
+
+
+
+        //客户类型
+        $("#CostomerType").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "客户类型" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=UserType&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+            console.log(data);
+            console.log(data.id);
+        }).on('onUnsetSelectValue', function () {
+        });
+
+
+        function verify() {
+
+            if ($("#TaskType").val() == "") {
+                $('#TaskType').focus();
+                layer.msg('请选择任务类型');
+                return false;
+            }
+            if  ($("#Bussiness").val() == "" || $("#Bussiness").val() == null) {
+                $('#Bussiness').focus();
+                layer.msg('请选择业务负责人');
+                return false;
+            }
+            if ($("#CostomerUnit").val() == "") {
+                $('#CostomerUnit').focus();
+                layer.msg('请输入客户单位');
+                return false;
+            }
+            if ($("#TaskDescribe").val() == "") {
+                $('#TaskDescribe').focus();
+                layer.msg('请输入任务描述');
+                return false;
+            }
+
+        }
+
+          //--------第五附件
+          var urllist4= "";//拼接好的url
+        //附件(多个上传)
+        $('#file-fr4').fileinput({
+            theme: 'explorer-fas',
+            language: 'zh',
+            initialPreviewConfig:{ type: "xlsx"},
+            uploadUrl: '@Url.Action("OnPostUpload", "Home")',
+            allowedFileExtensions: ['jpg', 'png', 'gif','jpeg', 'xls', 'txt', 'docx','xlsx','doc'],
+        }).on('fileuploaded', function (event, data, previewId, index) {
+            console.log(data.response);
+            var dataresponse= JSON.stringify(data.response);
+            var obj = JSON.parse(dataresponse);
+            console.log(obj)
+            console.log(obj[0])
+            console.log("这个是URL："+obj[0].url)
+            console.log('File Uploaded', 'ID: ' + previewId + ', Thumb ID: ' + data);
+            urllist4 = $('#Enclosure').val();
+            if (urllist4 == "") {
+                urllist4 = obj[0].url;
+            } else {
+                urllist4 = urllist4 +"|"+ obj[0].url ;//拼接URL图片路径
+            }
+
+            document.getElementById("Enclosure").value = urllist4;//将拼好的值给Enclosure
+            console.log("这是上传的格式文件：" + document.getElementById("Enclosure").value);
+            $("#" + previewId).attr("name", obj[0].url);
+            }).on('filesuccessremove', function (event, data, previewId, id) {
+                debugger
+                var url = $('#' + data).attr("name")
+                console.log(url);
+                var allurl = $('#Enclosure').val();
+                var fkurl = allurl.split("|");
+                var newurl = ""
+                for (var i = 0; i < fkurl.length; i++) {
+                    if (fkurl[i] != url) {
+                        if (fkurl[i] !== "") {
+                            if (newurl == "") {
+                                newurl = fkurl[i];
+                            } else {
+                                newurl = newurl + "|" + fkurl[i];
+                            }
+                        }
+
+                    }
+                }
+                document.getElementById("Enclosure").value = newurl;
+            }).on('filecleared', function (event) {
+                debugger
+                document.getElementById("Enclosure").value = "";
+            }).on('filebatchselected', function (event, files) {//选中文件事件
+                $(this).fileinput("upload");
+
+
+            });
+    </script>
+}

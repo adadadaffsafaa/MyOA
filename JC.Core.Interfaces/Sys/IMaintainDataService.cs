@@ -1,0 +1,106 @@
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+using JC.Core.Infrastructure;
+using JC.Core.Models;
+using JC.Core.Models.Filters;
+using JC.Core.Models.Filters.XJData;
+using JC.Core.Models.logging;
+using JC.Core.Models.XJData;
+
+namespace JC.CoreInterfaces
+{
+    /// <summary>
+    /// 维护数据
+    /// </summary>
+    public interface IMaintainDataService
+    {
+
+        //     Task<string> AddAsync(DistributionAreaAddDto dto);
+
+        //      Task<bool> UpdateAsync(DistributionAreaDto dto);
+
+        //       Task<bool> DeleteAsync(IEnumerable<string> ids);
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        /// <returns></returns>
+        Task<bool> ImportExcel(MaintainDataFilters filter);
+
+        /// <summary>
+        /// 分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<PagedResult<MaintainDataDto>> SearchAsync(MaintainDataFilters filters);
+
+        /// <summary>
+        /// 添加维护数据
+        /// </summary>
+        /// <param name="dto">添加维护数据模型</param>
+        /// <returns></returns>
+        Task<string> AddAsync(MaintainDataAddDto dto);
+
+        /// <summary>
+        /// 根据id查询模型处理
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        Task<MaintainDataDto> FindAsync(string id);
+
+        /// <summary>
+        /// 根据id查询模型查看
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        Task<MaintainDataDto> FindAsyncselect(string id);
+
+        /// <summary>
+        /// 更新信息
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        Task<bool> UpdateAsync(MaintainDataUpdateDto dto);
+
+        /// <summary>
+        /// 根据id删除
+        /// </summary>
+        /// <param name="ids">主键ID</param>
+        /// <returns></returns>
+        Task<bool> DeleteAsync(string id);
+
+        /// <summary>
+        /// 取车辆数据
+        /// </summary>
+        /// <param name="Carbrand"></param>
+        /// <returns></returns>
+        Task<MaintainDataDto> Getcar(string CarNum);
+
+
+        /// <summary>
+        /// 车牌
+        /// </summary>
+        /// <returns></returns>
+        Task<PagedResult<CarAbnormalDto>> SearchAsync_GetCar(CarAbnormalFilters filters);
+
+        /// <summary>
+        /// 故障描述
+        /// </summary>
+        /// <returns></returns>
+        Task<List<CarAbnormalDto>> SearchtroubleMess();
+
+
+        /// <summary>
+        /// 分页搜索操作记录2020-10-20
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<PagedResult<OperateLogDto>> SearchAsync_Operatelog(string id,DataLogFilters filters);
+
+        Task<PagedResult<DataLogDto>> SearchAsync_DataLog(string id, DataLogFilters filters);
+
+        Task<PagedResult<DataLogItemDto>> SearchAsync_DataLogItem(string id, DataLogFilters filters);
+
+    }
+}

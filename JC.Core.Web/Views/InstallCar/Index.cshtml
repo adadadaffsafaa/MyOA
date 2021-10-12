@@ -1,0 +1,408 @@
+﻿
+@{
+    ViewBag.Title = "安装--车辆查询";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+@*加上水平滚动条*@
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none;
+    }
+
+    .layui-layer-btn {
+        margin-right: 45%;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+    #loading img {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 80px;
+        height: 80px;
+        margin-top: -50px;
+        margin-left: -50px;
+    }
+</style>
+<div class="clear"></div>
+<div class="wrapper-content">
+    <div class="ibox-content">
+        <div class="tool-div">
+            <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+            <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+            <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
+        </div>
+        <div id="loading">
+            <img src="~/img/loading.gif">
+        </div>
+        <div id="SelectDiv" style="display: none;">
+            <table>
+                <tr>
+                    <td align="right"> 业务负责人：</td>
+                    <td><input style="width:150px;" id="bussiness" name="bussiness" type="text" class="input form-control" placeholder="" /></td>
+                    <td align="right"> 客户单位：</td>
+                    <td><input style="width:150px;" id="costomerunit" name="costomerunit" type="text" class="input form-control" placeholder="" /></td>
+                    <td align="right"> 设备名称：</td>
+                    <td>
+                        <select id="equipment" style="width:130px" name="equipment" class="form-control" placeholder=""></select>
+                    </td>
+                </tr>
+                <tr>
+                    <td align="right"> 佳创号/车牌：</td>
+                    <td><input style="background-color: #FFFFFF;width:150px" id="carNum" name="carNum" type="text" class="input form-control" placeholder="" /></td>
+                    <td align="right"> ID：</td>
+                    <td>
+                        <input id="equipmentID" name="equipmentID" type="text" style="background-color: #FFFFFF;width:150px" class="input form-control" />
+                    </td>
+                    <td align="right"> 车架号：</td>
+                    <td>
+                        <input id="frameNumber" name="frameNumber" type="text" style="background-color: #FFFFFF;width:150px" class="input form-control" />
+                    </td>
+                </tr>
+                <tr>
+                    <td align="right"> 安装人：</td>
+                    <td><input style="width:150px;" id="workMan" name="workMan" type="text" class="input form-control" placeholder="" /></td>
+                    <td>平台处理日期</td>
+                    <td>
+                        <input id="upperPlatform" type="text" style="width:150px" class="input form-control" />
+                    </td>
+                    <td style="text-align:center"> 至</td>
+                    <td><input id="upperPlatform_end" type="text" style="width:150px" class="input form-control" /></td>
+                </tr>
+                <tr>
+                    <td>技术结单日期</td>
+                    <td>
+                        <input id="jfCompleteTime" type="text" style="background-color: #FFFFFF;width:150px" class="input form-control" />
+                    </td>
+                    <td style="text-align:center"> 至</td>
+                    <td><input id="jfCompleteTime_end" type="text" style="background-color: #FFFFFF;width:150px" class="input form-control" /></td>
+                    <td>下单时间</td>
+                    <td>
+                        <input id="ordertime" type="text" style="width:150px" class="input form-control" />
+                    </td>
+                    <td style="text-align:center"> 至</td>
+                    <td><input id="ordertime_end" type="text" style="width:150px" class="input form-control" /></td>
+                    <td>
+                        <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <input style="display: none" id="guid" name="guid" />
+        <div class="jqGrid_wrapper">
+            <table id="table_list"></table>
+            <div id="pager_list"></div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+        $('#equipment').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                url: '@Url.Action("GetTypes", "TypeGroup",new { q = "设备名称" })',
+                dataType: 'json'
+            }
+        });
+
+        $('#loading').hide();
+        function Exprot() { //导出
+            var filters = new Object();
+            filters.bussiness = $("#bussiness").val();
+            filters.costomerunit = $("#costomerunit").val();
+            filters.equipment = $("#equipment").val();
+            filters.equipmentID = $("#equipmentID").val();
+            filters.frameNumber = $("#frameNumber").val();
+            filters.carNum = $("#carNum").val();
+            filters.upperPlatform = $("#upperPlatform").val();
+            filters.upperPlatform_end = $("#upperPlatform_end").val();
+            filters.workMan = $("#workMan").val();
+            filters.jfCompleteTime = $("#jfCompleteTime").val();
+            filters.jfCompleteTime_end = $("#jfCompleteTime_end").val();
+            filters.ordertime = $("#ordertime").val();
+            filters.ordertime_end = $("#ordertime_end").val();
+            var o = jQuery("#table_list");
+            var rowNum = o.jqGrid('getRowData'); //获取显示配置记录数量
+            if (rowNum.length > 0) {
+                $('#loading').show();
+                layer.msg("正在导出");
+                $.ajax({
+                    url: "@Url.Action("ImportExcel", "InstallCar")",
+                    data: filters,
+                    success: function (data) {
+                        if (data) {
+                            window.location.href = "/UploadFile/历史安装车辆资料.xls";//数据的文件路径
+                            $('#loading').hide();
+                        }
+                    }
+                });
+            } else {
+                alert("无数据，无法导出！");
+            }
+        }
+
+        $(function () {
+            //-----------------------------------------时间控件-----------------------------------------------
+            //日期
+            $('#upperPlatform').datetimepicker({
+                format: 'yyyy-mm-dd',
+                language: 'zh-CN',
+                weekStart: 1,
+                todayBtn: 1,
+                autoclose: 1,
+                todayHighlight: 1,
+                startView: 2,
+                minView: 2,
+                forceParse: 0
+            });
+
+            //日期-截止
+            $('#upperPlatform_end').datetimepicker({
+                format: 'yyyy-mm-dd',
+                language: 'zh-CN',
+                weekStart: 1,
+                todayBtn: 1,
+                autoclose: 1,
+                todayHighlight: 1,
+                startView: 2,
+                minView: 2,
+                forceParse: 0
+            });
+
+            //技术完成日期
+            $('#jfCompleteTime').datetimepicker({
+                format: 'yyyy-mm-dd',
+                language: 'zh-CN',
+                weekStart: 1,
+                todayBtn: 1,
+                autoclose: 1,
+                todayHighlight: 1,
+                startView: 2,
+                minView: 2,
+                forceParse: 0
+            });
+            //技术完成日期
+            $('#jfCompleteTime_end').datetimepicker({
+                format: 'yyyy-mm-dd',
+                language: 'zh-CN',
+                weekStart: 1,
+                todayBtn: 1,
+                autoclose: 1,
+                todayHighlight: 1,
+                startView: 2,
+                minView: 2,
+                forceParse: 0
+            });
+
+            //下单日期
+            $('#ordertime').datetimepicker({
+                format: 'yyyy-mm-dd',
+                language: 'zh-CN',
+                weekStart: 1,
+                todayBtn: 1,
+                autoclose: 1,
+                todayHighlight: 1,
+                startView: 2,
+                minView: 2,
+                forceParse: 0
+            });
+
+            //下单日期-截止
+            $('#ordertime_end').datetimepicker({
+                format: 'yyyy-mm-dd',
+                language: 'zh-CN',
+                weekStart: 1,
+                todayBtn: 1,
+                autoclose: 1,
+                todayHighlight: 1,
+                startView: 2,
+                minView: 2,
+                forceParse: 0
+            });
+        });
+
+        //查看
+        function selectModel(ID) {
+            if (ID != null) {
+                parent.layer.open({
+                    title: "查看安装单",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/InstallCar/Select?id=' + ID],
+                    area: ['90%', '95%'],
+                });
+            } else {
+                alert("请选择查看的数据！");
+            }
+        }
+
+        //编辑车辆【补全车辆信息】
+        function completionCarInfo(ID) {
+            parent.layer.open({
+                title: "补全车辆信息",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/Install/CompletionCarInfo?id=' + ID],
+                area: ['90%', '95%'],
+                end: function () {
+                    $("#table_list").trigger("reloadGrid");
+                }
+            });
+        }
+
+        function searchData() { //搜索
+            var json = {
+                keywords: $("#txtSearchKey").val(),
+                bussiness: $("#bussiness").val(),
+                costomerunit: $("#costomerunit").val(),
+                equipment: $("#equipment").val(),
+                equipmentID: $("#equipmentID").val(),
+                frameNumber: $("#frameNumber").val(),
+                carNum: $("#carNum").val(),
+                upperPlatform: $("#upperPlatform").val(),
+                upperPlatform_end: $("#upperPlatform_end").val(),
+                workMan: $("#workMan").val(),
+                jfCompleteTime: $("#jfCompleteTime").val(),
+                jfCompleteTime_end: $("#jfCompleteTime_end").val(),
+                ordertime: $("#ordertime").val(),
+                ordertime_end: $("#ordertime_end").val(),
+            };
+            XPage.Search(json);
+        }
+
+        $(document).ready(function () {
+            var config = {
+                title: '安装数据列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '查看', '补齐车辆信息', '操作记录', '佳创号/车牌', 'ID', 'SIM', '车架号', '业务', '客户单位', '设备', '设备数量', '常规配件', '常规配件数量', '摄像头', '摄像头数量', '存储设备', '存储设备数量', '项目负责人', '项目组员', '安装人', '项目负责人结单时间'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'Select', index: 'Select', width: 50, sortable: false },
+                    { name: 'CompletionCarInfo', index: 'CompletionCarInfo', width: 120, sortable: false },
+                    { name: 'DataLog', index: 'DataLog', width: 80, sortable: false },
+                    { name: 'carNum', index: 'carNum', width: 120 },
+                    { name: 'equipmentID', index: 'equipmentID', width: 120 },
+                    { name: 'simNumber', index: 'simNumber', width: 120 },
+                    { name: 'frameNumber', index: 'frameNumber', width: 120 },
+                    { name: 'bussiness', index: 'bussiness', width: 120 },
+                    { name: 'costomerunit', index: 'costomerunit', width: 120 },
+                    { name: 'ckEquipment', index: 'ckEquipment', width: 120, sortable: false },
+                    { name: 'ckEquipmentNumber', index: 'ckEquipmentNumber', width: 120, sortable: false },
+                    { name: 'ckRegularAccessories', index: 'ckRegularAccessories', width: 120, sortable: false },
+                    { name: 'ckRegularAccessoriesNumber', index: 'ckRegularAccessoriesNumber', width: 120, sortable: false},
+                    { name: 'ckCameraAccessories', index: 'ckCameraAccessories', width: 120, sortable: false },
+                    { name: 'ckCameraAccessoriesNumber', index: 'ckCameraAccessoriesNumber', width: 120, sortable: false },
+                    { name: 'ckStorageAccessories', index: 'ckStorageAccessories', width: 120, sortable: false },
+                    { name: 'ckStorageAccessoriesNumber', index: 'ckStorageAccessoriesNumber', width: 120, sortable: false },
+                    { name: 'xmPerson', index: 'xmPerson', width: 80, sortable: false },
+                    { name: 'technicalService', index: 'technicalService', width: 120 },
+                    { name: 'installersPeople', index: 'installersPeople', width: 120 },
+                    { name: 'jfCompleteTimestring', index: 'jfCompleteTimestring', width: 120, sortable: false }
+                ],
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        //debugger
+                        var id = ids[i];
+                        var aaa = id.split("|");
+                        var select = "";
+                        var completionCarInfo = "";
+                        var datalog = "";
+                        var distributeLeaflets = "";
+                        select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
+                        completionCarInfo = "<div class=\"btnexit\" onclick=\"completionCarInfo('" + aaa[0] + "')\"></div>";
+                        datalog = "<div class=\"btnPrice\" onclick=\"GetDataLog('" + aaa[0] + "')\"></div>";
+                        distributeLeaflets = "<div class=\"btnPrice\" onclick=\"distributeLeaflets('" + aaa[0] + "')\"></div>";
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { CompletionCarInfo: completionCarInfo });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { DataLog: datalog });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { DistributeLeaflets: distributeLeaflets });
+                    }
+                },
+                autoScroll: false,
+                shrinkToFit: false
+            };
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+            var add = '@ViewBag.AddRight';
+            if (add == "False") {
+                $("#btnAdd").hide();
+            }
+
+            var del = '@ViewBag.DelRight';
+            if (del == "False") {
+                $("#btnDel").hide();
+            }
+
+            var up = '@ViewBag.UpRight';
+            if (up == "False") {
+                $("#btnUp").hide();
+            }
+        });
+    </script>
+}

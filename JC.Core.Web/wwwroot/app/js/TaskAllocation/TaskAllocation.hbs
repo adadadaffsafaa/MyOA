@@ -1,0 +1,33 @@
+<br /><br /><div class="blank9 "></div>
+<div class="content-title">
+    区域
+</div>
+{{#if type}}
+<div class="grids-contant2 bor">
+
+    {{#each JFAreaList}}
+    <a href="/TaskAllocationList/Area/{{key}}/">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon f38">{{count}}</div>
+                <p class="grids-grid-label">{{key}}</p>
+
+            </div>
+        </div>
+    </a>
+    {{/each}}
+</div>
+{{else}}
+<div class="grids-contant2">
+    <div class="content-title">
+        区域
+    </div>
+    <a href="#">
+        <div class="grids-grid3" style="width:100%">
+            <div class="grids-grid3-cont">
+                <p><h1>无数据...</h1></p>
+            </div>
+        </div>
+    </a>
+</div>
+{{/if}}

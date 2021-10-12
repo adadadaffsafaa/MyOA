@@ -1,0 +1,77 @@
+﻿@model JC.Core.Models.logging.FunctionDto
+
+@{
+    ViewBag.Title = "编辑日志管理";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";  
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>编辑日志信息</h5>
+            <div class="ibox-tools">
+                <a class="collapse-link">
+                    <i class="fa fa-chevron-up"></i> 
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            @using (Html.BeginForm("Edit", "OperateLog", FormMethod.Post, new { @class = "form-horizontal" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+                <label class="col-sm-2 control-label" asp-for="DataLogEnabled"></label>
+                <div class="col-sm-3">
+                    <select style="width:150px;" id="Isdoublestring" name="Isdoublestring" class="form-control">
+                        @if (Model.DataLogEnabled != null)
+                        {
+
+                            <option value="@Model.DataLogEnabled" selected="selected">是</option>
+                            <option value="@Model.DataLogEnabled" selected="selected">否</option>
+
+                        }
+                    </select>
+                </div>
+
+                <label class="col-sm-2 control-label" asp-for="OperateLogEnabled"></label>
+                <div class="col-sm-3">
+                    <select style="width:150px;" id="Isdoublestring" name="Isdoublestring" class="form-control">
+                        @if (Model.OperateLogEnabled != null)
+                        {
+
+                            <option value="@Model.OperateLogEnabled" selected="selected">是</option>
+                            <option value="@Model.OperateLogEnabled" selected="selected">否</option>
+
+                        }
+                    </select>
+                </div>
+                <hr />
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-8">
+                        <button class="btn btn-info " type="submit">保存</button>
+                        <button class="btn btn-white " type="button" onclick="window.location.href='@Url.Action("Log_Administration")'">返回</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/page/menu.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/menu.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+            $("#btnBack").bind("click", function(e) {
+                XPage.GoTo(e.target, "@Url.Action("Log_Administration")");
+        });
+
+
+
+    </script>
+}

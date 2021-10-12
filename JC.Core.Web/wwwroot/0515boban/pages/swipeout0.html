@@ -1,0 +1,123 @@
+<template>
+    <div class="page">
+        <div class="navbar ">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+
+                    </a>
+                </div>
+                <div class="title">常用首页</div>
+            </div>
+        </div>
+        <div class="toolbar tabbar tabbar-labels toolbar-bottom">
+            <div class="toolbar-inner">
+                <a href="//" class="tab-link tab-link-active">
+                    <i class="icon f7-icons home">star_half</i>
+                    <span class="tabbar-label">菜单</span>
+                </a>
+                <a href="//" class="tab-link">
+                    <i class="icon f7-icons if-not-md">today_fill<span class="badge color-red">5</span></i>
+
+                    <span class="tabbar-label">菜单</span>
+                </a>
+
+                <a href="/my/" class="tab-link">
+                    <i class="icon f7-icons">person_round_fill</i>
+                    <span class="tabbar-label">菜单</span>
+                </a>
+            </div>
+        </div>
+        <div class="page-content bgcolor_w">
+
+            <div class="grids-contant33">
+                <a href="/inspection1/" class="tab-link1">
+                    <div class="grids-grid3">
+                        <div class="grids-grid3-cont">
+                            <div class="grids-grid-icon"><img src="./img/img001.png" alt=""></div>
+                            <p class="grids-grid-label">栏目</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/inspection1/" class="tab-link1">
+                    <div class="grids-grid3">
+                        <div class="grids-grid3-cont">
+                            <div class="grids-grid-icon"><img src="./img/img002.png" alt=""></div>
+                            <p class="grids-grid-label">栏目</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/inspection1/" class="tab-link1">
+                    <div class="grids-grid3">
+                        <div class="grids-grid3-cont">
+                            <div class="grids-grid-icon"><img src="./img/img001.png" alt=""></div>
+                            <p class="grids-grid-label">栏目</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/inspection1/" class="tab-link1">
+                    <div class="grids-grid3">
+                        <div class="grids-grid3-cont">
+                            <div class="grids-grid-icon"><img src="./img/img002.png" alt=""></div>
+                            <p class="grids-grid-label">栏目</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/inspection1/" class="tab-link1">
+                    <div class="grids-grid3">
+                        <div class="grids-grid3-cont">
+                            <div class="grids-grid-icon"><img src="./img/img001.png" alt=""></div>
+                            <p class="grids-grid-label">栏目</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="block block-strong inset">
+                <img src="./img/img003.png" alt="" style="width:100%">
+            </div>
+           
+            <div class="card-footer "><span class="fB f16 color_333">推荐信息</span><a href="#" class="link f12">更多 <img src="./img/img004.png" alt=""></a></div>
+            <div class="card demo-card-header-pic">
+
+                <div style="background-image:url(./img/monkey.jpg)" valign="bottom" class="card-header">Lorem Ipsum</div>
+
+
+
+            </div>
+        </div>
+</template>
+<script>
+    return {
+        on: {
+            pageInit: function (e, page) {
+                var self = this;
+                var today = new Date();
+                var app = self.$app;
+                var $ = self.$;
+                // 请选择注册日期
+                self.calendarDefault = app.calendar.create({
+                    inputEl: '#demo-calendar-default',
+                });
+
+
+
+
+
+
+
+            },
+            pageBeforeRemove() {
+                var self = this;
+                self.calendarDefault.destroy();
+
+
+
+
+
+            },
+        },
+    }
+
+</script>

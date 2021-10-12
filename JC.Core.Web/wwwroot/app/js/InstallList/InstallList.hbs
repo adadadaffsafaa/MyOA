@@ -1,0 +1,83 @@
+<div class="blank9 "></div>
+<!-- List View -->
+<div class="list accordion-list">
+    <ul>
+        <!--主循环-->
+        {{#each model.model}}
+        <li class="accordion-item">
+            <input id="InstallID" value="{{id}}" hidden />
+            <a href="#" class="item-content item-link">
+                <div class="item-inner">
+                    <div class="item-title" style="width:100%;font-size:19px;font-weight:bold">
+                        {{costomerNameAndCount}}
+                    </div>
+                </div>
+            </a>
+            <!--任务简介收缩块-->
+            <ul>
+                <li class="accordion-item">
+                    <a href="#" class="item-content item-link">
+                        <div class="item-inner">
+                            <div class="item-title">【任务单简介】</div>
+                        </div>
+                    </a>
+                    <div class="accordion-item-content">
+                        <div class="block">
+                            <table style="width:100%">
+                                <tr>
+                                    <td style="width:25%;font-size:19px;font-weight:bold">客户名：</td>
+                                    <td>{{costomerName}}</td>
+                                    <td style="width:25%;font-size:19px;font-weight:bold">联系人：</td>
+                                    <td><a href="javascript:Callphone('{{contactsPhone}}')"  id="contactsPhone" class="item-link item-content">{{contactsPhone}}</a></td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!--配件循环块-->
+                        {{#each appPartstList}}
+                        <table style="width:100%">
+                            <tr>
+                                <td style="width:25%;text-align:right">名称：</td>
+                                <td style="width:25%;text-align:left">{{partsName}}</td>
+                                <td style="width:25%;text-align:right">数量：</td>
+                                <td style="width:25%;text-align:left">{{partsNum}}</td>
+                            </tr>
+                        </table>
+                        {{/each}}
+
+                    </div>
+                </li>
+            </ul>
+
+            <!--车辆Sim卡循环块-->
+            <a href="/InstallAddDetails/InstallID/{{id}}/">
+                <button class="col button button-raised button-fill">
+                    +新建
+                </button>
+            </a>
+
+            {{#each appCKSIMInfoList}}
+            <div class="accordion-item-content">
+                <div class="block" style="background-color:beige">
+                    <table style="width:100%">
+                        <tr>
+                            <td style="width:50%">
+                                <a href="/InstallDetails/id/{{id}}/" class="item-link">
+                                    <p id="{{id}}">{{carNum}}</p>
+                                </a>
+                            </td>
+                            <td style="width:20%"></td>
+                            <td style="width:30%">
+                                <p>{{installTimestring}}</p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            {{/each}}
+        </li>
+        <hr />
+        {{/each}}
+    </ul>
+</div>
+

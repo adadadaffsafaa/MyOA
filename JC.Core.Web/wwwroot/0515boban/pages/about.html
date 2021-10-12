@@ -1,0 +1,470 @@
+<div class="page page-about">
+    <div class="navbar navbar-large-transparent">
+        <div class="navbar-bg"></div>
+        <div class="navbar-inner">
+            <div class="left">
+                <a href="#" class="link back">
+                    <i class="icon icon-back"></i>
+                    <span class="if-not-md">返回</span>
+                </a>
+            </div>
+            <div class="title">车辆信息</div>
+
+        </div>
+    </div>
+    <div class="page-content pa_bg">
+        <div class="lay_con">
+
+            <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                <tr>
+                    <td align="left" width="50%">车牌号码</td>
+                    <td align="right">45</td>
+                </tr>
+                <tr>
+                    <td align="left">品牌车系</td>
+                    <td align="right">55</td>
+                </tr>
+                <tr>
+                    <td align="left">车辆类型</td>
+                    <td align="right">55</td>
+                </tr>
+                <tr>
+                    <td align="left">发动机号</td>
+                    <td align="right">55</td>
+                </tr>
+                <tr>
+                    <td align="left">车架号</td>
+                    <td align="right">55</td>
+                </tr>
+                <tr>
+                    <td align="left">注册时间</td>
+                    <td align="right">545</td>
+                </tr>
+                <tr>
+                    <td align="left">本车是否是运营车辆</td>
+                    <td align="right">54</td>
+
+                </tr>
+                <tr>
+                    <td align="left">上次年检至今靠造成过人员伤亡事故</td>
+                    <td align="right">5454</td>
+
+                </tr>
+                <tr>
+                    <td align="left" style="border-bottom:none">距离年检时间</td>
+                    <td align="right" style="border-bottom:none">4554</td>
+
+                </tr>
+
+            </table>
+          
+            <span class="btn-disab " onClick="window.history.go(-1);">返 回</span>
+        </div>
+    </div>
+</div>
+<script>
+    $$(document).on("pageInit", function (e) {
+        // 将所有.ui-choose实例化
+        $('.ui-choose').ui_choose();
+
+
+        // uc_03 ul 多选
+        var uc_03 = $('#uc_03').data('ui-choose');
+        uc_03.click = function (index, item) {
+            console.log('click', index);
+        };
+        uc_03.change = function (index, item) {
+            console.log('change', index);
+        };
+    }
+
+</script>
+<script>
+      return {
+            data: function () {
+                return {
+                    fruits: 'Apple Apricot Avocado Banana Melon Orange Peach Pear Pineapple'.split(' '),
+                };
+            },
+            on: {
+                pageBeforeRemove() {
+                    var self = this;
+                    // Destroy all autocompletes
+                    self.autocompleteDropdownSimple.destroy();
+                    self.autocompleteDropdownExpand.destroy();
+                    self.autocompleteDropdownAll.destroy();
+                    self.autocompleteDropdownPlaceholder.destroy();
+                    self.autocompleteDropdownTypeahead.destroy();
+                    self.autocompleteDropdownAjax.destroy();
+                    self.autocompleteDropdownAjaxTypeahead.destroy();
+                    self.autocompleteStandaloneSimple.destroy();
+                    self.autocompleteStandalonePopup.destroy();
+                    self.autocompleteStandaloneMultiple.destroy();
+                    self.autocompleteStandaloneAjax.destroy();
+                },
+                pageInit: function () {
+                    var self = this;
+                    var app = self.$app;
+                    var fruits = self.fruits;
+                    var $ = self.$;
+
+                    // Simple Dropdown
+                    self.autocompleteDropdownSimple = app.autocomplete.create({
+                        inputEl: '#autocomplete-dropdown',
+                        openIn: 'dropdown',
+                        source: function (query, render) {
+                            console.log(query);
+                            var results = [];
+                            if (query.length === 0) {
+                                render(results);
+                                return;
+                            }
+                            // Find matched items
+                            for (var i = 0; i < fruits.length; i++) {
+                                if (fruits[i].toLowerCase().indexOf(query.toLowerCase()) >= 0) results.push(fruits[i]);
+                            }
+                            // Render items by passing array with result items
+                            render(results);
+                        }
+                    });
+
+                    // Dropdown with input expand
+                    self.autocompleteDropdownExpand = app.autocomplete.create({
+                        inputEl: '#autocomplete-dropdown-expand',
+                        openIn: 'dropdown',
+                        expandInput: true, // expand input
+                        source: function (query, render) {
+                            var results = [];
+                            if (query.length === 0) {
+                                render(results);
+                                return;
+                            }
+                            // Find matched items
+                            for (var i = 0; i < fruits.length; i++) {
+                                if (fruits[i].toLowerCase().indexOf(query.toLowerCase()) >= 0) results.push(fruits[i]);
+                            }
+                            // Render items by passing array with result items
+                            render(results);
+                        }
+                    });
+
+                    // Dropdown with all values
+                    self.autocompleteDropdownAll = app.autocomplete.create({
+                        inputEl: '#autocomplete-dropdown-all',
+                        openIn: 'dropdown',
+                        source: function (query, render) {
+                            var results = [];
+                            // Find matched items
+                            for (var i = 0; i < fruits.length; i++) {
+                                if (fruits[i].toLowerCase().indexOf(query.toLowerCase()) >= 0) results.push(fruits[i]);
+                            }
+                            // Render items by passing array with result items
+                            render(results);
+                        }
+                    });
+
+                    // Dropdown with placeholder
+                    self.autocompleteDropdownPlaceholder = app.autocomplete.create({
+                        inputEl: '#autocomplete-dropdown-placeholder',
+                        openIn: 'dropdown',
+                        dropdownPlaceholderText: 'Try to type "Apple"',
+                        source: function (query, render) {
+                            var results = [];
+                            if (query.length === 0) {
+                                render(results);
+                                return;
+                            }
+                            // Find matched items
+                            for (var i = 0; i < fruits.length; i++) {
+                                if (fruits[i].toLowerCase().indexOf(query.toLowerCase()) >= 0) results.push(fruits[i]);
+                            }
+                            // Render items by passing array with result items
+                            render(results);
+                        }
+                    });
+
+                    // Dropdown with typeahead
+                    self.autocompleteDropdownTypeahead = app.autocomplete.create({
+                        inputEl: '#autocomplete-dropdown-typeahead',
+                        openIn: 'dropdown',
+                        dropdownPlaceholderText: 'Try to type "Pineapple"',
+                        typeahead: true,
+                        source: function (query, render) {
+                            var results = [];
+                            if (query.length === 0) {
+                                render(results);
+                                return;
+                            }
+                            // Find matched items
+                            for (var i = 0; i < fruits.length; i++) {
+                                if (fruits[i].toLowerCase().indexOf(query.toLowerCase()) === 0) results.push(fruits[i]);
+                            }
+                            // Render items by passing array with result items
+                            render(results);
+                        }
+                    });
+
+                    // Dropdown with ajax data
+                    self.autocompleteDropdownAjax = app.autocomplete.create({
+                        inputEl: '#autocomplete-dropdown-ajax',
+                        openIn: 'dropdown',
+                        preloader: true, //enable preloader
+                        /* If we set valueProperty to "id" then input value on select will be set according to this property */
+                        valueProperty: 'name', //object's "value" property name
+                        textProperty: 'name', //object's "text" property name
+                        limit: 20, //limit to 20 results
+                        dropdownPlaceholderText: 'Try "JavaScript"',
+                        source: function (query, render) {
+                            var autocomplete = this;
+                            var results = [];
+                            if (query.length === 0) {
+                                render(results);
+                                return;
+                            }
+                            // Show Preloader
+                            autocomplete.preloaderShow();
+
+                            // Do Ajax request to Autocomplete data
+                            app.request({
+                                url: './js/autocomplete-languages.json',
+                                method: 'GET',
+                                dataType: 'json',
+                                //send "query" to server. Useful in case you generate response dynamically
+                                data: {
+                                    query: query,
+                                },
+                                success: function (data) {
+                                    // Find matched items
+                                    for (var i = 0; i < data.length; i++) {
+                                        if (data[i].name.toLowerCase().indexOf(query.toLowerCase()) >= 0) results.push(data[i]);
+                                    }
+                                    // Hide Preoloader
+                                    autocomplete.preloaderHide();
+                                    // Render items by passing array with result items
+                                    render(results);
+                                }
+                            });
+                        }
+                    });
+
+                    // Dropdown with ajax data
+                    self.autocompleteDropdownAjaxTypeahead = app.autocomplete.create({
+                        inputEl: '#autocomplete-dropdown-ajax-typeahead',
+                        openIn: 'dropdown',
+                        preloader: true, //enable preloader
+                        /* If we set valueProperty to "id" then input value on select will be set according to this property */
+                        valueProperty: 'name', //object's "value" property name
+                        textProperty: 'name', //object's "text" property name
+                        limit: 20, //limit to 20 results
+                        typeahead: true,
+                        dropdownPlaceholderText: 'Try "JavaScript"',
+                        source: function (query, render) {
+                            var autocomplete = this;
+                            var results = [];
+                            if (query.length === 0) {
+                                render(results);
+                                return;
+                            }
+                            // Show Preloader
+                            autocomplete.preloaderShow();
+
+                            // Do Ajax request to Autocomplete data
+                            app.request({
+                                url: './js/autocomplete-languages.json',
+                                method: 'GET',
+                                dataType: 'json',
+                                //send "query" to server. Useful in case you generate response dynamically
+                                data: {
+                                    query: query,
+                                },
+                                success: function (data) {
+                                    // Find matched items
+                                    for (var i = 0; i < data.length; i++) {
+                                        if (data[i].name.toLowerCase().indexOf(query.toLowerCase()) === 0) results.push(data[i]);
+                                    }
+                                    // Hide Preoloader
+                                    autocomplete.preloaderHide();
+                                    // Render items by passing array with result items
+                                    render(results);
+                                }
+                            });
+                        }
+                    });
+
+                    // Simple Standalone
+                    self.autocompleteStandaloneSimple = app.autocomplete.create({
+                        openIn: 'page', //open in page
+                        openerEl: '#autocomplete-standalone', //link that opens autocomplete
+                        closeOnSelect: true, //go back after we select something
+                        source: function (query, render) {
+                            var results = [];
+                            if (query.length === 0) {
+                                render(results);
+                                return;
+                            }
+                            // Find matched items
+                            for (var i = 0; i < fruits.length; i++) {
+                                if (fruits[i].toLowerCase().indexOf(query.toLowerCase()) >= 0) results.push(fruits[i]);
+                            }
+                            // Render items by passing array with result items
+                            render(results);
+                        },
+                        on: {
+                            change: function (value) {
+                                console.log(value);
+                                // Add item text value to item-after
+                                $('#autocomplete-standalone').find('.item-after').text(value[0]);
+                                // Add item value to input value
+                                $('#autocomplete-standalone').find('input').val(value[0]);
+                            },
+                        },
+                    });
+
+                    // Standalone Popup
+                    self.autocompleteStandalonePopup = app.autocomplete.create({
+                        openIn: 'popup', //open in page
+                        openerEl: '#autocomplete-standalone-popup', //link that opens autocomplete
+                        closeOnSelect: true, //go back after we select something
+                        source: function (query, render) {
+                            var results = [];
+                            if (query.length === 0) {
+                                render(results);
+                                return;
+                            }
+                            // Find matched items
+                            for (var i = 0; i < fruits.length; i++) {
+                                if (fruits[i].toLowerCase().indexOf(query.toLowerCase()) >= 0) results.push(fruits[i]);
+                            }
+                            // Render items by passing array with result items
+                            render(results);
+                        },
+                        on: {
+                            change: function (value) {
+                                // Add item text value to item-after
+                                $('#autocomplete-standalone-popup').find('.item-after').text(value[0]);
+                                // Add item value to input value
+                                $('#autocomplete-standalone-popup').find('input').val(value[0]);
+                            },
+                        },
+                    });
+
+                    // Multiple Standalone
+                    self.autocompleteStandaloneMultiple = app.autocomplete.create({
+                        openIn: 'page', //open in page
+                        openerEl: '#autocomplete-standalone-multiple', //link that opens autocomplete
+                        multiple: true, //allow multiple values
+                        source: function (query, render) {
+                            var autocomplete = this;
+                            var results = [];
+                            if (query.length === 0) {
+                                render(results);
+                                return;
+                            }
+                            // Find matched items
+                            for (var i = 0; i < fruits.length; i++) {
+                                if (fruits[i].toLowerCase().indexOf(query.toLowerCase()) >= 0) results.push(fruits[i]);
+                            }
+                            // Render items by passing array with result items
+                            render(results);
+                        },
+                        on: {
+                            change: function (value) {
+                                // Add item text value to item-after
+                                $('#autocomplete-standalone-multiple').find('.item-after').text(value.join(', '));
+                                // Add item value to input value
+                                $('#autocomplete-standalone-multiple').find('input').val(value.join(', '));
+                            }
+                        }
+                    });
+
+                    // Standalone With Ajax
+                    self.autocompleteStandaloneAjax = app.autocomplete.create({
+                        openIn: 'page', //open in page
+                        openerEl: '#autocomplete-standalone-ajax', //link that opens autocomplete
+                        multiple: true, //allow multiple values
+                        valueProperty: 'id', //object's "value" property name
+                        textProperty: 'name', //object's "text" property name
+                        limit: 50,
+                        preloader: true, //enable preloader
+                        source: function (query, render) {
+                            var autocomplete = this;
+                            var results = [];
+                            if (query.length === 0) {
+                                render(results);
+                                return;
+                            }
+                            // Show Preloader
+                            autocomplete.preloaderShow();
+                            // Do Ajax request to Autocomplete data
+                            app.request({
+                                url: './js/autocomplete-languages.json',
+                                method: 'GET',
+                                dataType: 'json',
+                                //send "query" to server. Useful in case you generate response dynamically
+                                data: {
+                                    query: query
+                                },
+                                success: function (data) {
+                                    // Find matched items
+                                    for (var i = 0; i < data.length; i++) {
+                                        if (data[i].name.toLowerCase().indexOf(query.toLowerCase()) >= 0) results.push(data[i]);
+                                    }
+                                    // Hide Preoloader
+                                    autocomplete.preloaderHide();
+                                    // Render items by passing array with result items
+                                    render(results);
+                                }
+                            });
+                        },
+                        on: {
+                            change: function (value) {
+                                var itemText = [],
+                                    inputValue = [];
+                                for (var i = 0; i < value.length; i++) {
+                                    itemText.push(value[i].name);
+                                    inputValue.push(value[i].id);
+                                }
+                                // Add item text value to item-after
+                                $('#autocomplete-standalone-ajax').find('.item-after').text(itemText.join(', '));
+                                // Add item value to input value
+                                $('#autocomplete-standalone-ajax').find('input').val(inputValue.join(', '));
+                            },
+                        },
+                    });
+
+                    // Searchbar Autocomplete
+                    self.autocompleteSearchbar = app.autocomplete.create({
+                        openIn: 'dropdown',
+                        inputEl: '#searchbar-autocomplete input[type="search"]',
+                        dropdownPlaceholderText: 'Type "Apple"',
+                        source: function (query, render) {
+                            var results = [];
+                            if (query.length === 0) {
+                                render(results);
+                                return;
+                            }
+                            // Find matched items
+                            for (var i = 0; i < fruits.length; i++) {
+                                if (fruits[i].toLowerCase().indexOf(query.toLowerCase()) >= 0) results.push(fruits[i]);
+                            }
+                            // Render items by passing array with result items
+                            render(results);
+                        }
+                    })
+                    self.searchbar = app.searchbar.create({
+                        el: '#searchbar-autocomplete',
+                        customSearch: true,
+                        on: {
+                            search: function (sb, query) {
+                                console.log(query);
+                            }
+                        }
+                    })
+                }
+            }
+        }
+</script>
+
+
+
+

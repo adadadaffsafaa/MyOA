@@ -1,0 +1,103 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net5.0</TargetFramework>
+    <Version>2.2.0</Version>
+    <PublishWithAspNetCoreTargetManifest>false</PublishWithAspNetCoreTargetManifest>
+    <AssemblyName>JC.Core.Web</AssemblyName>
+    <RootNamespace>JC.Core.Web</RootNamespace>
+    <TypeScriptToolsVersion>3.1</TypeScriptToolsVersion>
+    <UserSecretsId>ae69642c-ef04-4bec-8b01-bc2aca8a462b</UserSecretsId>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="UploadFile\**" />
+    <Compile Remove="Views\Inspection\**" />
+    <Content Remove="UploadFile\**" />
+    <Content Remove="Views\Inspection\**" />
+    <EmbeddedResource Remove="UploadFile\**" />
+    <EmbeddedResource Remove="Views\Inspection\**" />
+    <None Remove="UploadFile\**" />
+    <None Remove="Views\Inspection\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="BuildBundlerMinifier" Version="3.2.449" />
+    <PackageReference Include="BundlerMinifier.Core" Version="3.2.449" />
+    <PackageReference Include="Hangfire" Version="1.7.25" />
+    <PackageReference Include="Hangfire.AspNetCore" Version="1.7.25" />
+    <PackageReference Include="Hangfire.Core" Version="1.7.25" />
+    <PackageReference Include="Hangfire.MySqlStorage" Version="2.0.3" />
+    <PackageReference Include="JC.Core.CodeGenerator" Version="1.0.5" />
+    <PackageReference Include="log4net" Version="2.0.12" />
+    <PackageReference Include="log4net.ElasticSearch" Version="2.5.0" />
+    <PackageReference Include="log4stash" Version="3.0.4" />
+    <PackageReference Include="MavenNet" Version="2.2.12" />
+    <PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" Version="2.18.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Cookies" Version="2.2.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Cors" Version="2.2.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="5.0.9" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="5.0.9">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="5.0.2" />
+    <PackageReference Include="NEST" Version="7.14.1" />
+    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="5.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <DotNetCliToolReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Tools" Version="2.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Update="areas-json.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Update="log4net.config">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Update="Views\User\EditPwd.cshtml">
+      <Pack>$(IncludeRazorContentInPack)</Pack>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="App_Data\SenparcTraceLog\" />
+    <Folder Include="Controllers\Business\" />
+    <Folder Include="wwwroot\UploadFile\InstallPaymentFile\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Views\TGroup\Add.cshtml" />
+    <None Include="Views\TGroup\Edit.cshtml" />
+    <None Include="Views\TGroup\Index.cshtml" />
+    <None Include="Views\UsersGroupRelation\Add.cshtml" />
+    <None Include="Views\UsersGroupRelation\Edit.cshtml" />
+    <None Include="Views\UsersGroupRelation\Index.cshtml" />
+    <None Include="wwwroot\js\plugins\multiselect\jquery.multiselect.js" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\JC.Core.Data\JC.Core.Data.csproj" />
+    <ProjectReference Include="..\JC.Core.Infrastructure\JC.Core.Infrastructure.csproj" />
+    <ProjectReference Include="..\JC.Core.Interfaces\JC.Core.Interfaces.csproj" />
+    <ProjectReference Include="..\JC.Core.Models\JC.Core.Models.csproj" />
+    <ProjectReference Include="..\JC.Core.Services\JC.Core.Services.csproj" />
+  </ItemGroup>
+  <ProjectExtensions><VisualStudio><UserProperties appsettings_1json__JSONSchema="" bundleconfig_1json__JsonSchema="" /></VisualStudio></ProjectExtensions>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <TypeScriptTarget>ES5</TypeScriptTarget>
+    <TypeScriptJSXEmit>React</TypeScriptJSXEmit>
+    <TypeScriptModuleKind />
+    <TypeScriptCompileOnSaveEnabled>True</TypeScriptCompileOnSaveEnabled>
+    <TypeScriptNoImplicitAny>False</TypeScriptNoImplicitAny>
+    <TypeScriptRemoveComments>False</TypeScriptRemoveComments>
+    <TypeScriptOutFile />
+    <TypeScriptOutDir />
+    <TypeScriptGeneratesDeclarations>False</TypeScriptGeneratesDeclarations>
+    <TypeScriptNoEmitOnError>True</TypeScriptNoEmitOnError>
+    <TypeScriptSourceMap>True</TypeScriptSourceMap>
+    <TypeScriptMapRoot />
+    <TypeScriptSourceRoot />
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,177 @@
+﻿@model JC.Core.Models.UserDto
+@{
+    ViewBag.Title = "用户分组";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div id="checkbox_list">
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        @Html.HiddenFor(m => m.RealName)
+        <div class="box_btm" style="margin-top:100px">
+            <button class="btn btn-info" type="button" id="btnSave"><i class="fa fa-floppy-o"></i>保 存</button>
+            <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        var arrGroupId;
+        $(document).ready(function () {
+            var userId = "@Model.Id";
+            $.ajax({
+                url: "/UsersGroupRelation/GetListWithPager?UsersId=" + userId + "&page=1&rows=50",
+                dataType: "json",
+                async: false,
+                type: "get",
+                success: function (res) {
+                    if (res.rows.length > 0) {
+                        arrGroupId = new Array(res.rows.length);
+                        for (var i = 0; i <= res.rows.length - 1; i++) {
+                            arrGroupId.push(res.rows[i].groupId);
+                        }
+                    }
+                },
+            });
+
+            $.ajax({
+                url: "/TGroup/GetListWithPager?page=1&rows=100&sidx=Id&sord=asc",
+                dataType: "json",
+                async: true,
+                type: "get",
+                success: function (req) {
+                    if (req.rows.length > 0) {
+                        for (var i = 0; i <= req.rows.length - 1; i++) {
+                            if (isInArray(arrGroupId, req.rows[i].id)) {
+                                $("#checkbox_list").append(
+                                    "<label>"
+                                    + "<input name='Group' type='checkbox' checked='checked' onclick=\"checkedThis(this);\" value="
+                                    + req.rows[i].id
+                                    + " title=" + req.rows[i].groupName + ">"
+                                    + req.rows[i].groupName
+                                    + "</label>" + "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"
+                                );
+                            } else {
+                                $("#checkbox_list").append(
+                                    "<label>"
+                                    + "<input name='Group' type='checkbox' onclick=\"checkedThis(this);\" value="
+                                    + req.rows[i].id
+                                    + " title=" + req.rows[i].groupName + ">"
+                                    + req.rows[i].groupName
+                                    + "</label>" + "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"
+                                );
+                            }
+
+                            if ((i + 1) % 3 == 0) {
+                                $("#checkbox_list").append("<br>");
+                            }
+                        }
+                    }
+                },
+            });
+        });
+
+        //使用循环的方式判断一个元素是否存在于一个数组中
+        //param {Object} arr 数组
+        //param {Object} value 元素值
+        function isInArray(arr, value) {
+            if (arr == null)
+                return false;
+            for (var i = 0; i < arr.length; i++) {
+                if (value === arr[i]) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        //只能选择一个或是不选
+        //function checkedThis(obj) {
+            //var boxArray = document.getElementsByName('Group');
+            //for (var i = 0; i <= boxArray.length - 1; i++) {
+            //    if (boxArray[i] == obj && obj.checked) {
+            //        boxArray[i].checked = true;
+            //    } else {
+            //        boxArray[i].checked = false;
+            //    }
+            //}
+        //}
+
+        //可选多个或是不选
+        function checkedThis(obj) {
+            if (obj.checked) {
+                obj.checked = true;
+            } else {
+                obj.checked = false;
+            }
+            //console.log(obj.title);
+        }
+
+        $("#btnSave").click(function () {
+            var userId = "@Model.Id";
+            var userName = $("#RealName").val();
+            var groupIds = "";
+            var groupNames = "";
+            $('input:checkbox[name=Group]:checked').each(function (i) {
+                if (i == 0) {
+                    groupIds = $(this).val();
+                    groupNames = this.title;
+                }
+                else {
+                    groupIds += "," + $(this).val();
+                    groupNames += "," + this.title;
+                }
+            });
+
+            $.ajax({
+                url: "/UsersGroupRelation/EditUserGroup?userId=" + userId + "&userName=" + userName + "&groupIds=" + groupIds + "&groupNames=" + groupNames,
+                dataType: "json",
+                async: true,
+                type: "post",
+                success: function (req) {
+                    if (req && req.flag) {
+                        $('#loading').show();
+                        $("#btnSave").button("loading");
+                        var index = parent.layer.getFrameIndex(window.name);
+                        parent.layer.close(index);
+                    } else {
+                        alert("操作失败：" + res.msg);
+                    }
+                },
+            });
+        });
+
+        $("#btnBack").bind("click", function (e) {
+            var index = parent.layer.getFrameIndex(window.name);
+            parent.layer.close(index);
+        });
+    </script>
+}

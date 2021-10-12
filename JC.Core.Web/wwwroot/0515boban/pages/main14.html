@@ -1,0 +1,190 @@
+<template>
+    <div class="page">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner sliding">
+                <div class="left">
+                    <a href="#" class="link back">
+                        <i class="icon icon-back"></i>
+                        <span class="if-not-md">返回</span>
+                    </a>
+                </div>
+                <div class="title">添加客户</div>
+            </div>
+        </div>
+        <div class="page-content acc">
+
+
+            <div class="list no-hairlines-md ">
+                <ul>
+                    <li class="text_pdri">
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">客户名称</div>
+                                <div class="item-after"><input type="text" placeholder="请选输入客户名称" class="text_right" /></div>
+                            </div>
+                        </div>
+
+
+
+                    </li>
+                </ul>
+                <div class="blan10"></div>
+                <ul>
+                    <li class="text_pdri">
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">定位</div>
+                                <div class="item-after"><input type="text" placeholder="请选输入定位" class="text_right" /></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="text_pdri">
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">省/市/区</div>
+                                <div class="item-after"><input type="text" placeholder="请选择" class="text_right" /></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="text_pdri">
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">详细地区</div>
+                                <div class="item-after"><input type="text" placeholder="请填写" class="text_right" /></div>
+                            </div>
+                        </div>
+                    </li>
+                    
+                   
+                    <li class="text_pdri">
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">电话</div>
+                                <div class="item-after"><input type="text" placeholder="请填写" class="text_right" /></div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+                <div class="blan10"></div>
+                <ul>
+                    <li>
+                        <a class="item-link smart-select smart-select-init" data-searchbar="true" data-searchbar-placeholder="搜索">
+                            <select name="fruits">
+                                <optgroup label="客户级别">
+                                    <option value="apple">A</option>
+                                    <option value="pineapple">B</option>
+                                    <option value="pear">C</option>
+
+                                </optgroup>
+
+                            </select>
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">客户级别</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="item-link smart-select smart-select-init" data-open-in="sheet">
+                            <select name="mac-windows">
+                                <option value="mac" selected>行业1</option>
+                                <option value="windows">行业2</option>
+
+
+                            </select>
+                            <div class="item-content">
+                                <div class="item-inner">
+                                    <div class="item-title">客户行业</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    <li class="text_pdri">
+
+                        <div class="item-content">
+                            <div class="item-inner">
+                                <div class="item-title">备注</div>
+                                <div class="item-after"><input type="text" placeholder="请输入" class="text_right" /></div>
+                            </div>
+                        </div>
+
+
+
+                    </li>
+
+
+
+                </ul>
+
+
+
+
+                <div class="blan15"></div>
+
+                <div class="statement">
+
+                    <button class="col button button-large button-raised button-fill">保 存</button>
+                    <div class="blan15 clear"></div>
+                    <img src="./img/checked.png"> <span>温馨提示：点击保存并查询即表示同意 <a href="#" class="popover-open">用户服务协议</a> 请正确填写您的车辆信息，以免下错单。</span> <div class="clear"></div>
+                </div>
+
+            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        </div>
+    </div>
+</template>
+
+<script>
+    return {
+        on: {
+            pageInit: function (e, page) {
+                var self = this;
+                var today = new Date();
+                var app = self.$app;
+                var $ = self.$;
+                // 请选择注册日期
+                self.calendarDefault = app.calendar.create({
+                    inputEl: '#demo-calendar-default',
+                });
+
+
+               
+
+
+
+
+            },
+            pageBeforeRemove() {
+                var self = this;
+                self.calendarDefault.destroy();
+
+
+
+
+
+            },
+        },
+    }
+
+</script>
