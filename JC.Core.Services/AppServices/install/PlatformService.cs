@@ -1321,6 +1321,10 @@ namespace JC.Core.Services.AppServices.Install
             {
                 dto.Bussiness = installentity.Bussiness;
                 dto.Costomerunit = installentity.Costomerunit;
+                dto.CostomerName = installentity.CostomerName;
+                dto.ContactTel = installentity.ContactTel;
+                dto.VehicleOwnerTel = installentity.VehicleOwnerTel;
+                dto.InstallArea = installentity.InstallArea;
                 dto.NewAndOldCostomer = installentity.NewAndOldCostomer;
                 dto.NewAccount = installentity.NewAccount;
                 dto.JoinAccount = installentity.JoinAccount;
