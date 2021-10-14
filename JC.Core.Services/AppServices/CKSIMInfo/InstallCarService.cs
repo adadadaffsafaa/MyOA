@@ -133,7 +133,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             }
             if (filters.upperPlatform_end != null)
             {
-                DateTime end = Convert.ToDateTime(Convert.ToDateTime(filters.upperPlatform_end).AddDays(1).ToString("D").ToString()).AddSeconds(-1);
+                DateTime end = Convert.ToDateTime(Convert.ToDateTime(filters.upperPlatform_end).AddDays(1).ToString("yyyy-MM-dd").ToString()).AddSeconds(-1);
                 query = query.Where(x => x.UpperPlatform <= end);
             }
             if (filters.jfCompleteTime != null)
@@ -142,7 +142,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             }
             if (filters.jfCompleteTime_end != null)
             {
-                DateTime end = Convert.ToDateTime(Convert.ToDateTime(filters.jfCompleteTime_end).AddDays(1).ToString("D").ToString()).AddSeconds(-1);
+                DateTime end = Convert.ToDateTime(Convert.ToDateTime(filters.jfCompleteTime_end).AddDays(1).ToString("yyyy-MM-dd").ToString()).AddSeconds(-1);
                 query = query.Where(x => x.JFCompleteTime <= end);
             }
 
