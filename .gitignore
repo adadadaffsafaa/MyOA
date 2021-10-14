@@ -341,3 +341,5 @@ healthchecksdb
 # /JC.Core.Interfaces/install/IStoreHouseService.cs
 /JC.Core.Data/Migrations/20201201075203_init74.cs
 /JC.Core.Data/Migrations/20201201075203_init74.Designer.cs
+
+/JC.Core.Web/appsettings.json
