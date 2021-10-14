@@ -116,7 +116,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             }
             if (filters.ordertime_end != null)
             {
-                DateTime end = Convert.ToDateTime(Convert.ToDateTime(filters.ordertime_end).AddDays(1).ToString("D").ToString()).AddSeconds(-1);
+                DateTime end = Convert.ToDateTime(Convert.ToDateTime(filters.ordertime_end).AddDays(1).ToString("yyyy-MM-dd").ToString()).AddSeconds(-1);
                 query = query.Where(x => x.Ordertime <= end);
             }
             if (filters.carNum.IsNotBlank())
