@@ -81,11 +81,13 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
             shijianchuo: SHIJIANCHUO,
         });
 
-        //创建一个时间控件
         var alendarRange = app.f7.calendar.create({
-            backdrop: true,
-            inputEl: '#SamedayTime',//父视图inputEl
+            inputEl: '#SamedayTime',
+            openIn: 'customModal',
+            header: true,
+            footer: true,
             rangePicker: false,//范围选择
+            //dateFormat: 'MM dd yyyy',
             on: {
                 //时间框关闭时触发
                 close: function () {
@@ -104,12 +106,12 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
                     var GetMaintainZFDta = GetMaintainZF(app.user.id);//获得组员
                     var GetAbnormalSum_ = GetAbnormalSum(app.user.id, AfterTimeRIQI);
                     var GetCompletedMaintain_ = GetCompletedMaintain(app.user.id, AfterTimeRIQI);
-					var InstallStatement = GetInstallStatement(AfterTimeRIQI);//当天【已结单】安装单任务
+                    var InstallStatement = GetInstallStatement(AfterTimeRIQI);//当天【已结单】安装单任务
 
                     //追加渲染
                     personaView.renderList({
                         InstallLIJISum: InstallLIJISum,
-						InstallStatement:InstallStatement,//安装已结单
+                        InstallStatement:InstallStatement,//安装已结单
                         jsonvalue: jsonvalue,
                         bindings: bindings,//调用点击事件
                         list: GetMaintainZFDta,
@@ -121,6 +123,47 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
                 }
             },
         });
+
+        //创建一个时间控件
+     //   var alendarRange = app.f7.calendar.create({
+     //       backdrop: true,
+     //       inputEl: '#SamedayTime',//父视图inputEl
+     //       rangePicker: false,//范围选择
+     //       on: {
+     //           //时间框关闭时触发
+     //           close: function () {
+     //               console.log("时间框关闭时触发。");
+     //               //调用事件
+     //               var ddd = AZRW();
+     //               var dda = WHRW();
+     //               var ddb = YCHZ();
+     //               var ddc = WCQK();
+
+     //               var AfterTimeRIQI = GetAfterRQ();//选择后的日期
+     //               var AfterTime = GetAfterTime();//选择后的时间戳
+     //               var Title = $("#Title").text("【" + AfterTimeRIQI + "】" + "任务");
+     //               var InstallLIJISum = GetInstallGroupByList(TimeNow);
+     //               var jsonvalue = GetMaintainTask(AfterTimeRIQI);
+     //               var GetMaintainZFDta = GetMaintainZF(app.user.id);//获得组员
+     //               var GetAbnormalSum_ = GetAbnormalSum(app.user.id, AfterTimeRIQI);
+     //               var GetCompletedMaintain_ = GetCompletedMaintain(app.user.id, AfterTimeRIQI);
+					//var InstallStatement = GetInstallStatement(AfterTimeRIQI);//当天【已结单】安装单任务
+
+     //               //追加渲染
+     //               personaView.renderList({
+     //                   InstallLIJISum: InstallLIJISum,
+					//	InstallStatement:InstallStatement,//安装已结单
+     //                   jsonvalue: jsonvalue,
+     //                   bindings: bindings,//调用点击事件
+     //                   list: GetMaintainZFDta,
+     //                   AbnormalSum: GetAbnormalSum_,
+     //                   CompletedMaintain: GetCompletedMaintain_,
+     //                   time: AfterTimeRIQI,
+     //                   shijianchuo: AfterTime,
+     //               });
+     //           }
+     //       },
+     //   });
 
     }
     //----------初始化时加载数据-------------

@@ -3621,10 +3621,10 @@ namespace JC.Core.Web.Controllers.Api
                 query = query.Where(x => x.installTime <= Convert.ToDateTime(targetDt_End));
             }
             
-            query.OrderBy(x => x.installTime);
+            var queryList = query.OrderBy(x => x.installTime).ToList();
 
             List<CKSIMInfoDto> List = new List<CKSIMInfoDto>();
-            foreach (var item in query.ToList())
+            foreach (var item in queryList)
             {
                 var status = "";
                 if (item.JFSFWCAZ == "未完成")

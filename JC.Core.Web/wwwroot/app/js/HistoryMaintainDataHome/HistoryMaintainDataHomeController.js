@@ -37,14 +37,28 @@ define(["app", "js/HistoryMaintainDataHome/HistoryMaintainDataHomeView", "jquery
         });
 
         //创建一个安装历史时间控件
+        //var alendarRange_ = app.f7.calendar.create({
+        //    inputEl: '#demo-calendar-range-AZ',//父视图inputEl
+        //    rangePicker: true,//范围选择
+        //});
         var alendarRange_ = app.f7.calendar.create({
-            inputEl: '#demo-calendar-range-AZ',//父视图inputEl
+            inputEl: '#demo-calendar-range-AZ',
+            openIn: 'customModal',
+            header: true,
+            footer: true,
             rangePicker: true,//范围选择
         });
 
         //创建一个维护历史时间控件
+        //var alendarRange = app.f7.calendar.create({
+        //    inputEl: '#demo-calendar-range',//父视图inputEl
+        //    rangePicker: true,//范围选择
+        //});
         var alendarRange = app.f7.calendar.create({
-            inputEl: '#demo-calendar-range',//父视图inputEl
+            inputEl: '#demo-calendar-range',
+            openIn: 'customModal',
+            header: true,
+            footer: true,
             rangePicker: true,//范围选择
         });
 

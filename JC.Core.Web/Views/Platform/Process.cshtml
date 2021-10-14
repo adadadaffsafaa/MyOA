@@ -69,6 +69,29 @@
 
                 </div>
                 <div class="form-group">
+                    <label class="col-sm-2 control-label">负责人/职务：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.CostomerName, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
+                        @Html.ValidationMessageFor(m => m.CostomerName)
+                    </div>
+                    <label class="col-sm-2 control-label">负责人电话：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.ContactTel, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
+                        @Html.ValidationMessageFor(m => m.ContactTel)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">安装联系电话：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.VehicleOwnerTel, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
+                    </div>
+                    <label class="col-sm-2 control-label">安装区域：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.InstallArea, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
+                        @Html.ValidationMessageFor(m => m.InstallArea)
+                    </div>
+                </div>
+                <div class="form-group">
                     <label class="col-sm-2 control-label">新老客户：<span class="red">*</span></label>
                     <div class="col-sm-3">
                         @Html.TextBoxFor(m => m.NewAndOldCostomer, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
@@ -207,48 +230,48 @@
                                 @Html.ValidationMessageFor(m => m.OwnerPhone)
                             </div>
                         </div>
-                     }
-
-                 }
-
-
-                       
-                        <div class="form-group">
-                            <input id="id" asp-for="Id" hidden="hidden" />
-                        </div>
-                        <div class="form-group">
-                            <label class="col-sm-2 control-label">平台备注：</label>
-                            <div class="col-sm-8">
-                                <textarea rows="5" cols="20" class="form-control" asp-for="CKPTRemarks"></textarea>
-
-                            </div>
-                        </div>
-                        <div class="form-group" hidden="hidden">
-                            <label class="col-sm-2 control-label">附件：</label>
-                            <div class="col-sm-3">
-                                <input type="text" id="Enclosure" name="Enclosure" value="@Model.Enclosure" />
-                            </div>
-                        </div>
-                        <h2 class="pdi_h2" align="center" style="font-size:15px;">【图&nbsp;片&nbsp;编&nbsp;辑】</h2>
-                        <div class="form-group">
-                            <div class="col-sm-10" style="margin-left:9%">
-                                <div class="file-loading">
-                                    <input type="file" class="file" id="file-fr2" multiple data-browse-on-zone-click="true">
-                                </div>
-                                <div id="errorBlock" class="help-block"></div>
-
-                            </div>
-                        </div>
-
-                        <div class="box_btm">
-                            <button class="btn btn-info " id="TJ-box" type="submit"><i class="fa fa-floppy-o"></i> 保 存</button>
-                            <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
-                        </div>
-
-
                     }
 
+                }
+
+
+
+                <div class="form-group">
+                    <input id="id" asp-for="Id" hidden="hidden" />
                 </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">平台备注：</label>
+                    <div class="col-sm-8">
+                        <textarea rows="5" cols="20" class="form-control" asp-for="CKPTRemarks"></textarea>
+
+                    </div>
+                </div>
+                <div class="form-group" hidden="hidden">
+                    <label class="col-sm-2 control-label">附件：</label>
+                    <div class="col-sm-3">
+                        <input type="text" id="Enclosure" name="Enclosure" value="@Model.Enclosure" />
+                    </div>
+                </div>
+                <h2 class="pdi_h2" align="center" style="font-size:15px;">【图&nbsp;片&nbsp;编&nbsp;辑】</h2>
+                <div class="form-group">
+                    <div class="col-sm-10" style="margin-left:9%">
+                        <div class="file-loading">
+                            <input type="file" class="file" id="file-fr2" multiple data-browse-on-zone-click="true">
+                        </div>
+                        <div id="errorBlock" class="help-block"></div>
+
+                    </div>
+                </div>
+
+                <div class="box_btm">
+                    <button class="btn btn-info " id="TJ-box" type="submit"><i class="fa fa-floppy-o"></i> 保 存</button>
+                    <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
+                </div>
+
+
+            }
+
+        </div>
     </div>
 </div>
 @section scripts
