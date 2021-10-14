@@ -277,10 +277,10 @@ namespace JC.Core.Web.Controllers.Api
                 query = query.Where(x => x.CarNum == CarNum);
             }
 
-            query.OrderBy(x => x.MaintainDate);
+            var queryList = query.OrderBy(x => x.MaintainDate).ToList();
 
             List<MaintainDataDto> List = new List<MaintainDataDto>();
-            foreach (var item in query.ToList())
+            foreach (var item in queryList)
             {
                 MaintainDataDto str = new MaintainDataDto()
                 {
