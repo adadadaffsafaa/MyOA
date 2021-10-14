@@ -495,6 +495,11 @@ namespace JC.Core.Data
         public DbSet<HistoryMaintainDataEntity> HistoryMaintainData { get; set; }
 
         /// <summary>
+        /// 实体类——历史正常巡检记录
+        /// </summary>
+        public DbSet<HistoryXJNormalEntity> HistoryXJNormal { get; set; }
+
+        /// <summary>
         /// 实体类——维护单异常记录
         /// </summary>
         public DbSet<AbnormalRecordEntity> AbnormalRecord { get; set; }
