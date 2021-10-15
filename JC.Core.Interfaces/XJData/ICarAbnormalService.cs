@@ -49,6 +49,15 @@ namespace JC.Core.Interfaces.XJData
         Task<bool> UpdateAsyncAll(CarAbnormalUpdateDto dto);
 
         /// <summary>
+        /// 登记历史巡检正常车辆
+        /// </summary>s
+        /// <param name="id">ID</param>
+        /// <param name="userid">用户ID</param>
+        /// <returns></returns>
+        Task<bool> AddToHistoryXJNormal(string id,string userid);
+
+
+        /// <summary>
         /// 根据id查询模型
         /// </summary>
         /// <param name="id">主键</param>

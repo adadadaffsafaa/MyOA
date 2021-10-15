@@ -52,7 +52,7 @@ namespace JC.Core.Models.XJData
         /// 车辆总数
         /// </summary>
         [Display(Name = "车辆总数")]
-        public string CarsCount { get; set; }
+        public int CarsCount { get; set; }
 
         /// <summary>
         /// 巡检情况
