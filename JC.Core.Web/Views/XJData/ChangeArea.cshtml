@@ -74,7 +74,7 @@
 
         var callbackdata = function () {
             data = {
-                XJAreaName: ($("#XJAreaName").val() != "") ? $("#XJAreaName").val() : null,
+                XJAreaName: ($("#XJAreaName").val() != "" && $("#XJAreaName").val() != "全部") ? $("#XJAreaName").val() : null,
             };
             return data;
         }
