@@ -890,12 +890,12 @@ namespace JC.Core.Web.Controllers
 
                 //基于车辆异常的情况下
                 //【总车数】减去【正常的车辆】
-                if (CountCarNmber - ZZarNmber == 0)//无异常
-                {
-                    OverdueState = "未超期";
-                }
-                else
-                {//异常
+                //if (CountCarNmber - ZZarNmber == 0)//无异常
+                //{
+                //    OverdueState = "未超期";
+                //}
+                //else
+                //{//异常
                     if (CostomerType != null)
                     {
                         if (Days > CostomerType.XJDay && CostomerType != null)
@@ -913,7 +913,7 @@ namespace JC.Core.Web.Controllers
                     {
                         OverdueState = "超期";
                     }
-                }
+                //}
                 //将此字段更新到巡检数据表中
                 var entity = await _context.XJData.FirstOrDefaultAsync(u => u.Id == item.Id);
                 entity.OverdueState = OverdueState;

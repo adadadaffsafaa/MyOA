@@ -83,6 +83,7 @@ namespace JC.CoreServices.AppServices
             entity.ServiceStandard = dto.ServiceStandard;
             entity.EndDate = dto.EndDate;
             entity.Remarks = dto.Remarks;
+            entity.XJModel = dto.XJModel;
             return await _context.SaveChangesAsync() > 0;
         }
 
@@ -259,6 +260,7 @@ namespace JC.CoreServices.AppServices
                     BossTel=item.BossTel,
                     Business=item.Business,
                     Remarks = item.Remarks,
+                    XJModel = item.XJModel
                 }).PagingAsync(filters.page, filters.rows);
         }
 

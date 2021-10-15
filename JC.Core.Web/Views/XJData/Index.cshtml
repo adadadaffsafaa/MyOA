@@ -112,9 +112,9 @@
                     </td>
 
                     @*<td align="right"> 巡检区域：</td>
-                        <td>
-                            <select id="xJAreaName" style="width:150px" name="xJAreaName" class="form-control" placeholder=""></select>
-                        </td>*@
+                <td>
+                    <select id="xJAreaName" style="width:150px" name="xJAreaName" class="form-control" placeholder=""></select>
+                </td>*@
 
                     <td align="right"> 是否超期：</td>
                     <td>
@@ -130,15 +130,13 @@
                     </td>
                 </tr>
             </table>
-
-            <form class="layui-form">
-                <div style="margin-top:10px">
-                    <input type="checkbox" id="OderByZH" name="OderByZH" title="账号排列" onclick="adaasd()">
-                </div>
-            </form>
-
-
         </div>
+        <form class="layui-form">
+            <div style="margin-top:10px">
+                <input type="radio" checked="checked" id="OderByCD" name="OderBy" title="车队巡检模式">
+                <input type="radio" id="OderByZH" name="OderBy" title="账号巡检模式">
+            </div>
+        </form>
         <div class="ThreeUpdate">
             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;本次巡检时间：<font id="bcxjsj" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;总车辆数：<font id="SumNum" style="color:#f00;">59</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;正常车辆数：<font id="NormalNum" style="color:#f00;">57</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;异常车辆数：<font id="AbnormalNum" style="color:#f00;">2</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;异常未处理：<font id="ProcessNum" style="color:#f00;">2</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;需要维护：<font id="NeedMaintainNum" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;未安排维护：<font id="NoMaintinaNum" style="color:#f00;"></font>
         </div>
@@ -176,6 +174,22 @@
             //加载时隐藏分组列表
             setTimeout(function () {//js的单线程机制
                 $("#gbox_table_list_one").hide();
+            })
+
+            //layui的复选框事件：layui复选框有个坑，注意！复选框id + 上所在div
+            $("#OderByCD+div").click(function () {
+                var IS_checked = $("#OderByCD").prop("checked");//是否选中，选中为true，没选中为false
+                if (IS_checked == true) {
+                    layer.msg('当前为【车队】排列显示...');
+                    //将相应列表展示
+                    $("#gbox_table_list").show();
+                    $("#gbox_table_list_one").hide();
+                } else {
+                    layer.msg('当前【账号名称】排列显示...');
+                    //将相应列表展示
+                    $("#gbox_table_list").hide();
+                    $("#gbox_table_list_one").show();
+                }
             })
 
             //layui的复选框事件：layui复选框有个坑，注意！复选框id + 上所在div
@@ -693,10 +707,23 @@
             var config_Grounp ={
                 title: '巡检数据列表',
                 url: '@Url.Action("GetListWithPager_groupBy")',
-                colNames: ['主键', '查看','客户名称', '客户级别', '客户类型','账号名称', '总车辆数', '正常车辆数', '异常车辆数', '异常未处理', '需要维护', '未安排维护', '业务负责人'],
+                colNames: ['主键', '查看', '上次沟通时间', '是否超期', '巡检区域', '所属区域','客户名称', '客户级别', '客户类型','账号名称', '总车辆数', '正常车辆数', '异常车辆数', '异常未处理', '需要维护', '未安排维护', '业务负责人'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Select', index: 'Select', width: 50, sortable: false },
+                    { name: 'gttimestring', index: 'gttime', width: 140 },
+                    {
+                        name: 'overdueState', index: 'overdueState', width: 70,
+                        formatter: function (value, options, row) {
+                            if (value == "未超期") {
+                                return '<span class="label label-success">未超期</span>';
+                            } else if (value == "超期") {
+                                return '<span class="label label-danger pointer error" >超期</span>';
+                            }
+                        }
+                    },
+                    { name: 'xjAreaName', index: 'xjAreaName', width: 75 },
+                    { name: 'area', index: 'area', width: 75 },
                     { name: 'costomerName', index: 'costomerName', width: 140 },
                     { name: 'costomerLevel', index: 'costomerLevel', width: 80 },
                     { name: 'costomerType', index: 'costomerType', width: 80 },

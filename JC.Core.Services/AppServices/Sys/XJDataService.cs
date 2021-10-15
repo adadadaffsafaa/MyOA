@@ -25,6 +25,7 @@ using JC.Core.Data.Entity.XJData;
 using Jcts.Core.Infrastructure.Utilities;
 using System.Data;
 using System.Threading;
+using JctsSafe.Core.Infrastructure.Utilities;
 
 namespace JC.CoreServices.AppServices
 {
@@ -54,6 +55,34 @@ namespace JC.CoreServices.AppServices
         }
 
 
+        public PagedResult<XJDataDto> SelectList(XJDataFilters filters, IEnumerable<XJDataDto> querySelect, List<XJDataEntity> queryList)
+        {
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                querySelect = querySelect.OrderByDescending(x => x.CreateDateTime);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    querySelect = querySelect.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                }
+                else
+                {
+                    querySelect = querySelect.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                }
+            }
+            querySelect = querySelect.Skip(skip).Take(filters.rows).ToList();
+            return new PagedResult<XJDataDto>
+            {
+                rows = querySelect.ToList(),
+                records = queryList.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
         /// <summary>
         /// 分页搜索
         /// </summary>
@@ -64,10 +93,12 @@ namespace JC.CoreServices.AppServices
             if (filters == null)
                 return new PagedResult<XJDataDto>();
             var dbSet = _context.XJUser;
-            var query = dbSet.Where(item => !item.IsDeleted);
+            var query = dbSet.Where(item => !item.IsDeleted && item.XJModel == "车队").ToList();
+            var dbset_motorcade = _context.MotorCadeInfo;
+            var query_motorcade = dbset_motorcade.Where(x => !x.IsDeleted && query.Contains(dbSet.FirstOrDefault(z => z.Id== x.XJUserId)) );
             //查询巡检数据
             var dbSet_XJData = _context.XJData;
-            var query_XJData = dbSet_XJData.Where(item => !item.IsDeleted);
+            var query_XJData = dbSet_XJData.Where(item => !item.IsDeleted && query_motorcade.Contains(dbset_motorcade.FirstOrDefault(x => x.Id == item.MotorCadeid)));
 
             if (filters.loginName.IsNotBlank())
             {
@@ -107,32 +138,33 @@ namespace JC.CoreServices.AppServices
             {
                 query_XJData = query_XJData.Where(x => x.OverdueState == filters.overdueState);
             }
+            var query_XJDatalist = query_XJData.OrderByDescending(item => item.CreateDateTime).OrderBy(x => x.CostomerName).ToList();
+            var querySelect = query_XJDatalist.Select(item => new XJDataDto
+            {
+                Id = item.Id,
+                XJDate = item.XJDate,//上次巡检时间
+                Gttime = item.Gttime,//上次沟通时间
+                Gttimestring = item.Gttime != null ? Convert.ToDateTime(item.Gttime).ToString("yyyy-MM-dd HH:mm") : "",
+                Area = item.Area,//区域
+                CostomerName = item.CostomerName,//客户名称
+                CostomerLevel = item.CostomerLevel,//客户级别
+                CostomerType = item.CostomerType,//客户类型
+                MotorCadeName = item.MotorCadeName,//车队名称
+                LoginName = item.LoginName,//账号名称
+                SumNum = long.Parse(item.SumNum),//总车辆数
+                NormalNum = long.Parse(item.NormalNum),//正常车辆数
+                AbnormalNum = long.Parse(item.AbnormalNum),//异常车辆数
+                ProcessNum = long.Parse(item.ProcessNum),//未处理车辆数
+                CarNum = item.CarNum,//需要维护车辆数
+                NomaintainNum = long.Parse(item.NomaintainNum),//未安排维护车辆数
+                Business = item.Business,//业务负责人
+                XJAreaName = item.XJAreaName,//巡检区域
+                JFAreaName = item.JFAreaName,//技服区域
+                Remarks = item.Remarks,//备注
+                OverdueState = item.OverdueState//是否超期
+            });
 
-            return await query_XJData.OrderByDescending(item => item.CreateDateTime)
-               .Select(item => new XJDataDto
-               {
-                   Id = item.Id,
-                   XJDate = item.XJDate,//上次巡检时间
-                   Gttime = item.Gttime,//上次沟通时间
-                   Gttimestring = item.Gttime != null ? Convert.ToDateTime(item.Gttime).ToString("yyyy-MM-dd HH:mm") : "",
-                   Area = item.Area,//区域
-                   CostomerName = item.CostomerName,//客户名称
-                   CostomerLevel = item.CostomerLevel,//客户级别
-                   CostomerType = item.CostomerType,//客户类型
-                   MotorCadeName = item.MotorCadeName,//车队名称
-                   LoginName = item.LoginName,//账号名称
-                   SumNum = long.Parse(item.SumNum),//总车辆数
-                   NormalNum = long.Parse(item.NormalNum),//正常车辆数
-                   AbnormalNum = long.Parse(item.AbnormalNum),//异常车辆数
-                   ProcessNum = long.Parse(item.ProcessNum),//未处理车辆数
-                   CarNum = item.CarNum,//需要维护车辆数
-                   NomaintainNum = long.Parse(item.NomaintainNum),//未安排维护车辆数
-                   Business = item.Business,//业务负责人
-                   XJAreaName = item.XJAreaName,//巡检区域
-                   JFAreaName = item.JFAreaName,//技服区域
-                   Remarks = item.Remarks,//备注
-                   OverdueState = item.OverdueState//是否超期
-               }).PagingAsync(filters.page, filters.rows);
+            return SelectList(filters, querySelect, query_XJDatalist);
         }
 
         /// <summary>
@@ -146,8 +178,13 @@ namespace JC.CoreServices.AppServices
                 return new PagedResult<XJDataDto>();
 
             //查询巡检数据
+            var dbSet = _context.XJUser;
+            var query = dbSet.Where(item => !item.IsDeleted && item.XJModel == "账号").ToList();
+            var dbset_motorcade = _context.MotorCadeInfo;
+            var query_motorcade = dbset_motorcade.Where(x => !x.IsDeleted && query.Contains(dbSet.FirstOrDefault(z => z.Id == x.XJUserId)));
+
             var dbSet_XJData = _context.XJData;
-            var query_XJData = dbSet_XJData.Where(item => !item.IsDeleted);
+            var query_XJData = dbSet_XJData.Where(item => !item.IsDeleted && query_motorcade.Contains(dbset_motorcade.FirstOrDefault(x => x.Id == item.MotorCadeid)));
 
             if (filters.loginName.IsNotBlank())
             {
@@ -188,11 +225,14 @@ namespace JC.CoreServices.AppServices
             }
 
             var query_XJData_List = await query_XJData.OrderByDescending(item => item.CreateDateTime).ToListAsync();
-
             List<XJDataDto> query_XJDataDto_List = query_XJData_List.GroupBy(w => new { w.LoginName })
                 .Select(item => new XJDataDto
                 {
                     Id = item.FirstOrDefault().Id,
+                    XJDate = item.FirstOrDefault().XJDate,//上次巡检时间
+                    Gttime = item.Max(max => max.Gttime),//上次沟通时间
+                    Gttimestring = item.Max(max => max.Gttime) != null ? Convert.ToDateTime(item.Max(max => max.Gttime)).ToString("yyyy-MM-dd HH:mm") : "",
+                    OverdueState = item.FirstOrDefault(x => x.OverdueState == "超期") == null ?"未超期":"超期",
                     CostomerName = item.FirstOrDefault().CostomerName,//客户名称
                     CostomerLevel = item.FirstOrDefault().CostomerLevel,//客户级别
                     CostomerType = item.FirstOrDefault().CostomerType,//客户类型
@@ -204,6 +244,8 @@ namespace JC.CoreServices.AppServices
                     CarNum = item.Sum(su => su.CarNum),//需要维护车辆数和
                     NomaintainNum = item.Sum(su => long.Parse(su.NomaintainNum)),//未安排维护车辆数和
                     Business = item.FirstOrDefault().Business,//业务负责人
+                    XJAreaName = item.FirstOrDefault(x => x.XJAreaName != null && x.XJAreaName != "") == null ? "" : item.FirstOrDefault(x => x.XJAreaName != null && x.XJAreaName != "").XJAreaName,
+                    Area = item.FirstOrDefault(x => x.Area != null && x.Area != "") == null ? "" : item.FirstOrDefault(x => x.Area != null && x.Area != "").Area,
                 }).ToList();
 
             return new PagedResult<XJDataDto>
@@ -1248,7 +1290,7 @@ namespace JC.CoreServices.AppServices
                                                                     TerminalID = item1.TERMINALS_ID.ToString(),
                                                                     SimID = item1.SIM_ID.ToString(),
                                                                     CarNum = item1.DISPLAY_NAME.ToString(),
-                                                                    CarNumber = "",
+                                                                    CarNumber = item1.SELF_MADE_NUMBER,
                                                                     MotorCadeInfoId = item_MotorcadeInfo.Id,
                                                                     CBLId = "",
                                                                     YNAbnormal = "是",
@@ -1430,7 +1472,7 @@ namespace JC.CoreServices.AppServices
                                                     entity_CarAbnormal.TerminalID = item1.TERMINALS_ID.ToString();
                                                     entity_CarAbnormal.SimID = item1.SIM_ID.ToString();
                                                     entity_CarAbnormal.CarNum = item1.DISPLAY_NAME.ToString();
-                                                    entity_CarAbnormal.CarNumber = "";
+                                                    entity_CarAbnormal.CarNumber = item1.SELF_MADE_NUMBER;
                                                     entity_CarAbnormal.MotorCadeInfoId = item_MotorcadeInfo.Id;
                                                     entity_CarAbnormal.CBLId = "";
                                                     entity_CarAbnormal.YNAbnormal = YNAbnormal;
@@ -1455,7 +1497,7 @@ namespace JC.CoreServices.AppServices
                                                         TerminalID = item1.TERMINALS_ID.ToString(),
                                                         SimID = item1.SIM_ID.ToString(),
                                                         CarNum = item1.DISPLAY_NAME.ToString(),
-                                                        CarNumber = "",
+                                                        CarNumber = item1.SELF_MADE_NUMBER,
                                                         MotorCadeInfoId = item_MotorcadeInfo.Id,
                                                         CBLId = "",
                                                         YNAbnormal = YNAbnormal,

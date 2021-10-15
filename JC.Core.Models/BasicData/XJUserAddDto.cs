@@ -108,5 +108,11 @@ namespace JC.Core.Models
 
         public string AddId { get; set; }
 
+        /// <summary>
+        /// 巡检模式
+        /// </summary>
+        [Display(Name = "巡检模式")]
+        public string XJModel { get; set; }
+
     }
 }

@@ -72,6 +72,12 @@ namespace JC.Core.Data.Entity
         public int MaintainDays { get; set; }
 
         /// <summary>
+        /// 巡检模式
+        /// </summary>
+        [Description("巡检模式")]
+        public string XJModel { get; set; }
+
+        /// <summary>
         /// 客户类型
         /// </summary>
         public CostomerTypeEntity CostomerType { get; set; }

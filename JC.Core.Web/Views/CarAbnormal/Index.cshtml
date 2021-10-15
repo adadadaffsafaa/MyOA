@@ -261,12 +261,13 @@
             var config = {
                 title: '车辆数据列表',
                 url: '@Url.Action("GetListWithPager")/' + ID,
-                colNames: ['主键', '查看', '处理', '车牌号', '司机电话',/*'巡检时间',*/ '是否异常', '异常类型', '异常时间', '异常时长', '本次跟进情况', /*'前三次维护情况',*/ '备注'],
+                colNames: ['主键', '查看', '处理', '车牌号','自编号', '司机电话',/*'巡检时间',*/ '是否异常', '异常类型', '异常时间', '异常时长', '本次跟进情况', /*'前三次维护情况',*/ '备注'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Select', index: 'Select', width: 50, sortable: false },
                     { name: 'Cancel', index: 'Cancel', width: 50, sortable: false },
                     { name: 'carNum', index: 'carNum', width: 120 },
+                    { name: 'carNumber', index: 'carNumber', width: 120 },
                     { name: 'driverTel', index: 'driverTel', width: 120 },
                     //{ name: 'checkTime', index: 'checkTime', width: 160 },
                     { name: 'ynAbnormal', index: 'ynAbnormal', width: 70 },

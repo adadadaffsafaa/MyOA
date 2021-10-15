@@ -144,5 +144,10 @@ namespace JC.Core.Models
         [Display(Name = "是否超期")]
         public string OverdueState { get; set; }
 
+        /// <summary>
+        /// 创建时间
+        /// </summary>
+        public DateTime CreateDateTime { get; set; }
+
     }
 }

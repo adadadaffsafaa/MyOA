@@ -94,7 +94,8 @@ namespace JC.Core.Services.AppServices.XJData
                     TimeUnit = x.TimeUnit,
                     FollowUp = x.FollowUp,
                     QThreemaintain = x.QThreemaintain,
-                    Remarks = x.Remarks
+                    Remarks = x.Remarks,
+                    CarNumber = x.CarNumber
                 }).ToListAsync();
 
             if (String.IsNullOrEmpty(filters.sidx))
@@ -158,7 +159,7 @@ namespace JC.Core.Services.AppServices.XJData
 
             if (String.IsNullOrEmpty(filters.sidx))
             {
-                return await query.OrderByDescending(x => x.AbnormalDuration)
+                return await query.OrderByDescending(x => x.AbnormalDuration).OrderBy(x => x.MotorCadeInfoId)
                 .Select(x => new CarAbnormalDto
                 {
                     //前台显示的数据
@@ -175,7 +176,8 @@ namespace JC.Core.Services.AppServices.XJData
                     TimeUnit = x.TimeUnit,
                     FollowUp = x.FollowUp,
                     QThreemaintain = x.QThreemaintain,
-                    Remarks = x.Remarks
+                    Remarks = x.Remarks,
+                    CarNumber = x.CarNumber
                 }).PagingAsync(filters.page, filters.rows);
             }
             else
@@ -203,7 +205,8 @@ namespace JC.Core.Services.AppServices.XJData
                         TimeUnit = x.TimeUnit,
                         FollowUp = x.FollowUp,
                         QThreemaintain = x.QThreemaintain,
-                        Remarks = x.Remarks
+                        Remarks = x.Remarks,
+                        CarNumber = x.CarNumber
                     }).PagingAsync(filters.page, filters.rows);
                     }
                     else
@@ -225,7 +228,8 @@ namespace JC.Core.Services.AppServices.XJData
                         TimeUnit = x.TimeUnit,
                         FollowUp = x.FollowUp,
                         QThreemaintain = x.QThreemaintain,
-                        Remarks = x.Remarks
+                        Remarks = x.Remarks,
+                        CarNumber = x.CarNumber
                     }).PagingAsync(filters.page, filters.rows);
                     }
                 }
@@ -251,7 +255,8 @@ namespace JC.Core.Services.AppServices.XJData
                         TimeUnit = x.TimeUnit,
                         FollowUp = x.FollowUp,
                         QThreemaintain = x.QThreemaintain,
-                        Remarks = x.Remarks
+                        Remarks = x.Remarks,
+                        CarNumber = x.CarNumber
                     }).PagingAsync(filters.page, filters.rows);
                     }
                     else
@@ -274,7 +279,8 @@ namespace JC.Core.Services.AppServices.XJData
                             TimeUnit = x.TimeUnit,
                             FollowUp = x.FollowUp,
                             QThreemaintain = x.QThreemaintain,
-                            Remarks = x.Remarks
+                            Remarks = x.Remarks,
+                            CarNumber = x.CarNumber
                         }).PagingAsync(filters.page, filters.rows);
                     }
 

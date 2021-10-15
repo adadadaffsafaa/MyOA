@@ -51,7 +51,7 @@
                     <label class="col-sm-1 control-label">车百路账号：<span style="color:red">*</span></label>
                     <div class="col-sm-2">
                         <div class="input-group" style="padding-left: 0px;">
-                            <input asp-for="CBLAccount"  id="CBLAccount" class="form-control" placeholder="车百路账号" />
+                            <input asp-for="CBLAccount" id="CBLAccount" class="form-control" placeholder="车百路账号" />
                             @Html.HiddenFor(m => m.CBLId)
                             <span asp-validation-for="CBLAccount"></span>
                             <div class="input-group-btn">
@@ -64,13 +64,26 @@
                     </div>
                     <label class="col-sm-1 control-label">客户名称：<span style="color:red">*</span></label>
                     <div class="col-sm-2">
-                        <input asp-for="CostomerName"  id="CostomerName"  class="form-control" placeholder="客户名称" />
+                        <input asp-for="CostomerName" id="CostomerName" class="form-control" placeholder="客户名称" />
                         @*<span asp-validation-for="CustomerName"></span>*@
                     </div>
                     <label class="col-sm-1 control-label">客户类型：<span style="color:red">*</span></label>
                     <div class="col-sm-2">
                         <div class="input-group">
-                            <input asp-for="UserType" type="text"   id="UserType" class="input form-control" placeholder="客户类型" />
+                            <input asp-for="UserType" type="text" id="UserType" class="input form-control" placeholder="客户类型" />
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <label class="col-sm-1 control-label">巡检模式：<span style="color:red">*</span></label>
+                    <div class="col-sm-2">
+                        <div class="input-group">
+                            <input asp-for="XJModel" type="text" id="XJModel" class="input form-control" placeholder="巡检模式" />
                             <div class="input-group-btn">
                                 <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
                                     <span class="caret"></span>
@@ -298,6 +311,24 @@
         }
         return arr1
     }
+
+        //巡检模式
+        $("#XJModel").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "巡检模式" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=XJModel&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+            console.log(data);
+            console.log(data.id);
+
+        }).on('onUnsetSelectValue', function () {
+        });
 
 
         //客户类型

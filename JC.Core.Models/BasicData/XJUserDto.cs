@@ -131,5 +131,11 @@ namespace JC.Core.Models
         [Display(Name = "维护天数")]
         public int MaintainDays { get; set; }
 
+        /// <summary>
+        /// 巡检模式
+        /// </summary>
+        [Display(Name = "巡检模式")]
+        public string XJModel { get; set; }
+
     }
 }
