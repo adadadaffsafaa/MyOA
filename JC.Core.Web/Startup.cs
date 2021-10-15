@@ -193,6 +193,7 @@ namespace JC.Core.Web
             services.AddScoped<IXJDataService, XJDataService>();
             services.AddTransient<IXJTaskService, XJTaskService>();
             services.AddScoped<IXJDataSelectService, XJDataSelectService>();
+            services.AddScoped<IHistoryXJNormalService, HistoryXJNormalService>();
             services.AddScoped<IMaintainDataService, MaintainDataService>();
             services.AddScoped<IMaintainSelectService, MaintainSelectService>();
             services.AddScoped<ICarInfoService, CarInfoService>();

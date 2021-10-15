@@ -1667,5 +1667,48 @@ namespace JC.Core.Services.AppServices.XJData
             //大于0返回true，否则返回false
             return await _context.SaveChangesAsync() > 0;
         }
+
+        /// <summary>
+        /// 登记历史巡检正常车辆
+        /// </summary>s
+        /// <param name="id">ID</param>
+        /// <param name="userid">用户ID</param>
+        /// <returns></returns>
+        public async Task<bool> AddToHistoryXJNormal(string id, string userid)
+        {
+            var xjdataEntity = _context.XJData.FirstOrDefault(x => !x.IsDeleted && x.Id == id);
+            var dbSet = _context.HistoryXJNormal;
+            string user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == userid).LoginName;
+            HistoryXJNormalEntity entity = new HistoryXJNormalEntity();
+            var carsCount = _context.CarAbnormal.Where(item => !item.IsDeleted && item.XJDataID == id).Count();
+            var now = DateTime.Now;
+            bool flag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                if (null != xjdataEntity)
+                {
+                    entity.Id = Guid.NewGuid().ToString("N");
+                    entity.Creator = user;
+                    entity.CreateDateTime = now;
+                    entity.XJDateTime = now;
+                    entity.XJPerson = user;
+                    entity.CostomerName = xjdataEntity.CostomerName;
+                    entity.CostomerLevel = xjdataEntity.CostomerLevel;
+                    entity.CostomerType = xjdataEntity.CostomerType;
+                    entity.MotorCadeInfoName = xjdataEntity.MotorCadeName;
+                    entity.Account = xjdataEntity.LoginName;
+                    entity.CarsCount = carsCount;
+                    entity.XJSituation = "所有车辆正常";
+                    entity.XJAreaName = xjdataEntity.XJAreaName;
+                    xjdataEntity.Gttime = now;
+                }
+                dbSet.Add(entity);
+                flag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+
+            return flag;
+        }
     }
 }

@@ -57,6 +57,11 @@ namespace JC.Core.Web.Controllers.XJData
             var Edit = _userService.HasRightAsync(userid, recordurl1).Result;
             @ViewBag.Edit = Edit;
 
+            //无异常登记
+            var recordurl2 = string.Format("/{0}/{1}", "CarAbnormal", "normalRegister");
+            var NormalRegister = _userService.HasRightAsync(userid, recordurl2).Result;
+            @ViewBag.NormalRegister = NormalRegister;
+
             ViewBag.XJDataID = ID;
 
             return View();
@@ -74,6 +79,24 @@ namespace JC.Core.Web.Controllers.XJData
             ViewBag.XJDataID = ID;
 
             return View();
+        }
+
+        /// <summary>
+        /// 登记历史巡检正常车辆
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("巡检数据-登记历史巡检正常车辆")]
+        public async Task<bool> GetIDAddToHistoryXJNormal(string id)
+        {
+            var userid = User.Identity.GetLoginUserId();
+            if (!string.IsNullOrEmpty(id))
+            {
+                var result = await _CarAbnormalService.AddToHistoryXJNormal(id, userid);
+                return result;
+            }
+            return false;
         }
 
         /// <summary>
