@@ -418,7 +418,8 @@ namespace JC.Core.Web.Controllers.Api
                             Id = item.Id,
                             CarNum = item.CarNum,
                             thisDriverTel = mstr.Value,
-                            AbnormalType = item.AbnormalType
+                            AbnormalType = item.AbnormalType,
+                            Remarks = item.Remarks
                         };
                         _List.Add(ab);
                     }
@@ -430,6 +431,7 @@ namespace JC.Core.Web.Controllers.Api
                             CarNum = item_.CarNum,
                             AbnormalType = item_.AbnormalType,
                             thisDriverTel = item_.thisDriverTel,
+                            Remarks = item_.Remarks
                         };
                         _List.Add(ab);
                     }
@@ -443,7 +445,8 @@ namespace JC.Core.Web.Controllers.Api
                             Id = item.Id,
                             CarNum = item.CarNum,
                             thisDriverTel = item.thisDriverTel,
-                            AbnormalType = item.AbnormalType
+                            AbnormalType = item.AbnormalType,
+                            Remarks = item.Remarks
                         };
                         _List.Add(ab);
                     }
@@ -491,7 +494,8 @@ namespace JC.Core.Web.Controllers.Api
                             Id = item.Id,
                             CarNum = item.CarNum,
                             thisDriverTel = mstr.Value,
-                            AbnormalType = item.AbnormalType
+                            AbnormalType = item.AbnormalType,
+                            Remarks = item.Remarks
                         };
                         _List.Add(ab);
                     }
@@ -503,6 +507,7 @@ namespace JC.Core.Web.Controllers.Api
                             CarNum = item_.CarNum,
                             AbnormalType = item_.AbnormalType,
                             thisDriverTel = item_.thisDriverTel,
+                            Remarks = item_.Remarks
                         };
                         _List.Add(ab);
                     }
@@ -516,7 +521,8 @@ namespace JC.Core.Web.Controllers.Api
                             Id = item.Id,
                             CarNum = item.CarNum,
                             thisDriverTel = item.thisDriverTel,
-                            AbnormalType = item.AbnormalType
+                            AbnormalType = item.AbnormalType,
+                            Remarks = item.Remarks
                         };
                         _List.Add(ab);
                     }

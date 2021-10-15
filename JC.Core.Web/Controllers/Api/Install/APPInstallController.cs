@@ -169,7 +169,11 @@ namespace JC.Core.Web.Controllers.Api
                         InstallDto.CostomerNameAndCount = item_.Costomerunit + "(" + CKSimCount.Count() + ")";//单位+车数量
                         InstallDto.CostomerName = item_.CostomerName;//客户名称
                         InstallDto.ContactsPhone = item_.ContactTel;//联系人电话
-
+                        InstallDto.VehicleOwnerTel = item_.VehicleOwnerTel;//安装电话
+                        InstallDto.ContactTel = item_.ContactTel;//负责人电话
+                        InstallDto.InstallationMode = item_.InstallationMode;//安装模式
+                        InstallDto.InstallationStandard = item_.InstallationStandard;
+                        InstallDto.DispatchInstructions = item_.DispatchInstructions;
                         foreach (var item_CKSim in CKSimCount.OrderBy(x => x.installTime))
                         {
                             var bs = "";//用来辨识车辆的安装情况
@@ -245,6 +249,11 @@ namespace JC.Core.Web.Controllers.Api
                         InstallDto.CostomerNameAndCount = item_.Costomerunit + "(" + CKSimCount.Count() + ")";//单位+车数量
                         InstallDto.CostomerName = item_.CostomerName;//客户名称
                         InstallDto.ContactsPhone = item_.ContactTel;//联系人电话
+                        InstallDto.VehicleOwnerTel = item_.VehicleOwnerTel;//安装电话
+                        InstallDto.ContactTel = item_.ContactTel;//负责人电话
+                        InstallDto.InstallationMode = item_.InstallationMode;//安装模式
+                        InstallDto.InstallationStandard = item_.InstallationStandard;
+                        InstallDto.DispatchInstructions = item_.DispatchInstructions;
 
                         foreach (var item_CKSim in CKSimCount.OrderBy(x => x.installTime))
                         {

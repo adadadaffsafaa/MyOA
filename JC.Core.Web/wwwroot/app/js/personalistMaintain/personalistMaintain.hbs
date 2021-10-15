@@ -30,17 +30,17 @@
 
                             <div class="item-inner">
                                 <div class="item-title">{{carNum}}</div>
-								
-								<div class="item-after item-title"><a href="javascript:Callphone('{{thisDriverTel}}')" id="contactsPhone" class="item-link item-content">{{thisDriverTel}}</a></div>
-								
-								{{#if abnormalType}}
+
+                                <div class="item-after item-title"><a href="javascript:Callphone('{{thisDriverTel}}')" id="contactsPhone" class="item-link item-content">{{thisDriverTel}}</a></div>
+
+                                {{#if abnormalType}}
                                 <div class="item-after item-title">{{abnormalType}}</div>
-								{{else}}
-								<div class="item-after item-title">正常</div>
-								{{/if}}
+                                {{else}}
+                                <div class="item-after item-title">正常</div>
+                                {{/if}}
 
                                 {{#if this.id}}
-                                
+
                                 {{else}}
                                 <div class="chip color-red item-after">
                                     <div class="chip-label">
@@ -51,8 +51,13 @@
                                 </div>
                                 {{/if}}
 
+                            
                             </div>
                         </a>
+                        <div style="white-space: normal; word-break: break-all; overflow: hidden;font-size: 15px;padding-left: 10px;">
+                            {{remarks}}
+                            
+                        </div>
                 </li>
                 {{/each}}
 

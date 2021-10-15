@@ -326,6 +326,12 @@ namespace JC.Core.Models.Install
         public String followup { get; set; }
 
         /// <summary>
+        /// 派单说明
+        /// </summary>
+        [Display(Name = "派单说明")]
+        public String DispatchInstructions { get; set; }
+
+        /// <summary>
         /// 历史跟进情况
         /// </summary>
         [Display(Name = "历史跟进情况")]

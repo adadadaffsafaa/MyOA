@@ -1389,6 +1389,7 @@ namespace JC.Core.Services.AppServices.Install
                         entity.Historicalfollowup = dto.followup + "-" + username + "-" + DateTime.Now;
                     }
                 }
+                entity.DispatchInstructions = dto.DispatchInstructions;
                 boolFlag = await _context.SaveChangesAsync() > 0;
 
                 transaction.Commit();

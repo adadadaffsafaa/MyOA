@@ -50,5 +50,36 @@ namespace JC.Core.Models
         //配件集合
         public List<AppPartstDto> AppPartstList { get; set; }
 
+        /// <summary>
+        /// 安装电话
+        /// </summary>
+        [Display(Name = "安装电话")]
+        public String VehicleOwnerTel { get; set; }
+
+        /// <summary>
+        /// 负责人电话
+        /// </summary>
+        [Display(Name = "负责人电话")]
+        public String ContactTel { get; set; }
+
+        /// <summary>
+        /// 安装模式
+        /// </summary>
+        [Display(Name = "安装模式")]
+        public String InstallationMode { get; set; }
+
+        /// <summary>
+        /// 安装标准
+        /// </summary>
+        [Display(Name = "安装标准")]
+        public String InstallationStandard { get; set; }
+
+        /// <summary>
+        /// 派单说明
+        /// </summary>
+        [Display(Name = "派单说明")]
+        public String DispatchInstructions { get; set; }
+
+
     }
 }

@@ -25,10 +25,16 @@
                         <div class="block">
                             <table style="width:100%">
                                 <tr>
-                                    <td style="width:25%;font-size:19px;font-weight:bold">客户名：</td>
-                                    <td>{{costomerName}}</td>
-                                    <td style="width:25%;font-size:19px;font-weight:bold">联系人：</td>
-                                    <td><a href="javascript:Callphone('{{contactsPhone}}')"  id="contactsPhone" class="item-link item-content">{{contactsPhone}}</a></td>
+                                    <td style="width:35%;font-size:19px;font-weight:bold">安装电话：</td>
+                                    <td><a href="javascript:Callphone('{{vehicleOwnerTel}}')" id="contactsPhone" class="item-link item-content">{{vehicleOwnerTel}}</a></td>
+                                </tr>
+                                <tr>
+                                    <td style="width:35%;font-size:19px;font-weight:bold">负责人电话：</td>
+                                    <td><a href="javascript:Callphone('{{contactTel}}')" id="contactsPhone" class="item-link item-content">{{contactTel}}</a></td>
+                                </tr>
+                                <tr>
+                                    <td style="width:35%;font-size:19px;font-weight:bold;color: cornflowerblue;">{{installationMode}}</td>
+                                    <td style="width:35%;font-size:19px;font-weight:bold;color: cornflowerblue;">{{installationStandard}}</td>
                                 </tr>
                             </table>
                         </div>
@@ -37,14 +43,17 @@
                         {{#each appPartstList}}
                         <table style="width:100%">
                             <tr>
-                                <td style="width:25%;text-align:right">名称：</td>
+                                <td style="width:15%;text-align:right">名称：</td>
                                 <td style="width:25%;text-align:left">{{partsName}}</td>
                                 <td style="width:25%;text-align:right">数量：</td>
                                 <td style="width:25%;text-align:left">{{partsNum}}</td>
                             </tr>
                         </table>
                         {{/each}}
-
+                    <div class="block" style="white-space: normal; word-break: break-all; overflow: hidden;font-size: 15px;">
+                       {{dispatchInstructions}}</label>
+                        
+                    </div>
                     </div>
                 </li>
             </ul>

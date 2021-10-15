@@ -339,6 +339,12 @@ namespace JC.Core.Data.Entity.XJData
         public string followup { get; set; }
 
         /// <summary>
+        /// 派单说明
+        /// </summary>
+        [Description("派单说明")]
+        public string DispatchInstructions { get; set; }
+
+        /// <summary>
         /// 历史跟进情况
         /// </summary>
         [Description("历史跟进情况")]
