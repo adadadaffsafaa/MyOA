@@ -46,57 +46,58 @@
 
         @using (Html.BeginForm("Edit", "XJUser", FormMethod.Post, new { @class = "form-horizontal", id = "FromAddXJUser", onsubmit = "return checkData()" }))
         {
-            <div id="hei" class="hei">
-                <div class="form-group">
-                    <label class="col-sm-1 control-label">车百路账号：<span style="color:red">*</span></label>
-                    <div class="col-sm-2">
-                        <div class="input-group">
-                            <input asp-for="CBLAccount" class="form-control" readonly placeholder="车百路账号" />
-                            @Html.HiddenFor(m => m.CBLId)
-                            @Html.HiddenFor(m => m.Id)
-                            <span asp-validation-for="CBLAccount"></span>
-                            <div class="input-group-btn">
-                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
-                            </div>
+        <div id="hei" class="hei">
+            <div class="form-group">
+                <label class="col-sm-1 control-label">车百路账号：<span style="color:red">*</span></label>
+                <div class="col-sm-2">
+                    <div class="input-group">
+                        <input asp-for="CBLAccount" class="form-control" readonly placeholder="车百路账号" />
+                        @Html.HiddenFor(m => m.CBLId)
+                        @Html.HiddenFor(m => m.Id)
+                        <span asp-validation-for="CBLAccount"></span>
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
                         </div>
                     </div>
-                    <label class="col-sm-1 control-label">客户名称 ：<span style="color:red">*</span></label>
-                    <div class="col-sm-2">
-                        <input asp-for="CostomerName" class="form-control" placeholder="客户名称" />
-                        @*<span asp-validation-for="CustomerName"></span>*@
-                    </div>
+                </div>
+                <label class="col-sm-1 control-label">客户名称 ：<span style="color:red">*</span></label>
+                <div class="col-sm-2">
+                    <input asp-for="CostomerName" class="form-control" placeholder="客户名称" />
+                    @*<span asp-validation-for="CustomerName"></span>*@
+                </div>
 
-                    <label class="col-sm-1 control-label">客户类型：<span style="color:red">*</span></label>
-                    <div class="col-sm-2">
-                        <div class="input-group">
-                            <input asp-for="UserType" type="text" class="input form-control" placeholder="客户类型" />
-                            <div class="input-group-btn">
-                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <label class="col-sm-1 control-label">巡检模式：<span style="color:red">*</span></label>
-                    <div class="col-sm-2">
-                        <div class="input-group">
-                            <input asp-for="XJModel" type="text" class="input form-control" placeholder="巡检模式" />
-                            <div class="input-group-btn">
-                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
-                            </div>
+                <label class="col-sm-1 control-label">客户类型：<span style="color:red">*</span></label>
+                <div class="col-sm-2">
+                    <div class="input-group">
+                        <input asp-for="UserType" type="text" class="input form-control" placeholder="客户类型" />
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
                         </div>
                     </div>
                 </div>
 
 
+            </div>
+            <div class="form-group">
+                <label class="col-sm-1 control-label">巡检模式：<span style="color:red">*</span></label>
+                <div class="col-sm-2">
+                    <div class="input-group">
+                        <input asp-for="XJModel" type="text" class="input form-control" placeholder="巡检模式" />
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
                 <div class="form-group">
                     <label class="col-sm-1 control-label">客户级别：<span style="color:red">*</span></label>
                     <div class="col-sm-2">
@@ -124,7 +125,7 @@
                 <div class="form-group" hidden id="listb">
                     <label class="col-sm-1 control-label">截止时间：</label>
                     <div class="col-sm-2">
-                        <input  id="EndDate" name="EndDate"    value="@Model.EndDatestring"    class="input form-control" />
+                        <input id="EndDate" name="EndDate" value="@Model.EndDatestring" class="input form-control" />
                     </div>
                     <font style="color:#f00"><b>注意：新客户必须录入截止时间，提前一周【可设置】提醒客服联系客户调整服务标准</b></font>
                 </div>
@@ -155,7 +156,7 @@
                     <table id="table_list"></table>
                     <div id="pager_list" style="display:none"></div>
                 </div>
-                <input  value="" name="PostData" id="PostData" hidden="hidden"/>
+                <input value="" name="PostData" id="PostData" hidden="hidden" />
                 <input type="hidden" value="" name="CarData" id="CarData" />
             </div>
 
@@ -167,8 +168,8 @@
                 <button id="TJ-box" class="btn btn-info" type="submit"><i class="fa fa-floppy-o"></i>保 存</button>
                 <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
             </div>
-        }
-    </div>
+            }
+        </div>
 </div>
 @section styles{
     <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
