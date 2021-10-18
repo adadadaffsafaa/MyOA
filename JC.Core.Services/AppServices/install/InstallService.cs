@@ -1339,12 +1339,10 @@ namespace JC.Core.Services.AppServices.Install
                 {
                     cksiminfoentity.XTYNExamine = "已审核";//已审核
                 }
-                else
-                {
-                    cksiminfoentity.XTYNExamine = "未审核";//未审核
-                }
-
-
+                //else
+                //{
+                //    cksiminfoentity.XTYNExamine = "未审核";//未审核
+                //}
             }
 
 
