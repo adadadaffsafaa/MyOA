@@ -46,6 +46,8 @@ define(["app", "js/HistoryMaintainDataHome/HistoryMaintainDataHomeView", "jquery
             openIn: 'customModal',
             header: true,
             footer: true,
+            headerPlaceholder: '选择日期',
+            toolbarCloseText: '完成',
             rangePicker: true,//范围选择
         });
 
@@ -59,6 +61,8 @@ define(["app", "js/HistoryMaintainDataHome/HistoryMaintainDataHomeView", "jquery
             openIn: 'customModal',
             header: true,
             footer: true,
+            headerPlaceholder: '选择日期',
+            toolbarCloseText: '完成',
             rangePicker: true,//范围选择
         });
 
