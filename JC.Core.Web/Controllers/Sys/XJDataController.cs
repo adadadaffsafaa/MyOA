@@ -733,7 +733,14 @@ namespace JC.Core.Web.Controllers
             //cookie巡检区域不为空时
             if (XJAreaNameVar.IsNotBlank())
             {
-                filters.xJAreaName = XJAreaNameVar;
+                if (XJAreaNameVar == "全部")
+                {
+                    filters.xJAreaName = null;
+                }
+                else
+                {
+                    filters.xJAreaName = XJAreaNameVar;
+                }
             }
 
             var xjdata = await _xjdataService.SearchAsync(filters);
@@ -765,7 +772,14 @@ namespace JC.Core.Web.Controllers
             //cookie巡检区域不为空时
             if (XJAreaNameVar.IsNotBlank())
             {
-                filters.xJAreaName = XJAreaNameVar;
+                if (XJAreaNameVar == "全部")
+                {
+                    filters.xJAreaName = null;
+                }
+                else
+                {
+                    filters.xJAreaName = XJAreaNameVar;
+                }
             }
 
             var xjdata = await _xjdataService.SearchAsync_GrounpBy(filters);

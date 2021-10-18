@@ -521,7 +521,14 @@ namespace JC.Core.Web.Controllers
             //cookie巡检区域不为空时
             if (XJAreaNameVar.IsNotBlank())
             {
-                filters.xJAreaName = XJAreaNameVar;
+                if(XJAreaNameVar == "全部")
+                {
+                    filters.xJAreaName = null;
+                }
+                else
+                {
+                    filters.xJAreaName = XJAreaNameVar;
+                }
             }
 
 

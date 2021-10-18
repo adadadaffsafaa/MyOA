@@ -275,7 +275,14 @@ namespace JC.Core.Web.Controllers
             //cookie巡检区域不为空时
             if (XJAreaNameVar.IsNotBlank())
             {
-                xJAreaName = XJAreaNameVar;
+                if (XJAreaNameVar == "全部")
+                {
+                    xJAreaName = null;
+                }
+                else
+                {
+                    xJAreaName = XJAreaNameVar;
+                }
             }
 
             var InstallData = _context.Install.Where(x => !x.IsDeleted).ToList();
