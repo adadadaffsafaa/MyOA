@@ -65,7 +65,9 @@
             <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
             <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
             <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
-
+            &nbsp;&nbsp;&nbsp;
+            <span id="calculateSum">
+            </span>
         </div>
         <div id="loading">
             <img src="~/img/loading.gif">
@@ -199,10 +201,27 @@
                 ptStartTime: $("#ptStartTime").val(),
                 ptStartTime_end: $("#ptStartTime_end").val(),
                 ordertime: $("#ordertime").val(),
-                ordertime_end: $("#ordertime_end").val(),
-
+                ordertime_end: $("#ordertime_end").val()
             };
             XPage.Search(json);
+            common.calculateSum('HistoryInstall', json);
+        }
+
+        //获取搜索内容
+        function getJsonData() {
+            var json = {
+                keywords: $("#txtSearchKey").val(),
+                bussiness: $("#bussiness").val(),
+                costomerunit: $("#costomerunit").val(),
+                costomerName: $("#costomerName").val(),
+                costomerType: $("#costomerType").val(),
+                installArea: $("#installArea").val(),
+                ptStartTime: $("#ptStartTime").val(),
+                ptStartTime_end: $("#ptStartTime_end").val(),
+                ordertime: $("#ordertime").val(),
+                ordertime_end: $("#ordertime_end").val()
+            };
+            return json;
         }
 
          function Exprot() { //导出
@@ -393,6 +412,7 @@
             JucheapGrid.Load(config);
             $("#btnSearch").bind("click", searchData);
             $("#table_list").setGridHeight($(window).height() * 0.7);
+            common.calculateSum('HistoryInstall', getJsonData());
              var add = '@ViewBag.AddRight'
             if (add == "False") {
                 $("#btnAdd").hide();

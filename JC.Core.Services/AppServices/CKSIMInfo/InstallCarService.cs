@@ -203,11 +203,80 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
         }
 
         /// <summary>
-        /// 分页搜索
+        /// 计算计划/实际安装数量合计
         /// </summary>
         /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
-        public async Task<PagedResult<InstallDto>> SearchAsynchistory(InstallFilters filters)
+        public async Task<string> CalculateSumByFilters(InstallFilters filters)
+        {
+            var resultStr = "";
+            var query = _context.Install.Where(item => !item.IsDeleted && item.Iscomplete == "是");
+
+            if (filters.bussiness.IsNotBlank())
+            {
+                query = query.Where(x => x.Bussiness.Contains(filters.bussiness));
+            }
+            if (filters.costomerunit.IsNotBlank())
+            {
+                query = query.Where(x => x.Costomerunit.Contains(filters.costomerunit));
+            }
+            if (filters.costomerName.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerName.Contains(filters.costomerName));
+            }
+            if (filters.costomerType.IsNotBlank())
+            {
+                var type_costomerType = await _context.Type.FirstOrDefaultAsync(m => m.Id == filters.costomerType);
+                query = query.Where(x => x.CostomerType.Contains(type_costomerType.TypeName));
+            }
+
+            if (filters.installArea.IsNotBlank())
+            {
+                var type_areaName = await _context.DistributionArea.FirstOrDefaultAsync(m => m.Id == filters.installArea);
+                query = query.Where(x => x.InstallArea.Contains(type_areaName.AreaName));
+            }
+            if (filters.ptStartTime != null)
+            {
+                query = query.Where(x => x.PtStartTime >= filters.ptStartTime);
+            }
+            if (filters.ptStartTime_end != null)
+            {
+                DateTime aa = new DateTime();
+                aa = DateTime.Parse(filters.ptStartTime_end.ToString());
+                aa = aa.AddHours(23);
+                aa = aa.AddMinutes(59);
+                aa = aa.AddSeconds(59);
+                query = query.Where(x => x.PtStartTime <= aa);
+            }
+            if (filters.ordertime != null)
+            {
+                query = query.Where(x => x.Ordertime >= filters.ordertime);
+            }
+            if (filters.ordertime_end != null)
+            {
+                DateTime aa = new DateTime();
+                aa = DateTime.Parse(filters.ordertime_end.ToString());
+                aa = aa.AddHours(23);
+                aa = aa.AddMinutes(59);
+                aa = aa.AddSeconds(59);
+                query = query.Where(x => x.Ordertime <= aa);
+            }
+
+            var result = await query.ToListAsync();
+            if (null != result && result.Count > 0)
+            {
+                resultStr += "  计划安装数量合计：" + "<font style='color:#f00;'>" + result.Select(x => x.PlanInstalledQuantity).Sum() + "</font>";
+                resultStr += " &nbsp;&nbsp; 实际安装数量合计：" + "<font style='color:#f00;'>"+ result.Select(x => x.InstalledQuantity).Sum()+ "</font>";
+            }
+            return resultStr;
+        }
+
+            /// <summary>
+            /// 分页搜索
+            /// </summary>
+            /// <param name="filters">查询过滤参数</param>
+            /// <returns></returns>
+            public async Task<PagedResult<InstallDto>> SearchAsynchistory(InstallFilters filters)
         {
             if (filters == null)
                 return new PagedResult<InstallDto>(1, 0);
