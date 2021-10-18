@@ -61,8 +61,10 @@
             <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
                 <i class="fa fa-dedent"></i><span class="bold">删除</span>
             </button>
+            &nbsp;&nbsp;&nbsp;
+            <span id="calculateSum">
+            </span>
         </div>
-
         <div id="SelectDiv" style="display: none;">
             <table>
                 <tr>
@@ -79,7 +81,7 @@
                     </td>
                     <td align="right"> 佳创号/车牌：</td>
                     <td><input style="background-color: #ffffff;width:150px" id="carnum" name="carnum" type="text" class="input form-control" placeholder="" /></td>
-                    
+
                 </tr>
                 <tr>
                     <td align="right"> 业务负责人：</td>
@@ -117,7 +119,7 @@
                     </td>
                     <td style="text-align:center"> 至</td>
                     <td><input id="ordertime_end" type="text" style="width:150px" class="input form-control" /></td>
-                    
+
                 </tr>
                 <tr>
                     <td align="right"> 车架号：</td>
@@ -376,6 +378,28 @@
 
             };
             XPage.Search(json);
+            common.calculateSum('Install', json);
+        }
+
+        function getJsonData() {
+            var json = {
+                keywords: $("#txtSearchKey").val(),
+                bussiness: $("#bussiness").val(),
+                costomerunit: $("#costomerunit").val(),
+                costomerName: $("#costomerName").val(),
+                costomerType: $("#costomerType").val(),
+                isdistributeLeaflets: $("#isdistributeLeaflets").val(),
+                installArea: $("#installArea").val(),
+                startInstallationTime: $("#startInstallationTime").val(),
+                startInstallationTime_end: $("#startInstallationTime_end").val(),
+                ordertime: $("#ordertime").val(),
+                ordertime_end: $("#ordertime_end").val(),
+                carnum: $("#carnum").val(),
+                equipmentid: $("#equipmentID").val(),
+                framenumber: $("#framenumber").val(),
+                iscomplete: $("#iscomplete").val(),
+            };
+            return json;
         }
 
 
@@ -564,6 +588,7 @@
 
             $("#btnSearch").bind("click", searchData);
             $("#table_list").setGridHeight($(window).height() * 0.72);
+            common.calculateSum('Install', getJsonData());
 
              var add = '@ViewBag.AddRight'
             if (add == "False") {
