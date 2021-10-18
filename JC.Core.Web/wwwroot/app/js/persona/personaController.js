@@ -86,6 +86,8 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
             openIn: 'customModal',
             header: true,
             footer: true,
+            headerPlaceholder: '选择日期',
+            toolbarCloseText: '完成',
             rangePicker: false,//范围选择
             //dateFormat: 'MM dd yyyy',
             on: {
