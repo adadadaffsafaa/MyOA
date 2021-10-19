@@ -29,7 +29,14 @@ namespace JC.Core.Interfaces.CKSIMInfo
         /// </summary>
         /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
-        Task<PagedResult<InstallCKSIMInfoDto>> SearchAsync(CKSIMInfoFilters filters); 
+        Task<PagedResult<InstallCKSIMInfoDto>> SearchAsync(CKSIMInfoFilters filters);
+
+        // <summary>
+        /// 计算计划/实际安装数量合计
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<string> CalculateSumByFilters(InstallFilters filters);
 
         /// <summary>
         /// 分页搜索
@@ -37,8 +44,6 @@ namespace JC.Core.Interfaces.CKSIMInfo
         /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
         Task<PagedResult<InstallDto>> SearchAsynchistory(InstallFilters filters);
-
-       
 
         /// <summary>
         /// 根据主键查询模型

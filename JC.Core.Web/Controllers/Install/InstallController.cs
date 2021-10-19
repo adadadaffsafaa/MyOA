@@ -148,6 +148,18 @@ namespace JC.Core.Web.Controllers
             return View(new CKSIMInfoAddDto());
         }
 
+        /// <summary>
+        /// 计算计划/实际安装数量合计
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("安装管理控制器--计算计划/实际安装数量合计")]
+        public async Task<IActionResult> CalculateSumByFilters([FromBody] InstallFilters filters)
+        {
+            var result = await _InstallService.CalculateSumByFilters(filters).ConfigureAwait(false);
+            return Json(result);
+        }
 
         /// <summary>
         /// 查看

@@ -312,10 +312,18 @@ namespace JC.Core.Services.AppServices.RoutineTask
                 var type_taskType = await _context.Type.FirstOrDefaultAsync(m => m.Id == filters.taskType);
                 query = query.Where(x => x.TaskType.Contains(type_taskType.TypeName));
             }
-            if (filters.customerHandleState.IsNotBlank())
+            if (filters.customerHandleState.IsNotBlank() && filters.customerHandleState != "全部")
             {
                 query = query.Where(x => x.CustomerHandleState.Contains(filters.customerHandleState));
+                if (filters.customerHandleState != "已处理")
+                {
+                    query = query.Where(x => !x.CustomerHandleState.Contains("已处理"));
+                }
+            }else if(!filters.customerHandleState.IsNotBlank())
+            {
+                query = query.Where(x => !x.CustomerHandleState.Contains("已处理"));
             }
+
             if (filters.financeHandleState.IsNotBlank())
             {
                 query = query.Where(x => x.FinanceHandleState.Contains(filters.financeHandleState));

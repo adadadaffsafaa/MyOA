@@ -1339,12 +1339,10 @@ namespace JC.Core.Services.AppServices.Install
                 {
                     cksiminfoentity.XTYNExamine = "已审核";//已审核
                 }
-                else
-                {
-                    cksiminfoentity.XTYNExamine = "未审核";//未审核
-                }
-
-
+                //else
+                //{
+                //    cksiminfoentity.XTYNExamine = "未审核";//未审核
+                //}
             }
 
 
@@ -1640,11 +1638,124 @@ namespace JC.Core.Services.AppServices.Install
         }
 
         /// <summary>
-        /// 根据主键查询模型
+        /// 计算计划/实际安装数量合计
         /// </summary>
-        /// <param name="id">主键</param>
+        /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
-        public async Task<InstallDto> FindAsync(string id)
+        public async Task<string> CalculateSumByFilters(InstallFilters filters)
+        {
+            var resultStr = "";
+            var query = _context.Install.Where(item => !item.IsDeleted && item.Iscomplete != "是");
+
+            if (filters.keywords.IsNotBlank())
+            {
+                query = query.Where(x => x.Id.Contains(filters.keywords));
+            }
+            if (filters.carNum.IsNotBlank())
+            {
+                var CKSIMInfo_InstallID = (from c in _context.CKSIMInfo where !c.IsDeleted && c.CarNum == filters.carNum select c.InstallID).ToArray();
+                query = query.Where(x => CKSIMInfo_InstallID.Contains(x.Id));
+            }
+            if (filters.equipmentID.IsNotBlank())
+            {
+                var CKSIMInfo_InstallID1 = (from c in _context.CKSIMInfo where !c.IsDeleted && c.EquipmentID == filters.equipmentID select c.InstallID).ToArray();
+                query = query.Where(x => CKSIMInfo_InstallID1.Contains(x.Id));
+
+            }
+            if (filters.FrameNumber.IsNotBlank())
+            {
+                var CKSIMInfo_InstallID2 = (from c in _context.CKSIMInfo where !c.IsDeleted && c.FrameNumber == filters.FrameNumber select c.InstallID).ToArray();
+
+                query = query.Where(x => CKSIMInfo_InstallID2.Contains(x.Id));
+
+            }
+            if (filters.bussiness.IsNotBlank())
+            {
+                query = query.Where(x => x.Bussiness.Contains(filters.bussiness));
+            }
+            if (filters.costomerunit.IsNotBlank())
+            {
+                query = query.Where(x => x.Costomerunit.Contains(filters.costomerunit));
+            }
+            if (filters.costomerName.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerName.Contains(filters.costomerName));
+            }
+            if (filters.costomerType.IsNotBlank())
+            {
+                var type_costomerType = await _context.Type.FirstOrDefaultAsync(m => m.Id == filters.costomerType);
+                query = query.Where(x => x.CostomerType.Contains(type_costomerType.TypeName));
+            }
+            if (filters.isdistributeLeaflets.IsNotBlank())
+            {
+                query = query.Where(x => x.IsdistributeLeaflets.Contains(filters.isdistributeLeaflets));
+            }
+            if (filters.xJAreaName.IsNotBlank())
+            {
+                query = query.Where(x => x.xJAreaName == filters.xJAreaName);
+            }
+            if (filters.installArea.IsNotBlank())
+            {
+                var type_areaName = await _context.DistributionArea.FirstOrDefaultAsync(m => m.Id == filters.installArea);
+                query = query.Where(x => x.InstallArea.Contains(type_areaName.AreaName));
+            }
+            if (filters.startInstallationTime != null)
+            {
+                query = query.Where(x => x.StartInstallationTime >= filters.startInstallationTime);
+            }
+            if (filters.startInstallationTime_end != null)
+            {
+                DateTime aa = new DateTime();
+                aa = DateTime.Parse(filters.startInstallationTime_end.ToString());
+                aa = aa.AddHours(23);
+                aa = aa.AddMinutes(59);
+                aa = aa.AddSeconds(59);
+
+                query = query.Where(x => x.StartInstallationTime <= aa);
+            }
+            if (filters.ordertime != null)
+            {
+
+
+                query = query.Where(x => x.Ordertime >= filters.ordertime);
+            }
+            if (filters.ordertime_end != null)
+            {
+                DateTime aa = new DateTime();
+                aa = DateTime.Parse(filters.ordertime_end.ToString());
+                aa = aa.AddHours(23);
+                aa = aa.AddMinutes(59);
+                aa = aa.AddSeconds(59);
+
+
+                query = query.Where(x => x.Ordertime <= aa);
+            }
+            //是否查阅
+            if (filters.YNConsult == "未阅")
+            {
+                query = query.Where(x => x.YNConsult == filters.YNConsult);
+            }
+            //数量是否异常
+            if (filters.NumberYNAbnormal == "数量异常")
+            {
+                query = query.Where(x => x.NumberYNAbnormal == filters.NumberYNAbnormal);
+            }
+
+            var result = await query.ToListAsync();
+            if (null != result && result.Count > 0)
+            {
+                resultStr += "  计划安装数量合计：" + "<font style='color:#f00;'>" + result.Select(x => x.PlanInstalledQuantity).Sum() + "</font>";
+                resultStr += " &nbsp;&nbsp; 实际安装数量合计：" + "<font style='color:#f00;'>" + result.Select(x => x.InstalledQuantity).Sum() + "</font>";
+            }
+            return resultStr;
+        }
+
+            /// <summary>
+            /// 根据主键查询模型
+            /// </summary>
+            /// <param name="id">主键</param>
+            /// <returns></returns>
+            public async Task<InstallDto> FindAsync(string id)
         {
             var entity = await _context.Install.FirstOrDefaultAsync(u => u.Id == id);
             var dto = _mapper.Map<InstallEntity, InstallDto>(entity);
