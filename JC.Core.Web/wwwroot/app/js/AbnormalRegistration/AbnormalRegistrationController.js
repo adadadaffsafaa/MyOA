@@ -2,6 +2,10 @@ define(["app", "js/AbnormalRegistration/AbnormalRegistrationView", "js/AbnormalR
 
     var $$ = Dom7;
 
+    //照片
+    var photo = null
+
+
     //定义点击按钮
     var bindings = [{
         //更新Update按钮
@@ -21,7 +25,13 @@ define(["app", "js/AbnormalRegistration/AbnormalRegistrationView", "js/AbnormalR
         event: 'click',
         handler: GetTime
     },
-    ];
+    {
+        //上传图片
+        element: '.uploadimage',
+        event: 'change',
+        handler: upload
+    },
+];
 
     //初始化
     function init(query) {
@@ -211,6 +221,23 @@ define(["app", "js/AbnormalRegistration/AbnormalRegistrationView", "js/AbnormalR
         //});
 
     }
+
+    //上传图片
+    function upload(upload_id, preview_id) {
+        upload_id = '#upload_image';
+        preview_id = '#customer_image';
+        debugger
+        var $upload = document.querySelector(upload_id);
+        var $preview = document.querySelector(preview_id);
+        var file = $upload.files[0];
+        var reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = function (e) {
+            //获取照片,并设置给预览div呈现
+            photo = e.target.result //获取图片内容：base64字符串
+            $preview.setAttribute("src", photo);
+        };
+    };
 
 
 

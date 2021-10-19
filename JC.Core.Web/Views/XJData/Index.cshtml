@@ -58,15 +58,20 @@
 <div class="clear"></div>
 <div class="wrapper-content">
     <div class="ibox-content">
-        <div class="tool-div">
+        <div class="tool-div layui-form">
             <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
             @*<button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="~/images/tianjia.png">添加</button>*@
             <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
             <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot1()"><i class="fa fa-upload"></i> 导出</button>
             @*<button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
-                    <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
-                </button>*@
-
+            <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
+        </button>*@
+            
+               
+                    <input type="radio" checked="checked" id="OderByCD" name="OderBy" title="车队巡检模式">
+                    <input type="radio" id="OderByZH" name="OderBy" title="账号巡检模式">
+               
+           
         </div>
 
         <div id="SelectDiv" style="display: none;">
@@ -130,13 +135,7 @@
                     </td>
                 </tr>
             </table>
-        </div>
-        <form class="layui-form">
-            <div style="margin-top:10px">
-                <input type="radio" checked="checked" id="OderByCD" name="OderBy" title="车队巡检模式">
-                <input type="radio" id="OderByZH" name="OderBy" title="账号巡检模式">
-            </div>
-        </form>
+        </div>        
         <div class="ThreeUpdate">
             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;本次巡检时间：<font id="bcxjsj" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;总车辆数：<font id="SumNum" style="color:#f00;">59</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;正常车辆数：<font id="NormalNum" style="color:#f00;">57</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;异常车辆数：<font id="AbnormalNum" style="color:#f00;">2</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;异常未处理：<font id="ProcessNum" style="color:#f00;">2</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;需要维护：<font id="NeedMaintainNum" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;未安排维护：<font id="NoMaintinaNum" style="color:#f00;"></font>
         </div>

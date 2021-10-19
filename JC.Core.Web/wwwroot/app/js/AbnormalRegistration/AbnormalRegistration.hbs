@@ -89,12 +89,12 @@
                             <input type="date" placeholder="选择日期" id="NexTimeOfAppointment" name="NexTimeOfAppointment" />
                         </div>
                         <!--<div class="item-content item-input">
-                            <div class="item-inner">
-                                <div class="item-input-wrap GetTimeBtn">
-                                    <input type="date" placeholder="选择日期" id="NexTimeOfAppointment" name="NexTimeOfAppointment" />
-                                </div>
-                            </div>
-                        </div>-->
+                <div class="item-inner">
+                    <div class="item-input-wrap GetTimeBtn">
+                        <input type="date" placeholder="选择日期" id="NexTimeOfAppointment" name="NexTimeOfAppointment" />
+                    </div>
+                </div>
+            </div>-->
                     </div>
                 </li>
 
@@ -102,8 +102,19 @@
                     <div class="item-inner">
                         <div class="item-title item-label">拍照</div>
                         <div class="item-input-wrap">
-                            <input id="TechnicalProposal" name="TechnicalProposal" type="text" placeholder="技术建议">
-                            <span class="input-clear-button"></span>
+                            <input id="upload_image" type="file" name="upload_image" accept="image/*"
+                                   capture="camera" required validate data-error-message="请上传登记图片!"
+                                   class="uploadimage" />
+                        </div>
+                    </div>
+                </li>
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">照片预览</div>
+                        <div class="item-input-wrap">
+                            <img class="lazy lazy-fade-in" id="customer_image"
+
+                                 style="width:80%;text-align:center;">
                         </div>
                     </div>
                 </li>

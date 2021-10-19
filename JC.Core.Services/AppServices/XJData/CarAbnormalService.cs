@@ -171,7 +171,7 @@ namespace JC.Core.Services.AppServices.XJData
                     AbnormalDate = x.AbnormalDate,
                     AbnormalDateString = Convert.ToDateTime(x.AbnormalDate).ToString("yyyy-MM-dd H:mm"),
                     AbnormalDuration = x.AbnormalDuration,//异常时长
-                    //AbnormalDurationString = x.AbnormalDuration.ToString() + x.TimeUnit,
+                    MotorCadeName = x.MotorCadeInfo.MotorCadeName,
                     //AbnormalDurationString = (x.AbnormalDuration == 0) ? "" : DateTime.Now.Subtract(x.AbnormalDate.Value).Days.ToString() + "天" + DateTime.Now.Subtract(x.AbnormalDate.Value).Hours.ToString() + "小时" + DateTime.Now.Subtract(x.AbnormalDate.Value).Minutes.ToString() + "分钟",
                     TimeUnit = x.TimeUnit,
                     FollowUp = x.FollowUp,
@@ -200,7 +200,7 @@ namespace JC.Core.Services.AppServices.XJData
                         AbnormalDate = x.AbnormalDate,
                         AbnormalDateString = Convert.ToDateTime(x.AbnormalDate).ToString("yyyy-MM-dd H:mm"),
                         AbnormalDuration = x.AbnormalDuration,//异常时长
-                        //AbnormalDurationString = x.AbnormalDuration.ToString() + x.TimeUnit,
+                        MotorCadeName = x.MotorCadeInfo.MotorCadeName,
                         //AbnormalDurationString = (x.AbnormalDuration == 0) ? "" : DateTime.Now.Subtract(x.AbnormalDate.Value).Days.ToString() + "天" + DateTime.Now.Subtract(x.AbnormalDate.Value).Hours.ToString() + "小时" + DateTime.Now.Subtract(x.AbnormalDate.Value).Minutes.ToString() + "分钟",
                         TimeUnit = x.TimeUnit,
                         FollowUp = x.FollowUp,
@@ -223,7 +223,7 @@ namespace JC.Core.Services.AppServices.XJData
                         AbnormalDate = x.AbnormalDate,
                         AbnormalDateString = Convert.ToDateTime(x.AbnormalDate).ToString("yyyy-MM-dd H:mm"),
                         AbnormalDuration = x.AbnormalDuration,//异常时长
-                        //AbnormalDurationString = x.AbnormalDuration.ToString() + x.TimeUnit,
+                        MotorCadeName = x.MotorCadeInfo.MotorCadeName,
                         //AbnormalDurationString = (x.AbnormalDuration == 0) ? "" : DateTime.Now.Subtract(x.AbnormalDate.Value).Days.ToString() + "天" + DateTime.Now.Subtract(x.AbnormalDate.Value).Hours.ToString() + "小时" + DateTime.Now.Subtract(x.AbnormalDate.Value).Minutes.ToString() + "分钟",
                         TimeUnit = x.TimeUnit,
                         FollowUp = x.FollowUp,
@@ -250,7 +250,7 @@ namespace JC.Core.Services.AppServices.XJData
                         AbnormalDate = x.AbnormalDate,
                         AbnormalDateString = Convert.ToDateTime(x.AbnormalDate).ToString("yyyy-MM-dd H:mm"),
                         AbnormalDuration = x.AbnormalDuration,//异常时长
-                        //AbnormalDurationString = x.AbnormalDuration.ToString() + x.TimeUnit,
+                        MotorCadeName = x.MotorCadeInfo.MotorCadeName,
                         //AbnormalDurationString = (x.AbnormalDuration == 0) ? "" : DateTime.Now.Subtract(x.AbnormalDate.Value).Days.ToString() + "天" + DateTime.Now.Subtract(x.AbnormalDate.Value).Hours.ToString() + "小时" + DateTime.Now.Subtract(x.AbnormalDate.Value).Minutes.ToString() + "分钟",
                         TimeUnit = x.TimeUnit,
                         FollowUp = x.FollowUp,
@@ -274,8 +274,8 @@ namespace JC.Core.Services.AppServices.XJData
                             AbnormalDate = x.AbnormalDate,
                             AbnormalDateString = Convert.ToDateTime(x.AbnormalDate).ToString("yyyy-MM-dd H:mm"),
                             AbnormalDuration = x.AbnormalDuration,//异常时长
-                                                                  //AbnormalDurationString = x.AbnormalDuration.ToString() + x.TimeUnit,
-                                                                  //AbnormalDurationString = (x.AbnormalDuration == 0) ? "" : DateTime.Now.Subtract(x.AbnormalDate.Value).Days.ToString() + "天" + DateTime.Now.Subtract(x.AbnormalDate.Value).Hours.ToString() + "小时" + DateTime.Now.Subtract(x.AbnormalDate.Value).Minutes.ToString() + "分钟",
+                            MotorCadeName = x.MotorCadeInfo.MotorCadeName,
+                            //AbnormalDurationString = (x.AbnormalDuration == 0) ? "" : DateTime.Now.Subtract(x.AbnormalDate.Value).Days.ToString() + "天" + DateTime.Now.Subtract(x.AbnormalDate.Value).Hours.ToString() + "小时" + DateTime.Now.Subtract(x.AbnormalDate.Value).Minutes.ToString() + "分钟",
                             TimeUnit = x.TimeUnit,
                             FollowUp = x.FollowUp,
                             QThreemaintain = x.QThreemaintain,
