@@ -86,6 +86,7 @@ define(["app", "js/AbnormalRegistration/AbnormalRegistrationView", "js/AbnormalR
             var ajaxUrl = app.postUrl + 'AppMaintainData/AddAbnormalRecord';
 
             var AbnormalSituation = $('input:radio[name="AbnormalSituation"]:checked').val();//选中异常情况
+            var formdata = $("#AbnormalRegistrationForm").serialize() + "&Image=" + photo;
             if (AbnormalType == "客户") {
                 console.log("客户异常情况：" + AbnormalSituation);
                 if (AbnormalSituation == undefined || AbnormalSituation == "没按时到达地点" || AbnormalSituation == "配件不齐全" || AbnormalSituation == "型号不匹配" || AbnormalSituation == "车坏" || AbnormalSituation == "技术故障难点") {
@@ -95,7 +96,7 @@ define(["app", "js/AbnormalRegistration/AbnormalRegistrationView", "js/AbnormalR
 
                     app.f7.request({
                         url: ajaxUrl,
-                        data: $("#AbnormalRegistrationForm").serialize(),
+                        data: formdata,
                         method: "Post",
                         async: false,//必须要同步，而不是异步
                         error: function (xhr, status) {
@@ -224,7 +225,7 @@ define(["app", "js/AbnormalRegistration/AbnormalRegistrationView", "js/AbnormalR
 
     //上传图片
     function upload(upload_id, preview_id) {
-        upload_id = '#upload_image';
+        upload_id = '#Image';
         preview_id = '#customer_image';
         debugger
         var $upload = document.querySelector(upload_id);

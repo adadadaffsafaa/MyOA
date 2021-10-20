@@ -13,6 +13,7 @@ define(['app'], function (app) {
 		this.NexTimeOfAppointment = values['NexTimeOfAppointment'] || '';//下次预约时间
 		this.TechnicalProposal = values['TechnicalProposal'] || '';//技术建议
 		this.GPSAddress = values['GPSAddress'] || '';//定位地址
+		this.Image = values['Image'] || '';//定位地址
 		
     }
 
