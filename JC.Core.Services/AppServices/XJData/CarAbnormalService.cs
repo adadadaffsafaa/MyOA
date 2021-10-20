@@ -331,6 +331,33 @@ namespace JC.Core.Services.AppServices.XJData
             //车队表
             if (entity != null)
             {
+                var dbSet = _context.HistoryXJData;
+                var historyXJDataEntity = dbSet.FirstOrDefault(item => !item.IsDeleted && item.CarNum == entity.CarNum);
+                if(null != historyXJDataEntity)
+                {
+                    string mess = historyXJDataEntity.connectMess;
+                    string[] messArrary = mess.TrimEnd().Split("\r\n");
+                    int len = messArrary.Length;
+                    List<string> list = new();
+                    //取历史异常巡检数据“沟通情况”后3条
+                    string followUp = "";
+                    if (len > 3)
+                    {
+                        int i = len - 3;
+                        do
+                        {
+                            list.Add(messArrary[i]);
+                            i++;
+                        } while (i < len);
+                        followUp = list.Join("\r\n");
+                    }
+                    else
+                    {
+                        followUp = historyXJDataEntity.connectMess;
+                    }
+                    dto.FollowUp = followUp;
+                }
+                
                 var entity_MotorCadeInfo = await _context.MotorCadeInfo.FirstOrDefaultAsync(u => u.Id == entity.MotorCadeInfoId);
                 var entity_XJUser = await _context.XJUser.FirstOrDefaultAsync(u => u.Id == entity_MotorCadeInfo.XJUserId);
                 var entity_XJdata = await _context.XJData.FirstOrDefaultAsync(u => u.Id == entity.XJDataID);
