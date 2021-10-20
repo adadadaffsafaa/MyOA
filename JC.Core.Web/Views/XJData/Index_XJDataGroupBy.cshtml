@@ -42,6 +42,7 @@
                     <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
                     <button type="button" class="btn btn-info " onclick="AllProcess()"><i class="fa fa-paste"></i> 批量处理</button>
                     <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
+                    <button id="normalRegister" type="button" class="btn btn-info" onclick="Register()"><i class="fa fa-pencil-square"></i> 无异常登记</button>
                     &nbsp;&nbsp;<font style="color:#f00;"><b>注意：打开此页面需获取车百路最新数据</b></font>
                 </div>
 
@@ -201,7 +202,7 @@
               filters.abnormalFLg = $("#abnormalFLg").val();
               filters.abnormalType = $("#abnormalType").val();
               filters.processFlg = $("#processFlg").val();
-            
+
 
               var ID = $("#XJDataID").val();
             var o = jQuery("#table_list");
@@ -264,6 +265,38 @@
                     jQuery("#table_list").trigger("reloadGrid");
                 }
             });
+        }
+
+        //无异常登记
+        function Register() {
+            if ('@ViewBag.NormalRegister' != "True") {
+                layer.msg("没有操作权限,需要请联系管理员！");
+                return false;
+            }
+            var id = $("#XJDataID").val();
+            if (!common.isEmpty(id)) {
+                parent.layer.confirm('是否确定该客户或车队所有车辆都正常？', { btn: ['确定', '取消'], title: "提示" }, function (index) {
+                    parent.layer.close(index);
+                    $.ajax({
+                        url: '@Url.Action("GetIDAddToHistoryXJNormal_Account")?id=' + id,
+                        dataType: "json",
+                        async: false,
+                        type: "Post",   //请求方式
+                        success: function (data) {
+                            if (data == true) {
+                                parent.layer.msg('登记成功！');
+                                $("#table_list").trigger("reloadGrid");
+                            } else {
+                                parent.layer.msg('登记失败！');
+                            }
+                        }
+                    });
+                });
+            } else {
+                parent.layer.msg('登记失败！');
+                return false;
+            }
+
         }
 
         function searchData() { //搜索

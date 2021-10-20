@@ -80,6 +80,12 @@ namespace JC.Core.Web.Controllers
         [Description("根据巡检账号分组显示-首页")]
         public IActionResult Index_XJDataGroupBy(string id)
         {
+            var userid = User.Identity.GetLoginUserId();
+            //无异常登记
+            var recordurl2 = string.Format("/{0}/{1}", "XJData", "normalRegister");
+            var NormalRegister = _userService.HasRightAsync(userid, recordurl2).Result;
+            @ViewBag.NormalRegister = NormalRegister;
+
             ViewBag.XJDataID = id;
             return View();
         }
@@ -286,6 +292,24 @@ namespace JC.Core.Web.Controllers
                     return RedirectToAction("Index", "CloseWindows");
             }
             return View(dto);
+        }
+
+        /// <summary>
+        /// 登记历史巡检正常车辆
+        /// </summary>
+        /// <param name="id">ID</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("巡检数据-登记历史巡检正常车辆")]
+        public async Task<bool> GetIDAddToHistoryXJNormal_Account(string id)
+        {
+            var userid = User.Identity.GetLoginUserId();
+            if (!string.IsNullOrEmpty(id))
+            {
+                var result = await _CarAbnormalService.AddToHistoryXJNormal_Account(id, userid);
+                return result;
+            }
+            return false;
         }
 
         /// <summary>

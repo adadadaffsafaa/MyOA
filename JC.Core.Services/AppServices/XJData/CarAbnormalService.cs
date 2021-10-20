@@ -1670,7 +1670,7 @@ namespace JC.Core.Services.AppServices.XJData
 
         /// <summary>
         /// 登记历史巡检正常车辆
-        /// </summary>s
+        /// </summary>
         /// <param name="id">ID</param>
         /// <param name="userid">用户ID</param>
         /// <returns></returns>
@@ -1681,6 +1681,68 @@ namespace JC.Core.Services.AppServices.XJData
             string user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == userid).LoginName;
             HistoryXJNormalEntity entity = new HistoryXJNormalEntity();
             var carsCount = _context.CarAbnormal.Where(item => !item.IsDeleted && item.XJDataID == id).Count();
+            var now = DateTime.Now;
+            bool flag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                if (null != xjdataEntity)
+                {
+                    entity.Id = Guid.NewGuid().ToString("N");
+                    entity.Creator = user;
+                    entity.CreateDateTime = now;
+                    entity.XJDateTime = now;
+                    entity.XJPerson = user;
+                    entity.CostomerName = xjdataEntity.CostomerName;
+                    entity.CostomerLevel = xjdataEntity.CostomerLevel;
+                    entity.CostomerType = xjdataEntity.CostomerType;
+                    entity.MotorCadeInfoName = xjdataEntity.MotorCadeName;
+                    entity.Account = xjdataEntity.LoginName;
+                    entity.CarsCount = carsCount;
+                    entity.XJSituation = "所有车辆正常";
+                    entity.XJAreaName = xjdataEntity.XJAreaName;
+                    xjdataEntity.Gttime = now;
+                }
+                dbSet.Add(entity);
+                flag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+
+            return flag;
+        }
+
+        /// <summary>
+        /// 账号下登记历史巡检正常车辆
+        /// </summary>
+        /// <param name="id">ID</param>
+        /// <param name="userid">用户ID</param>
+        /// <returns></returns>
+        public async Task<bool> AddToHistoryXJNormal_Account(string id, string userid)
+        {
+            //查询巡检数据
+            var xjUserdbSet = _context.XJUser;
+            var query = xjUserdbSet.Where(item => !item.IsDeleted && item.XJModel == "账号").ToList();
+            var dbset_motorcade = _context.MotorCadeInfo;
+            var query_motorcade = dbset_motorcade.Where(x => !x.IsDeleted && query.Contains(xjUserdbSet.FirstOrDefault(z => z.Id == x.XJUserId)));
+
+            var dbSet_XJData = _context.XJData;
+            var query_XJData = dbSet_XJData.Where(item => !item.IsDeleted && query_motorcade.Contains(dbset_motorcade.FirstOrDefault(x => x.Id == item.MotorCadeid)));
+
+            var xjdataEntity = query_XJData.FirstOrDefault(x => x.Id == id);
+            var CostomerName = xjdataEntity.CostomerName;
+            var XJDataCostomerName = _context.XJData.Where(item => !item.IsDeleted && item.CostomerName == CostomerName);
+            List<string> XJdataID = new List<string>();
+            string[] ids;
+            foreach (var item in XJDataCostomerName)
+            {
+                XJdataID.Add(item.Id);
+
+            }
+            ids = XJdataID.ToArray();
+            var dbSet = _context.HistoryXJNormal;
+            string user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == userid).LoginName;
+            HistoryXJNormalEntity entity = new HistoryXJNormalEntity();
+            var carsCount = _context.CarAbnormal.Where(item => !item.IsDeleted && ids.Contains(item.XJDataID)).Count();
             var now = DateTime.Now;
             bool flag = false;
             using (var transaction = _context.Database.BeginTransaction())

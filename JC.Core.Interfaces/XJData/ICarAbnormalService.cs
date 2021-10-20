@@ -56,6 +56,14 @@ namespace JC.Core.Interfaces.XJData
         /// <returns></returns>
         Task<bool> AddToHistoryXJNormal(string id,string userid);
 
+        /// <summary>
+        /// 账号下登记历史巡检正常车辆
+        /// </summary>
+        /// <param name="id">ID</param>
+        /// <param name="userid">用户ID</param>
+        /// <returns></returns>
+        Task<bool> AddToHistoryXJNormal_Account(string id, string userid);
+
 
         /// <summary>
         /// 根据id查询模型
