@@ -324,12 +324,12 @@
 
         var initialPreview2 = []; //图片集合
         var initialPreviewConfig2 = [
-            { type: "image", caption: "Nature-1.jpg", size: 847000, url: "/Driver/Deletefileinput", key: 1, downloadUrl: "" },
-            { type: "image", caption: "Nature-2.jpg", size: 847000, url: "/Driver/Deletefileinput", key: 2, downloadUrl: ""},  // set as raw markup
-            { type: "image", caption: "Nature-3.jpg", size: 847000, url: "/Driver/Deletefileinput", key: 3, downloadUrl: ""},
-            { type: "image", caption: "Nature-4.jpg", size: 847000, url: "/Driver/Deletefileinput", key: 4, downloadUrl: "" },
-            { type: "image", caption: "Nature-5.jpg", size: 847000, url: "/Driver/Deletefileinput", key: 5, downloadUrl: "" },
-            { type: "image", caption: "Nature-6.jpg", size: 847000, url: "/Driver/Deletefileinput", key: 6, downloadUrl: ""}
+            { type: "image", caption: "Nature-1.jpg", size: 847000, url: "/Install/Deletefileinput", key: 1, downloadUrl: "" },
+            { type: "image", caption: "Nature-2.jpg", size: 847000, url: "/Install/Deletefileinput", key: 2, downloadUrl: ""},  // set as raw markup
+            { type: "image", caption: "Nature-3.jpg", size: 847000, url: "/Install/Deletefileinput", key: 3, downloadUrl: ""},
+            { type: "image", caption: "Nature-4.jpg", size: 847000, url: "/Install/Deletefileinput", key: 4, downloadUrl: "" },
+            { type: "image", caption: "Nature-5.jpg", size: 847000, url: "/Install/Deletefileinput", key: 5, downloadUrl: "" },
+            { type: "image", caption: "Nature-6.jpg", size: 847000, url: "/Install/Deletefileinput", key: 6, downloadUrl: ""}
         ];
         //初始化文件预览
         function initFile2() {
@@ -339,14 +339,17 @@
 
                     console.log(window.location.host);
                     var aaa = imgarr2[i];
-                    var name = aaa.split("_");
+                    //var name = aaa.split("_");
+                    var name = aaa.replace(aaa.split("_")[0] + "_", ''); // 这个是过滤掉以“_”后的第一个内容加“_”，得到的就是完整的文件名称；
                     if (imgarr2[i] != "") {
-                        imgarr2[i] = "http://" + window.location.host + imgarr2[i];//拼接路径
+                        imgarr2[i] = "https://" + window.location.host + imgarr2[i];//拼接路径
                         console.log("拼接好的显示的URL路径：" + imgarr2[i]);
                         initialPreview2.push(imgarr2[i]);
                         debugger
                         var type = aaa.split(".");
-                        if (type[1] == "jpg" || type[1] == "png" || type[1] == "gif"|| type[1] == "jpeg") {
+                        var length = type.length; //获取已"."分隔后的数组长度，type[length - 1] 表示取最后一个，最后一个才是图片类型名称；
+                        var suffixName = type[length - 1]; //文件后缀名
+                        if (suffixName == "jpg" || suffixName == "png" || suffixName == "gif" || suffixName == "jpeg") {
                             initialPreviewConfig2[i]["type"] = "image";
                             initialPreviewConfig2[i]["caption"] = '图片';
                         } else {
@@ -354,7 +357,7 @@
                             initialPreviewConfig2[i]["caption"] = name[1];
                         }
                         initialPreviewConfig2[i]["size"] = 847000;
-                        initialPreviewConfig2[i]["url"] = "/Driver/Deletefileinput";
+                        initialPreviewConfig2[i]["url"] = "/Install/Deletefileinput";
                         initialPreviewConfig2[i]["key"] = aaa;
                         initialPreviewConfig2[i]["downloadUrl"] = aaa;
                     }
