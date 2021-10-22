@@ -26,32 +26,35 @@ define(['hbs!js/persona/persona'], function (Template) {
 		//安装任务数量
 		var AZLIJI = "";
 		var AZCG = "";
-		var unFinishedHistory = "";
+		var unFinishedInstall = "";
 		var a = params.InstallLIJISum.replace("\"", "").replace("\"", "");//去掉双引号
 		var strs = new Array(); //定义一数组 
 		strs = a.split(","); //字符分割 
 		for (i = 0; i < a.length; i++) {
 		    AZLIJI = strs[0];
 			AZCG = strs[1];
-			unFinishedHistory = strs[2];
+			unFinishedInstall = strs[2];
 		}
 		
 		//维护任务数量
         var c1 = "";
-        var c2 = "";
-        var c3 = "";
+        //var c2 = "";
+		var c3 = "";
+		var unFinishedMaintain = "";
         var a = params.jsonvalue.replace("\"", "").replace("\"", "");//去掉双引号
         var strs = new Array(); //定义一数组 
         strs = a.split(","); //字符分割 
         for (i = 0; i < a.length; i++) {
             c1 = strs[0];
-            c2 = strs[1];
-            c3 = strs[2];
+            //c2 = strs[1];
+			c3 = strs[1];
+			unFinishedMaintain = strs[2];
+            
         }
         console.log("当前时间为:" + params.time+"="+params.shijianchuo);
         //console.log("当前登录用户id:"+params.userId);
         //将返回的容器html放在事件中
-		$('.persona').html(Template({AZLIJI:AZLIJI,AZCG:AZCG, unFinishedHistory: unFinishedHistory,InstallStatement:params.InstallStatement, c1: c1, c2: c2, c3: c3, Sameday: params.Sameday, List: DDR, biaoshi: biaoshi,userId:params.userId,AbnormalSum:params.AbnormalSum,CompletedMaintain:params.CompletedMaintain,time:params.time,shijianchuo:params.shijianchuo}));
+		$('.persona').html(Template({ AZLIJI: AZLIJI, AZCG: AZCG, unFinishedInstall: unFinishedInstall, InstallStatement: params.InstallStatement, c1: c1, c3: c3, unFinishedMaintain: unFinishedMaintain, Sameday: params.Sameday, List: DDR, biaoshi: biaoshi,userId:params.userId,AbnormalSum:params.AbnormalSum,CompletedMaintain:params.CompletedMaintain,time:params.time,shijianchuo:params.shijianchuo}));
 
         bindEvents(params.bindings);
     }

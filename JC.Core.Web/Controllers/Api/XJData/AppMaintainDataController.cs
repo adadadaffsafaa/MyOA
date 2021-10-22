@@ -53,8 +53,9 @@ namespace JC.Core.Web.Controllers.Api
         public async Task<IActionResult> GetMaintainTask(string Time_, string UserID)
         {
             var Now = 0;
-            var SameDay = 0;
+            //var SameDay = 0;
             var Routine = 0;
+            var unFinishedMaintain = 0;
             MaintainDataEntity DutyMan = null;
             MaintainDataEntity WorkMan = null;
             MaintainDataEntity WorkMan1 = null;
@@ -73,11 +74,12 @@ namespace JC.Core.Web.Controllers.Api
                 //管理员能看到所有维护单
                 if (loginName == "admin" || realName == "技服管理员")
                 {
+                    unFinishedMaintain = maintainDataList.Where(y => !y.IsDeleted && (y.IsOver == "未完成" || y.IsOver == null)).Count();
                     var maintainDataList0 = maintainDataList.Where(y => (y.Maintainlevel == "立即" || y.Maintainlevel == "当天" || y.Maintainlevel == "常规") && y.MaintainDate == Convert.ToDateTime(Time_) && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
                     if (null != maintainDataList0 && maintainDataList0.Count > 0)
                     {
                         Now = maintainDataList0.Where(y => y.Maintainlevel == "立即").Count();
-                        SameDay = maintainDataList0.Where(y => y.Maintainlevel == "当天").Count();
+                        //SameDay = maintainDataList0.Where(y => y.Maintainlevel == "当天").Count();
                         Routine = maintainDataList0.Where(y => y.Maintainlevel == "常规").Count();
                     }
                 }
@@ -86,63 +88,72 @@ namespace JC.Core.Web.Controllers.Api
                     if (DutyMan != null)
                     {
                         var Now1 = 0;
-                        var SameDay1 = 0;
+                        //var SameDay1 = 0;
                         var Routine1 = 0;
+                        var unFinishedMaintain1 = 0;
 
+                        unFinishedMaintain1 = maintainDataList.Where(y => !y.IsDeleted && y.DutyMan == DutyMan.DutyMan && (y.IsOver == "未完成" || y.IsOver == null)).Count();
                         var maintainDataList1 = maintainDataList.Where(y => (y.Maintainlevel == "立即" || y.Maintainlevel == "当天" || y.Maintainlevel == "常规") && y.MaintainDate == Convert.ToDateTime(Time_) && y.DutyMan == DutyMan.DutyMan && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
 
                         if (null != maintainDataList1 && maintainDataList1.Count > 0)
                         {
                             Now1 = maintainDataList1.Where(y => y.Maintainlevel == "立即").Count();
-                            SameDay1 = maintainDataList1.Where(y => y.Maintainlevel == "当天").Count();
+                            //SameDay1 = maintainDataList1.Where(y => y.Maintainlevel == "当天").Count();
                             Routine1 = maintainDataList1.Where(y => y.Maintainlevel == "常规").Count();
                         }
 
                         Now += Now1;
-                        SameDay += SameDay1;
+                        //SameDay += SameDay1;
                         Routine += Routine1;
+                        unFinishedMaintain += unFinishedMaintain1;
                     }
                     if (WorkMan != null)
                     {
                         var Now2 = 0;
-                        var SameDay2 = 0;
+                        //var SameDay2 = 0;
                         var Routine2 = 0;
+                        var unFinishedMaintain2 = 0;
 
+                        unFinishedMaintain2 = maintainDataList.Where(y => !y.IsDeleted && y.WorkMan == WorkMan.WorkMan && (y.IsOver == "未完成" || y.IsOver == null)).Count();
                         var maintainDataList2 = maintainDataList.Where(y => (y.Maintainlevel == "立即" || y.Maintainlevel == "当天" || y.Maintainlevel == "常规") && y.MaintainDate == Convert.ToDateTime(Time_) && y.WorkMan == WorkMan.WorkMan && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
 
                         if (null != maintainDataList2 && maintainDataList2.Count > 0)
                         {
                             Now2 = maintainDataList2.Where(y => y.Maintainlevel == "立即").Count();
-                            SameDay2 = maintainDataList2.Where(y => y.Maintainlevel == "当天").Count();
+                            //SameDay2 = maintainDataList2.Where(y => y.Maintainlevel == "当天").Count();
                             Routine2 = maintainDataList2.Where(y => y.Maintainlevel == "常规").Count();
                         }
 
                         Now += Now2;
-                        SameDay += SameDay2;
+                        //SameDay += SameDay2;
                         Routine += Routine2;
+                        unFinishedMaintain += unFinishedMaintain2;
                     }
                     if (WorkMan1 != null)
                     {
                         var Now3 = 0;
-                        var SameDay3 = 0;
+                        //var SameDay3 = 0;
                         var Routine3 = 0;
+                        var unFinishedMaintain3 = 0;
 
+                        unFinishedMaintain3 = maintainDataList.Where(y => !y.IsDeleted && y.WorkMan1 == WorkMan1.WorkMan1 && (y.IsOver == "未完成" || y.IsOver == null)).Count();
                         var maintainDataList3 = maintainDataList.Where(y => (y.Maintainlevel == "立即" || y.Maintainlevel == "当天" || y.Maintainlevel == "常规") && y.MaintainDate == Convert.ToDateTime(Time_) && y.WorkMan1 == WorkMan1.WorkMan1 && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
 
                         if (null != maintainDataList3 && maintainDataList3.Count > 0)
                         {
                             Now3 = maintainDataList3.Where(y => y.Maintainlevel == "立即").Count();
-                            SameDay3 = maintainDataList3.Where(y => y.Maintainlevel == "当天").Count();
+                            //SameDay3 = maintainDataList3.Where(y => y.Maintainlevel == "当天").Count();
                             Routine3 = maintainDataList3.Where(y => y.Maintainlevel == "常规").Count();
                         }
 
                         Now += Now3;
-                        SameDay += SameDay3;
+                        //SameDay += SameDay3;
                         Routine += Routine3;
+                        unFinishedMaintain += unFinishedMaintain3;
                     }
                 }
             }
-            var RWCount = Now + "," + SameDay + "," + Routine;
+            var RWCount = Now + "," + Routine + "," + unFinishedMaintain;//SameDay
 
             return Json(RWCount);
         }
@@ -310,11 +321,26 @@ namespace JC.Core.Web.Controllers.Api
             //管理员能看到所有维护单,其他用户只能看到与自身关联的单子，组长也是一样，只能看到与自身关联的单子
             if (UserData.FirstOrDefault().LoginName == "admin" || UserData.FirstOrDefault().RealName == "技服管理员")
             {
-                var MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && y.Maintainlevel == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName);
+                IEnumerable<IGrouping<string, MaintainDataEntity>> MaintainDataGroupBy = null;
+                if (Maintainlevel == "历史未维护")
+                {
+                    MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName);
+                }
+                else {
+                    MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && y.Maintainlevel == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName);
+                }
                 foreach (var item in MaintainDataGroupBy)
                 {
-                    var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.Maintainlevel == Maintainlevel && y.CostomerName == item.FirstOrDefault().CostomerName && y.MaintainDate == Convert.ToDateTime(Time_) && (y.IsOver == "未完成" || y.IsOver == null)).Count();
-                    CostName.Add(item.FirstOrDefault().CostomerName + "(" + MaintainDataCount + ")");
+                    if (Maintainlevel == "历史未维护")
+                    {
+                        var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == item.FirstOrDefault().CostomerName && (y.IsOver == "未完成" || y.IsOver == null)).Count();
+                        CostName.Add(item.FirstOrDefault().CostomerName + "(" + MaintainDataCount + ")");
+                    }
+                    else
+                    {
+                        var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.Maintainlevel == Maintainlevel && y.CostomerName == item.FirstOrDefault().CostomerName && y.MaintainDate == Convert.ToDateTime(Time_) && (y.IsOver == "未完成" || y.IsOver == null)).Count();
+                        CostName.Add(item.FirstOrDefault().CostomerName + "(" + MaintainDataCount + ")");
+                    }
                 }
             }
             else
@@ -322,14 +348,30 @@ namespace JC.Core.Web.Controllers.Api
                 //变量数组
                 List<IGrouping<string, MaintainDataEntity>> MaintainDataGroupBy;
 
-                //与当前登录用户关联且技服“未完成”的单子
-                MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && y.Maintainlevel == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName).ToList();
-
+                if(Maintainlevel == "历史未维护")
+                {
+                    MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName).ToList();
+                }
+                else
+                {
+                    //与当前登录用户关联且技服“未完成”的单子
+                    MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && y.Maintainlevel == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName).ToList();
+                }
+                
                 foreach (var item in MaintainDataGroupBy)
                 {
-                    //拼接的数量
-                    var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.Maintainlevel == Maintainlevel && y.CostomerName == item.FirstOrDefault().CostomerName && y.MaintainDate == Convert.ToDateTime(Time_) && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "未完成" || y.IsOver == null)).Count();
-                    CostName.Add(item.FirstOrDefault().CostomerName + "(" + MaintainDataCount + ")");
+                    if (Maintainlevel == "历史未维护")
+                    {
+                        //拼接的数量
+                        var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == item.FirstOrDefault().CostomerName && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "未完成" || y.IsOver == null)).Count();
+                        CostName.Add(item.FirstOrDefault().CostomerName + "(" + MaintainDataCount + ")");
+                    }
+                    else
+                    {
+                        //拼接的数量
+                        var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.Maintainlevel == Maintainlevel && y.CostomerName == item.FirstOrDefault().CostomerName && y.MaintainDate == Convert.ToDateTime(Time_) && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "未完成" || y.IsOver == null)).Count();
+                        CostName.Add(item.FirstOrDefault().CostomerName + "(" + MaintainDataCount + ")");
+                    }
                 }
             }
 
@@ -382,7 +424,15 @@ namespace JC.Core.Web.Controllers.Api
             //超级管理员可以看全部，其他用户只看到跟自己有关的
             if (UserData.FirstOrDefault().LoginName == "admin")
             {
-                var MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && y.Maintainlevel == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && y.IsMaintain == "已安排" && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
+                List<MaintainDataEntity> MaintainData = null;
+                if (Maintainlevel == "历史未维护")
+                {
+                    MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && y.IsMaintain == "已安排" && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
+                }
+                else
+                {
+                    MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && y.Maintainlevel == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && y.IsMaintain == "已安排" && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
+                }
 
                 //循环车队
                 foreach (var item in MotorCadeInfoData)
@@ -457,8 +507,16 @@ namespace JC.Core.Web.Controllers.Api
             }
             else
             {
-                //根据客户名称，维护级别，维护日期  查出维护表数据........查出的是跟当前登录用户有关的维护单
-                var MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && y.Maintainlevel == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && y.IsMaintain == "已安排" && (y.DutyMan == Name || y.WorkMan == Name || y.WorkMan1 == Name) && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
+                List<MaintainDataEntity> MaintainData = null;
+                if (Maintainlevel == "历史未维护")
+                {
+                    MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && (y.DutyMan == Name || y.WorkMan == Name || y.WorkMan1 == Name) && y.IsMaintain == "已安排" && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
+                }
+                else
+                {
+                    //根据客户名称，维护级别，维护日期  查出维护表数据........查出的是跟当前登录用户有关的维护单
+                    MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && y.Maintainlevel == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && y.IsMaintain == "已安排" && (y.DutyMan == Name || y.WorkMan == Name || y.WorkMan1 == Name) && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
+                }
 
                 //循环车队
                 foreach (var item in MotorCadeInfoData)

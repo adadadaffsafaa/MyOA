@@ -71,7 +71,7 @@ namespace JC.Core.Web.Controllers.Api
         {
             var Immediately = 0;//立即
             var SameDay = 0;//常规
-            var unfinishedHistory = 0;//历史未完成
+            var unFinishedInstall = 0;//历史未安装
 
             //维护单技服负责人
             var UserData = await _context.Users.Where(y => !y.IsDeleted && y.Id == UserID).FirstOrDefaultAsync().ConfigureAwait(false); //当前登录人真实姓名
@@ -96,7 +96,7 @@ namespace JC.Core.Web.Controllers.Api
                                        {
                                            c.installLevel
                                        }).ToListAsync().ConfigureAwait(false);
-                unfinishedHistory = (from i in _context.Install
+                unFinishedInstall = (from i in _context.Install
                                      join c in _context.CKSIMInfo on i.Id equals c.InstallID
                                      where !i.IsDeleted && !c.IsDeleted && c.JFSFWCAZ == "未完成"
                                      select new
@@ -119,7 +119,7 @@ namespace JC.Core.Web.Controllers.Api
                                            c.installLevel
                                        }).ToListAsync().ConfigureAwait(false);
 
-                unfinishedHistory = (from i in _context.Install
+                unFinishedInstall = (from i in _context.Install
                                      join c in _context.CKSIMInfo on i.Id equals c.InstallID
                                      where !i.IsDeleted && !c.IsDeleted && c.JFSFWCAZ == "未完成" && (c.XMPerson == realName || c.TechnicalService.Contains(realName))
                                      select new
@@ -130,7 +130,7 @@ namespace JC.Core.Web.Controllers.Api
                 Immediately = CKSimData.Where(a => a.installLevel == "立即").Count();
                 SameDay = CKSimData.Where(a => a.installLevel == "常规").Count();
             }
-            var AZRWCount = Immediately + "," + SameDay + "," + unfinishedHistory;
+            var AZRWCount = Immediately + "," + SameDay + "," + unFinishedInstall;
 
             return Json(AZRWCount);
         }
@@ -160,7 +160,7 @@ namespace JC.Core.Web.Controllers.Api
             {
                 //先将仓库表进行主表ID分组，查出有多少个主表ID
                 List<CKSIMInfoEntity> CKSIMInfoGroupBy = null;
-                if (Installlevel == "历史未完成")
+                if (Installlevel == "历史未安装")
                 {
                     CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.JFSFWCAZ == "未完成").ToList();
                 }
@@ -179,7 +179,7 @@ namespace JC.Core.Web.Controllers.Api
                     foreach (var item_ in InstallList)
                     {
                         List<CKSIMInfoEntity> CKSimCount = null;
-                        if (Installlevel == "历史未完成")
+                        if (Installlevel == "历史未安装")
                         {
                             CKSimCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.JFSFWCAZ == "未完成" && x.InstallID == item_.Id).ToList();
                         }
@@ -257,7 +257,7 @@ namespace JC.Core.Web.Controllers.Api
                 //先将仓库表进行主表ID分组，查出有多少个主表ID
                 //先将仓库表进行主表ID分组，查出有多少个主表ID
                 List<CKSIMInfoEntity> CKSIMInfoGroupBy = null;
-                if (Installlevel == "历史未完成")
+                if (Installlevel == "历史未安装")
                 {
                     CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.JFSFWCAZ == "未完成" && (y.XMPerson == UserData.FirstOrDefault().RealName || y.TechnicalService.Contains(UserData.FirstOrDefault().RealName))).ToList();
                 }
@@ -276,7 +276,7 @@ namespace JC.Core.Web.Controllers.Api
                     foreach (var item_ in InstallList)
                     {
                         List<CKSIMInfoEntity> CKSimCount = null;
-                        if (Installlevel == "历史未完成")
+                        if (Installlevel == "历史未安装")
                         {
                             CKSimCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.JFSFWCAZ == "未完成" && x.InstallID == item_.Id && (x.XMPerson == UserData.FirstOrDefault().RealName || x.TechnicalService.Contains(UserData.FirstOrDefault().RealName))).ToList();
                         }

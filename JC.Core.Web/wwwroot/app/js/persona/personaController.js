@@ -14,9 +14,9 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
             event: 'click',
             handler: GetInstallList_CG
         },
-        //安装任务-历史未完成
+        //安装任务-历史未安装
         {
-            element: '.item-link-unFinishedHistory',
+            element: '.item-link-unFinishedInstall',
             event: 'click',
             handler: GetInstallList_unFinished
         },
@@ -26,17 +26,23 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
             event: 'click',
             handler: BtnLIJI
         },
-        //维护任务-当天
-        {
-            element: '.item-link-DANGTIAN',
-            event: 'click',
-            handler: BtnDANGTIAN
-        },
+        ////维护任务-当天
+        //{
+        //    element: '.item-link-DANGTIAN',
+        //    event: 'click',
+        //    handler: BtnDANGTIAN
+        //},
         //维护任务-常规
         {
             element: '.item-link-CHANGGUI',
             event: 'click',
             handler: BtnCHANGGUI
+        },
+        //维护任务-历史未维护
+        {
+            element: '.item-link-unFinishedMaintain',
+            event: 'click',
+            handler: unFinishedMaintain
         },
         //异常汇总-维护
         {
@@ -361,7 +367,7 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
             console.log("【安装任务】:" + strs[0] + "," + strs[1]);
             $("#AZLIJI").text(strs[0]);
             $("#AZCG").text(strs[1]);
-            $("#unFinishedHistory").text(strs[2]);
+            $("#unFinishedInstall").text(strs[2]);
         }
     }
     //维护任务
@@ -376,8 +382,9 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
         for (i = 0; i < a.length; i++) {
             console.log("【维护任务】:" + strs[0] + "," + strs[1] + "," + strs[2]);
             $("#LIJI").text(strs[0]);
-            $("#DANGTIAN").text(strs[1]);
-            $("#CHANGGUI").text(strs[2]);
+            //$("#DANGTIAN").text(strs[1]);
+            $("#CHANGGUI").text(strs[1]);
+            $("#unFinishedMaintain").text(strs[2]);
         }
     }
     //异常汇总
@@ -421,26 +428,26 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
             },
         });
     }
-    //当天
-    function BtnDANGTIAN() {
-        var ddd = $('#SamedayTime').val();
+    ////当天
+    //function BtnDANGTIAN() {
+    //    var ddd = $('#SamedayTime').val();
 
-        //将日期转换为时间戳
-        var unixTimestamp = Date.parse(new Date(ddd));
-        unixTimestamp = unixTimestamp / 1000;
-        console.log("当天点击事件" + unixTimestamp);
+    //    //将日期转换为时间戳
+    //    var unixTimestamp = Date.parse(new Date(ddd));
+    //    unixTimestamp = unixTimestamp / 1000;
+    //    console.log("当天点击事件" + unixTimestamp);
 
-        var value = "当天";
+    //    var value = "当天";
 
-        //带参数转跳
-        app.mainView.router.navigate({
-            name: 'personalist',
-            params: {
-                Maintainlevel: value,
-                Sameday: unixTimestamp
-            },
-        });
-    }
+    //    //带参数转跳
+    //    app.mainView.router.navigate({
+    //        name: 'personalist',
+    //        params: {
+    //            Maintainlevel: value,
+    //            Sameday: unixTimestamp
+    //        },
+    //    });
+    //}
     //常规
     function BtnCHANGGUI() {
         var ddd = $('#SamedayTime').val();
@@ -452,6 +459,24 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
 
         var value = "常规";
 
+        //带参数转跳
+        app.mainView.router.navigate({
+            name: 'personalist',
+            params: {
+                Maintainlevel: value,
+                Sameday: unixTimestamp
+            },
+        });
+    }
+
+    //历史未维护
+    function unFinishedMaintain() {
+        var ddd = $('#SamedayTime').val();
+
+        //将日期转换为时间戳
+        var unixTimestamp = Date.parse(new Date(ddd));
+        unixTimestamp = unixTimestamp / 1000;
+        var value = "历史未维护";
         //带参数转跳
         app.mainView.router.navigate({
             name: 'personalist',
@@ -584,7 +609,7 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
         //将日期转换为时间戳
         var unixTimestamp = Date.parse(new Date(ddd));
         unixTimestamp = unixTimestamp / 1000;
-        var value = "历史未完成";
+        var value = "历史未安装";
         //带参数转跳
         app.mainView.router.navigate({
             name: 'InstallList',
