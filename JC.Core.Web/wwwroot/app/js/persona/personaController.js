@@ -14,6 +14,12 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
             event: 'click',
             handler: GetInstallList_CG
         },
+        //安装任务-历史未完成
+        {
+            element: '.item-link-unFinishedHistory',
+            event: 'click',
+            handler: GetInstallList_unFinished
+        },
         //维护任务-立即
         {
             element: '.item-link-LIJI',
@@ -355,6 +361,7 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
             console.log("【安装任务】:" + strs[0] + "," + strs[1]);
             $("#AZLIJI").text(strs[0]);
             $("#AZCG").text(strs[1]);
+            $("#unFinishedHistory").text(strs[2]);
         }
     }
     //维护任务
@@ -560,6 +567,24 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
 
         var value = "常规";
 
+        //带参数转跳
+        app.mainView.router.navigate({
+            name: 'InstallList',
+            params: {
+                Installlevel: value,
+                Sameday: unixTimestamp
+            },
+        });
+    }
+
+    //安装任务-常规
+    function GetInstallList_unFinished() {
+        var ddd = $('#SamedayTime').val();
+
+        //将日期转换为时间戳
+        var unixTimestamp = Date.parse(new Date(ddd));
+        unixTimestamp = unixTimestamp / 1000;
+        var value = "历史未完成";
         //带参数转跳
         app.mainView.router.navigate({
             name: 'InstallList',

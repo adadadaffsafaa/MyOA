@@ -71,6 +71,7 @@ namespace JC.Core.Web.Controllers.Api
         {
             var Immediately = 0;//立即
             var SameDay = 0;//常规
+            var unfinishedHistory = 0;//历史未完成
 
             //维护单技服负责人
             var UserData = await _context.Users.Where(y => !y.IsDeleted && y.Id == UserID).FirstOrDefaultAsync().ConfigureAwait(false); //当前登录人真实姓名
@@ -89,12 +90,19 @@ namespace JC.Core.Web.Controllers.Api
                 //var CKSimData = await _context.CKSIMInfo.Where(x => !x.IsDeleted && InstallDataIdArray.Contains(x.InstallID) && x.installTime == Convert.ToDateTime(Time_) && x.JSYNComplete == "未结单" && (x.installLevel == "立即" || x.installLevel == "常规")).ToListAsync().ConfigureAwait(false);
 
                 var CKSimData = await (from i in _context.Install
-                                      join c in _context.CKSIMInfo on i.Id equals c.InstallID
-                                      where !i.IsDeleted && !c.IsDeleted && c.installTime == Convert.ToDateTime(Time_) && c.JSYNComplete == "未结单" && (c.installLevel == "立即" || c.installLevel == "常规")
-                                      select new
-                                      {
-                                          c.installLevel
-                                      }).ToListAsync().ConfigureAwait(false);
+                                       join c in _context.CKSIMInfo on i.Id equals c.InstallID
+                                       where !i.IsDeleted && !c.IsDeleted && c.installTime == Convert.ToDateTime(Time_) && c.JSYNComplete == "未结单" && (c.installLevel == "立即" || c.installLevel == "常规")
+                                       select new
+                                       {
+                                           c.installLevel
+                                       }).ToListAsync().ConfigureAwait(false);
+                unfinishedHistory = (from i in _context.Install
+                                     join c in _context.CKSIMInfo on i.Id equals c.InstallID
+                                     where !i.IsDeleted && !c.IsDeleted && c.JFSFWCAZ == "未完成"
+                                     select new
+                                     {
+                                         c.JFSFWCAZ
+                                     }).Count();
 
                 Immediately = CKSimData.Where(a => a.installLevel == "立即").Count();
                 SameDay = CKSimData.Where(a => a.installLevel == "常规").Count();
@@ -111,10 +119,18 @@ namespace JC.Core.Web.Controllers.Api
                                            c.installLevel
                                        }).ToListAsync().ConfigureAwait(false);
 
+                unfinishedHistory = (from i in _context.Install
+                                     join c in _context.CKSIMInfo on i.Id equals c.InstallID
+                                     where !i.IsDeleted && !c.IsDeleted && c.JFSFWCAZ == "未完成" && (c.XMPerson == realName || c.TechnicalService.Contains(realName))
+                                     select new
+                                     {
+                                         c.JFSFWCAZ
+                                     }).Count();
+
                 Immediately = CKSimData.Where(a => a.installLevel == "立即").Count();
                 SameDay = CKSimData.Where(a => a.installLevel == "常规").Count();
             }
-            var AZRWCount = Immediately + "," + SameDay;
+            var AZRWCount = Immediately + "," + SameDay + "," + unfinishedHistory;
 
             return Json(AZRWCount);
         }
@@ -143,7 +159,15 @@ namespace JC.Core.Web.Controllers.Api
             if (UserData.FirstOrDefault().RealName == "超级管理员")
             {
                 //先将仓库表进行主表ID分组，查出有多少个主表ID
-                var CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.installLevel == Installlevel && y.JSYNComplete == "未结单").ToList();
+                List<CKSIMInfoEntity> CKSIMInfoGroupBy = null;
+                if (Installlevel == "历史未完成")
+                {
+                    CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.JFSFWCAZ == "未完成").ToList();
+                }
+                else
+                {
+                    CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.installTime == Convert.ToDateTime(Time_) && y.installLevel == Installlevel && y.JSYNComplete == "未结单").ToList();
+                }
 
                 var GroupData = CKSIMInfoGroupBy.GroupBy(x => x.InstallID);
                 //循环查找主表ID
@@ -154,8 +178,16 @@ namespace JC.Core.Web.Controllers.Api
                     //循环安装主表
                     foreach (var item_ in InstallList)
                     {
-                        //拼接安装主表的客户名称与所带的仓库车辆数(这里以客户区分，可能同一个客户名称，但是下两个单，所带的sim卡车辆数不同)
-                        var CKSimCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.installLevel == Installlevel && x.InstallID == item_.Id && x.JSYNComplete == "未结单").ToList();
+                        List<CKSIMInfoEntity> CKSimCount = null;
+                        if (Installlevel == "历史未完成")
+                        {
+                            CKSimCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.JFSFWCAZ == "未完成" && x.InstallID == item_.Id).ToList();
+                        }
+                        else
+                        {
+                            //拼接安装主表的客户名称与所带的仓库车辆数(这里以客户区分，可能同一个客户名称，但是下两个单，所带的sim卡车辆数不同)
+                            CKSimCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.installTime == Convert.ToDateTime(Time_) && x.installLevel == Installlevel && x.InstallID == item_.Id && x.JSYNComplete == "未结单").ToList();
+                        }
 
                         //创建主表DTO
                         AppInstallListDto InstallDto = new AppInstallListDto();
@@ -223,7 +255,16 @@ namespace JC.Core.Web.Controllers.Api
             {
                 //【当前用户不为管理员时，只查询与自己关联的单子】
                 //先将仓库表进行主表ID分组，查出有多少个主表ID
-                var CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.installLevel == Installlevel && (y.XMPerson == UserData.FirstOrDefault().RealName || y.TechnicalService.Contains(UserData.FirstOrDefault().RealName)) && y.JSYNComplete == "未结单").ToList();
+                //先将仓库表进行主表ID分组，查出有多少个主表ID
+                List<CKSIMInfoEntity> CKSIMInfoGroupBy = null;
+                if (Installlevel == "历史未完成")
+                {
+                    CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.JFSFWCAZ == "未完成" && (y.XMPerson == UserData.FirstOrDefault().RealName || y.TechnicalService.Contains(UserData.FirstOrDefault().RealName))).ToList();
+                }
+                else
+                {
+                    CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.installTime == Convert.ToDateTime(Time_) && y.installLevel == Installlevel && (y.XMPerson == UserData.FirstOrDefault().RealName || y.TechnicalService.Contains(UserData.FirstOrDefault().RealName)) && y.JSYNComplete == "未结单").ToList();
+                }
 
                 var GroupData = CKSIMInfoGroupBy.GroupBy(x => x.InstallID);
                 //循环查找主表ID
@@ -234,8 +275,16 @@ namespace JC.Core.Web.Controllers.Api
                     //循环安装主表
                     foreach (var item_ in InstallList)
                     {
-                        //拼接安装主表的客户名称与所带的仓库车辆数(这里以客户区分，可能同一个客户名称，但是下两个单，所带的sim卡车辆数不同)
-                        var CKSimCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.installLevel == Installlevel && x.InstallID == item_.Id && (x.XMPerson == UserData.FirstOrDefault().RealName || x.TechnicalService.Contains(UserData.FirstOrDefault().RealName)) && x.JSYNComplete == "未结单").ToList();
+                        List<CKSIMInfoEntity> CKSimCount = null;
+                        if (Installlevel == "历史未完成")
+                        {
+                            CKSimCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.JFSFWCAZ == "未完成" && x.InstallID == item_.Id && (x.XMPerson == UserData.FirstOrDefault().RealName || x.TechnicalService.Contains(UserData.FirstOrDefault().RealName))).ToList();
+                        }
+                        else
+                        {
+                            //拼接安装主表的客户名称与所带的仓库车辆数(这里以客户区分，可能同一个客户名称，但是下两个单，所带的sim卡车辆数不同)
+                            CKSimCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.installTime == Convert.ToDateTime(Time_) && x.installLevel == Installlevel && x.InstallID == item_.Id && (x.XMPerson == UserData.FirstOrDefault().RealName || x.TechnicalService.Contains(UserData.FirstOrDefault().RealName)) && x.JSYNComplete == "未结单").ToList();
+                        }
 
                         //创建主表DTO
                         AppInstallListDto InstallDto = new AppInstallListDto();
