@@ -92,7 +92,8 @@
             rownumbers: true,
             autowidth: true,
             height: "100%",
-            rowNum: 15,
+            rowNum: 50,
+            rowList: [10,15, 20, 25, 30, 40, 50],
             rownumWidth: 35,
             emptyrecords: "没有相关数据",
             loadComplete: function (xhr) {
