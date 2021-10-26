@@ -460,6 +460,7 @@ namespace JC.Core.Services.AppServices.Install
             dto.OilNeedle = cksiminfoentity.OilNeedle;
             dto.FrameNumber = cksiminfoentity.FrameNumber;
             dto.CKEquipment = cksiminfoentity.CKSimEquipment;
+            dto.EquipmentModel = cksiminfoentity.EquipmentModel;
             dto.CKRegularAccessories = cksiminfoentity.RegularAccessories;
             dto.CKCameraAccessories = cksiminfoentity.CameraAccessories;
             dto.CKStorageAccessories = cksiminfoentity.StorageAccessories;

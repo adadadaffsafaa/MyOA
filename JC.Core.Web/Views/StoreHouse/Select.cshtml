@@ -121,6 +121,13 @@
                         </div>
                     </div>
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">设备型号：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.EquipmentModel, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.EquipmentModel)
+                        </div>
+                    </div>
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">常规配件：</label>
                         <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.CKRegularAccessories, new { @class = "form-control", disabled = "disabled" })
