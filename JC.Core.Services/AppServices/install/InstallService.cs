@@ -1606,6 +1606,7 @@ namespace JC.Core.Services.AppServices.Install
                 data.SimNumber = dto.SimNumber;
                 data.FrameNumber = dto.FrameNumber;
                 data.CKSimEquipment = dto.CKEquipment;
+                data.EquipmentModel = dto.EquipmentModel;
                 data.CKSimEquipmentNumber = dto.CKEquipmentNumber;
                 data.RegularAccessories = dto.CKRegularAccessories;
                 data.RegularAccessoriesNumber = dto.CKRegularAccessoriesNumber;
@@ -1866,6 +1867,7 @@ namespace JC.Core.Services.AppServices.Install
             dto.ContractNo = cksiminfoentity.ContractNo;
             dto.CertificateNo = cksiminfoentity.CertificateNo;
             dto.CKEquipment = cksiminfoentity.CKSimEquipment;
+            dto.EquipmentModel = cksiminfoentity.EquipmentModel;
             dto.CKRegularAccessories = cksiminfoentity.RegularAccessories;
             dto.CKCameraAccessories = cksiminfoentity.CameraAccessories;
             dto.CKStorageAccessories = cksiminfoentity.StorageAccessories;
@@ -1926,6 +1928,7 @@ namespace JC.Core.Services.AppServices.Install
             cksiminfoentity.ContractNo = dto.ContractNo;
             cksiminfoentity.CertificateNo = dto.CertificateNo;
             cksiminfoentity.CKSimEquipment = dto.CKEquipment;
+            cksiminfoentity.EquipmentModel = dto.EquipmentModel;
             cksiminfoentity.RegularAccessories = dto.CKRegularAccessories;
             cksiminfoentity.CameraAccessories = dto.CKCameraAccessories;
             cksiminfoentity.StorageAccessories = dto.CKStorageAccessories;

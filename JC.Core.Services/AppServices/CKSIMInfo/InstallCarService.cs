@@ -490,6 +490,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             dto.ShCompleteTimestring = cksiminfoentity.ShCompleteTime != null ? Convert.ToDateTime(cksiminfoentity.ShCompleteTime).ToString("yyyy-MM-dd") : "";
             dto.ShCoordinate = cksiminfoentity.ShCoordinate;
             dto.CKEquipment = cksiminfoentity.CKSimEquipment;
+            dto.EquipmentModel = cksiminfoentity.EquipmentModel;
             dto.CKRegularAccessories = cksiminfoentity.CameraAccessories;
             dto.CKCameraAccessories = cksiminfoentity.RegularAccessories;
             dto.CKStorageAccessories = cksiminfoentity.StorageAccessories;

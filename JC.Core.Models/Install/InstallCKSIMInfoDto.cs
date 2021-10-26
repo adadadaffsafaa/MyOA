@@ -107,6 +107,12 @@ namespace JC.Core.Models
 		public String CKEquipment { get; set; }
 
 		/// <summary>
+		/// 设备型号
+		/// </summary>
+		[Display(Name = "设备型号")]
+		public string EquipmentModel { get; set; }
+
+		/// <summary>
 		/// 常规配件
 		/// </summary>
 		[Display(Name = "常规配件")]

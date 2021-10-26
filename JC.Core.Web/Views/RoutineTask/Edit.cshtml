@@ -329,7 +329,11 @@
             { type: "image", caption: "Nature-3.jpg", size: 847000, url: "/Install/Deletefileinput", key: 3, downloadUrl: ""},
             { type: "image", caption: "Nature-4.jpg", size: 847000, url: "/Install/Deletefileinput", key: 4, downloadUrl: "" },
             { type: "image", caption: "Nature-5.jpg", size: 847000, url: "/Install/Deletefileinput", key: 5, downloadUrl: "" },
-            { type: "image", caption: "Nature-6.jpg", size: 847000, url: "/Install/Deletefileinput", key: 6, downloadUrl: ""}
+            { type: "image", caption: "Nature-6.jpg", size: 847000, url: "/Install/Deletefileinput", key: 6, downloadUrl: "" },
+            { type: "image", caption: "Nature-7.jpg", size: 847000, url: "/Install/Deletefileinput", key: 7, downloadUrl: "" },
+            { type: "image", caption: "Nature-8.jpg", size: 847000, url: "/Install/Deletefileinput", key: 8, downloadUrl: "" },
+            { type: "image", caption: "Nature-9.jpg", size: 847000, url: "/Install/Deletefileinput", key: 9, downloadUrl: "" },
+            { type: "image", caption: "Nature-10.jpg", size: 847000, url: "/Install/Deletefileinput", key: 10, downloadUrl: "" }
         ];
         //初始化文件预览
         function initFile2() {
@@ -352,9 +356,15 @@
                         if (suffixName == "jpg" || suffixName == "png" || suffixName == "gif" || suffixName == "jpeg") {
                             initialPreviewConfig2[i]["type"] = "image";
                             initialPreviewConfig2[i]["caption"] = '图片';
+                        } else if (suffixName == "pdf") {
+                            initialPreviewConfig2[i]["type"] = suffixName;
+                            initialPreviewConfig2[i]["caption"] = name;
+                        } else if (suffixName == "doc" || suffixName == "docx" || suffixName == "xls" || suffixName == "xlsx" || suffixName == "ppt" || suffixName == "pptx") {
+                            initialPreviewConfig2[i]["type"] = "office";
+                            initialPreviewConfig2[i]["caption"] = name;
                         } else {
                             initialPreviewConfig2[i]["type"] = "object";
-                            initialPreviewConfig2[i]["caption"] = name[1];
+                            initialPreviewConfig2[i]["caption"] = name;
                         }
                         initialPreviewConfig2[i]["size"] = 847000;
                         initialPreviewConfig2[i]["url"] = "/Install/Deletefileinput";
@@ -375,8 +385,8 @@
             language: 'zh',
             initialPreviewAsData: true,
             uploadUrl: '@Url.Action("OnPostUpload", "Home")',
-            allowedFileExtensions: ['jpg', 'png', 'gif','jpeg', 'xls', 'txt', 'docx','xlsx','doc'],
-            maxFileCount: 6,//最大上传文件数
+            allowedFileExtensions: ['jpg', 'png', 'gif', 'jpeg', 'xls', 'txt', 'docx', 'xlsx', 'doc', 'pdf', 'ppt', 'pptx'],
+            maxFileCount: 10,//最大上传文件数
             initialPreview: initialPreview2,//图片的集合
             initialPreviewConfig: initialPreviewConfig2,
             overwriteInitial: false,

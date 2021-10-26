@@ -1224,12 +1224,14 @@
 
                  layer.msg("【移装】模式下，必须有车且旧车牌不可为空！");
 
-             } else if ($("#InstallationMode").val() == "平移" && Car_FrameNumber == null)
-             {
+            }
+            //else if ($("#InstallationMode").val() == "平移" && Car_FrameNumber == null)
+            // {
 
-                 layer.msg("【平移】模式下，必须有车且【车牌】或【车架号】不可为空！");
+            //     layer.msg("【平移】模式下，必须有车且【车牌】或【车架号】不可为空！");
 
-             } else if (rowIds.length > 0 && RowsNotNull == null) {
+            //}
+            else if (rowIds.length > 0 && RowsNotNull == null) {
 
                  layer.msg("存在空行，请处理...");
 

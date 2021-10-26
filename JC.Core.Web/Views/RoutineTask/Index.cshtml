@@ -361,7 +361,7 @@
             var config = {
                 title: '列表',
                 url: '@Url.Action("GetListWithPager")',
-                colNames: ['主键', '查看', '编辑', '处理', '任务类型', '客服处理状态', '财务处理状态', '当前处理人','客户单位','客户姓名','客户类型','业务负责人','任务描述'],
+                colNames: ['主键', '查看', '编辑', '处理', '任务类型', '客服处理状态', '财务处理状态', '当前处理人', '客户单位', '客户姓名', '客户类型', '业务负责人', '任务描述', '下单时间', '下单人'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Select', index: 'Select', width: 50, sortable: false, frozen: true },
@@ -376,10 +376,9 @@
                     //{ name: 'contactTel', index: 'contactTel', width: 100 },
                     { name: 'costomerType', index: 'costomerType', width: 100 },
                     { name: 'bussiness', index: 'bussiness', width: 100 },
-		            { name: 'taskDescribe', index: 'taskDescribe', width: 160 },
-
-
-
+                    { name: 'taskDescribe', index: 'taskDescribe', width: 160 },
+                    { name: 'ordertime', index: 'ordertime', width: 160 },
+                    { name: 'oaOperator', index: 'oaOperator', width: 100 },
                 ],
                 gridComplete: function () {
                     var ids = jQuery("#table_list").jqGrid('getDataIDs');
