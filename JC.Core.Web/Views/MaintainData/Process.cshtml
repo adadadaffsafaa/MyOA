@@ -192,10 +192,21 @@
                         @Html.TextBoxFor(m => m.Bussiness, new { @class = "form-control", placeholder = "自动填充,或手输补充" })
                         @Html.ValidationMessageFor(m => m.Bussiness)
                     </div>
-                    <label class="col-sm-2 control-label">异常类型：</label>
-                    <div class="col-sm-3">
-                        <input class="form-control" id="AbnormalType" name="AbnormalType" value="@Model.AbnormalType" placeholder="自动填充,或手输补充" />
-                        @Html.ValidationMessageFor(m => m.AbnormalType)
+                    @*<label class="col-sm-2 control-label">异常类型：</label>
+        <div class="col-sm-3">
+            <input class="form-control" id="AbnormalType" name="AbnormalType" value="@Model.AbnormalType" placeholder="自动填充,或手输补充" />
+            @Html.ValidationMessageFor(m => m.AbnormalType)
+        </div>*@
+                    <label class="col-sm-2 control-label">异常类型：<span class="red">*</span></label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="AbnormalType" class="form-control" />
+                        <span asp-validation-for="AbnormalType"></span>
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
                     </div>
                 </div>
 
@@ -1011,11 +1022,16 @@
             var troubleMess = $("#troubleMess").val();//故障描述
             var post = $("#IsMaintain").val();
             var thisDriverTel = $("#thisDriverTel").val();
+            var AbnormalType = $("#AbnormalType").val();//异常类型
             var area = $("#Area").val();
 
             if (common.isEmpty(thisDriverTel)) {
                 layer.msg("请选择联系电话");
                 $("#thisDriverTel").focus();
+                return false;
+            } else if (common.isEmpty(AbnormalType)) {
+                layer.msg("异常类型不能为空！");
+                $("#AbnormalType").focus();
                 return false;
             } else if (common.isEmpty(troubleMess)) {
                 layer.msg("故障描述不能为空！");
@@ -1201,6 +1217,23 @@
             console.log(data.id);
         }).on('onUnsetSelectValue', function () {
             console.log("没有选择");
+        });
+
+        //异常类型
+        $("#AbnormalType").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "异常类型" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=AbnormalType&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+            console.log(data);
+            console.log(data.id);
+        }).on('onUnsetSelectValue', function () {
         });
 
         //根据联系人获取联系人电话
