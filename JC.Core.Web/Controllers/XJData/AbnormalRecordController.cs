@@ -163,5 +163,18 @@ namespace JC.Core.Web.XJData.Controllers
             return View(model);
         }
 
+
+        /// <summary>
+        /// 查看车辆图片
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        [Description("查看车辆图片")]
+        public IActionResult SelectCKSIMInfoImage(string Enclosure)
+        {
+            //图片路径
+            ViewBag.Enclosure = Enclosure;
+            return View();
+        }
     }
 }

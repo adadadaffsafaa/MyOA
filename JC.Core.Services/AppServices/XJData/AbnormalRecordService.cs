@@ -142,7 +142,8 @@ namespace JC.Core.Services.AppServices.XJData
                 Creator = x.Creator,
                 Updater = x.Updater,
                 UpdateTime = x.UpdateTime,
-                IsDeleted = x.IsDeleted
+                IsDeleted = x.IsDeleted,
+                ImgUrl = x.ImgUrl
             });
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);

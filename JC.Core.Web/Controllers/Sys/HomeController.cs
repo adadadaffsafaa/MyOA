@@ -228,12 +228,12 @@ namespace JC.Core.Web.Controllers
                 if (formFile.Length > 0)
                 {
                     var fileName = Guid.NewGuid().ToString() + "_" + formFile.FileName;
-                    bool exists = Directory.Exists(environment.WebRootPath + "\\images\\upload\\" + DateTime.Now.ToString("yyyyMMdd"));
+                    bool exists = Directory.Exists(environment.WebRootPath + "/images/upload/" + DateTime.Now.ToString("yyyyMMdd"));
                     if (!exists)
                     {
-                        Directory.CreateDirectory(environment.WebRootPath + "\\images\\upload\\" + DateTime.Now.ToString("yyyyMMdd"));
+                        Directory.CreateDirectory(environment.WebRootPath + "/images/upload/" + DateTime.Now.ToString("yyyyMMdd"));
                     }
-                    var path = Path.Combine(environment.WebRootPath + "\\images\\upload\\" + DateTime.Now.ToString("yyyyMMdd"), fileName);
+                    var path = Path.Combine(environment.WebRootPath + "/images/upload/" + DateTime.Now.ToString("yyyyMMdd"), fileName);
                     using (var stream = new FileStream(path, FileMode.CreateNew))
                     {
                         await formFile.CopyToAsync(stream);

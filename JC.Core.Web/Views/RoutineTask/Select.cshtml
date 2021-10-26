@@ -193,7 +193,7 @@
                     //var name = aaa.split("_");
                     var name = aaa.replace(aaa.split("_")[0] + "_", ''); // 这个是过滤掉以“_”后的第一个内容加“_”，得到的就是完整的文件名称；
                     if (imgarr2[i] != "") {
-                        imgarr2[i] = "https://" + window.location.host + imgarr2[i];//拼接路径
+                        imgarr2[i] = "http://" + window.location.host + imgarr2[i];//拼接路径
                         console.log("拼接好的显示的URL路径：" + imgarr2[i]);
                         initialPreview2.push(imgarr2[i]);
                         debugger

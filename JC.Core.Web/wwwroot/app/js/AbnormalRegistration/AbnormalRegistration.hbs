@@ -100,24 +100,27 @@
 
                 <li class="item-content item-input">
                     <div class="item-inner">
-                        <div class="item-title item-label">拍照</div>
-                        <div class="item-input-wrap">
-                            <input id="Image" type="file" name="Image" accept="image/*"
-                                   capture="camera" required validate data-error-message="请上传登记图片!"
-                                   class="uploadimage" />
+                        <div class="item-title item-label">照片</div>
+                        <div class="weui-gallery" id="gallery">
+                            <span class="weui-gallery__img" id="galleryImg">12312321312S</span>
+                            <div class="weui-gallery__opr">
+                                <a href="javascript:" class="weui-gallery__del">
+                                    <i class="weui-icon-delete weui-icon_gallery-delete"></i>
+                                </a>
+                            </div>
                         </div>
-                    </div>
-                </li>
-                <li class="item-content item-input">
-                    <div class="item-inner">
-                        <div class="item-title item-label">照片预览</div>
-                        <div class="item-input-wrap">
-                            <img class="lazy lazy-fade-in" id="customer_image"
+                         <!--上传图片容器--> 
+                        <div class="upload-container">
 
-                                 style="width:80%;text-align:center;">
+                            <div class="item add picker" id="picker"></div>
+
                         </div>
+                        <div hidden>
+                            <input type="text" id="Image" name="Image" hidden="hidden" />
+                        </div>
+                        
                     </div>
-                </li>
+                </li>                
 
                 <li class="item-content item-input">
                     <div class="item-inner">
@@ -133,10 +136,28 @@
         </div>
     </form>
 </div>
-<div class="btm_ner">
+<div class="btm_ner" style="z-index:0;">
     <p class="row">
         <a class="col button button-large button-raised button-fill AbnormalRegistration-save-link">提交</a>
     </p>
 </div>
 
+<link rel="stylesheet" href="../app/js/weui/weui.min.css" />
+<script src="../app/js/weui/jquery-weui.min.js"></script>
+<script type="text/javascript">
+    $(function () {
+        /**
+         * mark:多图片上传
+         * time: 2017/9/15
+         * author: LiuWei
+         */
+        //添加图片
+        debugger
+        var $gallery = $("#gallery"),
+            $galleryImg = $("#galleryImg");
+        
+        uploadImg('#picker');
+    })
+
+</script>
 

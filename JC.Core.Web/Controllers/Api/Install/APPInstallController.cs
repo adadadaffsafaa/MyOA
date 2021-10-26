@@ -2597,7 +2597,7 @@ namespace JC.Core.Web.Controllers.Api
                         }
 
                         //add主表配件
-                        var partsList = _context.parts.Where(x => !x.IsDeleted && x.InstallID == item_.Id).GroupBy(x => x.PartsName).ToList();
+                        var partsList = _context.parts.Where(x => !x.IsDeleted && x.InstallID == item_.Id).ToList().GroupBy(x => x.PartsName);
 
                         foreach (var item_Parts in partsList.OrderBy(z => z.FirstOrDefault().PartsNum))
                         {

@@ -93,6 +93,11 @@ namespace JC.Core.Models.XJData
 		[Display(Name = "是否删除")]
 		public Boolean IsDeleted {get;set;}
 
+		/// <summary>
+		/// 图片
+		/// </summary>
+		[Display(Name = "图片")]
+		public string ImgUrl { get; set; }
 
 
 	}

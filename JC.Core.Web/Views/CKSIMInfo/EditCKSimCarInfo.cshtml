@@ -156,7 +156,6 @@
             $("#HY_Div").hide();
         }
 
-
         //------------------------------------上传图片-------------------------------------
         //附件
        var ImageUrl2 = [];//创建集合
@@ -179,8 +178,8 @@
                 if (imgarr2 != "")
                 {
 
-                    console.log("文件存储路径"+window.location.host);
-                    var aaa = imgarr2[i];
+                    console.log("文件存储路径" + window.location.host);
+                    var aaa = decodeURI(escape(imgarr2[i]));
                     var name = aaa.split("_");
                     if (imgarr2[i] != "") {
                         imgarr2[i] = "http://" + window.location.host + imgarr2[i];//拼接路径

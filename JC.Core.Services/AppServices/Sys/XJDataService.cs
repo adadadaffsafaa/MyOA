@@ -310,7 +310,9 @@ namespace JC.CoreServices.AppServices
                     TimeUnit = x.TimeUnit,
                     FollowUp = x.FollowUp,
                     QThreemaintain = x.QThreemaintain,
-                    Remarks = x.Remarks
+                    Remarks = x.Remarks,
+                    CarNumber = x.CarNumber,
+                    MotorCadeName = x.MotorCadeInfo.MotorCadeName
                 }).PagingAsync(filters.page, filters.rows);
             }
             else
@@ -337,7 +339,9 @@ namespace JC.CoreServices.AppServices
                         TimeUnit = x.TimeUnit,
                         FollowUp = x.FollowUp,
                         QThreemaintain = x.QThreemaintain,
-                        Remarks = x.Remarks
+                        Remarks = x.Remarks,
+                        CarNumber = x.CarNumber,
+                        MotorCadeName = x.MotorCadeInfo.MotorCadeName
                     }).PagingAsync(filters.page, filters.rows);
                     }
                     else
@@ -358,7 +362,9 @@ namespace JC.CoreServices.AppServices
                         TimeUnit = x.TimeUnit,
                         FollowUp = x.FollowUp,
                         QThreemaintain = x.QThreemaintain,
-                        Remarks = x.Remarks
+                        Remarks = x.Remarks,
+                        CarNumber = x.CarNumber,
+                        MotorCadeName = x.MotorCadeInfo.MotorCadeName
                     }).PagingAsync(filters.page, filters.rows);
                     }
                 }
@@ -383,7 +389,9 @@ namespace JC.CoreServices.AppServices
                         TimeUnit = x.TimeUnit,
                         FollowUp = x.FollowUp,
                         QThreemaintain = x.QThreemaintain,
-                        Remarks = x.Remarks
+                        Remarks = x.Remarks,
+                        CarNumber = x.CarNumber,
+                        MotorCadeName = x.MotorCadeInfo.MotorCadeName
                     }).PagingAsync(filters.page, filters.rows);
                     }
                     else
@@ -405,7 +413,9 @@ namespace JC.CoreServices.AppServices
                             TimeUnit = x.TimeUnit,
                             FollowUp = x.FollowUp,
                             QThreemaintain = x.QThreemaintain,
-                            Remarks = x.Remarks
+                            Remarks = x.Remarks,
+                            CarNumber = x.CarNumber,
+                            MotorCadeName = x.MotorCadeInfo.MotorCadeName
                         }).PagingAsync(filters.page, filters.rows);
                     }
 

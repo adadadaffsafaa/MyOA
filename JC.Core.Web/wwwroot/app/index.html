@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="css/framework7-icons.css" />
     <link rel="stylesheet" href="css/oa.css" />
     <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="../app/js/weui/weui.min.css" />
+    <link rel="stylesheet" href="../app/js/weui/dt.css"/>
     <!-- Path to weui Library Bundle CSS -->
     <!--<link rel="stylesheet" type="text/css" href="css/weui.min.css" />-->
 </head>
@@ -142,6 +144,7 @@
 
                             </div><br>
                             <div class="text_cen">
+                                <input id="Code" name="Code" hidden="hidden"/>
                                 <button type="button" class="loginbtn">登 陆</button>
                             </div>
                         </form>
@@ -156,10 +159,33 @@
     <script type="text/javascript" src="lib/framework7.bundle.min.js"><<<</script>
     <!-- Path to your app js-->
     <script data-main="app" src="lib/require.js"></script>
+    <script type="text/javascript" src="../app/js/weui/jquery-weui.min.js"></script>
     <script type="text/javascript">
+        init();
+        //function init() {// 初始化内容
+        //    var access_code = GetQueryString('code');
+        //    //alert(access_code);
+        //    document.getElementById('Code').value = access_code;
+        //    if (access_code == "" || access_code == null) {
+        //        var fromurl = "http://oa.egongli.net/app/index.html";
+        //        var url = 'https://open.weixin.qq.com/connect/oauth2/authorize?appid=wxa333747ec171c487&redirect_uri=' + encodeURIComponent(fromurl) + '&response_type=code&scope=snsapi_base&state=STATE%23wechat_redirect&connect_redirect=1#wechat_redirect';
+        //        location.href = url;
+        //    }
+            
+           
+        //}
+
+        function GetQueryString(name) {
+            var reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)', 'i');
+            var r = window.location.search.substr(1).match(reg);
+            if (r != null) {
+                return unescape(r[2]);
+            }
+            return null;
+        }
 
         function Callphone(contactsPhone) {
-            alert("是否拨打手机号码：" + contactsPhone)
+            //alert("是否拨打手机号码：" + contactsPhone)
             window.location.href = 'tel:' + contactsPhone;
             $("#contactsPhone").text(contactsPhone);
         }

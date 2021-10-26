@@ -59,5 +59,11 @@ namespace JC.Core.Data.Entity.XJData
         [Description("定位地址")]
         public string GPSAddress { get; set; }
 
+        /// <summary>
+        /// 图片
+        /// </summary>
+        [Description("图片")]
+        public string ImgUrl { get; set; }
+
     }
 }

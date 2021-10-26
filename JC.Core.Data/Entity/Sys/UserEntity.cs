@@ -83,6 +83,11 @@ namespace JC.Core.Data.Entity
         /// </summary>
         public string JFArea { get; set; }
 
+        /// <summary>
+        /// OpenId
+        /// </summary>
+        public string OpenId { get; set; }
+
         ///_____________关联的表________________________
         /// <summary>
         /// 关联技术心得表：一对多双向关联：子

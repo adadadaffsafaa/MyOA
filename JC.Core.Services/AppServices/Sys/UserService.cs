@@ -157,6 +157,7 @@ namespace JC.CoreServices.AppServices
             {
                 if (entity.Password == dto.Password.ToMd5())
                 {
+                    entity.OpenId = dto.OpenId;
                     reslt.LoginSuccess = true;
                     reslt.Message = "登陆成功";
                     reslt.Result = LoginResult.Success;

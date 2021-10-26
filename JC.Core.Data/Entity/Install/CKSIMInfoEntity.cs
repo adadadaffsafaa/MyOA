@@ -446,6 +446,13 @@ namespace JC.Core.Data.Entity.XJData
         [Description("车辆平台备注")]
         public string CKPTRemarks { get; set; }
 
+
+        /// <summary>
+        /// 货运图片
+        /// </summary>
+        [Description("货运图片")]
+        public string Image { get; set; }
+
         ////_________________表关联________________
         ///// <summary>
         ///// 安装表关联ID：主

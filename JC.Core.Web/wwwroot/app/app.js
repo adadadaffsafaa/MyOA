@@ -123,7 +123,7 @@ define('app', ['lib/router', 'js/utils', 'routes'], function (Router, Utils, Rou
             f7.dialog.alert('请输入登陆密码');
             return;
         }
-        f7.request.post(postUrl + 'AppUser/Login', { LoginName: $$("#LoginName").val(), Password: $$("#Password").val() }, function (data) {
+        f7.request.post(postUrl + 'AppUser/Login', { LoginName: $$("#LoginName").val(), Password: $$("#Password").val(), Code: $$("#Code").val()}, function (data) {
             if (data.flag) {
                 user.id = data.data.id;
                 user.name = data.data.realName;

@@ -22,6 +22,7 @@ using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using JC.Core.Data.Entity.XJData;
 using JC.Core.Models.logging;
+using Senparc.Weixin.MP.Sample.CommonService;
 
 namespace JC.Core.Web.Controllers
 {
@@ -876,6 +877,31 @@ namespace JC.Core.Web.Controllers
         public async Task<IActionResult> GetIDToMaintainInfo(string id) {
             var MaintainInfo = await _context.MaintainData.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id); 
             return Json(MaintainInfo);
+        }
+
+        /// <summary>
+        /// 发送   Send("oMxedjuKst8YuQ6m1LMBiIR85zE0", "吴俊博", "测试", "2021-09-27 16:48:48");
+        /// </summary>
+        /// <returns></returns>        
+        [AllowAnonymous]
+        public async Task<string> Send(string openid, string carORpeople, string title, string content, string endtime)
+        {
+            var userid = User.Identity.GetLoginUserId();
+            var templateMessageService = new TemplateMessageService();
+            try
+            {
+                var remark = "";
+                templateMessageService.RunWXTemplateWarning("", openid, carORpeople, title, content, endtime, remark, "", "hf/pages/index/index");
+                //templateMessageService.RunWXTemplateWarning(AppId, openid, carORpeople, content, endtime, remark, WxOpenAppId, "");
+                //templateMessageService.RunWXTemplateWarning(AppId, openid, carORpeople, content, endtime, remark, WxOpenAppId, "");
+
+                return "发送成功";
+            }
+            catch (Exception ex)
+            {
+                return ex.Message.ToString();
+            }
+
         }
 
         //维护跟进操作日志模块

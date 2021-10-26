@@ -36,5 +36,9 @@ namespace JC.Core.Models
         /// 登录IP
         /// </summary>
         public string LoginIP { get; set; }
+
+        public string Code { get; set; }
+
+        public string OpenId { get; set; }
     }
 }
