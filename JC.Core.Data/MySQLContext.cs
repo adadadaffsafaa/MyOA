@@ -505,6 +505,11 @@ namespace JC.Core.Data
         public DbSet<AbnormalRecordEntity> AbnormalRecord { get; set; }
 
         /// <summary>
+        /// 实体类——车辆安装异常记录
+        /// </summary>
+        public DbSet<InstallAbnormalRecordEntity> InstallAbnormalRecord { get; set; }
+
+        /// <summary>
         /// 实体类——巡检车辆的故障描述
         /// </summary>
         public DbSet<FaultDescriptionEntity> FaultDescription { get; set; }

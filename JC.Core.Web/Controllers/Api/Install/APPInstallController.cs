@@ -2084,6 +2084,141 @@ namespace JC.Core.Web.Controllers.Api
             return Json(z);
         }
 
+        /// <summary>
+        /// 安装详情-根据id查到车辆信息
+        /// </summary>
+        /// <returns></returns>
+        [AllowAnonymous]
+        [HttpPost]
+        [Description("App-根据id查到车辆信息")]
+        public async Task<IActionResult> GetCarInfo(string id)
+        {
+            //根据id查询车辆和故障类型
+            var dto = await _cksiminfoService.FindAsync(id);
+
+            return Json(dto);
+        }
+
+        #region APP-异常情况下拉框（字典维护）
+        /// <summary>
+        /// 客户异常情况加载
+        /// </summary>
+        /// <returns></returns>
+        [AllowAnonymous]
+        [HttpPost]
+        [Description("App-客户异常情况加载")]
+        public async Task<IActionResult> GetAbnormalSituation()
+        {
+            var q = "安装客户异常情况";
+            var filter = new BaseFilter
+            {
+                page = 1,
+                rows = 1000,
+            };
+            var result = await _TypeGroupService.Search(filter, q);
+
+            var depts = new
+            {
+                results = result.rows.Select(x => new { id = x.Id, text = x.TypeName })
+            };
+            return Json(depts);
+        }
+
+        /// <summary>
+        /// 自己内部异常情况加载
+        /// </summary>
+        /// <returns></returns>
+        [AllowAnonymous]
+        [HttpPost]
+        [Description("App-自己内部异常情况加载")]
+        public async Task<IActionResult> GetAbnormalSituationNB()
+        {
+            var q = "安装内部异常情况";
+            var filter = new BaseFilter
+            {
+                page = 1,
+                rows = 1000,
+            };
+            var result = await _TypeGroupService.Search(filter, q);
+
+            var depts = new
+            {
+                results = result.rows.Select(x => new { id = x.Id, text = x.TypeName })
+            };
+            return Json(depts);
+        }
+        #endregion
+
+        /// <summary>
+        /// 添加车辆异常记录
+        /// </summary>
+        /// <returns></returns>
+        [AllowAnonymous]
+        [HttpPost]
+        [Description("App-F7移动端-添加车辆异常记录")]
+        public async Task<IActionResult> AddAbnormalRecord(InstallAbnormalRecordAddDto dto)
+        {
+            var userid = User.Identity.GetLoginUserId();
+            var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
+            var entity_CKSIMInfo = await _context.CKSIMInfo.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == dto.CKSimInfoID);
+            var operationMan = "";
+            var now = DateTime.Now;
+            InstallEntity entity_Install = null;
+            int count = 0;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                if (null != userEntity)
+                {
+                    operationMan = userEntity.LoginName;
+                    dto.Creator = operationMan;
+                    dto.CreateDateTime = now;
+                }
+                if (null != entity_CKSIMInfo)
+                {
+                    entity_Install = await _context.Install.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == entity_CKSIMInfo.InstallID);
+                    //如果异常记录表中已经存在与CKSIMInfo表的关联数据，则在此条数据上更新,不存在则新增
+                    var entity_AbnormalRecord = await _context.InstallAbnormalRecord.FirstOrDefaultAsync(u => !u.IsDeleted && u.CKSimInfoID == dto.CKSimInfoID);
+                    if (entity_AbnormalRecord != null)
+                    {
+                        //存在则更新
+                        entity_AbnormalRecord.Updater = operationMan;
+                        entity_AbnormalRecord.UpdateTime = now;
+                        entity_AbnormalRecord.CKSimInfoID = entity_CKSIMInfo.Id;
+                        entity_AbnormalRecord.CarNum = dto.CarNum;
+                        entity_AbnormalRecord.AbnormalType = dto.AbnormalType;
+                        entity_AbnormalRecord.AbnormalSituation = dto.AbnormalSituation;
+                        entity_AbnormalRecord.NexTimeOfAppointment = dto.NexTimeOfAppointment;
+                        entity_AbnormalRecord.TechnicalProposal = dto.TechnicalProposal;
+                        entity_AbnormalRecord.GPSAddress = dto.GPSAddress;
+                        entity_AbnormalRecord.ImgUrl = dto.ImgUrl;
+                    }
+                    else
+                    {
+                        //不存在则新增
+                        var entity = _mapper.Map<InstallAbnormalRecordAddDto, InstallAbnormalRecordEntity>(dto);
+                        //初始化实体
+                        entity.Init();
+                        //在CKSIMInfo表中此车存在的情况下，将与异常记录表关联
+
+                        entity.CKSimInfoID = entity_CKSIMInfo.Id;
+
+                        _context.InstallAbnormalRecord.Add(entity);
+                    }
+                    //更新车辆安装日期
+                    entity_CKSIMInfo.installTime = dto.NexTimeOfAppointment;
+                }
+                if (null != entity_Install)
+                {
+                    //修改安装异常为“是”
+                    entity_Install.InstallAbnormal = "是";
+                }
+                count = await _context.SaveChangesAsync();
+                transaction.Commit();
+            }
+
+            return Json(count);
+        }
+
 
         /// <summary>
         /// 新建车辆安装单页面-保存

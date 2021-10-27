@@ -276,7 +276,7 @@
                     </div>
                 </li>
 
-                <li class="item-content item-input">
+                <!--<li class="item-content item-input">
                     <div class="item-inner">
                         <div style="width:25%;font-size:19px;font-weight:bold" class="item-title item-label">异常登记</div>
                         <div class="item-input-wrap">
@@ -284,7 +284,7 @@
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
-                </li>
+                </li>-->
 
                 <hr />
                 <li class="item-content item-input">
@@ -536,7 +536,7 @@
                     </div>
                 </li>
 
-                <li class="item-content item-input">
+                <!--<li class="item-content item-input">
                     <div class="item-inner">
                         <div style="width:25%;font-size:19px;font-weight:bold" class="item-title item-label">异常登记</div>
                         <div class="item-input-wrap">
@@ -544,7 +544,7 @@
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
-                </li>
+                </li>-->
 
             </ul>
             <br> <br><br>
@@ -569,13 +569,25 @@
                     <button class="col button button-large button-raised button-fill Install-save-link" id="SaveBtn" type="button">保存</button>
                 </p>
             </td>
+            <td>
+                <p class="row">
+                    <a class="col button button-large button-raised button-fill " href="/InstallAbnormalRegistration/id/{{model.id}}/">异常登记</a>
+                </p>
+            </td>
         </tr>
     </table>
     {{else}}
-    <p class="row">
-        <!--<a class="col button button-large button-raised button-fill Install-save-link" id="SaveBtn">保存</a>-->
-        <button class="col button button-large button-raised button-fill Install-save-JFlink" id="JFSaveBtn" type="button">保存</button>
-    </p>
+    <td>
+        <p class="row">
+            <!--<a class="col button button-large button-raised button-fill Install-save-link" id="SaveBtn">保存</a>-->
+            <button class="col button button-large button-raised button-fill Install-save-JFlink" id="JFSaveBtn" type="button">保存</button>
+        </p>
+    </td>
+    <td>
+        <p class="row">
+            <a class="col button button-large button-raised button-fill " href="/InstallAbnormalRegistration/id/{{model.id}}/">异常登记</a>
+        </p>
+    </td>
     {{/if}}
 
 </div>

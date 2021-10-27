@@ -1,0 +1,144 @@
+
+<div class="blank9 "></div>
+<div>
+    <!--class="page-content MaintainData-edit-form"-->
+    <form id="InstallAbnormalRegistrationForm" name="InstallAbnormalRegistrationForm">
+        <div class="list inline-labels no-hairlines-md">
+            <input id="CKSimInfoID" type="hidden" name="CKSimInfoID" value="{{CKSimInfoID}}" />
+            <ul>
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">车牌号</div>
+                        <div class="item-input-wrap">
+                            <input type="text" id="CarNum" name="CarNum" placeholder="车牌号" value="{{carNum}}">
+                            <span class="input-clear-button"></span>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">异常类型</div>
+                        <div class="item-input-wrap ">
+                            <label class="radio pd20">
+                                <label class="radio">
+                                    <input class="radio-link" type="radio" name="AbnormalType" value="客户">
+                                    <i class="icon-radio"></i>
+                                </label>
+                                <font style="vertical-align: inherit;">客 户</font>
+                            </label>
+                            <label class="radio">
+                                <label class="radio">
+                                    <input class="radio-link" type="radio" name="AbnormalType" value="自己内部">
+                                    <i class="icon-radio"></i>
+                                </label>
+                                <font style="vertical-align: inherit;">自己内部</font>
+                            </label>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input" id="t2" style="display:none">
+                    <div class="item-inner">
+                        <div class="item-title item-label">异常情况</div>
+                        <div class="item-input-wrap">
+
+                            {{#each HKAbnormalSituationData.results}}
+                            <label class="radio item-content">
+                                <input type="radio" name="AbnormalSituation" value="{{text}}">
+                                <i class="icon icon-radio"></i>
+                                <div class="item-inner">{{text}}</div>
+                            </label>
+                            {{/each}}
+
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input" id="t3" style="display:none">
+                    <div class="item-inner">
+                        <div class="item-title item-label">异常情况</div>
+                        <div class="item-input-wrap">
+
+                            {{#each NBAbnormalSituationData.results}}
+                            <label class="radio item-content">
+                                <input type="radio" name="AbnormalSituation" value="{{text}}">
+                                <i class="icon icon-radio"></i>
+                                <div class="item-inner">{{text}}</div>
+                            </label>
+                            {{/each}}
+
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label" style="width:40%">下次预约时间</div>
+                        <div class="item-input-wrap" style="margin-left:0px;">
+                            <input type="date" placeholder="选择日期" id="NexTimeOfAppointment" name="NexTimeOfAppointment" />
+                        </div>
+                        <!--<div class="item-content item-input">
+                <div class="item-inner">
+                    <div class="item-input-wrap GetTimeBtn">
+                        <input type="date" placeholder="选择日期" id="NexTimeOfAppointment" name="NexTimeOfAppointment" />
+                    </div>
+                </div>
+            </div>-->
+                    </div>
+                </li>
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">照片</div>
+                        <div class="weui-gallery" id="gallery">
+                            <span class="weui-gallery__img" id="galleryImg">12312321312S</span>
+                            <div class="weui-gallery__opr">
+                                <a href="javascript:" class="weui-gallery__del">
+                                    <i class="weui-icon-delete weui-icon_gallery-delete"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <!--上传图片容器-->
+                        <div class="upload-container">
+
+                            <div class="item add picker" id="picker"></div>
+
+                        </div>
+                        <div hidden>
+                            <input type="text" id="Image" name="Image" hidden="hidden" />
+                        </div>
+
+                    </div>
+                </li>
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div style="width:20%" class="item-title item-label">技术建议</div>
+                        <div class="item-input-wrap">
+                            <textarea placeholder="技术建议" id="TechnicalProposal" name="TechnicalProposal" value="{{text}}"></textarea>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="item-content item-input">
+                    <div class="item-inner">
+                        <div class="item-title item-label">定位地址</div>
+                        <div class="item-input-wrap">
+
+                        </div>
+                    </div>
+                </li>
+
+            </ul>
+            <br> <br><br>
+        </div>
+    </form>
+</div>
+<div class="btm_ner">
+    <p class="row">
+        <a class="col button button-large button-raised button-fill InstallAbnormalRegistration-save-link">提交</a>
+    </p>
+</div>
+
+

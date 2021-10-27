@@ -60,6 +60,12 @@ namespace JC.Core.Data.Entity.XJData
         public string InstallAddress { get; set; }
 
         /// <summary>
+        /// 安装异常
+        /// </summary>
+        [Description("安装异常")]
+        public string InstallAbnormal { get; set; }
+
+        /// <summary>
         /// 客户类型
         /// </summary>
         [Description("客户类型")]
