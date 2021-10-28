@@ -433,6 +433,17 @@ namespace JC.Core.Services.AppServices.Sys
                 filterRulesList.Add(filterRules);
             }
 
+            if (cxcarfilters.TerminalId != null)
+            {
+                FilterRules filterRules = new FilterRules
+                {
+                    field = "TERMINALS_ID",
+                    op = "equal",
+                    value = cxcarfilters.TerminalId
+                };
+                filterRulesList.Add(filterRules);
+            }
+
             if (cxcarfilters.MotorCadeName != null)
             {
                 FilterRules filterRules = new FilterRules
@@ -444,9 +455,20 @@ namespace JC.Core.Services.AppServices.Sys
                 filterRulesList.Add(filterRules);
             }
 
+            if (cxcarfilters.UserId != null)
+            {
+                FilterRules filterRules = new FilterRules
+                {
+                    field = "USER_NAME",
+                    op = "equal",
+                    value = cxcarfilters.UserId
+                };
+                filterRulesList.Add(filterRules);
+            }
+
             List<CarAbnormalDto> returnlist = new List<CarAbnormalDto>();
 
-            if (cxcarfilters.CarNum != null || cxcarfilters.SimId != null || cxcarfilters.MotorCadeName != null || cxcarfilters.SelfNumber != null)
+            if (cxcarfilters.CarNum != null || cxcarfilters.UserId != null || cxcarfilters.TerminalId != null || cxcarfilters.SimId != null || cxcarfilters.MotorCadeName != null || cxcarfilters.SelfNumber != null)
             {
                 UserSubmit userSubmit = new UserSubmit
                 {

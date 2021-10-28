@@ -319,7 +319,7 @@
                 autoScroll: false,
                 shrinkToFit: false,
                 rownumbers: true,
-                colNames: ['ID','CBLID','区域ID','车队名称', '车数量', '所属区域', '联系人', '备注'],
+                colNames: ['ID','CBLID','区域ID','车队名称', '车数量', '是否巡检','所属区域', '联系人', '备注'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, hidden: true },
                     { name: 'cblId', index: 'cblId', width: 60, hidden: true },
@@ -339,6 +339,15 @@
                         edittype: 'custom',
                         editoptions: {
                             custom_element: qelem,
+                            custom_value: mvalue
+                        }
+                    },
+                    {
+                        name: 'isXJ', index: 'isXJ', width: 120,
+                        editable: true,
+                        edittype: 'custom',
+                        editoptions: {
+                            custom_element: ielem,
                             custom_value: mvalue
                         }
                     },
@@ -402,6 +411,7 @@
                         for (var i = 0; i < rowIds.length; i++) {
                             $("#table_list").jqGrid("editRow", rowIds[i]);
                             $("#motorCadeName" + rowIds[i]).val(data.rows[i].motorCadeName);
+                            $("#isXJ" + rowIds[i]).val(data.rows[i].isXJ);
                             $("#carNum" + rowIds[i]).val(data.rows[i].carNum);
                             $("#motorCadeTel" + rowIds[i]).val(data.rows[i].motorCadeTel);
                             $("#remarks" + rowIds[i]).val(data.rows[i].remarks);
@@ -433,6 +443,17 @@
         function melem(value, options) {
             var rowid = options.rowId;
             var html = '<div><input id="motorCadeName' + rowid + '" class="input form-control" type="text" readonly />';
+            html += '</div>';
+            var a = $(html);
+            if (value) {
+                a.find('input').val(value);
+            }
+            return a.get(0);
+        }
+
+        function ielem(value, options) {
+            var rowid = options.rowId;
+            var html = '<div><select id="isXJ' + rowid + '" class="input form-control" ><option>是</option><option>否</option></select>';
             html += '</div>';
             var a = $(html);
             if (value) {
@@ -572,6 +593,7 @@
                     newData.cblId = $("#cblId" + rowIds[i]).val();
                     newData.motorCadeAreaId = $("#motorCadeAreaId" + rowIds[i]).val();
                     newData.motorCadeName = $("#motorCadeName" + rowIds[i]).val();
+                    newData.isXJ = $("#isXJ" + rowIds[i]).val();
                     newData.carNum = $("#carNum" + rowIds[i]).val();
                     newData.motorCadeArea = $("#motorCadeArea" + rowIds[i]).val();
                     newData.motorCadeTel = $("#motorCadeTel" + rowIds[i]).val();

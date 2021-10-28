@@ -135,5 +135,7 @@ namespace JC.Core.Models.BasicData
         /// </summary>
         public string yjcar { get; set; }
 
+        public string IsXJ { get; set; }
+
     }
 }

@@ -19,6 +19,11 @@ namespace JC.Core.Models.Filters
         public string MotorCadeName { get; set; }
 
         /// <summary>
+        /// 账号
+        /// </summary>
+        public string UserId { get; set; }
+
+        /// <summary>
         /// 字典编码
         /// </summary>
         public string TypeGroupCode { get; set; }
@@ -37,6 +42,11 @@ namespace JC.Core.Models.Filters
         /// SIMID
         /// </summary>
         public string SimId { get; set; }
+
+        /// <summary>
+        /// TerminalId
+        /// </summary>
+        public string TerminalId { get; set; }
     }
 }
 

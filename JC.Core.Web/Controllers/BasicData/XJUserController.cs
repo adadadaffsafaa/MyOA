@@ -255,6 +255,7 @@ namespace JC.Core.Web.Controllers
                     motorCadeInfoAdd.CarNum = carSum;
                     motorCadeInfoAdd.MotorCadeName = cblMotorCadeJson["data"][0]["MOTORCADE_NAME"].ToString();
                     motorCadeInfoAdd.CBLId = cblMotorCadeJson["data"][0]["MOTORCADE_ID"].ToString();
+                    motorCadeInfoAdd.IsXJ = "是";
                     //新增改动的车队
                     await _motorCadeInfoService.AddAsync(motorCadeInfoAdd);
 

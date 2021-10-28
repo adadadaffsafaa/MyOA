@@ -84,6 +84,11 @@ namespace JC.Core.Data.Entity
         /// </summary>
         public int CarNum { get; set; }
 
+        /// <summary>
+        /// 是否巡检
+        /// </summary>
+        public string IsXJ { get; set; }
+
 
     }
 }

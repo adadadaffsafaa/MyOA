@@ -120,5 +120,7 @@ namespace JC.Core.Models
         public DateTime? EndDate { get; set; }
         public string EndDatestring { get; set; }
 
+        public string IsXJ { get; set; }
+
     }
 }

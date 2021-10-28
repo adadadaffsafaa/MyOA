@@ -764,15 +764,6 @@
             <param name="feedBackId">投诉单号</param>
             <returns></returns>
         </member>
-        <member name="M:Senparc.Weixin.TenPay.V2.TenPayRights.UpDateFeedBackAsync(System.String,System.String,System.String)">
-            <summary>
-            【异步方法】标记客户的投诉处理状态
-            </summary>
-            <param name="accessToken"></param>
-            <param name="openId">支付该笔订单的用户 ID</param>
-            <param name="feedBackId">投诉单号</param>
-            <returns></returns>
-        </member>
         <member name="T:Senparc.Weixin.TenPay.V2.TenPayUtil">
             <summary>
             TenpayUtil 的摘要说明。
@@ -843,32 +834,6 @@
         <member name="M:Senparc.Weixin.TenPay.V2.TenPay.Orderquery(System.String,System.String,System.String,System.String,System.String,System.String)">
             <summary>
             订单查询
-            </summary>
-            <param name="appId">公众平台账户的AppId</param>
-            <param name="accessToken">公众平台AccessToken</param>
-            <param name="package">查询订单的关键信息数据</param>
-            <param name="timesTamp">linux 时间戳</param>
-            <param name="app_Signature">签名</param>
-            <param name="sign_Method">签名方法</param>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V2.TenPay.DelivernotifyAsync(System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String)">
-            <summary>
-            【异步方法】发货通知
-            </summary>
-            <param name="appId">公众平台账户的AppId</param>
-            <param name="accessToken">公众平台AccessToken</param>
-            <param name="openId">购买用户的OpenId</param>
-            <param name="transId">交易单号</param>
-            <param name="out_Trade_No">第三方订单号</param>
-            <param name="deliver_TimesTamp">发货时间戳</param>
-            <param name="deliver_Status">发货状态，1 表明成功，0 表明失败，失败时需要在deliver_msg 填上失败原因</param>
-            <param name="deliver_Msg">发货状态信息，失败时可以填上UTF8 编码的错误提示信息，比如“该商品已退款</param>
-            <param name="app_Signature">签名</param>
-            <param name="sign_Method">签名方法</param>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V2.TenPay.OrderqueryAsync(System.String,System.String,System.String,System.String,System.String,System.String)">
-            <summary>
-            【异步方法】订单查询
             </summary>
             <param name="appId">公众平台账户的AppId</param>
             <param name="accessToken">公众平台AccessToken</param>
@@ -3595,16 +3560,6 @@
             <param name="url">Url</param>
             <returns></returns>
         </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.CertPostAsync(System.String,System.String,System.String,System.String,System.Int32)">
-            <summary>
-            【异步方法】带证书提交
-            </summary>
-            <param name="cert">证书绝对路径</param>
-            <param name="certPassword">证书密码</param>
-            <param name="data">数据</param>
-            <param name="url">Url</param>
-            <returns></returns>
-        </member>
         <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.ReurnPayApiUrl(System.String)">
             <summary>
             返回可用的微信支付地址（自动判断是否使用沙箱）
@@ -3843,194 +3798,6 @@
             <param name="dataInfo"></param>
             <returns></returns>
         </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.GetSignKeyAsync(Senparc.Weixin.TenPay.V3.TenPayV3GetSignKeyRequestData,System.Int32)">
-            <summary>
-            获取验签秘钥API
-            </summary>
-            <param name="mchId">商户号</param>
-            <param name="nonceStr">随机字符串</param>
-            <param name="sign">签名</param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.UnifiedorderAsync(System.String,System.Int32)">
-            <summary>
-            【异步方法】统一支付接口
-            统一支付接口，可接受JSAPI/NATIVE/APP 下预支付订单，返回预支付订单号。NATIVE 支付返回二维码code_url。
-            </summary>
-            <param name="data">微信支付需要post的xml数据</param>
-            <param name="timeOut"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.UnifiedorderAsync(Senparc.Weixin.TenPay.V3.TenPayV3UnifiedorderRequestData,System.Int32)">
-            <summary>
-            【异步方法】统一支付接口
-            统一支付接口，可接受JSAPI/NATIVE/APP 下预支付订单，返回预支付订单号。NATIVE 支付返回二维码code_url。
-            </summary>
-            <param name="dataInfo">微信支付需要post的xml数据</param>
-            <param name="timeOut"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.Html5OrderAsync(Senparc.Weixin.TenPay.V3.TenPayV3UnifiedorderRequestData,System.Int32)">
-            <summary>
-            【异步方法】H5支付接口（和“统一支付接口”近似）
-            </summary>
-            <param name="dataInfo">微信支付需要post的Data数据，TradeType将会强制赋值为TenPayV3Type.MWEB</param>
-            <param name="timeOut"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.RefundAsync(Senparc.Weixin.TenPay.V3.TenPayV3RefundRequestData,System.String,System.String)">
-            <summary>
-            【异步方法】退款申请接口
-            </summary>
-            <param name="dataInfo"></param>
-            <param name="cert">证书绝对路径，如@"F:\apiclient_cert.p12"</param>
-            <param name="certPassword">证书密码</param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.OrderQueryAsync(System.String)">
-            <summary>
-            【异步方法】订单查询接口
-            </summary>
-            <param name="data"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.OrderQueryAsync(Senparc.Weixin.TenPay.V3.TenPayV3OrderQueryRequestData)">
-            <summary>
-            【异步方法】订单查询接口
-            </summary>
-            <param name="dataInfo"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.CloseOrderAsync(System.String)">
-            <summary>
-            【异步方法】关闭订单接口
-            </summary>
-            <param name="data">关闭订单需要post的xml数据</param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.CloseOrderAsync(Senparc.Weixin.TenPay.V3.TenPayV3CloseOrderRequestData)">
-            <summary>
-            【异步方法】关闭订单接口
-            </summary>
-            <param name="dataInfo">关闭订单需要post的xml数据</param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.ReverseAsync(System.String)">
-            <summary>
-            【异步方法】撤销订单接口
-            </summary>
-            <param name="data"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.ReverseAsync(Senparc.Weixin.TenPay.V3.TenPayV3ReverseRequestData)">
-            <summary>
-            【异步方法】撤销订单接口
-            </summary>
-            <param name="dataInfo"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.ReverseAsync(Senparc.Weixin.TenPay.V3.TenPayV3ReverseRequestData,System.String,System.String,System.Int32)">
-            <summary>
-            【异步方法】撤销订单接口
-            </summary>
-            <param name="dataInfo"></param>
-            <param name="cert">证书绝对路径，如@"F:\apiclient_cert.p12"</param> 
-            <param name="certPassword">证书密码</param>
-            <param name="timeOut"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.RefundQueryAsync(System.String)">
-            <summary>
-            【异步方法】退款查询接口
-            </summary>
-            <param name="data"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.RefundQueryAsync(Senparc.Weixin.TenPay.V3.TenPayV3RefundQueryRequestData)">
-            <summary>
-            【异步方法】退款查询接口
-            </summary>
-            <param name="dataInfo"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.DownloadBillAsync(System.String)">
-            <summary>
-            【异步方法】对账单接口
-            </summary>
-            <param name="data"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.DownloadBillAsync(Senparc.Weixin.TenPay.V3.TenPayV3DownloadBillRequestData)">
-            <summary>
-            【异步方法】对账单接口
-            </summary>
-            <param name="dataInfo"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.ShortUrlAsync(System.String)">
-            <summary>
-            【异步方法】短链接转换接口
-            </summary>
-            <param name="data"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.ShortUrlAsync(Senparc.Weixin.TenPay.V3.TenPayV3ShortUrlRequestData)">
-            <summary>
-            【异步方法】短链接转换接口
-            </summary>
-            <param name="dataInfo"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.MicroPayAsync(System.String)">
-            <summary>
-            【异步方法】刷卡支付
-            提交被扫支付
-            </summary>
-            <param name="data"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.TransfersAsync(System.String,System.Int32)">
-             <summary>
-            【异步方法】 用于企业向微信用户个人付款 
-             目前支持向指定微信用户的openid付款
-             </summary>
-             <param name="data">微信支付需要post的xml数据</param>
-             <param name="timeOut"></param>
-             <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.TransfersAsync(Senparc.Weixin.TenPay.V3.TenPayV3TransfersRequestData,System.String,System.String,System.Int32)">
-             <summary>
-            【异步方法】 用于企业向微信用户个人付款 
-             目前支持向指定微信用户的openid付款
-             </summary>
-             <param name="dataInfo">微信支付需要post的xml数据</param>
-             <param name="timeOut"></param>
-             <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.GetTransferInfoAsync(System.String,System.Int32)">
-            <summary>
-            【异步方法】用于商户的企业付款操作进行结果查询，返回付款操作详细结果。
-            </summary>
-            <param name="data"></param>
-            <param name="timeOut"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.GetTransferInfoAsync(Senparc.Weixin.TenPay.V3.TenPayV3GetTransferInfoRequestData,System.String,System.String,System.Int32)">
-            <summary>
-            【异步方法】用于商户的企业付款操作进行结果查询，返回付款操作详细结果。
-            </summary>
-            <param name="dataInfo"></param>
-            <param name="timeOut"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.MicroPayAsync(Senparc.Weixin.TenPay.V3.TenPayV3MicroPayRequestData)">
-            <summary>
-            【异步方法】刷卡支付
-            提交被扫支付
-            </summary>
-            <param name="dataInfo"></param>
-            <returns></returns>
-        </member>
         <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.PayBank(Senparc.Weixin.TenPay.V3.TenPayV3PayBankRequestData,System.String,System.String)">
             <summary>
             <para>企业付款到银行卡</para>
@@ -4053,27 +3820,5 @@
             <returns></returns>
         </member>
         <!-- Badly formed XML comment ignored for member "M:Senparc.Weixin.TenPay.V3.TenPayV3.GetPublicKey(Senparc.Weixin.TenPay.V3.TenPayV3GetPublicKeyRequestData,System.String,System.String)" -->
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.PayBankAsync(Senparc.Weixin.TenPay.V3.TenPayV3PayBankRequestData,System.String,System.String)">
-            <summary>
-            <para>企业付款到银行卡</para>
-            <para>用于企业向微信用户银行卡付款,目前支持接口API的方式向指定微信用户的银行卡付款。</para>
-            <para>注意：请求需要双向证书</para>
-            </summary>
-            <param name="dataInfo"></param>
-            <param name="cert">证书路径</param>
-            <param name="certPassword">证书密码</param>
-            <returns></returns>
-        </member>
-        <member name="M:Senparc.Weixin.TenPay.V3.TenPayV3.QueryBankAsync(Senparc.Weixin.TenPay.V3.TenPayV3QueryBankRequestData,System.String,System.String)">
-            <summary>
-            <para>查询企业付款银行卡</para>
-            <para>注意：请求需要双向证书</para>
-            </summary>
-            <param name="dataInfo"></param>
-            <param name="cert">证书路径</param>
-            <param name="certPassword">证书密码</param>
-            <returns></returns>
-        </member>
-        <!-- Badly formed XML comment ignored for member "M:Senparc.Weixin.TenPay.V3.TenPayV3.GetPublicKeyAsync(Senparc.Weixin.TenPay.V3.TenPayV3QueryBankRequestData,System.String,System.String)" -->
     </members>
 </doc>

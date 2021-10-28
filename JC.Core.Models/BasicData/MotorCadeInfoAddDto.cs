@@ -65,6 +65,11 @@ namespace JC.Core.Models.BasicData
         /// </summary>
         public string XJUserId { get; set; }
 
+        /// <summary>
+        /// 是否巡检
+        /// </summary>
+        public string IsXJ { get; set; }
+
 
         /// <summary>
         /// 车数量

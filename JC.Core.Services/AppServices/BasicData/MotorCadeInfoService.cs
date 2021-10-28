@@ -68,6 +68,7 @@ namespace JC.CoreServices.AppServices
             entity.MotorCadeArea = dto.MotorCadeArea;
             entity.CarNum = dto.CarNum;
             entity.Remarks = dto.Remarks;
+            entity.IsXJ = dto.IsXJ;
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
         }
 
@@ -178,7 +179,8 @@ namespace JC.CoreServices.AppServices
                          Business = x.XJUser.Business,
                          CarNum = x.CarNum,
                          Remarks = x.Remarks,
-                         ServiceStandard = x.XJUser.ServiceStandard
+                         ServiceStandard = x.XJUser.ServiceStandard,
+                         IsXJ = x.IsXJ
 
                      }).PagingAsync(filters.page, filters.rows);
                 }
@@ -198,7 +200,8 @@ namespace JC.CoreServices.AppServices
                            Business = x.XJUser.Business,
                            CarNum = x.CarNum,
                            Remarks = x.Remarks,
-                           ServiceStandard = x.XJUser.ServiceStandard
+                           ServiceStandard = x.XJUser.ServiceStandard,
+                           IsXJ = x.IsXJ
 
                        }).PagingAsync(filters.page, filters.rows);
                 }
@@ -219,7 +222,8 @@ namespace JC.CoreServices.AppServices
                         Business = x.XJUser.Business,
                         CarNum = x.CarNum,
                         Remarks = x.Remarks,
-                        ServiceStandard = x.XJUser.ServiceStandard
+                        ServiceStandard = x.XJUser.ServiceStandard,
+                        IsXJ = x.IsXJ
 
                     }).PagingAsync(filters.page, filters.rows);
             }

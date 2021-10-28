@@ -1208,12 +1208,17 @@ namespace JC.Core.Web.Controllers
 
             foreach (var item in query_List)
             {
-                SumNum += Convert.ToInt32(item.SumNum);
-                NormalNum += Convert.ToInt32(item.NormalNum);
-                AbnormalNum += Convert.ToInt32(item.AbnormalNum);
-                ProcessNum += Convert.ToInt32(item.ProcessNum);
-                NeedMaintainNum += Convert.ToInt32(item.CarNum);
-                NoMaintinaNum += Convert.ToInt32(item.NomaintainNum);
+                var motoinfo = await _context.MotorCadeInfo.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == item.MotorCadeid);
+                if (motoinfo.IsXJ == "是")
+                {
+                    SumNum += Convert.ToInt32(item.SumNum);
+                    NormalNum += Convert.ToInt32(item.NormalNum);
+                    AbnormalNum += Convert.ToInt32(item.AbnormalNum);
+                    ProcessNum += Convert.ToInt32(item.ProcessNum);
+                    NeedMaintainNum += Convert.ToInt32(item.CarNum);
+                    NoMaintinaNum += Convert.ToInt32(item.NomaintainNum);
+                }
+                
             }
             CountList.Add(SumNum);
             CountList.Add(NormalNum);

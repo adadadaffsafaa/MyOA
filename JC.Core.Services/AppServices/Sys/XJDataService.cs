@@ -95,7 +95,7 @@ namespace JC.CoreServices.AppServices
             var dbSet = _context.XJUser;
             var query = dbSet.Where(item => !item.IsDeleted && item.XJModel == "车队").ToList();
             var dbset_motorcade = _context.MotorCadeInfo;
-            var query_motorcade = dbset_motorcade.Where(x => !x.IsDeleted && query.Contains(dbSet.FirstOrDefault(z => z.Id== x.XJUserId)) );
+            var query_motorcade = dbset_motorcade.Where(x => !x.IsDeleted && query.Contains(dbSet.FirstOrDefault(z => z.Id== x.XJUserId))&& x.IsXJ == "是" );
             //查询巡检数据
             var dbSet_XJData = _context.XJData;
             var query_XJData = dbSet_XJData.Where(item => !item.IsDeleted && query_motorcade.Contains(dbset_motorcade.FirstOrDefault(x => x.Id == item.MotorCadeid)));
@@ -181,7 +181,7 @@ namespace JC.CoreServices.AppServices
             var dbSet = _context.XJUser;
             var query = dbSet.Where(item => !item.IsDeleted && item.XJModel == "账号").ToList();
             var dbset_motorcade = _context.MotorCadeInfo;
-            var query_motorcade = dbset_motorcade.Where(x => !x.IsDeleted && query.Contains(dbSet.FirstOrDefault(z => z.Id == x.XJUserId)));
+            var query_motorcade = dbset_motorcade.Where(x => !x.IsDeleted && query.Contains(dbSet.FirstOrDefault(z => z.Id == x.XJUserId)) && x.IsXJ == "是");
 
             var dbSet_XJData = _context.XJData;
             var query_XJData = dbSet_XJData.Where(item => !item.IsDeleted && query_motorcade.Contains(dbset_motorcade.FirstOrDefault(x => x.Id == item.MotorCadeid)));
@@ -1192,7 +1192,7 @@ namespace JC.CoreServices.AppServices
                         terminalsInUserAllList = JsonHelper.DeserializeJsonToList<TerminalsInUser>(responseterminalsInUserAllListStr);
 
                     var XJUserIdArr = XJUserId.ToArray();
-                    motorcadeInfoAllList = await _context.MotorCadeInfo.Where(item => !item.IsDeleted && XJUserIdArr.Contains(item.XJUserId)).ToListAsync();
+                    motorcadeInfoAllList = await _context.MotorCadeInfo.Where(item => !item.IsDeleted && XJUserIdArr.Contains(item.XJUserId) && item.IsXJ == "是").ToListAsync();
                     if (null != motorcadeInfoAllList && motorcadeInfoAllList.Count > 0)
                     {
                         motorcadeId = motorcadeInfoAllList.Select(it => it.CBLId);
