@@ -578,6 +578,11 @@ define(function () {
             path: '/InstallDetails/id/:id/',
             templateUrl: './html/InstallDetails/InstallDetails.html',
         },
+        //安装单-安装详情-异常登记
+        {
+            path: '/InstallAbnormalRegistration/id/:id/',
+            templateUrl: './html/InstallAbnormalRegistration/InstallAbnormalRegistration.html',
+        },
         //新建安装单
         {
             path: '/InstallAddDetails/InstallID/:InstallID/',

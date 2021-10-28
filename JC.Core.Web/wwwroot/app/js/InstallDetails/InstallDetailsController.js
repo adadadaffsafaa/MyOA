@@ -1357,7 +1357,7 @@ define(["app", "js/InstallDetails/InstallDetailsView", "jquery"], function (app,
         app.mainView.router.navigate({
             name: 'InstallList',
             params: {
-                Installlevel: Installlevel,
+                Installlevel: String(Installlevel),
                 Sameday: unixTimestamp
             },
         });

@@ -152,6 +152,12 @@ namespace JC.CoreServices
             config.CreateMap<AbnormalRecordEntity, AbnormalRecordUpdateDto>().ReverseMap();
             config.CreateMap<AbnormalRecordDto, AbnormalRecordUpdateDto>().ReverseMap();
 
+            //安装单车辆异常记录
+            config.CreateMap<InstallAbnormalRecordEntity, InstallAbnormalRecordDto>().ReverseMap();
+            config.CreateMap<InstallAbnormalRecordEntity, InstallAbnormalRecordAddDto>().ReverseMap();
+            config.CreateMap<InstallAbnormalRecordEntity, InstallAbnormalRecordUpdateDto>().ReverseMap();
+            config.CreateMap<InstallAbnormalRecordDto, InstallAbnormalRecordUpdateDto>().ReverseMap();
+
             //功能日志管理
             config.CreateMap<FunctionEntity, FunctionDto>().ReverseMap();
             //config.CreateMap<FunctionEntity, FunctionAddDto>().ReverseMap();
