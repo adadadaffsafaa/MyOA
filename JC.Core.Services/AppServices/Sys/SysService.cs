@@ -1055,6 +1055,26 @@ namespace JC.Core.Services.AppServices.Sys
 
         }
 
+        //历史轨迹
+        public async Task<string> GetHistoryDataBySimID(string vids, string btime, string etime)
+        {
+            string rs;
+            string token = await GetCBLTokenAsync().ConfigureAwait(true);
+            string apiUrl = await GetApiUrlAsync().ConfigureAwait(true) + "/api/Location/GetHistoryDataBySimID?page=1&pageSize=5000000&SimID=" + vids + "&starttime=" + btime + "&endtime=" + etime;
+            try
+            {
+                rs = await SendGetRequestAsync(apiUrl, token).ConfigureAwait(false);
+            }
+            catch (WebException ex)
+            {
+                log.Error("取车百路API:" + ex.ToString());
+                string responseContent = new StreamReader(ex.Response.GetResponseStream()).ReadToEnd();
+                throw new Exception($"response :{responseContent}", ex);
+            }
+            return rs;
+
+        }
+
         /// <summary>
         /// 根据终端ID获取油量线性表数据
         /// </summary>

@@ -151,6 +151,13 @@ namespace JC.Core.Interfaces.Sys
         Task<string> GetWarehouseBySimID(string vids,string btime,string etime);
 
         /// <summary>
+        /// 历史轨迹
+        /// </summary>
+        /// <param name="vids"></param>
+        /// <returns></returns>
+        Task<string> GetHistoryDataBySimID(string vids, string btime, string etime);
+
+        /// <summary>
         /// 油量线性表
         /// </summary>
         /// <param name="vids"></param>

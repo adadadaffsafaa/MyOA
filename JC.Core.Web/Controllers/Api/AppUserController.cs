@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
-using Senparc.Weixin.MP.AdvancedAPIs;
+//using Senparc.Weixin.MP.AdvancedAPIs;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -46,7 +46,7 @@ namespace JC.Core.Web.Controllers.Api
         public async Task<IActionResult> Login(LoginDto model, [FromServices]IHostingEnvironment environment)
         {
             //通过，用code换取access_token
-            var wxresult = OAuthApi.GetAccessToken(appId, appSecret, model.Code);
+            //var wxresult = OAuthApi.GetAccessToken(appId, appSecret, model.Code);
 
             var result = new JsonResultModel<UserDto>();
             result.flag = false;
@@ -63,7 +63,7 @@ namespace JC.Core.Web.Controllers.Api
             //var remotePort = connection.RemotePort;            //本地IP端口
 
             model.LoginIP = remoteIpAddress.ToString();
-            model.OpenId = wxresult.openid;
+            //model.OpenId = wxresult.openid;
             var loginDto = await _userService.LoginAsync(model);
             if (loginDto.LoginSuccess)
             {

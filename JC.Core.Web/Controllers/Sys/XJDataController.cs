@@ -25,6 +25,10 @@ using JC.Core.Models.XJData;
 using JC.Core.Data.Entity;
 using JC.Core.Models.Filters.XJData;
 using JC.Core.Data.Entity.XJData;
+using System.Net;
+using System.IO;
+using System.Text;
+using Nancy.Json;
 
 namespace JC.Core.Web.Controllers
 {
@@ -406,6 +410,112 @@ namespace JC.Core.Web.Controllers
 
             }
             return View();
+        }
+
+        /// <summary>
+        /// 查看位置-地图车辆位置
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("巡检数据-查看车辆地图位置")]
+        public async Task<IActionResult> Track(string TERMINALS_ID)
+        {
+           
+            @ViewBag.TERMINALS_ID = TERMINALS_ID;
+            return View();
+        }
+
+
+        /// <summary>
+        /// 获取经纬度数组
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [HttpPost]
+        public async Task<IActionResult> GetTrackPoint(string terminalsid, string starttime, string endtime)
+        {
+            string rs_ZDXX = await _SysService.GetDataFrom(terminalsid);  //0304     ID=578不返回数据
+            JObject json3 = (JObject)JsonConvert.DeserializeObject(rs_ZDXX);
+
+            List<TrackDto> list = new List<TrackDto>();            
+            //将集合转为Json格式
+            String json = JsonConvert.SerializeObject(list);
+            var rs_ZD = await _SysService.GetHistoryDataBySimID(json3["data"][0]["SIM_ID"].ToString(), starttime, endtime);
+            JObject jObject = (JObject)JsonConvert.DeserializeObject(rs_ZD);
+
+            var dataCount = Convert.ToInt32(jObject["dataCount"]);
+            if (dataCount > 0)
+            {
+
+                var log = "";
+                var lat = "";
+                for (int i = 0; i < dataCount; i++)
+                {
+                    if (log != jObject["data"][i]["LONGITUDE"].ToString() || lat != jObject["data"][i]["LATITUDE"].ToString())
+                    {
+                        log = jObject["data"][i]["LONGITUDE"].ToString();
+                        lat = jObject["data"][i]["LATITUDE"].ToString();
+                        TrackDto dto = new TrackDto();
+                        var translate = BMaptranslate(jObject["data"][i]["LATITUDE"].ToString(), jObject["data"][i]["LONGITUDE"].ToString());
+                        if (translate != "获取失败") 
+                        {
+                            var arr = translate.ToString().Split(",");
+                            dto.LONGITUDE = arr[0];
+                            dto.LATITUDE = arr[1];
+                            dto.DISPLAY_NAME = json3["data"][0]["DISPLAY_NAME"].ToString() + "(" + json3["data"][0]["PLATE_COLOR"].ToString() + ")";
+                            dto.SPEED_SATELLITE = jObject["data"][i]["SPEED_SATELLITE"].ToString();
+                            dto.VOLTAGE = jObject["data"][i]["VOLTAGE"].ToString();
+                            dto.MILEAGE = jObject["data"][i]["MILEAGE"].ToString();
+                            dto.LOCATION_TIME = jObject["data"][i]["LOCATION_TIME"].ToString();
+                            dto.OIL = jObject["data"][i]["OIL"].ToString();
+                            var STATE = jObject["data"][i]["STATE"].ToString();
+                            dto.ACCState = "关";
+                            if ((Convert.ToInt32(STATE) & 1) == 1)
+                            {
+                                dto.ACCState = "开";
+                            }
+
+                            dto.GPSType = "定位";
+                            if ((Convert.ToInt32(STATE) & 0x02) != 0x02)
+                            {
+                                dto.GPSType = "不定位";
+                            }
+
+                            dto.CZState = "";
+                            if ((Convert.ToInt32(STATE) & 0x100) == 0x100)
+                            {
+                                if ((Convert.ToInt32(STATE) & 0x200) == 0x200)
+                                    dto.CZState = "满载";
+                                else
+                                    dto.CZState = "半载";
+                            }
+                            else
+                            {
+                                if ((Convert.ToInt32(STATE) & 0x200) == 0x200)
+                                    dto.CZState = "";
+                                else
+                                    dto.CZState = "空车";
+
+                            }
+                            var IO_STATE = jObject["data"][i]["IO_STATE"].ToString();
+                            dto.ZFZState = "停转";
+                            if ((Convert.ToInt32(IO_STATE) & 0x800) == 0x800)
+                            {
+                                dto.ZFZState = "正转";
+                            }
+                            else if ((Convert.ToInt32(IO_STATE) & 0x1000) == 0x1000)
+                            {
+                                dto.ZFZState = "反转";
+                            }
+                            list.Add(dto);
+                        }
+                        
+                    }
+                    
+                }                
+            }
+            return Json(list);
         }
 
         /// <summary>
@@ -2240,8 +2350,58 @@ namespace JC.Core.Web.Controllers
 
             return Json(data);
         }
+
+
+        public string BMaptranslate(string Latitude, string Longitude)
+        {
+
+           
+            //百度坐标转换API
+            string path = "http://api.map.baidu.com/ag/coord/convert?from=0&to=4&x=" + Longitude + "&y=" + Latitude + "";
+
+
+            HttpWebRequest webRequest = (HttpWebRequest)WebRequest.Create(path);
+            webRequest.Method = "GET";
+            HttpWebResponse webResponse = (HttpWebResponse)webRequest.GetResponse();
+            StreamReader sr = new StreamReader(webResponse.GetResponseStream(), Encoding.UTF8);
+
+            string strJson = sr.ReadToEnd();
+
+            JavaScriptSerializer js = new JavaScriptSerializer();
+            JObject jObject = (JObject)JsonConvert.DeserializeObject(strJson);
+            var error = jObject["error"].ToString();
+            MapConvert mc = js.Deserialize<MapConvert>(strJson);
+            if (error == "0")
+            {
+                string lon = mc.x;
+                string lat = mc.y;
+
+                //进行Base64解码
+                byte[] xBuffer = Convert.FromBase64String(lon);
+                string strX = Encoding.UTF8.GetString(xBuffer, 0, xBuffer.Length);
+
+                byte[] yBuffer = Convert.FromBase64String(lat);
+                string strY = Encoding.UTF8.GetString(yBuffer, 0, yBuffer.Length);
+
+                string strB = strX + "," + strY;
+                return strB;
+            }
+            else
+            {
+                string strB = "获取失败";
+                return strB;
+            }
+
+        }
+
     }
-
-
-
+    public class MapConvert
+    {
+        public string error { get; set; }
+        public string x { get; set; }
+        public string y { get; set; }
+    }
 }
+
+
+

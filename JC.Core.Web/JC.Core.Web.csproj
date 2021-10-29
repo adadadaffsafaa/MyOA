@@ -47,6 +47,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="5.0.2" />
+    <PackageReference Include="Nancy" Version="2.0.0" />
     <PackageReference Include="NEST" Version="7.14.1" />
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="5.0.1" />
   </ItemGroup>
@@ -84,7 +85,6 @@
     <ProjectReference Include="..\JC.Core.Interfaces\JC.Core.Interfaces.csproj" />
     <ProjectReference Include="..\JC.Core.Models\JC.Core.Models.csproj" />
     <ProjectReference Include="..\JC.Core.Services\JC.Core.Services.csproj" />
-    <ProjectReference Include="..\Jcts.Core.WX\Senparc.Weixin.MP.Sample.CommonService\Senparc.Weixin.MP.CoreSample.CommonService.csproj" />
   </ItemGroup>
   <ProjectExtensions><VisualStudio><UserProperties appsettings_1json__JSONSchema="" bundleconfig_1json__JsonSchema="" /></VisualStudio></ProjectExtensions>
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">

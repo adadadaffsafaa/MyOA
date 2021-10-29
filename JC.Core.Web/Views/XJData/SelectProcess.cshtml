@@ -40,15 +40,16 @@
             {
                 @Html.HiddenFor(m => m.Id)
 
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">车牌号：</label>
-                    <div class="col-sm-3">
-                        @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", disabled = "disabled", placeholder = "" })
-                        @Html.ValidationMessageFor(m => m.CarNum)
-                    </div>
-                    <button class="btn btn-info " type="button" onclick="mapModel()"><i class="fa fa-floppy-o"></i> 查看位置</button>
-                    <font style="color:#f00"><b>打开地图页面，显示车辆最后状态【在线、定位、ACC、正反转、油量等】</b></font>
+            <div class="form-group">
+                <label class="col-sm-2 control-label">车牌号：</label>
+                <div class="col-sm-3">
+                    @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                    @Html.ValidationMessageFor(m => m.CarNum)
                 </div>
+                <button class="btn btn-info " type="button" onclick="mapModel()"><i class="fa fa-floppy-o"></i> 查看位置</button>
+                <button class="btn btn-info " type="button" onclick="trackModel()"><i class="fa fa-floppy-o"></i> 轨迹回放</button>
+                <font style="color:#f00"><b>打开地图页面，显示车辆最后状态【在线、定位、ACC、正反转、油量等】</b></font>
+            </div>
 
                 <div class="form-group">
                     <label class="col-sm-2 control-label">近3次巡检情况：</label>
@@ -342,7 +343,25 @@
                 skin: 'demo-class',
                 type: 2,
                 content: ['/XJData/Map?TERMINALS_ID=' + TERMINALS_ID],
-                area: ['60%', '60%'],
+                area: ['80%', '80%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                }
+            });
+        }
+
+        //查看位置
+        function trackModel() {
+            var CarNum = $("#CarNum").val();
+            var TERMINALS_ID = $("#TERMINALS_ID").val();
+            alert("查看位置！" + TERMINALS_ID);
+            parent.layer.open({
+                title: "查看【" + CarNum + "】位置",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/XJData/Track?TERMINALS_ID=' + TERMINALS_ID],
+                area: ['80%', '80%'],
                 success: function (layero, index) {
                     layer.iframeAuto(index);
                 }
