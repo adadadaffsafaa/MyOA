@@ -56,6 +56,8 @@ using JC.Core.Interfaces.SMS;
 using JC.Core.Services.AppServices.SMS;
 using Microsoft.AspNetCore.DataProtection;
 using System.Security.Cryptography.X509Certificates;
+using JC.Core.Interfaces.install;
+using JC.Core.Services.AppServices.install;
 
 namespace JC.Core.Web
 {
@@ -267,6 +269,9 @@ namespace JC.Core.Web
 
             //安装平台
             services.AddScoped<IPlatformService, PlatformService>();
+
+            //异常车辆安装记录
+            services.AddScoped<IInstallAbnormalRecordService, InstallAbnormalRecordService>();
 
             //安装历史
             services.AddScoped<IInstallCarService, InstallCarService>();

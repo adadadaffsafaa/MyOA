@@ -22,6 +22,18 @@ namespace JC.Core.Models.Install
 		public String CarNum { get; set; }
 
 		/// <summary>
+		/// 客户单位
+		/// </summary>
+		[Display(Name = "客户单位")]
+		public String Costomerunit { get; set; }
+
+		/// <summary>
+		/// 业务负责人
+		/// </summary>
+		[Display(Name = "业务负责人")]
+		public String Bussiness { get; set; }
+
+		/// <summary>
 		/// 异常类型
 		/// </summary>
 		[Display(Name = "异常类型")]

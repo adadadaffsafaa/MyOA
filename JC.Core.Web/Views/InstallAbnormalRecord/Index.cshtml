@@ -1,0 +1,134 @@
+
+@{
+    ViewBag.Title = "列表首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <input id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />
+                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>
+            </div>
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+
+        function searchData() { //搜索
+            var json = {
+                keywords: $("#txtSearchKey").val()
+            };
+            XPage.Search(json);
+        }
+
+        //查看行图片事件
+        function SelectImage(ID) {
+            var rowData = $("#table_list").jqGrid('getRowData', ID);
+
+            var carNum = rowData["carNum"];
+            var L_Enclosure = rowData["imgUrl"];//初始化时图片路径
+            //alert(L_Enclosure);
+            if (L_Enclosure == "" || L_Enclosure == null) {
+                layer.msg("【" + carNum + "】无图片信息...");
+            } else {
+                parent.layer.open({
+                    title: "查看图片信息",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/InstallAbnormalRecord/SelectCKSIMInfoImage?Enclosure=' + L_Enclosure],
+                    area: ['80%', '90%'],
+                    btn: ['关闭'],
+                    yes: function (index, layero) {
+                        var res = parent.window["layui-layer-iframe" + index].callbackdata();
+                        if (typeof (res) != "undefined") {
+                            parent.layer.close(index); //如果设定了yes回调，需进行手工关闭
+                            //
+                            //alert(res.Enclosure);
+                        }
+                    }
+                });
+            }
+        }
+
+        $(document).ready(function() {
+            var config = {
+                title: '列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '车牌号', '客户单位', '业务负责人','异常类型','异常情况','下次预约时间','技术建议','定位地址','添加时间','查看图片','ImgUrl'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+		            { name: 'carNum', index: 'carNum', width: 60 },
+                    { name: 'costomerunit', index: 'costomerunit', width: 100 },
+                    { name: 'bussiness', index: 'bussiness', width: 60 },
+		            { name: 'abnormalType', index: 'abnormalType', width: 60 },
+		            { name: 'abnormalSituation', index: 'abnormalSituation', width: 60 },
+                    {
+                        name: 'nexTimeOfAppointment', index: 'nexTimeOfAppointment', width: 60,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                    },
+		            { name: 'technicalProposal', index: 'technicalProposal', width: 60 },
+		            { name: 'gPSAddress', index: 'gPSAddress', width: 60 },
+                    {
+                        name: 'createDateTime',
+                        index: 'createDateTime',
+                        width: 150,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' }
+                    },
+                    { name: 'Select', index: 'Select', width: 50, sortable: false, frozen: true },
+                    { name: 'imgUrl', index: 'imgUrl', hidden: true }
+                ],
+
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        //debugger
+                        var id = ids[i];
+                        var aaa = id.split("|");
+                        var select = "";
+                        select = "<div class=\"btnPrice\" onclick=\"SelectImage('" + aaa[0] + "')\"></div>";
+                        
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });                        
+
+                    }
+
+                },
+            };
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+        });
+    </script>
+}
