@@ -133,6 +133,11 @@ namespace JC.Core.Models.Filters.Install
         public string NumberYNAbnormal { get; set; }
 
         /// <summary>
+        /// 安装是否异常
+        /// </summary>
+        public string InstallAbnormal { get; set; }
+
+        /// <summary>
         /// 车架号
         /// </summary>
         public string FrameNumber { get; set; }

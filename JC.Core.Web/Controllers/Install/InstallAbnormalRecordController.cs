@@ -1,9 +1,12 @@
 ﻿using AutoMapper;
 using JC.Core.Data;
 using JC.Core.Interfaces.install;
+using JC.Core.Models.Filters.CKSIMInfo;
 using JC.Core.Models.Filters.Install;
+using JC.Core.Models.Install;
 using JC.Core.Web.Filters;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -59,6 +62,47 @@ namespace JC.Core.Web.Controllers.Install
             //图片路径
             ViewBag.Enclosure = Enclosure;
             return View();
+        }
+
+        /// <summary>
+        /// 根据id查询安装单中车辆列表
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [Description("根据id查询异常车辆列表")]
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public async Task<IActionResult> GetCarListWithPager(CKSIMInfoFilters filters, string id)
+        {
+            var result = await _installAbnormalrecordService.CarList_SearchAsync(filters, id);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 根据id查询车牌号
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [Description("根据id查询异常车辆车牌号")]
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public async Task<IActionResult> GetCarName(string id)
+        {
+            var dto = await _context.InstallAbnormalRecord.FirstOrDefaultAsync(m => m.CKSimInfoID == id);
+            return Json(dto.CarNum);
+        }
+
+        /// <summary>
+        /// 查看安装异常车辆信息
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [Description("查看安装异常车辆信息")]
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public async Task<IActionResult> Select_AbnormalRecord(string id)
+        {
+            var dto = await _installAbnormalrecordService.FindAsync_AbnormalRecord(id);
+            var model = _mapper.Map<InstallAbnormalRecordDto, InstallAbnormalRecordUpdateDto>(dto);
+            model.NexTimeOfAppointmentString = Convert.ToDateTime(model.NexTimeOfAppointment).ToString("yyyy-MM-dd");
+            return View(model);
         }
     }
 }

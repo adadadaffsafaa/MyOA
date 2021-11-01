@@ -2104,6 +2104,11 @@ namespace JC.Core.Services.AppServices.Install
             {
                 query = query.Where(x => x.NumberYNAbnormal == filters.NumberYNAbnormal);
             }
+            //安装是否异常
+            if (filters.InstallAbnormal.IsNotBlank())
+            {
+                query = query.Where(x => x.InstallAbnormal == filters.InstallAbnormal);
+            }
 
             var queryList = query.ToList();
             var querySelect = queryList.Select(x => new InstallDto
@@ -2166,8 +2171,8 @@ namespace JC.Core.Services.AppServices.Install
                 YNConsult = x.YNConsult,//是否已阅
                 YNConsultText = x.YNConsult,//查阅显示
                 YNUnlocking = x.YNUnlocking,//是否解锁
-                NumberYNAbnormal = x.NumberYNAbnormal//数量是否异常
-
+                NumberYNAbnormal = x.NumberYNAbnormal,//数量是否异常
+                InstallAbnormal=x.InstallAbnormal//安装是否异常
             });
 
             return SelectList(filters, querySelect, queryList);
@@ -2662,11 +2667,17 @@ namespace JC.Core.Services.AppServices.Install
             {
                 query = query.Where(x => x.NumberYNAbnormal == filters.NumberYNAbnormal);
             }
+            //安装是否异常
+            if (filters.InstallAbnormal.IsNotBlank())
+            {
+                query = query.Where(x => x.InstallAbnormal == filters.InstallAbnormal);
+            }
 
 
             DataTable dt = new DataTable();
             dt.Columns.Add("查阅显示", typeof(string));
             dt.Columns.Add("数量是否异常", typeof(string));
+            dt.Columns.Add("安装异常", typeof(string));
             dt.Columns.Add("备货情况", typeof(string));
             dt.Columns.Add("是否安排安装", typeof(string));
             dt.Columns.Add("业务负责人", typeof(string));
@@ -2685,6 +2696,7 @@ namespace JC.Core.Services.AppServices.Install
                 DataRow dataRow = dt.NewRow();
                 dataRow["查阅显示"] = ve.YNConsult;
                 dataRow["数量是否异常"] = ve.NumberYNAbnormal;
+                dataRow["数量是否异常"] = ve.InstallAbnormal;
                 dataRow["备货情况"] = ve.IsStock;
                 dataRow["是否安排安装"] = ve.IsdistributeLeaflets;
                 dataRow["业务负责人"] = ve.Bussiness;
@@ -2718,6 +2730,26 @@ namespace JC.Core.Services.AppServices.Install
 
             }
 
+        }
+
+        /// <summary>
+        /// 初始化安装异常状态
+        /// </summary>
+        /// <param name="id">ID</param>
+        /// <returns></returns>
+        public async Task<bool> InitInstallAbnormal(string id)
+        {
+            var entity_Install = _context.Install.FirstOrDefault(x => !x.IsDeleted && x.Id == id);
+            //如果该安装单中不存在安装异常车辆，则将安装异常状态改为"否"
+            if (null != entity_Install)
+            {
+                int count = _context.CKSIMInfo.Where(u => !u.IsDeleted && u.InstallID == entity_Install.Id && u.JFSFWCAZ == "异常").Count();
+                if (count <= 0)
+                {
+                    entity_Install.InstallAbnormal = "否";
+                }
+            }
+            return await _context.SaveChangesAsync() > 0;
         }
     }
 }

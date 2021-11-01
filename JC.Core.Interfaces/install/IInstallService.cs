@@ -106,5 +106,12 @@ namespace JC.Core.Interfaces.Install
         /// <param name="filter">查询条件</param>
         /// <returns></returns>
         Task<bool> ExportExcel(InstallFilters filters);
+
+        /// <summary>
+        /// 初始化安装异常状态
+        /// </summary>
+        /// <param name="id">ID</param>
+        /// <returns></returns>
+        Task<bool> InitInstallAbnormal(string id);
     }
 }

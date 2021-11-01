@@ -437,6 +437,13 @@ namespace JC.Core.Models
 		[Display(Name = "数量是否异常")]
 		public string NumberYNAbnormal { get; set; }
 
+		//2021-10-27
+		/// <summary>
+		/// 安装异常
+		/// </summary>
+		[Display(Name = "安装异常")]
+		public string InstallAbnormal { get; set; }
+
 		//2020-12-30
 		/// <summary>
 		/// 是否查阅

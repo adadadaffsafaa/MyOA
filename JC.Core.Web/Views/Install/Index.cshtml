@@ -124,11 +124,18 @@
                 <tr>
                     <td align="right"> 车架号：</td>
                     <td><input style="background-color: #ffffff;width:150px" id="framenumber" name="framenumber" type="text" class="input form-control" placeholder="" /></td>
+                    <td align="right"> 是否安装异常：</td>
+                    <td>
+                        <select id="installAbnormal" name="installAbnormal" class="form-control">
+                            <option value="" selected="selected">全部</option>
+                            <option value="是">是</option>
+                            <option value="否">否</option>
+                        </select>
+                    </td>
                     <td>
                         <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
                     </td>
                 </tr>
-
             </table>
             <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
         </div>
@@ -357,6 +364,23 @@
             }
         }
 
+        //异常点击事件
+        $('.jqGrid_wrapper').on('click', '*[aria-describedby=table_list_installAbnormal] .error', function () {
+            var id = $(this).parents('.jqgrow').attr('id');
+            //获得安装单中异常车辆
+            parent.layer.open({
+                title: "安装异常车辆列表",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/Install/InstallAbnormal?id=' + id],
+                area: ['95%', '95%'],
+                end: function () {
+                    jQuery("#table_list").trigger("reloadGrid");
+                }
+            });
+        });
+
 
         function searchData() { //搜索
             var json = {
@@ -375,7 +399,7 @@
                 equipmentid: $("#equipmentID").val(),
                 framenumber: $("#framenumber").val(),
                 iscomplete: $("#iscomplete").val(),
-
+                installAbnormal: $("#installAbnormal").val(),
             };
             XPage.Search(json);
             common.calculateSum('Install', json);
@@ -398,6 +422,7 @@
                 equipmentid: $("#equipmentID").val(),
                 framenumber: $("#framenumber").val(),
                 iscomplete: $("#iscomplete").val(),
+                installAbnormal: $("#installAbnormal").val(),
             };
             return json;
         }
@@ -445,6 +470,7 @@
             filters.equipmentid = $("#equipmentID").val();
             filters.framenumber = $("#framenumber").val();
             filters.iscomplete = $("#iscomplete").val();
+            filters.installAbnormal = $("#installAbnormal").val();
 
             var o = jQuery("#table_list");
             var rowNum = o.jqGrid('getRowData');
@@ -477,7 +503,7 @@
                 autoScroll: false,
                 frozen: true,
                 url: '@Url.Action("GetListWithPager")',
-                colNames: ['主键', '查看', '编辑', '派单-结单', '操作记录', '是否查阅', '查阅显示', '数量是否异常', '备货情况', '是否安排安装', '业务负责人', '客户单位', '客户类型', '安装区域', '预计安装时间', '开始安装时间', '计划安装数量', '已安装数量', '跟进历史情况', '下单时间'],
+                colNames: ['主键', '查看', '编辑', '派单-结单', '操作记录', '是否查阅', '查阅显示', '数量是否异常', '安装异常', '备货情况', '是否安排安装', '业务负责人', '客户单位', '客户类型', '安装区域', '预计安装时间', '开始安装时间', '计划安装数量', '已安装数量', '跟进历史情况', '下单时间'],
                 colModel: [
                     { name: 'id', index: 'id', width: 50, key: true, hidden: true, frozen: true },
                     { name: 'Select', index: 'Select', width: 50, sortable: false, frozen: true},
@@ -500,6 +526,18 @@
                                 return '<span class="label label-success">' + value + '</span>';
                             } else {
                                 return '<span class="label label-danger pointer error" >' + value + '</span>';
+                            }
+                        }
+                    },
+                    {
+                        name: 'installAbnormal', index: 'installAbnormal', width: 80,
+                        formatter: function (value, options, row) {
+                            if (value == "是") {
+                                return '<span class="label label-warning pointer error">'+ value +'</span>';
+                            } else if (value == null) {
+                                return "";
+                            } else {
+                                return '<span class="label label-success">' + value + '</span>';
                             }
                         }
                     },
@@ -565,6 +603,9 @@
                             //动态显示列头
                             $("#table_list").setGridParam().hideCol("DataLog");
                         }
+
+                        //安装异常
+                        installAbnormal = "<div onclick=\"installAbnormal('" + aaa[0] + "')\"></div>";
 
                         jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
                         jQuery("#table_list").jqGrid('setRowData', ids[i], { Edit: edit });

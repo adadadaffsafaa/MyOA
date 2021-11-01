@@ -1,0 +1,372 @@
+﻿
+@{
+    ViewBag.Title = "协调派单--结单处理";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+
+    <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
+
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+@*加上水平滚动条*@
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    /*列表头居中*/
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    /**页数数字居中*/
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    .ui-helper-hidden-accessible {
+        display: none;
+    }
+
+    .layui-layer-btn {
+        margin-right: 45%;
+    }
+</style>
+
+<!--导入数据操作层-->
+<div id="import" class="modal fade bs-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
+                <h4 class="modal-title">文件导入</h4>
+            </div>
+            <div class="modal-body">
+                <a href="~/UploadFile/ID-SIM等资料导入模板.xls" download="ID-SIM等资料导入模板.xls" style="color: #ff0000; text-decoration: none;"><u>Excel模板下载</u></a>
+                <input style="margin-top:10px" id="input-b9" name="input-b9[]" multiple type="file" />
+                <div id="kartik-file-errors"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnUpload" class="btn btn-info" style="width:100px" onclick="Upload()">上 传</button>
+                <button type="button" id="btnUpload1" class="btn btn-info" style="display:none; width:100px;">上 传 中...</button>
+                <button type="button" class="btn btn-info" style="width:100px" data-dismiss="modal">关 闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="wra-content">
+    <div class="ibox float-e-margins">
+
+        @*<div class="pdi_h6">编辑车辆: @ViewBag.Carbrand </div>
+            <div class="blan10"></div>*@
+
+        <div class="box-content_b">
+
+            
+
+                <div class="tool-div">
+                    <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+                    <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+                </div>
+                <!--列表搜索条件-->
+                <div id="SelectDiv" style="display: none;">
+                    <table>
+                        <tr>
+                            <td align="right"> 协调是否派单：</td>
+                            <td>
+                                <select id="xtynDistributeLeaflets" name="xtynDistributeLeaflets" class="form-control">
+                                    <option value="" selected="selected">全部</option>
+                                    <option value="是">是</option>
+                                    <option value="否">否</option>
+                                </select>
+                            </td>
+
+                            <td align="right"> 技术是否结单：</td>
+                            <td>
+                                <select id="jsynComplete" name="jsynComplete" class="form-control">
+                                    <option value="" selected="selected">全部</option>
+                                    <option value="已结单">已结单</option>
+                                    <option value="未结单">未结单</option>
+                                </select>
+                            </td>
+
+                            <td align="right"> 协调是否审核：</td>
+                            <td>
+                                <select id="xtynExamine" name="xtynExamine" class="form-control">
+                                    <option value="" selected="selected">全部</option>
+                                    <option value="已审核">已审核</option>
+                                    <option value="未审核">未审核</option>
+                                </select>
+                            </td>
+                            <td align="right"> 佳创号/车牌：</td>
+                            <td><input style="width:150px;" id="carNum" name="carNum" type="text" class="input form-control" placeholder="" /></td>
+                        </tr>
+                        <tr>
+
+                            <td align="right"> 项目负责人/项目组员/安装人：</td>
+                            <td>
+                                <select id="workMan" style="width:130px" name="workMan" class="form-control" placeholder=""></select>
+                            </td>
+                            <td>技术结单日期</td>
+                            <td>
+                                <input id="installTime" type="text" style="width:150px" class="input form-control" />
+                            </td>
+                            <td style="text-align:center"> 至</td>
+                            <td><input id="installTime_end" type="text" style="width:150px" class="input form-control" /></td>
+                            <td>
+                                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                            </td>
+                        </tr>
+
+                    </table>
+                </div>
+                <input style="display: none" id="guid" name="guid" />
+                <!--列表容器-->
+                <div class="jqGrid_wrapper">
+                    <table id="table_list"></table>
+                    <div id="pager_list"></div>
+                </div>
+                <!--点击按钮-->
+                <div class="box_btm">
+                    <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
+                </div>
+                <input id="installId" value="@ViewBag.InstallID" type="hidden" />
+                <!--平台名称-->
+                
+            }
+
+        </div>
+    </div>
+</div>
+@section scripts
+    {
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+
+    <script src="~/layui/layui.js" charset="utf-8"></script>
+
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.52 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.54);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+        $("#btnBack").bind("click", function (e) {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+        $('#installTime').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+        $('#installTime_end').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        //详情
+        function selectModel(ID) {
+            $.ajax({
+                url: "/InstallAbnormalRecord/GetCarName?id=" + ID,    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                //data: { "id": "value" },    //参数值
+                type: "POST",   //请求方式
+                success: function (req) {
+                    //请求成功时处理
+                    console.log("返回的异常车辆车牌号：" + req);
+
+                    //获得车队中异常车辆
+                    parent.layer.open({
+                        title: "【" + req + "】异常信息",
+                        offset: 'auto',
+                        skin: 'demo-class',
+                        type: 2,
+                        content: ['/InstallAbnormalRecord/Select_AbnormalRecord?id=' + ID],
+                        area: ['55%', '65%'],
+                        end: function () {
+                            jQuery("#table_list").trigger("reloadGrid");
+                        }
+                    });
+                },
+            });
+        }
+
+         //技服
+              $('#workMan').select2({
+                    placeholder: "技服",
+                    allowClear: true,
+                    ajax: {
+
+                         url: '@Url.Action("GetListWithTypeCode_UserJFCX", "TypeGroup")',
+                        dataType: 'json'
+                    }
+              });
+
+        function searchData() { //搜索
+            var json = {
+                keywords: $("#txtSearchKey").val(),
+                xtynDistributeLeaflets: $("#xtynDistributeLeaflets").val(),
+                jsynComplete: $("#jsynComplete").val(),
+                xtynExamine: $("#xtynExamine").val(),
+                carNum: $("#carNum").val(),
+                installTime: $("#installTime").val(),
+                installTime_end: $("#installTime_end").val(),
+
+            };
+            XPage.Search(json);
+        }
+
+        function IscompleteCarInfo() {
+            //获取所有选中的ID
+            //var ids = $('#table_list').jqGrid('getGridParam', 'selarrrow');
+            //var rowid = $("#table_list").jqGrid("getGridParam", "selrow");//用来判断是否选中了
+            var id = $("#id").val();
+
+            $.ajax({
+                
+                url: "/Install/Findcar?id=" + id,
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                //data: { "id": "value" },    //参数值
+                type: "Post",   //请求方式
+                success: function (data) {
+                    //请求成功时处理
+                  
+                  
+                    $("#xtynexamineb").val(data[0]["xtynExamine"]);
+                    $("#carnuma").val(data[0]["carNum"]);
+                },
+            });
+            var xtynexamineb = $("#xtynexamineb").val();
+            var carnuma = $("#carnuma").val();
+            console.log(carnuma);
+            console.log(xtynexamineb);
+            if (xtynexamineb == "未审核") {
+
+                layer.msg("存在【" + carnuma + "】未审核，不能结单！");
+              
+                $("#Iscomplete").val("否");
+
+            } 
+        };
+
+
+        //列表加载
+        $(document).ready(function () {
+            var ID = $("#installId").val();
+            var config = {
+                title: '协调-派单单列表',
+                url: "/InstallAbnormalRecord/GetCarListWithPager?id=" + ID,
+                colNames: ['主键', '详情', '是否上货运值', '是否上货运', '协调是否派单', '是否完成安装', '技术是否结单', '协调是否审核', '安装级别', '佳创号/车牌', 'ID', 'SIM', '项目负责人', '项目组员', '安装人', '实际安装时间', '技术结单日期', '异常登记', '技术备注'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'Select', index: 'Select', width: 50, sortable: false, frozen: true },
+                    { name: 'ynPlatformNameHY', index: 'ynPlatformNameHY', width: 100, hidden: true },
+                    {
+                        name: 'ynPlatformNameHYText', index: 'ynPlatformNameHYText', width: 100, formatter: function (value, options, row) {
+                            if (value == true) {
+                                return '<span>是</span>';
+                            } else {
+                                return '<span>否</span>';
+                            }
+                        }
+                    },
+                    { name: 'xtynDistributeLeaflets', index: 'xtynDistributeLeaflets', width: 100 },
+                    { name: 'jfsfwcaz', index: 'jfsfwcaz', width: 100},
+                    { name: 'jsynComplete', index: 'jsynComplete', width: 100 },
+                    { name: 'xtynExamine', index: 'xtynExamine', width: 120 },
+                    { name: 'installLevel', index: 'installLevel', width: 120 },
+                    { name: 'carNum', index: 'carNum', width: 120 },
+                    { name: 'equipmentID', index: 'equipmentID', width: 120 },
+                    { name: 'simNumber', index: 'simNumber', width: 120 },
+                    { name: 'xmPerson', index: 'xmPerson', width: 80 },
+                    { name: 'technicalService', index: 'technicalService', width: 120 },
+                    { name: 'installersPeople', index: 'installersPeople', width: 120 },
+                    { name: 'installTimestring', index: 'installTimestring', width: 120 },
+                    { name: 'jfCompleteTimestring', index: 'jfCompleteTimestring', width: 120 },
+                    { name: 'abnormalRegister', index: 'abnormalRegister', width: 120 },
+                    { name: 'jfRemarks', index: 'jfRemarks', width: 240 }
+
+
+                ],
+
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        var id = ids[i];
+                        var aaa = id.split("|");
+                        var select = "";
+
+                        select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
+
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
+                    }
+
+                },
+
+                autoScroll: false,
+                shrinkToFit: false
+            };
+
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.5);
+             var add = '@ViewBag.AddRight'
+            if (add == "False") {
+                $("#btnAdd").hide();
+            }
+
+            var del = '@ViewBag.DelRight'
+            if (del == "False") {
+                $("#btnDel").hide();
+            }
+
+            var up = '@ViewBag.UpRight'
+            if (up == "False") {
+                $("#btnUp").hide();
+            }
+        });
+    </script>
+}

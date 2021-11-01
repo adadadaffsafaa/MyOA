@@ -400,6 +400,17 @@
                         success: function (layero, index) {
                             layer.iframeAuto(index);
                         }, end: function () {
+                            //初始化安装异常状态
+                            var id = $("#id").val();
+                            $.ajax({
+                                type: "POST",
+                                url: "/Install/InitInstallAbnormal?id=" + id,
+                                success: function (flag) {
+                                    if (flag) {
+                                        console.log("初始化安装异常状态成功！");
+                                    }
+                                }
+                            });
                             jQuery("#table_list").trigger("reloadGrid");
                         }
                     });

@@ -105,6 +105,19 @@ namespace JC.Core.Web.Controllers
             return View();
         }
 
+        /// <summary>
+        /// 根据id查询安装单中车辆列表
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [Description("根据id查询异常车辆车牌号")]
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public IActionResult InstallAbnormal(string id)
+        {
+            @ViewBag.InstallID = id;
+            return View();
+        }
+
         [IgnoreRightFilter]
         public async Task<bool> Deletefileinput(string key)
         {
@@ -394,6 +407,19 @@ namespace JC.Core.Web.Controllers
             return View(dto);
 
 
+        }
+
+        /// <summary>
+        /// 初始化安装异常状态
+        /// </summary>
+        /// <param name="id">ID</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public async Task<IActionResult> InitInstallAbnormal(string id)
+        {
+            var flag = await _InstallService.InitInstallAbnormal(id);
+            
+            return Json(flag);
         }
 
         /// <summary>

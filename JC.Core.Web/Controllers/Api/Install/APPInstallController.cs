@@ -2204,8 +2204,9 @@ namespace JC.Core.Web.Controllers.Api
 
                         _context.InstallAbnormalRecord.Add(entity);
                     }
-                    //更新车辆安装日期
+                    //更新车辆安装日期、安装状态
                     entity_CKSIMInfo.installTime = dto.NexTimeOfAppointment;
+                    entity_CKSIMInfo.JFSFWCAZ = "异常";
                 }
                 if (null != entity_Install)
                 {
