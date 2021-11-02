@@ -1313,6 +1313,7 @@ namespace JC.Core.Services.AppServices.Install
             dto.UpperPlatform = entity.UpperPlatform;
             dto.Enclosure = entity.Enclosure;
             dto.OwnerPhone = entity.OwnerPhone;
+            dto.EquipmentModel = entity.EquipmentModel;
             //dto.CKPTRemarks = entity.CKPTRemarks;
             dto.YNPlatformNameHY = Convert.ToBoolean(entity.YNPlatformNameHY);//是否上货运平台
             dto.CarInfoISComplete = Convert.ToBoolean(entity.CarInfoISComplete);//是否上货运平台

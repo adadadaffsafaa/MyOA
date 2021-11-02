@@ -134,6 +134,11 @@
                         @Html.TextBoxFor(m => m.PlatformName, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
                         @Html.ValidationMessageFor(m => m.PlatformName)
                     </div>
+                    <label class="col-sm-2 control-label">设备型号：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.EquipmentModel, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
+                        @Html.ValidationMessageFor(m => m.EquipmentModel)
+                    </div>
                 </div>
 
                 <div class="form-group">
