@@ -807,7 +807,25 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             dt.Columns.Add("下单人", typeof(string));
             dt.Columns.Add("下单时间", typeof(string));
 
+            //获取随机数
+            Random rd = new Random();
+            var random = rd.Next(1, 100);
 
+            //IO文件流
+            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "历史安装车辆资料.xls";
+            var temp = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFileTemp" + Path.DirectorySeparatorChar + "历史安装车辆资料"+ random + ".xls";
+            var tempFile = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFileTemp";
+            DirectoryInfo dir = new DirectoryInfo(tempFile);
+            
+            if (!dir.Exists)
+            {
+                Directory.CreateDirectory(tempFile);
+            }
+
+            //引用样式
+            ExcelHelper eh = new ExcelHelper(temp);
+            var sheetname = "历史安装车辆资料";//title
+            //var columnnum = "A2: AI2"; | ｜ | | | |
             foreach (InstallCKSIMInfoDto ve in query)
             {
 
@@ -837,24 +855,20 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
 
                 dt.Rows.Add(row);
             }
-
-            //IO文件流
-            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "历史安装车辆资料.xls";
-
-            //引用样式
-            ExcelHelper eh = new ExcelHelper(path);
-            var sheetname = "历史安装车辆资料";//title
-            //var columnnum = "A2: AI2"; | ｜ | | | |
             int count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
-
+            
             if (count == 0 || count == -1)
             {
                 return false;
             }
             else
             {
-                return true;
+                //将临时文件copy到导出文件夹
+                File.Copy(temp, path, true);
+                //删除临时文件
+                File.Delete(temp);
 
+                return true;
             }
         }
     }
