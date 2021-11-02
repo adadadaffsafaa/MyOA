@@ -79,12 +79,12 @@
                             <input type="date" placeholder="选择日期" id="NexTimeOfAppointment" name="NexTimeOfAppointment" />
                         </div>
                         <!--<div class="item-content item-input">
-                <div class="item-inner">
-                    <div class="item-input-wrap GetTimeBtn">
-                        <input type="date" placeholder="选择日期" id="NexTimeOfAppointment" name="NexTimeOfAppointment" />
-                    </div>
-                </div>
-            </div>-->
+                            <div class="item-inner">
+                                <div class="item-input-wrap GetTimeBtn">
+                                    <input type="date" placeholder="选择日期" id="NexTimeOfAppointment" name="NexTimeOfAppointment" />
+                                </div>
+                            </div>
+                        </div>-->
                     </div>
                 </li>
 
@@ -140,5 +140,24 @@
         <a class="col button button-large button-raised button-fill InstallAbnormalRegistration-save-link">提交</a>
     </p>
 </div>
+
+<link rel="stylesheet" href="../app/js/weui/weui.min.css" />
+<script src="../app/js/weui/jquery-weui.min.js"></script>
+<script type="text/javascript">
+    $(function () {
+        /**
+         * mark:多图片上传
+         * time: 2017/9/15
+         * author: LiuWei
+         */
+        //添加图片
+        debugger
+        var $gallery = $("#gallery"),
+            $galleryImg = $("#galleryImg");
+
+        uploadImg('#picker');
+    })
+
+</script>
 
 
