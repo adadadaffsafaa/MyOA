@@ -386,9 +386,15 @@ define(["app", "js/InstallDetails/InstallDetailsView", "jquery"], function (app,
                     if (JSON.parse(data).jfsfwcaz == "已完成") {
                         $("#JFSFWCAZ").append("<option selected='selected' value='已完成'>已完成</option>");
                         $("#JFSFWCAZ").append("<option value='未完成'>未完成</option>");
+                        $("#JFSFWCAZ").append("<option value='异常'>异常</option>");
                     } else if (JSON.parse(data).jfsfwcaz == "未完成") {
                         $("#JFSFWCAZ").append("<option value='已完成'>已完成</option>");
+                        $("#JFSFWCAZ").append("<option value='异常'>异常</option>");
                         $("#JFSFWCAZ").append("<option selected='selected' value='未完成'>未完成</option>");
+                    } else if (JSON.parse(data).jfsfwcaz == "异常") {
+                        $("#JFSFWCAZ").append("<option value='已完成'>已完成</option>");
+                        $("#JFSFWCAZ").append("<option  value='未完成'>未完成</option>");
+                        $("#JFSFWCAZ").append("<option selected='selected' value='异常'>异常</option>");
                     }
 
 

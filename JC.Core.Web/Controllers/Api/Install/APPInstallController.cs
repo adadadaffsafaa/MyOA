@@ -164,6 +164,10 @@ namespace JC.Core.Web.Controllers.Api
                 {
                     CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.JFSFWCAZ == "未完成").ToList();
                 }
+                else if (Installlevel == "安装异常")
+                {
+                    CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.JFSFWCAZ == "异常").ToList();
+                }
                 else
                 {
                     CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.installTime == Convert.ToDateTime(Time_) && y.installLevel == Installlevel && y.JSYNComplete == "未结单").ToList();
@@ -182,6 +186,9 @@ namespace JC.Core.Web.Controllers.Api
                         if (Installlevel == "历史未安装")
                         {
                             CKSimCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.JFSFWCAZ == "未完成" && x.InstallID == item_.Id).ToList();
+                        }else if (Installlevel == "安装异常")
+                        {
+                            CKSimCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.JFSFWCAZ == "异常" && x.InstallID == item_.Id).ToList();
                         }
                         else
                         {
@@ -261,6 +268,10 @@ namespace JC.Core.Web.Controllers.Api
                 {
                     CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.JFSFWCAZ == "未完成" && (y.XMPerson == UserData.FirstOrDefault().RealName || y.TechnicalService.Contains(UserData.FirstOrDefault().RealName))).ToList();
                 }
+                else if (Installlevel == "安装异常")
+                {
+                    CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.JFSFWCAZ == "异常" && (y.XMPerson == UserData.FirstOrDefault().RealName || y.TechnicalService.Contains(UserData.FirstOrDefault().RealName))).ToList();
+                }
                 else
                 {
                     CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.installTime == Convert.ToDateTime(Time_) && y.installLevel == Installlevel && (y.XMPerson == UserData.FirstOrDefault().RealName || y.TechnicalService.Contains(UserData.FirstOrDefault().RealName)) && y.JSYNComplete == "未结单").ToList();
@@ -279,6 +290,10 @@ namespace JC.Core.Web.Controllers.Api
                         if (Installlevel == "历史未安装")
                         {
                             CKSimCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.JFSFWCAZ == "未完成" && x.InstallID == item_.Id && (x.XMPerson == UserData.FirstOrDefault().RealName || x.TechnicalService.Contains(UserData.FirstOrDefault().RealName))).ToList();
+                        }
+                        else if (Installlevel == "安装异常")
+                        {
+                            CKSimCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.JFSFWCAZ == "异常" && x.InstallID == item_.Id && (x.XMPerson == UserData.FirstOrDefault().RealName || x.TechnicalService.Contains(UserData.FirstOrDefault().RealName))).ToList();
                         }
                         else
                         {
@@ -2178,32 +2193,17 @@ namespace JC.Core.Web.Controllers.Api
                     entity_Install = await _context.Install.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == entity_CKSIMInfo.InstallID);
                     //如果异常记录表中已经存在与CKSIMInfo表的关联数据，则在此条数据上更新,不存在则新增
                     var entity_AbnormalRecord = await _context.InstallAbnormalRecord.FirstOrDefaultAsync(u => !u.IsDeleted && u.CKSimInfoID == dto.CKSimInfoID);
-                    if (entity_AbnormalRecord != null)
-                    {
-                        //存在则更新
-                        entity_AbnormalRecord.Updater = operationMan;
-                        entity_AbnormalRecord.UpdateTime = now;
-                        entity_AbnormalRecord.CKSimInfoID = entity_CKSIMInfo.Id;
-                        entity_AbnormalRecord.CarNum = dto.CarNum;
-                        entity_AbnormalRecord.AbnormalType = dto.AbnormalType;
-                        entity_AbnormalRecord.AbnormalSituation = dto.AbnormalSituation;
-                        entity_AbnormalRecord.NexTimeOfAppointment = dto.NexTimeOfAppointment;
-                        entity_AbnormalRecord.TechnicalProposal = dto.TechnicalProposal;
-                        entity_AbnormalRecord.GPSAddress = dto.GPSAddress;
-                        entity_AbnormalRecord.ImgUrl = dto.ImgUrl;
-                    }
-                    else
-                    {
-                        //不存在则新增
-                        var entity = _mapper.Map<InstallAbnormalRecordAddDto, InstallAbnormalRecordEntity>(dto);
-                        //初始化实体
-                        entity.Init();
-                        //在CKSIMInfo表中此车存在的情况下，将与异常记录表关联
 
-                        entity.CKSimInfoID = entity_CKSIMInfo.Id;
+                    //新增记录
+                    var entity = _mapper.Map<InstallAbnormalRecordAddDto, InstallAbnormalRecordEntity>(dto);
+                    //初始化实体
+                    entity.Init();
+                    //在CKSIMInfo表中此车存在的情况下，将与异常记录表关联
 
-                        _context.InstallAbnormalRecord.Add(entity);
-                    }
+                    entity.CKSimInfoID = entity_CKSIMInfo.Id;
+
+                    _context.InstallAbnormalRecord.Add(entity);
+
                     //更新车辆安装日期、安装状态
                     entity_CKSIMInfo.installTime = dto.NexTimeOfAppointment;
                     entity_CKSIMInfo.JFSFWCAZ = "异常";
@@ -2220,6 +2220,47 @@ namespace JC.Core.Web.Controllers.Api
             return Json(count);
         }
 
+        /// <summary>
+        /// 获取异常安装车辆数 
+        /// </summary>
+        /// <returns></returns>
+        [AllowAnonymous]
+        [HttpPost]
+        [Description("App-获取异常安装车辆数")]
+        public async Task<IActionResult> InstallAbnormalSum(string UserID)
+        {
+            var unFinishedInstall = 0;//历史未安装
+
+            //维护单技服负责人
+            var UserData = await _context.Users.Where(y => !y.IsDeleted && y.Id == UserID).FirstOrDefaultAsync().ConfigureAwait(false); //当前登录人真实姓名
+            var realName = UserData.RealName; //当前登录人真实姓名
+            
+
+            //变量
+            var AbnormalCount = 0;
+
+            //判断当前用户是否是管理员
+            if (realName == "超级管理员")
+            {
+                var SelectData = await (from i in _context.Install
+                                        join c in _context.CKSIMInfo on i.Id equals c.InstallID
+                                        where !i.IsDeleted && !c.IsDeleted && c.JFSFWCAZ == "异常"
+                                        select c).ToListAsync().ConfigureAwait(false);
+                AbnormalCount = SelectData.Count();
+            }
+            else
+            {
+                AbnormalCount = (from i in _context.Install
+                                 join c in _context.CKSIMInfo on i.Id equals c.InstallID
+                                 where !i.IsDeleted && !c.IsDeleted && c.JFSFWCAZ == "异常" && (c.XMPerson == realName || c.TechnicalService.Contains(realName))
+                                 select new
+                                 {
+                                     c.JFSFWCAZ
+                                 }).Count();
+            }
+
+            return Json(AbnormalCount);
+        }
 
         /// <summary>
         /// 新建车辆安装单页面-保存

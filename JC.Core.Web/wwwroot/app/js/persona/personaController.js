@@ -20,6 +20,12 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
             event: 'click',
             handler: GetInstallList_unFinished
         },
+        //异常汇总-安装
+        {
+            element: '.item-link-InstallAbnormal',
+            event: 'click',
+            handler: BtnInstallAbnormal
+        },
         //维护任务-立即
         {
             element: '.item-link-LIJI',
@@ -76,6 +82,7 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
         var InstallLIJISum = GetInstallGroupByList(TimeNow);//当天安装单任务
         var jsonvalue = GetMaintainTask(TimeNow);
         var GetMaintainZFDta = GetMaintainZF(app.user.id);
+        var GetInstallAbnormalSum_ = GetInstallAbnormalSum(app.user.id);
         var GetAbnormalSum_ = GetAbnormalSum(app.user.id, TimeNow);
         var GetCompletedMaintain_ = GetCompletedMaintain(app.user.id, TimeNow);
 		var InstallStatement = GetInstallStatement(TimeNow);//当天【已结单】安装单任务
@@ -87,6 +94,7 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
             bindings: bindings,//调用点击事件
             list: GetMaintainZFDta,
             userId: app.userId,
+            InstallAbnormalSum: GetInstallAbnormalSum_,
             AbnormalSum: GetAbnormalSum_,
             CompletedMaintain: GetCompletedMaintain_,
             time: TimeNow,
@@ -215,7 +223,24 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
 	        }
 	    });
 	    return GetValue;
-	}
+    }
+
+    //获取当前【登录用户】的【异常】安装单
+    function GetInstallAbnormalSum(userId) {
+        //console.log("异常汇总方法"+userId+"|"+Sameday);
+        var GetValue = "";
+        var ajaxUrl = app.postUrl + 'AppInstall/InstallAbnormalSum?UserID='+ app.user.id;
+        app.f7.request({
+            url: ajaxUrl,
+            method: "Post",
+            async: false,//必须要同步，而不是异步
+            success: function (data, status, xhr) {
+                //console.log("异常汇总数量:" + data);
+                GetValue = data;
+            }
+        });
+        return GetValue;
+    }
 
     //获取维护任务【登录用户】的维护单
     function GetMaintainTask(Sameday) {
@@ -610,6 +635,27 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
         var unixTimestamp = Date.parse(new Date(ddd));
         unixTimestamp = unixTimestamp / 1000;
         var value = "历史未安装";
+        //带参数转跳
+        app.mainView.router.navigate({
+            name: 'InstallList',
+            params: {
+                Installlevel: value,
+                Sameday: unixTimestamp
+            },
+        });
+    }
+
+    //----------安装异常汇总点击事件-------------
+    function BtnInstallAbnormal() {
+        var ddd = $('#SamedayTime').val();
+
+        //将日期转换为时间戳
+        var unixTimestamp = Date.parse(new Date(ddd));
+        unixTimestamp = unixTimestamp / 1000;
+        console.log("安装异常汇总点击事件" + unixTimestamp);
+
+        var value = "安装异常";
+
         //带参数转跳
         app.mainView.router.navigate({
             name: 'InstallList',

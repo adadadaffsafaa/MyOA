@@ -54,7 +54,7 @@ define(['hbs!js/persona/persona'], function (Template) {
         console.log("当前时间为:" + params.time+"="+params.shijianchuo);
         //console.log("当前登录用户id:"+params.userId);
         //将返回的容器html放在事件中
-		$('.persona').html(Template({ AZLIJI: AZLIJI, AZCG: AZCG, unFinishedInstall: unFinishedInstall, InstallStatement: params.InstallStatement, c1: c1, c3: c3, unFinishedMaintain: unFinishedMaintain, Sameday: params.Sameday, List: DDR, biaoshi: biaoshi,userId:params.userId,AbnormalSum:params.AbnormalSum,CompletedMaintain:params.CompletedMaintain,time:params.time,shijianchuo:params.shijianchuo}));
+		$('.persona').html(Template({ AZLIJI: AZLIJI, AZCG: AZCG, unFinishedInstall: unFinishedInstall, InstallStatement: params.InstallStatement, c1: c1, c3: c3, unFinishedMaintain: unFinishedMaintain, Sameday: params.Sameday, List: DDR, biaoshi: biaoshi, userId: params.userId, InstallAbnormalSum: params.InstallAbnormalSum,AbnormalSum:params.AbnormalSum,CompletedMaintain:params.CompletedMaintain,time:params.time,shijianchuo:params.shijianchuo}));
 
         bindEvents(params.bindings);
     }
