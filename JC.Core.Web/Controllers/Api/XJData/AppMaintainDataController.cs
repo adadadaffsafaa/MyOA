@@ -328,6 +328,10 @@ namespace JC.Core.Web.Controllers.Api
                 {
                     MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName);
                 }
+                else if (Maintainlevel == "异常维护")
+                {
+                    MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && (y.IsOver == "异常" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName);
+                }
                 else {
                     MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && y.Maintainlevel == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName);
                 }
@@ -336,6 +340,11 @@ namespace JC.Core.Web.Controllers.Api
                     if (Maintainlevel == "历史未维护")
                     {
                         var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == item.FirstOrDefault().CostomerName && (y.IsOver == "未完成" || y.IsOver == null)).Count();
+                        CostName.Add(item.FirstOrDefault().CostomerName + "(" + MaintainDataCount + ")");
+                    }
+                    else if (Maintainlevel == "异常维护")
+                    {
+                        var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == item.FirstOrDefault().CostomerName && (y.IsOver == "异常" || y.IsOver == null)).Count();
                         CostName.Add(item.FirstOrDefault().CostomerName + "(" + MaintainDataCount + ")");
                     }
                     else
@@ -354,6 +363,10 @@ namespace JC.Core.Web.Controllers.Api
                 {
                     MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName).ToList();
                 }
+                else if (Maintainlevel == "异常维护")
+                {
+                    MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "异常" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName).ToList();
+                }
                 else
                 {
                     //与当前登录用户关联且技服“未完成”的单子
@@ -366,6 +379,11 @@ namespace JC.Core.Web.Controllers.Api
                     {
                         //拼接的数量
                         var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == item.FirstOrDefault().CostomerName && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "未完成" || y.IsOver == null)).Count();
+                        CostName.Add(item.FirstOrDefault().CostomerName + "(" + MaintainDataCount + ")");
+                    }
+                    else if (Maintainlevel == "异常维护")
+                    {
+                        var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == item.FirstOrDefault().CostomerName && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "异常" || y.IsOver == null)).Count();
                         CostName.Add(item.FirstOrDefault().CostomerName + "(" + MaintainDataCount + ")");
                     }
                     else
@@ -430,6 +448,10 @@ namespace JC.Core.Web.Controllers.Api
                 if (Maintainlevel == "历史未维护")
                 {
                     MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && y.IsMaintain == "已安排" && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
+                }
+                else if (Maintainlevel == "异常维护")
+                {
+                    MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && y.IsMaintain == "已安排" && (y.IsOver == "异常" || y.IsOver == null)).ToList();
                 }
                 else
                 {
@@ -513,6 +535,10 @@ namespace JC.Core.Web.Controllers.Api
                 if (Maintainlevel == "历史未维护")
                 {
                     MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && (y.DutyMan == Name || y.WorkMan == Name || y.WorkMan1 == Name) && y.IsMaintain == "已安排" && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
+                }
+                else if (Maintainlevel == "异常维护")
+                {
+                    MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && (y.DutyMan == Name || y.WorkMan == Name || y.WorkMan1 == Name) && y.IsMaintain == "已安排" && (y.IsOver == "异常" || y.IsOver == null)).ToList();
                 }
                 else
                 {
@@ -861,23 +887,23 @@ namespace JC.Core.Web.Controllers.Api
             //var url = Base64ToImage(dto.Image,"", Guid.NewGuid().ToString("N"));            
 
             //如果异常记录表中已经存在与维护跟进表的关联数据，则在此条数据上更新,不存在则新增
-            var entity_AbnormalRecord = await _context.AbnormalRecord.FirstOrDefaultAsync(u => u.MaintainDataID == dto.MaintainDataID);
-            if (entity_AbnormalRecord != null)
-            {
-                //存在则更新
-                entity_AbnormalRecord.MaintainDataID = entity_Maintaindata.Id;
-                entity_AbnormalRecord.CarNum = dto.CarNum;
-                entity_AbnormalRecord.FaultType = dto.FaultType;
-                entity_AbnormalRecord.AbnormalType = dto.AbnormalType;
-                entity_AbnormalRecord.AbnormalSituation = dto.AbnormalSituation;
-                entity_AbnormalRecord.NexTimeOfAppointment = dto.NexTimeOfAppointment;
-                entity_AbnormalRecord.TechnicalProposal = dto.TechnicalProposal;
-                entity_AbnormalRecord.GPSAddress = dto.GPSAddress;
-                entity_AbnormalRecord.ImgUrl = dto.Image;
+            //var entity_AbnormalRecord = await _context.AbnormalRecord.FirstOrDefaultAsync(u => u.MaintainDataID == dto.MaintainDataID);
+            //if (entity_AbnormalRecord != null)
+            //{
+            //    //存在则更新
+            //    entity_AbnormalRecord.MaintainDataID = entity_Maintaindata.Id;
+            //    entity_AbnormalRecord.CarNum = dto.CarNum;
+            //    entity_AbnormalRecord.FaultType = dto.FaultType;
+            //    entity_AbnormalRecord.AbnormalType = dto.AbnormalType;
+            //    entity_AbnormalRecord.AbnormalSituation = dto.AbnormalSituation;
+            //    entity_AbnormalRecord.NexTimeOfAppointment = dto.NexTimeOfAppointment;
+            //    entity_AbnormalRecord.TechnicalProposal = dto.TechnicalProposal;
+            //    entity_AbnormalRecord.GPSAddress = dto.GPSAddress;
+            //    entity_AbnormalRecord.ImgUrl = dto.Image;
 
-            }
-            else
-            {
+            //}
+            //else
+            //{
                 //不存在则新增
                 var entity = _mapper.Map<AbnormalRecordAddDto, AbnormalRecordEntity>(dto);
                 //初始化实体
@@ -890,7 +916,7 @@ namespace JC.Core.Web.Controllers.Api
 
                 
 
-            }
+            //}
             //油针坏
             if (dto.AbnormalSituation == "油针坏")
             {
@@ -1129,7 +1155,8 @@ namespace JC.Core.Web.Controllers.Api
             //变量
             var AbnormalCount = 0;
 
-            var SelectData = _context.MaintainData.Where(m => !m.IsDeleted && m.IsOver == "异常" && m.MaintainDate == Convert.ToDateTime(Time_)).ToList();
+            //var SelectData = _context.MaintainData.Where(m => !m.IsDeleted && m.IsOver == "异常" && m.MaintainDate == Convert.ToDateTime(Time_)).ToList();
+            var SelectData = _context.MaintainData.Where(m => !m.IsDeleted && m.IsOver == "异常").ToList();
 
             //判断当前用户是否是管理员
             if (UserData.FirstOrDefault().LoginName == "admin")

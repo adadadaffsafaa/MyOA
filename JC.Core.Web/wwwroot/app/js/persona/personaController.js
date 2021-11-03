@@ -520,11 +520,14 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
         var unixTimestamp = Date.parse(new Date(ddd));
         unixTimestamp = unixTimestamp / 1000;
         console.log("异常维护点击事件" + unixTimestamp);
+        var value = "异常维护";
 
         //带参数转跳
         app.mainView.router.navigate({
-            name: 'AbnormalSumList',
+            //name: 'AbnormalSumList',
+            name: 'personalist',
             params: {
+                Maintainlevel: value,
                 Sameday: unixTimestamp
             },
         });
