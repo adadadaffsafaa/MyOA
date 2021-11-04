@@ -330,7 +330,7 @@ namespace JC.Core.Web.Controllers.Api
                 }
                 else if (Maintainlevel == "异常维护")
                 {
-                    MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && (y.IsOver == "异常" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName);
+                    MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && y.IsOver == "异常").ToList().GroupBy(x => x.CostomerName);
                 }
                 else {
                     MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && y.Maintainlevel == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName);
@@ -344,7 +344,7 @@ namespace JC.Core.Web.Controllers.Api
                     }
                     else if (Maintainlevel == "异常维护")
                     {
-                        var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == item.FirstOrDefault().CostomerName && (y.IsOver == "异常" || y.IsOver == null)).Count();
+                        var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == item.FirstOrDefault().CostomerName && y.IsOver == "异常").Count();
                         CostName.Add(item.FirstOrDefault().CostomerName + "(" + MaintainDataCount + ")");
                     }
                     else
@@ -365,7 +365,7 @@ namespace JC.Core.Web.Controllers.Api
                 }
                 else if (Maintainlevel == "异常维护")
                 {
-                    MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "异常" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName).ToList();
+                    MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && y.IsOver == "异常").ToList().GroupBy(x => x.CostomerName).ToList();
                 }
                 else
                 {
@@ -383,7 +383,7 @@ namespace JC.Core.Web.Controllers.Api
                     }
                     else if (Maintainlevel == "异常维护")
                     {
-                        var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == item.FirstOrDefault().CostomerName && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "异常" || y.IsOver == null)).Count();
+                        var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == item.FirstOrDefault().CostomerName && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && y.IsOver == "异常").Count();
                         CostName.Add(item.FirstOrDefault().CostomerName + "(" + MaintainDataCount + ")");
                     }
                     else
@@ -451,7 +451,7 @@ namespace JC.Core.Web.Controllers.Api
                 }
                 else if (Maintainlevel == "异常维护")
                 {
-                    MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && y.IsMaintain == "已安排" && (y.IsOver == "异常" || y.IsOver == null)).ToList();
+                    MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && y.IsMaintain == "已安排" && y.IsOver == "异常").ToList();
                 }
                 else
                 {
@@ -538,7 +538,7 @@ namespace JC.Core.Web.Controllers.Api
                 }
                 else if (Maintainlevel == "异常维护")
                 {
-                    MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && (y.DutyMan == Name || y.WorkMan == Name || y.WorkMan1 == Name) && y.IsMaintain == "已安排" && (y.IsOver == "异常" || y.IsOver == null)).ToList();
+                    MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && (y.DutyMan == Name || y.WorkMan == Name || y.WorkMan1 == Name) && y.IsMaintain == "已安排" && y.IsOver == "异常").ToList();
                 }
                 else
                 {
