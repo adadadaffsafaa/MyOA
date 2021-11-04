@@ -709,6 +709,7 @@ namespace JC.Core.Web.Controllers.Api
             //根据id查询维护单
             var Entity_MaintainData = await _context.MaintainData.FirstOrDefaultAsync(m => m.Id == dto.Id);
             Entity_MaintainData.CarNum = dto.CarNum;
+            Entity_MaintainData.CarNumber = dto.CarNumber;
             Entity_MaintainData.troubleMess = dto.troubleMess;
             Entity_MaintainData.TechnicalProposal = dto.TechnicalProposal;
             Entity_MaintainData.ThisMaintainMess = dto.ThisMaintainMess;

@@ -6,6 +6,7 @@ define(['app'], function (app) {
 		this.id = values['id'] || app.utils.generateGUID();
 
 		this.CarNum = values['CarNum'] || '';//车牌
+		this.CarNumber = values['CarNumber'] || '';//自编号
 		this.troubleMess = values['troubleMess'] || '';//故障描述
 		this.TechnicalProposal = values['TechnicalProposal'] || '';//技术建议
 		this.ProcessMess = values['ProcessMess'] || '';//处理情况
