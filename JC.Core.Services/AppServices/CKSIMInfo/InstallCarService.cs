@@ -487,6 +487,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             dto.InstallersPeople = cksiminfoentity.InstallersPeople;
             dto.CollectionOrNot = cksiminfoentity.CollectionOrNot;
             dto.AmountCollected = Math.Round(Convert.ToDecimal(cksiminfoentity.AmountCollected), 2);
+            dto.JFRemarks = cksiminfoentity.JFRemarks;
             dto.ShCompleteTimestring = cksiminfoentity.ShCompleteTime != null ? Convert.ToDateTime(cksiminfoentity.ShCompleteTime).ToString("yyyy-MM-dd") : "";
             dto.ShCoordinate = cksiminfoentity.ShCoordinate;
             dto.CKEquipment = cksiminfoentity.CKSimEquipment;
