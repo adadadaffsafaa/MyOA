@@ -1515,7 +1515,7 @@ namespace JC.CoreServices.AppServices
 
                 if (entity != null)
                 {
-                    if (entity.CarNumber.IsNotBlank())
+                    if (null != entity.CarNumber && entity.CarNumber !="")
                     {
                         dto.CarNumber = entity.CarNumber;
                     }
