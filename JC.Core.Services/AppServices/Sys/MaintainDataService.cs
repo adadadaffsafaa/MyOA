@@ -1515,21 +1515,17 @@ namespace JC.CoreServices.AppServices
 
                 if (entity != null)
                 {
-                    if (null != entity.CarNumber && entity.CarNumber !="")
-                    {
+                    
                         dto.CarNumber = entity.CarNumber;
-                    }
-                    else
+                    if (null == dto.CarNumber || dto.CarNumber == "")
                     {
                         //通过车百路平台获取自编号
-                        var selfNumber = "";
                         var terminalsInfo = await _sysService.GetPageList(CarNum);
                         JObject json1 = (JObject)JsonConvert.DeserializeObject(terminalsInfo);
                         if (json1["data"].ToString() != "[]")
                         {
-                            selfNumber = json1["data"][0]["SELF_MADE_NUMBER"].ToString();
+                            dto.CarNumber = json1["data"][0]["SELF_MADE_NUMBER"].ToString();
                         }
-                        dto.CarNumber = selfNumber;
                     }
                     
                     dto.DriverTel = entity.DriverTel;
