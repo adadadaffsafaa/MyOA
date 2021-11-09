@@ -20,9 +20,19 @@ namespace JC.Core.Data.Entity.Api.Finance
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 自编号
+        /// </summary>
+        public string CarNumber { get; set; }
+
+        /// <summary>
         /// 服务起始时间
         /// </summary>
         public DateTime? StartDate { get; set; }
+
+        /// <summary>
+        /// 服务截止时间
+        /// </summary>
+        public DateTime? EndDate { get; set; }
 
         /// <summary>
         /// 月份
@@ -30,9 +40,9 @@ namespace JC.Core.Data.Entity.Api.Finance
         public string Month { get; set; }
 
         /// <summary>
-        /// 服务截止时间
+        /// 单月收款：元/月
         /// </summary>
-        public DateTime? EndDate { get; set; }
+        public decimal UnitPayment { get; set; }
 
         /// <summary>
         /// 金额

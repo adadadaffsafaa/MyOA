@@ -1112,7 +1112,7 @@ namespace JC.Core.Services.AppServices.Finance
                             foreach (var item in relationArr)
                             {
                                 var itemArr = item.ToArray();
-                                if (itemArr.Length == 8)
+                                if (itemArr.Length == 12)
                                 {
                                     ServiceFeeDataApiEntity serviceFeeDataApiEntity = InitServiceFeeDataApiEntity(itemArr);
 
@@ -1378,11 +1378,13 @@ namespace JC.Core.Services.AppServices.Finance
                 Number = itemArr[0].ToString(),
                 MotorCade = itemArr[1].ToString(),
                 CarNum = itemArr[2].ToString().Replace(" ", ""),
-                StartDate = Convert.ToDateTime(itemArr[3]),
-                Month = itemArr[4].ToString(),
+                CarNumber = itemArr[3].ToString(),
+                StartDate = Convert.ToDateTime(itemArr[4]),
                 EndDate = Convert.ToDateTime(itemArr[5].ToString()),
-                Money = Convert.ToDecimal(itemArr[6]),
-                Remarks = itemArr[7].ToString()
+                Month = itemArr[6].ToString(),
+                UnitPayment = Convert.ToDecimal(itemArr[7]),
+                Money = Convert.ToDecimal(itemArr[8]),
+                Remarks = itemArr[9].ToString()
             };
         }
 
