@@ -3797,6 +3797,191 @@ namespace JC.Core.Web.Controllers.Api
         #region---F7移动端：【历史安装单】模块---
 
         /// <summary>
+        /// 查询时间段内历史安装单列表
+        /// </summary>
+        /// <param name="UserID">用户ID</param>
+        /// <param name="timeStart">开始时间</param>
+        /// <param name="timeEnd">结束时间</param>
+        /// <returns></returns>
+        [AllowAnonymous]
+        [HttpPost]
+        [IgnoreRightFilter]
+        public async Task<IActionResult> GetHistoryInstallList(string UserID, string timeStart, string timeEnd)
+        {
+
+            //维护单技服负责人
+            var UserData = _context.Users.Where(y => !y.IsDeleted && y.Id == UserID);//当前登录人
+
+            var query = _context.CKSIMInfo.Where(u => !u.IsDeleted);
+            //获取当前时间
+            DateTime newDate = DateTime.Now;
+
+            List<AppInstallListDto> CostName = new List<AppInstallListDto>();
+
+            //判断管理员权限
+            if (UserData.FirstOrDefault().RealName == "超级管理员")
+            {
+
+            }
+            else
+            {
+                query = _context.CKSIMInfo.Where(u => !u.IsDeleted && (u.XMPerson == UserData.FirstOrDefault().RealName || u.TechnicalService.Contains(UserData.FirstOrDefault().RealName)));
+            }
+
+            //当维护日期不为空时
+
+            if (timeStart != "null" && timeEnd != "null")
+            {
+                DateTime dtStart = TimeZone.CurrentTimeZone.ToLocalTime(new DateTime(1970, 1, 1));
+                long lTime = long.Parse(timeStart + "0000000");
+                TimeSpan toNow = new TimeSpan(lTime);
+                DateTime targetDt_Start = dtStart.Add(toNow);
+
+                query = query.Where(x => x.installTime >= Convert.ToDateTime(targetDt_Start));
+            }
+            else if (timeStart != "null")
+            {
+                DateTime dtStart = TimeZone.CurrentTimeZone.ToLocalTime(new DateTime(1970, 1, 1));
+                long lTime = long.Parse(timeStart + "0000000");
+                TimeSpan toNow = new TimeSpan(lTime);
+                DateTime targetDt_Start = dtStart.Add(toNow);
+
+                query = query.Where(x => x.installTime == Convert.ToDateTime(targetDt_Start));
+            }
+            else
+            {
+                newDate = newDate.AddDays(-3);//前3天
+                query = query.Where(x => x.installTime >= Convert.ToDateTime(newDate));
+            }
+            if (timeEnd != "null")
+            {
+                DateTime dtStart_ = TimeZone.CurrentTimeZone.ToLocalTime(new DateTime(1970, 1, 1));
+                long lTime_ = long.Parse(timeEnd + "0000000");
+                TimeSpan toNow_ = new TimeSpan(lTime_);
+                DateTime targetDt_End = dtStart_.Add(toNow_);
+
+                query = query.Where(x => x.installTime <= Convert.ToDateTime(targetDt_End));
+            }
+
+            List<CKSIMInfoEntity> CKSIMInfoGroupBy = query.ToList();
+            var GroupData = CKSIMInfoGroupBy.GroupBy(x => x.InstallID);
+
+            foreach (var item in GroupData)
+            {
+                //通过子表查询安装主表
+                var InstallList = _context.Install.Where(y => !y.IsDeleted && y.Id == item.FirstOrDefault().InstallID && y.Iscomplete=="是").ToList();
+                //循环安装主表
+                foreach (var item_ in InstallList)
+                {
+                    //创建主表DTO
+                    AppInstallListDto InstallDto = new AppInstallListDto();
+                    //创建子表DTO
+                    List<AppCKSIMInfoDto> CKSIMInfoList = new List<AppCKSIMInfoDto>();
+                    var cksiminfoCount = query.Where(x => x.InstallID == item_.Id).ToList();
+                    //---------组装主子表进行集合显示----------
+                    InstallDto.Id = item_.Id;//主表id
+                    InstallDto.CostomerNameAndCount = item_.Costomerunit + "(" + cksiminfoCount.Count() + ")";//单位+车数量
+                    foreach (var item_CKSim in cksiminfoCount.OrderBy(x => x.installTime))
+                    {
+
+                        //往子集中add车辆
+                        AppCKSIMInfoDto CKDto = new AppCKSIMInfoDto();
+                        CKDto.Id = item_CKSim.Id;
+                        CKDto.installTimestring = Convert.ToDateTime(item_CKSim.installTime).ToString("yyyy-MM-dd");//安装时间
+                        CKDto.CarNum = item_CKSim.CarNum;
+                        CKSIMInfoList.Add(CKDto);
+
+                        InstallDto.AppCKSIMInfoList = CKSIMInfoList;
+                    }
+                    //add主子表形式结构集合
+                    CostName.Add(InstallDto);
+
+                }
+
+            }
+
+
+
+            return Json(CostName);
+        }
+
+        /// <summary>
+        /// 查询时间段内历史安装总车辆数
+        /// </summary>
+        /// <param name="UserID">用户ID</param>
+        /// <param name="timeStart">开始时间</param>
+        /// <param name="timeEnd">结束时间</param>
+        /// <returns></returns>
+        [AllowAnonymous]
+        [HttpPost]
+        [IgnoreRightFilter]
+        public async Task<IActionResult> GetHistoryInstallByTime(string UserID, string timeStart, string timeEnd)
+        {
+            int count = 0;//总车辆数
+            //维护单技服负责人
+            var UserData = _context.Users.Where(y => !y.IsDeleted && y.Id == UserID);//当前登录人
+
+            IQueryable<CKSIMInfoEntity> query = null;
+            //获取当前时间
+            DateTime newDate = DateTime.Now;
+            //判断管理员权限
+            if (UserData.FirstOrDefault().RealName == "超级管理员")
+            {
+                query = from c in _context.CKSIMInfo
+                        join i in _context.Install on c.InstallID equals i.Id
+                        where !c.IsDeleted && !i.IsDeleted && i.Iscomplete == "是"
+                        select c;
+
+
+            }
+            else
+            {
+                query = from c in _context.CKSIMInfo
+                        join i in _context.Install on c.InstallID equals i.Id
+                        where !c.IsDeleted && !i.IsDeleted && i.Iscomplete == "是" && (c.XMPerson == UserData.FirstOrDefault().RealName || c.TechnicalService.Contains(UserData.FirstOrDefault().RealName))
+                        select c;
+            }
+
+            //当维护日期不为空时
+
+            if (timeStart != "null" && timeEnd != "null")
+            {
+                DateTime dtStart = TimeZone.CurrentTimeZone.ToLocalTime(new DateTime(1970, 1, 1));
+                long lTime = long.Parse(timeStart + "0000000");
+                TimeSpan toNow = new TimeSpan(lTime);
+                DateTime targetDt_Start = dtStart.Add(toNow);
+
+                query = query.Where(x => x.installTime >= Convert.ToDateTime(targetDt_Start));
+            }
+            else if (timeStart != "null")
+            {
+                DateTime dtStart = TimeZone.CurrentTimeZone.ToLocalTime(new DateTime(1970, 1, 1));
+                long lTime = long.Parse(timeStart + "0000000");
+                TimeSpan toNow = new TimeSpan(lTime);
+                DateTime targetDt_Start = dtStart.Add(toNow);
+
+                query = query.Where(x => x.installTime == Convert.ToDateTime(targetDt_Start));
+            }
+            else
+            {
+                newDate = newDate.AddDays(-3);//前3天
+                query = query.Where(x => x.installTime >= Convert.ToDateTime(newDate));
+            }
+            if (timeEnd != "null")
+            {
+                DateTime dtStart_ = TimeZone.CurrentTimeZone.ToLocalTime(new DateTime(1970, 1, 1));
+                long lTime_ = long.Parse(timeEnd + "0000000");
+                TimeSpan toNow_ = new TimeSpan(lTime_);
+                DateTime targetDt_End = dtStart_.Add(toNow_);
+
+                query = query.Where(x => x.installTime <= Convert.ToDateTime(targetDt_End));
+            }
+            count = query.Count();
+            return Json(count);
+        }
+
+
+        /// <summary>
         /// 搜索页面-根据条件获取安装数据列表
         /// </summary>
         /// <param name="filters">查询参数</param>

@@ -8,8 +8,8 @@ define(['hbs!js/HistoryInstallList/HistoryInstallList'], function (Template) {
 
 
         //将返回的容器html放在事件中
-        $('.HistoryInstallList').html(Template({ userId: params.userId, CarCount: params.CarCount, HistoryMaitainData: params.HistoryMaitainData }));
-
+        $('.HistoryInstallList').html(Template({ userId: params.userId, CarCount: params.CarCount, model: params, appCKSIMInfoList: params.appCKSIMInfoList }));
+        $('#total').html(""+params.CarCount);
         bindEvents(params.bindings);
     }
 
