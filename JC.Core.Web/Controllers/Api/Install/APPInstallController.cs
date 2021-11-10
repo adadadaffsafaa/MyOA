@@ -3837,7 +3837,7 @@ namespace JC.Core.Web.Controllers.Api
                 TimeSpan toNow = new TimeSpan(lTime);
                 DateTime targetDt_Start = dtStart.Add(toNow);
 
-                query = query.Where(x => x.installTime >= Convert.ToDateTime(targetDt_Start));
+                query = query.Where(x => x.JFCompleteTime >= Convert.ToDateTime(targetDt_Start));
             }
             else if (timeStart != "null")
             {
@@ -3846,12 +3846,12 @@ namespace JC.Core.Web.Controllers.Api
                 TimeSpan toNow = new TimeSpan(lTime);
                 DateTime targetDt_Start = dtStart.Add(toNow);
 
-                query = query.Where(x => x.installTime == Convert.ToDateTime(targetDt_Start));
+                query = query.Where(x => x.JFCompleteTime == Convert.ToDateTime(targetDt_Start));
             }
             else
             {
                 newDate = newDate.AddDays(-3);//前3天
-                query = query.Where(x => x.installTime >= Convert.ToDateTime(newDate));
+                query = query.Where(x => x.JFCompleteTime >= Convert.ToDateTime(newDate));
             }
             if (timeEnd != "null")
             {
@@ -3860,7 +3860,7 @@ namespace JC.Core.Web.Controllers.Api
                 TimeSpan toNow_ = new TimeSpan(lTime_);
                 DateTime targetDt_End = dtStart_.Add(toNow_);
 
-                query = query.Where(x => x.installTime <= Convert.ToDateTime(targetDt_End));
+                query = query.Where(x => x.JFCompleteTime <= Convert.ToDateTime(targetDt_End));
             }
 
             List<CKSIMInfoEntity> CKSIMInfoGroupBy = query.ToList();
@@ -3881,13 +3881,13 @@ namespace JC.Core.Web.Controllers.Api
                     //---------组装主子表进行集合显示----------
                     InstallDto.Id = item_.Id;//主表id
                     InstallDto.CostomerNameAndCount = item_.Costomerunit + "(" + cksiminfoCount.Count() + ")";//单位+车数量
-                    foreach (var item_CKSim in cksiminfoCount.OrderBy(x => x.installTime))
+                    foreach (var item_CKSim in cksiminfoCount.OrderBy(x => x.JFCompleteTime))
                     {
 
                         //往子集中add车辆
                         AppCKSIMInfoDto CKDto = new AppCKSIMInfoDto();
                         CKDto.Id = item_CKSim.Id;
-                        CKDto.installTimestring = Convert.ToDateTime(item_CKSim.installTime).ToString("yyyy-MM-dd");//安装时间
+                        CKDto.installTimestring = Convert.ToDateTime(item_CKSim.JFCompleteTime).ToString("yyyy-MM-dd");//安装时间
                         CKDto.CarNum = item_CKSim.CarNum;
                         CKSIMInfoList.Add(CKDto);
 
@@ -3951,7 +3951,7 @@ namespace JC.Core.Web.Controllers.Api
                 TimeSpan toNow = new TimeSpan(lTime);
                 DateTime targetDt_Start = dtStart.Add(toNow);
 
-                query = query.Where(x => x.installTime >= Convert.ToDateTime(targetDt_Start));
+                query = query.Where(x => x.JFCompleteTime >= Convert.ToDateTime(targetDt_Start));
             }
             else if (timeStart != "null")
             {
@@ -3960,12 +3960,12 @@ namespace JC.Core.Web.Controllers.Api
                 TimeSpan toNow = new TimeSpan(lTime);
                 DateTime targetDt_Start = dtStart.Add(toNow);
 
-                query = query.Where(x => x.installTime == Convert.ToDateTime(targetDt_Start));
+                query = query.Where(x => x.JFCompleteTime == Convert.ToDateTime(targetDt_Start));
             }
             else
             {
                 newDate = newDate.AddDays(-3);//前3天
-                query = query.Where(x => x.installTime >= Convert.ToDateTime(newDate));
+                query = query.Where(x => x.JFCompleteTime >= Convert.ToDateTime(newDate));
             }
             if (timeEnd != "null")
             {
@@ -3974,7 +3974,7 @@ namespace JC.Core.Web.Controllers.Api
                 TimeSpan toNow_ = new TimeSpan(lTime_);
                 DateTime targetDt_End = dtStart_.Add(toNow_);
 
-                query = query.Where(x => x.installTime <= Convert.ToDateTime(targetDt_End));
+                query = query.Where(x => x.JFCompleteTime <= Convert.ToDateTime(targetDt_End));
             }
             count = query.Count();
             return Json(count);
