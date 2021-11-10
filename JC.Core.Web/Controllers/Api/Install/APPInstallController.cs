@@ -3812,7 +3812,7 @@ namespace JC.Core.Web.Controllers.Api
             //维护单技服负责人
             var UserData = _context.Users.Where(y => !y.IsDeleted && y.Id == UserID);//当前登录人
 
-            var query = _context.CKSIMInfo.Where(u => !u.IsDeleted);
+            var query = _context.CKSIMInfo.Where(u => !u.IsDeleted && u.JSYNComplete == "已结单");
             //获取当前时间
             DateTime newDate = DateTime.Now;
 
@@ -3869,7 +3869,7 @@ namespace JC.Core.Web.Controllers.Api
             foreach (var item in GroupData)
             {
                 //通过子表查询安装主表
-                var InstallList = _context.Install.Where(y => !y.IsDeleted && y.Id == item.FirstOrDefault().InstallID && y.Iscomplete=="是").ToList();
+                var InstallList = _context.Install.Where(y => !y.IsDeleted && y.Id == item.FirstOrDefault().InstallID).ToList();
                 //循环安装主表
                 foreach (var item_ in InstallList)
                 {
@@ -3929,7 +3929,7 @@ namespace JC.Core.Web.Controllers.Api
             {
                 query = from c in _context.CKSIMInfo
                         join i in _context.Install on c.InstallID equals i.Id
-                        where !c.IsDeleted && !i.IsDeleted && i.Iscomplete == "是"
+                        where !c.IsDeleted && !i.IsDeleted && c.JSYNComplete == "已结单"
                         select c;
 
 
@@ -3938,7 +3938,7 @@ namespace JC.Core.Web.Controllers.Api
             {
                 query = from c in _context.CKSIMInfo
                         join i in _context.Install on c.InstallID equals i.Id
-                        where !c.IsDeleted && !i.IsDeleted && i.Iscomplete == "是" && (c.XMPerson == UserData.FirstOrDefault().RealName || c.TechnicalService.Contains(UserData.FirstOrDefault().RealName))
+                        where !c.IsDeleted && !i.IsDeleted && c.JSYNComplete == "已结单" && (c.XMPerson == UserData.FirstOrDefault().RealName || c.TechnicalService.Contains(UserData.FirstOrDefault().RealName))
                         select c;
             }
 
