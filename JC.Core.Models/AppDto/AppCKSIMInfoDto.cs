@@ -24,6 +24,12 @@ namespace JC.Core.Models.CKSIMInfo
 		public string CarNum { get;set;}
 
 		/// <summary>
+		/// 安装地址
+		/// </summary>
+		[Display(Name = "安装地址")]
+		public string InstallAddress { get; set; }
+
+		/// <summary>
 		/// 协调是否审核
 		/// </summary>
 		[Display(Name = "协调是否审核")]

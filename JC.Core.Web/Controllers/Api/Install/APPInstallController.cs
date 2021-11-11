@@ -233,6 +233,7 @@ namespace JC.Core.Web.Controllers.Api
                             CKDto.Id = item_CKSim.Id;
                             CKDto.installTimestring = Convert.ToDateTime(item_CKSim.installTime).ToString("yyyy-MM-dd");//安装时间
                             CKDto.CarNum = item_CKSim.CarNum + bs;
+                            CKDto.InstallAddress = item_CKSim.InstallAddress;
                             CKSIMInfoList.Add(CKDto);
 
                             InstallDto.AppCKSIMInfoList = CKSIMInfoList;
@@ -341,6 +342,7 @@ namespace JC.Core.Web.Controllers.Api
                             CKDto.Id = item_CKSim.Id;
                             CKDto.installTimestring = Convert.ToDateTime(item_CKSim.installTime).ToString("yyyy-MM-dd");//安装时间
                             CKDto.CarNum = item_CKSim.CarNum + bs;
+                            CKDto.InstallAddress = item_CKSim.InstallAddress;
                             CKSIMInfoList.Add(CKDto);
 
                             InstallDto.AppCKSIMInfoList = CKSIMInfoList;
