@@ -206,6 +206,7 @@ namespace JC.Core.Web.Controllers.Api
                         //---------组装主子表进行集合显示----------
                         InstallDto.Id = item_.Id;//主表id
                         InstallDto.CostomerNameAndCount = item_.Costomerunit + "(" + CKSimCount.Count() + ")";//单位+车数量
+                        InstallDto.StartInstallationTime = Convert.ToDateTime(item_.StartInstallationTime).ToString("yyyy-MM-dd");
                         InstallDto.CostomerName = item_.CostomerName;//客户名称
                         InstallDto.ContactsPhone = item_.ContactTel;//联系人电话
                         InstallDto.VehicleOwnerTel = item_.VehicleOwnerTel;//安装电话
@@ -312,6 +313,7 @@ namespace JC.Core.Web.Controllers.Api
                         //---------组装主子表进行集合显示----------
                         InstallDto.Id = item_.Id;//主表id
                         InstallDto.CostomerNameAndCount = item_.Costomerunit + "(" + CKSimCount.Count() + ")";//单位+车数量
+                        InstallDto.StartInstallationTime = Convert.ToDateTime(item_.StartInstallationTime).ToString("yyyy-MM-dd");
                         InstallDto.CostomerName = item_.CostomerName;//客户名称
                         InstallDto.ContactsPhone = item_.ContactTel;//联系人电话
                         InstallDto.VehicleOwnerTel = item_.VehicleOwnerTel;//安装电话
@@ -367,9 +369,9 @@ namespace JC.Core.Web.Controllers.Api
 
             }
 
+            var orderByStartInstallTime = CostName.OrderByDescending(x => x.StartInstallationTime);
 
-
-            return Json(CostName);
+            return Json(orderByStartInstallTime);
         }
 
         /// <summary>
@@ -3901,10 +3903,9 @@ namespace JC.Core.Web.Controllers.Api
                 }
 
             }
+            var costNameOrder = CostName.OrderBy(x => x.CostomerNameAndCount);
 
-
-
-            return Json(CostName);
+            return Json(costNameOrder);
         }
 
         /// <summary>
@@ -3933,8 +3934,6 @@ namespace JC.Core.Web.Controllers.Api
                         join i in _context.Install on c.InstallID equals i.Id
                         where !c.IsDeleted && !i.IsDeleted && c.JSYNComplete == "已结单"
                         select c;
-
-
             }
             else
             {

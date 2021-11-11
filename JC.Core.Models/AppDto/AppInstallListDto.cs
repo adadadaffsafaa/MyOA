@@ -81,6 +81,12 @@ namespace JC.Core.Models
         public String InstallationStandard { get; set; }
 
         /// <summary>
+        /// 开始安装时间
+        /// </summary>
+        [Display(Name = "开始安装时间")]
+        public String StartInstallationTime { get; set; }
+
+        /// <summary>
         /// 派单说明
         /// </summary>
         [Display(Name = "派单说明")]
