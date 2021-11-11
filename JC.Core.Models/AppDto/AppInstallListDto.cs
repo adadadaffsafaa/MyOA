@@ -63,6 +63,12 @@ namespace JC.Core.Models
         public String ContactTel { get; set; }
 
         /// <summary>
+        /// 安装地址
+        /// </summary>
+        [Display(Name = "安装地址")]
+        public String InstallAdress { get; set; }
+
+        /// <summary>
         /// 安装模式
         /// </summary>
         [Display(Name = "安装模式")]

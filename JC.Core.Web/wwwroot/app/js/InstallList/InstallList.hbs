@@ -22,19 +22,25 @@
                         </div>
                     </a>
                     <div class="accordion-item-content">
-                        <div class="block" style="padding-bottom: 10px;">
+                        <div class="block">
                             <table style="width:100%">
                                 <tr>
-                                    <td class="item-title" style="font-size:larger;width:35%;">安装电话：</td>
-                                    <td class="item-title" style="font-size: larger;"><a href="javascript:Callphone('{{vehicleOwnerTel}}')" id="contactsPhone" class="item-link item-content">{{vehicleOwnerTel}}</a></td>
+                                    <td style="width:35%;font-size:15px;">安装电话：</td>
+                                    <td><a href="javascript:Callphone('{{vehicleOwnerTel}}')" id="contactsPhone" class="item-link item-content">{{vehicleOwnerTel}}</a></td>
                                 </tr>
                                 <tr>
-                                    <td class="item-title" style="font-size:larger;width:35%;">负责人电话：</td>
-                                    <td class="item-title" style="font-size: larger;"><a href="javascript:Callphone('{{contactTel}}')" id="contactsPhone" class="item-link item-content">{{contactTel}}</a></td>
+                                    <td style="width:35%;font-size:15px;">负责人电话：</td>
+                                    <td><a href="javascript:Callphone('{{contactTel}}')" id="contactsPhone" class="item-link item-content">{{contactTel}}</a></td>
                                 </tr>
                                 <tr>
-                                    <td class="item-title" style="font-size: larger;">{{installationMode}}</td>
-                                    <td class="item-title" style="font-size: larger;">{{installationStandard}}</td>
+                                    <td style="width:25%;font-size:15px;">安装地址：</td>
+                                    <td style="margin-left: 0px; width: 70%; ">
+                                            {{installAdress}}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="width:35%;font-size:19px;font-weight:bold;color: cornflowerblue;">{{installationMode}}</td>
+                                    <td style="width:35%;font-size:19px;font-weight:bold;color: cornflowerblue;">{{installationStandard}}</td>
                                 </tr>
                             </table>
                         </div>
@@ -43,16 +49,16 @@
                         {{#each appPartstList}}
                         <table style="width:100%">
                             <tr>
-                                <td class="item-title" style="font-size: larger;width:50%;text-align:right">{{partsName}}</td>
-                                <td class="item-title" style="font-size: larger; width: 25%; text-align: right">数量：</td>
-                                <td class="item-title" style="font-size: larger; width: 25%; text-align: left">{{partsNum}}</td>
+                                <td style="width:15%;text-align:right">名称：</td>
+                                <td style="width:25%;text-align:left">{{partsName}}</td>
+                                <td style="width:25%;text-align:right">数量：</td>
+                                <td style="width:25%;text-align:left">{{partsNum}}</td>
                             </tr>
                         </table>
                         {{/each}}
-                    <div class="item-title"  style="font-size: larger; white-space: normal; word-break: break-all; overflow: hidden; padding-top: 10px;">
-                       {{dispatchInstructions}}
-                        
-                    </div>
+                        <div class="block" style="white-space: normal; word-break: break-all; overflow: hidden;font-size: 15px;">
+                            {{dispatchInstructions}}
+                        </div>
                     </div>
                 </li>
             </ul>

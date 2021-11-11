@@ -3,6 +3,14 @@
         font-size: 19px;
         font-weight: bold;
     }
+    .autochangeline {
+        float: left;
+        height: auto;
+        overflow-y: auto;
+        white-space: normal;
+        word-wrap: break-word;
+        word-break: break-all;
+    }
 </style>
 <div class="blank9 "></div>
 <div>
@@ -105,9 +113,9 @@
                 <li class="item-content item-input">
 
                     <div class="item-inner">
-                        <div class="item-title item-label">安装地址</div>
+                        <div style="width:25%" class="item-title item-label">安装地址</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center" id="InstallAddress" name="InstallAddress" type="text" placeholder="安装地址" value="{{model.installAddress}}">
+                            <textarea id="InstallAddress" name="InstallAddress" class="autochangeline" type="text" placeholder="安装地址">{{model.installAddress}}</textarea>
                             <span class="input-clear-button"></span>
                         </div>
                     </div>

@@ -210,6 +210,7 @@ namespace JC.Core.Web.Controllers.Api
                         InstallDto.ContactsPhone = item_.ContactTel;//联系人电话
                         InstallDto.VehicleOwnerTel = item_.VehicleOwnerTel;//安装电话
                         InstallDto.ContactTel = item_.ContactTel;//负责人电话
+                        InstallDto.InstallAdress = item_.InstallAddress;//安装地址
                         InstallDto.InstallationMode = item_.InstallationMode;//安装模式
                         InstallDto.InstallationStandard = item_.InstallationStandard;
                         InstallDto.DispatchInstructions = item_.DispatchInstructions;
@@ -315,6 +316,7 @@ namespace JC.Core.Web.Controllers.Api
                         InstallDto.ContactsPhone = item_.ContactTel;//联系人电话
                         InstallDto.VehicleOwnerTel = item_.VehicleOwnerTel;//安装电话
                         InstallDto.ContactTel = item_.ContactTel;//负责人电话
+                        InstallDto.InstallAdress = item_.InstallAddress;//安装地址
                         InstallDto.InstallationMode = item_.InstallationMode;//安装模式
                         InstallDto.InstallationStandard = item_.InstallationStandard;
                         InstallDto.DispatchInstructions = item_.DispatchInstructions;
