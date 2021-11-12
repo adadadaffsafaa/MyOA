@@ -493,6 +493,8 @@ namespace JC.Core.Web.Controllers.Api
                             CarNum = item.CarNum,
                             thisDriverTel = mstr.Value,
                             AbnormalType = item.AbnormalType,
+                            CarNumber = item.CarNumber,
+                            MaintainDateString = Convert.ToDateTime(item.MaintainDate).ToString("yyyy-MM-dd"),
                             Remarks = item.Remarks
                         };
                         _List.Add(ab);
@@ -505,6 +507,8 @@ namespace JC.Core.Web.Controllers.Api
                             CarNum = item_.CarNum,
                             AbnormalType = item_.AbnormalType,
                             thisDriverTel = item_.thisDriverTel,
+                            CarNumber = item_.CarNumber,
+                            MaintainDateString = Convert.ToDateTime(item_.MaintainDate).ToString("yyyy-MM-dd"),
                             Remarks = item_.Remarks
                         };
                         _List.Add(ab);
@@ -520,6 +524,8 @@ namespace JC.Core.Web.Controllers.Api
                             CarNum = item.CarNum,
                             thisDriverTel = item.thisDriverTel,
                             AbnormalType = item.AbnormalType,
+                            CarNumber = item.CarNumber,
+                            MaintainDateString = Convert.ToDateTime(item.MaintainDate).ToString("yyyy-MM-dd"),
                             Remarks = item.Remarks
                         };
                         _List.Add(ab);
@@ -581,6 +587,8 @@ namespace JC.Core.Web.Controllers.Api
                             CarNum = item.CarNum,
                             thisDriverTel = mstr.Value,
                             AbnormalType = item.AbnormalType,
+                            CarNumber = item.CarNumber,
+                            MaintainDateString = Convert.ToDateTime(item.MaintainDate).ToString("yyyy-MM-dd"),
                             Remarks = item.Remarks
                         };
                         _List.Add(ab);
@@ -593,6 +601,8 @@ namespace JC.Core.Web.Controllers.Api
                             CarNum = item_.CarNum,
                             AbnormalType = item_.AbnormalType,
                             thisDriverTel = item_.thisDriverTel,
+                            CarNumber = item_.CarNumber,
+                            MaintainDateString = Convert.ToDateTime(item_.MaintainDate).ToString("yyyy-MM-dd"),
                             Remarks = item_.Remarks
                         };
                         _List.Add(ab);
@@ -608,6 +618,8 @@ namespace JC.Core.Web.Controllers.Api
                             CarNum = item.CarNum,
                             thisDriverTel = item.thisDriverTel,
                             AbnormalType = item.AbnormalType,
+                            CarNumber = item.CarNumber,
+                            MaintainDateString = Convert.ToDateTime(item.MaintainDate).ToString("yyyy-MM-dd"),
                             Remarks = item.Remarks
                         };
                         _List.Add(ab);
@@ -620,7 +632,7 @@ namespace JC.Core.Web.Controllers.Api
 
 
             //排序【维护跟进列表中存在的】【新增的维护单的】都显示在列表最上面
-            _List = _List.OrderByDescending(p => p.MaintainDate != null).ToList();
+            _List = _List.OrderByDescending(p => p.MaintainDateString).ToList();
 
             return Json(_List);
         }
