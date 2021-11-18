@@ -20,6 +20,7 @@ using JC.Core.Infrastructure;
 using JC.Core.Interfaces.XJData;
 using System.IO;
 using System.Drawing;
+using JC.Core.Infrastructure.Extentions;
 
 namespace JC.Core.Web.Controllers.Api
 {
@@ -44,6 +45,165 @@ namespace JC.Core.Web.Controllers.Api
         }
 
         #region---F7移动端：【我的任务】模块---
+
+        ///<samary>
+        ///获取区域内维护任务
+        ///</samary>
+        ///<returns></returns>
+        [AllowAnonymous]
+        [HttpPost]
+        [Description("App-获取区域内维护任务")]
+        public async Task<IActionResult> GetMaintainAreaSum(string Time_, string UserID)
+        {
+            List<TaskAllocationDto> list = new List<TaskAllocationDto>();
+            List<MaintainDataDto> CKSIM = new List<MaintainDataDto>();
+            //维护单技服负责人
+            MaintainDataEntity DutyMan = null;
+            MaintainDataEntity WorkMan = null;
+            MaintainDataEntity WorkMan1 = null;
+            //维护单技服负责人
+            var UserData = await _context.Users.Where(y => !y.IsDeleted && y.Id == UserID).FirstOrDefaultAsync().ConfigureAwait(false);//当前登录人
+            var realName = UserData.RealName; //当前登录人真实姓名
+            var loginName = UserData.LoginName; //当前登录人登录账号
+            // 根据当前登录人查到维护单，查看是否存在其他技服人员
+            var maintainDataList = await _context.MaintainData.Where(y => !y.IsDeleted).ToListAsync().ConfigureAwait(false);
+            if (null != maintainDataList && maintainDataList.Count > 0)
+            {
+                DutyMan = maintainDataList.Where(a => a.DutyMan == realName).FirstOrDefault();
+                WorkMan = maintainDataList.Where(a => a.WorkMan == realName).FirstOrDefault();
+                WorkMan1 = maintainDataList.Where(a => a.WorkMan1 == realName).FirstOrDefault();
+
+                //管理员能看到所有维护单
+                if (loginName == "admin" || realName == "技服管理员")
+                {
+                    var maintainDataList0 = maintainDataList.Where(y => (y.Maintainlevel == "立即" || y.Maintainlevel == "当天" || y.Maintainlevel == "常规") && y.MaintainDate == Convert.ToDateTime(Time_) && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
+                    if (null != maintainDataList0 && maintainDataList0.Count > 0)
+                    {
+                        var groupbyArea = maintainDataList0.GroupBy(x => x.Area);
+                        foreach (var item in groupbyArea)
+                        {
+                            MaintainDataDto ckDto = new MaintainDataDto()
+                            {
+                                Area = item.FirstOrDefault().Area,
+                            };
+                            CKSIM.Add(ckDto);
+                        }
+
+                        foreach (var item_ in CKSIM)
+                        {
+                            if (item_.Area.IsNotBlank())
+                            {
+                                var Counts = maintainDataList0.Where(x => x.Area == item_.Area).Count();
+                                TaskAllocationDto List_ = new TaskAllocationDto()
+                                {
+                                    key = item_.Area.ToString(),
+                                    count = Counts.ToString()
+                                };
+                                list.Add(List_);
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    if (DutyMan != null)
+                    {
+                        var maintainDataList1 = maintainDataList.Where(y => (y.Maintainlevel == "立即" || y.Maintainlevel == "当天" || y.Maintainlevel == "常规") && y.MaintainDate == Convert.ToDateTime(Time_) && y.DutyMan == DutyMan.DutyMan && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
+
+                        if (null != maintainDataList1 && maintainDataList1.Count > 0)
+                        {
+                            var groupbyArea = maintainDataList1.GroupBy(x => x.Area);
+                            foreach (var item in groupbyArea)
+                            {
+                                MaintainDataDto ckDto = new MaintainDataDto()
+                                {
+                                    Area = item.FirstOrDefault().Area,
+                                };
+                                CKSIM.Add(ckDto);
+                            }
+
+                            foreach (var item_ in CKSIM)
+                            {
+                                if (item_.Area.IsNotBlank())
+                                {
+                                    var Counts = maintainDataList1.Where(x => x.Area == item_.Area).Count();
+                                    TaskAllocationDto List_ = new TaskAllocationDto()
+                                    {
+                                        key = item_.Area.ToString(),
+                                        count = Counts.ToString()
+                                    };
+                                    list.Add(List_);
+                                }
+                            }
+                        }
+                    }
+                    if (WorkMan != null)
+                    {
+                        var maintainDataList2 = maintainDataList.Where(y => (y.Maintainlevel == "立即" || y.Maintainlevel == "当天" || y.Maintainlevel == "常规") && y.MaintainDate == Convert.ToDateTime(Time_) && y.WorkMan == WorkMan.WorkMan && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
+
+                        if (null != maintainDataList2 && maintainDataList2.Count > 0)
+                        {
+                            var groupbyArea = maintainDataList2.GroupBy(x => x.Area);
+                            foreach (var item in groupbyArea)
+                            {
+                                MaintainDataDto ckDto = new MaintainDataDto()
+                                {
+                                    Area = item.FirstOrDefault().Area,
+                                };
+                                CKSIM.Add(ckDto);
+                            }
+
+                            foreach (var item_ in CKSIM)
+                            {
+                                if (item_.Area.IsNotBlank())
+                                {
+                                    var Counts = maintainDataList2.Where(x => x.Area == item_.Area).Count();
+                                    TaskAllocationDto List_ = new TaskAllocationDto()
+                                    {
+                                        key = item_.Area.ToString(),
+                                        count = Counts.ToString()
+                                    };
+                                    list.Add(List_);
+                                }
+                            }
+                        }
+                    }
+                    if (WorkMan1 != null)
+                    {
+                        var maintainDataList3 = maintainDataList.Where(y => (y.Maintainlevel == "立即" || y.Maintainlevel == "当天" || y.Maintainlevel == "常规") && y.MaintainDate == Convert.ToDateTime(Time_) && y.WorkMan1 == WorkMan1.WorkMan1 && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
+
+                        if (null != maintainDataList3 && maintainDataList3.Count > 0)
+                        {
+                            var groupbyArea = maintainDataList3.GroupBy(x => x.Area);
+                            foreach (var item in groupbyArea)
+                            {
+                                MaintainDataDto ckDto = new MaintainDataDto()
+                                {
+                                    Area = item.FirstOrDefault().Area,
+                                };
+                                CKSIM.Add(ckDto);
+                            }
+
+                            foreach (var item_ in CKSIM)
+                            {
+                                if (item_.Area.IsNotBlank())
+                                {
+                                    var Counts = maintainDataList3.Where(x => x.Area == item_.Area).Count();
+                                    TaskAllocationDto List_ = new TaskAllocationDto()
+                                    {
+                                        key = item_.Area.ToString(),
+                                        count = Counts.ToString()
+                                    };
+                                    list.Add(List_);
+                                }
+                            }
+                        }
+
+                    }
+                }
+            }
+            return Json(list);
+        }
 
         /// <summary>
         /// 获得维护任务的数量 
@@ -240,7 +400,6 @@ namespace JC.Core.Web.Controllers.Api
             return Json(List);
         }
 
-
         //①获得当前登录人信息
         [AllowAnonymous]
         [HttpPost]
@@ -324,6 +483,7 @@ namespace JC.Core.Web.Controllers.Api
             if (UserData.FirstOrDefault().LoginName == "admin" || UserData.FirstOrDefault().RealName == "技服管理员")
             {
                 IEnumerable<IGrouping<string, MaintainDataEntity>> MaintainDataGroupBy = null;
+                var areaList = _context.MaintainData.Where(y => !y.IsDeleted && y.Area == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName);
                 if (Maintainlevel == "历史未维护")
                 {
                     MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName);
@@ -331,12 +491,17 @@ namespace JC.Core.Web.Controllers.Api
                 else if (Maintainlevel == "异常维护")
                 {
                     MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && y.IsOver == "异常").ToList().GroupBy(x => x.CostomerName);
+                }else if(areaList.Count() > 0)
+                {
+                    MaintainDataGroupBy = areaList;
                 }
                 else {
                     MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && y.Maintainlevel == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName);
                 }
+
                 foreach (var item in MaintainDataGroupBy)
                 {
+                    var areaListCount = _context.MaintainData.Where(y => !y.IsDeleted && y.Area == Maintainlevel && y.CostomerName == item.FirstOrDefault().CostomerName && y.MaintainDate == Convert.ToDateTime(Time_) && (y.IsOver == "未完成" || y.IsOver == null)).Count();
                     if (Maintainlevel == "历史未维护")
                     {
                         var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == item.FirstOrDefault().CostomerName && (y.IsOver == "未完成" || y.IsOver == null)).Count();
@@ -346,6 +511,9 @@ namespace JC.Core.Web.Controllers.Api
                     {
                         var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == item.FirstOrDefault().CostomerName && y.IsOver == "异常").Count();
                         CostName.Add(item.FirstOrDefault().CostomerName + "(" + MaintainDataCount + ")");
+                    }else if (areaListCount > 0)
+                    {
+                        CostName.Add(item.FirstOrDefault().CostomerName + "(" + areaListCount + ")");
                     }
                     else
                     {
@@ -358,14 +526,18 @@ namespace JC.Core.Web.Controllers.Api
             {
                 //变量数组
                 List<IGrouping<string, MaintainDataEntity>> MaintainDataGroupBy;
-
-                if(Maintainlevel == "历史未维护")
+                var areaList = _context.MaintainData.Where(y => !y.IsDeleted && y.Area == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName).ToList();
+                if (Maintainlevel == "历史未维护")
                 {
                     MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "未完成" || y.IsOver == null)).ToList().GroupBy(x => x.CostomerName).ToList();
                 }
                 else if (Maintainlevel == "异常维护")
                 {
                     MaintainDataGroupBy = _context.MaintainData.Where(y => !y.IsDeleted && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && y.IsOver == "异常").ToList().GroupBy(x => x.CostomerName).ToList();
+                }
+                else if (areaList.Count() > 0)
+                {
+                    MaintainDataGroupBy = areaList;
                 }
                 else
                 {
@@ -375,6 +547,7 @@ namespace JC.Core.Web.Controllers.Api
                 
                 foreach (var item in MaintainDataGroupBy)
                 {
+                    var areaListCount = _context.MaintainData.Where(y => !y.IsDeleted && y.Area == Maintainlevel && y.CostomerName == item.FirstOrDefault().CostomerName && y.MaintainDate == Convert.ToDateTime(Time_) && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && (y.IsOver == "未完成" || y.IsOver == null)).Count();
                     if (Maintainlevel == "历史未维护")
                     {
                         //拼接的数量
@@ -385,6 +558,10 @@ namespace JC.Core.Web.Controllers.Api
                     {
                         var MaintainDataCount = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == item.FirstOrDefault().CostomerName && (y.DutyMan == UserData.FirstOrDefault().RealName || y.WorkMan == UserData.FirstOrDefault().RealName || y.WorkMan1 == UserData.FirstOrDefault().RealName) && y.IsOver == "异常").Count();
                         CostName.Add(item.FirstOrDefault().CostomerName + "(" + MaintainDataCount + ")");
+                    }
+                    else if (areaListCount > 0)
+                    {
+                        CostName.Add(item.FirstOrDefault().CostomerName + "(" + areaListCount + ")");
                     }
                     else
                     {
@@ -444,7 +621,8 @@ namespace JC.Core.Web.Controllers.Api
             //超级管理员可以看全部，其他用户只看到跟自己有关的
             if (UserData.FirstOrDefault().LoginName == "admin")
             {
-                List<MaintainDataEntity> MaintainData = null;
+                var areaList = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && y.Area == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && y.IsMaintain == "已安排" && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
+                List <MaintainDataEntity> MaintainData = null;
                 if (Maintainlevel == "历史未维护")
                 {
                     MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && y.IsMaintain == "已安排" && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
@@ -452,6 +630,10 @@ namespace JC.Core.Web.Controllers.Api
                 else if (Maintainlevel == "异常维护")
                 {
                     MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && y.IsMaintain == "已安排" && y.IsOver == "异常").ToList();
+                }
+                else if (areaList.Count() > 0)
+                {
+                    MaintainData = areaList;
                 }
                 else
                 {
@@ -538,6 +720,7 @@ namespace JC.Core.Web.Controllers.Api
             else
             {
                 List<MaintainDataEntity> MaintainData = null;
+                var areaList = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && y.Area == Maintainlevel && y.MaintainDate == Convert.ToDateTime(Time_) && y.IsMaintain == "已安排" && (y.DutyMan == Name || y.WorkMan == Name || y.WorkMan1 == Name) && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
                 if (Maintainlevel == "历史未维护")
                 {
                     MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && (y.DutyMan == Name || y.WorkMan == Name || y.WorkMan1 == Name) && y.IsMaintain == "已安排" && (y.IsOver == "未完成" || y.IsOver == null)).ToList();
@@ -545,6 +728,10 @@ namespace JC.Core.Web.Controllers.Api
                 else if (Maintainlevel == "异常维护")
                 {
                     MaintainData = _context.MaintainData.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_ && (y.DutyMan == Name || y.WorkMan == Name || y.WorkMan1 == Name) && y.IsMaintain == "已安排" && y.IsOver == "异常").ToList();
+                }
+                else if (areaList.Count() > 0)
+                {
+                    MaintainData = areaList;
                 }
                 else
                 {

@@ -20,7 +20,12 @@ define(["app", "js/InstallList/InstallListView", "jquery"], function (app, Insta
         console.log("安装任务收传值当前时间:" + query.Sameday);
         console.log("当前登录用户id:" + app.user.id);
         //调用事件
-        var InstallList = GetInstallList(query.Installlevel, query.Sameday);//绑定model实体
+        var InstallList;//绑定model实体
+        if (query.Area != "" && query.Area != null && query.Sameday != "" && query.Sameday != null) {
+            InstallList = GetInstallList(query.Area, query.Sameday);//绑定model实体
+        } else {
+            InstallList = GetInstallList(query.Installlevel, query.Sameday);//绑定model实体
+        }
         //console.log(Personas);
 
         InstallListView.render({

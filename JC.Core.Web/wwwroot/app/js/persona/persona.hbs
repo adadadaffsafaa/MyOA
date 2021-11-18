@@ -1,5 +1,12 @@
-<div class="content-block-title">
+<!--<div class="content-block-title">
 
+</div>-->
+<div class="item-content" style="background: #efeff4;padding-bottom:3px;padding-top:3px;">
+    <div class="translate" style="text-align:right">
+        <div class="chip chip-outline color-blue">
+            <div class="chip-label" id="changeModel">{{changeModel}}</div>
+        </div>
+    </div>
 </div>
 <div class="list no-hairlines-md">
     <ul>
@@ -13,9 +20,79 @@
             </div>
         </li>
     </ul>
-    <div class="blank9"></div>
+    
 </div>
 
+{{#if showbyarea}}
+<div class="content-title">
+    <span class="TaskType">安装区域</span>
+    <!--<div class="translate" style="float:right">
+        <div class="chip chip-outline color-blue">
+            <div class="chip-label">切换</div>
+        </div>
+    </div>-->
+</div>
+
+{{#if typeI}}
+<div class="grids-contant2 bor">
+
+    {{#each installAreaSum}}
+    <a href="/blockInstall/Area/{{key}}/Sameday/{{../shijianchuo}}">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon f38">{{count}}</div>
+                <p class="grids-grid-label">{{key}}</p>
+            </div>
+        </div>
+    </a>
+    {{/each}}
+</div>
+{{else}}
+<div class="grids-contant2">
+
+    <a href="#">
+        <div class="grids-grid3" style="width:100%">
+            <div class="grids-grid3-cont">
+                <p><h1>无数据...</h1></p>
+            </div>
+        </div>
+    </a>
+</div>
+{{/if}}
+
+<div class="content-title">
+    <span class="TaskType">维护区域</span>
+</div>
+
+{{#if typeM}}
+<div class="grids-contant2 bor">
+
+    {{#each maintainAreaSum}}
+    <a href="/block/Area/{{key}}/Sameday/{{../shijianchuo}}">
+        <div class="grids-grid3">
+            <div class="grids-grid3-cont">
+                <div class="grids-grid-icon f38">{{count}}</div>
+                <p class="grids-grid-label">{{key}}</p>
+            </div>
+        </div>
+    </a>
+    {{/each}}
+</div>
+{{else}}
+<div class="grids-contant2">
+
+    <a href="#">
+        <div class="grids-grid3" style="width:100%">
+            <div class="grids-grid3-cont">
+                <p><h1>无数据...</h1></p>
+            </div>
+        </div>
+    </a>
+</div>
+{{/if}}
+
+
+{{else}}
 
 <div class="content-title">
     当天安装任务
@@ -142,7 +219,6 @@
     </a>
 
 </div>
-
 <div class="content-title">
     成员列表
 </div>
@@ -173,3 +249,5 @@
     </ul>
 </div>
 <div class="blank9 "></div>
+
+{{/if}}

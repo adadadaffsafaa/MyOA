@@ -18,7 +18,13 @@ define(["app", "js/personalist/personalistView","jquery"], function (app, person
 		console.log("控制器接收传值当前时间:" + query.Sameday);
 		console.log("当前登录用户id:" + app.user.id);
         //调用事件
-        var Personas = GetMaintenanceSheet(query.Maintainlevel,query.Sameday);//绑定model实体
+        var Personas;
+        if (query.Area != "" && query.Area != null && query.Sameday != "" && query.Sameday != null) {
+            Personas = GetMaintenanceSheet(query.Area, query.Sameday);//绑定model实体
+            query.Maintainlevel = query.Area;
+        } else {
+            Personas = GetMaintenanceSheet(query.Maintainlevel, query.Sameday);//绑定model实体
+        }
         //console.log(Personas);
 
         personalistView.render({

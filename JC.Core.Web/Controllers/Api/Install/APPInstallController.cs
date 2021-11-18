@@ -60,6 +60,91 @@ namespace JC.Core.Web.Controllers.Api
 
         #region---F7移动端：【当天安装任务】模块---
 
+
+
+
+        ///<samary>
+        ///获取区域内安装任务
+        ///</samary>
+        ///<returns></returns>
+        [AllowAnonymous]
+        [HttpPost]
+        [Description("App-获取区域内安装任务")]
+        public async Task<IActionResult> GetInstallAreaSum (string Time_, string UserID)
+        {
+            List<TaskAllocationDto> list = new List<TaskAllocationDto>();
+            List<CKSIMInfoDto> CKSIM = new List<CKSIMInfoDto>();
+            //维护单技服负责人
+            var UserData = await _context.Users.Where(y => !y.IsDeleted && y.Id == UserID).FirstOrDefaultAsync().ConfigureAwait(false); //当前登录人真实姓名
+            var realName = UserData.RealName; //当前登录人真实姓名
+
+            //进行判断(超级管理员可以看到所有信息，其他用户只可看到与自己关联的安装单车辆)
+            if (realName == "超级管理员")
+            {
+                var CKSimData = await (from i in _context.Install
+                                       join c in _context.CKSIMInfo on i.Id equals c.InstallID
+                                       where !i.IsDeleted && !c.IsDeleted && c.installTime == Convert.ToDateTime(Time_) && c.JSYNComplete == "未结单" && (c.installLevel == "立即" || c.installLevel == "常规")
+                                       select c).ToListAsync();
+
+                var groupbyArea = CKSimData.GroupBy(x => x.installLevelRegion);
+                foreach (var item in groupbyArea)
+                {
+                    CKSIMInfoDto ckDto = new CKSIMInfoDto()
+                    {
+                        installLevelRegion = item.FirstOrDefault().installLevelRegion,
+                    };
+                    CKSIM.Add(ckDto);
+                }
+                
+                foreach (var item_ in CKSIM)
+                {
+                    if (item_.installLevelRegion.IsNotBlank())
+                    {
+                        var Counts = CKSimData.Where(x => x.installLevelRegion == item_.installLevelRegion).Count();
+                        TaskAllocationDto List_ = new TaskAllocationDto()
+                        {
+                            key = item_.installLevelRegion.ToString(),
+                            count = Counts.ToString()
+                        };
+                        list.Add(List_);
+                    }
+                }
+                
+            }
+            else
+            {
+                var CKSimData = await (from i in _context.Install
+                                join c in _context.CKSIMInfo on i.Id equals c.InstallID
+                                where !i.IsDeleted && !c.IsDeleted && c.installTime == Convert.ToDateTime(Time_) && c.JSYNComplete == "未结单" && (c.installLevel == "立即" || c.installLevel == "常规") && (c.XMPerson == realName || c.TechnicalService.Contains(realName))
+                                select c).ToListAsync();
+
+                var groupbyArea = CKSimData.GroupBy(x => x.installLevelRegion);
+                foreach (var item in groupbyArea)
+                {
+                    CKSIMInfoDto ckDto = new CKSIMInfoDto()
+                    {
+                        installLevelRegion = item.FirstOrDefault().installLevelRegion,
+                    };
+                    CKSIM.Add(ckDto);
+                }
+
+                foreach (var item_ in CKSIM)
+                {
+                    if (item_.installLevelRegion.IsNotBlank())
+                    {
+                        var Counts = CKSimData.Where(x => x.installLevelRegion == item_.installLevelRegion).Count();
+                        TaskAllocationDto List_ = new TaskAllocationDto()
+                        {
+                            key = item_.installLevelRegion.ToString(),
+                            count = Counts.ToString()
+                        };
+                        list.Add(List_);
+                    }
+                }
+            }
+            return Json(list);
+        }
+
         /// <summary>
         /// 安装任务-获得当天安装任务数量
         /// </summary>
@@ -173,6 +258,12 @@ namespace JC.Core.Web.Controllers.Api
                     CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.installTime == Convert.ToDateTime(Time_) && y.installLevel == Installlevel && y.JSYNComplete == "未结单").ToList();
                 }
 
+                var areaList = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.installTime == Convert.ToDateTime(Time_) && y.installLevelRegion == Installlevel && y.JSYNComplete == "未结单").ToList();
+                if(areaList.Count() > 0)
+                {
+                    CKSIMInfoGroupBy = areaList.ToList();
+                }
+
                 var GroupData = CKSIMInfoGroupBy.GroupBy(x => x.InstallID);
                 //循环查找主表ID
                 foreach (var item in GroupData)
@@ -194,6 +285,12 @@ namespace JC.Core.Web.Controllers.Api
                         {
                             //拼接安装主表的客户名称与所带的仓库车辆数(这里以客户区分，可能同一个客户名称，但是下两个单，所带的sim卡车辆数不同)
                             CKSimCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.installTime == Convert.ToDateTime(Time_) && x.installLevel == Installlevel && x.InstallID == item_.Id && x.JSYNComplete == "未结单").ToList();
+                        }
+
+                        var areaList2 = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.installTime == Convert.ToDateTime(Time_) && y.installLevelRegion == Installlevel && y.InstallID == item_.Id && y.JSYNComplete == "未结单").ToList();
+                        if (areaList2.Count() > 0)
+                        {
+                            CKSimCount = areaList2.ToList();
                         }
 
                         //创建主表DTO
@@ -280,6 +377,12 @@ namespace JC.Core.Web.Controllers.Api
                     CKSIMInfoGroupBy = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.installTime == Convert.ToDateTime(Time_) && y.installLevel == Installlevel && (y.XMPerson == UserData.FirstOrDefault().RealName || y.TechnicalService.Contains(UserData.FirstOrDefault().RealName)) && y.JSYNComplete == "未结单").ToList();
                 }
 
+                var areaList = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.installTime == Convert.ToDateTime(Time_) && y.installLevelRegion == Installlevel && (y.XMPerson == UserData.FirstOrDefault().RealName || y.TechnicalService.Contains(UserData.FirstOrDefault().RealName)) && y.JSYNComplete == "未结单").ToList();
+                if (areaList.Count() > 0)
+                {
+                    CKSIMInfoGroupBy = areaList.ToList();
+                }
+
                 var GroupData = CKSIMInfoGroupBy.GroupBy(x => x.InstallID);
                 //循环查找主表ID
                 foreach (var item in GroupData)
@@ -302,6 +405,12 @@ namespace JC.Core.Web.Controllers.Api
                         {
                             //拼接安装主表的客户名称与所带的仓库车辆数(这里以客户区分，可能同一个客户名称，但是下两个单，所带的sim卡车辆数不同)
                             CKSimCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.installTime == Convert.ToDateTime(Time_) && x.installLevel == Installlevel && x.InstallID == item_.Id && (x.XMPerson == UserData.FirstOrDefault().RealName || x.TechnicalService.Contains(UserData.FirstOrDefault().RealName)) && x.JSYNComplete == "未结单").ToList();
+                        }
+
+                        var areaList2 = _context.CKSIMInfo.Where(y => !y.IsDeleted && y.installTime == Convert.ToDateTime(Time_) && y.installLevelRegion == Installlevel && y.InstallID == item_.Id && (y.XMPerson == UserData.FirstOrDefault().RealName || y.TechnicalService.Contains(UserData.FirstOrDefault().RealName)) && y.JSYNComplete == "未结单").ToList();
+                        if (areaList2.Count() > 0)
+                        {
+                            CKSimCount = areaList2.ToList();
                         }
 
                         //创建主表DTO

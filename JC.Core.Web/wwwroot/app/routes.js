@@ -573,6 +573,11 @@ define(function () {
             path: '/blockInstall/:Installlevel/:Sameday',
             url: './html/InstallList/InstallList.html',
         },
+        //区域安装单列表
+        {
+            path: '/blockInstall/Area/:Area/Sameday/:Sameday',
+            url: './html/InstallList/InstallList.html',
+        },
         //安装单-安装详情
         {
             path: '/InstallDetails/id/:id/',
@@ -609,6 +614,11 @@ define(function () {
         {
             name: 'personalist',
             path: '/block/:Maintainlevel/:Sameday',
+            url: './html/personalist/personalist.html',
+        },
+        //区域安装单列表
+        {
+            path: '/block/Area/:Area/Sameday/:Sameday',
             url: './html/personalist/personalist.html',
         },
         // 维护单下的车辆 page
