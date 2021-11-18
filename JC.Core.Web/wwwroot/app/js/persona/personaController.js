@@ -83,7 +83,6 @@ define(["app", "js/persona/personaView", "jquery"], function (app, personaView, 
 
     //初始化
     function init(query) {
-        changeModel = "区域模式";
         //console.log("维护任务初始化");
         var TimeNow = GetTime();//获取当前日期
         var SHIJIANCHUO = GetTimeSHJIANCHUO();//日期转换时间戳

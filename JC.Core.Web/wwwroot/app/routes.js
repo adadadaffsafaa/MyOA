@@ -616,7 +616,7 @@ define(function () {
             path: '/block/:Maintainlevel/:Sameday',
             url: './html/personalist/personalist.html',
         },
-        //区域安装单列表
+        //区域维护单列表
         {
             path: '/block/Area/:Area/Sameday/:Sameday',
             url: './html/personalist/personalist.html',
