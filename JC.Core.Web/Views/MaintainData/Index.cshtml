@@ -97,7 +97,7 @@
 
                     <td>异常类型</td>
                     <td>
-                        <input style="width:150px;" id="AbnormalType" name="AbnormalType" type="text" class="input form-control" placeholder="输入异常类型即可..." />
+                        <select id="AbnormalType" style="width:150px" name="AbnormalType" class="form-control" placeholder=""></select>
                     </td>
 
                     <td>
@@ -173,7 +173,16 @@
                 });
         }
 
-         $(function () {
+        $(function () {
+
+            $('#AbnormalType').select2({
+                 placeholder: "异常类型",
+                    allowClear: true,
+                    ajax: {
+                        url: '@Url.Action("GetAbnormalType", "XJData")',
+                        dataType: 'json'
+                    }
+                 });
 
             //客户级别
                  $('#costomerLevel').select2({

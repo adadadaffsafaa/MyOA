@@ -2880,6 +2880,24 @@ namespace JC.CoreServices.AppServices
         }
 
         /// <summary>
+        /// 异常类型
+        /// </summary>
+        /// <param name="typegroupcode">类型Code</param>
+        /// <returns></returns>
+        public async Task<List<TypeDto>> SearchAbnormalType(BaseFilter filters, string typegroupcode)
+        {
+            var typegroup = _context.TypeGroup.FirstOrDefault(item => !item.IsDeleted && item.TypeGroupCode == typegroupcode);
+            var query = _context.Type.Where(item => !item.IsDeleted);
+            query = query.Where(x => x.TypeGroupId.Equals(typegroup.Id));
+
+            return await query.Select(x => new TypeDto
+            {
+                Id = x.Id,
+                TypeName = x.TypeName
+            }).ToListAsync();
+        }
+
+        /// <summary>
         /// 巡检区域
         /// </summary>
         /// <param name="filters"></param>

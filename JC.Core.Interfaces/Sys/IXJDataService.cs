@@ -91,6 +91,14 @@ namespace JC.CoreInterfaces
         Task<List<CostomerTypeDto>> SearchcostomerLevel(BaseFilter filters, string name);
 
         /// <summary>
+        /// 异常类型
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="name"></param>
+        /// <returns></returns>
+        Task<List<TypeDto>> SearchAbnormalType(BaseFilter filters, string typegroupcode);
+
+        /// <summary>
         /// 区域
         /// </summary>
         /// <param name="filters"></param>

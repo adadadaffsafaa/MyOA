@@ -219,7 +219,8 @@ namespace JC.CoreServices.AppServices
             //异常类型
             if (filters.AbnormalType.IsNotBlank())
             {
-                query = query.Where(x => x.AbnormalType.Contains(filters.AbnormalType));
+                var type_AbnormalType = await _context.Type.FirstOrDefaultAsync(m => m.Id == filters.AbnormalType);
+                query = query.Where(x => x.AbnormalType.Contains(type_AbnormalType.TypeName));
             }
 
             //维护日期

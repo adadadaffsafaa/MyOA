@@ -2239,6 +2239,29 @@ namespace JC.Core.Web.Controllers
         }
 
         /// <summary>
+        /// 异常类型
+        /// </summary>
+        /// <param name="q"></param>
+        /// <returns></returns>
+        [HttpGet, IgnoreRightFilter]
+        public async Task<ActionResult> GetAbnormalType()
+        {
+            var filter = new BaseFilter
+            {
+                page = 1,
+                rows = 1000,
+            };
+
+            string typegroupcode = "AbnormalType";
+            var result = await _xjdataService.SearchAbnormalType(filter,typegroupcode);
+            var depts = new
+            {
+                results = result.Select(x => new { id = x.Id, text = x.TypeName })
+            };
+            return Json(depts);
+        }
+
+        /// <summary>
         /// 区域
         /// </summary>
         /// <param name="q"></param>
