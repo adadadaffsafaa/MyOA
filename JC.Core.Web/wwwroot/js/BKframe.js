@@ -893,7 +893,7 @@
 				} 
 		    }
 			//设置默认显示页
-            creatIframe("/Home/Home", "系统首页", 2, 111);
+            creatIframe("/Home/Home", "系统首页", 2, 1111);
 			function iframeinfo(name,uid) {
 					if($(name).attr('name')) {
 						var bStop = false;
