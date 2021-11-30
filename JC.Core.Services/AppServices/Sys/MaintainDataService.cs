@@ -183,6 +183,8 @@ namespace JC.CoreServices.AppServices
             if (filters == null)
                 return new PagedResult<MaintainDataDto>();
 
+            List<MaintainDataEntity> list1 = null;
+
             var dbSet = _context.MaintainData;
             var query = dbSet.Where(item => !item.IsDeleted);
 
@@ -236,8 +238,35 @@ namespace JC.CoreServices.AppServices
             {
                 query = query.Where(x => x.MaintainDate >= filters.MaintainDate && x.MaintainDate <= filters.MaintainDate_end);
             }
+            //技服
+            if (filters.WorkMan.IsNotBlank())
+            {
+                query = query.Where(x => x.WorkMan == filters.WorkMan || x.DutyMan == filters.WorkMan || x.WorkMan1 == filters.WorkMan);
+            }
+            //下单人
+            if (filters.Recorder.IsNotBlank())
+            {
+                query = query.Where(x => x.Recorder.Contains(filters.Recorder));
+            }
+            //下单日期
+            if (filters.RecorderTime_start != null && filters.RecorderTime_end == null)
+            {
+                query = query.Where(x => x.RecorderTime.Contains(Convert.ToDateTime(filters.RecorderTime_start).ToString("yyyy-MM-dd")));
+            }
+            if (filters.RecorderTime_start == null && filters.RecorderTime_end != null)
+            {
+                query = query.Where(x => x.RecorderTime.Contains(Convert.ToDateTime(filters.RecorderTime_end).ToString("yyyy-MM-dd")));
+            }
+            if (filters.RecorderTime_start != null && filters.RecorderTime_end != null)
+            {
+               var list  = query.ToList();
+                list = list.Where(x => Convert.ToDateTime(x.RecorderTime) >= filters.RecorderTime_start && Convert.ToDateTime(x.RecorderTime) <= filters.RecorderTime_end).ToList() ;
+                list1 = list.OrderByDescending(item => item.RecorderTime).ToList();
+            }
 
-            return await query.OrderByDescending(item => item.CreateDateTime)
+            if(list1 != null)
+            {
+                var querySelect =  list1
                 .Select(item => new MaintainDataDto
                 {
                     Id = item.Id,
@@ -255,11 +284,52 @@ namespace JC.CoreServices.AppServices
                     AbnormalDate = item.AbnormalDate,
                     AbnormalType = item.AbnormalType,
                     troubleMess = item.troubleMess,
+                    Recorder = item.Recorder,
+                    RecorderTime = item.RecorderTime,
                     maintainMess = item.maintainMess,
                     ProcessMess = item.ProcessMess,
                     Remarks = item.Remarks,
                     DutyMan = item.DutyMan,
                     MaintainDateString = (item.MaintainDate != null) ? Convert.ToDateTime(item.MaintainDate).ToString("yyyy-MM-dd") : "",//维护日期
+                });
+
+                var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+                querySelect = querySelect.Skip(skip).Take(filters.rows).ToList();
+                return new PagedResult<MaintainDataDto>
+                {
+                    rows = querySelect.ToList(),
+                    records = list1.Count(),
+                    page = filters.page,
+                    pagesize = filters.rows
+                };
+            }
+
+            return await query.OrderByDescending(item => item.CreateDateTime)
+            .Select(item => new MaintainDataDto
+            {
+                Id = item.Id,
+                IsMaintain = item.IsMaintain,//是否安排维护
+                    IsOver = item.IsOver,//技术是否完成
+                    Area = item.Area,
+                CostomerName = item.CostomerName,
+                CostomerType = item.CostomerType,
+                CostomerLevel = item.CostomerLevel,
+                MotorCadeName = item.MotorCadeName,
+                CarNum = item.CarNum,
+                CarNumber = item.CarNumber,
+                    //AbnormalTime = item.AbnormalTime,
+                    AbnormalTimeString = (item.AbnormalTime != null) ? Convert.ToDateTime(item.AbnormalTime).ToString("yyyy-MM-dd HH:mm:ss") : "",
+                AbnormalDate = item.AbnormalDate,
+                AbnormalType = item.AbnormalType,
+                troubleMess = item.troubleMess,
+                Recorder = item.Recorder,
+                RecorderTime = item.RecorderTime,
+                maintainMess = item.maintainMess,
+                ProcessMess = item.ProcessMess,
+                Remarks = item.Remarks,
+                DutyMan = item.DutyMan,
+                MaintainDateString = (item.MaintainDate != null) ? Convert.ToDateTime(item.MaintainDate).ToString("yyyy-MM-dd") : "",//维护日期
                 }).PagingAsync(filters.page, filters.rows);
         }
 
@@ -1552,6 +1622,65 @@ namespace JC.CoreServices.AppServices
             }
 
             return dto;
+        }
+
+        /// <summary>
+        /// 获取车牌号
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        public async Task<MaintainDataUpdateDto> GetCarNumsByIds(string ids)
+        {
+            var idsArrary = ids.Split(",");
+            MaintainDataUpdateDto dto = new MaintainDataUpdateDto();
+            if (ids != null)
+            {
+                var carnums = await _context.MaintainData.Where(u => idsArrary.Contains(u.Id) && !u.IsDeleted).Select(x=>x.CarNum).ToListAsync();
+
+                if (carnums != null)
+                {
+
+                    dto.CarNum = carnums.Join(",");
+                    
+                }
+            }
+
+            return dto;
+        }
+
+        /// <summary>
+        /// 获取车牌号
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        public async Task<bool> UpdateOrdersInfoAsync(MaintainDataUpdateDto dto)
+        {
+            var idsArrary = dto.Id.Split(",");
+            if (idsArrary != null)
+            {
+                var entity = await _context.MaintainData.Where(u => idsArrary.Contains(u.Id) && !u.IsDeleted).ToListAsync();
+
+                if (entity != null)
+                {
+                    foreach (var item in entity) 
+                    {
+                        item.IsMaintain = dto.IsMaintain;
+                        item.MaintainDate = dto.MaintainDate;
+                        item.ThisContact = dto.ThisContact;
+                        item.thisDriverTel = dto.thisDriverTel;
+                        item.MaintainMatter = dto.MaintainMatter;
+                        item.Remarks = dto.Remarks;
+                        item.Area = dto.Area;
+                        item.Maintainlevel = dto.Maintainlevel;
+                        item.DutyMan = dto.DutyMan;
+                        item.WorkMan = dto.WorkMan;
+                        item.WorkMan1 = dto.WorkMan1;
+                    }
+
+                }
+            }
+
+            return await _context.SaveChangesAsync() > 0;
         }
 
         /// <summary>

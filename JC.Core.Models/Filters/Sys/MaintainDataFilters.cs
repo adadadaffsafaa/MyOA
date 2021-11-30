@@ -68,6 +68,26 @@ namespace JC.Core.Models.Filters
         /// </summary>
         public DateTime? MaintainDate_end { get; set; }
 
+        /// <summary>
+        /// 技服
+        /// </summary>
+        public string WorkMan { get; set; }
+
+        /// <summary>
+        /// 下单人
+        /// </summary>
+        public string Recorder { get; set; }
+
+        /// <summary>
+        /// 起始日期-下单
+        /// </summary>
+        public DateTime? RecorderTime_start { get; set; }
+
+        /// <summary>
+        /// 截止日期-下单
+        /// </summary>
+        public DateTime? RecorderTime_end { get; set; }
+
     }
 }
 
