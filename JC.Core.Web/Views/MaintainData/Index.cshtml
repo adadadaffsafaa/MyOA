@@ -45,11 +45,12 @@
         <div class="tool-div">
             <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
             <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="~/images/tianjia.png">添加</button>
+            <button id="btnBatchSendOrders" type="button" class="btn btn-info" onclick="batchSendOrders()"><img src="~/images/tianjia.png">批量派单</button>
             <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
             <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot1()"><i class="fa fa-upload"></i> 导出</button>
             @*<button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
-                    <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
-                </button>*@
+            <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
+        </button>*@
         </div>
 
         <div id="SelectDiv" style="display: none;">
@@ -117,7 +118,7 @@
                     <td><input style="width:150px;" id="recorder" name="recorder" type="text" class="input form-control" placeholder="" /></td>
                 </tr>
                 <tr>
-                    <td>下单日期</td>
+                    <td>下单时间</td>
                     <td>
                         <input id="recorderTime_start" type="text" style="width:150px" class="input form-control" />
                     </td>
@@ -323,7 +324,35 @@
                 forceParse: 0
             });
 
-          });
+        });
+
+        // 批量派单
+        function batchSendOrders() {
+            if ('@ViewBag.BatchSendOrders' == "False") {
+                layer.msg("没有操作权限,需要请联系管理员！");
+                return false;
+            }
+            //获取所有选中的ID
+            var ids = $('#table_list').jqGrid('getGridParam', 'selarrrow');
+            var rowid = $("#table_list").jqGrid("getGridParam", "selrow");//用来判断是否选中了
+            if (rowid != null) {
+                parent.layer.open({
+                    title: "批量派单",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/MaintainData/BatchSendOrders?id=' + ids],
+                    area: ['70%', '80%'],
+                    success: function (layero, index) {
+                        layer.iframeAuto(index);
+                    }, end: function () {
+                        jQuery("#table_list").trigger("reloadGrid");
+                    }
+                });
+            } else {
+                layer.msg("请选择需要批量处理的数据！");
+            }
+        }
 
         //处理
         function editModel(ID) {
@@ -506,6 +535,10 @@
             filters.AbnormalType = $("#AbnormalType").val();
             filters.maintainDate = $("#maintainDate").val();
             filters.maintainDate_end = $("#maintainDate_end").val();
+            filters.WorkMan = $("#workMan").val();
+            filters.Recorder = $("#recorder").val();
+            filters.RecorderTime_start = $("#recorderTime_start").val();
+            filters.RecorderTime_end = $("#recorderTime_end").val();
 
             var o = jQuery("#table_list");
             var rowNum = o.jqGrid('getRowData'); //获取显示配置记录数量

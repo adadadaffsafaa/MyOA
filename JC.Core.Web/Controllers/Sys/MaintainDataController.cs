@@ -76,6 +76,11 @@ namespace JC.Core.Web.Controllers
             var ImportExcel = _userService.HasRightAsync(userid, recordurl3).Result;
             @ViewBag.ImportExcel = ImportExcel;
 
+            //编辑按钮
+            var recordurl4 = string.Format("/{0}/{1}", "MaintainData", "btnBatchSendOrders");
+            var batchSendOrders = _userService.HasRightAsync(userid, recordurl4).Result;
+            @ViewBag.BatchSendOrders = batchSendOrders;
+
             return View();
         }
 
@@ -260,7 +265,47 @@ namespace JC.Core.Web.Controllers
             return View(dto);
         }
 
+        /// <summary>
+        /// 批量派单
+        /// </summary>
+        /// <param name="ids">维护车辆</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("维护跟进-批量派单")]
+        public async Task<IActionResult> BatchSendOrders(string id)
+        {
+            var model = new MaintainDataUpdateDto();
+            var userid = User.Identity.GetLoginUserId();
+            ViewBag.UserID = userid;
+            model.Id = id;
 
+            var result = await _maintaindataService.GetCarNumsByIds(id);
+            if(null != result)
+            {
+                model = result;
+            }
+
+            return View(model);
+        }
+
+        /// <summary>
+        /// 批量更新派单信息
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("维护跟进-批量更新派单信息")]
+        public async Task<IActionResult> UpdateBatchSendOrders(MaintainDataUpdateDto dto)
+        {
+            if (ModelState.IsValid)
+            {
+                var flag = await _maintaindataService.UpdateOrdersInfoAsync(dto);
+                if (flag)
+                    return RedirectToAction("Index", "CloseWindows");
+            }
+
+            return View(dto);
+        }
 
         /// <summary>
         /// 编辑

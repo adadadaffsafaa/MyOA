@@ -77,6 +77,20 @@ namespace JC.CoreInterfaces
         /// <returns></returns>
         Task<MaintainDataDto> Getcar(string CarNum);
 
+        /// <summary>
+        /// 获取车牌号
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        Task<MaintainDataUpdateDto> GetCarNumsByIds(string ids);
+
+        /// <summary>
+        /// 批量更新派单信息
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        Task<bool> UpdateOrdersInfoAsync(MaintainDataUpdateDto dto);
+
 
         /// <summary>
         /// 车牌

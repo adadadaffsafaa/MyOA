@@ -1,0 +1,469 @@
+﻿@model JC.Core.Models.MaintainDataUpdateDto
+
+@{
+    ViewBag.Title = "维护处理";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+
+    <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    <link href="~/js/plugins/jquery.editable-select/jquery.editable-select.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/js/plugins/autocomplete/style.css" />
+    <link rel="stylesheet" href="~/js/plugins/autocomplete/jquery-ui.min.css" />
+
+    <link href="~/css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="~/css/plugins/chosen/chosen.css" rel="stylesheet">
+    <link href="~/css/plugins/colorpicker/css/bootstrap-colorpicker.min.css" rel="stylesheet">
+    <link href="~/css/plugins/cropper/cropper.min.css" rel="stylesheet">
+    <link href="~/css/plugins/switchery/switchery.css" rel="stylesheet">
+    <link href="~/css/plugins/jasny/jasny-bootstrap.min.css" rel="stylesheet">
+    <link href="~/css/plugins/nouslider/jquery.nouislider.css" rel="stylesheet">
+    <link href="~/css/plugins/datapicker/datepicker3.css" rel="stylesheet">
+    <link href="~/css/plugins/ionRangeSlider/ion.rangeSlider.css" rel="stylesheet">
+    <link href="~/css/plugins/ionRangeSlider/ion.rangeSlider.skinFlat.css" rel="stylesheet">
+    <link href="~/css/plugins/awesome-bootstrap-checkbox/awesome-bootstrap-checkbox.css" rel="stylesheet">
+    <link href="~/css/plugins/clockpicker/clockpicker.css" rel="stylesheet">
+    <link href="~/css/animate.css" rel="stylesheet">
+    <link href="~/css/layer/layui.css" />
+    <link href="~/layui/css/modules/code.css" />
+    <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+
+    .layui-form-checkbox i {
+        height: 30px;
+    }
+</style>
+
+<div class="wra-content">
+    <div class="ibox float-e-margins">
+        <div class="box-content_b">
+            @using (Html.BeginForm("UpdateBatchSendOrders", "MaintainData", FormMethod.Post, new { @class = "form-horizontal", id = "FromUpdateMaintainData", onsubmit = "return checkData()" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">所选车辆：</label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", disabled = "disabled" })
+                        @Html.ValidationMessageFor(m => m.CarNum)
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">本次联系人：</label>
+                    <div class="col-sm-3">
+                        <select id="ThisContact " name="ThisContact" class="form-control" placeholder="" onchange="GetTelNumber(this.value)">
+
+                            @if (Model.ThisContact == null)
+                            {
+                                <option value="" selected="selected">-请选择-</option>
+                                <option value="老板">老板</option>
+                                <option value="车队">车队</option>
+                                <option value="司机">司机</option>
+                            }
+                            @if (Model.ThisContact == "老板")
+                            {
+                                <option value="">-请选择-</option>
+                                <option value="老板" selected="selected">老板</option>
+                                <option value="车队">车队</option>
+                                <option value="司机">司机</option>
+                            }
+                            @if (Model.ThisContact == "车队")
+                            {
+                                <option value="">-请选择-</option>
+                                <option value="老板">老板</option>
+                                <option value="车队" selected="selected">车队</option>
+                                <option value="司机">司机</option>
+                            }
+                            @if (Model.ThisContact == "司机")
+                            {
+                                <option value="">-请选择-</option>
+                                <option value="老板">老板</option>
+                                <option value="车队">车队</option>
+                                <option value="司机" selected="selected">司机</option>
+                            }
+
+                        </select>
+                        @Html.ValidationMessageFor(m => m.ThisContact)
+                    </div>
+
+                    <label class="col-sm-2 control-label">联系人电话：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <input id="thisDriverTel" name="thisDriverTel" asp-for="thisDriverTel" class="form-control" placeholder="" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">是否安排维护：</label>
+                    <div class="col-sm-3">
+                        <select id="IsMaintain" name="IsMaintain" class="form-control" placeholder="">
+                            @if (Model.IsMaintain == null || Model.IsMaintain == "null")
+                            {
+                                <option value="" selected="selected">-请选择-</option>
+                                <option value="已安排">是</option>
+                                <option value="未安排">否</option>
+                            }
+                            @if (Model.IsMaintain == "已安排")
+                            {
+                                <option value="">-请选择-</option>
+                                <option value="已安排" selected="selected">是</option>
+                                <option value="未安排">否</option>
+                            }
+                            @if (Model.IsMaintain == "未安排")
+                            {
+                                <option value="">-请选择-</option>
+                                <option value="已安排">是</option>
+                                <option value="未安排" selected="selected">否</option>
+                            }
+                        </select>
+                    </div>
+
+                    <label id="label_MaintainDate" class="col-sm-2 control-label" hidden>维护日期：</label>
+                    <div class="col-sm-3">
+                        <input hidden id="MaintainDate" name="MaintainDate" value="@Model.MaintainDateString" type="text" class="input form-control" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">维护注意事项：</label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.MaintainMatter, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.MaintainMatter)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">派单说明：</label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.Remarks, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.Remarks)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">维护区域：<span class="red">*</span></label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="Area" class="form-control" placeholder="维护区域" />
+                        <span asp-validation-for="Area"></span>
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+
+                    <label class="col-sm-2 control-label">维护级别：</label>
+                    <div class="col-sm-3">
+                        <select id="Maintainlevel" name="Maintainlevel" class="form-control" placeholder="">
+                            @if (Model.Maintainlevel == "立即")
+                            {
+                                <option value="立即" selected="selected">立即</option>
+                                <option value="当天">当天</option>
+                                <option value="常规">常规</option>
+                            }
+                            @if (Model.Maintainlevel == "当天")
+                            {
+                                <option value="立即">立即</option>
+                                <option value="当天" selected="selected">当天</option>
+                                <option value="常规">常规</option>
+                            }
+                            @if (Model.Maintainlevel == "常规" || Model.Maintainlevel == null)
+                            {
+                                <option value="立即">立即</option>
+                                <option value="当天">当天</option>
+                                <option value="常规" selected="selected">常规</option>
+                            }
+
+                        </select>
+                        <span asp-validation-for="Maintainlevel"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">责任人：</label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="DutyMan" class="form-control" placeholder="" />
+                        <span asp-validation-for="DutyMan"></span>
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">技服1：</label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="WorkMan" class="form-control" placeholder="" />
+                        <span asp-validation-for="WorkMan"></span>
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+
+                    <label class="col-sm-2 control-label">技服2：</label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="WorkMan1" class="form-control" placeholder="" />
+                        <span asp-validation-for="WorkMan1"></span>
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="loading">
+                    <img src="~/img/loading.gif">
+                </div>
+
+                <div class="box_btm">
+                    <button class="btn btn-info " id="TJ-box" type="submit"><i class="fa fa-floppy-o"></i> 保 存</button>
+                    <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
+                </div>
+
+            }
+
+        </div>
+    </div>
+</div>
+@section scripts
+    {
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <script src="~/layui/layui.js" charset="utf-8"></script>
+
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script>
+        $("#btnBack").bind("click", function (e) {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+
+        //文档就绪函数
+        $(function () {
+            //加载遮盖层
+            $('#loading').hide();
+            $("#MaintainDate").hide();
+            //让文本域的滑动条加载时就显示在底下
+            //var textarea = document.getElementById('maintainMess');
+            //textarea.scrollTop = textarea.scrollHeight;
+
+            var post = "";
+            post = $('#IsMaintain').val(); console.log(post)
+            if (post == "") {
+                document.getElementById('IsMaintain').style.display = '';
+            }
+            if (post == "未安排") {
+                $("#label_MaintainDate").hide();
+                $("#MaintainDate").hide();
+                $("#lista").hide();
+            }
+            if (post == "已安排") {
+                $("#label_MaintainDate").show();
+                $("#MaintainDate").show();
+                $("#lista").show();
+            }
+            if (post == "") {
+                $("#label_MaintainDate").hide();
+                $("#MaintainDate").hide();
+                $("#lista").hide();
+            }
+
+        });
+
+        $("#IsMaintain").change(function () {
+            debugger
+            var post = "";
+            post = $('#IsMaintain').val(); console.log(post)
+            if (post == "未安排") {
+                $("#label_MaintainDate").hide();
+                $("#MaintainDate").hide();
+                $("#lista").hide();
+            }
+            if (post == "已安排") {
+                $("#label_MaintainDate").show();
+                $("#MaintainDate").show();
+                $("#lista").show();
+            }
+            if (common.isEmpty(post)) {
+                $("#label_MaintainDate").hide();
+                $("#MaintainDate").hide();
+                $("#lista").hide();
+            }
+        });
+
+
+        //loding
+        $("#TJ-box").click(function () {
+            var post = $("#IsMaintain").val();
+            var thisDriverTel = $("#thisDriverTel").val();
+            var area = $("#Area").val();
+
+            if (common.isEmpty(thisDriverTel)) {
+                layer.msg("请选择联系电话");
+                $("#thisDriverTel").focus();
+                return false;
+            } else if (post == "已安排") {
+                if (common.isEmpty(area)) {
+                    layer.msg("区域不能为空！");
+                    $("#Area").focus();
+                    return false;
+                } else {
+                    $('#loading').show();
+                    $("#TJ-box").button("loading");
+                }
+            } else {
+                $('#loading').show();
+                $("#TJ-box").button("loading");
+            }
+        });
+
+        //维护区域
+        $("#Area").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "维护区域" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=WHArea&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+            console.log(data);
+            console.log(data.id);
+
+        }).on('onUnsetSelectValue', function () {
+        });
+
+        var JFZZ = "技服组长";
+        //获取责任人（用户表）
+        $("#DutyMan").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { realName: "技服人员姓名" },
+            effectiveFields: ["realName"],
+            getDataMethod: "url",
+            url: "/TypeGroup/GetListWithTypeCode_UserJF?RealName=&PostName=" + JFZZ,
+            idField: "typeCode",
+            keyField: "realName"
+        }).on('onSetSelectValue', function (e, data) {//点击下拉框值时触发
+            console.log(data);
+            console.log(data.id);
+        }).on('onUnsetSelectValue', function () {
+            console.log("没有选择");
+        });
+
+        var JFZY = "技服专员";
+        //获取技服1人员名称
+        $("#WorkMan").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { realName: "技服人员姓名" },
+            effectiveFields: ["realName"],
+            getDataMethod: "url",
+            url: "/TypeGroup/GetListWithTypeCode_UserJF?RealName=&PostName=" + JFZY,
+            idField: "typeCode",
+            keyField: "realName"
+        }).on('onSetSelectValue', function (e, data) {//点击下拉框值时触发
+            console.log(data);
+            console.log(data.id);
+        }).on('onUnsetSelectValue', function () {
+            console.log("没有选择");
+        });
+
+        //获取技服2人员名称
+        $("#WorkMan1").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { realName: "技服人员姓名" },
+            effectiveFields: ["realName"],
+            getDataMethod: "url",
+            url: "/TypeGroup/GetListWithTypeCode_UserJF?RealName=&PostName=" + JFZY,
+            idField: "typeCode",
+            keyField: "realName"
+        }).on('onSetSelectValue', function (e, data) {//点击下拉框值时触发
+            console.log(data);
+            console.log(data.id);
+        }).on('onUnsetSelectValue', function () {
+            console.log("没有选择");
+        });
+
+
+        //维护日期
+        $('#MaintainDate').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        function checkData() {
+            console.log("提交校验");
+            var aaa = $("#thisDriverTel").val();
+            console.log(aaa);
+            debugger
+            if ($("#thisDriverTel").val() == "" || $("#thisDriverTel").val() == null || $("#thisDriverTel").val() == "undefined") {
+                alert("请选择联系电话")
+                return false;
+            }
+        }
+    </script>
+}

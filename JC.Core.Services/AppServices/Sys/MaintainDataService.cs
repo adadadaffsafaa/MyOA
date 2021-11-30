@@ -108,6 +108,31 @@ namespace JC.CoreServices.AppServices
             {
                 query = query.Where(x => x.MaintainDate >= filters.MaintainDate && x.MaintainDate <= filters.MaintainDate_end);
             }
+            //技服
+            if (filters.WorkMan.IsNotBlank())
+            {
+                query = query.Where(x => x.WorkMan == filters.WorkMan || x.DutyMan == filters.WorkMan || x.WorkMan1 == filters.WorkMan);
+            }
+            //下单人
+            if (filters.Recorder.IsNotBlank())
+            {
+                query = query.Where(x => x.Recorder.Contains(filters.Recorder));
+            }
+            //下单日期
+            if (filters.RecorderTime_start != null && filters.RecorderTime_end == null)
+            {
+                query = query.Where(x => x.RecorderTime.Contains(Convert.ToDateTime(filters.RecorderTime_start).ToString("yyyy-MM-dd")));
+            }
+            if (filters.RecorderTime_start == null && filters.RecorderTime_end != null)
+            {
+                query = query.Where(x => x.RecorderTime.Contains(Convert.ToDateTime(filters.RecorderTime_end).ToString("yyyy-MM-dd")));
+            }
+            if (filters.RecorderTime_start != null && filters.RecorderTime_end != null)
+            {
+                var list = query.ToList();
+                list = list.Where(x => Convert.ToDateTime(x.RecorderTime) >= filters.RecorderTime_start && Convert.ToDateTime(x.RecorderTime) <= filters.RecorderTime_end).ToList();
+                query = list.OrderByDescending(item => item.RecorderTime).AsQueryable();
+            }
 
             //添加Excel列头
             DataTable dt = new DataTable();
@@ -121,6 +146,8 @@ namespace JC.CoreServices.AppServices
             dt.Columns.Add("异常时间", typeof(string));
             dt.Columns.Add("异常类型", typeof(string));
             dt.Columns.Add("故障描述", typeof(string));
+            dt.Columns.Add("下单人", typeof(string));
+            dt.Columns.Add("下单时间", typeof(string));
             dt.Columns.Add("维护跟进情况", typeof(string));
             dt.Columns.Add("客户类型", typeof(string));
             dt.Columns.Add("客户级别", typeof(string));
@@ -144,6 +171,8 @@ namespace JC.CoreServices.AppServices
                 row["异常时间"] = ve.AbnormalTime;
                 row["异常类型"] = ve.AbnormalType;
                 row["故障描述"] = ve.troubleMess;
+                row["下单人"] = ve.Recorder;
+                row["下单时间"] = ve.RecorderTime;
                 row["维护跟进情况"] = ve.maintainMess;
                 row["客户类型"] = ve.CostomerType;
                 row["客户级别"] = ve.CostomerLevel;
