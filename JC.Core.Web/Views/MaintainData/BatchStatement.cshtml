@@ -1,0 +1,181 @@
+﻿@model JC.Core.Models.MaintainDataUpdateDto
+
+@{
+    ViewBag.Title = "批量结单";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+
+    <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    <link href="~/js/plugins/jquery.editable-select/jquery.editable-select.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/js/plugins/autocomplete/style.css" />
+    <link rel="stylesheet" href="~/js/plugins/autocomplete/jquery-ui.min.css" />
+
+    <link href="~/css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="~/css/plugins/chosen/chosen.css" rel="stylesheet">
+    <link href="~/css/plugins/colorpicker/css/bootstrap-colorpicker.min.css" rel="stylesheet">
+    <link href="~/css/plugins/cropper/cropper.min.css" rel="stylesheet">
+    <link href="~/css/plugins/switchery/switchery.css" rel="stylesheet">
+    <link href="~/css/plugins/jasny/jasny-bootstrap.min.css" rel="stylesheet">
+    <link href="~/css/plugins/nouslider/jquery.nouislider.css" rel="stylesheet">
+    <link href="~/css/plugins/datapicker/datepicker3.css" rel="stylesheet">
+    <link href="~/css/plugins/ionRangeSlider/ion.rangeSlider.css" rel="stylesheet">
+    <link href="~/css/plugins/ionRangeSlider/ion.rangeSlider.skinFlat.css" rel="stylesheet">
+    <link href="~/css/plugins/awesome-bootstrap-checkbox/awesome-bootstrap-checkbox.css" rel="stylesheet">
+    <link href="~/css/plugins/clockpicker/clockpicker.css" rel="stylesheet">
+    <link href="~/css/animate.css" rel="stylesheet">
+    <link href="~/css/layer/layui.css" />
+    <link href="~/layui/css/modules/code.css" />
+    <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+
+    .layui-form-checkbox i {
+        height: 30px;
+    }
+</style>
+
+<div class="wra-content">
+    <div class="ibox float-e-margins">
+        <div class="box-content_b">
+            @using (Html.BeginForm("UpdateBatchStatement", "MaintainData", FormMethod.Post, new { @class = "form-horizontal", id = "FromUpdateMaintainData" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">所选车辆：</label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", disabled = "disabled" })
+                        @Html.ValidationMessageFor(m => m.CarNum)
+                    </div>
+
+                </div>
+
+                <div class="form-group" id="DIV_ISNYStatement">
+                    <label class="col-sm-2 control-label">是否结单：</label>
+                    <div class="col-sm-3">
+                        <select id="ISNYStatement" name="ISNYStatement" class="form-control">
+                            @if (Model.ISNYStatement == "" || Model.ISNYStatement == null)
+                            {
+                                <option value="" selected="selected">-请选择-</option>
+                                <option value="是">是</option>
+                                <option value="否">否</option>
+                            }
+                            @if (Model.ISNYStatement == "是")
+                            {
+                                <option value="">-请选择-</option>
+                                <option value="是" selected="selected">是</option>
+                                <option value="否">否</option>
+                            }
+                            @if (Model.ISNYStatement == "否")
+                            {
+                                <option value="">-请选择-</option>
+                                <option value="是">是</option>
+                                <option value="否" selected="selected">否</option>
+                            }
+
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">采取心得：</label>
+                    <div class="col-sm-3">
+                        <select id="TakeShareMess" name="TakeShareMess" class="form-control" placeholder="">
+                            @if (Model.TakeShareMess == null)
+                            {
+                                <option value="" selected="selected">-请选择-</option>
+                                <option value="采取">采取</option>
+                                <option value="不采取">不采取</option>
+                            }
+                            @if (Model.TakeShareMess == "采取")
+                            {
+                                <option value=""></option>
+                                <option value="采取" selected="selected">采取</option>
+                                <option value="不采取">不采取</option>
+                            }
+                            @if (Model.TakeShareMess == "不采取")
+                            {
+                                <option value=""></option>
+                                <option value="采取">采取</option>
+                                <option value="不采取" selected="selected">不采取</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+
+                <div id="loading">
+                    <img src="~/img/loading.gif">
+                </div>
+
+                <div class="box_btm">
+                    <button class="btn btn-info " id="TJ-box" type="submit"><i class="fa fa-floppy-o"></i> 保 存</button>
+                    <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
+                </div>
+
+            }
+
+        </div>
+    </div>
+</div>
+@section scripts
+    {
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <script src="~/layui/layui.js" charset="utf-8"></script>
+
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script>
+        $("#btnBack").bind("click", function (e) {
+            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+            parent.layer.close(index); //再执行关闭
+        });
+
+
+        //文档就绪函数
+        $(function () {
+            //加载遮盖层
+            $('#loading').hide();
+            
+        });
+
+    </script>
+}

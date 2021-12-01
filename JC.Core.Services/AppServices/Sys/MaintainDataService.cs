@@ -1604,6 +1604,33 @@ namespace JC.CoreServices.AppServices
             return await _context.SaveChangesAsync() > 0;
         }
 
+        /// 根据id批量删除,真实删除，不是逻辑删除
+        /// </summary>
+        /// <param name="ids">主键ID</param>
+        /// <returns></returns>
+        public async Task<bool> DeleteByIdsAsync(string ids)
+        {
+            var IdArray = ids.Split(",");
+            int i = 0;
+            do
+            {
+                //结单后移入历史维护中心后，将此条维护数据删除
+                MaintainDataEntity Delete_MaintainData = new MaintainDataEntity()
+                {
+                    Id = IdArray[i]
+                };
+                //根据id查出相对应需要删除的信息
+                var entities = _context.MaintainData.Attach(Delete_MaintainData);
+                //Remove()起到了标记当前对象为删除状态，可以删除
+                _context.MaintainData.Remove(Delete_MaintainData);
+                i++;
+            } while (i < IdArray.Length);
+            
+
+            //提交：成功返回true，否则false
+            return await _context.SaveChangesAsync() > 0;
+        }
+
 
         //查看功能：根据车牌号查出相应数据
         public async Task<MaintainDataDto> Getcar(string CarNum)
@@ -1658,23 +1685,15 @@ namespace JC.CoreServices.AppServices
         /// </summary>
         /// <param name="ids"></param>
         /// <returns></returns>
-        public async Task<MaintainDataUpdateDto> GetCarNumsByIds(string ids)
+        public async Task<string> IsOverExistsAsync(string ids)
         {
             var idsArrary = ids.Split(",");
-            MaintainDataUpdateDto dto = new MaintainDataUpdateDto();
-            if (ids != null)
-            {
-                var carnums = await _context.MaintainData.Where(u => idsArrary.Contains(u.Id) && !u.IsDeleted).Select(x=>x.CarNum).ToListAsync();
 
-                if (carnums != null)
-                {
+            var isOver = await _context.MaintainData.Where(u => idsArrary.Contains(u.Id) && !u.IsDeleted && u.IsOver != "已完成").ToListAsync();
+            if (isOver.Count() > 0)
+                return "存在未完成或异常车辆!";
 
-                    dto.CarNum = carnums.Join(",");
-                    
-                }
-            }
-
-            return dto;
+            return "ok";
         }
 
         /// <summary>
@@ -1682,34 +1701,168 @@ namespace JC.CoreServices.AppServices
         /// </summary>
         /// <param name="ids"></param>
         /// <returns></returns>
+        public async Task<MaintainDataUpdateDto> GetCarNumsByIds(string ids)
+        {
+            var idsArrary = ids.Split(",");
+            MaintainDataUpdateDto dto = new MaintainDataUpdateDto();
+            if (ids != null)
+            {
+                var carnums = await _context.MaintainData.Where(u => idsArrary.Contains(u.Id) && !u.IsDeleted).Select(x => x.CarNum).ToListAsync();
+
+                if (carnums != null)
+                {
+                    dto.CarNum = carnums.Join(",");
+
+                }
+            }
+
+            return dto;
+        }
+
+        /// <summary>
+        /// 批量更新派单信息
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
         public async Task<bool> UpdateOrdersInfoAsync(MaintainDataUpdateDto dto)
         {
             var idsArrary = dto.Id.Split(",");
+            bool result = false;
             if (idsArrary != null)
             {
                 var entity = await _context.MaintainData.Where(u => idsArrary.Contains(u.Id) && !u.IsDeleted).ToListAsync();
 
                 if (entity != null)
                 {
-                    foreach (var item in entity) 
+                    using (var transaction = _context.Database.BeginTransaction())
                     {
-                        item.IsMaintain = dto.IsMaintain;
-                        item.MaintainDate = dto.MaintainDate;
-                        item.ThisContact = dto.ThisContact;
-                        item.thisDriverTel = dto.thisDriverTel;
-                        item.MaintainMatter = dto.MaintainMatter;
-                        item.Remarks = dto.Remarks;
-                        item.Area = dto.Area;
-                        item.Maintainlevel = dto.Maintainlevel;
-                        item.DutyMan = dto.DutyMan;
-                        item.WorkMan = dto.WorkMan;
-                        item.WorkMan1 = dto.WorkMan1;
-                    }
+                        foreach (var item in entity)
+                        {
+                            item.IsMaintain = dto.IsMaintain;
+                            item.MaintainDate = dto.MaintainDate;
+                            item.ThisContact = dto.ThisContact;
+                            item.thisDriverTel = dto.thisDriverTel;
+                            item.MaintainMatter = dto.MaintainMatter;
+                            item.Remarks = dto.Remarks;
+                            item.Area = dto.Area;
+                            item.Maintainlevel = dto.Maintainlevel;
+                            item.DutyMan = dto.DutyMan;
+                            item.WorkMan = dto.WorkMan;
+                            item.WorkMan1 = dto.WorkMan1;
+                            var oilabnormalentity = _context.OilAbnormal.FirstOrDefault(x => !x.IsDeleted && x.Id == item.CarAbnormal_ID);
+                            if (dto.IsMaintain == "已安排")
+                            {
+                                if (null != oilabnormalentity)
+                                {
+                                    oilabnormalentity.MaintainCarefulMatter = dto.MaintainMatter;//维护注意事项
+                                    oilabnormalentity.Area = dto.Area;//维护区域
+                                    oilabnormalentity.Maintainlevel = dto.Maintainlevel;//维护级别
+                                    oilabnormalentity.PersonLiable = dto.DutyMan;//责任人
+                                    oilabnormalentity.JFOne = dto.WorkMan;//技服1
+                                    oilabnormalentity.JFTwo = dto.WorkMan1;//技服2
+                                    oilabnormalentity.MaintainDate = dto.MaintainDate;
+                                    oilabnormalentity.IsMaintain = "已安排";
+                                }
 
+                            }
+                            else
+                            {
+                                if (null != oilabnormalentity)
+                                {
+                                    oilabnormalentity.MaintainCarefulMatter = null;//维护注意事项
+                                    oilabnormalentity.Area = null;//维护区域
+                                    oilabnormalentity.Maintainlevel = null;//维护级别
+                                    oilabnormalentity.PersonLiable = null;//责任人
+                                    oilabnormalentity.JFOne = null;//技服1
+                                    oilabnormalentity.JFTwo = null;//技服2
+                                    oilabnormalentity.MaintainDate = null;
+                                    oilabnormalentity.IsMaintain = "未安排";
+                                }
+
+                            }
+
+                        }
+                        result = await _context.SaveChangesAsync() > 0;
+
+                        transaction.Commit();
+                    }
                 }
             }
 
-            return await _context.SaveChangesAsync() > 0;
+            return result;
+        }
+
+        /// <summary>
+        /// 批量更新结单信息
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        public async Task<bool> UpdateStatementInfoAsync(MaintainDataUpdateDto dto)
+        {
+            var idsArrary = dto.Id.Split(",");
+            List<MaintainDataEntity> entity = null;
+            OilAbnormalEntity oilabnormalentity = null;
+            bool result = false;
+           var UserID = dto.UserID;
+            var entity_User = await _context.Users.FirstOrDefaultAsync(u => u.Id == UserID);
+            if (idsArrary != null)
+            {
+                entity = await _context.MaintainData.Where(u => idsArrary.Contains(u.Id) && !u.IsDeleted).ToListAsync();
+
+                if (entity != null)
+                {
+                    using (var transaction = _context.Database.BeginTransaction())
+                    {
+                        foreach (var item in entity)
+                        {
+                            item.ISNYStatement = dto.ISNYStatement;
+                            item.TakeShareMess = dto.TakeShareMess;
+                            oilabnormalentity = _context.OilAbnormal.FirstOrDefault(x => !x.IsDeleted && x.Id == item.CarAbnormal_ID);
+
+                            if (null != oilabnormalentity)
+                            {
+                                oilabnormalentity.HandleType = 2;
+                                oilabnormalentity.IsHandle = true;
+                                var yjcarentity = _context.YjCar.FirstOrDefault(x => !x.IsDeleted && x.SimId == oilabnormalentity.SimId);
+                                if (null != yjcarentity) { yjcarentity.IsNeedle = true; }
+                            }
+                            //判断是否结单后的操作
+                            if (dto.ISNYStatement == "是")
+                            {
+                                var historymaintaindata = GetHistoryMaintainDataEntity(item, Convert.ToDateTime(item.MaintainDate), item.ProcessMess);
+                                await _context.HistoryMaintainData.AddAsync(historymaintaindata);
+                            }
+                            else if (dto.ISNYStatement == "否")
+                            {
+                                //变更状态为“未完成”
+                                item.IsOver = "未完成";
+                            }
+
+                            //采取心得
+                            if (dto.TakeShareMess == "采取")
+                            {
+                                //若采取心得，则将维护心得及故障描述、分享人等存入“技术心得”
+                                ShareMessAddDto ShareMessDto = new ShareMessAddDto()
+                                {
+                                    ShareMan = entity_User.RealName,//分享人（当前登录用户）
+                                    ShareDate = DateTime.Now.ToString(),//分享时间
+                                    TroubleMess = item.troubleMess,//故障描述
+                                    ShareMess = item.ShareMess,//分享内容
+                                };
+                                var entity_ShareMessDto = _mapper.Map<ShareMessAddDto, ShareMessEntity>(ShareMessDto);
+                                entity_ShareMessDto.Init();
+                                await _context.ShareMess.AddAsync(entity_ShareMessDto);
+                            }
+                            
+                        }
+                        result = await _context.SaveChangesAsync() > 0;
+
+                        transaction.Commit();
+                    }
+                }
+            }
+
+            return result;
         }
 
         /// <summary>

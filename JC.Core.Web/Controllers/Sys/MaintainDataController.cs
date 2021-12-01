@@ -289,6 +289,43 @@ namespace JC.Core.Web.Controllers
         }
 
         /// <summary>
+        /// 判断是否存在未完成或异常车辆
+        /// </summary>
+        /// <param name="ids">维护车辆</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("维护跟进-批量结单")]
+        public async Task<IActionResult> IsOverExists(string id)
+        {
+            var result = await _maintaindataService.IsOverExistsAsync(id);
+            
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 批量结单
+        /// </summary>
+        /// <param name="ids">维护车辆</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("维护跟进-批量结单")]
+        public async Task<IActionResult> BatchStatement(string id)
+        {
+            var model = new MaintainDataUpdateDto();
+            var userid = User.Identity.GetLoginUserId();
+            ViewBag.UserID = userid;
+            model.Id = id;
+
+            var result = await _maintaindataService.GetCarNumsByIds(id);
+            if (null != result)
+            {
+                model = result;
+            }
+
+            return View(model);
+        }
+
+        /// <summary>
         /// 批量更新派单信息
         /// </summary>
         /// <param name="ids"></param>
@@ -297,9 +334,34 @@ namespace JC.Core.Web.Controllers
         [Description("维护跟进-批量更新派单信息")]
         public async Task<IActionResult> UpdateBatchSendOrders(MaintainDataUpdateDto dto)
         {
+            var userid = User.Identity.GetLoginUserId();
+            dto.UserID = userid;
+
             if (ModelState.IsValid)
             {
                 var flag = await _maintaindataService.UpdateOrdersInfoAsync(dto);
+                if (flag)
+                    return RedirectToAction("Index", "CloseWindows");
+            }
+
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 批量更新结单信息
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("维护跟进-批量更新派单信息")]
+        public async Task<IActionResult> UpdateBatchStatement(MaintainDataUpdateDto dto)
+        {
+            var userid = User.Identity.GetLoginUserId();
+            dto.UserID = userid;
+
+            if (ModelState.IsValid)
+            {
+                var flag = await _maintaindataService.UpdateStatementInfoAsync(dto);
                 if (flag)
                     return RedirectToAction("Index", "CloseWindows");
             }
@@ -354,6 +416,23 @@ namespace JC.Core.Web.Controllers
             if (id.AnyOne())
             {
                 result.flag = await _maintaindataService.DeleteAsync(id);
+            }
+            return Json(result.flag);
+        }
+
+        /// <summary>
+        /// 批量删除(真实删除)
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        [Description("维护跟进-真实删除")]
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public async Task<IActionResult> DeleteIds(string ids)
+        {
+            var result = new JsonResultModel<bool>();
+            if (ids.AnyOne())
+            {
+                result.flag = await _maintaindataService.DeleteByIdsAsync(ids);
             }
             return Json(result.flag);
         }
@@ -618,6 +697,31 @@ namespace JC.Core.Web.Controllers
             var dto = await _maintaindataService.FindAsync(id);
 
             var model = _mapper.Map<MaintainDataDto, MaintainDataUpdateDto>(dto);
+
+            return Json(model.ISNYStatement);
+        }
+
+        /// <summary>
+        /// 根据ids查询数据，获得json格式
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        [Description("根据维护数据表主键ids查询数据")]
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public async Task<IActionResult> GetMaintainDta_IDs(string ids)
+        {
+            MaintainDataUpdateDto model = null;
+            var IdArrary = ids.Split(",");
+            int i = 0;
+            do
+            {
+                var dto = await _maintaindataService.FindAsync(IdArrary[i]);
+
+                model = _mapper.Map<MaintainDataDto, MaintainDataUpdateDto>(dto);
+
+                i++;
+            } while (i < IdArrary.Length);
+            
 
             return Json(model.ISNYStatement);
         }

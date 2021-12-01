@@ -71,11 +71,25 @@ namespace JC.CoreInterfaces
         Task<bool> DeleteAsync(string id);
 
         /// <summary>
+        /// 根据id批量删除
+        /// </summary>
+        /// <param name="ids">主键IDs</param>
+        /// <returns></returns>
+        Task<bool> DeleteByIdsAsync(string ids);
+
+        /// <summary>
         /// 取车辆数据
         /// </summary>
         /// <param name="Carbrand"></param>
         /// <returns></returns>
         Task<MaintainDataDto> Getcar(string CarNum);
+
+        /// <summary>
+        /// 判断是否存在未完成或异常车辆
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        Task<string> IsOverExistsAsync(string ids);
 
         /// <summary>
         /// 获取车牌号
@@ -91,6 +105,12 @@ namespace JC.CoreInterfaces
         /// <returns></returns>
         Task<bool> UpdateOrdersInfoAsync(MaintainDataUpdateDto dto);
 
+        /// <summary>
+        /// 批量更新结单信息
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        Task<bool> UpdateStatementInfoAsync(MaintainDataUpdateDto dto);
 
         /// <summary>
         /// 车牌

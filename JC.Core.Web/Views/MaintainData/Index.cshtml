@@ -46,6 +46,7 @@
             <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
             <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="~/images/tianjia.png">添加</button>
             <button id="btnBatchSendOrders" type="button" class="btn btn-info" onclick="batchSendOrders()"><img src="~/images/tianjia.png">批量派单</button>
+            <button id="btnBatchStatement" type="button" class="btn btn-info" onclick="batchStatement()"><img src="~/images/tianjia.png">批量结单</button>
             <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
             <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot1()"><i class="fa fa-upload"></i> 导出</button>
             @*<button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
@@ -349,6 +350,83 @@
                         jQuery("#table_list").trigger("reloadGrid");
                     }
                 });
+            } else {
+                layer.msg("请选择需要批量处理的数据！");
+            }
+        }
+
+         // 批量结单
+        function batchStatement() {
+            if ('@ViewBag.BatchStatement' == "False") {
+                layer.msg("没有操作权限,需要请联系管理员！");
+                return false;
+            }
+            //获取所有选中的ID
+            var ids = $('#table_list').jqGrid('getGridParam', 'selarrrow');
+            var rowid = $("#table_list").jqGrid("getGridParam", "selrow");//用来判断是否选中了
+            if (rowid != null) {
+                $.ajax({
+                    url: "/MaintainData/IsOverExists?id=" + ids,
+                    type: "POST",
+                    dataType: "json",
+                    data: JSON.stringify(ids),
+                    contentType: "application/json, charset=utf-8",
+                    success: function (res) {
+                        if (res != "ok" && res != "no") {
+                            parent.layer.msg("操作失败：" + res, { icon: 2 });
+                        } else {
+                            parent.layer.open({
+                                title: "批量结单",
+                                offset: 'auto',
+                                skin: 'demo-class',
+                                type: 2,
+                                content: ['/MaintainData/BatchStatement?id=' + ids],
+                                area: ['60%', '55%'],
+                                success: function (layero, index) {
+                                    layer.iframeAuto(index);
+                                }, end: function () {
+                                   
+                                    $.ajax({
+                                        url: '/MaintainData/GetMaintainDta_IDs?ids=' + ids,    //请求的url地址
+                                        dataType: "json",   //返回格式为json
+                                        async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                                        type: "GET",   //请求方式
+                                        success: function (req) {
+                                            //请求成功时处理
+                                            debugger
+                                            console.log("返回值：" + req);
+                                            //alert(req);
+                                            if (req == "是") {
+                                                //当已经状态为已经结单时，将此条数据删除
+                                                $.ajax({
+                                                    url: '/MaintainData/DeleteIds?ids=' + ids,    //请求的url地址
+                                                    dataType: "json",   //返回格式为json
+                                                    async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                                                    type: "GET",   //请求方式
+                                                    success: function (req) {
+                                                        //请求成功时处理
+                                                        console.log("返回值：" + req);
+                                                        if (req == true) {
+                                                            layer.msg('所选维护数据成功结单！');
+                                                            $("#table_list").trigger("reloadGrid");
+                                                        }
+                                                        else { $("#table_list").trigger("reloadGrid"); }
+                                                    },
+                                                    error: function (msg) {//ajax请求失败后触发的方法
+                                                        alert("维护跟进删除失败");
+                                                    }
+                                                });
+                                            }
+                                        },
+                                    });
+                                    jQuery("#table_list").trigger("reloadGrid");
+                                }
+                            });
+                        }
+                    }
+                });
+
+                
             } else {
                 layer.msg("请选择需要批量处理的数据！");
             }
