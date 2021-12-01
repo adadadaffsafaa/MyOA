@@ -76,10 +76,15 @@ namespace JC.Core.Web.Controllers
             var ImportExcel = _userService.HasRightAsync(userid, recordurl3).Result;
             @ViewBag.ImportExcel = ImportExcel;
 
-            //编辑按钮
+            //批量派单
             var recordurl4 = string.Format("/{0}/{1}", "MaintainData", "btnBatchSendOrders");
             var batchSendOrders = _userService.HasRightAsync(userid, recordurl4).Result;
             @ViewBag.BatchSendOrders = batchSendOrders;
+
+            //批量结单
+            var recordurl5 = string.Format("/{0}/{1}", "MaintainData", "btnBatchStatement");
+            var batchStatement = _userService.HasRightAsync(userid, recordurl5).Result;
+            @ViewBag.BatchStatement = batchStatement;
 
             return View();
         }
