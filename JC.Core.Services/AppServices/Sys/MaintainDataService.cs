@@ -313,8 +313,8 @@ namespace JC.CoreServices.AppServices
                     AbnormalDate = item.AbnormalDate,
                     AbnormalType = item.AbnormalType,
                     troubleMess = item.troubleMess,
-                    Recorder = item.Recorder,
-                    RecorderTime = item.RecorderTime,
+                    Creator= item.Creator,
+                    CreateTime = item.CreateDateTime,
                     maintainMess = item.maintainMess,
                     ProcessMess = item.ProcessMess,
                     Remarks = item.Remarks,
@@ -352,8 +352,8 @@ namespace JC.CoreServices.AppServices
                 AbnormalDate = item.AbnormalDate,
                 AbnormalType = item.AbnormalType,
                 troubleMess = item.troubleMess,
-                Recorder = item.Recorder,
-                RecorderTime = item.RecorderTime,
+                Creator = item.Creator,
+                CreateTime = item.CreateDateTime,
                 maintainMess = item.maintainMess,
                 ProcessMess = item.ProcessMess,
                 Remarks = item.Remarks,
@@ -396,6 +396,7 @@ namespace JC.CoreServices.AppServices
                     entity.IsOver = "未完成";//技术是否完成
                 }
 
+                entity.Creator = entity_User.RealName;//下单人
                 entity.Area = dto.Area;//区域
                 entity.CarNumber = dto.CarNumber;//自编号
                 entity.AbnormalTime = dto.AbnormalTime;//异常时间

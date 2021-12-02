@@ -18,6 +18,18 @@ namespace JC.Core.Models
         public string Id { get; set; }
 
         /// <summary>
+        /// 下单人
+        /// </summary>
+        [Display(Name = "下单人")]
+        public string Creator { get; set; }
+
+        /// <summary>
+        /// 下单时间
+        /// </summary>
+        [Display(Name = "下单时间")]
+        public DateTime? CreateTime { get; set; }
+
+        /// <summary>
         /// 客户名称
         /// </summary>
         [Display(Name = "客户名称")]
