@@ -434,6 +434,74 @@
 
         }
 
+        //派单
+        function SendOrder(id) {
+            //获取所有选中的ID
+            var jsynComplete = "";
+            var jfsfwcaz = "";
+            var xtynExamine = "";
+            var carnum = "";
+
+            var rowData = $("#table_list").jqGrid('getRowData', id);
+            if (rowData["jsynComplete"] == "已结单") {
+                jsynComplete = "已结单";
+                carnum = rowData["carNum"];
+            } else {
+                if (rowData["jfsfwcaz"] == "已完成") {
+                    jfsfwcaz = "已完成";
+                    carnum = rowData["carNum"];
+                } else {
+                    if (rowData["xtynExamine"] == "已审核") {
+                        xtynExamine = "已审核";
+                        carnum = rowData["carNum"];
+                    }
+                }
+            }
+                    
+            if (jfsfwcaz != "已完成" && jsynComplete != "已结单" && xtynExamine != "已审核") {
+
+                parent.layer.open({
+                    title: "车辆派单",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/Install/DistributeLeaflets?id=' + id],
+                    area: ['80%', '85%'],
+                    success: function (layero, index) {
+                        layer.iframeAuto(index);
+                    }, end: function () {
+                        //初始化安装异常状态
+                        var id = $("#id").val();
+                        $.ajax({
+                            type: "POST",
+                            url: "/Install/InitInstallAbnormal?id=" + id,
+                            success: function (flag) {
+                                if (flag) {
+                                    console.log("初始化安装异常状态成功！");
+                                }
+                            }
+                        });
+                        jQuery("#table_list").trigger("reloadGrid");
+                    }
+                });
+
+            }
+            else {
+
+                if (jfsfwcaz == "已完成") {
+                    layer.msg("车辆" + carnum + "已安装，不能再次派单！");
+                }
+                else if (jsynComplete == "已结单") {
+                    layer.msg("车辆" + carnum + "项目负责人已结单，不能再次派单！");
+                }
+                else if (xtynExamine = "已审核") {
+                    layer.msg("车辆" + carnum + "协调已审核，不能再次派单！");
+                }
+
+            }
+
+        }
+
         //编辑车辆【补全信息】
         function editModel(ID) {
                 parent.layer.open({
@@ -622,11 +690,12 @@
             var config = {
                 title: '协调-派单单列表',
                 url: "/StoreHouse/GetListWithPager_process?id=" + ID,
-                colNames: ['主键', '补全信息', '操作记录', '安装-审核', '是否上货运值', '是否上货运', '协调是否派单', '是否完成安装', '技术是否结单', '协调是否审核', '安装级别', '佳创号/车牌', 'ID', 'SIM', '项目负责人', '项目组员', '安装人', '实际安装时间', '技术结单日期', '异常登记', '技术备注'],
+                colNames: ['主键', '补全信息', '操作记录', '派单', '安装-审核', '是否上货运值', '是否上货运', '协调是否派单', '是否完成安装', '技术是否结单', '协调是否审核', '车辆资料是否齐全', '安装级别', '旧车牌', '佳创号/车牌', 'ID', 'SIM', '项目负责人', '项目组员', '安装人', '实际安装时间', '技术结单日期', '异常登记', '技术备注'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Edit', index: 'Edit', width: 80, sortable: false },
                     { name: 'DataLog', index: 'DataLog', width: 80, sortable: false },
+                    { name: 'SendOrder', index: 'SendOrder', width: 60, sortable: false },
                     { name: 'Select', index: 'Select', width: 80, sortable: false },
                     { name: 'ynPlatformNameHY', index: 'ynPlatformNameHY', width: 100, hidden: true },
                     {
@@ -642,7 +711,17 @@
                     { name: 'jfsfwcaz', index: 'jfsfwcaz', width: 100},
                     { name: 'jsynComplete', index: 'jsynComplete', width: 100 },
                     { name: 'xtynExamine', index: 'xtynExamine', width: 120 },
+                    {
+                        name: 'carInfoISComplete', index: 'carInfoISComplete', width: 140, formatter: function (value, options, row) {
+                            if (value == true) {
+                                return '<span>是</span>';
+                            } else {
+                                return '<span>否</span>';
+                            }
+                        }
+                    },
                     { name: 'installLevel', index: 'installLevel', width: 120 },
+                    { name: 'usedCar', index: 'usedCar', width: 120 },
                     { name: 'carNum', index: 'carNum', width: 120 },
                     { name: 'equipmentID', index: 'equipmentID', width: 120 },
                     { name: 'simNumber', index: 'simNumber', width: 120 },
@@ -666,6 +745,7 @@
                         var select = "";
                         var edit = "";
                         var datalog = "";
+                        var sendorder = "";
                         var distributeLeaflets = "";
 
                         select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
@@ -711,11 +791,13 @@
 
 
                         datalog = "<div class=\"btnPrice\" onclick=\"GetDataLog('" + aaa[0] + "')\"></div>";
+                        sendorder = "<div class=\"btnexit\" onclick=\"SendOrder('" + aaa[0] + "')\"></div>";
                         distributeLeaflets = "<div class=\"btnPrice\" onclick=\"distributeLeaflets('" + aaa[0] + "')\"></div>";
 
                         jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
                         jQuery("#table_list").jqGrid('setRowData', ids[i], { Edit: edit });
                         jQuery("#table_list").jqGrid('setRowData', ids[i], { DataLog: datalog });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { SendOrder: sendorder });
                         jQuery("#table_list").jqGrid('setRowData', ids[i], { DistributeLeaflets: distributeLeaflets });
                     }
 
