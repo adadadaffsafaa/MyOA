@@ -134,7 +134,7 @@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">安装地址：</label>
                         <div class="col-sm-8">
-                            <input id="InstallAddress" name="InstallAddress" asp-for="InstallAddress" class="form-control" readonly/>
+                            <input id="InstallAddress" name="InstallAddress" asp-for="InstallAddress" class="form-control" readonly />
                         </div>
                     </div>
                     <div class="form-group">
@@ -171,6 +171,78 @@
                             @Html.ValidationMessageFor(m => m.CustomerPayment)
                         </div>
 
+                        <label class="col-sm-2 control-label" id="label_CollectingAmount">代收金额：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.CollectingAmount, new { @type = "number", @class = "form-control", disabled = "disabled", min = "0", step = "0.01", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.CollectingAmount)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">是否带证明：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="IsTakeProve" name="IsTakeProve" class="form-control" disabled="disabled">
+                                @if (Model.IsTakeProve == true)
+                                {
+                                    <option value=true selected>是</option>
+                                    <option value=false>否</option>
+                                }
+                                @if (Model.IsTakeProve == false)
+                                {
+                                    <option value=true>是</option>
+                                    <option value=false selected>否</option>
+                                }
+                            </select>
+                        </div>
+
+                        <label class="col-sm-2 control-label">是否带合同：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="IsTakeContract" name="IsTakeContract" class="form-control" disabled="disabled">
+                                @if (Model.IsTakeContract == true)
+                                {
+                                    <option value=true selected>是</option>
+                                    <option value=false>否</option>
+                                }
+                                @if (Model.IsTakeContract == false)
+                                {
+                                    <option value=true>是</option>
+                                    <option value=false selected>否</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">是否需要转网：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="IsNeedTurnTheNet" name="IsNeedTurnTheNet" class="form-control" disabled="disabled">
+                                @if (Model.IsNeedTurnTheNet == true)
+                                {
+                                    <option value=true selected>是</option>
+                                    <option value=false>否</option>
+                                }
+                                @if (Model.IsNeedTurnTheNet == false)
+                                {
+                                    <option value=true>是</option>
+                                    <option value=false selected>否</option>
+                                }
+                            </select>
+                        </div>
+
+                        <label class="col-sm-2 control-label">是否搜集货运资料：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="IsCollectFreightInfo" name="IsCollectFreightInfo" class="form-control" disabled="disabled">
+                                @if (Model.IsCollectFreightInfo == true)
+                                {
+                                    <option value=true selected>是</option>
+                                    <option value=false>否</option>
+                                }
+                                @if (Model.IsCollectFreightInfo == false)
+                                {
+                                    <option value=true>是</option>
+                                    <option value=false selected>否</option>
+                                }
+                            </select>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label class="col-sm-2 control-label">现场要求：</label>
@@ -441,6 +513,16 @@
                 }
                 $("#SelectDiv").toggle();
             });
+
+            //是否显示代收金额
+            var post = $('#CustomerPayment').val();
+            if (post == "技服代收") {
+                $("#label_CollectingAmount").show();
+                $("#CollectingAmount").show();
+            } else {
+                $("#label_CollectingAmount").hide();
+                $("#CollectingAmount").hide();
+            }
         });
         //选项卡
         layui.use('element', function () {
