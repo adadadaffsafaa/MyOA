@@ -309,6 +309,12 @@ namespace JC.Core.Web.Controllers.Api
                         InstallDto.VehicleOwnerTel = item_.VehicleOwnerTel;//安装电话
                         InstallDto.ContactTel = item_.ContactTel;//负责人电话
                         InstallDto.InstallAdress = item_.InstallAddress;//安装地址
+                        InstallDto.CustomerPayment = item_.CustomerPayment;//客户付款情况
+                        InstallDto.CollectingAmount = item_.CollectingAmount;//代收金额
+                        InstallDto.IsTakeProve = item_.IsTakeProve ? "是" : "否";//是否带证明
+                        InstallDto.IsTakeContract = item_.IsTakeContract ? "是" : "否";//是否带合同
+                        InstallDto.IsNeedTurnTheNet = item_.IsNeedTurnTheNet ? "是" : "否";//是否需要转网
+                        InstallDto.IsCollectFreightInfo = item_.IsCollectFreightInfo ? "是" : "否";//是否搜集货运资料
                         InstallDto.InstallationMode = item_.InstallationMode;//安装模式
                         InstallDto.InstallationStandard = item_.InstallationStandard;
                         InstallDto.DispatchInstructions = item_.DispatchInstructions;
@@ -429,6 +435,12 @@ namespace JC.Core.Web.Controllers.Api
                         InstallDto.VehicleOwnerTel = item_.VehicleOwnerTel;//安装电话
                         InstallDto.ContactTel = item_.ContactTel;//负责人电话
                         InstallDto.InstallAdress = item_.InstallAddress;//安装地址
+                        InstallDto.CustomerPayment = item_.CustomerPayment;//客户付款情况
+                        InstallDto.CollectingAmount = item_.CollectingAmount;//代收金额
+                        InstallDto.IsTakeProve = item_.IsTakeProve ? "是" : "否";//是否带证明
+                        InstallDto.IsTakeContract = item_.IsTakeContract ? "是" : "否";//是否带合同
+                        InstallDto.IsNeedTurnTheNet = item_.IsNeedTurnTheNet ? "是" : "否";//是否需要转网
+                        InstallDto.IsCollectFreightInfo = item_.IsCollectFreightInfo ? "是" : "否";//是否搜集货运资料
                         InstallDto.InstallationMode = item_.InstallationMode;//安装模式
                         InstallDto.InstallationStandard = item_.InstallationStandard;
                         InstallDto.DispatchInstructions = item_.DispatchInstructions;

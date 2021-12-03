@@ -69,6 +69,42 @@ namespace JC.Core.Models
         public String InstallAdress { get; set; }
 
         /// <summary>
+        /// 客户付款情况
+        /// </summary>
+        [Display(Name = "客户付款情况")]
+        public String CustomerPayment { get; set; }
+
+        /// <summary>
+        /// 代收金额
+        /// </summary>
+        [Display(Name = "代收金额")]
+        public decimal? CollectingAmount { get; set; }
+
+        /// <summary>
+        /// 是否带证明
+        /// </summary>
+        [Display(Name = "是否带证明")]
+        public string IsTakeProve { get; set; }
+
+        /// <summary>
+        /// 是否带合同
+        /// </summary>
+        [Display(Name = "是否带合同")]
+        public string IsTakeContract { get; set; }
+
+        /// <summary>
+        /// 是否需要转网
+        /// </summary>
+        [Display(Name = "是否需要转网")]
+        public string IsNeedTurnTheNet { get; set; }
+
+        /// <summary>
+        /// 是否搜集货运资料
+        /// </summary>
+        [Display(Name = "是否搜集货运资料")]
+        public string IsCollectFreightInfo { get; set; }
+
+        /// <summary>
         /// 安装模式
         /// </summary>
         [Display(Name = "安装模式")]
