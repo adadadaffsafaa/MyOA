@@ -326,6 +326,11 @@ namespace JC.Core.Services.AppServices.Install
             entity.InstallationStandard = dto.InstallationStandard;
             entity.SiteRequirements = dto.SiteRequirements;
             entity.CustomerPayment = dto.CustomerPayment;
+            entity.CollectingAmount = dto.CollectingAmount;
+            entity.IsTakeProve = dto.IsTakeProve;
+            entity.IsTakeContract = dto.IsTakeContract;
+            entity.IsNeedTurnTheNet = dto.IsNeedTurnTheNet;
+            entity.IsCollectFreightInfo = dto.IsCollectFreightInfo;
             entity.PlannedInstallationTime = dto.PlannedInstallationTime;
             entity.Attention = dto.Attention;
             entity.NewAndOldCostomer = dto.NewAndOldCostomer;

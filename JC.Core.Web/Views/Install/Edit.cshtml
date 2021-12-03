@@ -197,6 +197,82 @@
                             </div>
                         </div>
 
+                        <label class="col-sm-2 control-label" id="label_CollectingAmount">代收金额：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.CollectingAmount, new { @type = "number", @class = "form-control", min = "0", step = "0.01", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.CollectingAmount)
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">是否带证明：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="IsTakeProve" name="IsTakeProve" class="form-control">
+                                @if (Model.IsTakeProve == true)
+                                {
+                                    <option value=true selected>是</option>
+                                    <option value=false>否</option>
+                                }
+                                @if (Model.IsTakeProve == false)
+                                {
+                                    <option value=true>是</option>
+                                    <option value=false selected>否</option>
+                                }
+                            </select>
+                        </div>
+
+                        <label class="col-sm-2 control-label">是否带合同：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="IsTakeContract" name="IsTakeContract" class="form-control">
+                                @if (Model.IsTakeContract == true)
+                                {
+                                    <option value=true selected>是</option>
+                                    <option value=false>否</option>
+                                }
+                                @if (Model.IsTakeContract == false)
+                                {
+                                    <option value=true>是</option>
+                                    <option value=false selected>否</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">是否需要转网：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="IsNeedTurnTheNet" name="IsNeedTurnTheNet" class="form-control">
+                                @if (Model.IsNeedTurnTheNet == true)
+                                {
+                                    <option value=true selected>是</option>
+                                    <option value=false>否</option>
+                                }
+                                @if (Model.IsNeedTurnTheNet == false)
+                                {
+                                    <option value=true>是</option>
+                                    <option value=false selected>否</option>
+                                }
+                            </select>
+                        </div>
+
+                        <label class="col-sm-2 control-label">是否搜集货运资料：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="IsCollectFreightInfo" name="IsCollectFreightInfo" class="form-control">
+                                @if (Model.IsCollectFreightInfo == true)
+                                {
+                                    <option value=true selected>是</option>
+                                    <option value=false>否</option>
+                                }
+                                @if (Model.IsCollectFreightInfo == false)
+                                {
+                                    <option value=true>是</option>
+                                    <option value=false selected>否</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">是否需要技服到现场：<span class="red">*</span></label>
                         <div class="col-sm-3">
                             <select id="YNTechnologyScene" name="YNTechnologyScene" class="form-control">
@@ -490,6 +566,31 @@
     <script src="~/js/plugins/datetimepicker/locales/bootstrap-datetimepicker.zh-CN.js"></script>
     <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
     <script type="text/javascript">
+        $(function () {
+            //加载遮盖层
+            $('#loading').hide();
+
+            var post = $('#CustomerPayment').val();
+            if (post == "技服代收") {
+                $("#label_CollectingAmount").show();
+                $("#CollectingAmount").show();
+            } else {
+                $("#label_CollectingAmount").hide();
+                $("#CollectingAmount").hide();
+            }
+        });
+
+        $("#CustomerPayment").change(function () {
+            var post = $('#CustomerPayment').val();
+            if (post == "技服代收") {
+                $("#label_CollectingAmount").show();
+                $("#CollectingAmount").show();
+            } else {
+                $("#label_CollectingAmount").hide();
+                $("#CollectingAmount").hide();
+            }
+        });
+
         var numSB = 0;//用来计算添加的起始位置
         var numCGPJ = 0;
         var numSXTPJ = 0;
@@ -1579,6 +1680,13 @@
             if (common.isEmpty(carType)) {
                 layer.msg("车类型不能为空");
                 return false;
+            }
+            if ($("#CustomerPayment").val() == "技服代收") {
+                if ($("#CollectingAmount").val() <= 0 || $("#CollectingAmount").val() == "" || $("#CollectingAmount").val() == null) {
+                    layer.msg("代收金额必须大于0")
+                    $("#CollectingAmount").focus();
+                    return false;
+                }
             }
             if ($("#Bussiness").val() == "" || $("#Bussiness").val() == null) {
                 layer.msg("请选择业务负责人")

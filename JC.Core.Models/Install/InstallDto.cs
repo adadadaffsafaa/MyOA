@@ -142,6 +142,36 @@ namespace JC.Core.Models
 		public String CustomerPayment { get; set; }
 
 		/// <summary>
+		/// 代收金额
+		/// </summary>
+		[Display(Name = "代收金额")]
+		public decimal? CollectingAmount { get; set; }
+
+		/// <summary>
+		/// 是否带证明
+		/// </summary>
+		[Display(Name = "是否带证明")]
+		public bool IsTakeProve { get; set; }
+
+		/// <summary>
+		/// 是否带合同
+		/// </summary>
+		[Display(Name = "是否带合同")]
+		public bool IsTakeContract { get; set; }
+
+		/// <summary>
+		/// 是否需要转网
+		/// </summary>
+		[Display(Name = "是否需要转网")]
+		public bool IsNeedTurnTheNet { get; set; }
+
+		/// <summary>
+		/// 是否搜集货运资料
+		/// </summary>
+		[Display(Name = "是否搜集货运资料")]
+		public bool IsCollectFreightInfo { get; set; }
+
+		/// <summary>
 		/// 计划安装时间
 		/// </summary>
 		[Display(Name = "计划安装时间")]
