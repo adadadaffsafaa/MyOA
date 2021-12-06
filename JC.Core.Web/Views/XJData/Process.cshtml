@@ -129,12 +129,24 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="col-sm-2 control-label">异常类型：</label>
+                    <!--<label class="col-sm-2 control-label">异常类型：</label>
                     <div class="col-sm-3">
                         <input asp-for="AbnormalType" class="form-control" type="text" placeholder="自动生成或手输">
-                        <span asp-validation-for="AbnormalType"></span>
+                        <span asp-validation-for="AbnormalType"></span>-->
                         @*@Html.TextBoxFor(m => m.AbnormalType, new { @class = "form-control", disabled = "disabled", placeholder = "" })
                             @Html.ValidationMessageFor(m => m.AbnormalType)*@
+                    <!--</div>-->
+
+                    <label class="col-sm-2 control-label">异常类型：<span class="red">*</span></label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="AbnormalType" class="form-control" />
+                        <span asp-validation-for="AbnormalType"></span>
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
                     </div>
 
                     <label class="col-sm-2 control-label">异常时间：</label>
@@ -959,6 +971,22 @@
 
          }
 
+        //异常类型
+        $("#AbnormalType").bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "异常类型" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/Type/GetTypeListWithTypeCode?typeGroupCode=AbnormalType&typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function (e, data) {
+            console.log(data);
+            console.log(data.id);
+        }).on('onUnsetSelectValue', function () {
+        });
 
     </script>
 }

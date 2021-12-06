@@ -119,10 +119,20 @@
 
                 <div class="form-group">
                     <label class="col-sm-2 control-label">异常类型：</label>
-                    <div class="col-sm-3">
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="AbnormalType" class="form-control" disabled = "disabled"/>
+                        <span asp-validation-for="AbnormalType"></span>
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown" disabled = "disabled">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
+                    </div>
+                    @*<div class="col-sm-3">
                         @Html.TextBoxFor(m => m.AbnormalType, new { @class = "form-control", disabled = "disabled", placeholder = "" })
                         @Html.ValidationMessageFor(m => m.AbnormalType)
-                    </div>
+                    </div>*@
 
                     <label class="col-sm-2 control-label">异常时间：</label>
                     <div class="col-sm-3">
