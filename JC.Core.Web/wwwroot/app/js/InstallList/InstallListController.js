@@ -26,6 +26,9 @@ define(["app", "js/InstallList/InstallListView", "jquery"], function (app, Insta
         } else {
             InstallList = GetInstallList(query.Installlevel, query.Sameday);//绑定model实体
         }
+
+        var data = eval(InstallList);
+
         //console.log(Personas);
 
         InstallListView.render({
@@ -35,6 +38,27 @@ define(["app", "js/InstallList/InstallListView", "jquery"], function (app, Insta
             UserID: app.user.id,//当前登录用户id
             bindings: bindings,//调用点击事件
         });
+
+        var i = 0;
+        do {
+            if (data[i].customerPayment == "技服代收" && data[i].collectingAmount > 0) {
+                $(".collectingAmount").css('display', '');
+            }
+            if (data[i].isTakeProve == "是") {
+                $(".isTakeProve").css('display', '');
+            }
+            if (data[i].isTakeContract == "是") {
+                $(".isTakeContract").css('display', '');
+            }
+            if (data[i].isNeedTurnTheNet == "是") {
+                $(".isNeedTurnTheNet").css('display', '');
+            }
+            if (data[i].isCollectFreightInfo == "是") {
+                $(".isCollectFreightInfo").css('display', '');
+            }
+            i++;
+        } while (i < data.length);
+        
 
     }
 
