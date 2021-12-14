@@ -139,6 +139,31 @@ namespace JC.Core.Data.Entity.Install
         public string customerpayment { get; set; }
 
         /// <summary>
+		/// 代收金额
+		/// </summary>
+        public decimal? collectingamount { get; set; }
+
+        /// <summary>
+        /// 是否带证明
+        /// </summary>
+        public string istakeprove { get; set; }
+
+        /// <summary>
+        /// 是否带合同
+        /// </summary>
+        public string istakecontract { get; set; }
+
+        /// <summary>
+        /// 是否需要转网
+        /// </summary>
+        public string isneedturnthenet { get; set; }
+
+        /// <summary>
+        /// 是否搜集货运资料
+        /// </summary>
+        public string iscollectfreightinfo { get; set; }
+
+        /// <summary>
         /// 计划安装时间
         /// </summary>
         public DateTime? plannedinstallationtime { get; set; }

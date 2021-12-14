@@ -5301,6 +5301,11 @@ namespace JC.Core.Web.Controllers.Api
                 InstallationStandard = dto.installationstandard,
                 SiteRequirements = dto.siterequirements,
                 CustomerPayment = dto.customerpayment,
+                CollectingAmount = dto.collectingamount,
+                IsTakeProve = dto.istakeprove=="是" ? true : false,
+                IsTakeContract = dto.istakecontract == "是" ? true : false,
+                IsNeedTurnTheNet = dto.isneedturnthenet == "是" ? true : false,
+                IsCollectFreightInfo = dto.iscollectfreightinfo == "是" ? true : false,
                 PlannedInstallationTime = dto.plannedinstallationtime,
                 PlanInstalledQuantity = dto.installedquantity,
                 Attention = dto.attention,
@@ -5424,6 +5429,11 @@ namespace JC.Core.Web.Controllers.Api
             entity.InstallationStandard = dto.installationstandard;
             entity.SiteRequirements = dto.siterequirements;
             entity.CustomerPayment = dto.customerpayment;
+            entity.CollectingAmount = dto.collectingamount;
+            entity.IsTakeProve = dto.istakeprove == "是" ? true : false;
+            entity.IsTakeContract = dto.istakecontract == "是" ? true : false;
+            entity.IsNeedTurnTheNet = dto.isneedturnthenet == "是" ? true : false;
+            entity.IsCollectFreightInfo = dto.iscollectfreightinfo == "是" ? true : false;
             entity.PlannedInstallationTime = dto.plannedinstallationtime;
             entity.PlanInstalledQuantity = dto.installedquantity;
             entity.Attention = dto.attention;
