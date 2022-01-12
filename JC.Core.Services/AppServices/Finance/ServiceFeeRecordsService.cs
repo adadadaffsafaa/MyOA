@@ -448,7 +448,7 @@ namespace JC.Core.Services.AppServices
                     {
                         //恢复基础资料相关字段数据
                         var arrs = basicInformationIdEntity.OldContent.Split('|');
-                        foreach (var arr in arrs)
+                        foreach (var arr in arrs.ToList())
                         {
                             var item = arr.Split('：');
                             if (item[0] == "ThisTimePayDate")
