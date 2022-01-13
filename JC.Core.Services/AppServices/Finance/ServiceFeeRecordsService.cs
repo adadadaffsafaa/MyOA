@@ -454,17 +454,73 @@ namespace JC.Core.Services.AppServices
                             if (item[0] == "ThisTimePayDate")
                             {
                                 if (!string.IsNullOrEmpty(item[1]))
-                                    basicInformationIdEntity.ThisTimePayDate = Convert.ToDateTime(item[1]);
+                                {
+                                    string time = "";
+                                    if (item[1].Contains("下午"))
+                                    {
+                                        var arrtime = item[1].ToString().Split("下午");
+                                        string strtime = arrtime[0] + "" + arrtime[1];
+                                        time = Convert.ToDateTime(strtime).AddHours(12).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }else if (item[1].Contains("上午"))
+                                    {
+                                        var arrtime = item[1].ToString().Split("上午");
+                                        string strtime = arrtime[0] + "" + arrtime[1];
+                                        time = Convert.ToDateTime(strtime).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    else
+                                    {
+                                        time = Convert.ToDateTime(item[1]).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    basicInformationIdEntity.ThisTimePayDate = Convert.ToDateTime(time);
+                                }
                             }
                             else if (item[0] == "NextTimePayDate")
                             {
                                 if (!string.IsNullOrEmpty(item[1]))
-                                    basicInformationIdEntity.NextTimePayDate = Convert.ToDateTime(item[1]);
+                                {
+                                    string time = "";
+                                    if (item[1].Contains("下午"))
+                                    {
+                                        var arrtime = item[1].ToString().Split("下午");
+                                        string strtime = arrtime[0] + "" + arrtime[1];
+                                        time = Convert.ToDateTime(strtime).AddHours(12).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    else if (item[1].Contains("上午"))
+                                    {
+                                        var arrtime = item[1].ToString().Split("上午");
+                                        string strtime = arrtime[0] + "" + arrtime[1];
+                                        time = Convert.ToDateTime(strtime).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    else
+                                    {
+                                        time = Convert.ToDateTime(item[1]).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    basicInformationIdEntity.NextTimePayDate = Convert.ToDateTime(time);
+                                }
                             }
                             else if (item[0] == "LastPayDate")
                             {
                                 if (!string.IsNullOrEmpty(item[1]))
-                                    basicInformationIdEntity.LastPayDate = Convert.ToDateTime(item[1]);
+                                {
+                                    string time = "";
+                                    if (item[1].Contains("下午"))
+                                    {
+                                        var arrtime = item[1].ToString().Split("下午");
+                                        string strtime = arrtime[0] + "" + arrtime[1];
+                                        time = Convert.ToDateTime(strtime).AddHours(12).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    else if (item[1].Contains("上午"))
+                                    {
+                                        var arrtime = item[1].ToString().Split("上午");
+                                        string strtime = arrtime[0] + "" + arrtime[1];
+                                        time = Convert.ToDateTime(strtime).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    else
+                                    {
+                                        time = Convert.ToDateTime(item[1]).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    basicInformationIdEntity.LastPayDate = Convert.ToDateTime(time);
+                                }
                             }
                             else if (item[0] == "MarketFee")
                             {
