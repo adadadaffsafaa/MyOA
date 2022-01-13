@@ -381,6 +381,7 @@ namespace JC.Core.Web.Finance.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpPost]
+        [IgnoreRightFilter]
         [Description("服务费回款控制器-单条取消入账")]
         public async Task<IActionResult> CancelEntry([FromBody] string id)
         {
