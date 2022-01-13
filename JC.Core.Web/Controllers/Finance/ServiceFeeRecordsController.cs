@@ -380,10 +380,9 @@ namespace JC.Core.Web.Finance.Controllers
         /// 单条取消入账
         /// </summary>
         /// <returns></returns>
-        [HttpPost]
-        [IgnoreRightFilter]
+        [HttpGet]
         [Description("服务费回款控制器-单条取消入账")]
-        public async Task<IActionResult> CancelEntry([FromBody] string id)
+        public async Task<IActionResult> CancelEntry(string id)
         {
             var result = new JsonResultModel<bool>();
             if (id != null)
