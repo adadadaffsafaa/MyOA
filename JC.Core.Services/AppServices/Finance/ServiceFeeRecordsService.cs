@@ -456,14 +456,14 @@ namespace JC.Core.Services.AppServices
                                 if (!string.IsNullOrEmpty(item[1]))
                                 {
                                     string time = "";
-                                    if (item[1].Contains("下午"))
+                                    if (item[1].Contains("下午") || item[1].Contains("PM"))
                                     {
-                                        var arrtime = item[1].ToString().Split("下午");
+                                        var arrtime = item[1].Contains("下午") ? item[1].ToString().Split("下午") : item[1].ToString().Split("PM");
                                         string strtime = arrtime[0] + "" + arrtime[1];
                                         time = Convert.ToDateTime(strtime).AddHours(12).ToString("yyyy-MM-dd HH:mm:ss");
-                                    }else if (item[1].Contains("上午"))
+                                    }else if (item[1].Contains("上午") || item[1].Contains("AM"))
                                     {
-                                        var arrtime = item[1].ToString().Split("上午");
+                                        var arrtime = item[1].Contains("上午") ? item[1].ToString().Split("上午") : item[1].ToString().Split("AM");
                                         string strtime = arrtime[0] + "" + arrtime[1];
                                         time = Convert.ToDateTime(strtime).ToString("yyyy-MM-dd HH:mm:ss");
                                     }
