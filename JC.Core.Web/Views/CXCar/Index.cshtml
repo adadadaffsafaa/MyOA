@@ -222,7 +222,7 @@
             var config = {
                 title: '车辆查询列表',
                 url: '@Url.Action("GetListWithPager")',
-                colNames: ['主键', '查看', '油量曲线', '处理', '车牌号', '自编号', 'SIM卡', '司机电话', '客户名称', '车队名称', '是否异常', '异常类型', '异常时间', '异常时长', '异常时长', '本次跟进情况', /*'前三次维护情况',*/ '备注'],
+                colNames: ['主键', '查看', '油量曲线', '处理', '车牌号', '自编号', '终端ID', 'SIM卡', '司机电话', '客户名称', '车队名称', '是否异常', '异常类型', '异常时间', '异常时长', '异常时长', '本次跟进情况', /*'前三次维护情况',*/ '备注'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Select', index: 'Select', width: 50, sortable: false },
@@ -230,6 +230,7 @@
                     { name: 'Cancel', index: 'Cancel', width: 50, sortable: false },
                     { name: 'carNum', index: 'carNum', width: 120 },
                     { name: 'carNumber', index: 'carNumber', width: 200 },
+                    { name: 'terminalID', index: 'terminalID', width: 200 },
                     { name: 'simID', index: 'simID', width: 200 },
                     { name: 'driverTel', index: 'driverTel', width: 200 },
                     { name: 'customeR_NAME', index: 'customeR_NAME', width: 200 },

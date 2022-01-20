@@ -426,7 +426,7 @@ namespace JC.Core.Services.AppServices.Sys
             {
                 FilterRules filterRules = new FilterRules
                 {
-                    field = "SIM_ID",
+                    field = "MOBILE_ID",
                     op = "equal",
                     value = cxcarfilters.SimId
                 };
@@ -437,7 +437,7 @@ namespace JC.Core.Services.AppServices.Sys
             {
                 FilterRules filterRules = new FilterRules
                 {
-                    field = "TERMINALS_ID",
+                    field = "SIM_ID",
                     op = "equal",
                     value = cxcarfilters.TerminalId
                 };
@@ -519,8 +519,9 @@ namespace JC.Core.Services.AppServices.Sys
                             CarAbnormalDto CarAbnormal = new CarAbnormalDto()
                             {
                                 Id = terminalsModel.TERMINALS_ID.ToString(),
-                                TerminalID = terminals == null ? "" : terminals.TERMINALS_ID.ToString(),//终端ID
-                                SimID = terminals == null ? "" : terminals.SIM_ID.ToString(),//Sim卡号
+                                //TerminalID = terminals == null ? "" : terminals.TERMINALS_ID.ToString(),//终端ID
+                                TerminalID = terminals == null ? "" : terminals.SIM_ID.ToString(),//终端ID
+                                SimID = terminals == null ? "" : terminals.MOBILE_ID.ToString(),//Sim卡号
                                 CarNum = terminals == null ? "" : terminals.DISPLAY_NAME.ToString(),//车牌号
                                 CarNumber = terminals == null ? "" : (terminals.SELF_MADE_NUMBER ?? ""),
                                 CUSTOMER_ID = terminalsModel.CUSTOMER_ID.ToString(),
@@ -666,8 +667,9 @@ namespace JC.Core.Services.AppServices.Sys
                             CarAbnormalDto CarAbnormal = new CarAbnormalDto()
                             {
                                 Id = terminalsModel.TERMINALS_ID.ToString(),
-                                TerminalID = terminalsInfo.TERMINALS_ID.ToString(),//终端ID 
-                                SimID = terminalsInfo.SIM_ID,//Sim卡号
+                                //TerminalID = terminalsInfo.TERMINALS_ID.ToString(),//终端ID 
+                                TerminalID = terminalsInfo.SIM_ID,//终端ID
+                                SimID = terminals.MOBILE_ID,//Sim卡号
                                 CarNum = terminalsInfo.DISPLAY_NAME,//车牌号
                                 CarNumber = terminalsModel.SELF_MADE_NUMBER == null ? "" : terminalsModel.SELF_MADE_NUMBER,
                                 CBLId = "",//车百路平台车辆ID                                     
