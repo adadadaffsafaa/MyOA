@@ -500,7 +500,8 @@ namespace JC.Core.Services.AppServices
                 var carType = "";
                 foreach (SelectEntryDto ve in query_A)
                 {
-                    carType = basicEntity.FirstOrDefault(x => x.Id == ve.BasicInformationId).CarType;
+                    if (ve.BasicInformationId.IsNotBlank())
+                        carType = basicEntity.FirstOrDefault(x => x.Id == ve.BasicInformationId).CarType;
                     DataRow row = dt.NewRow();
                     row["费用类型"] = ve.CostType;
                     row["部门"] = ve.DepartmentName;
@@ -530,7 +531,8 @@ namespace JC.Core.Services.AppServices
 
                 foreach (SelectEntryDto ve in query_B)
                 {
-                    carType = basicEntity.FirstOrDefault(x => x.Id == ve.BasicInformationId).CarType;
+                    if (ve.BasicInformationId.IsNotBlank())
+                        carType = basicEntity.FirstOrDefault(x => x.Id == ve.BasicInformationId).CarType;
                     DataRow row = dt.NewRow();
                     row["费用类型"] = ve.CostType;
                     row["部门"] = ve.DepartmentName;
