@@ -153,8 +153,8 @@ namespace JC.Core.Web.Finance.Controllers
                         return Json("存在下次缴费时间为空的数据!");
                     if (basicinformationList.Select(a => a.NextTimePayDate).Distinct().ToList().Count > 1)
                         return Json("存在下次缴费时间不一致的数据!");
-                    if (basicinformationList.Select(a => a.Business).Distinct().ToList().Count > 1)
-                        return Json("存在业务员名称不一致的数据!");
+                    //if (basicinformationList.Select(a => a.Business).Distinct().ToList().Count > 1)
+                    //    return Json("存在业务员名称不一致的数据!");
                 }
                 var result = _servicefeebatchpaymentService.BatchPayment(ids);
                 return Json(result);

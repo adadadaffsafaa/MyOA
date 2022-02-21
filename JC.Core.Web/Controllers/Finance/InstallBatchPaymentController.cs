@@ -172,8 +172,8 @@ namespace JC.Core.Web.Finance.Controllers
                 var InstallAccount = _context.InstallAccount.Where(x => ids.Contains(x.Id)).ToList();
                 if (flag)
                     return Json("存在已回款数据");
-                //if (InstallAccount.Select(a => a.Business).Distinct().ToList().Count > 1)
-                //    return Json("存在业务员名称不一致的数据!");
+                if (InstallAccount.Select(a => a.Business).Distinct().ToList().Count > 1)
+                    return Json("存在业务员名称不一致的数据!");
 
                 var result = _installbatchpaymentService.BatchPayment(ids);
                 return Json(result);
