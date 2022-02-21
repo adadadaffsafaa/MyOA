@@ -360,6 +360,12 @@ namespace JC.Core.Services.AppServices
                     basicInformationEntity.CarNum = entity.CarNum;
                     basicInformationEntity.MotorCade = entity.MotorCade;
                     basicInformationEntity.ModifiedContents = str;
+
+                    basicInformationEntity.OldContent = "ThisTimePayDate：" + basicInformationEntity.ThisTimePayDate + "|NextTimePayDate：" + basicInformationEntity.NextTimePayDate + "|LastPayDate：" + basicInformationEntity.LastPayDate
+                                               + "|MarketFee：" + basicInformationEntity.MarketFee + "|EntryBusinessId：" + basicInformationEntity.EntryBusinessId + "|EntryBusiness：" + basicInformationEntity.EntryBusiness;
+                    basicInformationEntity.ThisTimePayDate = entity.ThisTimePayDate;
+                    basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
+                    basicInformationEntity.LastPayDate = entity.EntryDate;
                 }
 
                 await _commissionService.AddCommissionOnServiceFeeRecords(entity);

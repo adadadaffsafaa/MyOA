@@ -340,14 +340,14 @@ namespace JC.Core.Services.AppServices
                             //realityEntryAmount = realityEntryAmount < 0 ? 0 : realityEntryAmount;
                             //entryAmount -= realityEntryAmount; //entryAmount是批量车的金额合计，每入账一辆车（应收金额_entryAmount），entryAmount会相应减去_entryAmount，直到用完；
                             var serviceFeeRecordsId = Guid.NewGuid().ToString("N");
-                            item.OldContent = "ThisTimePayDate：" + item.ThisTimePayDate + "|NextTimePayDate：" + item.NextTimePayDate + "|LastPayDate：" + item.LastPayDate
-                                               + "|MarketFee：" + item.MarketFee + "|EntryBusinessId：" + item.EntryBusinessId + "|EntryBusiness：" + item.EntryBusiness;
-                            item.ThisTimePayDate = dto.LastTimePayDate;
-                            item.NextTimePayDate = dto.NextTimePayDate;
-                            item.LastPayDate = dto.EntryDate;
-                            item.MarketFee = singleMarketFee;
-                            item.EntryBusinessId = dto.EntryBusinessId;
-                            item.EntryBusiness = dto.EntryBusinessExt;
+                            //item.OldContent = "ThisTimePayDate：" + item.ThisTimePayDate + "|NextTimePayDate：" + item.NextTimePayDate + "|LastPayDate：" + item.LastPayDate
+                            //                   + "|MarketFee：" + item.MarketFee + "|EntryBusinessId：" + item.EntryBusinessId + "|EntryBusiness：" + item.EntryBusiness;
+                            //item.ThisTimePayDate = dto.LastTimePayDate;
+                            //item.NextTimePayDate = dto.NextTimePayDate;
+                            //item.LastPayDate = dto.EntryDate;
+                            //item.MarketFee = singleMarketFee;
+                            //item.EntryBusinessId = dto.EntryBusinessId;
+                            //item.EntryBusiness = dto.EntryBusinessExt;
 
                             _context.ServiceFeeRecords.Add(new ServiceFeeRecordsEntity
                             {
