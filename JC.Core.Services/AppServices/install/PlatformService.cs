@@ -1217,15 +1217,7 @@ namespace JC.Core.Services.AppServices.Install
                 entity.Enclosure = dto.Enclosure;
                 if (dto.CKPTRemarks != null)
                 {
-                    if (entity.CKPTRemarks != null)
-                    {
-                        entity.CKPTRemarks = entity.CKPTRemarks + dto.CKPTRemarks + DateTime.Now + "\r\n";
-                    }
-                    else
-                    {
-                        entity.CKPTRemarks = dto.CKPTRemarks + DateTime.Now + "\r\n";
-                    }
-
+                    entity.CKPTRemarks = dto.CKPTRemarks + DateTime.Now + "\r\n";
                 }
                 var installentity = _context.Install.FirstOrDefault(u => u.Id == entity.InstallID);
                 if (installentity != null)
@@ -1314,7 +1306,7 @@ namespace JC.Core.Services.AppServices.Install
             dto.Enclosure = entity.Enclosure;
             dto.OwnerPhone = entity.OwnerPhone;
             dto.EquipmentModel = entity.EquipmentModel;
-            //dto.CKPTRemarks = entity.CKPTRemarks;
+            dto.CKPTRemarks = entity.CKPTRemarks;
             dto.YNPlatformNameHY = Convert.ToBoolean(entity.YNPlatformNameHY);//是否上货运平台
             dto.CarInfoISComplete = Convert.ToBoolean(entity.CarInfoISComplete);//是否上货运平台
             var installentity = _context.Install.FirstOrDefault(u => u.Id == entity.InstallID);
