@@ -97,22 +97,24 @@
                         @Html.TextBoxFor(m => m.NewAndOldCostomer, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
                         @Html.ValidationMessageFor(m => m.NewAndOldCostomer)
                     </div>
-
+                    <label class="col-sm-2 control-label">设备名称：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.Equipment, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
+                        @Html.ValidationMessageFor(m => m.Equipment)
+                    </div>
                 </div>
                 <div class="form-group" id="NewAccountDIV" style="display:none">
                     <label class="col-sm-2 control-label">车百路账号：</label>
                     <div class="col-sm-3">
                         @Html.TextBoxFor(m => m.NewAccount, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
                         @Html.ValidationMessageFor(m => m.NewAccount)
-
-                    </div>
+                    </div>                  
                 </div>
                 <div class="form-group" id="JoinPlatformDIV" style="display:none">
                     <label class="col-sm-2 control-label">车百路账号：</label>
                     <div class="col-sm-3">
                         @Html.TextBoxFor(m => m.JoinAccount, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
                         @Html.ValidationMessageFor(m => m.JoinAccount)
-
                     </div>
                 </div>
                 <div class="form-group">
@@ -120,7 +122,6 @@
                     <div class="col-sm-3">
                         @Html.TextBoxFor(m => m.SubjectionMotorcade, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7" })
                         @Html.ValidationMessageFor(m => m.SubjectionMotorcade)
-
                     </div>
                     <label class="col-sm-2 control-label">启动车辆联系电话：</label>
                     <div class="col-sm-3">

@@ -1325,6 +1325,7 @@ namespace JC.Core.Services.AppServices.Install
                 dto.VehicleContact = installentity.VehicleContact;
                 dto.PlatformName = installentity.PlatformName;
                 dto.PlatformRequirement = installentity.PlatformRequirement;
+                dto.Equipment = installentity.Equipment;
                 //dto.YNPlatformNameHY = Convert.ToBoolean(installentity.YNPlatformNameHY);//是否上货运平台
 
             }
