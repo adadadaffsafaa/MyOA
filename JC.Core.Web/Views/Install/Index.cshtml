@@ -505,14 +505,14 @@
                 url: '@Url.Action("GetListWithPager")',
                 colNames: ['主键', '查看', '编辑', '派单-结单', '操作记录', '是否查阅', '查阅显示', '数量是否异常', '安装异常', '备货情况', '是否安排安装', '业务负责人', '客户单位', '客户类型', '安装区域', '预计安装时间', '开始安装时间', '计划安装数量', '已安装数量', '跟进历史情况', '下单时间'],
                 colModel: [
-                    { name: 'id', index: 'id', width: 50, key: true, hidden: true, frozen: true },
-                    { name: 'Select', index: 'Select', width: 50, sortable: false, frozen: true},
-                    { name: 'Edit', index: 'Edit', width: 50, sortable: false, frozen: true},
-                    { name: 'DistributeLeaflets', index: 'DistributeLeaflets', width: 75, sortable: false, frozen: true},
-                    { name: 'DataLog', index: 'DataLog', width: 79, sortable: false, frozen: true},
-                    { name: 'ynConsult', index: 'ynConsult', width: 120, hidden: true, frozen: true},
+                    { name: 'id', index: 'id', width: 50, key: true, hidden: true, frozen: false },
+                    { name: 'Select', index: 'Select', width: 50, sortable: false, frozen: false},
+                    { name: 'Edit', index: 'Edit', width: 50, sortable: false, frozen: false},
+                    { name: 'DistributeLeaflets', index: 'DistributeLeaflets', width: 75, sortable: false, frozen: false},
+                    { name: 'DataLog', index: 'DataLog', width: 79, sortable: false, frozen: false},
+                    { name: 'ynConsult', index: 'ynConsult', width: 120, hidden: true, frozen: false},
                     {
-                        name: 'ynConsultText', index: 'ynConsultText', width: 120, sortable: false, formatter: function (value, options, row) {
+                        name: 'ynConsultText', index: 'ynConsultText', width: 120, height: 55, sortable: true, formatter: function (value, options, row) {
                             if (value == "已阅") {
                                 return '<span class="label label-success">' + value + '</span>';
                             } else {
@@ -521,7 +521,7 @@
                         }
                     },
                     {
-                        name: 'numberYNAbnormal', index: 'numberYNAbnormal', width: 100, formatter: function (value, options, row) {
+                        name: 'numberYNAbnormal', index: 'numberYNAbnormal', width: 100, height: 66.5, formatter: function (value, options, row) {
                             if (value == "数量正常") {
                                 return '<span class="label label-success">' + value + '</span>';
                             } else {
@@ -530,7 +530,7 @@
                         }
                     },
                     {
-                        name: 'installAbnormal', index: 'installAbnormal', width: 80,
+                        name: 'installAbnormal', index: 'installAbnormal', width: 80, height: 66.5,
                         formatter: function (value, options, row) {
                             if (value == "是") {
                                 return '<span class="label label-warning pointer error">'+ value +'</span>';
@@ -541,18 +541,18 @@
                             }
                         }
                     },
-                    { name: 'isStock', index: 'isStock', width: 80 },
-                    { name: 'isdistributeLeaflets', index: 'isdistributeLeaflets', width: 120 },
-                    { name: 'bussiness', index: 'bussiness', width: 80 },
-                    { name: 'costomerunit', index: 'costomerunit', width: 80 },
-                    { name: 'costomerType', index: 'costomerType', width: 80 },
-                    { name: 'installArea', index: 'installArea', width: 80 },
-                    { name: 'plannedInstallationTimeString', index: 'plannedInstallationTimeString', width: 120 },
-                    { name: 'startInstallationTimestring', index: 'startInstallationTimestring', width: 120 },
-                    { name: 'planInstalledQuantity', index: 'planInstalledQuantity', width: 120 },
-                    { name: 'installedQuantity', index: 'installedQuantity', width: 120 },
-                    { name: 'historicalfollowup', index: 'historicalfollowup', width: 120 },
-                    { name: 'ordertimestring', index: 'ordertimestring', width: 120 }
+                    { name: 'isStock', index: 'isStock', width: 80, height: 66.5,},
+                    { name: 'isdistributeLeaflets', index: 'isdistributeLeaflets', width: 120, height: 66.5, },
+                    { name: 'bussiness', index: 'bussiness', width: 80, height: 66.5, },
+                    { name: 'costomerunit', index: 'costomerunit', width: 80, height: 66.5, },
+                    { name: 'costomerType', index: 'costomerType', width: 80, height: 66.5, },
+                    { name: 'installArea', index: 'installArea', width: 80, height: 66.5, },
+                    { name: 'plannedInstallationTimeString', index: 'plannedInstallationTimeString', width: 120, height: 66.5,},
+                    { name: 'startInstallationTimestring', index: 'startInstallationTimestring', width: 120, height: 66.5, },
+                    { name: 'planInstalledQuantity', index: 'planInstalledQuantity', width: 120, height: 66.5, },
+                    { name: 'installedQuantity', index: 'installedQuantity', width: 120, height: 66.5, },
+                    { name: 'historicalfollowup', index: 'historicalfollowup', width: 120, height: 66.5, },
+                    { name: 'ordertimestring', index: 'ordertimestring', width: 120, height: 66.5, }
                 ],
 
 
@@ -612,7 +612,7 @@
                         jQuery("#table_list").jqGrid('setRowData', ids[i], { DataLog: datalog });
                         jQuery("#table_list").jqGrid('setRowData', ids[i], { DistributeLeaflets: distributeLeaflets });
                         //冻结列
-                        jQuery("#table_list").setRowData(ids[i], false, { height: 55 });
+                        jQuery("#table_list").setRowData(ids[i], false, { height: 66.5 });
 
                     }
 
