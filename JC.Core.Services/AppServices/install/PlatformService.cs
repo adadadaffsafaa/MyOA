@@ -546,7 +546,7 @@ namespace JC.Core.Services.AppServices.Install
         {
             //List<InstallCKSIMInfoDto> queryProcessed = null; //获取已处理数据
 
-            IEnumerable<InstallCKSIMInfoDto> queryProcessed = null; //获取已处理数据
+            IEnumerable<InstallCKSIMInfoDto> queryProcessed = null; //获取未处理数据
 
             var installList = await _context.Install.Where(x => !x.IsDeleted && x.OnThePlatform == "是").ToListAsync();
             var cksimnfoList = await _context.CKSIMInfo.Where(x => !x.IsDeleted && x.XTYNExamine == "已审核" && x.CarInfoISComplete == true).ToListAsync();
@@ -582,11 +582,12 @@ namespace JC.Core.Services.AppServices.Install
 
             if (filters.Treatment == "已处理" || filters.Treatment == "未处理")
             {
-                queryProcessed = query.Where(x => x.YNPlatformNameHY == true && x.YNPlatform == "是" && x.PlatformName.Contains("货运平台"));
+                //queryProcessed = query.Where(x => x.YNPlatformNameHY == true && x.YNPlatform == "是" && x.PlatformName.Contains("货运平台"));
+                queryProcessed = query.Where(x => x.YNPlatformNameHY == false && x.PlatformName.Contains("货运平台"));
 
-                if (filters.Treatment == "已处理")
+                if (filters.Treatment == "未处理")
                     query = queryProcessed;
-                else if (filters.Treatment == "未处理")
+                else if (filters.Treatment == "已处理")
                 {
                     query = query.Except(queryProcessed, new InstallCKSIMInfoDtoComparer()); //获取queryAll和queryProcessed的差集，即queryAll中存在，queryProcessed中不存在
                 }
