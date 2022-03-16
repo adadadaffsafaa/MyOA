@@ -2016,6 +2016,19 @@ namespace JC.Core.Services.AppServices.Install
             //默认显示未结单数据
             var query = _context.Install.Where(item => !item.IsDeleted && item.Iscomplete != "是");
 
+            if (filters.VehicleOwnerTel.IsNotBlank())
+            {
+                var InstallID = (from c in _context.CKSIMInfo where !c.IsDeleted && c.VehicleUserPhone == filters.VehicleOwnerTel select c.InstallID).ToArray();
+                if (InstallID == null || InstallID.Length == 0)
+                {
+                    query = query.Where(x => x.VehicleOwnerTel.Contains(filters.VehicleOwnerTel));
+                }
+                else
+                {
+                    query = query.Where(x => InstallID.Contains(x.Id));
+                }
+                
+            }
             if (filters.keywords.IsNotBlank())
             {
                 query = query.Where(x => x.Id.Contains(filters.keywords));

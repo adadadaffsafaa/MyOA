@@ -145,5 +145,10 @@ namespace JC.Core.Models.Filters.CKSIMInfo
         /// </summary>
         public string Treatment { get; set; }
 
+        /// <summary>
+        /// 安装联系电话
+        /// </summary>
+        public string vehicleOwnerTel { get; set; }
+
     }
 }

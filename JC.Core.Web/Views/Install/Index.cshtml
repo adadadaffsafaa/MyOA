@@ -132,6 +132,8 @@
                             <option value="否">否</option>
                         </select>
                     </td>
+                    <td align="right"> 安装联系电话：</td>
+                    <td><input style="background-color: #ffffff;width:150px" id="vehicleOwnerTel" name="vehicleOwnerTel" type="text" class="input form-control" placeholder="" /></td>
                     <td>
                         <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
                     </td>
@@ -400,6 +402,7 @@
                 framenumber: $("#framenumber").val(),
                 iscomplete: $("#iscomplete").val(),
                 installAbnormal: $("#installAbnormal").val(),
+                vehicleOwnerTel: $("#vehicleOwnerTel").val(),
             };
             XPage.Search(json);
             common.calculateSum('Install', json);

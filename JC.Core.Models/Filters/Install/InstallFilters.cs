@@ -147,6 +147,11 @@ namespace JC.Core.Models.Filters.Install
         /// </summary>
         public string Iscomplete { get; set; }
 
+        /// <summary>
+        /// 安联系电话
+        /// </summary>
+        public string VehicleOwnerTel { get; set; }
+
 
     }
 }

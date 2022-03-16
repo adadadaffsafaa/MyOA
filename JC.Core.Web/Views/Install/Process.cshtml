@@ -246,11 +246,11 @@
                     <button id="btnprocess" type="button" class="btn btn-info" onclick="processModel()"><img src="~/images/tianjia.png">批量派单</button>
                     <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
                     @*<button id="btnprocess" type="button" class="btn btn-info" onclick="processModel()"><img src="~/images/tianjia.png">批量审核</button>
-                <button id="btnprocess" type="button" class="btn btn-info" onclick="processModel()"><img src="~/images/tianjia.png">批量取消审核</button>*@
+                    <button id="btnprocess" type="button" class="btn btn-info" onclick="processModel()"><img src="~/images/tianjia.png">批量取消审核</button>*@
                     <font style="color:#f00"><b>批量的都是可以单选和多选</b></font>
-
+                    <font style="color:#f00"><b>详情用于查看该车辆的设备信息</b></font>
                 </div>
-                <font style="color:#f00"><b>详情用于查看该车辆的设备信息</b></font>
+               
                 <!--列表搜索条件-->
                 <div id="SelectDiv" style="display: none;">
                     <table>
@@ -296,6 +296,8 @@
                             </td>
                             <td style="text-align:center"> 至</td>
                             <td><input id="installTime_end" type="text" style="width:150px" class="input form-control" /></td>
+                            <td align="right"> 安装联系电话：</td>
+                            <td><input style="width:150px;" id="vehicleOwnerTel" name="vehicleOwnerTel" type="text" class="input form-control" placeholder="" /></td>
                             <td>
                                 <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
                             </td>
@@ -459,6 +461,7 @@
                 carNum: $("#carNum").val(),
                 installTime: $("#installTime").val(),
                 installTime_end: $("#installTime_end").val(),
+                vehicleOwnerTel: $("#vehicleOwnerTel").val(),
 
             };
             XPage.Search(json);
@@ -797,7 +800,7 @@
             var config = {
                 title: '协调-派单单列表',
                 url: "/StoreHouse/GetListWithPager_process?id=" + ID,
-                colNames: ['主键', '补全信息', '操作记录', '派单', '安装-审核', '是否上货运值', '是否上货运', '协调是否派单', '是否完成安装', '技术是否结单', '协调是否审核', '车辆资料是否齐全', '安装级别', '旧车牌', '佳创号/车牌', 'ID', 'SIM', '项目负责人', '项目组员', '安装人', '实际安装时间', '技术结单日期', '异常登记', '技术备注'],
+                colNames: ['主键', '补全信息', '操作记录', '派单', '安装-审核', '是否上货运值', '是否上货运', '协调是否派单', '是否完成安装', '技术是否结单', '协调是否审核', '车辆资料是否齐全', '安装级别', '旧车牌', '佳创号/车牌', 'ID', 'SIM', '项目负责人', '项目组员', '安装人', '实际安装时间', '技术结单日期', '异常登记', '安装联系电话', '技术备注'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Edit', index: 'Edit', width: 80, sortable: false },
@@ -838,6 +841,7 @@
                     { name: 'installTimestring', index: 'installTimestring', width: 120 },
                     { name: 'jfCompleteTimestring', index: 'jfCompleteTimestring', width: 120 },
                     { name: 'abnormalRegister', index: 'abnormalRegister', width: 120 },
+                    { name: 'vehicleUserPhone', index: 'vehicleUserPhone', width: 120 },
                     { name: 'jfRemarks', index: 'jfRemarks', width: 240 }
 
 

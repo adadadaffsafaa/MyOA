@@ -360,7 +360,10 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             if (id != null)
             { query = _context.CKSIMInfo.Where(item => item.InstallID == id && !item.IsDeleted); }
 
-
+            if (filters.vehicleOwnerTel.IsNotBlank())
+            {
+                query = query.Where(x => x.VehicleUserPhone.Contains(filters.vehicleOwnerTel));
+            }
             if (filters.keywords.IsNotBlank())
             {
                 query = query.Where(x => x.Id.Contains(filters.keywords));
@@ -488,6 +491,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                     YNPlatformNameHYText = x.YNPlatformNameHY,//是否上货运文本
                     UsedCar = x.UsedCar,//旧车牌
                     OwnerPhone = x.OwnerPhone,//车主实名认证电话
+                    vehicleUserPhone = x.VehicleUserPhone,//安装联系电话
 
                 }).PagingAsync(filters.page, filters.rows);
             }
@@ -542,6 +546,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                         YNPlatformNameHYText = x.YNPlatformNameHY,//是否上货运文本
                         UsedCar = x.UsedCar,//旧车牌
                         OwnerPhone = x.OwnerPhone,//车主实名认证电话
+                        vehicleUserPhone = x.VehicleUserPhone,//安装联系电话
 
                     }).PagingAsync(filters.page, filters.rows);
                 }
@@ -594,6 +599,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                         YNPlatformNameHYText = x.YNPlatformNameHY,//是否上货运文本
                         UsedCar = x.UsedCar,//旧车牌
                         OwnerPhone = x.OwnerPhone,//车主实名认证电话
+                        vehicleUserPhone = x.VehicleUserPhone,//安装联系电话
 
                     }).PagingAsync(filters.page, filters.rows);
                 }
