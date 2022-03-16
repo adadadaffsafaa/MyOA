@@ -2018,7 +2018,7 @@ namespace JC.Core.Services.AppServices.Install
 
             if (filters.VehicleOwnerTel.IsNotBlank())
             {
-                var InstallID = (from c in _context.CKSIMInfo where !c.IsDeleted && c.VehicleUserPhone == filters.VehicleOwnerTel select c.InstallID).ToArray();
+                var InstallID = (from c in _context.CKSIMInfo where !c.IsDeleted && c.VehicleUserPhone.Contains(filters.VehicleOwnerTel) select c.InstallID).ToArray();
                 if (InstallID == null || InstallID.Length == 0)
                 {
                     query = query.Where(x => x.VehicleOwnerTel.Contains(filters.VehicleOwnerTel));
@@ -2035,18 +2035,18 @@ namespace JC.Core.Services.AppServices.Install
             }
             if (filters.carNum.IsNotBlank())
             {
-                var CKSIMInfo_InstallID = (from c in _context.CKSIMInfo where !c.IsDeleted && c.CarNum == filters.carNum select c.InstallID).ToArray();
+                var CKSIMInfo_InstallID = (from c in _context.CKSIMInfo where !c.IsDeleted && c.CarNum.Contains(filters.carNum) select c.InstallID).ToArray();
                 query = query.Where(x => CKSIMInfo_InstallID.Contains(x.Id));
             }
             if (filters.equipmentID.IsNotBlank())
             {
-                var CKSIMInfo_InstallID1 = (from c in _context.CKSIMInfo where !c.IsDeleted && c.EquipmentID == filters.equipmentID select c.InstallID).ToArray();
+                var CKSIMInfo_InstallID1 = (from c in _context.CKSIMInfo where !c.IsDeleted && c.EquipmentID.Contains(filters.equipmentID) select c.InstallID).ToArray();
                 query = query.Where(x => CKSIMInfo_InstallID1.Contains(x.Id));
 
             }
             if (filters.FrameNumber.IsNotBlank())
             {
-                var CKSIMInfo_InstallID2 = (from c in _context.CKSIMInfo where !c.IsDeleted && c.FrameNumber == filters.FrameNumber select c.InstallID).ToArray();
+                var CKSIMInfo_InstallID2 = (from c in _context.CKSIMInfo where !c.IsDeleted && c.FrameNumber.Contains(filters.FrameNumber) select c.InstallID).ToArray();
 
                 query = query.Where(x => CKSIMInfo_InstallID2.Contains(x.Id));
 
