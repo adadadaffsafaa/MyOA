@@ -93,24 +93,19 @@ namespace JC.Core.Web.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Description("安装跟进-仓库操作处理")]
-        public async Task<IActionResult> Process(InstallUpdateDto dto)
+        public async Task<IActionResult> Process(InstallDto dto)
         {
             var username = User.Identity.GetLoginUserName();
 
-            var EntityInstall = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.Id);
+            if (ModelState.IsValid)
+            {
+                var result = await _storeHouseService.Process(dto,username);
 
-            //操作人
-            EntityInstall.Updater = username;
-            //操作时间
-            EntityInstall.UpdateTime = DateTime.Now;
+                return RedirectToAction("Index", "CloseWindows");
+            }
 
-            //只修改备货状态
-            EntityInstall.IsStock = dto.IsStock;
-
-            var str = await _context.SaveChangesAsync() > 0;
-
-
-            return RedirectToAction("Index", "CloseWindows");
+            return View(dto);
+        
         }
 
 

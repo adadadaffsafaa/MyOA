@@ -688,12 +688,6 @@ namespace JC.Core.Models
 		public string Enclosure { get; set; }
 
 		/// <summary>
-		/// 平台备注
-		/// </summary>
-		[Display(Name = "平台备注")]
-		public string CKPTRemarks { get; set; }
-
-		/// <summary>
 		/// 车辆资料是否齐全
 		/// </summary>
 		[Display(Name = "车辆资料是否齐全")]

@@ -372,20 +372,39 @@ namespace JC.Core.Services.AppServices.Install
         }
 
         /// <summary>
-        /// 更新
+        /// 更新（仓库处理操作）
         /// </summary>
         /// <param name="dto">模型</param>
         /// <returns></returns>
         public async Task<bool> Process(InstallDto dto, string username)
         {
-            var entity = _context.Install.FirstOrDefault(u => u.Id == dto.Id);
-            //var userid = User.Identity.GetLoginUserId();
+            var Installentity = await _context.Install.FirstOrDefaultAsync(u => u.Id == dto.Id);
+            var CKSIMInfoentity = await _context.CKSIMInfo.FirstOrDefaultAsync(u => u.InstallID == dto.Id);
 
-            entity.CKRemarks = dto.CKRemarks;
+            /*由于安装管理（Install表）是“协调”使用，而仓库处理（CKSIMInfo表）是由“仓库”使用,
+             然仓库处理时会操作Install表的IsStock字段（未备齐、未备货、已备齐）所以操作人处理如下：*/
+            //操作人
+            if(Installentity.Updater != null)
+            {
+                Installentity.Updater = Installentity.Updater + username + DateTime.Now + "\r\n";
+            }
+            else
+            {
+                Installentity.Updater = username + "\r\n";
+            }
+            CKSIMInfoentity.Updater = username;
 
-
-
-
+            //操作时间
+            Installentity.UpdateTime = DateTime.Now;
+            CKSIMInfoentity.UpdateTime = DateTime.Now;
+            //修改备货状态
+            Installentity.IsStock = dto.IsStock;
+            //由于Install表和CKSIMInfo表都“仓库备注”字段，所以仓库处理时则修改两张表
+            if (dto.CKRemarks != null)
+            {
+                Installentity.CKRemarks = dto.CKRemarks + DateTime.Now + "\r\n";
+                CKSIMInfoentity.CKPTRemarks = dto.CKRemarks + DateTime.Now + "\r\n";
+            }
             return await _context.SaveChangesAsync() > 0;
         }
 

@@ -376,10 +376,7 @@ namespace JC.Core.Web.Controllers
                 dto.YNTechnologyScenevalue = "否";
             }
 
-
-
             return View(dto);
-
 
         }
         /// <summary>
@@ -399,13 +396,8 @@ namespace JC.Core.Web.Controllers
 
                 return Json(result);
             }
-            
-            
-
-
 
             return View(dto);
-
 
         }
 
@@ -585,12 +577,12 @@ namespace JC.Core.Web.Controllers
         [Description("协调派单-处理页面")]
         public async Task<IActionResult> Process(string id)
         {
-            var dto = await _InstallService.FindAsync(id);
+            var dto = await _InstallService.FindAsynctoUpdateDto(id);
 
-            var model = _mapper.Map<InstallDto, InstallUpdateDto>(dto);
-            ViewBag.EditID = model.Id;
+            //var model = _mapper.Map<InstallDto, InstallUpdateDto>(dto);
+            //ViewBag.EditID = model.Id;
 
-            return View(model);
+            return View(dto);
         }
 
         

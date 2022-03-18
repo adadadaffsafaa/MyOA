@@ -441,9 +441,9 @@ namespace JC.Core.Data.Entity.XJData
         public string VehicleUserPhone { get; set; }
 
         /// <summary>
-        /// 平台备注
+        /// 仓库备注
         /// </summary>
-        [Description("车辆平台备注")]
+        [Description("仓库备注")]
         public string CKPTRemarks { get; set; }
 
 

@@ -1756,14 +1756,38 @@ namespace JC.Core.Services.AppServices.Install
             return resultStr;
         }
 
-            /// <summary>
-            /// 根据主键查询模型
-            /// </summary>
-            /// <param name="id">主键</param>
-            /// <returns></returns>
-            public async Task<InstallDto> FindAsync(string id)
+        /// <summary>
+        /// 安装页面派单功能根据主键查询模型
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<InstallUpdateDto> FindAsynctoUpdateDto(string id)
+        {
+            var Installentity = await _context.Install.FirstOrDefaultAsync(x => x.Id == id);
+            var CKSIMInfoentity = await _context.CKSIMInfo.FirstOrDefaultAsync(x => x.InstallID == id);
+            if (CKSIMInfoentity != null)
+            {
+                Installentity.CKRemarks = CKSIMInfoentity.CKPTRemarks;
+            }
+            var dto = _mapper.Map<InstallEntity, InstallUpdateDto>(Installentity);
+            dto.PlannedInstallationTimeString = Installentity.PlannedInstallationTime != null ? Convert.ToDateTime(Installentity.PlannedInstallationTime).ToString("yyyy-MM-dd") : "";
+
+            return dto;
+        }
+
+        /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        public async Task<InstallDto> FindAsync(string id)
         {
             var entity = await _context.Install.FirstOrDefaultAsync(u => u.Id == id);
+            var CKSIMInfoentity = await _context.CKSIMInfo.FirstOrDefaultAsync(x => x.InstallID == id);
+            if (CKSIMInfoentity != null)
+            {
+                entity.CKRemarks = CKSIMInfoentity.CKPTRemarks;
+            }
             var dto = _mapper.Map<InstallEntity, InstallDto>(entity);
             dto.PlannedInstallationTimeString = entity.PlannedInstallationTime != null ? Convert.ToDateTime(entity.PlannedInstallationTime).ToString("yyyy-MM-dd") : "";
 
@@ -2769,5 +2793,7 @@ namespace JC.Core.Services.AppServices.Install
             }
             return await _context.SaveChangesAsync() > 0;
         }
+
+       
     }
 }

@@ -49,6 +49,13 @@ namespace JC.Core.Interfaces.Install
         Task<InstallDto> FindAsync(string id);
 
         /// <summary>
+        /// 安装页面派单功能根据主键查询模型
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        Task<InstallUpdateDto> FindAsynctoUpdateDto(string id);
+
+        /// <summary>
         /// 协调审核
         /// </summary>
         /// <param name="id">主键</param>

@@ -63,7 +63,7 @@ namespace JC.Core.Interfaces.Install
         Task<PagedResult<InstallDto>> SearchAsyncKB(InstallFilters filters);
 
         /// <summary>
-        /// 更新
+        /// 更新(仓库处理操作)
         /// </summary>
         /// <param name="dto">模型</param>
         /// <returns></returns>

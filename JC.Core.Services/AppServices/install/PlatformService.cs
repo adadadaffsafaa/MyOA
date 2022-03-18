@@ -567,7 +567,7 @@ namespace JC.Core.Services.AppServices.Install
                             JoinAccount = i.NewAndOldCostomer == "老客户" ? i.JoinAccount : i.NewAccount,
                             PlatformName = i.PlatformName == null ? "" : i.PlatformName.Replace(",", "\r\n"),
                             PlatformRequirement = i.PlatformRequirement,
-                            CKPTRemarks = c.CKPTRemarks,
+                            PTRemarks = i.PTRemarks,
                             PtCompleteTime = c.PtCompleteTime,
                             ShCompleteTime = c.ShCompleteTime,
                             PtCompleteTimestring = c.PtCompleteTime != null ? Convert.ToDateTime(c.PtCompleteTime).ToString("yyyy-MM-dd") : "",
@@ -788,7 +788,7 @@ namespace JC.Core.Services.AppServices.Install
 
                                     //d.PlatformName = entiy.PlatformName;
                                     d.PlatformRequirement = entiy.PlatformRequirement;
-                                    d.CKPTRemarks = plannameentity.CKPTRemarks;
+                                    d.PTRemarks = entiy.PTRemarks;
                                     d.PtCompleteTimestring = plannameentity.PtCompleteTime != null ? Convert.ToDateTime(plannameentity.PtCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.ShCompleteTimestring = plannameentity.ShCompleteTime != null ? Convert.ToDateTime(plannameentity.ShCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.InstallID = plannameentity.InstallID;
@@ -838,7 +838,7 @@ namespace JC.Core.Services.AppServices.Install
 
                                     }
                                     d.PlatformRequirement = entiy.PlatformRequirement;
-                                    d.CKPTRemarks = plannameentity.CKPTRemarks;
+                                    d.PTRemarks = entiy.PTRemarks;
                                     d.PtCompleteTimestring = plannameentity.PtCompleteTime != null ? Convert.ToDateTime(plannameentity.PtCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.ShCompleteTimestring = plannameentity.ShCompleteTime != null ? Convert.ToDateTime(plannameentity.ShCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.InstallID = plannameentity.InstallID;
@@ -891,7 +891,7 @@ namespace JC.Core.Services.AppServices.Install
 
                                     }
                                     d.PlatformRequirement = entiy.PlatformRequirement;
-                                    d.CKPTRemarks = plannameentity.CKPTRemarks;
+                                    d.PTRemarks = entiy.PTRemarks;
                                     d.PtCompleteTimestring = plannameentity.PtCompleteTime != null ? Convert.ToDateTime(plannameentity.PtCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.ShCompleteTimestring = plannameentity.ShCompleteTime != null ? Convert.ToDateTime(plannameentity.ShCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.InstallID = plannameentity.InstallID;
@@ -941,7 +941,7 @@ namespace JC.Core.Services.AppServices.Install
 
                                     }
                                     d.PlatformRequirement = entiy.PlatformRequirement;
-                                    d.CKPTRemarks = plannameentity.CKPTRemarks;
+                                    d.PTRemarks = entiy.PTRemarks;
                                     d.PtCompleteTimestring = plannameentity.PtCompleteTime != null ? Convert.ToDateTime(plannameentity.PtCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.ShCompleteTimestring = plannameentity.ShCompleteTime != null ? Convert.ToDateTime(plannameentity.ShCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.InstallID = plannameentity.InstallID;
@@ -1000,7 +1000,7 @@ namespace JC.Core.Services.AppServices.Install
 
                                     }
                                     d.PlatformRequirement = entiy.PlatformRequirement;
-                                    d.CKPTRemarks = plannameentity.CKPTRemarks;
+                                    d.PTRemarks = entiy.PTRemarks;
                                     d.PtCompleteTimestring = plannameentity.PtCompleteTime != null ? Convert.ToDateTime(plannameentity.PtCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.ShCompleteTimestring = plannameentity.ShCompleteTime != null ? Convert.ToDateTime(plannameentity.ShCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.InstallID = plannameentity.InstallID;
@@ -1050,7 +1050,7 @@ namespace JC.Core.Services.AppServices.Install
 
                                     }
                                     d.PlatformRequirement = entiy.PlatformRequirement;
-                                    d.CKPTRemarks = plannameentity.CKPTRemarks;
+                                    d.PTRemarks = entiy.PTRemarks;
                                     d.PtCompleteTimestring = plannameentity.PtCompleteTime != null ? Convert.ToDateTime(plannameentity.PtCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.ShCompleteTimestring = plannameentity.ShCompleteTime != null ? Convert.ToDateTime(plannameentity.ShCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.InstallID = plannameentity.InstallID;
@@ -1106,7 +1106,7 @@ namespace JC.Core.Services.AppServices.Install
 
                                     }
                                     d.PlatformRequirement = entiy.PlatformRequirement;
-                                    d.CKPTRemarks = plannameentity.CKPTRemarks;
+                                    d.PTRemarks = entiy.PTRemarks;
                                     d.PtCompleteTimestring = plannameentity.PtCompleteTime != null ? Convert.ToDateTime(plannameentity.PtCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.ShCompleteTimestring = plannameentity.ShCompleteTime != null ? Convert.ToDateTime(plannameentity.ShCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.InstallID = plannameentity.InstallID;
@@ -1157,7 +1157,7 @@ namespace JC.Core.Services.AppServices.Install
 
                                     }
                                     d.PlatformRequirement = entiy.PlatformRequirement;
-                                    d.CKPTRemarks = plannameentity.CKPTRemarks;
+                                    d.PTRemarks = entiy.PTRemarks;
                                     d.PtCompleteTimestring = plannameentity.PtCompleteTime != null ? Convert.ToDateTime(plannameentity.PtCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.ShCompleteTimestring = plannameentity.ShCompleteTime != null ? Convert.ToDateTime(plannameentity.ShCompleteTime).ToString("yyyy-MM-dd") : "";
                                     d.InstallID = plannameentity.InstallID;
@@ -1216,52 +1216,36 @@ namespace JC.Core.Services.AppServices.Install
                 entity.YNPlatformNameHY = dto.YNPlatformNameHY;//是否上货运
                 entity.OwnerPhone = dto.OwnerPhone;
                 entity.Enclosure = dto.Enclosure;
-                if (dto.CKPTRemarks != null)
-                {
-                    entity.CKPTRemarks = dto.CKPTRemarks + DateTime.Now + "\r\n";
-                }
                 var installentity = _context.Install.FirstOrDefault(u => u.Id == entity.InstallID);
                 if (installentity != null)
                 {
-
-                    //if (dto.PTRemarks != null)
-                    //{
-                    //    if (installentity.PTRemarks != null)
-                    //    {
-                    //        installentity.PTRemarks = installentity.PTRemarks + "\r\n" + dto.PTRemarks + "-" + dto.PtOperator + "-" + DateTime.Now;
-                    //    }
-                    //    else
-                    //    {
-                    //        installentity.PTRemarks = dto.PTRemarks + "-" + dto.PtOperator + "-" + DateTime.Now;
-                    //    }
-                    //}
-
-                    if (installentity.PtStartTime == null)
+                    installentity.PtStartTime = DateTime.Now;
+                    if (dto.PTRemarks != null)
                     {
-                        installentity.PtStartTime = DateTime.Now;
+                        installentity.PTRemarks = dto.PTRemarks + "-" + dto.PtOperator + "-" + DateTime.Now + "\r\n";
                     }
-                    //var entitys = _context.CKSIMInfo.Where(u => u.InstallID == installentity.Id);
-                    //int i = 0;
-                    //foreach (var cksiminfo in entitys)
-                    //{
-                    //    if (cksiminfo.YNPlatform != "否")
-                    //    {
-                    //        i++;
-                    //    }
+/*                    var entitys = _context.CKSIMInfo.Where(u => u.InstallID == installentity.Id);
+                    int i = 0;
+                    foreach (var cksiminfo in entitys)
+                    {
+                        if (cksiminfo.YNPlatform != "否")
+                        {
+                            i++;
+                        }
 
-                    //}
-                    //if (i == 0)
-                    //{
-                    //    installentity.OnThePlatform = "未处理";
-                    //}
-                    //else if (i > 0 && i < entitys.Count())
-                    //{
-                    //    installentity.OnThePlatform = "处理部分";
-                    //}
-                    //else
-                    //{
-                    //    installentity.OnThePlatform = "已处理";
-                    //}
+                    }
+                    if (i == 0)
+                    {
+                        installentity.OnThePlatform = "未处理";
+                    }
+                    else if (i > 0 && i < entitys.Count())
+                    {
+                        installentity.OnThePlatform = "处理部分";
+                    }
+                    else
+                    {
+                        installentity.OnThePlatform = "已处理";
+                    }*/
 
 
                 }
@@ -1307,7 +1291,6 @@ namespace JC.Core.Services.AppServices.Install
             dto.Enclosure = entity.Enclosure;
             dto.OwnerPhone = entity.OwnerPhone;
             dto.EquipmentModel = entity.EquipmentModel;
-            dto.CKPTRemarks = entity.CKPTRemarks;
             dto.YNPlatformNameHY = Convert.ToBoolean(entity.YNPlatformNameHY);//是否上货运平台
             dto.CarInfoISComplete = Convert.ToBoolean(entity.CarInfoISComplete);//是否上货运平台
             var installentity = _context.Install.FirstOrDefault(u => u.Id == entity.InstallID);
@@ -1327,6 +1310,7 @@ namespace JC.Core.Services.AppServices.Install
                 dto.PlatformName = installentity.PlatformName;
                 dto.PlatformRequirement = installentity.PlatformRequirement;
                 dto.Equipment = installentity.Equipment;
+                dto.PTRemarks = installentity.PTRemarks;//平台备注
                 //dto.YNPlatformNameHY = Convert.ToBoolean(installentity.YNPlatformNameHY);//是否上货运平台
 
             }
