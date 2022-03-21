@@ -172,7 +172,7 @@
             var filters = new Object();
             filters.bussiness = $("#bussiness").val();
             filters.costomerunit = $("#costomerunit").val();
-            filters.equipment = $("#equipment").val();
+            filters.equipment = $("#equipment").find("option:selected").text();
             filters.equipmentID = $("#equipmentID").val();
             filters.frameNumber = $("#frameNumber").val();
             filters.carNum = $("#carNum").val();
@@ -319,7 +319,7 @@
                 keywords: $("#txtSearchKey").val(),
                 bussiness: $("#bussiness").val(),
                 costomerunit: $("#costomerunit").val(),
-                equipment: $("#equipment").val(),
+                equipment: $("#equipment").find("option:selected").text(),
                 equipmentID: $("#equipmentID").val(),
                 frameNumber: $("#frameNumber").val(),
                 carNum: $("#carNum").val(),
