@@ -427,7 +427,7 @@ namespace JC.Core.Services.AppServices.Sys
                 FilterRules filterRules = new FilterRules
                 {
                     field = "MOBILE_ID",
-                    op = "equal",
+                    op = "contains",
                     value = cxcarfilters.SimId
                 };
                 filterRulesList.Add(filterRules);
@@ -438,7 +438,7 @@ namespace JC.Core.Services.AppServices.Sys
                 FilterRules filterRules = new FilterRules
                 {
                     field = "SIM_ID",
-                    op = "equal",
+                    op = "contains",
                     value = cxcarfilters.TerminalId
                 };
                 filterRulesList.Add(filterRules);
@@ -521,7 +521,7 @@ namespace JC.Core.Services.AppServices.Sys
                                 Id = terminalsModel.TERMINALS_ID.ToString(),
                                 //TerminalID = terminals == null ? "" : terminals.TERMINALS_ID.ToString(),//终端ID
                                 TerminalID = terminals == null ? "" : terminals.SIM_ID.ToString(),//终端ID
-                                SimID = terminals == null ? "" : terminals.MOBILE_ID.ToString(),//Sim卡号
+                                SimID = terminals.MOBILE_ID == null ? "" : terminals.MOBILE_ID.ToString(),//Sim卡号
                                 CarNum = terminals == null ? "" : terminals.DISPLAY_NAME.ToString(),//车牌号
                                 CarNumber = terminals == null ? "" : (terminals.SELF_MADE_NUMBER ?? ""),
                                 CUSTOMER_ID = terminalsModel.CUSTOMER_ID.ToString(),
