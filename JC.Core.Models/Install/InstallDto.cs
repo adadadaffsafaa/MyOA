@@ -479,13 +479,13 @@ namespace JC.Core.Models
 		/// 是否查阅
 		/// </summary>
 		[Display(Name = "是否查阅")]
-		public string YNConsult { get; set; }
+		public string YnConsult { get; set; }
 
 		/// <summary>
 		/// 查阅显示
 		/// </summary>
 		[Display(Name = "查阅显示")]
-		public string YNConsultText { get; set; }
+		public string YnConsultText { get; set; }
 		
 		/// <summary>
 		/// 是否解锁编辑

@@ -2017,11 +2017,11 @@ namespace JC.Core.Services.AppServices.Install
                     querySelect = querySelect.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
                 }
             }
-            querySelect = querySelect.Skip(skip).Take(filters.rows).ToList();
+            //querySelect = querySelect.Skip(skip).Take(filters.rows).ToList();
             return new PagedResult<InstallDto>
             {
-                rows = querySelect.ToList(),
-                records = queryList.Count(),
+                rows = querySelect.Skip(skip).Take(filters.rows).ToList(),
+                records = querySelect.Count(),
                 page = filters.page,
                 pagesize = filters.rows
             };
@@ -2210,8 +2210,8 @@ namespace JC.Core.Services.AppServices.Install
                 Updater = x.Updater,
                 UpdateTime = x.UpdateTime,
                 IsDeleted = x.IsDeleted,
-                YNConsult = x.YNConsult,//是否已阅
-                YNConsultText = x.YNConsult,//查阅显示
+                YnConsult = x.YNConsult,//是否已阅
+                YnConsultText = x.YNConsult,//查阅显示
                 YNUnlocking = x.YNUnlocking,//是否解锁
                 NumberYNAbnormal = x.NumberYNAbnormal,//数量是否异常
                 InstallAbnormal=x.InstallAbnormal//安装是否异常
@@ -2392,8 +2392,8 @@ namespace JC.Core.Services.AppServices.Install
                     Updater = x.Updater,
                     UpdateTime = x.UpdateTime,
                     IsDeleted = x.IsDeleted,
-                    YNConsult = x.YNConsult,//是否已阅
-                    YNConsultText = x.YNConsult,//查阅显示
+                    YnConsult = x.YNConsult,//是否已阅
+                    YnConsultText = x.YNConsult,//查阅显示
                     YNUnlocking = x.YNUnlocking,//是否解锁
                     NumberYNAbnormal = x.NumberYNAbnormal,//数量是否异常
 
@@ -2461,8 +2461,8 @@ namespace JC.Core.Services.AppServices.Install
                         Updater = x.Updater,
                         UpdateTime = x.UpdateTime,
                         IsDeleted = x.IsDeleted,
-                        YNConsult = x.YNConsult,//是否已阅
-                        YNConsultText = x.YNConsult,//查阅显示
+                        YnConsult = x.YNConsult,//是否已阅
+                        YnConsultText = x.YNConsult,//查阅显示
                         YNUnlocking = x.YNUnlocking,//是否解锁
                         NumberYNAbnormal = x.NumberYNAbnormal,//数量是否异常
 
@@ -2528,8 +2528,8 @@ namespace JC.Core.Services.AppServices.Install
                         Updater = x.Updater,
                         UpdateTime = x.UpdateTime,
                         IsDeleted = x.IsDeleted,
-                        YNConsult = x.YNConsult,//是否已阅
-                        YNConsultText = x.YNConsult,//查阅显示
+                        YnConsult = x.YNConsult,//是否已阅
+                        YnConsultText = x.YNConsult,//查阅显示
                         YNUnlocking = x.YNUnlocking,//是否解锁
                         NumberYNAbnormal = x.NumberYNAbnormal,//数量是否异常
 
