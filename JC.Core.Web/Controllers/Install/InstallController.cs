@@ -186,16 +186,14 @@ namespace JC.Core.Web.Controllers
             var userid = User.Identity.GetLoginUserId();
             var UserData = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
             //判断是否是协调
-            if (UserData.PostName.IsNotBlank())
+            
+            if (UserData.PostName == "协调")
             {
-                if ("协调".Contains(UserData.PostName))
-                {
-                    var EntityInstall = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
-                    EntityInstall.YNConsult = "已阅";
-                    var y = await _context.SaveChangesAsync() > 0;
-                }
+                var EntityInstall = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+                EntityInstall.YNConsult = "已阅";
+                var y = await _context.SaveChangesAsync() > 0;
             }
-
+            
             var dto = await _InstallService.FindAsync(id);
 
             return View(dto);
@@ -333,7 +331,12 @@ namespace JC.Core.Web.Controllers
                 if (null != entity)
                 {
                     dto.xJAreaName = entity.XJAreaName;
-                }               
+                }
+                //如果是协调进行第一次编辑则为“已阅”
+                if (UserName.PostName == "协调")
+                {
+                    dto.YNConsult = "已阅";
+                }
                 var result = await _InstallService.UpdateAsync(dto);
 
                 return Json(result);

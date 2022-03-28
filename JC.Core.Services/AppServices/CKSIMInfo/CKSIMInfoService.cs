@@ -358,8 +358,9 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                 return new PagedResult<CKSIMInfoDto>(1, 0);
             var query = _context.CKSIMInfo.Where(item => !item.IsDeleted);
             if (id != null)
-            { query = _context.CKSIMInfo.Where(item => item.InstallID == id && !item.IsDeleted); }
-
+            { 
+                query = _context.CKSIMInfo.Where(item => item.InstallID == id && !item.IsDeleted); 
+            }
             if (filters.vehicleOwnerTel.IsNotBlank())
             {
                 query = query.Where(x => x.VehicleUserPhone.Contains(filters.vehicleOwnerTel));
