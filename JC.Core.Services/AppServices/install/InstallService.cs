@@ -351,37 +351,6 @@ namespace JC.Core.Services.AppServices.Install
                 entity.YNConsult = dto.YNConsult;
             #endregion
 
-            #region 计算安装数量是否异常
-            var InstallSBNumber = 0;//主表设备数量
-            //判断数量是否为异常
-            var InstallData = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.Id);//查出主表计划数量
-            //算出设备数量
-            if (InstallData.EquipmentNumber != null)
-            {
-                if (InstallData.EquipmentNumber.IndexOf(',') != -1)
-                {//多个
-                    string[] strArr_SBNum = InstallData.EquipmentNumber.Split(",");//配件数量
-                    foreach (var item in strArr_SBNum)
-                    {
-                        InstallSBNumber += Convert.ToInt32(item);
-                    }
-                }
-                else
-                {
-                    //单个
-                    InstallSBNumber = Convert.ToInt32(InstallData.EquipmentNumber);
-                }
-            }
-            var CKSimCarCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == InstallData.Id).Count();
-            if (CKSimCarCount > InstallSBNumber)
-            {
-                InstallData.NumberYNAbnormal = "数量异常";
-            }
-            else
-            {
-                InstallData.NumberYNAbnormal = "数量正常";
-            }
-            #endregion
 
             //是否需要仓库备货
             entity.YNCKStockUp = dto.YNCKStockUp;
@@ -1340,6 +1309,44 @@ namespace JC.Core.Services.AppServices.Install
                 #endregion
             }
 
+            //进行安装单编辑时，如需计算安装数量是否异常，则在更新配件步骤之后(2022/3/28)
+            #region 计算安装数量是否异常
+            var InstallSBNumber = 0;//主表设备数量
+            //var InstallData = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.Id);//查出主表计划数量(2022/3/28 lxw注释)
+            //算出设备数量(以更新后的设备信息为主)
+            if (entity.EquipmentNumber != null)
+            {
+                if (entity.EquipmentNumber.IndexOf(',') != -1)
+                {//多个
+                    string[] strArr_SBNum = entity.EquipmentNumber.Split(",");//配件数量
+                    foreach (var item in strArr_SBNum)
+                    {
+                        InstallSBNumber += Convert.ToInt32(item);
+                    }
+                }
+                else
+                {
+                    //单个
+                    InstallSBNumber = Convert.ToInt32(entity.EquipmentNumber);
+                }
+            }
+            else//如果是“对接”安装模式，则没有设备数量，以计划安装数为判断依据
+            {
+                InstallSBNumber = entity.PlanInstalledQuantity;
+            }
+            var CKSimCarCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == entity.Id).Count();
+            //判断数量是否为异常
+            if (CKSimCarCount > InstallSBNumber)
+            {
+                entity.NumberYNAbnormal = "数量异常";
+            }
+            else
+            {
+                entity.NumberYNAbnormal = "数量正常";
+            }
+            #endregion
+
+
             var cksiminfoentitys = _context.CKSIMInfo.Where(u => u.InstallID == entity.Id);
             foreach (var cksiminfoentity in cksiminfoentitys)
             {
@@ -1352,9 +1359,6 @@ namespace JC.Core.Services.AppServices.Install
                 //    cksiminfoentity.XTYNExamine = "未审核";//未审核
                 //}
             }
-
-
-
 
             return await _context.SaveChangesAsync() > 0;
         }

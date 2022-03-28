@@ -1492,6 +1492,10 @@ namespace JC.Core.Web.Controllers.Api
                     InstallSBNumber = Convert.ToInt32(InstallData.EquipmentNumber);
                 }
             }
+            else//如果是“对接”安装模式，则没有设备数量，以计划安装数为判断依据
+            {
+                InstallSBNumber = InstallData.PlanInstalledQuantity;
+            }
             var CKSimCarCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == InstallData.Id).Count();
             if (CKSimCarCount > InstallSBNumber)
             {
@@ -2655,40 +2659,6 @@ namespace JC.Core.Web.Controllers.Api
 
             #endregion
 
-
-            #region 计算安装数量是否异常
-            var InstallSBNumber = 0;//主表设备数量
-            //判断数量是否为异常
-            var InstallData = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.InstallID);//查出主表计划数量
-            if (InstallData.EquipmentNumber != null)
-            {
-                //算出设备数量
-                if (InstallData.EquipmentNumber.IndexOf(',') != -1)
-                {//多个
-                    string[] strArr_SBNum = InstallData.EquipmentNumber.Split(",");//配件数量
-                    foreach (var item in strArr_SBNum)
-                    {
-                        InstallSBNumber += Convert.ToInt32(item);
-                    }
-                }
-                else
-                {
-                    //单个
-                    InstallSBNumber = Convert.ToInt32(InstallData.EquipmentNumber);
-                }
-            }
-            var CKSimCarCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == InstallData.Id).Count();
-            if (CKSimCarCount > InstallSBNumber)
-            {
-                InstallData.NumberYNAbnormal = "数量异常";
-            }
-            else
-            {
-                InstallData.NumberYNAbnormal = "数量正常";
-            }
-            #endregion
-
-
             //结单后，主表安装单的【安装数量+1】
             var EntityInstall = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.InstallID);
             EntityInstall.InstalledQuantity += 1;
@@ -2811,12 +2781,48 @@ namespace JC.Core.Web.Controllers.Api
                 entity.StorageAccessories = dto.StorageAccessories;
                 entity.StorageAccessoriesNumber = dto.StorageAccessoriesNumber;
             }
-
-
             #endregion
 
             //添加到仓库sim卡表
-            _context.CKSIMInfo.Add(entity);
+             _context.CKSIMInfo.Add(entity);
+            /*对于技服在现场加装车辆并结单的情况，则先进行“安装车辆”添加到仓库sim卡表，再进行安装数量判断，
+             否则会出现“已安装车辆”大于 设备数量/计划安装数，安装数量正常的情况（2020/3/28 lxw注释）*/
+
+            #region 计算安装数量是否异常
+            var InstallSBNumber = 0;//主表设备数量
+                                    //判断数量是否为异常
+            var InstallData = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.InstallID);//查出主表计划数量
+            if (InstallData.EquipmentNumber != null)
+            {
+                //算出设备数量
+                if (InstallData.EquipmentNumber.IndexOf(',') != -1)
+                {//多个
+                    string[] strArr_SBNum = InstallData.EquipmentNumber.Split(",");//配件数量
+                    foreach (var item in strArr_SBNum)
+                    {
+                        InstallSBNumber += Convert.ToInt32(item);
+                    }
+                }
+                else
+                {
+                    //单个
+                    InstallSBNumber = Convert.ToInt32(InstallData.EquipmentNumber);
+                }
+            }
+            else//如果是“对接”安装模式，则没有设备数量，以计划安装数为判断依据（lxw修改2022/3/28）
+            {
+                InstallSBNumber = InstallData.PlanInstalledQuantity;
+            }
+            var CKSimCarCount = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == InstallData.Id).Count();
+            if (CKSimCarCount > InstallSBNumber)
+            {
+                InstallData.NumberYNAbnormal = "数量异常";
+            }
+            else
+            {
+                InstallData.NumberYNAbnormal = "数量正常";
+            }
+            #endregion
 
             var z = await _context.SaveChangesAsync();
 
