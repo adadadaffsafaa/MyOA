@@ -347,7 +347,7 @@ namespace JC.Core.Services.AppServices.Install
             entity.InstallFee = dto.InstallFee;//安装费
             entity.OnThePlatform = dto.OnThePlatform; //是否上平台
             //如果是协调进行第一次编辑则为“已阅”
-            if(dto.YNConsult.IsBlank())
+            if(dto.YNConsult.IsNotBlank())
                 entity.YNConsult = dto.YNConsult;
             #endregion
 
