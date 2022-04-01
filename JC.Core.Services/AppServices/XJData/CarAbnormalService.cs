@@ -332,7 +332,7 @@ namespace JC.Core.Services.AppServices.XJData
             if (entity != null)
             {
                 var dbSet = _context.HistoryXJData;
-                var historyXJDataEntity = dbSet.FirstOrDefault(item => !item.IsDeleted && item.CarNum == entity.CarNum);
+                var historyXJDataEntity = dbSet.FirstOrDefault(item => !item.IsDeleted && item.CarAbnormal_ID == entity.Id);
                 if(null != historyXJDataEntity)
                 {
                     string mess = historyXJDataEntity.connectMess;
@@ -436,7 +436,8 @@ namespace JC.Core.Services.AppServices.XJData
                 }
 
                 //判断故障描述表中是否已经存在相对应的描述
-                var entity_FaultDescription = await _context.FaultDescription.FirstOrDefaultAsync(u => u.FaultDescription == dto.FaultDescription);
+                //以下代码于2022/4/1注释，故障描述不弄成下拉框选择了，所以不需要存库！！! lxw注
+                /*var entity_FaultDescription = await _context.FaultDescription.FirstOrDefaultAsync(u => u.FaultDescription == dto.FaultDescription);
                 if (entity_FaultDescription == null)
                 {//如果表中不存在此描述，则新增
                     FaultDescriptionAddDto FaultDescriptionAdd = new FaultDescriptionAddDto()
@@ -446,7 +447,7 @@ namespace JC.Core.Services.AppServices.XJData
                     var ETFaultDescription = _mapper.Map<FaultDescriptionAddDto, FaultDescriptionEntity>(FaultDescriptionAdd);
                     ETFaultDescription.Init();
                     var CommitFaultDescription = _context.FaultDescription.Add(ETFaultDescription);
-                }
+                }*/
                 entity.FaultDescription = dto.FaultDescription;//故障描述
 
 
@@ -607,12 +608,12 @@ namespace JC.Core.Services.AppServices.XJData
                         if (AbnormalTime == null || AbnormalTime == "")
                         {
                             //首次加不拼上次
-                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  "  + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
                             //首次加不拼上次
-                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
 
                         var entity_HistoryXJDataDto = _mapper.Map<HistoryXJDataAddDto, HistoryXJDataEntity>(HistoryXJDataDto);
@@ -648,12 +649,12 @@ namespace JC.Core.Services.AppServices.XJData
                         if (AbnormalTime == null || AbnormalTime == "")
                         {
                             //再次就拼接加上一次
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
                             //再次就拼接加上一次
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                     }
                 }
@@ -691,11 +692,11 @@ namespace JC.Core.Services.AppServices.XJData
                         //判断异常时间是否为空
                         if (AbnormalTime == null || AbnormalTime == "")
                         {
-                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
-                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
 
                         var entity_HistoryXJDataDto = _mapper.Map<HistoryXJDataAddDto, HistoryXJDataEntity>(HistoryXJDataDto);
@@ -730,11 +731,11 @@ namespace JC.Core.Services.AppServices.XJData
                         //判断异常时间是否为空
                         if (AbnormalTime == null || AbnormalTime == "")
                         {
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                     }
                 }
@@ -858,11 +859,11 @@ namespace JC.Core.Services.AppServices.XJData
                         //判断异常时间是否为空
                         if (AbnormalTime == null || AbnormalTime == "")
                         {
-                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
-                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
 
                         var entity_HistoryXJDataDto = _mapper.Map<HistoryXJDataAddDto, HistoryXJDataEntity>(HistoryXJDataDto);
@@ -897,11 +898,11 @@ namespace JC.Core.Services.AppServices.XJData
                         //判断异常时间是否为空
                         if (AbnormalTime == null || AbnormalTime == "")
                         {
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                     }
                 }
@@ -924,8 +925,8 @@ namespace JC.Core.Services.AppServices.XJData
                             XJDate = DateTime.Now.ToString("yyyy-MM-dd"),//巡检时间
                             troubleMess = dto.FaultDescription,//故障描述
                             //connectMess = entity.CommunicationSituation,//维护跟进情况
-
-                            connectMess = /*entity_HistoryXJData.connectMess +*/  DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "\r\n",
+                            //以下注释由lxw于2022/4/1注释,重复赋值，下面有
+                            //connectMess = /*entity_HistoryXJData.connectMess +*/  DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "\r\n",
                             ContactMan = dto.ThisContact,//联系人
                             ContactTel = dto.thisDriverTel,//联系人电话
                             XJAreaName = entity_User.JFArea,//所属巡检区域
@@ -939,11 +940,11 @@ namespace JC.Core.Services.AppServices.XJData
                         //判断异常时间是否为空
                         if (AbnormalTime == null || AbnormalTime == "")
                         {
-                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
-                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
 
                         var entity_HistoryXJDataDto = _mapper.Map<HistoryXJDataAddDto, HistoryXJDataEntity>(HistoryXJDataDto);
@@ -965,7 +966,8 @@ namespace JC.Core.Services.AppServices.XJData
                         entity_HistoryXJData.XJDate = DateTime.Now.ToString("yyyy-MM-dd");//巡检时间
                         entity_HistoryXJData.troubleMess = dto.FaultDescription;//故障描述
                         //entity_HistoryXJData.connectMess = entity.CommunicationSituation;//维护跟进情况
-                        entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "\r\n";
+                        //以下注释由lxw于2022/4/1注释,重复赋值，下面有
+                        //entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "\r\n";
                         entity_HistoryXJData.ContactMan = dto.ThisContact;//联系人
                         entity_HistoryXJData.ContactTel = dto.thisDriverTel;//联系人电话
                         entity_HistoryXJData.XJAreaName = entity_User.JFArea;//所属巡检区域
@@ -978,11 +980,11 @@ namespace JC.Core.Services.AppServices.XJData
                         //判断异常时间是否为空
                         if (AbnormalTime == null || AbnormalTime == "")
                         {
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                     }
                 }
@@ -1113,7 +1115,8 @@ namespace JC.Core.Services.AppServices.XJData
                     }
 
                     //判断故障描述表中是否已经存在相对应的描述
-                    var entity_FaultDescription = await _context.FaultDescription.FirstOrDefaultAsync(u => u.FaultDescription == dto.FaultDescription);
+                    //以下代码于2022/4/1注释，故障描述不弄成下拉框选择了，所以不需要存库！！! lxw注
+                    /*var entity_FaultDescription = await _context.FaultDescription.FirstOrDefaultAsync(u => u.FaultDescription == dto.FaultDescription);
                     if (entity_FaultDescription == null)
                     {//如果表中不存在此描述，则新增
                         FaultDescriptionAddDto FaultDescriptionAdd = new FaultDescriptionAddDto()
@@ -1123,7 +1126,7 @@ namespace JC.Core.Services.AppServices.XJData
                         var ETFaultDescription = _mapper.Map<FaultDescriptionAddDto, FaultDescriptionEntity>(FaultDescriptionAdd);
                         ETFaultDescription.Init();
                         var CommitFaultDescription = _context.FaultDescription.Add(ETFaultDescription);
-                    }
+                    }*/
 
                     entity.FaultDescription = dto.FaultDescription;//故障描述
                     entity.ThisContact = dto.ThisContact;//本次联系人
@@ -1274,15 +1277,15 @@ namespace JC.Core.Services.AppServices.XJData
                             };
 
                             //当车辆没有异常时间时
-                            if (AbnormalTime == null || AbnormalTime == "")
+                            if (string.IsNullOrEmpty(AbnormalTime))
                             {
                                 //首次加不拼上次
-                                HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                                HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                             }
                             else
                             {
                                 //首次加不拼上次
-                                HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                                HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                             }
 
                             var entity_HistoryXJDataDto = _mapper.Map<HistoryXJDataAddDto, HistoryXJDataEntity>(HistoryXJDataDto);
@@ -1306,9 +1309,8 @@ namespace JC.Core.Services.AppServices.XJData
                             entity_HistoryXJData.XJDate = entity_XJData.XJDate;//巡检时间
                             entity_HistoryXJData.troubleMess = entity.FaultDescription;//故障描述                                                 
                             //entity_HistoryXJData.connectMess = entity.CommunicationSituation;//维护跟进情况
-
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "\r\n";
-
+                            //以下注释由lxw于2022/4/1注释，以下才是正确的修改（异常时间/当前处理时间 + 故障描述 + 沟通情况 + 处理人 + 当前时间）
+                            //entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "\r\n";
                             entity_HistoryXJData.ContactMan = entity.ThisContact;//联系人
                             entity_HistoryXJData.ContactTel = entity.thisDriverTel;//联系人电话
                             entity_HistoryXJData.XJAreaName = entity.Area;//所属巡检区域
@@ -1316,7 +1318,16 @@ namespace JC.Core.Services.AppServices.XJData
                             entity_HistoryXJData.Remarks = entity.Remarks;//备注
                             entity_HistoryXJData.CarAbnormal_ID = entity.Id;//异常表ID
                             entity_HistoryXJData.MtorCadeInfo_ID = entity_MotorCdeInfo.Id;//车队表ID
-                            entity_HistoryXJData.XJData_ID = entity_XJData.Id;//巡检表ID                          
+                            entity_HistoryXJData.XJData_ID = entity_XJData.Id;//巡检表ID
+
+                            if (string.IsNullOrEmpty(AbnormalTime))
+                            {
+                                entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            }
+                            else
+                            {
+                                entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            }
                         }
                     }
                     else
@@ -1351,12 +1362,12 @@ namespace JC.Core.Services.AppServices.XJData
                             if (AbnormalTime == null || AbnormalTime == "")
                             {
                                 //首次加不拼上次
-                                HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                                HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                             }
                             else
                             {
                                 //首次加不拼上次
-                                HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                                HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                             }
 
                             var entity_HistoryXJDataDto = _mapper.Map<HistoryXJDataAddDto, HistoryXJDataEntity>(HistoryXJDataDto);
@@ -1389,11 +1400,11 @@ namespace JC.Core.Services.AppServices.XJData
                             //判断异常时间是否为空
                             if (AbnormalTime == null || AbnormalTime == "")
                             {
-                                entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                                entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                             }
                             else
                             {
-                                entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                                entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                             }
 
                         }
@@ -1567,12 +1578,12 @@ namespace JC.Core.Services.AppServices.XJData
                         if (AbnormalTime == null || AbnormalTime == "")
                         {
                             //首次加不拼上次
-                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
                             //首次加不拼上次
-                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
 
                         var entity_HistoryXJDataDto = _mapper.Map<HistoryXJDataAddDto, HistoryXJDataEntity>(HistoryXJDataDto);
@@ -1605,11 +1616,11 @@ namespace JC.Core.Services.AppServices.XJData
                         //判断异常时间是否为空
                         if (AbnormalTime == null || AbnormalTime == "")
                         {
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                     }
                 }
@@ -1645,12 +1656,12 @@ namespace JC.Core.Services.AppServices.XJData
                         if (AbnormalTime == null || AbnormalTime == "")
                         {
                             //首次加不拼上次
-                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  "  + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
                             //首次加不拼上次
-                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
 
                         var entity_HistoryXJDataDto = _mapper.Map<HistoryXJDataAddDto, HistoryXJDataEntity>(HistoryXJDataDto);
@@ -1682,11 +1693,11 @@ namespace JC.Core.Services.AppServices.XJData
                         //判断异常时间是否为空
                         if (AbnormalTime == null || AbnormalTime == "")
                         {
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + dto.FaultDescription + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + dto.FaultDescription + "  |  "  + dto.CommunicationSituation + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                     }
                 }
@@ -1705,7 +1716,7 @@ namespace JC.Core.Services.AppServices.XJData
         {
             var xjdataEntity = _context.XJData.FirstOrDefault(x => !x.IsDeleted && x.Id == id);
             var dbSet = _context.HistoryXJNormal;
-            string user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == userid).LoginName;
+            var entity_User = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == userid);
             HistoryXJNormalEntity entity = new HistoryXJNormalEntity();
             var carsCount = _context.CarAbnormal.Where(item => !item.IsDeleted && item.XJDataID == id).Count();
             var now = DateTime.Now;
@@ -1715,10 +1726,10 @@ namespace JC.Core.Services.AppServices.XJData
                 if (null != xjdataEntity)
                 {
                     entity.Id = Guid.NewGuid().ToString("N");
-                    entity.Creator = user;
+                    entity.Creator = entity_User.LoginName;
                     entity.CreateDateTime = now;
                     entity.XJDateTime = now;
-                    entity.XJPerson = user;
+                    entity.XJPerson = entity_User.LoginName;
                     entity.CostomerName = xjdataEntity.CostomerName;
                     entity.CostomerLevel = xjdataEntity.CostomerLevel;
                     entity.CostomerType = xjdataEntity.CostomerType;
@@ -1730,6 +1741,106 @@ namespace JC.Core.Services.AppServices.XJData
                     xjdataEntity.Gttime = now;
                 }
                 dbSet.Add(entity);
+
+                #region-----以下代码于2022/3/31由lxw补充-----------
+                var query = _context.CarAbnormal.Where(item => !item.IsDeleted && item.XJDataID == id);
+                List<string> ids = query.Select(c => c.Id).ToList();
+                foreach (var item in ids)
+                {
+                    var carAbnormal_entity = await _context.CarAbnormal.FirstOrDefaultAsync(x => x.Id == item);
+                    var AbnormalTime = carAbnormal_entity.AbnormalDate.ToString();//异常时间【用来拼接跟进的情况】
+
+                    //本次跟进情况，内容累加
+                    if (string.IsNullOrEmpty(AbnormalTime))
+                    {
+                        //此次 = 上次 + 拼好的这次
+                        carAbnormal_entity.FollowUp = carAbnormal_entity.FollowUp + DateTime.Now.ToString("yyyy-MM-dd") +  "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                    }
+                    else
+                    {
+                        //此次 = 上次 + 拼好的这次
+                        carAbnormal_entity.FollowUp = carAbnormal_entity.FollowUp + AbnormalTime + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                    }
+
+                    // 查出巡检用户下具体车队的数据
+                    var entity_MotorCdeInfo = await _context.MotorCadeInfo.FirstOrDefaultAsync(u => u.Id == carAbnormal_entity.MotorCadeInfoId);
+                    //查出巡检用户数据
+                    var entity_XJUser = await _context.XJUser.FirstOrDefaultAsync(u => u.Id == entity_MotorCdeInfo.XJUserId);
+                    //查出历史巡检数据
+                    var entity_HistoryXJData = await _context.HistoryXJData.FirstOrDefaultAsync(u => !u.IsDeleted && u.CarAbnormal_ID == carAbnormal_entity.Id);
+
+                    if (null == entity_HistoryXJData)
+                    {
+                        HistoryXJDataAddDto HistoryXJDataDto = new HistoryXJDataAddDto()
+                        {
+                            abnormalType = carAbnormal_entity.AbnormalType,//异常类型
+                            CostomerName = entity_XJUser.CostomerName,//客户名称
+                            CostomerLevel = entity_XJUser.CostomerTypeName,//客户级别
+                            CostomerType = entity_XJUser.UserType,//客户类型
+                            MotorCadeName = entity_MotorCdeInfo.MotorCadeName,//车队名称
+                            CarNum = carAbnormal_entity.CarNum,//车牌号
+                            CarNumber = carAbnormal_entity.CarNumber,//自编号
+                            AbnormalTime = carAbnormal_entity.AbnormalDate.ToString(),//异常时间
+                            AbnormalDate = carAbnormal_entity.AbnormalDuration.ToString(),//异常时长
+                            XJDate = xjdataEntity.XJDate,//巡检时间
+                            troubleMess = carAbnormal_entity.FaultDescription,//故障描述
+                            ContactMan = carAbnormal_entity.ThisContact,//联系人
+                            ContactTel = carAbnormal_entity.thisDriverTel,//联系人电话
+                            XJAreaName = carAbnormal_entity.Area,//所属巡检区域
+                            XJMan = carAbnormal_entity.PersonLiable,//巡检员
+                            Remarks = carAbnormal_entity.Remarks,//备注
+                            CarAbnormal_ID = carAbnormal_entity.Id,//异常表ID
+                            MtorCadeInfo_ID = entity_MotorCdeInfo.Id,//车队表ID
+                            XJData_ID = xjdataEntity.Id,//巡检表ID
+                        };
+
+                        if (string.IsNullOrEmpty(AbnormalTime))
+                        {
+                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                        }
+                        else
+                        {
+                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                        }
+                        var entity_HistoryXJDataDto = _mapper.Map<HistoryXJDataAddDto, HistoryXJDataEntity>(HistoryXJDataDto);
+                        entity_HistoryXJDataDto.Init();
+                        _context.HistoryXJData.Add(entity_HistoryXJDataDto);
+                    }
+                    else
+                    {
+                        //---历史巡检数据---
+                        entity_HistoryXJData.abnormalType = carAbnormal_entity.AbnormalType;//异常类型
+                        entity_HistoryXJData.CostomerName = entity_XJUser.CostomerName;//客户名称
+                        entity_HistoryXJData.CostomerLevel = entity_XJUser.CostomerTypeName;//客户级别
+                        entity_HistoryXJData.CostomerType = entity_XJUser.UserType;//客户类型
+                        entity_HistoryXJData.MotorCadeName = entity_MotorCdeInfo.MotorCadeName;//车队名称
+                        entity_HistoryXJData.CarNum = carAbnormal_entity.CarNum;//车牌号
+                        entity_HistoryXJData.CarNumber = carAbnormal_entity.CarNumber;//自编号
+                        entity_HistoryXJData.AbnormalTime = carAbnormal_entity.AbnormalDate.ToString();//异常时间
+                        entity_HistoryXJData.AbnormalDate = carAbnormal_entity.AbnormalDuration.ToString();//异常时长
+                        entity_HistoryXJData.XJDate = xjdataEntity.XJDate;//巡检时间
+                        entity_HistoryXJData.troubleMess = carAbnormal_entity.FaultDescription;//故障描述                                                 
+                        entity_HistoryXJData.ContactMan = carAbnormal_entity.ThisContact;//联系人
+                        entity_HistoryXJData.ContactTel = carAbnormal_entity.thisDriverTel;//联系人电话
+                        entity_HistoryXJData.XJAreaName = carAbnormal_entity.Area;//所属巡检区域
+                        entity_HistoryXJData.XJMan = carAbnormal_entity.PersonLiable;//巡检员
+                        entity_HistoryXJData.Remarks = carAbnormal_entity.Remarks;//备注
+                        entity_HistoryXJData.CarAbnormal_ID = entity.Id;//异常表ID
+                        entity_HistoryXJData.MtorCadeInfo_ID = entity_MotorCdeInfo.Id;//车队表ID
+                        entity_HistoryXJData.XJData_ID = xjdataEntity.Id;//巡检表ID  
+
+                        if (string.IsNullOrEmpty(AbnormalTime))
+                        {
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                        }
+                        else
+                        {
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                        }
+                    }
+
+                }
+                #endregion
                 flag = await _context.SaveChangesAsync() > 0;
 
                 transaction.Commit();
@@ -1767,7 +1878,7 @@ namespace JC.Core.Services.AppServices.XJData
             }
             ids = XJdataID.ToArray();
             var dbSet = _context.HistoryXJNormal;
-            string user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == userid).LoginName;
+            var entity_User = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == userid);
             HistoryXJNormalEntity entity = new HistoryXJNormalEntity();
             var carsCount = _context.CarAbnormal.Where(item => !item.IsDeleted && ids.Contains(item.XJDataID)).Count();
             var now = DateTime.Now;
@@ -1777,10 +1888,10 @@ namespace JC.Core.Services.AppServices.XJData
                 if (null != xjdataEntity)
                 {
                     entity.Id = Guid.NewGuid().ToString("N");
-                    entity.Creator = user;
+                    entity.Creator = entity_User.LoginName;
                     entity.CreateDateTime = now;
                     entity.XJDateTime = now;
-                    entity.XJPerson = user;
+                    entity.XJPerson = entity_User.LoginName;
                     entity.CostomerName = xjdataEntity.CostomerName;
                     entity.CostomerLevel = xjdataEntity.CostomerLevel;
                     entity.CostomerType = xjdataEntity.CostomerType;
@@ -1792,6 +1903,107 @@ namespace JC.Core.Services.AppServices.XJData
                     xjdataEntity.Gttime = now;
                 }
                 dbSet.Add(entity);
+
+                #region-----以下代码于2022/4/1由lxw补充-----------
+                var query_carAbnormal = _context.CarAbnormal.Where(item => !item.IsDeleted && ids.Contains(item.XJDataID));
+                List<string> carAbnormal_ids = query_carAbnormal.Select(c => c.Id).ToList();
+                foreach (var item in carAbnormal_ids)
+                {
+                    var carAbnormal_entity = await _context.CarAbnormal.FirstOrDefaultAsync(x => x.Id == item);
+                    var AbnormalTime = carAbnormal_entity.AbnormalDate.ToString();//异常时间【用来拼接跟进的情况】
+
+                    //本次跟进情况，内容累加
+                    if (string.IsNullOrEmpty(AbnormalTime))
+                    {
+                        //此次 = 上次 + 拼好的这次
+                        carAbnormal_entity.FollowUp = carAbnormal_entity.FollowUp + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                    }
+                    else
+                    {
+                        //此次 = 上次 + 拼好的这次
+                        carAbnormal_entity.FollowUp = carAbnormal_entity.FollowUp + AbnormalTime + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                    }
+
+                    // 查出巡检用户下具体车队的数据
+                    var entity_MotorCdeInfo = await _context.MotorCadeInfo.FirstOrDefaultAsync(u => u.Id == carAbnormal_entity.MotorCadeInfoId);
+                    //查出巡检用户数据
+                    var entity_XJUser = await _context.XJUser.FirstOrDefaultAsync(u => u.Id == entity_MotorCdeInfo.XJUserId);
+                    //查出历史巡检数据
+                    var entity_HistoryXJData = await _context.HistoryXJData.FirstOrDefaultAsync(u => !u.IsDeleted && u.CarAbnormal_ID == carAbnormal_entity.Id);
+
+                    if (null == entity_HistoryXJData)
+                    {
+                        HistoryXJDataAddDto HistoryXJDataDto = new HistoryXJDataAddDto()
+                        {
+                            abnormalType = carAbnormal_entity.AbnormalType,//异常类型
+                            CostomerName = entity_XJUser.CostomerName,//客户名称
+                            CostomerLevel = entity_XJUser.CostomerTypeName,//客户级别
+                            CostomerType = entity_XJUser.UserType,//客户类型
+                            MotorCadeName = entity_MotorCdeInfo.MotorCadeName,//车队名称
+                            CarNum = carAbnormal_entity.CarNum,//车牌号
+                            CarNumber = carAbnormal_entity.CarNumber,//自编号
+                            AbnormalTime = carAbnormal_entity.AbnormalDate.ToString(),//异常时间
+                            AbnormalDate = carAbnormal_entity.AbnormalDuration.ToString(),//异常时长
+                            XJDate = xjdataEntity.XJDate,//巡检时间
+                            troubleMess = carAbnormal_entity.FaultDescription,//故障描述
+                            ContactMan = carAbnormal_entity.ThisContact,//联系人
+                            ContactTel = carAbnormal_entity.thisDriverTel,//联系人电话
+                            XJAreaName = carAbnormal_entity.Area,//所属巡检区域
+                            XJMan = carAbnormal_entity.PersonLiable,//巡检员
+                            Remarks = carAbnormal_entity.Remarks,//备注
+                            CarAbnormal_ID = carAbnormal_entity.Id,//异常表ID
+                            MtorCadeInfo_ID = entity_MotorCdeInfo.Id,//车队表ID
+                            XJData_ID = xjdataEntity.Id,//巡检表ID
+                        };
+
+                        if (string.IsNullOrEmpty(AbnormalTime))
+                        {
+                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                        }
+                        else
+                        {
+                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                        }
+                        var entity_HistoryXJDataDto = _mapper.Map<HistoryXJDataAddDto, HistoryXJDataEntity>(HistoryXJDataDto);
+                        entity_HistoryXJDataDto.Init();
+                        _context.HistoryXJData.Add(entity_HistoryXJDataDto);
+                    }
+                    else
+                    {
+                        //---历史巡检数据---
+                        entity_HistoryXJData.abnormalType = carAbnormal_entity.AbnormalType;//异常类型
+                        entity_HistoryXJData.CostomerName = entity_XJUser.CostomerName;//客户名称
+                        entity_HistoryXJData.CostomerLevel = entity_XJUser.CostomerTypeName;//客户级别
+                        entity_HistoryXJData.CostomerType = entity_XJUser.UserType;//客户类型
+                        entity_HistoryXJData.MotorCadeName = entity_MotorCdeInfo.MotorCadeName;//车队名称
+                        entity_HistoryXJData.CarNum = carAbnormal_entity.CarNum;//车牌号
+                        entity_HistoryXJData.CarNumber = carAbnormal_entity.CarNumber;//自编号
+                        entity_HistoryXJData.AbnormalTime = carAbnormal_entity.AbnormalDate.ToString();//异常时间
+                        entity_HistoryXJData.AbnormalDate = carAbnormal_entity.AbnormalDuration.ToString();//异常时长
+                        entity_HistoryXJData.XJDate = xjdataEntity.XJDate;//巡检时间
+                        entity_HistoryXJData.troubleMess = carAbnormal_entity.FaultDescription;//故障描述                                                 
+                        entity_HistoryXJData.ContactMan = carAbnormal_entity.ThisContact;//联系人
+                        entity_HistoryXJData.ContactTel = carAbnormal_entity.thisDriverTel;//联系人电话
+                        entity_HistoryXJData.XJAreaName = carAbnormal_entity.Area;//所属巡检区域
+                        entity_HistoryXJData.XJMan = carAbnormal_entity.PersonLiable;//巡检员
+                        entity_HistoryXJData.Remarks = carAbnormal_entity.Remarks;//备注
+                        entity_HistoryXJData.CarAbnormal_ID = entity.Id;//异常表ID
+                        entity_HistoryXJData.MtorCadeInfo_ID = entity_MotorCdeInfo.Id;//车队表ID
+                        entity_HistoryXJData.XJData_ID = xjdataEntity.Id;//巡检表ID  
+
+                        if (string.IsNullOrEmpty(AbnormalTime))
+                        {
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                        }
+                        else
+                        {
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                        }
+                    }
+
+                }
+                #endregion
+
                 flag = await _context.SaveChangesAsync() > 0;
 
                 transaction.Commit();
