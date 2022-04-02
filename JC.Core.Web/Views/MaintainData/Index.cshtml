@@ -125,7 +125,8 @@
                     </td>
                     <td style="text-align:center"> 至</td>
                     <td><input id="recorderTime_end" type="text" style="width:150px" class="input form-control" /></td>
-                    
+                    <td align="right"> 联系人电话：</td>
+                    <td><input style="width:150px;" id="thisDriverTel" name="thisDriverTel" type="text" class="input form-control" placeholder="" /></td>
                 </tr>
             </table>
         </div>
@@ -513,6 +514,7 @@
                 Recorder: $("#recorder").val(),
                 RecorderTime_start: $("#recorderTime_start").val(),//起始日期-下单
                 RecorderTime_end: $("#recorderTime_end").val(),//终止日期-下单
+                ThisDriverTel: $("#thisDriverTel").val(),//联系人电话
             };
             XPage.Search(json);
         }

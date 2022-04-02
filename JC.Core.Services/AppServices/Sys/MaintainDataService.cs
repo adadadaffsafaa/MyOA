@@ -113,25 +113,29 @@ namespace JC.CoreServices.AppServices
             {
                 query = query.Where(x => x.WorkMan == filters.WorkMan || x.DutyMan == filters.WorkMan || x.WorkMan1 == filters.WorkMan);
             }
-            //下单人
+            //下单人（entity的Recorder并不是下单人，而是录单人，为技服人员）
             if (filters.Recorder.IsNotBlank())
             {
-                query = query.Where(x => x.Recorder.Contains(filters.Recorder));
+                //query = query.Where(x => x.Recorder.Contains(filters.Recorder));lxw于2022/4/2注释
+                query = query.Where(x => x.Creator.Contains(filters.Recorder));//lxw于2022/4/2修改
             }
-            //下单日期
+            //下单日期（entity的创建时间即为下单时间，RecorderTime为“录单时间”是由技服人员操作）lxw于2022/4/2补充与修改和注释
             if (filters.RecorderTime_start != null && filters.RecorderTime_end == null)
             {
-                query = query.Where(x => x.RecorderTime.Contains(Convert.ToDateTime(filters.RecorderTime_start).ToString("yyyy-MM-dd")));
+                //query = query.Where(x => x.RecorderTime.Contains(Convert.ToDateTime(filters.RecorderTime_start).ToString("yyyy-MM-dd")));
+                query = query.Where(x => x.CreateDateTime >= filters.RecorderTime_start);//lxw于2022/4/2修改
             }
             if (filters.RecorderTime_start == null && filters.RecorderTime_end != null)
             {
-                query = query.Where(x => x.RecorderTime.Contains(Convert.ToDateTime(filters.RecorderTime_end).ToString("yyyy-MM-dd")));
+                //query = query.Where(x => x.RecorderTime.Contains(Convert.ToDateTime(filters.RecorderTime_end).ToString("yyyy-MM-dd")));
+                query = query.Where(x => x.CreateDateTime <= filters.RecorderTime_end);//lxw于2022/4/2修改
             }
             if (filters.RecorderTime_start != null && filters.RecorderTime_end != null)
             {
-                var list = query.ToList();
+                /*var list = query.ToList();
                 list = list.Where(x => Convert.ToDateTime(x.RecorderTime) >= filters.RecorderTime_start && Convert.ToDateTime(x.RecorderTime) <= filters.RecorderTime_end).ToList();
-                query = list.OrderByDescending(item => item.RecorderTime).AsQueryable();
+                query = list.OrderByDescending(item => item.RecorderTime).AsQueryable();*/
+                query = query.Where(x => x.CreateDateTime >= filters.RecorderTime_start && x.CreateDateTime <= filters.RecorderTime_end);//lxw于2022/4/2修改
             }
 
             //添加Excel列头
@@ -171,8 +175,8 @@ namespace JC.CoreServices.AppServices
                 row["异常时间"] = ve.AbnormalTime;
                 row["异常类型"] = ve.AbnormalType;
                 row["故障描述"] = ve.troubleMess;
-                row["下单人"] = ve.Recorder;
-                row["下单时间"] = ve.RecorderTime;
+                row["下单人"] = ve.Creator;
+                row["下单时间"] = ve.CreateDateTime;
                 row["维护跟进情况"] = ve.maintainMess;
                 row["客户类型"] = ve.CostomerType;
                 row["客户级别"] = ve.CostomerLevel;
@@ -217,6 +221,10 @@ namespace JC.CoreServices.AppServices
             var dbSet = _context.MaintainData;
             var query = dbSet.Where(item => !item.IsDeleted);
 
+            if (filters.ThisDriverTel.IsNotBlank())
+            {
+                query = query.Where(x => x.thisDriverTel.Contains(filters.ThisDriverTel));
+            }
             if (filters.motorCadeName.IsNotBlank())
             {
                 query = query.Where(x => x.MotorCadeName.Contains(filters.motorCadeName));
@@ -272,28 +280,33 @@ namespace JC.CoreServices.AppServices
             {
                 query = query.Where(x => x.WorkMan == filters.WorkMan || x.DutyMan == filters.WorkMan || x.WorkMan1 == filters.WorkMan);
             }
-            //下单人
+            //下单人(entity里的Recorder为录单人是技服人员，并不是下单人)
             if (filters.Recorder.IsNotBlank())
             {
-                query = query.Where(x => x.Recorder.Contains(filters.Recorder));
+                //query = query.Where(x => x.Recorder.Contains(filters.Recorder));lxw于2022/4/2注释
+                query = query.Where(x => x.Creator.Contains(filters.Recorder));//lxw于2022/4/2修改
             }
-            //下单日期
+            //下单日期（entity的创建时间即为下单时间，RecorderTime为“录单时间”是由技服人员操作）lxw于2022/4/2补充与修改和注释
             if (filters.RecorderTime_start != null && filters.RecorderTime_end == null)
             {
-                query = query.Where(x => x.RecorderTime.Contains(Convert.ToDateTime(filters.RecorderTime_start).ToString("yyyy-MM-dd")));
+                //query = query.Where(x => x.RecorderTime.Contains(Convert.ToDateTime(filters.RecorderTime_start).ToString("yyyy-MM-dd")));lxw于2022/4/2注释
+                query = query.Where(x => x.CreateDateTime >= filters.RecorderTime_start);//lxw于2022/4/2修改
             }
             if (filters.RecorderTime_start == null && filters.RecorderTime_end != null)
             {
-                query = query.Where(x => x.RecorderTime.Contains(Convert.ToDateTime(filters.RecorderTime_end).ToString("yyyy-MM-dd")));
+                //query = query.Where(x => x.RecorderTime.Contains(Convert.ToDateTime(filters.RecorderTime_end).ToString("yyyy-MM-dd"))); lxw于2022/4/2注释
+                query = query.Where(x => x.CreateDateTime <= filters.RecorderTime_end);//lxw于2022/4/2修改
             }
             if (filters.RecorderTime_start != null && filters.RecorderTime_end != null)
             {
-               var list  = query.ToList();
-                list = list.Where(x => Convert.ToDateTime(x.RecorderTime) >= filters.RecorderTime_start && Convert.ToDateTime(x.RecorderTime) <= filters.RecorderTime_end).ToList() ;
-                list1 = list.OrderByDescending(item => item.RecorderTime).ToList();
+                /* var list  = query.ToList();
+                  list = list.Where(x => Convert.ToDateTime(x.RecorderTime) >= filters.RecorderTime_start && Convert.ToDateTime(x.RecorderTime) <= filters.RecorderTime_end).ToList() ;
+                  list1 = list.OrderByDescending(item => item.RecorderTime).ToList();*/ //lxw于2022/4/2注释
+                query = query.Where(x => x.CreateDateTime >= filters.RecorderTime_start && x.CreateDateTime <= filters.RecorderTime_end);//lxw于2022/4/2修改
             }
 
-            if(list1 != null)
+            list1 = query.OrderByDescending(item => item.CreateDateTime).ToList();//lxw于2022/4/2修改
+            if (list1 != null)
             {
                 var querySelect =  list1
                 .Select(item => new MaintainDataDto
@@ -339,16 +352,16 @@ namespace JC.CoreServices.AppServices
             {
                 Id = item.Id,
                 IsMaintain = item.IsMaintain,//是否安排维护
-                    IsOver = item.IsOver,//技术是否完成
-                    Area = item.Area,
+                IsOver = item.IsOver,//技术是否完成
+                Area = item.Area,
                 CostomerName = item.CostomerName,
                 CostomerType = item.CostomerType,
                 CostomerLevel = item.CostomerLevel,
                 MotorCadeName = item.MotorCadeName,
                 CarNum = item.CarNum,
                 CarNumber = item.CarNumber,
-                    //AbnormalTime = item.AbnormalTime,
-                    AbnormalTimeString = (item.AbnormalTime != null) ? Convert.ToDateTime(item.AbnormalTime).ToString("yyyy-MM-dd HH:mm:ss") : "",
+                //AbnormalTime = item.AbnormalTime,
+                AbnormalTimeString = (item.AbnormalTime != null) ? Convert.ToDateTime(item.AbnormalTime).ToString("yyyy-MM-dd HH:mm:ss") : "",
                 AbnormalDate = item.AbnormalDate,
                 AbnormalType = item.AbnormalType,
                 troubleMess = item.troubleMess,

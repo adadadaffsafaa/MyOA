@@ -88,6 +88,11 @@ namespace JC.Core.Models.Filters
         /// </summary>
         public DateTime? RecorderTime_end { get; set; }
 
+        /// <summary>
+        /// 联系人电话
+        /// </summary>
+        public string ThisDriverTel { get; set; }
+
     }
 }
 
