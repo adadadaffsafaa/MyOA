@@ -148,7 +148,7 @@
                         </select>
                     </div>
 
-                    <label id="label_MaintainDate" class="col-sm-2 control-label" hidden>维护日期：</label>
+                    <label id="label_MaintainDate" class="col-sm-2 control-label" hidden>维护日期：<span class="red">*</span></label>
                     <div class="col-sm-3">
                         <input hidden id="MaintainDate" name="MaintainDate" value="@Model.MaintainDateString" type="text" class="input form-control" />
                     </div>
@@ -347,13 +347,18 @@
             var post = $("#IsMaintain").val();
             var thisDriverTel = $("#thisDriverTel").val();
             var area = $("#Area").val();
+            var maintainDate = $("#MaintainDate").val();
 
             if (common.isEmpty(thisDriverTel)) {
                 layer.msg("请选择联系电话");
                 $("#thisDriverTel").focus();
                 return false;
             } else if (post == "已安排") {
-                if (common.isEmpty(area)) {
+                if (common.isEmpty(maintainDate)) {
+                    layer.msg("维护日期不能为空！");
+                    $("#MaintainDate").focus();
+                    return false;
+                } else if (common.isEmpty(area)) {
                     layer.msg("区域不能为空！");
                     $("#Area").focus();
                     return false;
