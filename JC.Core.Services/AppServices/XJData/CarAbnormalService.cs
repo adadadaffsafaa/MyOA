@@ -1825,7 +1825,7 @@ namespace JC.Core.Services.AppServices.XJData
                         entity_HistoryXJData.XJAreaName = carAbnormal_entity.Area;//所属巡检区域
                         entity_HistoryXJData.XJMan = carAbnormal_entity.PersonLiable;//巡检员
                         entity_HistoryXJData.Remarks = carAbnormal_entity.Remarks;//备注
-                        entity_HistoryXJData.CarAbnormal_ID = entity.Id;//异常表ID
+                        entity_HistoryXJData.CarAbnormal_ID = carAbnormal_entity.Id;//异常表ID
                         entity_HistoryXJData.MtorCadeInfo_ID = entity_MotorCdeInfo.Id;//车队表ID
                         entity_HistoryXJData.XJData_ID = xjdataEntity.Id;//巡检表ID  
 
@@ -1987,7 +1987,7 @@ namespace JC.Core.Services.AppServices.XJData
                         entity_HistoryXJData.XJAreaName = carAbnormal_entity.Area;//所属巡检区域
                         entity_HistoryXJData.XJMan = carAbnormal_entity.PersonLiable;//巡检员
                         entity_HistoryXJData.Remarks = carAbnormal_entity.Remarks;//备注
-                        entity_HistoryXJData.CarAbnormal_ID = entity.Id;//异常表ID
+                        entity_HistoryXJData.CarAbnormal_ID = carAbnormal_entity.Id;//异常表ID
                         entity_HistoryXJData.MtorCadeInfo_ID = entity_MotorCdeInfo.Id;//车队表ID
                         entity_HistoryXJData.XJData_ID = xjdataEntity.Id;//巡检表ID  
 
