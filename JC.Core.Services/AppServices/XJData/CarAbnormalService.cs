@@ -1754,12 +1754,12 @@ namespace JC.Core.Services.AppServices.XJData
                     if (string.IsNullOrEmpty(AbnormalTime))
                     {
                         //此次 = 上次 + 拼好的这次
-                        carAbnormal_entity.FollowUp = carAbnormal_entity.FollowUp + DateTime.Now.ToString("yyyy-MM-dd") +  "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                        carAbnormal_entity.FollowUp = carAbnormal_entity.FollowUp + DateTime.Now.ToString("yyyy-MM-dd") +  "  |  " + "正常在线" + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                     }
                     else
                     {
                         //此次 = 上次 + 拼好的这次
-                        carAbnormal_entity.FollowUp = carAbnormal_entity.FollowUp + AbnormalTime + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                        carAbnormal_entity.FollowUp = carAbnormal_entity.FollowUp + AbnormalTime + "  |  " + "正常在线" + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                     }
 
                     // 查出巡检用户下具体车队的数据
@@ -1783,7 +1783,7 @@ namespace JC.Core.Services.AppServices.XJData
                             AbnormalTime = carAbnormal_entity.AbnormalDate.ToString(),//异常时间
                             AbnormalDate = carAbnormal_entity.AbnormalDuration.ToString(),//异常时长
                             XJDate = xjdataEntity.XJDate,//巡检时间
-                            troubleMess = carAbnormal_entity.FaultDescription,//故障描述
+                            troubleMess = "正常在线",//故障描述
                             ContactMan = carAbnormal_entity.ThisContact,//联系人
                             ContactTel = carAbnormal_entity.thisDriverTel,//联系人电话
                             XJAreaName = carAbnormal_entity.Area,//所属巡检区域
@@ -1796,11 +1796,11 @@ namespace JC.Core.Services.AppServices.XJData
 
                         if (string.IsNullOrEmpty(AbnormalTime))
                         {
-                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "正常在线" + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
-                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " +  "正常在线" + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         var entity_HistoryXJDataDto = _mapper.Map<HistoryXJDataAddDto, HistoryXJDataEntity>(HistoryXJDataDto);
                         entity_HistoryXJDataDto.Init();
@@ -1819,7 +1819,7 @@ namespace JC.Core.Services.AppServices.XJData
                         entity_HistoryXJData.AbnormalTime = carAbnormal_entity.AbnormalDate.ToString();//异常时间
                         entity_HistoryXJData.AbnormalDate = carAbnormal_entity.AbnormalDuration.ToString();//异常时长
                         entity_HistoryXJData.XJDate = xjdataEntity.XJDate;//巡检时间
-                        entity_HistoryXJData.troubleMess = carAbnormal_entity.FaultDescription;//故障描述                                                 
+                        entity_HistoryXJData.troubleMess = "正常在线";//故障描述                                                 
                         entity_HistoryXJData.ContactMan = carAbnormal_entity.ThisContact;//联系人
                         entity_HistoryXJData.ContactTel = carAbnormal_entity.thisDriverTel;//联系人电话
                         entity_HistoryXJData.XJAreaName = carAbnormal_entity.Area;//所属巡检区域
@@ -1831,11 +1831,11 @@ namespace JC.Core.Services.AppServices.XJData
 
                         if (string.IsNullOrEmpty(AbnormalTime))
                         {
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "正常在线" + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + "正常在线" + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                     }
 
@@ -1916,12 +1916,12 @@ namespace JC.Core.Services.AppServices.XJData
                     if (string.IsNullOrEmpty(AbnormalTime))
                     {
                         //此次 = 上次 + 拼好的这次
-                        carAbnormal_entity.FollowUp = carAbnormal_entity.FollowUp + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                        carAbnormal_entity.FollowUp = carAbnormal_entity.FollowUp + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "正常在线" + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                     }
                     else
                     {
                         //此次 = 上次 + 拼好的这次
-                        carAbnormal_entity.FollowUp = carAbnormal_entity.FollowUp + AbnormalTime + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                        carAbnormal_entity.FollowUp = carAbnormal_entity.FollowUp + AbnormalTime + "  |  " + "正常在线" + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                     }
 
                     // 查出巡检用户下具体车队的数据
@@ -1945,7 +1945,7 @@ namespace JC.Core.Services.AppServices.XJData
                             AbnormalTime = carAbnormal_entity.AbnormalDate.ToString(),//异常时间
                             AbnormalDate = carAbnormal_entity.AbnormalDuration.ToString(),//异常时长
                             XJDate = xjdataEntity.XJDate,//巡检时间
-                            troubleMess = carAbnormal_entity.FaultDescription,//故障描述
+                            troubleMess = "正常在线",//故障描述
                             ContactMan = carAbnormal_entity.ThisContact,//联系人
                             ContactTel = carAbnormal_entity.thisDriverTel,//联系人电话
                             XJAreaName = carAbnormal_entity.Area,//所属巡检区域
@@ -1958,11 +1958,11 @@ namespace JC.Core.Services.AppServices.XJData
 
                         if (string.IsNullOrEmpty(AbnormalTime))
                         {
-                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "正常在线" + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
-                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            HistoryXJDataDto.connectMess = AbnormalTime + "  |  " + "正常在线" + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         var entity_HistoryXJDataDto = _mapper.Map<HistoryXJDataAddDto, HistoryXJDataEntity>(HistoryXJDataDto);
                         entity_HistoryXJDataDto.Init();
@@ -1981,7 +1981,7 @@ namespace JC.Core.Services.AppServices.XJData
                         entity_HistoryXJData.AbnormalTime = carAbnormal_entity.AbnormalDate.ToString();//异常时间
                         entity_HistoryXJData.AbnormalDate = carAbnormal_entity.AbnormalDuration.ToString();//异常时长
                         entity_HistoryXJData.XJDate = xjdataEntity.XJDate;//巡检时间
-                        entity_HistoryXJData.troubleMess = carAbnormal_entity.FaultDescription;//故障描述                                                 
+                        entity_HistoryXJData.troubleMess = "正常在线";//故障描述                                                 
                         entity_HistoryXJData.ContactMan = carAbnormal_entity.ThisContact;//联系人
                         entity_HistoryXJData.ContactTel = carAbnormal_entity.thisDriverTel;//联系人电话
                         entity_HistoryXJData.XJAreaName = carAbnormal_entity.Area;//所属巡检区域
@@ -1993,11 +1993,11 @@ namespace JC.Core.Services.AppServices.XJData
 
                         if (string.IsNullOrEmpty(AbnormalTime))
                         {
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + "正常在线" + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                         else
                         {
-                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
+                            entity_HistoryXJData.connectMess = entity_HistoryXJData.connectMess + AbnormalTime + "  |  " + "正常在线" + "  |  " + "本次巡检数据正常" + "  |  " + entity_User.RealName + "  |  " + DateTime.Now.ToString("yyyy-MM-dd") + "\r\n";
                         }
                     }
 
