@@ -135,6 +135,8 @@ namespace JC.CoreServices.AppServices
                 /*var list = query.ToList();
                 list = list.Where(x => Convert.ToDateTime(x.RecorderTime) >= filters.RecorderTime_start && Convert.ToDateTime(x.RecorderTime) <= filters.RecorderTime_end).ToList();
                 query = list.OrderByDescending(item => item.RecorderTime).AsQueryable();*/
+                filters.RecorderTime_start = Convert.ToDateTime(filters.RecorderTime_start.ToString());//取起始日期的最小时间（yyyy-MM-dd hh:mm:ss）lxw于2022/4/7补充
+                filters.RecorderTime_end = Convert.ToDateTime(filters.RecorderTime_end.ToString()).AddDays(1).AddSeconds(-1);//取截止日期的最大时间（yyyy-MM-dd hh:mm:ss）lxw于2022/4/7补充
                 query = query.Where(x => x.CreateDateTime >= filters.RecorderTime_start && x.CreateDateTime <= filters.RecorderTime_end);//lxw于2022/4/2修改
             }
 
@@ -302,6 +304,8 @@ namespace JC.CoreServices.AppServices
                 /* var list  = query.ToList();
                   list = list.Where(x => Convert.ToDateTime(x.RecorderTime) >= filters.RecorderTime_start && Convert.ToDateTime(x.RecorderTime) <= filters.RecorderTime_end).ToList() ;
                   list1 = list.OrderByDescending(item => item.RecorderTime).ToList();*/ //lxw于2022/4/2注释
+                filters.RecorderTime_start = Convert.ToDateTime(filters.RecorderTime_start.ToString());//取起始日期的最小时间（yyyy-MM-dd hh:mm:ss）lxw于2022/4/7补充
+                filters.RecorderTime_end = Convert.ToDateTime(filters.RecorderTime_end.ToString()).AddDays(1).AddSeconds(-1);//取截止日期的最大时间（yyyy-MM-dd hh:mm:ss）lxw于2022/4/7补充
                 query = query.Where(x => x.CreateDateTime >= filters.RecorderTime_start && x.CreateDateTime <= filters.RecorderTime_end);//lxw于2022/4/2修改
             }
 
