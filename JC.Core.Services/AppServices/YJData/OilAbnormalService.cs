@@ -270,7 +270,6 @@ namespace JC.Core.Services.AppServices.YJData
                 else 
                 {
                     
-                    
                         if (dto.IsMaintain == "已安排")
                         {
                             entity.MaintainDate = dto.MaintainDate;//维护日期

@@ -146,7 +146,7 @@
             <div class="tool-div" style="padding-left:10px; padding-right:10px;">
 
                 <button id="btnEdit" type="button" class="btn btn-info " onclick="editModel()"><i class="fa fa-paste"></i>批量修改</button>
-
+                <font style="color:#f00"><b>提示：1、更新时如需新增新的车队，需选择油检车辆，然后会自动勾选安装油针，否则新增车队失败&nbsp; 2、如果之前勾选车队，现在不勾选了，则会移除油检车队及车队下的油检车辆</b></font><br>
             </div>
             <div class="jqGrid_wrapper" style="padding-left:10px; padding-right:10px;">
                 <table id="table_list"></table>
@@ -299,7 +299,7 @@
                 autoScroll: false,
                 shrinkToFit: false,
                 rownumbers: true,
-                colNames: ['ID', 'CBLID', '区域ID', '车队名称', '是否安装油针', '油针车辆选择', '车数量', '所属区域', '联系人', '备注'],
+                colNames: ['ID', 'CBLID', '区域ID', '车队名称', '是否安装油针', '油针车辆选择', '车数量', '所属区域', '联系人', '备注','已选择油检车辆'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, hidden: true },
                     { name: 'cblId', index: 'cblId', width: 60, hidden: true },
@@ -312,8 +312,7 @@
                             custom_element: melem,
                             custom_value: mvalue
                         }
-                    }
-                    ,
+                    },
                     {
                         name: 'isneedle', index: 'isneedle', width: 100,
                         editable: true,
@@ -331,7 +330,7 @@
                             custom_element: zelem,
                             custom_value: mvalue
                         }
-                    } ,
+                    },
                     {
                         name: 'carNum', index: 'carNum', width: 120,
                         editable: true,
@@ -367,7 +366,8 @@
                             custom_element: relem,
                             custom_value: mvalue
                         }
-                    }
+                    },
+                    { name: 'checkedyjCar', index: 'checkedyjCar', width: 60, hidden: true }
 
                 ],
                 onSelectRow: function (id) {
@@ -440,7 +440,7 @@
             var rowid = options.rowId;
             var isneedle = $("#isneedle" + rowid).val();
             //alert(isneedle);
-            var html = '<div><input id="isneedle' + rowid + '" class="input form-control" type="checkbox" value="是" checked="checked" />';
+            var html = '<div><input id="isneedle' + rowid + '" class="input form-control" type="checkbox" disabled />';
             html += '</div>';
             var a = $(html);
             if (value) {
@@ -574,7 +574,8 @@
                             }                               
                         }
                         var jsonData = JSON.stringify(res);
-                        $.ajax({
+                        jQuery("#table_list").jqGrid('setRowData', rowid, { checkedyjCar: jsonData });
+                        @*$.ajax({
                             type: "post", //数据发送的方式（post 或者 get）
                             url: '@Url.Action("Addcars", "YJUser")',
                             data: { 'jsonData': jsonData, 'userid': yjuserid, 'motorCadeArea': rowData["motorCadeArea"]},
@@ -584,17 +585,24 @@
                             },
                             error: function (msg) {//ajax请求失败后触发的方法
                             }
-                         });
+                         });*@
                     }
                    
-                    $("#CarData").val(jsonData);
-                    console.log($("#CarData").val());
+                    @*$("#CarData").val(jsonData);
+                    console.log($("#CarData").val());*@
                     //打印返回的值，看是否有我们想返回的值。
                     if (typeof (res) != "undefined") {
                         parent.layer.close(index); //如果设定了yes回调，需进行手工关闭
                         var newData = new Object();
                         newData.motorCadeAreaId = res.id;
-                        $('#' + elemId).find('input').val("已选择" + length +"辆");
+                        if (length != 0 && length > 0) {
+                            $('#' + elemId).find('input').val("已选择" + length + "辆");
+                            $("#isneedle" + rowid).prop("checked", true);
+                            //jQuery("#table_list").jqGrid('setRowData', rowid, { isneedle: "是" });
+                        } else {
+                            $('#' + elemId).find('input').val("点击选择");
+                            $("#isneedle" + rowid).prop("checked", false);
+                        }
                         $("#table_list").jqGrid("setRowData", rowid, newData);
                     }
                 }

@@ -46,6 +46,11 @@
                         <input asp-for="CBLMotorcadeId" id="CBLMotorcadeId" class="form-control" placeholder="" readonly="readonly" />
                         <span asp-validation-for="CBLMotorcadeId"></span>
                     </div>
+                    <label class="col-sm-2 control-label" asp-for="TerminalId"></label>
+                    <div class="col-sm-3">
+                        <input asp-for="TerminalId" id="TerminalId" class="form-control" placeholder="" readonly="readonly" />
+                        <span asp-validation-for="TerminalId"></span>
+                    </div>
                 </div>
                 <div class="form-group">
                     @*<label class="col-sm-2 control-label" asp-for="TerminalId"></label>
@@ -188,7 +193,7 @@
                 <div class="box_btm">
                     <button id="TJ-box" class="btn btn-info " type="submit"><i class="fa fa-floppy-o"></i> 保 存</button>
                     <button class="btn btn-info " type="button" id="btnBack"><i class="fa fa-reply"></i> 返 回</button>
-
+                    <font style="color:#f00"><b>注意：该车辆如果没有油检用户是添加不了</b></font>
                 </div>
             </form>
         </div>

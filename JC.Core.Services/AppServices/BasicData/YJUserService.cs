@@ -56,14 +56,17 @@ namespace JC.CoreServices.AppServices
             if (yjcarentity == null)
             {
                 var entity = _mapper.Map<YjCarDto, YjCarEntity>(dto);
+                //由于YjCarDto中的CBLMotorcadeId（车白路车队Id）与YjCarEntity的CBL_MotorcadeId（车白路车队Id）属性名称不同，导致执行上一步的时候，赋值失败，所以以下步骤补充一下
+                entity.CBL_MotorcadeId = dto.CBLMotorcadeId;
                 entity.Init();
-                var motoquery = _context.MotorCadeInfo.Where(x => !x.IsDeleted && x.CBLId == entity.CBL_MotorcadeId);
+                var motoquery = await _context.MotorCadeInfo.Where(x => !x.IsDeleted && x.CBLId == entity.CBL_MotorcadeId).ToListAsync();
                 foreach (var motoentity in motoquery)
                 {
-                    var cusentity = await _context.XJUser.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == motoentity.XJUserId && x.Typenum == 1);
-                    if (cusentity != null)
+                    var yjUserEntity = await _context.XJUser.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == motoentity.XJUserId && x.Typenum == 1);
+                    if (yjUserEntity != null)
                     {
                         entity.Account = motoentity.Id;
+                        entity.UserId = yjUserEntity.Id;
                     }
                 }
                 if (dto.IsPumpCarstring == "是")
@@ -78,9 +81,14 @@ namespace JC.CoreServices.AppServices
                 //entity.IsNeedle = true;
                 entity.Isfirst = true;
                 entity.CBL_MotorcadeId = dto.CBLMotorcadeId;
-                _context.YjCar.Add(entity);
+                if (!string.IsNullOrEmpty(entity.UserId))
+                {
+                    _context.YjCar.Add(entity);
+                    return await _context.SaveChangesAsync() > 0 ? "成功" : string.Empty;
+                }
+               
             }            
-            return await _context.SaveChangesAsync() > 0 ? "成功" : string.Empty;
+            return string.Empty;
         }
 
         /// <summary>
@@ -291,11 +299,14 @@ namespace JC.CoreServices.AppServices
                 foreach (var car in cars)
                 {
                     var oilabnquery = _context.OilAbnormal.Where(x => !x.IsDeleted && x.HandleType == 0 && x.CarNum == car.CarNum);
-                    foreach (var oilabnentity in oilabnquery)
+                    if(null != oilabnquery)
                     {
-                        _context.OilAbnormal.Remove(oilabnentity);
+                        foreach (var oilabnentity in oilabnquery)
+                        {
+                            _context.OilAbnormal.Remove(oilabnentity);
+                        }
                     }
-                    //      car.IsDeleted = true;
+                    //car.IsDeleted = true;
                     _context.YjCar.Remove(car);
                 }                            
             }
@@ -325,11 +336,11 @@ namespace JC.CoreServices.AppServices
             var query = _context.YjCar.Where(x => !x.IsDeleted && x.UserId == id);
             foreach (var car in query)
             {
-                var oilabnquery = _context.OilAbnormal.Where(x => !x.IsDeleted && x.HandleType == 0 && x.CarNum == car.CarNum);
+                /*var oilabnquery = _context.OilAbnormal.Where(x => !x.IsDeleted && x.HandleType == 0 && x.CarNum == car.CarNum);
                 foreach (var oilabnentity in oilabnquery)
                 {
                     _context.OilAbnormal.Remove(oilabnentity);
-                }
+                }*/
                 //      car.IsDeleted = true;
                 _context.YjCar.Remove(car);
             }

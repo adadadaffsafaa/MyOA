@@ -454,15 +454,19 @@
 
         var callbackdata = function () {
             //拿到grid对象
-            var obj = $("#table_list");
+            @*var obj = $("#table_list");
             //获取grid表中所有的rowid值
-            var rowIds = obj.getDataIDs();
+            var rowIds = obj.getDataIDs();*@
+            var ids = jQuery("#table_list").jqGrid('getDataIDs');
             //初始化一个数组arrayData容器，用来存放rowData
             var arrayData = new Array();
-            if (rowIds.length > 0) {
-                for (var i = 0; i < rowIds.length; i++) {
+            if (ids.length > 0) {
+                for (var i = 0; i < ids.length; i++) {
                     //rowData=obj.getRowData(rowid);//这里rowid=rowIds[i];
-                    arrayData.push(obj.getRowData(rowIds[i]));
+                    if ($("#table_list").jqGrid("getCell", ids[i], "isNeedlestring") == "是") {
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Cancel: "" });
+                        arrayData.push($("#table_list").jqGrid('getRowData', ids[i]));
+                    }
                 }
             }
             return arrayData;
@@ -476,6 +480,18 @@
                 skin: 'demo-class',
                 type: 2,
                 content: ['/YJUser/Editsinglecar'],
+                success: function (layero, index) {
+                    
+                    let isNeedlestring = $("#table_list").jqGrid("getCell", ID, "isNeedlestring");
+                    layero.find("iframe")[0].contentWindow.$("#IsNeedle").val(isNeedlestring);
+                    layero.find("iframe")[0].contentWindow.$("#OilNeedleHigh").val($("#table_list").jqGrid("getCell", ID, "oilNeedleHigh"));
+                    layero.find("iframe")[0].contentWindow.$("#IsPumpCar").val($("#table_list").jqGrid("getCell", ID, "isPumpCarstring"));
+                    layero.find("iframe")[0].contentWindow.$("#TankLong").val($("#table_list").jqGrid("getCell", ID, "tankLong"));
+                    layero.find("iframe")[0].contentWindow.$("#TankWide").val($("#table_list").jqGrid("getCell", ID, "tankWide"));
+                    layero.find("iframe")[0].contentWindow.$("#TankHigh").val($("#table_list").jqGrid("getCell", ID, "tankHigh"));
+                    layero.find("iframe")[0].contentWindow.$("#DrivePhoneNum").val($("#table_list").jqGrid("getCell", ID, "drivePhoneNum"));
+                    
+                },
                 btn: ['确定', '取消'],
                 area: ['80%', '50%'],
                 yes: function (index, layero) {

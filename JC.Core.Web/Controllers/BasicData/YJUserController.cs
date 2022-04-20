@@ -30,6 +30,7 @@ using JC.Core.Interfaces.XJData;
 using System.ComponentModel;
 using System.IO;
 using JC.Core.Models.YjCar;
+using static JC.Core.Data.Entity.YjCarEntity;
 
 namespace JC.Core.Web.Controllers
 {
@@ -342,8 +343,14 @@ namespace JC.Core.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddCar(YjCarDto dto)
         {
+            var username = User.Identity.GetLoginUserName();
+            dto.Creator = username;
             var result = await _yjuserService.AddCarAsync(dto);
-            return RedirectToAction("Index", "CloseWindows");
+            if (!string.IsNullOrEmpty(result))
+            {
+                return RedirectToAction("Index", "CloseWindows");
+            }
+            return View(dto);
         }
         /// <summary>
         /// 添加
@@ -354,8 +361,10 @@ namespace JC.Core.Web.Controllers
         [Description("巡检用户-添加操作")]
         public async Task<IActionResult> Add(XJUserAddDto dto, string postData)
         {
+            var username = User.Identity.GetLoginUserName();
             if (ModelState.IsValid)
             {
+                dto.Creator = username;
                 var result = await _yjuserService.AddAsync(dto);
                 var userentity = await _context.XJUser.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == result);
                 //添加老板历史联系人电话
@@ -383,13 +392,30 @@ namespace JC.Core.Web.Controllers
                             //< span class=\"editable inline-edit-cell\"><div class=\"customelement\" id=\"1_isneedle\" name=\"isneedle\"><input id=\"check1\" class=\"input form-control\" type=\"checkbox\" checked=\"checked\"></div></span>
                             //< span class=\"editable inline-edit-cell\"><div class=\"customelement\" id=\"2_isneedle\" name=\"isneedle\"><input id=\"check2\" class=\"input form-control\" type=\"checkbox\" checked=\"checked\"></div></span>
                             motorCadeInfos[i].XJUserId = result;
-
+                            motorCadeInfos[i].Creator = username;
                             var mResult = await _motorCadeInfoService.AddAsync(motorCadeInfos[i]);
-                            if (motorCadeInfos[i].yjcar == "点击选择")
+                            if (motorCadeInfos[i].yjcar != "点击选择") //之前的判断逻辑:（=="点击选择"）
                             {
                                 var cdcblid = await _motorCadeInfoService.FindAsync(mResult);
 
-                                //车百路：获取车队信息
+                                //添加油检车辆
+                                List<YjCarDto> yjcar = JsonHelper.DeserializeJsonToList<YjCarDto>(motorCadeInfos[i].CheckedyjCar);
+                                
+                                for (int j = 0; j < yjcar.Count; j++)
+                                {
+                                    yjcar[j].UserId = result;
+                                    yjcar[j].Creator = username;
+                                    yjcar[j].Business = dto.Business;
+                                    yjcar[j].CustomerType = dto.UserType;
+                                    yjcar[j].CustomerLevel = dto.CostomerTypeName;
+                                    yjcar[j].BoosPhoneNum = dto.BossTel;
+                                    yjcar[j].Account = mResult;
+                                    yjcar[j].MotorcadeContacts = motorCadeInfos[i].MotorCadeTel;
+                                    var yjCarResult = await _yjuserService.AddcarsAsync(yjcar[j], motorCadeInfos[i].MotorCadeArea);
+                                }
+
+                                #region---lxw于2022/4/11注释，这里逻辑会把没有选择的车队下的车辆加入油检车辆，造成油检车辆过多，油检任务错误------
+                                /*//车百路：获取车队信息
                                 var GetMotorCade = await _sysService.GetMotorCade(cdcblid.CBLId);
                                 JObject json_GetMotorCade = (JObject)JsonConvert.DeserializeObject(GetMotorCade);
                                 var USER_ID = json_GetMotorCade["data"][0]["USER_ID"].ToString();
@@ -432,10 +458,10 @@ namespace JC.Core.Web.Controllers
                                         yjcardto.Remarks = dto.Remarks;
                                         var yjcarid = await _yjuserService.AddcarsAsync(yjcardto, motorCadeInfos[i].MotorCadeArea);
                                     }
-
-                                }
+                                }*/
+                                #endregion
                             }
-                            else 
+                           /* else 不需要的逻辑 于2022/4/11注释
                             {
                                 var carquery =  _context.YjCar.Where(x => !x.IsDeleted && x.UserId == userentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId);
                                 foreach (var carentity in carquery) 
@@ -450,8 +476,7 @@ namespace JC.Core.Web.Controllers
                                     carentity.MaintainDays = dto.MaintainDays;
                                     carentity.Remarks = dto.Remarks;
                                 }
-                            }
-
+                            }*/
 
                             //添加车队历史联系人电话
                             HistoryContactsAddDto HistoryContacts_MotorCadeInfo = new HistoryContactsAddDto()
@@ -468,7 +493,7 @@ namespace JC.Core.Web.Controllers
                             #endregion
 
                             //添加车辆
-                            #region
+                            #region-----以前已注释的逻辑---------------------------
 
                             //string rs_Car = await _sysService.GetRelationByUserID(dto.CBLId);
                             //TerminalsList terminalsList = JsonConvert.DeserializeObject<TerminalsList>(rs_Car);
@@ -508,10 +533,7 @@ namespace JC.Core.Web.Controllers
                             //var XJUser_Data = await _context.XJUser.Where(item => !item.IsDeleted && item.Id == result).ToListAsync();
                             var type_xJAreaName = await _context.DistributionArea.FirstOrDefaultAsync(m => m.AreaName == motorCadeInfos[i].MotorCadeArea);
 
-
-
-
-                            //---------------------------下调用接口部分做抛出异常处理-----------------------------------
+                            #region---------------------------下调用接口部分做抛出异常处理-----------------------------------
                             //try
                             //{
                             //    #region
@@ -864,7 +886,8 @@ namespace JC.Core.Web.Controllers
 
                             //    #endregion
                             //}
-                        }                     
+                            #endregion
+                        }
                     }
                     return RedirectToAction("Index");
                 }
@@ -911,6 +934,7 @@ namespace JC.Core.Web.Controllers
         [Description("巡检用户-编辑操作")]
         public async Task<IActionResult> Edit(XJUserUpdateDto dto, string postData)
         {
+            var username = User.Identity.GetLoginUserName();
             if (ModelState.IsValid)
             {
                 var result = await _yjuserService.UpdateAsync(dto);
@@ -926,11 +950,267 @@ namespace JC.Core.Web.Controllers
 
                     if (motorCadeInfos[i].isneedle == "true")
                     {
-                        
                         motorCadeInfos[i].XJUserId = dto.Id;
 
+                        /*这个判断用于处理历史遗留问题（之前新增油检用户时，
+                        会把该车百路账号下所有“安装油针”的车队及车队下的车辆进行入库，
+                        而实际这些车并没有装有油针，而车队的“安装油针”是默认为“true”的，
+                        如果在新增的时候没有进行选择车队的“安装油针”为false的话，
+                        会新增没有用的车队及该车队下默认有油针的所有车辆（实际这些车并没有装油针）
+                        然后进行第一次编辑后，把这些车辆改为没有油针，则会出现，该车队默认“安装油针”，“已选择0辆”的油检车辆，
+                        实则库中存在这些车辆）*/
+                        if (motorCadeInfos[i].yjcar == "已选择0辆")
+                        {
+                            if (null != motoentity)
+                            {
+                                var yjcarList = await _context.YjCar.Where(x => !x.IsDeleted && x.Isfirst && x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId).ToListAsync();
+                                if (yjcarList.Count > 0)
+                                {
+                                    foreach(var item in yjcarList)
+                                    {
+                                        var oilabnormalList = _context.OilAbnormal.Where(x => !x.IsDeleted && x.HandleType == 0 && x.CarNum == item.CarNum).ToList();
+                                        if (oilabnormalList.Count > 0)
+                                        {
+                                            foreach (var oilabnentity in oilabnormalList)
+                                            {
+                                                _context.OilAbnormal.Remove(oilabnentity);
+                                            }
+                                        }
+                                        _context.YjCar.Remove(item);
+                                    }
+                                }
+                                _context.MotorCadeInfo.Remove(motoentity);
+                            }
+                            await _context.SaveChangesAsync();
 
-                        if (motorCadeInfos[i].yjcar == "点击选择")
+                        }
+                        else if (motorCadeInfos[i].yjcar != "点击选择")
+                        {
+                            if (null != motoentity)
+                            {
+                                _context.MotorCadeInfo.Remove(motoentity);
+                                motorCadeInfos[i].Creator = username;
+                                motorCadeInfos[i].Updater = username;
+                                motorCadeInfos[i].UpdateTime = DateTime.Now;
+                                var mResult = await _motorCadeInfoService.AddAsync(motorCadeInfos[i]);
+                                IEnumerable<YjCarEntity> queryProcessed = null;
+                                List<YjCarDto> yjcar = new List<YjCarDto>();
+                                if (!string.IsNullOrEmpty(motorCadeInfos[i].CheckedyjCar))
+                                {
+                                    //获取油检车辆
+                                    yjcar = JsonHelper.DeserializeJsonToList<YjCarDto>(motorCadeInfos[i].CheckedyjCar);
+                                    var carNumas = yjcar.Select(x => x.CarNum).ToArray();
+
+                                    //数据库中的油检车辆
+                                    var list = await _context.YjCar.Where(x => !x.IsDeleted).ToListAsync();
+                                    var query = list.Where(x => x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId);
+
+                                    //根据传过来的油检车辆过滤数据库中的油检车辆
+                                    var queryUntreated = query.Where(x => carNumas.Contains(x.CarNum));
+
+                                    //取库中有而传过来没有的油检车辆（即这些车之前需要进行油检，而往后不需要油检了，则从油检车辆表中删除）
+                                    queryProcessed = query.Except(queryUntreated, new YjcarComparer());
+                                    var queryProcessedList = queryProcessed.ToList();
+
+                                    if (queryProcessedList.Count > 0)
+                                    {
+                                        foreach (var item in queryProcessedList)
+                                        {
+                                            if (!item.Isfirst)
+                                            {
+                                                item.IsNeedle = false;
+                                                _context.YjCar.Update(item);
+                                            }
+                                            else
+                                            {
+                                                _context.YjCar.Remove(item);
+                                            }
+                                           
+                                        }
+                                        await _context.SaveChangesAsync();//更新到库中
+                                    }
+
+                                    //库中剩余的油检车辆进行更新
+                                    var yjcarList = await _context.YjCar.Where(x => !x.IsDeleted && x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId).ToListAsync();
+                                    if (yjcarList.Count > 0)
+                                    {
+                                        foreach (var carentity in yjcarList)
+                                        {
+                                            carentity.Updater = username;
+                                            carentity.CustomerType = dto.UserType;
+                                            carentity.CustomerLevel = dto.CostomerTypeName;
+                                            carentity.MotorcadeContacts = motorCadeInfos[i].MotorCadeTel;
+                                            carentity.Region = motorCadeInfos[i].MotorCadeArea;
+                                            carentity.BoosPhoneNum = dto.BossTel;
+                                            carentity.Business = dto.Business;
+                                            carentity.CommunicateDays = dto.CommunicateDays;
+                                            carentity.MaintainDays = dto.MaintainDays;
+                                            carentity.Remarks = dto.Remarks;
+                                            carentity.Account = mResult;
+
+                                            if (!string.IsNullOrEmpty(carentity.SimId) && string.IsNullOrEmpty(carentity.TerminalId))
+                                            {
+                                                var singleTerminalInfo = await _sysService.GetSingleTerminalInfo(carentity.SimId);
+                                                JObject singleTerminalInfoJson = (JObject)JsonConvert.DeserializeObject(singleTerminalInfo);
+                                                var dataCount = Convert.ToInt32(singleTerminalInfoJson["dataCount"]);
+                                                if (dataCount > 0)
+                                                {
+                                                    carentity.TerminalId = singleTerminalInfoJson["data"][0]["TERMINALS_ID"].ToString();
+                                                }
+                                            }
+                                            _context.YjCar.Update(carentity);
+                                        }
+                                    }
+                                    await _context.SaveChangesAsync();//更新的油检车辆更新入库
+
+                                    if (null != yjcar && yjcar.Count > 0)
+                                    {
+                                        for (int j = 0; j < yjcar.Count; j++)
+                                        {
+                                            var yjcarentity = await _context.YjCar.FirstOrDefaultAsync(x => !x.IsDeleted && x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId && x.CarNum == yjcar[j].CarNum);
+                                            if (null == yjcarentity)//油检车辆没有该车，则该车属于该车队下新增的油检车辆
+                                            {
+                                                yjcar[j].UserId = dto.Id;
+                                                yjcar[j].Creator = username;
+                                                yjcar[j].Business = dto.Business;
+                                                yjcar[j].CustomerType = dto.UserType;
+                                                yjcar[j].CustomerLevel = dto.CostomerTypeName;
+                                                yjcar[j].BoosPhoneNum = dto.BossTel;
+                                                yjcar[j].Account = mResult;
+                                                yjcar[j].MotorcadeContacts = motorCadeInfos[i].MotorCadeTel;
+                                                await _yjuserService.AddcarsAsync(yjcar[j], motorCadeInfos[i].MotorCadeArea);
+                                            }
+                                            else
+                                            {
+                                                yjcarentity.UserId = dto.Id;
+                                                yjcarentity.Creator = username;
+                                                yjcarentity.Business = dto.Business;
+                                                yjcarentity.CustomerType = dto.UserType;
+                                                yjcarentity.CustomerLevel = dto.CostomerTypeName;
+                                                yjcarentity.BoosPhoneNum = dto.BossTel;
+                                                yjcarentity.Account = mResult;
+                                                yjcarentity.MotorcadeContacts = motorCadeInfos[i].MotorCadeTel;
+                                                yjcarentity.IsNeedle = true;
+                                                await _context.SaveChangesAsync();
+                                            }
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    //这一步为了处理历史遗留问题，即之前新增的时候，把没有装油针的车辆也进行入库，处理完后，后面一般都不走以下逻辑
+                                    #region--------删掉该车队下没有油针的油检车辆-----------------
+                                    queryProcessed = _context.YjCar.Where(x => !x.IsDeleted && !x.IsNeedle && x.Isfirst && x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId).ToList();
+                                    var queryProcessedList = queryProcessed.ToList();
+                                    if (queryProcessedList.Count > 0)
+                                    {
+                                        foreach (var item in queryProcessedList)
+                                        {
+                                            var oilabnquery = _context.OilAbnormal.Where(x => !x.IsDeleted && x.HandleType == 0 && x.CarNum == item.CarNum).ToList();
+                                            if (oilabnquery.Count > 0)
+                                            {
+                                                foreach (var oilabnentity in oilabnquery)
+                                                {
+                                                    _context.OilAbnormal.Remove(oilabnentity);
+                                                }
+                                            }
+                                            _context.YjCar.Remove(item);
+                                        }
+                                        await _context.SaveChangesAsync();//以上的删除更新到库中
+                                    }
+                                    #endregion----------------------
+
+                                    //库中剩余的油检车辆进行更新
+                                    var yjcarList = await _context.YjCar.Where(x => !x.IsDeleted && x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId).ToListAsync();
+                                    if (yjcarList.Count > 0)
+                                    {
+                                        foreach (var carentity in yjcarList)
+                                        {
+                                            carentity.Updater = username;
+                                            carentity.CustomerType = dto.UserType;
+                                            carentity.CustomerLevel = dto.CostomerTypeName;
+                                            carentity.MotorcadeContacts = motorCadeInfos[i].MotorCadeTel;
+                                            carentity.Region = motorCadeInfos[i].MotorCadeArea;
+                                            carentity.BoosPhoneNum = dto.BossTel;
+                                            carentity.Business = dto.Business;
+                                            carentity.CommunicateDays = dto.CommunicateDays;
+                                            carentity.MaintainDays = dto.MaintainDays;
+                                            carentity.Remarks = dto.Remarks;
+                                            carentity.Account = mResult;
+
+                                            if (!string.IsNullOrEmpty(carentity.SimId) && string.IsNullOrEmpty(carentity.TerminalId))
+                                            {
+                                                var singleTerminalInfo = await _sysService.GetSingleTerminalInfo(carentity.SimId);
+                                                JObject singleTerminalInfoJson = (JObject)JsonConvert.DeserializeObject(singleTerminalInfo);
+                                                var dataCount = Convert.ToInt32(singleTerminalInfoJson["dataCount"]);
+                                                if (dataCount > 0)
+                                                {
+                                                    carentity.TerminalId = singleTerminalInfoJson["data"][0]["TERMINALS_ID"].ToString();
+                                                }
+                                            }
+                                            _context.YjCar.Update(carentity);
+                                        }
+                                    }
+                                    await _context.SaveChangesAsync();//更新的油检车辆更新入库
+                                }
+                                
+                            }
+                            else
+                            {
+                                /*对于编辑操作中新增的油检车队及油检车辆，以有油针油检车辆为主，有油检车辆数据才进行新增车队及油检车辆，否则不新增
+                                前端已经做了校验，及motorCadeInfos[i].CheckedyjCar有数据，motorCadeInfos[i].isneedle才为“true”，保险起见，这里也
+                                会进行判断一下，没有油检车辆的数据，则不会新增车队及油检车辆*/
+                                if (!string.IsNullOrEmpty(motorCadeInfos[i].CheckedyjCar))
+                                {
+                                    //库中没有该车队，进行新增
+                                    motorCadeInfos[i].Creator = username;
+                                    var mResult = await _motorCadeInfoService.AddAsync(motorCadeInfos[i]);
+
+                                    //对该车队下现在的油检车辆进行新增
+                                    List<YjCarDto> yjcar = JsonHelper.DeserializeJsonToList<YjCarDto>(motorCadeInfos[i].CheckedyjCar);
+
+                                    for (int j = 0; j < yjcar.Count; j++)
+                                    {
+                                        yjcar[j].UserId = dto.Id;
+                                        yjcar[j].Creator = username;
+                                        yjcar[j].Business = dto.Business;
+                                        yjcar[j].CustomerType = dto.UserType;
+                                        yjcar[j].CustomerLevel = dto.CostomerTypeName;
+                                        yjcar[j].BoosPhoneNum = dto.BossTel;
+                                        yjcar[j].Account = mResult;
+                                        yjcar[j].MotorcadeContacts = motorCadeInfos[i].MotorCadeTel;
+                                        var yjCarResult = await _yjuserService.AddcarsAsync(yjcar[j], motorCadeInfos[i].MotorCadeArea);
+                                    }
+                                }
+                            }
+                        }
+                        else //这里的逻辑为motorCadeInfos[i].isneedle == "true" && motorCadeInfos[i].yjcar == "点击选择"才会进来,但应该不会走该逻辑，保险起见加入该逻辑，假如走了，则进行以下操作
+                        {
+                            if (null != motoentity)
+                            {
+                                _context.MotorCadeInfo.Remove(motoentity);
+                                var yjcarList = _context.YjCar.Where(x => !x.IsDeleted && x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId).ToList();
+                                if (yjcarList.Count > 0)
+                                {
+                                    foreach (var entity in yjcarList)
+                                    {
+                                        var oilabnList = _context.OilAbnormal.Where(x => !x.IsDeleted && x.HandleType == 0 && x.CarNum == entity.CarNum).ToList();
+                                        if (oilabnList.Count >0 )
+                                        {
+                                            foreach (var oilabnentity in oilabnList)
+                                            {
+                                                _context.OilAbnormal.Remove(oilabnentity);
+                                            }
+                                        }
+                                        _context.YjCar.Remove(entity);
+                                    }
+                                }
+                                await _context.SaveChangesAsync();
+                            }
+                        }
+
+                        #region-------由于逻辑已更改，以下逻辑由lxw2022/4/12注释
+                       /* if (motorCadeInfos[i].yjcar == "点击选择")
                         {
                             if (motoentity != null)
                             {
@@ -1021,30 +1301,34 @@ namespace JC.Core.Web.Controllers
                                 }
                             }
                             await _context.SaveChangesAsync();
-                        }
+                        }*/
+                        #endregion
                     }
                     else
                     {
                         if (motoentity != null)
                         {
                             _context.MotorCadeInfo.Remove(motoentity);
-                            var yjcarquer = _context.YjCar.Where(x => x.CBL_MotorcadeId == motoentity.CBLId);
-                            foreach (var entity in yjcarquer)
+                            var yjcarList = _context.YjCar.Where(x => !x.IsDeleted && x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId).ToList();
+                            if (yjcarList.Count > 0)
                             {
-                                var oilabnquery = _context.OilAbnormal.Where(x => !x.IsDeleted && x.HandleType == 0 && x.CarNum == entity.CarNum);
-                                foreach (var oilabnentity in oilabnquery)
+                                foreach (var entity in yjcarList)
                                 {
-                                    _context.OilAbnormal.Remove(oilabnentity);
+                                    var oilabnList = _context.OilAbnormal.Where(x => !x.IsDeleted && x.HandleType == 0 && x.CarNum == entity.CarNum).ToList();
+                                    if (oilabnList.Count > 0)
+                                    {
+                                        foreach (var oilabnentity in oilabnList)
+                                        {
+                                            _context.OilAbnormal.Remove(oilabnentity);
+                                        }
+                                    }
+                                    _context.YjCar.Remove(entity);
                                 }
-                                _context.YjCar.Remove(entity);
                             }
                             await _context.SaveChangesAsync();
                         }
-                        
-
                     }
-                        //var mResult = await _motorCadeInfoService.UpdateAsync(motorCadeInfos[i]);
-
+                    //var mResult = await _motorCadeInfoService.UpdateAsync(motorCadeInfos[i]);
                     //var XJData_Data = await _context.XJData.FirstOrDefaultAsync(item => !item.IsDeleted && item.MotorCadeid == motorCadeInfos[i].Id);
                     //MotorCadeInfoAddDto XJData_Update = new MotorCadeInfoAddDto()
                     //{
@@ -1061,7 +1345,6 @@ namespace JC.Core.Web.Controllers
                 }
                 return RedirectToAction("Index");
                 //      }
-
             }
             return View(dto);
         }
@@ -1136,7 +1419,7 @@ namespace JC.Core.Web.Controllers
                 var cdentity = await _context.YjCar.FirstOrDefaultAsync(x => !x.IsDeleted && x.CBL_MotorcadeId == cdid && x.CarNum == json3["data"][0]["DISPLAY_NAME"].ToString());
                 if (cdentity == null)
                 {
-                    dto.IsNeedlestring = "是";
+                    dto.IsNeedlestring = "否";
                     dto.IsPumpCarstring = "否";
                     dto.DrivePhoneNum = "";
                 }
@@ -1375,5 +1658,81 @@ namespace JC.Core.Web.Controllers
             var isExists = await _yjuserService.Removecars(id);
             return Json(isExists);
         }
+
+        [Description("油检用户-处理历史数据（油检车辆及车队）冗余的问题")]
+        [IgnoreRightFilter]
+        public async Task<IActionResult> Processed()
+        {
+            var yjUserList = await _context.XJUser.Where(x => !x.IsDeleted && x.Typenum == 1).ToListAsync();
+            var yjUserIds = yjUserList.Select(x => x.Id).ToArray();
+            var yjCarList = await _context.YjCar.Where(x => !x.IsDeleted).ToListAsync();
+            var motorCadeInfoList = _context.MotorCadeInfo.Where(x => !x.IsDeleted).ToList(); //读取全部车队数据
+
+            #region-------第一步-------------
+            //不需要处理的车辆
+            var queryUntreated = yjCarList.Where(x => yjUserIds.Contains(x.UserId));
+            var queryUntreatedList = queryUntreated.ToList();
+            var sum = queryUntreatedList.Count;
+
+            //所有的车辆
+            var query = yjCarList.Where(x => !x.IsDeleted);
+            var count = query.ToList().Count;
+
+            var queruProcessed = query.Except(queryUntreated,new YjcarComparer());
+            var yjCarProcessed = queruProcessed.ToList();//需要处理的车辆
+
+            //需要处理的车辆关联的车队
+            var motorCadeInfoProcessed = from a in motorCadeInfoList join b in yjCarProcessed.ToList() on a.CBLId equals b.CBL_MotorcadeId where a.XJUserId == b.UserId select new MotorCadeInfoEntity();
+            var motorCadeInfoProcessedList = motorCadeInfoProcessed.ToList();
+            if (motorCadeInfoProcessedList.Count > 0)
+            {
+                foreach (var item in motorCadeInfoProcessedList)
+                {
+                    _context.MotorCadeInfo.Remove(item);
+                }
+            }
+
+            if (yjCarProcessed.Count > 0)
+            {
+                foreach (var item in yjCarProcessed)
+                {
+                    _context.YjCar.Remove(item);
+                }
+            }
+
+            string str = "第一步处理" + yjCarProcessed.Count + "辆车及" + motorCadeInfoProcessedList.Count + "车队";
+            await _context.SaveChangesAsync();
+            #endregion-----------------------------------
+
+            #region-------------第二步，在不需要处理的车辆中处理掉没有车队的车辆-------------------
+            List<YjCarEntity> yjCarEntities = new List<YjCarEntity>();
+            if (queryUntreatedList.Count > 0)
+            {
+                //在不需要处理的车辆中找出没有车队的车辆并处理掉
+                foreach (var item in queryUntreatedList)
+                {
+                    var motorCadeInfoEntity = await _context.MotorCadeInfo.FirstOrDefaultAsync(x => !x.IsDeleted && x.CBLId == item.CBL_MotorcadeId && x.XJUserId == item.UserId);
+                    if (null == motorCadeInfoEntity)
+                    {
+                        yjCarEntities.Add(item);
+                    }
+                }
+            }
+
+            if (yjCarEntities.Count > 0)
+            {
+                foreach (var item in yjCarEntities)
+                {
+                    _context.YjCar.Remove(item);
+                }
+                await _context.SaveChangesAsync();
+            }
+            #endregion----------------------------------------------------------------------------
+
+            str = str + "第二步处理" + yjCarEntities.Count + "辆车";
+
+            return Json("处理完成"+ str);
+        }
+
     }
 }

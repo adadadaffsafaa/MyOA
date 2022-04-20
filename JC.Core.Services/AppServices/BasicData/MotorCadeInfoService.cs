@@ -296,12 +296,17 @@ namespace JC.CoreServices.AppServices
             int carSum = 0;
             if (string.IsNullOrEmpty(xjuserId))
             {
-                var query = await dbSet.Where(item => !item.IsDeleted).ToListAsync();
+                //错误逻辑，会有重复车辆，造成总油检车辆不准lxw于2022/4/20注释并更改
+                /*var query = await dbSet.Where(item => !item.IsDeleted).ToListAsync();
                 foreach (var motorCadeInfoEntity in query)
                 {
                     var queery = await _context.YjCar.Where(x => !x.IsDeleted && x.IsNeedle && x.CBL_MotorcadeId == motorCadeInfoEntity.CBLId ).ToListAsync();
                     carSum = carSum + queery.Count;
-                }
+                }*/
+                var yjUserquery = _context.XJUser.Where(x => !x.IsDeleted && x.Typenum == 1);
+                string[] Ids = yjUserquery.Select(x => x.Id).ToArray();
+                var yjCarList = _context.YjCar.Where(x => !x.IsDeleted && x.IsNeedle && Ids.Contains(x.UserId)).ToList();
+                carSum = carSum + yjCarList.Count;
             }
             else
             {

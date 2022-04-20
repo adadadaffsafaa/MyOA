@@ -139,6 +139,27 @@ namespace JC.Core.Models.BasicData
         /// </summary>
         public string yjcar { get; set; }
 
+        /// <summary>
+        /// 选择的油检车辆
+        /// </summary>
+        public string CheckedyjCar { get; set; }
 
+        /// <summary>
+        /// 创建者
+        /// </summary>
+        [Display(Name = "创建者")]
+        public String Creator { get; set; }
+
+        /// <summary>
+        /// 更新人
+        /// </summary>
+        [Display(Name ="更新人")]
+        public string Updater { get; set; }
+
+        /// <summary>
+        /// 更新时间
+        /// </summary>
+        [Display(Name ="更新时间")]
+        public DateTime? UpdateTime { get; set; }
     }
 }

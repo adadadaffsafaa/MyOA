@@ -142,6 +142,7 @@
             <div class="mb15"></div>
             <div class="tool-div" style="padding-left:10px; padding-right:10px;">
                 <button id="btnEdit" type="button" class="btn btn-info " onclick="editModel()"><i class="fa fa-paste"></i>批量修改</button>
+                <font style="color:#f00"><b>提示：1、车队是否安装油针，会根据是否选择油检车辆来自动勾选 2、如果没有勾选车队，则没有新增油检车队及车队下的油检车辆，单单新增了油检用户</b></font>
             </div>
             <div class="jqGrid_wrapper" style="padding-left:10px; padding-right:10px;">
                 <table id="table_list"></table>
@@ -389,7 +390,7 @@
                 autoScroll: false,
                 shrinkToFit: false,
                 rownumbers: true,
-                colNames: ['CBLID', '区域ID', '车队名称', '是否安装油针','油针车辆选择', '车数量', '所属区域', '联系人', '备注'],
+                colNames: ['CBLID', '区域ID', '车队名称', '是否安装油针','油针车辆选择', '车数量', '所属区域', '联系人', '备注','已选择油检车辆'],
                 colModel: [
                     { name: 'cblId', index: 'cblId', width: 60, hidden: true },
                     { name: 'motorCadeAreaId', index: 'motorCadeAreaId', width: 60, hidden: true },
@@ -455,7 +456,8 @@
                             custom_element: relem,
                             custom_value: mvalue
                         }
-                    }
+                    },
+                    { name: 'checkedyjCar', index: 'checkedyjCar', width: 60, hidden: true }
 
                 ],
                 onSelectRow: function (id) {
@@ -493,7 +495,7 @@
 
         function celem(value, options) {
             var rowid = options.rowId;
-            var html = '<div><input id="isneedle' + rowid + '" class="input form-control" type="checkbox" value="是" checked="checked" />';
+            var html = '<div><input id="isneedle' + rowid + '" class="input form-control" type="checkbox" value="否" disabled />';
             html += '</div>';
             var a = $(html);
             if (value) {
@@ -547,7 +549,7 @@
             return a.get(0);
         }
 
-        //选油针是否安装
+        //选安装油针车辆
         function zelem(value, options) {
             debugger
             var rowid = options.rowId;
@@ -621,7 +623,9 @@
                             }
                         }
                         var jsonData = JSON.stringify(res);
-                        $.ajax({
+                        jQuery("#table_list").jqGrid('setRowData', rowid, { checkedyjCar: jsonData });
+                        //以下代码由lxw2022/4/8注释，逻辑有问题，油检车辆不能先添加
+                        @*$.ajax({
                             type: "post", //数据发送的方式（post 或者 get）
                             url: '@Url.Action("Addcars", "YJUser")',
                             data: { 'jsonData': jsonData, 'userid': yjuserid, 'motorCadeArea': rowData["motorCadeArea"]},
@@ -631,23 +635,31 @@
                             },
                             error: function (msg) {//ajax请求失败后触发的方法
                             }
-                         });
+                         });*@
                     }
 
-                    $("#CarData").val(jsonData);
-                    console.log($("#CarData").val());
+                    //$("#CarData").val(jsonData);
+                    //console.log($("#CarData").val());
                     //打印返回的值，看是否有我们想返回的值。
                     if (typeof (res) != "undefined") {
                         parent.layer.close(index); //如果设定了yes回调，需进行手工关闭
                         var newData = new Object();
                         newData.motorCadeAreaId = res.id;
-                        $('#' + elemId).find('input').val("已选择" + length +"辆");
+                        if (length != 0 && length > 0) {
+                            $('#' + elemId).find('input').val("已选择" + length + "辆");
+                            $("#isneedle" + rowid).prop("checked", true);
+                            //jQuery("#table_list").jqGrid('setRowData', rowid, { isneedle: "是" });
+                        } else {
+                            $("#isneedle" + rowid).prop("checked", false);
+                            $('#' + elemId).find('input').val("点击选择");
+                        }    
                         $("#table_list").jqGrid("setRowData", rowid, newData);
                     }
                 }
             });
         }
 
+        //from表单提交方法，由于重写一个按钮保存的方法，所以该方法没有用到于2022/4/8lxw注释说明
         function checkData() {
             console.log("提交校验");
             if (!$("#CBLAccount").validate("车百路账号")) {
@@ -689,6 +701,7 @@
             }
         }
 
+        //这个在from表单提交方法中调用，由于from表单提交方法没有用到，所以此方法也没有用到lxw2022/4/8注释说明
         function getJQAllData() {
             //拿到grid对象
             var obj = $("#table_list");
@@ -775,7 +788,9 @@
 
         //loding
         $("#TJ-box").click(function () {
+            console.log("提交表单：lxw");
             var total = $("#table_list").jqGrid('getGridParam', 'records');
+            console.log("表格数据：lxw:",total);
 
             if ($("#CBLAccount").val() == "" || $("#CBLAccount").val() == null || $("#CBLAccount").val() == "undefined") {
                 layer.msg("请输入车百路帐号");

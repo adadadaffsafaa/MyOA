@@ -114,5 +114,11 @@ namespace JC.Core.Models
         [Display(Name = "巡检模式")]
         public string XJModel { get; set; }
 
+        /// <summary>
+        /// 创建者
+        /// </summary>
+        [Display(Name = "创建者")]
+        public String Creator { get; set; }
+
     }
 }
