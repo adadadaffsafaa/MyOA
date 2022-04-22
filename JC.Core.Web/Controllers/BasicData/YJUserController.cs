@@ -999,14 +999,14 @@ namespace JC.Core.Web.Controllers
                                 {
                                     //获取油检车辆
                                     yjcar = JsonHelper.DeserializeJsonToList<YjCarDto>(motorCadeInfos[i].CheckedyjCar);
-                                    var carNumas = yjcar.Select(x => x.CarNum).ToArray();
+                                    var simIds = yjcar.Select(x => x.SimId).ToArray();
 
                                     //数据库中的油检车辆
                                     var list = await _context.YjCar.Where(x => !x.IsDeleted).ToListAsync();
                                     var query = list.Where(x => x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId);
 
                                     //根据传过来的油检车辆过滤数据库中的油检车辆
-                                    var queryUntreated = query.Where(x => carNumas.Contains(x.CarNum));
+                                    var queryUntreated = query.Where(x => simIds.Contains(x.SimId));
 
                                     //取库中有而传过来没有的油检车辆（即这些车之前需要进行油检，而往后不需要油检了，则从油检车辆表中删除）
                                     queryProcessed = query.Except(queryUntreated, new YjcarComparer());
@@ -1025,49 +1025,16 @@ namespace JC.Core.Web.Controllers
                                             {
                                                 _context.YjCar.Remove(item);
                                             }
-                                           
+
                                         }
                                         await _context.SaveChangesAsync();//更新到库中
                                     }
-
-                                    //库中剩余的油检车辆进行更新
-                                    var yjcarList = await _context.YjCar.Where(x => !x.IsDeleted && x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId).ToListAsync();
-                                    if (yjcarList.Count > 0)
-                                    {
-                                        foreach (var carentity in yjcarList)
-                                        {
-                                            carentity.Updater = username;
-                                            carentity.CustomerType = dto.UserType;
-                                            carentity.CustomerLevel = dto.CostomerTypeName;
-                                            carentity.MotorcadeContacts = motorCadeInfos[i].MotorCadeTel;
-                                            carentity.Region = motorCadeInfos[i].MotorCadeArea;
-                                            carentity.BoosPhoneNum = dto.BossTel;
-                                            carentity.Business = dto.Business;
-                                            carentity.CommunicateDays = dto.CommunicateDays;
-                                            carentity.MaintainDays = dto.MaintainDays;
-                                            carentity.Remarks = dto.Remarks;
-                                            carentity.Account = mResult;
-
-                                            if (!string.IsNullOrEmpty(carentity.SimId) && string.IsNullOrEmpty(carentity.TerminalId))
-                                            {
-                                                var singleTerminalInfo = await _sysService.GetSingleTerminalInfo(carentity.SimId);
-                                                JObject singleTerminalInfoJson = (JObject)JsonConvert.DeserializeObject(singleTerminalInfo);
-                                                var dataCount = Convert.ToInt32(singleTerminalInfoJson["dataCount"]);
-                                                if (dataCount > 0)
-                                                {
-                                                    carentity.TerminalId = singleTerminalInfoJson["data"][0]["TERMINALS_ID"].ToString();
-                                                }
-                                            }
-                                            _context.YjCar.Update(carentity);
-                                        }
-                                    }
-                                    await _context.SaveChangesAsync();//更新的油检车辆更新入库
 
                                     if (null != yjcar && yjcar.Count > 0)
                                     {
                                         for (int j = 0; j < yjcar.Count; j++)
                                         {
-                                            var yjcarentity = await _context.YjCar.FirstOrDefaultAsync(x => !x.IsDeleted && x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId && x.CarNum == yjcar[j].CarNum);
+                                            var yjcarentity = await _context.YjCar.FirstOrDefaultAsync(x => !x.IsDeleted && x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId && x.SimId == yjcar[j].SimId);
                                             if (null == yjcarentity)//油检车辆没有该车，则该车属于该车队下新增的油检车辆
                                             {
                                                 yjcar[j].UserId = dto.Id;
@@ -1083,17 +1050,28 @@ namespace JC.Core.Web.Controllers
                                             else
                                             {
                                                 yjcarentity.UserId = dto.Id;
-                                                yjcarentity.Creator = username;
+                                                yjcarentity.Updater = username;
+                                                yjcarentity.UpdateTime = DateTime.Now;
                                                 yjcarentity.Business = dto.Business;
                                                 yjcarentity.CustomerType = dto.UserType;
                                                 yjcarentity.CustomerLevel = dto.CostomerTypeName;
                                                 yjcarentity.BoosPhoneNum = dto.BossTel;
                                                 yjcarentity.Account = mResult;
                                                 yjcarentity.MotorcadeContacts = motorCadeInfos[i].MotorCadeTel;
-                                                yjcarentity.IsNeedle = true;
-                                                await _context.SaveChangesAsync();
+                                                yjcarentity.IsNeedle = yjcar[j].IsNeedlestring == "是" ? true : false;
+                                                yjcarentity.CarNum = yjcar[j].CarNum;
+                                                yjcarentity.SimId = yjcar[j].SimId;
+                                                yjcarentity.TerminalId = yjcar[j].TerminalId;
+                                                yjcarentity.TankLong = yjcar[j].TankLong;
+                                                yjcarentity.TankWide = yjcar[j].TankWide;
+                                                yjcarentity.TankHigh = yjcar[j].TankHigh;
+                                                yjcarentity.DrivePhoneNum = yjcar[j].DrivePhoneNum;
+                                                yjcarentity.IsPumpCar = yjcar[j].IsPumpCarstring == "是" ? true : false;
+                                                yjcarentity.OilNeedleHigh = yjcar[j].OilNeedleHigh;
+                                                _context.YjCar.Update(yjcarentity);
                                             }
                                         }
+                                        await _context.SaveChangesAsync();
                                     }
                                 }
                                 else
@@ -1127,6 +1105,7 @@ namespace JC.Core.Web.Controllers
                                         foreach (var carentity in yjcarList)
                                         {
                                             carentity.Updater = username;
+                                            carentity.UpdateTime = DateTime.Now;
                                             carentity.CustomerType = dto.UserType;
                                             carentity.CustomerLevel = dto.CostomerTypeName;
                                             carentity.MotorcadeContacts = motorCadeInfos[i].MotorCadeTel;
@@ -1416,7 +1395,7 @@ namespace JC.Core.Web.Controllers
                 dto.MotorcadeName = json_GetMotorCade["data"][0]["MOTORCADE_NAME"].ToString();
                 dto.CBLMotorcadeId = cdid;
                 dto.SimId = simid;
-                var cdentity = await _context.YjCar.FirstOrDefaultAsync(x => !x.IsDeleted && x.CBL_MotorcadeId == cdid && x.CarNum == json3["data"][0]["DISPLAY_NAME"].ToString());
+                var cdentity = await _context.YjCar.FirstOrDefaultAsync(x => !x.IsDeleted && x.CBL_MotorcadeId == cdid && x.SimId == simid);
                 if (cdentity == null)
                 {
                     dto.IsNeedlestring = "否";
