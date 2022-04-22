@@ -219,6 +219,6 @@ namespace JC.Core.Data.Entity
         /// 审核状态
         /// </summary>
         [Description("审核状态")]
-        public string CheckStatus { get; set; }
+        public string CheckStatus { get; set; } = "未审核";
     }
 }
