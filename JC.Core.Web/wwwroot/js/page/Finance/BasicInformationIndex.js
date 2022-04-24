@@ -242,8 +242,15 @@ function Exprot() { //导出
     filters.InstallId = $("#InstallId").val();
     filters.StartEntryDate = $("#StartEntryDate").val();
     filters.EndEntryDate = $("#EndEntryDate").val();
-    filters.CheckStatus = $("#CheckStatus").val();
     filters.TerminalID = $("#TerminalID").val();
+    filters.CheckStatus = $("#CheckStatus").val();
+
+    filters.Field = $("#Field").val();
+    filters.Separator = $("#Separator").val();
+    filters.Content = $("#Content").val();
+    if (!common.isEmpty(filters.Field) && !common.isEmpty(filters.Separator) && !common.isEmpty(filters.Content)) {
+        filters.CheckStatus = $("#BatchCheckStatus").val();
+    }
 
     if (ImportExcel == "'True'") {
         var o = jQuery("#table_list");
@@ -760,8 +767,12 @@ $(document).ready(function () {
 
 //回调函数
 //批量查询车牌号时会回调这个方法，提示未发现的车牌号
-function SetBatchQueryId(batchQueryId) {
-    $("#BatchQueryId").val(batchQueryId);
+function SetBatchQueryData(json) {
+    $("#BatchQueryId").val(json.BatchQueryId);
+    $("#Field").val(json.Field);
+    $("#Separator").val(json.Separator);
+    $("#BatchCheckStatus").val(json.CheckStatus);
+    $("#Content").val(json.Content);
 }
 
 //导入

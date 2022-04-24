@@ -141,7 +141,7 @@ namespace JC.Core.Web.Finance.Controllers
         [IgnoreRightFilter]
         public IActionResult BatchQuery()
         {
-            BatchQueryEntity batchQuery = new BatchQueryEntity();
+            BatchQueryEntity batchQuery = new();
             return View(batchQuery);
         }
 
@@ -434,8 +434,6 @@ namespace JC.Core.Web.Finance.Controllers
             return View(dto);
         }
 
-
-
         /// <summary>
         /// 删除
         /// </summary>
@@ -485,7 +483,7 @@ namespace JC.Core.Web.Finance.Controllers
             if (null != businessIdArrayFilters)
                 filters.BusinessIdArray = businessIdArrayFilters.BusinessIdArray;
 
-            BatchQueryFilters batchQueryFilters = new BatchQueryFilters
+            BatchQueryFilters batchQueryFilters = new()
             {
                 Field = filters.Field,
                 Separator = filters.Separator,
@@ -520,7 +518,7 @@ namespace JC.Core.Web.Finance.Controllers
             if (null != businessIdArrayFilters)
                 filters.BusinessIdArray = businessIdArrayFilters.BusinessIdArray;
 
-            BatchQueryFilters batchQueryFilters = new BatchQueryFilters
+            BatchQueryFilters batchQueryFilters = new()
             {
                 Field = filters.Field,
                 Separator = filters.Separator,
@@ -554,7 +552,7 @@ namespace JC.Core.Web.Finance.Controllers
             if (null != businessIdArrayFilters)
                 filters.BusinessIdArray = businessIdArrayFilters.BusinessIdArray;
 
-            BatchQueryFilters batchQueryFilters = new BatchQueryFilters
+            BatchQueryFilters batchQueryFilters = new()
             {
                 Field = filters.Field,
                 Separator = filters.Separator,
@@ -569,7 +567,7 @@ namespace JC.Core.Web.Finance.Controllers
             var data = await _basicinformationService.ImportExcel(filters);
 
             //往财务导出记录表添加记录
-            FinanceExportRecordAddDto dto = new FinanceExportRecordAddDto()
+            FinanceExportRecordAddDto dto = new()
             {
                 Creator = User.Identity.Name,
                 ExportNameType = "基础资料"
