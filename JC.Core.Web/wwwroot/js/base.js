@@ -493,7 +493,7 @@ var common = {
                 layer.close(index);
 
                 if (field == "车牌")
-                    common.CallbackFunction("SetBatchQueryId", batchQueryId);
+                    common.CallbackFunction("SetBatchQueryData", json);
 
                 common.CallbackFunction("BatchQueryCalculateSum", json);
             },

@@ -127,6 +127,11 @@ function Exprot() { //导出
     filters.PaymentMode = $("#PaymentModeName").val();
     filters.PaymentState = $("#PaymentState").val();
 
+    filters.Field = $("#Field").val();
+    filters.Separator = $("#Separator").val();
+    filters.Content = $("#Content").val();
+    filters.CheckStatus = $("#CheckStatus").val();
+
     if (ImportExcel == "'True'") {
         var o = jQuery("#table_list");
         var rowNum = o.jqGrid('getRowData'); //获取列表行数量
@@ -505,3 +510,13 @@ $(document).ready(function () {
 
     common.calculateSum('InstallAccount', getJsonData());
 });
+
+//回调函数
+//批量查询车牌号时会回调这个方法，提示未发现的车牌号
+function SetBatchQueryData(json) {
+    $("#BatchQueryId").val(json.BatchQueryId);
+    $("#Field").val(json.Field);
+    $("#Separator").val(json.Separator);
+    $("#CheckStatus").val(json.CheckStatus);
+    $("#Content").val(json.Content);
+}

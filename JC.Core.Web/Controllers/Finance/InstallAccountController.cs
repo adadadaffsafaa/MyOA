@@ -271,50 +271,10 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("新装挂账控制器--搜索页面")]
         public async Task<IActionResult> GetListWithPager(InstallAccountFilters filters)
         {
-            string userId = User.Identity.GetLoginUserId();
-
-            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
-
-            string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
-
-            if (!flag)
-            {
-                if (groupId == null)
-                {
-                    string[] userIdArr = new string[1];
-                    userIdArr[0] = userId;
-                    filters.BusinessIdArray = userIdArr;
-                }
-                else
-                {
-                    filters.BusinessIdArray = await _userService.FindGroupUsersByUserId(userId).ConfigureAwait(false);
-                }
-            }
-
-            if (!string.IsNullOrEmpty(filters.Separator) && !string.IsNullOrEmpty(filters.Content))
-            {
-                var field = filters.Field;
-                var separator = filters.Separator;
-                var content = filters.Content;
-                if (field == "车牌")
-                {
-                    content = content.Substring(1, content.Length - 1);
-                    string[] sArray = content.Split(separator);
-                    filters.CarNumArray = new string[sArray.Length];
-                    for (int i = 0; i < sArray.Length; i++)
-                    {
-                        filters.CarNumArray[i] = separator + sArray[i];
-                    }
-                }
-                else
-                {
-                    int n = Convert.ToInt32(separator);
-                    if (n > 0)
-                        filters.TerminalIDArray = (string[])StringExtension.GetSeparateSubString(content, n).ToArray(typeof(string));
-                }
-            }
+            await InitFilters(filters).ConfigureAwait(false);
 
             var result = await _installaccountService.SearchAsync(filters).ConfigureAwait(false);
+
             return Json(result);
         }
 
@@ -325,6 +285,29 @@ namespace JC.Core.Web.Finance.Controllers
         /// <returns></returns>
         //[IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
         public async Task<IActionResult> ImportExcel(InstallAccountFilters filters)
+        {
+            await InitFilters(filters).ConfigureAwait(false);
+
+            var data = await _installaccountService.ImportExcel(filters);
+
+            //往财务导出记录表添加记录
+            FinanceExportRecordAddDto dto = new()
+            {
+                Creator = User.Identity.Name,
+                ExportNameType = "新装入账"
+            };
+
+            var result = await _financeexportrecordService.AddAsync(dto);
+
+            return Json(data);
+        }
+
+        /// <summary>
+        /// 初始化过滤条件
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        private async Task InitFilters(InstallAccountFilters filters)
         {
             string userId = User.Identity.GetLoginUserId();
 
@@ -368,18 +351,6 @@ namespace JC.Core.Web.Finance.Controllers
                         filters.TerminalIDArray = (string[])StringExtension.GetSeparateSubString(content, n).ToArray(typeof(string));
                 }
             }
-            var data = await _installaccountService.ImportExcel(filters);
-
-            //往财务导出记录表添加记录
-            FinanceExportRecordAddDto dto = new FinanceExportRecordAddDto()
-            {
-                Creator = User.Identity.Name,
-                ExportNameType = "新装入账"
-            };
-            var result = await _financeexportrecordService.AddAsync(dto);
-
-            return Json(data);
         }
-
     }
 }
