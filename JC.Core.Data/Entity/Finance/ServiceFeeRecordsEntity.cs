@@ -1,6 +1,7 @@
 ﻿using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using System.Text.RegularExpressions;
 
 namespace JC.Core.Data.Entity
 {
@@ -51,6 +52,20 @@ namespace JC.Core.Data.Entity
         [Description("车牌号")]
         [MaxLength(50)]
         public string CarNum { get; set; }
+
+        /// <summary>
+        /// 车牌号
+        /// 对 CarNum 作特殊处理，便于查询过滤
+        /// 例如：CarNum 值为：吉AY6251（01号），处理后 CarNum_query 值为：吉AY6251
+        /// </summary>
+        //[NotMapped]
+        public virtual string CarNum_query
+        {
+            get
+            {
+                return CarNum == null ? "" : Regex.Replace(CarNum.Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
+            }
+        }
 
         /// <summary>
         /// 自编号

@@ -221,9 +221,13 @@ function Exprot() { //导出
     filters.CheckStatus = $("#CheckStatus").val();
     filters.EntryAmount = $("#EntryAmount").val() == "" ? 0 : $("#EntryAmount").val();
     filters.EntryType = $("#EntryTypeName").val();
-    filters.Field = "";
-    filters.Separator = "";
-    filters.Content = "";
+ 
+    filters.Field = $("#Field").val();
+    filters.Separator = $("#Separator").val();
+    filters.Content = $("#Content").val();
+    if (!common.isEmpty(filters.Field) && !common.isEmpty(filters.Separator) && !common.isEmpty(filters.Content)) {
+        filters.CheckStatus = $("#BatchCheckStatus").val();
+    }
 
     if (ImportExcel == "'True'") {
         var o = jQuery("#table_list");
@@ -232,7 +236,6 @@ function Exprot() { //导出
             $('#loading').show();
             layer.msg("正在导出...");
             $.ajax({
-                //url: '@Url.Action("ImportExcel", "BasicInformation")',
                 url: '/ServiceFeeRecords/ImportExcel',
                 data: filters,
                 success: function (data) {
@@ -490,7 +493,6 @@ $(document).ready(function () {
             { name: 'Check', index: 'Check', width: 80, frozen: true, sortable: false },
             { name: 'checkStatus', index: 'checkStatus', width: 80, frozen: true, sortable: false },
             { name: 'costomerUnit', index: 'costomerUnit', width: 180, frozen: true, hidden: common.fieldVisible('CostomerUnit') },
-
             { name: 'carNum', index: 'carNum', width: 120, frozen: true, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 150, frozen: true, hidden: common.fieldVisible('TerminalID') },
             {
@@ -532,7 +534,6 @@ $(document).ready(function () {
             },
             { name: 'preferentialAmount', index: 'preferentialAmount', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('PreferentialAmount') },
             { name: 'preferentialMonths', index: 'preferentialMonths', width: 80, hidden: common.fieldVisible('PreferentialMonths') },
-
             { name: 'id', index: 'id', width: 60, key: true, hidden: true },
             { name: 'basicInformationId', index: 'basicInformationId', width: 60, hidden: true },
             { name: 'isCanCancelEntry', index: 'isCanCancelEntry', width: 60, hidden: true },
@@ -541,12 +542,9 @@ $(document).ready(function () {
             { name: 'businessId', index: 'businessId', width: 60, hidden: true },
             { name: 'entryBusinessId', index: 'entryBusinessId', width: 60, hidden: true },
             { name: 'firstSignerId', index: 'firstSignerId', width: 60, hidden: true },
-
             { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 150, hidden: common.fieldVisible('SelfMadeNumber') },
-
             { name: 'equipmentName', index: 'equipmentName', width: 150, hidden: common.fieldVisible('EquipmentName') },
             { name: 'business', index: 'business', width: 150, hidden: common.fieldVisible('Business') },
-
             { name: 'firstSigner', index: 'firstSigner', width: 150, hidden: common.fieldVisible('FirstSigner') },
             {
                 name: 'firstSigningTime',
@@ -556,8 +554,6 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('FirstSigningTime')
             },
-
-
             { name: 'motorCade', index: 'motorCade', width: 120, frozen: true, hidden: common.fieldVisible('MotorCade') },
             { name: 'remarks', index: 'remarks', width: 300, hidden: common.fieldVisible('Remarks') }
         ],
@@ -628,4 +624,14 @@ function updateMarketFee(id) {
     } else {
         parent.layer.alert("请选择要查看的数据");
     }
+}
+
+//回调函数
+//批量查询车牌号时会回调这个方法，提示未发现的车牌号
+function SetBatchQueryData(json) {
+    $("#BatchQueryId").val(json.BatchQueryId);
+    $("#Field").val(json.Field);
+    $("#Separator").val(json.Separator);
+    $("#BatchCheckStatus").val(json.CheckStatus);
+    $("#Content").val(json.Content);
 }

@@ -1264,23 +1264,23 @@ namespace JC.Core.Services.AppServices
             }
             if (filters.CarNum.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+                queryList = queryList.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum)).ToList();
             }
             if (filters.TerminalID.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.TerminalID.Contains(filters.TerminalID)).ToList();
+                queryList = queryList.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID)).ToList();
             }
             if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryList = queryList.Where(x => filters.TerminalIDArray.Contains(x.TerminalID)).ToList();
+                queryList = queryList.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID)).ToList();
             }
             if (filters.MotorCade.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.MotorCade.Contains(filters.MotorCade)).ToList();
+                queryList = queryList.Where(x => x.MotorCade != null && x.MotorCade.Contains(filters.MotorCade)).ToList();
             }
             if (filters.CostomerUnit.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit)).ToList();
+                queryList = queryList.Where(x => x.CostomerUnit != null && x.CostomerUnit.Contains(filters.CostomerUnit)).ToList();
             }
             if (filters.CostomerType.IsNotBlank())
             {
@@ -1308,7 +1308,7 @@ namespace JC.Core.Services.AppServices
             }
             if (filters.PlatformType.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.PlatformType.Contains(filters.PlatformType)).ToList();
+                queryList = queryList.Where(x => x.PlatformType != null && x.PlatformType.Contains(filters.PlatformType)).ToList();
             }
             if (filters.BusinessId.IsNotBlank())
             {
@@ -1340,7 +1340,7 @@ namespace JC.Core.Services.AppServices
             }
             if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryList = queryList.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId)).ToList();
+                queryList = queryList.Where(x => x.EntryBusinessId != null && filters.BusinessIdArray.Contains(x.EntryBusinessId)).ToList();
             }
             if (filters.StartEntryDate != null)
             {
@@ -1360,7 +1360,7 @@ namespace JC.Core.Services.AppServices
             }
             if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryList = queryList.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || filters.CarNumArray.Contains(x.CarNum)).ToList();
+                queryList = queryList.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum))).ToList();
 
                 if (isCache)
                     CacheNoExistCarNum(filters, queryList);

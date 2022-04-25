@@ -401,19 +401,10 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("服务费收款记录控制器--计算金额合计")]
         public async Task<IActionResult> CalculateSumByFilters([FromBody] ServiceFeeRecordsFilters filters)
         {
-            BatchQueryFilters batchQueryFilters = new BatchQueryFilters
-            {
-                Field = filters.Field,
-                Separator = filters.Separator,
-                Content = filters.Content
-            };
-
-            FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
-
-            filters.CarNumArray = batchQueryFilters.CarNumArray;
-            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+            await InitFilters(filters).ConfigureAwait(false);
 
             var result = await _servicefeerecordsService.CalculateSumByFilters(filters).ConfigureAwait(false);
+
             return Json(result);
         }
 
@@ -426,27 +417,7 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("服务费收款记录控制器--搜索页面")]
         public async Task<IActionResult> GetListWithPager(ServiceFeeRecordsFilters filters)
         {
-            string userId = User.Identity.GetLoginUserId();
-
-            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
-
-            string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
-
-            BusinessIdArrayFilters businessIdArrayFilters = await FiltersClassAssignment.SetBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
-            if (null != businessIdArrayFilters)
-                filters.BusinessIdArray = businessIdArrayFilters.BusinessIdArray;
-
-            BatchQueryFilters batchQueryFilters = new BatchQueryFilters
-            {
-                Field = filters.Field,
-                Separator = filters.Separator,
-                Content = filters.Content
-            };
-
-            FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
-
-            filters.CarNumArray = batchQueryFilters.CarNumArray;
-            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+            await InitFilters(filters).ConfigureAwait(false);
 
             var result = await _servicefeerecordsService.SearchAsync(filters).ConfigureAwait(false);
 
@@ -461,6 +432,29 @@ namespace JC.Core.Web.Finance.Controllers
         //[IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
         public async Task<IActionResult> ImportExcel(ServiceFeeRecordsFilters filters)
         {
+            await InitFilters(filters).ConfigureAwait(false);
+
+            var data = await _servicefeerecordsService.ImportExcel(filters).ConfigureAwait(false);
+
+            //往财务导出记录表添加记录
+            FinanceExportRecordAddDto dto = new()
+            {
+                Creator = User.Identity.Name,
+                ExportNameType = "服务费回款查询"
+            };
+
+            await _financeexportrecordService.AddAsync(dto).ConfigureAwait(false);
+
+            return Json(data);
+        }
+
+        /// <summary>
+        /// 初始化过滤条件
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        private async Task InitFilters(ServiceFeeRecordsFilters filters)
+        {
             string userId = User.Identity.GetLoginUserId();
 
             bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
@@ -482,19 +476,6 @@ namespace JC.Core.Web.Finance.Controllers
 
             filters.CarNumArray = batchQueryFilters.CarNumArray;
             filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
-
-            var data = await _servicefeerecordsService.ImportExcel(filters).ConfigureAwait(false);
-
-            //往财务导出记录表添加记录
-            FinanceExportRecordAddDto dto = new FinanceExportRecordAddDto()
-            {
-                Creator = User.Identity.Name,
-                ExportNameType = "服务费回款查询"
-            };
-            var result = await _financeexportrecordService.AddAsync(dto).ConfigureAwait(false);
-
-            return Json(data);
         }
-
     }
 }

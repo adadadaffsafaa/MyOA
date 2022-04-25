@@ -42,6 +42,13 @@ namespace JC.Core.Models
         public String CarNum { get; set; }
 
         /// <summary>
+        /// 车牌号
+        /// 对 CarNum 作特殊处理，便于查询过滤
+        /// 例如：CarNum 值为：吉AY6251（01号），处理后 CarNum_query 值为：吉AY6251
+        /// </summary>
+        public String CarNum_query { get; set; }
+
+        /// <summary>
         /// 自编号
         /// </summary>
         [Display(Name = "自编号")]

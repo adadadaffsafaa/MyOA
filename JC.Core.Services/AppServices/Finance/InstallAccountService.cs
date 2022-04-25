@@ -358,86 +358,86 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         private async Task<List<InstallAccountEntity>> QueryFilterData(InstallAccountFilters filters)
         {
-            var query = await _context.InstallAccount.Where(item => !item.IsDeleted).ToListAsync();
+            var queryList = await _context.InstallAccount.Where(item => !item.IsDeleted).ToListAsync();
 
             if (filters.CostomerUnit.IsNotBlank())
             {
-                query = query.Where(x => x.CostomerUnit != null && x.CostomerUnit.Contains(filters.CostomerUnit)).ToList();
+                queryList = queryList.Where(x => x.CostomerUnit != null && x.CostomerUnit.Contains(filters.CostomerUnit)).ToList();
             }
             if (filters.MotorCade.IsNotBlank())
             {
-                query = query.Where(x => x.MotorCade != null && x.MotorCade.Contains(filters.MotorCade)).ToList();
+                queryList = queryList.Where(x => x.MotorCade != null && x.MotorCade.Contains(filters.MotorCade)).ToList();
             }
             if (filters.CarNum.IsNotBlank())
             {
-                query = query.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum)).ToList();
+                queryList = queryList.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum)).ToList();
             }
             if (filters.SelfMadeNumber.IsNotBlank())
             {
-                query = query.Where(x => x.SelfMadeNumber != null && x.SelfMadeNumber.Contains(filters.SelfMadeNumber)).ToList();
+                queryList = queryList.Where(x => x.SelfMadeNumber != null && x.SelfMadeNumber.Contains(filters.SelfMadeNumber)).ToList();
             }
             if (filters.TerminalID.IsNotBlank())
             {
-                query = query.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID)).ToList();
+                queryList = queryList.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID)).ToList();
             }
             if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || filters.CarNumArray.Contains(x.CarNum)).ToList();
+                queryList = queryList.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum))).ToList();
             }
             if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                query = query.Where(x => filters.TerminalIDArray.Contains(x.TerminalID)).ToList();
+                queryList = queryList.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID)).ToList();
             }
             if (filters.EquipmentName.IsNotBlank())
             {
-                query = query.Where(x => x.EquipmentName != null && x.EquipmentName.Contains(filters.EquipmentName)).ToList();
+                queryList = queryList.Where(x => x.EquipmentName != null && x.EquipmentName.Contains(filters.EquipmentName)).ToList();
             }
             if (filters.BusinessId.IsNotBlank())
             {
-                query = query.Where(x => x.BusinessId == filters.BusinessId).ToList();
+                queryList = queryList.Where(x => x.BusinessId == filters.BusinessId).ToList();
             }
             if (filters.EntryBusinessId.IsNotBlank())
             {
-                query = query.Where(x => x.EntryBusinessId == filters.EntryBusinessId).ToList();
+                queryList = queryList.Where(x => x.EntryBusinessId == filters.EntryBusinessId).ToList();
             }
             if (filters.FirstSignerId.IsNotBlank())
             {
-                query = query.Where(x => x.FirstSignerId == filters.FirstSignerId).ToList();
+                queryList = queryList.Where(x => x.FirstSignerId == filters.FirstSignerId).ToList();
             }
             if (filters.StartInstallDate != null)
             {
-                query = query.Where(x => x.InstallDate.Value >= filters.StartInstallDate).ToList();
+                queryList = queryList.Where(x => x.InstallDate.Value >= filters.StartInstallDate).ToList();
             }
             if (filters.EndInstallDate != null)
             {
-                query = query.Where(x => x.InstallDate.Value <= filters.EndInstallDate).ToList();
+                queryList = queryList.Where(x => x.InstallDate.Value <= filters.EndInstallDate).ToList();
             }
             if (filters.PaymentMode.IsNotBlank())
             {
-                query = query.Where(x => x.PaymentMode == filters.PaymentMode).ToList();
+                queryList = queryList.Where(x => x.PaymentMode == filters.PaymentMode).ToList();
             }
             if (filters.ReceivableAmount > 0)
             {
-                query = query.Where(x => x.ReceivableAmount == filters.ReceivableAmount).ToList();
+                queryList = queryList.Where(x => x.ReceivableAmount == filters.ReceivableAmount).ToList();
             }
             if (filters.ServiceFee > 0)
             {
-                query = query.Where(x => x.ServiceFee == filters.ServiceFee).ToList();
+                queryList = queryList.Where(x => x.ServiceFee == filters.ServiceFee).ToList();
             }
             if (filters.NotReceivedAmount > 0)
             {
-                query = query.Where(x => x.NotReceivedAmount == filters.NotReceivedAmount).ToList();
+                queryList = queryList.Where(x => x.NotReceivedAmount == filters.NotReceivedAmount).ToList();
             }
             if (filters.PaymentState.IsNotBlank())
             {
-                query = query.Where(x => x.PaymentState == filters.PaymentState).ToList();
+                queryList = queryList.Where(x => x.PaymentState == filters.PaymentState).ToList();
             }
             if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                query = query.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId)).ToList();
+                queryList = queryList.Where(x => x.EntryBusinessId != null && filters.BusinessIdArray.Contains(x.EntryBusinessId)).ToList();
             }
 
-            return query;
+            return queryList;
         }
     }
 }
