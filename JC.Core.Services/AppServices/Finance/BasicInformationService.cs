@@ -931,96 +931,12 @@ namespace JC.Core.Services.AppServices
         /// <param name="filter">查询条件</param>
         public async Task<bool> ImportExcel_FWFRZ(BasicInformationFilters filters)
         {
-            var query = _context.BasicInformation.Where(item => !item.IsDeleted);
-            query = query.OrderBy(x => x.CreateDateTime);
+            List<BasicInformationEntity> queryData = await QueryFilterData(filters);
 
-            if (filters.CarNum.IsNotBlank())
-            {
-                query = query.Where(x => x.CarNum.Contains(filters.CarNum));
-            }
-            if (filters.TerminalID.IsNotBlank())
-            {
-                query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
-            }
-            if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum));
-            }
-            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                query = query.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
-            }
-            if (filters.MotorCade.IsNotBlank())
-            {
-                query = query.Where(x => x.MotorCade.Contains(filters.MotorCade));
-            }
-            if (filters.CostomerUnit.IsNotBlank())
-            {
-                query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
-            }
-            if (filters.CostomerType.IsNotBlank())
-            {
-                query = query.Where(x => x.CostomerType == filters.CostomerType);
-            }
-            if (filters.BusinessId.IsNotBlank())
-            {
-                query = query.Where(x => x.BusinessId == filters.BusinessId);
-            }
-            if (filters.StartInstallDate != null)
-            {
-                query = query.Where(x => x.InstallDate.Value >= filters.StartInstallDate);
-            }
-            if (filters.EndInstallDate != null)
-            {
-                query = query.Where(x => x.InstallDate.Value <= filters.EndInstallDate);
-            }
-            if (filters.StartNextTimePayDate != null)
-            {
-                query = query.Where(x => x.NextTimePayDate.Value >= filters.StartNextTimePayDate);
-            }
-            if (filters.EndNextTimePayDate != null)
-            {
-                query = query.Where(x => x.NextTimePayDate.Value <= filters.EndNextTimePayDate);
-            }
-            if (filters.PlatformType.IsNotBlank())
-            {
-                query = query.Where(x => x.PlatformType.Contains(filters.PlatformType));
-            }
-            if (filters.BusinessId.IsNotBlank())
-            {
-                query = query.Where(x => x.BusinessId == filters.BusinessId);
-            }
-            if (filters.FirstSignerId.IsNotBlank())
-            {
-                query = query.Where(x => x.FirstSignerId == filters.FirstSignerId);
-            }
-            if (filters.DepartmentId.IsNotBlank())
-            {
-                query = query.Where(x => x.DepartmentId == filters.DepartmentId);
-            }
-            if (filters.PaymentMode.IsNotBlank())
-            {
-                query = query.Where(x => x.PaymentMode == filters.PaymentMode);
-            }
-            if (filters.UseState.IsNotBlank())
-            {
-                query = query.Where(x => x.UseState == filters.UseState);
-            }
-            if (filters.IsOnAccount.IsNotBlank())
-            {
-                query = query.Where(x => filters.IsOnAccount == "1" ? x.IsOnAccount : !x.IsOnAccount);
-            }
-            if (filters.InstallId.IsNotBlank())
-            {
-                query = query.Where(x => filters.InstallId == "1" ? (x.InstallId != null && x.InstallId != "") : (x.InstallId == null || x.InstallId == ""));
-            }
-            if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                query = query.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
-            }
+            queryData = queryData.OrderByDescending(x => x.CreateDateTime).ToList();
 
             //添加Excel列头
-            DataTable dt = new DataTable();
+            DataTable dt = new();
             dt.Columns.Add("是否挂账", typeof(string));
             dt.Columns.Add("车牌号", typeof(string));
             dt.Columns.Add("第二车牌号", typeof(string));
@@ -1051,18 +967,11 @@ namespace JC.Core.Services.AppServices
             dt.Columns.Add("车主联系方式", typeof(string));
             dt.Columns.Add("市场费", typeof(string));
 
-            foreach (BasicInformationEntity ve in query)
+            foreach (BasicInformationEntity ve in queryData)
             {
-
                 //添加Excel值
                 DataRow row = dt.NewRow();
-
-                if (ve.IsOnAccount == true)
-                    row["是否挂账"] = "已挂账";
-                else
-                    row["是否挂账"] = "未挂账";
-
-
+                row["是否挂账"] = ve.IsOnAccount == true ? "已挂账" : "未挂账";
                 row["车牌号"] = ve.CarNum;
                 row["第二车牌号"] = ve.SecondCarNum;
                 row["自编号"] = ve.SelfMadeNumber;
@@ -1073,12 +982,7 @@ namespace JC.Core.Services.AppServices
                 row["车架号"] = ve.FrameNumber;
                 row["隶属车队"] = ve.MotorCade;
                 row["设备名称"] = ve.EquipmentName;
-
-                if (ve.InstallDate != null)
-                    row["安装日期"] = Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
-                else
-                    row["安装日期"] = "";
-
+                row["安装日期"] = ve.InstallDate == null ? "" : Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
                 row["部门"] = ve.DepartmentName;
                 row["安装业务员"] = ve.Business;
                 row["入账业务员"] = ve.EntryBusiness;
@@ -1089,29 +993,11 @@ namespace JC.Core.Services.AppServices
                 row["服务费单位"] = ve.ServiceFeeUnit;
                 row["缴费方式"] = ve.PaymentMode;
                 row["安装费"] = ve.InstallFee;
-
-                if (ve.ThisTimePayDate != null)
-                    row["上次缴费时间"] = Convert.ToDateTime(ve.ThisTimePayDate).ToString("yyyy-MM-dd");
-                else
-                    row["上次缴费时间"] = "";
-
-                if (ve.NextTimePayDate != null)
-                    row["下次缴费时间"] = Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
-                else
-                    row["下次缴费时间"] = "";
-
-                if (ve.LastPayDate != null)
-                    row["最后入账时间"] = Convert.ToDateTime(ve.LastPayDate).ToString("yyyy-MM-dd");
-                else
-                    row["最后入账时间"] = "";
-
+                row["上次缴费时间"] = ve.ThisTimePayDate == null ? "" : Convert.ToDateTime(ve.ThisTimePayDate).ToString("yyyy-MM-dd");
+                row["下次缴费时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
+                row["最后入账时间"] = ve.LastPayDate == null ? "" : Convert.ToDateTime(ve.LastPayDate).ToString("yyyy-MM-dd");
                 row["使用状态"] = ve.UseState;
-
-                if (ve.UseStateDate != null)
-                    row["退网/暂停时间"] = Convert.ToDateTime(ve.UseStateDate).ToString("yyyy-MM-dd");
-                else
-                    row["退网/暂停时间"] = "";
-
+                row["退网/暂停时间"] = ve.UseStateDate == null ? "" : Convert.ToDateTime(ve.UseStateDate).ToString("yyyy-MM-dd");
                 row["车主联系方式"] = ve.ContactMode;
                 row["市场费"] = ve.MarketFee;
 
@@ -1120,9 +1006,8 @@ namespace JC.Core.Services.AppServices
             //IO文件流
             var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "财务服务费入账资料.xls";
             //引用样式
-            ExcelHelper eh = new ExcelHelper(path);
+            ExcelHelper eh = new(path);
             var sheetname = "财务服务费入账资料";//title
-            //var columnnum = "A2: AI2"; | ｜ | | | |
             int count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
 
             if (count == 0 || count == -1)

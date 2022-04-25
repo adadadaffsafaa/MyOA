@@ -547,37 +547,18 @@ namespace JC.Core.Web.Finance.Controllers
         //[IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
         public async Task<IActionResult> ImportExcel_FWFRZ(BasicInformationFilters filters)
         {
-            string userId = User.Identity.GetLoginUserId();
-
-            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
-
-            string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
-
-            BusinessIdArrayFilters businessIdArrayFilters = await FiltersClassAssignment.SetBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
-            if (null != businessIdArrayFilters)
-                filters.BusinessIdArray = businessIdArrayFilters.BusinessIdArray;
-
-            BatchQueryFilters batchQueryFilters = new BatchQueryFilters
-            {
-                Field = filters.Field,
-                Separator = filters.Separator,
-                Content = filters.Content
-            };
-
-            FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
-
-            filters.CarNumArray = batchQueryFilters.CarNumArray;
-            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+            await InitFilters(filters).ConfigureAwait(false);
 
             var data = await _basicinformationService.ImportExcel_FWFRZ(filters);
 
             //往财务导出记录表添加记录
-            FinanceExportRecordAddDto dto = new FinanceExportRecordAddDto()
+            FinanceExportRecordAddDto dto = new()
             {
                 Creator = User.Identity.Name,
                 ExportNameType = "服务费入账"
             };
-            var result = await _financeexportrecordService.AddAsync(dto);
+
+            await _financeexportrecordService.AddAsync(dto);
 
             return Json(data);
         }

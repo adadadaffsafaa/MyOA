@@ -149,9 +149,6 @@ function entryModel(id) {
     }
 }
 
-
-
-
 function Exprot() { //导出
     var ImportExcel = $("#ImportExcel").val();
 
@@ -162,6 +159,13 @@ function Exprot() { //导出
     filters.CostomerUnit = $("#CostomerUnit").val();
     filters.StartNextTimePayDate = $("#StartNextTimePayDate").val();
     filters.EndNextTimePayDate = $("#EndNextTimePayDate").val();
+
+    filters.Field = $("#Field").val();
+    filters.Separator = $("#Separator").val();
+    filters.Content = $("#Content").val();
+    if (!common.isEmpty(filters.Field) && !common.isEmpty(filters.Separator) && !common.isEmpty(filters.Content)) {
+        filters.CheckStatus = $("#BatchCheckStatus").val();
+    }
 
     if (ImportExcel == "'True'") {
         var o = jQuery("#table_list");
@@ -187,14 +191,6 @@ function Exprot() { //导出
         layer.msg("没有导出权限，请联系管理员...");
     }
 }
-
-//function isString(str) {
-//    if (typeof str == 'string') {
-//        return true;
-//    }
-
-//    return false;
-//}
 
 $("#Select").click(function (e) {
     if ($("#SelectDiv").attr("style") == "display: none;") {
@@ -369,3 +365,13 @@ $(document).ready(function () {
     $(".frozen-div").css("top", "0px");
     $(".frozen-bdiv").css("top", "38.5px");
 });
+
+//回调函数
+//批量查询车牌号时会回调这个方法，提示未发现的车牌号
+function SetBatchQueryData(json) {
+    $("#BatchQueryId").val(json.BatchQueryId);
+    $("#Field").val(json.Field);
+    $("#Separator").val(json.Separator);
+    $("#BatchCheckStatus").val(json.CheckStatus);
+    $("#Content").val(json.Content);
+}
