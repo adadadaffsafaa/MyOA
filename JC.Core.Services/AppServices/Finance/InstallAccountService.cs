@@ -274,85 +274,8 @@ namespace JC.Core.Services.AppServices
         public async Task<bool> ImportExcel(InstallAccountFilters filters)
         {
             List<InstallAccountEntity> queryData = await QueryFilterData(filters);
-            //var query = _context.InstallAccount.Where(item => !item.IsDeleted);
-            queryData = queryData.OrderBy(x => x.CreateDateTime).ToList();
 
-            //if (filters.CostomerUnit.IsNotBlank())
-            //{
-            //    query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
-            //}
-            //if (filters.MotorCade.IsNotBlank())
-            //{
-            //    query = query.Where(x => x.MotorCade.Contains(filters.MotorCade));
-            //}
-            //if (filters.CarNum.IsNotBlank())
-            //{
-            //    query = query.Where(x => x.CarNum.Contains(filters.CarNum));
-            //}
-            //if (filters.SelfMadeNumber.IsNotBlank())
-            //{
-            //    query = query.Where(x => x.SelfMadeNumber.Contains(filters.SelfMadeNumber));
-            //}
-            //if (filters.TerminalID.IsNotBlank())
-            //{
-            //    query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
-            //}
-            //if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
-            //{
-            //    query = query.Where(x => filters.CarNumArray.Contains(x.CarNum));
-            //}
-            //if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
-            //{
-            //    query = query.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
-            //}
-            //if (filters.EquipmentName.IsNotBlank())
-            //{
-            //    query = query.Where(x => x.EquipmentName.Contains(filters.EquipmentName));
-            //}
-            //if (filters.BusinessId.IsNotBlank())
-            //{
-            //    query = query.Where(x => x.BusinessId == filters.BusinessId);
-            //}
-            //if (filters.EntryBusinessId.IsNotBlank())
-            //{
-            //    query = query.Where(x => x.EntryBusinessId == filters.EntryBusinessId);
-            //}
-            //if (filters.FirstSignerId.IsNotBlank())
-            //{
-            //    query = query.Where(x => x.FirstSignerId == filters.FirstSignerId);
-            //}
-            //if (filters.StartInstallDate != null)
-            //{
-            //    query = query.Where(x => x.InstallDate.Value >= filters.StartInstallDate);
-            //}
-            //if (filters.EndInstallDate != null)
-            //{
-            //    query = query.Where(x => x.InstallDate.Value <= filters.EndInstallDate);
-            //}
-            //if (filters.PaymentMode.IsNotBlank())
-            //{
-            //    query = query.Where(x => x.PaymentMode == filters.PaymentMode);
-            //}
-            //if (filters.ReceivableAmount > 0)
-            //{
-            //    query = query.Where(x => x.ReceivableAmount == filters.ReceivableAmount);
-            //}
-            //if (filters.ServiceFee > 0)
-            //{
-            //    query = query.Where(x => x.ServiceFee == filters.ServiceFee);
-            //}
-            //if (filters.NotReceivedAmount > 0)
-            //{
-            //    query = query.Where(x => x.NotReceivedAmount == filters.NotReceivedAmount);
-            //}
-            //if (filters.PaymentState.IsNotBlank())
-            //{
-            //    query = query.Where(x => x.PaymentState == filters.PaymentState);
-            //}
-            //if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
-            //{
-            //    query = query.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
-            //}
+            queryData = queryData.OrderBy(x => x.CreateDateTime).ToList();
 
             //添加Excel列头
             DataTable dt = new DataTable();
@@ -409,8 +332,6 @@ namespace JC.Core.Services.AppServices
                 row["已收金额"] = ve.ReceivedAmount;
                 row["未收金额"] = ve.NotReceivedAmount;
 
-
-
                 dt.Rows.Add(row);
             }
             //IO文件流
@@ -418,7 +339,6 @@ namespace JC.Core.Services.AppServices
             //引用样式
             ExcelHelper eh = new ExcelHelper(path);
             var sheetname = "财务新装入账资料";//title
-            //var columnnum = "A2: AI2"; | ｜ | | | |
             int count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
 
             if (count == 0 || count == -1)
@@ -428,7 +348,6 @@ namespace JC.Core.Services.AppServices
             else
             {
                 return true;
-
             }
         }
 
