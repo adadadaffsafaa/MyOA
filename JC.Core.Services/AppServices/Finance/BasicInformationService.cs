@@ -826,10 +826,9 @@ namespace JC.Core.Services.AppServices
             int count = 0;
             try
             {
-                //System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
-                //sw.Start();
+                List<BasicInformationEntity> queryData = await QueryFilterData(filters);
 
-                List<BasicInformationEntity> query = await QueryFilterData(filters);
+                queryData = queryData.OrderByDescending(x => x.CreateDateTime).ToList();
 
                 //添加Excel列头
                 DataTable dt = new();
@@ -865,23 +864,24 @@ namespace JC.Core.Services.AppServices
                 dt.Columns.Add("市场费", typeof(string));
                 dt.Columns.Add("变更内容", typeof(string));
 
-
-                foreach (BasicInformationEntity ve in query)
+                foreach (BasicInformationEntity ve in queryData)
                 {
-
                     //添加Excel值
                     DataRow row = dt.NewRow();
 
-                    if (ve.InstallId.IsBlank())
-                        row["数据来源"] = "手动录入";
-                    else
-                        row["数据来源"] = "新装结单";
+                    //if (ve.InstallId.IsBlank())
+                    //    row["数据来源"] = "手动录入";
+                    //else
+                    //    row["数据来源"] = "新装结单";
 
-                    if (ve.IsOnAccount == true)
-                        row["是否挂账"] = "已挂账";
-                    else
-                        row["是否挂账"] = "未挂账";
+                    row["数据来源"] = ve.InstallId.IsBlank() == true ? "手动录入" : "新装结单";
 
+                    //if (ve.IsOnAccount == true)
+                    //    row["是否挂账"] = "已挂账";
+                    //else
+                    //    row["是否挂账"] = "未挂账";
+
+                    row["是否挂账"] = ve.IsOnAccount == true ? "已挂账" : "未挂账";
 
                     row["车牌号"] = ve.CarNum;
                     row["第二车牌号"] = ve.SecondCarNum;
@@ -894,20 +894,24 @@ namespace JC.Core.Services.AppServices
                     row["隶属车队"] = ve.MotorCade;
                     row["设备名称"] = ve.EquipmentName;
 
-                    if (ve.InstallDate != null)
-                        row["安装日期"] = Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
-                    else
-                        row["安装日期"] = "";
+                    //if (ve.InstallDate != null)
+                    //    row["安装日期"] = Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
+                    //else
+                    //    row["安装日期"] = "";
+
+                    row["安装日期"] = ve.InstallDate == null ? "" : Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
 
                     row["部门"] = ve.DepartmentName;
                     row["安装业务员"] = ve.Business;
                     row["入账业务员"] = ve.EntryBusiness;
                     row["第一签约人"] = ve.FirstSigner;
 
-                    if (ve.FirstSigningTime != null)
-                        row["第一签约时间"] = Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd");
-                    else
-                        row["第一签约时间"] = "";
+                    //if (ve.FirstSigningTime != null)
+                    //    row["第一签约时间"] = Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd");
+                    //else
+                    //    row["第一签约时间"] = "";
+
+                    row["第一签约时间"] = ve.FirstSigningTime == null ? "" : Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd");
 
                     row["平台名称"] = ve.PlatformType;
                     row["服务费"] = ve.ServiceFee;
@@ -915,47 +919,48 @@ namespace JC.Core.Services.AppServices
                     row["缴费方式"] = ve.PaymentMode;
                     row["安装费"] = ve.InstallFee;
 
-                    if (ve.ThisTimePayDate != null)
-                        row["上次缴费时间"] = Convert.ToDateTime(ve.ThisTimePayDate).ToString("yyyy-MM-dd");
-                    else
-                        row["上次缴费时间"] = "";
+                    //if (ve.ThisTimePayDate != null)
+                    //    row["上次缴费时间"] = Convert.ToDateTime(ve.ThisTimePayDate).ToString("yyyy-MM-dd");
+                    //else
+                    //    row["上次缴费时间"] = "";
 
-                    if (ve.NextTimePayDate != null)
-                        row["下次缴费时间"] = Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
-                    else
-                        row["下次缴费时间"] = "";
+                    row["上次缴费时间"] = ve.ThisTimePayDate == null ? "" : Convert.ToDateTime(ve.ThisTimePayDate).ToString("yyyy-MM-dd");
 
-                    if (ve.LastPayDate != null)
-                        row["最后入账时间"] = Convert.ToDateTime(ve.LastPayDate).ToString("yyyy-MM-dd");
-                    else
-                        row["最后入账时间"] = "";
+                    //if (ve.NextTimePayDate != null)
+                    //    row["下次缴费时间"] = Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
+                    //else
+                    //    row["下次缴费时间"] = "";
+
+                    row["下次缴费时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
+
+                    //if (ve.LastPayDate != null)
+                    //    row["最后入账时间"] = Convert.ToDateTime(ve.LastPayDate).ToString("yyyy-MM-dd");
+                    //else
+                    //    row["最后入账时间"] = "";
+
+                    row["最后入账时间"] = ve.LastPayDate == null ? "" : Convert.ToDateTime(ve.LastPayDate).ToString("yyyy-MM-dd");
 
                     row["使用状态"] = ve.UseState;
 
-                    if (ve.UseStateDate != null)
-                        row["退网/暂停时间"] = Convert.ToDateTime(ve.UseStateDate).ToString("yyyy-MM-dd");
-                    else
-                        row["退网/暂停时间"] = "";
+                    //if (ve.UseStateDate != null)
+                    //    row["退网/暂停时间"] = Convert.ToDateTime(ve.UseStateDate).ToString("yyyy-MM-dd");
+                    //else
+                    //    row["退网/暂停时间"] = "";
+
+                    row["退网/暂停时间"] = ve.UseStateDate == null ? "" : Convert.ToDateTime(ve.UseStateDate).ToString("yyyy-MM-dd");
 
                     row["车主联系方式"] = ve.ContactMode;
                     row["市场费"] = ve.MarketFee;
                     row["变更内容"] = ve.ModifiedContents;
-
-
 
                     dt.Rows.Add(row);
                 }
                 //IO文件流
                 var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "财务基础资料.xls";
                 //引用样式
-                ExcelHelper eh = new ExcelHelper(path);
+                ExcelHelper eh = new(path);
                 var sheetname = "财务基础资料";//title
-                                         //var columnnum = "A2: AI2"; | ｜ | | | |
                 count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
-
-                //sw.Stop();
-                //TimeSpan ts = sw.Elapsed;
-                //log.Info("【财务基础资料导出】操作时间：" + DateTime.Now + "，导出" + (count - 2) + "条数据，执行时间（秒数）：" + ts.ToString());
 
             }
             catch (Exception ex)
@@ -970,7 +975,6 @@ namespace JC.Core.Services.AppServices
             else
             {
                 return true;
-
             }
         }
 

@@ -473,29 +473,10 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("基础资料控制器-搜索页面")]
         public async Task<IActionResult> GetListWithPager(BasicInformationFilters filters)
         {
-            string userId = User.Identity.GetLoginUserId();
-
-            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
-
-            string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
-
-            BusinessIdArrayFilters businessIdArrayFilters = await FiltersClassAssignment.SetBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
-            if (null != businessIdArrayFilters)
-                filters.BusinessIdArray = businessIdArrayFilters.BusinessIdArray;
-
-            BatchQueryFilters batchQueryFilters = new()
-            {
-                Field = filters.Field,
-                Separator = filters.Separator,
-                Content = filters.Content
-            };
-
-            FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
-
-            filters.CarNumArray = batchQueryFilters.CarNumArray;
-            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+            await InitFilters(filters).ConfigureAwait(false);
 
             var result = await _basicinformationService.SearchAsync(filters).ConfigureAwait(false);
+
             return Json(result);
         }
 
@@ -542,27 +523,7 @@ namespace JC.Core.Web.Finance.Controllers
         //[IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
         public async Task<IActionResult> ImportExcel(BasicInformationFilters filters)
         {
-            string userId = User.Identity.GetLoginUserId();
-
-            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
-
-            string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
-
-            BusinessIdArrayFilters businessIdArrayFilters = await FiltersClassAssignment.SetBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
-            if (null != businessIdArrayFilters)
-                filters.BusinessIdArray = businessIdArrayFilters.BusinessIdArray;
-
-            BatchQueryFilters batchQueryFilters = new()
-            {
-                Field = filters.Field,
-                Separator = filters.Separator,
-                Content = filters.Content
-            };
-
-            FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
-
-            filters.CarNumArray = batchQueryFilters.CarNumArray;
-            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+            await InitFilters(filters).ConfigureAwait(false);
 
             var data = await _basicinformationService.ImportExcel(filters);
 
@@ -572,7 +533,8 @@ namespace JC.Core.Web.Finance.Controllers
                 Creator = User.Identity.Name,
                 ExportNameType = "基础资料"
             };
-            var result = await _financeexportrecordService.AddAsync(dto);
+
+            await _financeexportrecordService.AddAsync(dto);
 
             return Json(data);
         }
@@ -757,6 +719,36 @@ namespace JC.Core.Web.Finance.Controllers
                 result.flag = await _basicinformationService.CancelCheckAsync(ids[0], User.Identity.Name).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("no");
+        }
+
+        /// <summary>
+        /// 初始化过滤条件
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        private async Task InitFilters(BasicInformationFilters filters)
+        {
+            string userId = User.Identity.GetLoginUserId();
+
+            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
+
+            string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
+
+            BusinessIdArrayFilters businessIdArrayFilters = await FiltersClassAssignment.SetBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
+            if (null != businessIdArrayFilters)
+                filters.BusinessIdArray = businessIdArrayFilters.BusinessIdArray;
+
+            BatchQueryFilters batchQueryFilters = new()
+            {
+                Field = filters.Field,
+                Separator = filters.Separator,
+                Content = filters.Content
+            };
+
+            FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
+
+            filters.CarNumArray = batchQueryFilters.CarNumArray;
+            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
         }
     }
 }
