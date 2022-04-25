@@ -16,6 +16,7 @@ using JC.Core.Data;
 using System.Linq;
 using JC.Core.Models.FinanceExportRecord;
 using JC.Core.Interfaces.FinanceExportRecord;
+using System.Text.RegularExpressions;
 
 namespace JC.Core.Web.Finance.Controllers
 {
@@ -155,6 +156,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.Business = dto.BusinessExt;
                 dto.FirstSigner = dto.FirstSignerExt;
                 dto.Creator = User.Identity.Name;
+                dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
                 var result = await _installaccountService.AddAsync(dto).ConfigureAwait(false);
                 if (result.IsNotBlank())
                     return Json(result);
@@ -179,6 +181,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.FirstSigner = dto.FirstSignerExt;
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
+                dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
                 var result = await _installaccountService.UpdateAsync(dto).ConfigureAwait(false);
                 if (result)
                     return Json(result);

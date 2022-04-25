@@ -15,6 +15,7 @@ using JC.Core.Data.Entity.XJData;
 using JC.Core.Models;
 using JC.Core.Models.Filters.CKSIMInfo;
 using JC.Core.Models.CKSIMInfo;
+using System.Text.RegularExpressions;
 
 namespace JC.Core.Services.AppServices.Install
 {
@@ -1255,6 +1256,7 @@ namespace JC.Core.Services.AppServices.Install
                 if (basicInformationEntity != null)
                 {
                     basicInformationEntity.CarNum = dto.CarNum;
+                    basicInformationEntity.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
                     basicInformationEntity.TerminalID = dto.EquipmentID;
                     basicInformationEntity.SimID = dto.SimNumber;
                     basicInformationEntity.FrameNumber = dto.FrameNumber;

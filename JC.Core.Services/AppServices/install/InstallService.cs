@@ -22,6 +22,7 @@ using JC.Core.Infrastructure.Utilities;
 using System.Data;
 using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
+using System.Text.RegularExpressions;
 
 namespace JC.Core.Services.AppServices.Install
 {
@@ -1553,6 +1554,7 @@ namespace JC.Core.Services.AppServices.Install
                     InstallId = entity.Id,
                     CKSIMInfoId = CKSIMInfo.Id,
                     CarNum = CKSIMInfo.CarNum,
+                    CarNum_query = CKSIMInfo.CarNum == null ? "" : Regex.Replace(CKSIMInfo.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
                     SecondCarNum = CKSIMInfo.SecondCarNum,
                     SelfMadeNumber = CKSIMInfo.SelfNumbering,
                     CostomerUnit = entity.Costomerunit,
@@ -2599,6 +2601,7 @@ namespace JC.Core.Services.AppServices.Install
                     if (null != basicInformationEntity)
                     {
                         basicInformationEntity.CarNum = dto.CarNum; //车牌号
+                        basicInformationEntity.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""); 
                         basicInformationEntity.FrameNumber = dto.FrameNumber; //车架号
                         basicInformationEntity.SimID = dto.SimNumber; //SIM卡号
                         basicInformationEntity.TerminalID = dto.EquipmentID; //D（即车载号）

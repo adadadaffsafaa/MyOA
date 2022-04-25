@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Text.RegularExpressions;
 
 namespace JC.Core.Services.AppServices
 {
@@ -134,6 +135,7 @@ namespace JC.Core.Services.AppServices
                                 CostomerUnit = item.CostomerUnit,
                                 MotorCade = item.MotorCade,
                                 CarNum = item.CarNum,
+                                CarNum_query = item.CarNum == null ? "" : Regex.Replace(item.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
                                 SelfMadeNumber = item.SelfMadeNumber,
                                 TerminalID = item.TerminalID,
                                 EquipmentName = item.EquipmentName,

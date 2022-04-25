@@ -15,6 +15,7 @@ using System;
 using JC.Core.Models.FinanceExportRecord;
 using JC.Core.Interfaces.FinanceExportRecord;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace JC.Core.Web.Finance.Controllers
 {
@@ -199,6 +200,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             if (ModelState.IsValid)
             {
+                dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
                 var result = await _installpaymentService.AddAsync(dto).ConfigureAwait(false);
                 if (result.IsNotBlank())
                     return RedirectToAction("Index");
@@ -224,6 +226,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.FirstSigner = dto.FirstSignerExt;
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
+                dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
                 var result = await _installpaymentService.UpdateAsync(dto).ConfigureAwait(false);
                 if (result)
                     return Json(result);

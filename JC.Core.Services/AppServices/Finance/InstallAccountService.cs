@@ -64,6 +64,7 @@ namespace JC.Core.Services.AppServices
             entity.CostomerUnit = dto.CostomerUnit;
             entity.MotorCade = dto.MotorCade;
             entity.CarNum = dto.CarNum;
+            entity.CarNum_query = dto.CarNum_query;
             entity.SelfMadeNumber = dto.SelfMadeNumber;
             entity.TerminalID = dto.TerminalID;
             entity.EquipmentName = dto.EquipmentName;
@@ -177,13 +178,13 @@ namespace JC.Core.Services.AppServices
         public async Task<string> CalculateSumByFilters(InstallAccountFilters filters)
         {
             var resultStr = "";
-            List<InstallAccountEntity> queryData = await QueryFilterData(filters);
+            IQueryable<InstallAccountEntity> queryData = QueryFilterData(filters);
 
-            if (null != queryData && queryData.Count > 0)
+            if (null != queryData && queryData.Count() > 0)
             {
-                resultStr += "  安装费合计：" + String.Format("{0:N2}", queryData.Select(x => x.InstallFee).Sum()) + "元；";
-                resultStr += "  应收金额合计：" + String.Format("{0:N2}", queryData.Select(x => x.ReceivableAmount).Sum()) + "元；";
-                resultStr += "  未收金额合计：" + String.Format("{0:N2}", queryData.Select(x => x.NotReceivedAmount).Sum()) + "元；";
+                resultStr += "  安装费合计：" + String.Format("{0:N2}", await queryData.Select(x => x.InstallFee).SumAsync()) + "元；";
+                resultStr += "  应收金额合计：" + String.Format("{0:N2}", await queryData.Select(x => x.ReceivableAmount).SumAsync()) + "元；";
+                resultStr += "  未收金额合计：" + String.Format("{0:N2}", await queryData.Select(x => x.NotReceivedAmount).SumAsync()) + "元；";
             }
             return resultStr;
         }
@@ -198,7 +199,7 @@ namespace JC.Core.Services.AppServices
             if (filters == null)
                 return new PagedResult<InstallAccountDto>(1, 0);
 
-            List<InstallAccountEntity> queryData = await QueryFilterData(filters);
+            IQueryable<InstallAccountEntity> queryData = QueryFilterData(filters);
 
             var querySelect = queryData.Select(x => new InstallAccountDto
             {
@@ -257,10 +258,10 @@ namespace JC.Core.Services.AppServices
                 }
             }
 
-            querySelect = querySelect.Skip(skip).Take(filters.rows).ToList();
+            querySelect = querySelect.Skip(skip).Take(filters.rows);
             return new PagedResult<InstallAccountDto>
             {
-                rows = querySelect.ToList(),
+                rows = await querySelect.ToListAsync(),
                 records = queryData.Count(),
                 page = filters.page,
                 pagesize = filters.rows
@@ -273,12 +274,12 @@ namespace JC.Core.Services.AppServices
         /// <param name="filter">查询条件</param>
         public async Task<bool> ImportExcel(InstallAccountFilters filters)
         {
-            List<InstallAccountEntity> queryData = await QueryFilterData(filters);
+            IQueryable<InstallAccountEntity> query = QueryFilterData(filters);
 
-            queryData = queryData.OrderBy(x => x.CreateDateTime).ToList();
+            var queryData = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
 
             //添加Excel列头
-            DataTable dt = new DataTable();
+            DataTable dt = new();
             dt.Columns.Add("回款状态", typeof(string));
             dt.Columns.Add("单位名称", typeof(string));
             dt.Columns.Add("隶属车队", typeof(string));
@@ -300,10 +301,8 @@ namespace JC.Core.Services.AppServices
 
             foreach (InstallAccountEntity ve in queryData)
             {
-
                 //添加Excel值
                 DataRow row = dt.NewRow();
-
                 row["回款状态"] = ve.PaymentState;
                 row["单位名称"] = ve.CostomerUnit;
                 row["隶属车队"] = ve.MotorCade;
@@ -313,17 +312,8 @@ namespace JC.Core.Services.AppServices
                 row["设备名称"] = ve.EquipmentName;
                 row["业务员"] = ve.Business;
                 row["第一签约人"] = ve.FirstSigner;
-
-                if (ve.FirstSigningTime != null)
-                    row["第一签约时间"] = Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd");
-                else
-                    row["第一签约时间"] = "";
-
-                if (ve.InstallDate != null)
-                    row["安装日期"] = Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
-                else
-                    row["安装日期"] = "";
-
+                row["第一签约时间"] = ve.FirstSigningTime == null ? "" : Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd");
+                row["安装日期"] = ve.InstallDate == null ? "" : Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
                 row["缴费方式"] = ve.PaymentMode;
                 row["市场费"] = ve.MarketFee;
                 row["安装费"] = ve.InstallFee;
@@ -337,7 +327,7 @@ namespace JC.Core.Services.AppServices
             //IO文件流
             var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "财务新装入账资料.xls";
             //引用样式
-            ExcelHelper eh = new ExcelHelper(path);
+            ExcelHelper eh = new(path);
             var sheetname = "财务新装入账资料";//title
             int count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
 
@@ -356,88 +346,88 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="filters">过滤条件</param>
         /// <returns></returns>
-        private async Task<List<InstallAccountEntity>> QueryFilterData(InstallAccountFilters filters)
+        private IQueryable<InstallAccountEntity> QueryFilterData(InstallAccountFilters filters)
         {
-            var queryList = await _context.InstallAccount.Where(item => !item.IsDeleted).ToListAsync();
+            var query = _context.InstallAccount.Where(item => !item.IsDeleted);
 
             if (filters.CostomerUnit.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.CostomerUnit != null && x.CostomerUnit.Contains(filters.CostomerUnit)).ToList();
+                query = query.Where(x => x.CostomerUnit != null && x.CostomerUnit.Contains(filters.CostomerUnit));
             }
             if (filters.MotorCade.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.MotorCade != null && x.MotorCade.Contains(filters.MotorCade)).ToList();
+                query = query.Where(x => x.MotorCade != null && x.MotorCade.Contains(filters.MotorCade));
             }
             if (filters.CarNum.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum)).ToList();
+                query = query.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum));
             }
             if (filters.SelfMadeNumber.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.SelfMadeNumber != null && x.SelfMadeNumber.Contains(filters.SelfMadeNumber)).ToList();
+                query = query.Where(x => x.SelfMadeNumber != null && x.SelfMadeNumber.Contains(filters.SelfMadeNumber));
             }
             if (filters.TerminalID.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID)).ToList();
+                query = query.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID));
             }
             if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryList = queryList.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum))).ToList();
+                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum)));
             }
             if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryList = queryList.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID)).ToList();
+                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
             }
             if (filters.EquipmentName.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.EquipmentName != null && x.EquipmentName.Contains(filters.EquipmentName)).ToList();
+                query = query.Where(x => x.EquipmentName != null && x.EquipmentName.Contains(filters.EquipmentName));
             }
             if (filters.BusinessId.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.BusinessId == filters.BusinessId).ToList();
+                query = query.Where(x => x.BusinessId == filters.BusinessId);
             }
             if (filters.EntryBusinessId.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.EntryBusinessId == filters.EntryBusinessId).ToList();
+                query = query.Where(x => x.EntryBusinessId == filters.EntryBusinessId);
             }
             if (filters.FirstSignerId.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.FirstSignerId == filters.FirstSignerId).ToList();
+                query = query.Where(x => x.FirstSignerId == filters.FirstSignerId);
             }
             if (filters.StartInstallDate != null)
             {
-                queryList = queryList.Where(x => x.InstallDate.Value >= filters.StartInstallDate).ToList();
+                query = query.Where(x => x.InstallDate.Value >= filters.StartInstallDate);
             }
             if (filters.EndInstallDate != null)
             {
-                queryList = queryList.Where(x => x.InstallDate.Value <= filters.EndInstallDate).ToList();
+                query = query.Where(x => x.InstallDate.Value <= filters.EndInstallDate);
             }
             if (filters.PaymentMode.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.PaymentMode == filters.PaymentMode).ToList();
+                query = query.Where(x => x.PaymentMode == filters.PaymentMode);
             }
             if (filters.ReceivableAmount > 0)
             {
-                queryList = queryList.Where(x => x.ReceivableAmount == filters.ReceivableAmount).ToList();
+                query = query.Where(x => x.ReceivableAmount == filters.ReceivableAmount);
             }
             if (filters.ServiceFee > 0)
             {
-                queryList = queryList.Where(x => x.ServiceFee == filters.ServiceFee).ToList();
+                query = query.Where(x => x.ServiceFee == filters.ServiceFee);
             }
             if (filters.NotReceivedAmount > 0)
             {
-                queryList = queryList.Where(x => x.NotReceivedAmount == filters.NotReceivedAmount).ToList();
+                query = query.Where(x => x.NotReceivedAmount == filters.NotReceivedAmount);
             }
             if (filters.PaymentState.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.PaymentState == filters.PaymentState).ToList();
+                query = query.Where(x => x.PaymentState == filters.PaymentState);
             }
             if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryList = queryList.Where(x => x.EntryBusinessId != null && filters.BusinessIdArray.Contains(x.EntryBusinessId)).ToList();
+                query = query.Where(x => x.EntryBusinessId != null && filters.BusinessIdArray.Contains(x.EntryBusinessId));
             }
 
-            return queryList;
+            return query;
         }
     }
 }

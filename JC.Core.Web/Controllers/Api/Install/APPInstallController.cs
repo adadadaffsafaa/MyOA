@@ -25,6 +25,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Api
@@ -5188,6 +5189,7 @@ namespace JC.Core.Web.Controllers.Api
                     InstallId = entity.Id,
                     CKSIMInfoId = CKSIMInfo.Id,
                     CarNum = CKSIMInfo.CarNum,
+                    CarNum_query = CKSIMInfo.CarNum == null ? "" : Regex.Replace(CKSIMInfo.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
                     SecondCarNum = CKSIMInfo.SecondCarNum,
                     SelfMadeNumber = CKSIMInfo.SelfNumbering,
                     CostomerUnit = entity.Costomerunit,

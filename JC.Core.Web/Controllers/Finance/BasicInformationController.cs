@@ -19,6 +19,7 @@ using JC.Core.Models.FinanceExportRecord;
 using Microsoft.AspNetCore.Http;
 using JC.Core.Interfaces.FinanceOtherTask;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace JC.Core.Web.Finance.Controllers
 {
@@ -367,6 +368,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.EntryBusiness = dto.BusinessExt;
                 dto.FirstSigner = dto.FirstSignerExt;
                 dto.Creator = User.Identity.Name;
+                dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
                 var result = await _basicinformationService.AddAsync(dto).ConfigureAwait(false);
                 if (result.IsNotBlank())
                     return Json(result);
@@ -395,6 +397,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
                 dto.IsRead = true;
+                dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
                 var result = await _basicinformationService.UpdateAsync(dto).ConfigureAwait(false);
                 if (dto.OtherTaskId != null)
                 {
@@ -427,6 +430,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
                 dto.IsRead = true;
+                dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
                 var result = await _basicinformationService.UpdateAsync(dto).ConfigureAwait(false);
                 if (result)
                     return Json(result);

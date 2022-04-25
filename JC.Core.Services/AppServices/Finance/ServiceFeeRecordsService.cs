@@ -171,6 +171,7 @@ namespace JC.Core.Services.AppServices
             entity.CostomerUnit = dto.CostomerUnit;
             entity.MotorCade = dto.MotorCade;
             entity.CarNum = dto.CarNum;
+            entity.CarNum_query = dto.CarNum_query;
             entity.SelfMadeNumber = dto.SelfMadeNumber;
             entity.TerminalID = dto.TerminalID;
             entity.EquipmentName = dto.EquipmentName;
@@ -300,6 +301,7 @@ namespace JC.Core.Services.AppServices
                             if (basicInformationEntity.MotorCade != entity.MotorCade)
                                 str += " 【" + DateTime.Now + "|原车队：" + basicInformationEntity.MotorCade + "|" + entity.Updater + "】";
                             basicInformationEntity.CarNum = entity.CarNum;
+                            basicInformationEntity.CarNum_query = entity.CarNum_query;
                             basicInformationEntity.MotorCade = entity.MotorCade;
                             basicInformationEntity.ModifiedContents = str;
                         }
@@ -358,6 +360,7 @@ namespace JC.Core.Services.AppServices
                     if (basicInformationEntity.MotorCade != entity.MotorCade)
                         str += " 【" + DateTime.Now + "|原车队：" + basicInformationEntity.MotorCade + "|" + entity.Updater + "】";
                     basicInformationEntity.CarNum = entity.CarNum;
+                    basicInformationEntity.CarNum_query = entity.CarNum_query;
                     basicInformationEntity.MotorCade = entity.MotorCade;
                     basicInformationEntity.ModifiedContents = str;
 
@@ -592,13 +595,13 @@ namespace JC.Core.Services.AppServices
         {
             var resultStr = "";
 
-            List<ServiceFeeRecordsDto> queryList = await QueryFilterData(filters);
+            IQueryable<ServiceFeeRecordsDto> query = QueryFilterData(filters);
 
-            if (null != queryList && queryList.Count > 0)
+            if (null != query && query.Count() > 0)
             {
-                resultStr += "  入账金额合计：" + String.Format("{0:N2}", queryList.Select(x => x.EntryAmount).Sum()) + "元；";
-                resultStr += "  优惠金额合计：" + String.Format("{0:N2}", queryList.Select(x => x.PreferentialAmount).Sum()) + "元；";
-                resultStr += "  优惠月数合计：" + queryList.Select(x => x.PreferentialMonths).Sum() + "个月；";
+                resultStr += "  入账金额合计：" + String.Format("{0:N2}", await query.Select(x => x.EntryAmount).SumAsync()) + "元；";
+                resultStr += "  优惠金额合计：" + String.Format("{0:N2}", await query.Select(x => x.PreferentialAmount).SumAsync()) + "元；";
+                resultStr += "  优惠月数合计：" + await query.Select(x => x.PreferentialMonths).SumAsync() + "个月；";
             }
             return resultStr;
         }
@@ -613,9 +616,9 @@ namespace JC.Core.Services.AppServices
             if (filters == null)
                 return new PagedResult<ServiceFeeRecordsDto>(1, 0);
 
-            List<ServiceFeeRecordsDto> queryList = await QueryFilterData(filters);
+            IQueryable<ServiceFeeRecordsDto> query = QueryFilterData(filters);
 
-            var querySelect = queryList.Select(x => new ServiceFeeRecordsDto
+            var querySelect = query.Select(x => new ServiceFeeRecordsDto
             {
                 BasicInformationId = x.BasicInformationId,
                 InstallId = x.InstallId,
@@ -674,12 +677,12 @@ namespace JC.Core.Services.AppServices
                 }
             }
 
-            querySelect = querySelect.Skip(skip).Take(filters.rows).ToList();
+            querySelect = querySelect.Skip(skip).Take(filters.rows);
 
             return new PagedResult<ServiceFeeRecordsDto>
             {
-                rows = querySelect.ToList(),
-                records = queryList.Count(),
+                rows = await querySelect.ToListAsync(),
+                records = query.Count(),
                 page = filters.page,
                 pagesize = filters.rows
             };
@@ -693,9 +696,9 @@ namespace JC.Core.Services.AppServices
         {
             var usersList = await _context.Users.Where(item => !item.IsDeleted).ToListAsync();
 
-            List<ServiceFeeRecordsDto> queryData = await QueryFilterData(filters);
+            IQueryable<ServiceFeeRecordsDto> query = QueryFilterData(filters);
 
-            queryData = queryData.OrderByDescending(x => x.CreateDateTime).ToList();
+            var queryData = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
 
             //添加Excel列头
             DataTable dt = new();
@@ -749,132 +752,132 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="filters"></param>
         /// <returns></returns>
-        private async Task<List<ServiceFeeRecordsDto>> QueryFilterData(ServiceFeeRecordsFilters filters)
+        private IQueryable<ServiceFeeRecordsDto> QueryFilterData(ServiceFeeRecordsFilters filters)
         {
-            var queryList = await (from s in _context.ServiceFeeRecords
-                                   join b in _context.BasicInformation on s.BasicInformationId equals b.Id
-                                   where !s.IsDeleted && !b.IsDeleted
-                                   select new ServiceFeeRecordsDto
-                                   {
-                                       BasicInformationId = s.BasicInformationId,
-                                       InstallId = s.InstallId,
-                                       BatchId = s.BatchId,
-                                       CostomerUnit = s.CostomerUnit,
-                                       MotorCade = s.MotorCade,
-                                       CarNum = s.CarNum,
-                                       CarNum_query = s.CarNum_query,
-                                       SelfMadeNumber = s.SelfMadeNumber,
-                                       TerminalID = s.TerminalID,
-                                       EquipmentName = s.EquipmentName,
-                                       DepartmentId = s.DepartmentId,
-                                       DepartmentName = s.DepartmentName,
-                                       BusinessId = s.BusinessId,
-                                       Business = s.Business,
-                                       EntryBusinessId = s.EntryBusinessId,
-                                       EntryBusiness = s.EntryBusiness,
-                                       FirstSignerId = s.FirstSignerId,
-                                       FirstSigner = s.FirstSigner,
-                                       FirstSigningTime = s.FirstSigningTime,
-                                       InstallDate = s.InstallDate,
-                                       ReceivableAmount = s.ReceivableAmount,
-                                       EntryAmount = s.EntryAmount,
-                                       EntryDate = s.EntryDate,
-                                       EntryType = s.EntryType,
-                                       CostType = s.CostType,
-                                       NextTimePayDate = s.NextTimePayDate,
-                                       PreferentialAmount = s.PreferentialAmount,
-                                       PreferentialMonths = s.PreferentialMonths,
-                                       IsAbnormal = s.IsAbnormal,
-                                       Remarks = s.Remarks,
-                                       MarketFee = s.MarketFee,
-                                       CheckStatus = s.CheckStatus,
-                                       IsCanCancelEntry = string.IsNullOrEmpty(b.OldContent) ? false : true,
-                                       Id = s.Id,
-                                       CreateDateTime = s.CreateDateTime,
-                                       Creator = s.Creator,
-                                       Updater = s.Updater,
-                                       UpdateTime = s.UpdateTime,
-                                       IsDeleted = s.IsDeleted
-                                   }).ToListAsync();
+            var query = from s in _context.ServiceFeeRecords
+                        join b in _context.BasicInformation on s.BasicInformationId equals b.Id
+                        where !s.IsDeleted && !b.IsDeleted
+                        select new ServiceFeeRecordsDto
+                        {
+                            BasicInformationId = s.BasicInformationId,
+                            InstallId = s.InstallId,
+                            BatchId = s.BatchId,
+                            CostomerUnit = s.CostomerUnit,
+                            MotorCade = s.MotorCade,
+                            CarNum = s.CarNum,
+                            CarNum_query = s.CarNum_query,
+                            SelfMadeNumber = s.SelfMadeNumber,
+                            TerminalID = s.TerminalID,
+                            EquipmentName = s.EquipmentName,
+                            DepartmentId = s.DepartmentId,
+                            DepartmentName = s.DepartmentName,
+                            BusinessId = s.BusinessId,
+                            Business = s.Business,
+                            EntryBusinessId = s.EntryBusinessId,
+                            EntryBusiness = s.EntryBusiness,
+                            FirstSignerId = s.FirstSignerId,
+                            FirstSigner = s.FirstSigner,
+                            FirstSigningTime = s.FirstSigningTime,
+                            InstallDate = s.InstallDate,
+                            ReceivableAmount = s.ReceivableAmount,
+                            EntryAmount = s.EntryAmount,
+                            EntryDate = s.EntryDate,
+                            EntryType = s.EntryType,
+                            CostType = s.CostType,
+                            NextTimePayDate = s.NextTimePayDate,
+                            PreferentialAmount = s.PreferentialAmount,
+                            PreferentialMonths = s.PreferentialMonths,
+                            IsAbnormal = s.IsAbnormal,
+                            Remarks = s.Remarks,
+                            MarketFee = s.MarketFee,
+                            CheckStatus = s.CheckStatus,
+                            IsCanCancelEntry = string.IsNullOrEmpty(b.OldContent) ? false : true,
+                            Id = s.Id,
+                            CreateDateTime = s.CreateDateTime,
+                            Creator = s.Creator,
+                            Updater = s.Updater,
+                            UpdateTime = s.UpdateTime,
+                            IsDeleted = s.IsDeleted
+                        };
 
             if (filters.CheckStatus.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.CheckStatus == filters.CheckStatus).ToList();
+                query = query.Where(x => x.CheckStatus == filters.CheckStatus);
             }
             if (filters.CostomerUnit.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.CostomerUnit != null && x.CostomerUnit.Contains(filters.CostomerUnit)).ToList();
+                query = query.Where(x => x.CostomerUnit != null && x.CostomerUnit.Contains(filters.CostomerUnit));
             }
             if (filters.MotorCade.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.MotorCade != null && x.MotorCade.Contains(filters.MotorCade)).ToList();
+                query = query.Where(x => x.MotorCade != null && x.MotorCade.Contains(filters.MotorCade));
             }
             if (filters.CarNum.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum)).ToList();
+                query = query.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum));
             }
             if (filters.SelfMadeNumber.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.SelfMadeNumber != null && x.SelfMadeNumber.Contains(filters.SelfMadeNumber)).ToList();
+                query = query.Where(x => x.SelfMadeNumber != null && x.SelfMadeNumber.Contains(filters.SelfMadeNumber));
             }
             if (filters.TerminalID.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID)).ToList();
+                query = query.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID));
             }
             if (filters.EquipmentName.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.EquipmentName != null && x.EquipmentName.Contains(filters.EquipmentName)).ToList();
+                query = query.Where(x => x.EquipmentName != null && x.EquipmentName.Contains(filters.EquipmentName));
             }
             if (filters.BusinessId.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.BusinessId == filters.BusinessId).ToList();
+                query = query.Where(x => x.BusinessId == filters.BusinessId);
             }
             if (filters.EntryBusinessId.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.EntryBusinessId == filters.EntryBusinessId).ToList();
+                query = query.Where(x => x.EntryBusinessId == filters.EntryBusinessId);
             }
             if (filters.FirstSignerId.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.FirstSignerId == filters.FirstSignerId).ToList();
+                query = query.Where(x => x.FirstSignerId == filters.FirstSignerId);
             }
             if (filters.StartInstallDate != null)
             {
-                queryList = queryList.Where(x => x.InstallDate.Value >= filters.StartInstallDate).ToList();
+                query = query.Where(x => x.InstallDate.Value >= filters.StartInstallDate);
             }
             if (filters.EndInstallDate != null)
             {
-                queryList = queryList.Where(x => x.InstallDate.Value <= filters.EndInstallDate).ToList();
+                query = query.Where(x => x.InstallDate.Value <= filters.EndInstallDate);
             }
             if (filters.EntryAmount > 0)
             {
-                queryList = queryList.Where(x => x.EntryAmount == filters.EntryAmount).ToList();
+                query = query.Where(x => x.EntryAmount == filters.EntryAmount);
             }
             if (filters.EntryType.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.EntryType == filters.EntryType).ToList();
+                query = query.Where(x => x.EntryType == filters.EntryType);
             }
             if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryList = queryList.Where(x => x.EntryBusinessId != null && filters.BusinessIdArray.Contains(x.EntryBusinessId)).ToList();
+                query = query.Where(x => x.EntryBusinessId != null && filters.BusinessIdArray.Contains(x.EntryBusinessId));
             }
             if (filters.StartEntryDate != null)
             {
-                queryList = queryList.Where(x => x.EntryDate.Value >= filters.StartEntryDate).ToList();
+                query = query.Where(x => x.EntryDate.Value >= filters.StartEntryDate);
             }
             if (filters.EndEntryDate != null)
             {
-                queryList = queryList.Where(x => x.EntryDate.Value <= filters.EndEntryDate).ToList();
+                query = query.Where(x => x.EntryDate.Value <= filters.EndEntryDate);
             }
             if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryList = queryList.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID)).ToList();
+                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
             }
             if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryList = queryList.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum))).ToList();
+                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum)));
             }
 
-            return queryList;
+            return query;
         }
     }
 }

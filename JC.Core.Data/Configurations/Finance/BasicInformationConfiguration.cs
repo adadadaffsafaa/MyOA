@@ -16,6 +16,7 @@ namespace JC.Core.Data.Configurations.Finance
 			builder.Property(e => e.CKSIMInfoId);
 			builder.Property(e => e.InstallationMode);
 			builder.Property(e => e.CarNum);
+			builder.Property(e => e.CarNum_query);
 			builder.Property(e => e.SecondCarNum);
 			builder.Property(e => e.SelfMadeNumber);
 			builder.Property(e => e.CostomerUnit);

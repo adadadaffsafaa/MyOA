@@ -1085,7 +1085,7 @@ namespace JC.Core.Services.AppServices.Finance
                 {
                     BasicInformationEntity basicInformationEntity = null;
                     InstallAccountEntity installAccountEntity = null;
-                    CustfinaRecordsEntity custfinaRecordsEntity = new CustfinaRecordsEntity(); //记录下入账单操作信息，为了更新、删除操作
+                    CustfinaRecordsEntity custfinaRecordsEntity = new(); //记录下入账单操作信息，为了更新、删除操作
                     custfinaRecordsEntity.Init();
                     custfinaRecordsEntity.CustfinaId = string.IsNullOrEmpty(id) ? 0 : Convert.ToInt32(id);
                     custfinaRecordsEntity.CustfinaData = custfinaClassToJson;
@@ -1424,6 +1424,7 @@ namespace JC.Core.Services.AppServices.Finance
                 CostomerUnit = custfinaRecordsEntity.CostomerUnit,
                 MotorCade = serviceFeeDataApiEntity.MotorCade,
                 CarNum = basicInformationEntity.CarNum,
+                CarNum_query = basicInformationEntity.CarNum_query,
                 SelfMadeNumber = basicInformationEntity.SelfMadeNumber,
                 TerminalID = basicInformationEntity.TerminalID,
                 EquipmentName = basicInformationEntity.EquipmentName,
@@ -1475,6 +1476,7 @@ namespace JC.Core.Services.AppServices.Finance
                 CostomerUnit = basicInformationEntity.CostomerUnit,
                 MotorCade = basicInformationEntity.MotorCade,
                 CarNum = basicInformationEntity.CarNum,
+                CarNum_query = basicInformationEntity.CarNum_query,
                 SelfMadeNumber = basicInformationEntity.SelfMadeNumber,
                 TerminalID = basicInformationEntity.TerminalID,
                 EquipmentName = basicInformationEntity.EquipmentName,
@@ -1513,7 +1515,7 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         private InstallAccountRecordsEntity AddInstallAccountRecordsEntity(string entryBusiness, string custfinaId, string installAccountId)
         {
-            InstallAccountRecordsEntity installAccountRecordsEntity = new InstallAccountRecordsEntity
+            InstallAccountRecordsEntity installAccountRecordsEntity = new()
             {
                 Id = Guid.NewGuid().ToString("N"),
                 CreateDateTime = DateTime.Now,
@@ -1575,6 +1577,7 @@ namespace JC.Core.Services.AppServices.Finance
                 CostomerUnit = custfinaRecordsEntity.CostomerUnit,
                 MotorCade = serviceFeeDataApiEntity.MotorCade,
                 CarNum = installAccountEntity.CarNum,
+                CarNum_query = installAccountEntity.CarNum_query,
                 SelfMadeNumber = installAccountEntity.SelfMadeNumber,
                 TerminalID = installAccountEntity.TerminalID,
                 EquipmentName = installAccountEntity.EquipmentName,

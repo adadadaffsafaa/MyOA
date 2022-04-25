@@ -361,6 +361,7 @@ namespace JC.Core.Services.AppServices
                                 CostomerUnit = item.CostomerUnit,
                                 MotorCade = item.MotorCade,
                                 CarNum = item.CarNum,
+                                CarNum_query = item.CarNum_query,
                                 SelfMadeNumber = item.SelfMadeNumber,
                                 TerminalID = item.TerminalID,
                                 EquipmentName = item.EquipmentName,
