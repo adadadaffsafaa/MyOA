@@ -454,6 +454,13 @@ function Exprot() { //导出
     filters.EntryAmount = $("#EntryAmount").val() == "" ? 0 : $("#EntryAmount").val();
     filters.EntryType = $("#EntryTypeName").val();
 
+    filters.Field = $("#Field").val();
+    filters.Separator = $("#Separator").val();
+    filters.Content = $("#Content").val();
+    if (!common.isEmpty(filters.Field) && !common.isEmpty(filters.Separator) && !common.isEmpty(filters.Content)) {
+        filters.CheckStatus = $("#BatchCheckStatus").val();
+    }
+
     if (ImportExcel == "'True'") {
         var o = jQuery("#table_list");
         var rowNum = o.jqGrid('getRowData'); //获取列表行数量
@@ -461,7 +468,6 @@ function Exprot() { //导出
             $('#loading').show();
             layer.msg("正在导出...");
             $.ajax({
-                //url: '@Url.Action("ImportExcel", "BasicInformation")',
                 url: '/InstallPayment/ImportExcel',
                 data: filters,
                 success: function (data) {
@@ -527,9 +533,7 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('NextTimePayDate')
             },
             { name: 'installFee', index: 'installFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('InstallFee') },
-            { name: 'motorCade', index: 'motorCade', width: 120, frozen: true, hidden: common.fieldVisible('MotorCade') },
-            //
-            
+            { name: 'motorCade', index: 'motorCade', width: 120, frozen: true, hidden: common.fieldVisible('MotorCade') },          
             { name: 'id', index: 'id', width: 60, key: true, hidden: true },
             { name: 'installAccountId', index: 'installAccountId', width: 60, hidden: true },
             { name: 'basicInformationId', index: 'basicInformationId', width: 60, hidden: true },
@@ -538,12 +542,9 @@ $(document).ready(function () {
             { name: 'businessId', index: 'businessId', width: 60, hidden: true },
             { name: 'entryBusinessId', index: 'entryBusinessId', width: 60, hidden: true },
             { name: 'firstSignerId', index: 'firstSignerId', width: 60, hidden: true },
-
             { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 150, hidden: common.fieldVisible('SelfMadeNumber') },
-
             { name: 'equipmentName', index: 'equipmentName', width: 150, hidden: common.fieldVisible('EquipmentName') },
             { name: 'business', index: 'business', width: 150, hidden: common.fieldVisible('Business') },
-
             { name: 'firstSigner', index: 'firstSigner', width: 150, hidden: common.fieldVisible('FirstSigner') },
             {
                 name: 'firstSigningTime',
@@ -553,13 +554,8 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('FirstSigningTime')
             },
-
-
-
-
             { name: 'preferentialAmount', index: 'preferentialAmount', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('PreferentialAmount') },
             { name: 'marketFee', index: 'marketFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('MarketFee') },
-
             { name: 'remarks', index: 'remarks', width: 300, hidden: common.fieldVisible('Remarks') }
         ],
         gridComplete: function () {
@@ -606,3 +602,13 @@ $(document).ready(function () {
     $(".frozen-bdiv").css("top", "39px");
     common.calculateSum('InstallPayment', getJsonData());
 });
+
+//回调函数
+//批量查询车牌号时会回调这个方法，提示未发现的车牌号
+function SetBatchQueryData(json) {
+    $("#BatchQueryId").val(json.BatchQueryId);
+    $("#Field").val(json.Field);
+    $("#Separator").val(json.Separator);
+    $("#BatchCheckStatus").val(json.CheckStatus);
+    $("#Content").val(json.Content);
+}

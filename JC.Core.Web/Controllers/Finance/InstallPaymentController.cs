@@ -266,31 +266,6 @@ namespace JC.Core.Web.Finance.Controllers
         }
 
         /// <summary>
-        /// 计算金额合计
-        /// </summary>
-        /// <param name="filters">查询参数</param>
-        /// <returns></returns>
-        [IgnoreRightFilter]
-        [Description("新装回款控制器--计算金额合计")]
-        public async Task<IActionResult> CalculateSumByFilters([FromBody] InstallPaymentFilters filters)
-        {
-            BatchQueryFilters batchQueryFilters = new BatchQueryFilters
-            {
-                Field = filters.Field,
-                Separator = filters.Separator,
-                Content = filters.Content
-            };
-
-            FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
-
-            filters.CarNumArray = batchQueryFilters.CarNumArray;
-            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
-
-            var result = await _installpaymentService.CalculateSumByFilters(filters).ConfigureAwait(false);
-            return Json(result);
-        }
-
-        /// <summary>
         /// 批量审核
         /// </summary>
         /// <returns></returns>
@@ -390,6 +365,22 @@ namespace JC.Core.Web.Finance.Controllers
         }
 
         /// <summary>
+        /// 计算金额合计
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("新装回款控制器--计算金额合计")]
+        public async Task<IActionResult> CalculateSumByFilters([FromBody] InstallPaymentFilters filters)
+        {
+            await InitFilters(filters).ConfigureAwait(false);
+
+            var result = await _installpaymentService.CalculateSumByFilters(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 搜索页面
         /// </summary>
         /// <param name="filters">查询参数</param>
@@ -398,50 +389,10 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("新装回款控制器--搜索页面")]
         public async Task<IActionResult> GetListWithPager(InstallPaymentFilters filters)
         {
-            string userId = User.Identity.GetLoginUserId();
-
-            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
-
-            string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
-
-            if (!flag)
-            {
-                if (groupId == null)
-                {
-                    string[] userIdArr = new string[1];
-                    userIdArr[0] = userId;
-                    filters.BusinessIdArray = userIdArr;
-                }
-                else
-                {
-                    filters.BusinessIdArray = await _userService.FindGroupUsersByUserId(userId).ConfigureAwait(false);
-                }
-            }
-
-            if (!string.IsNullOrEmpty(filters.Separator) && !string.IsNullOrEmpty(filters.Content))
-            {
-                var field = filters.Field;
-                var separator = filters.Separator;
-                var content = filters.Content;
-                if (field == "车牌")
-                {
-                    content = content.Substring(1, content.Length - 1);
-                    string[] sArray = content.Split(separator);
-                    filters.CarNumArray = new string[sArray.Length];
-                    for (int i = 0; i < sArray.Length; i++)
-                    {
-                        filters.CarNumArray[i] = separator + sArray[i];
-                    }
-                }
-                else
-                {
-                    int n = Convert.ToInt32(separator);
-                    if (n > 0)
-                        filters.TerminalIDArray = (string[])StringExtension.GetSeparateSubString(content, n).ToArray(typeof(string));
-                }
-            }
+            await InitFilters(filters).ConfigureAwait(false);
 
             var result = await _installpaymentService.SearchAsync(filters).ConfigureAwait(false);
+
             return Json(result);
         }
 
@@ -453,6 +404,29 @@ namespace JC.Core.Web.Finance.Controllers
         //[IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
         public async Task<IActionResult> ImportExcel(InstallPaymentFilters filters)
         {
+            await InitFilters(filters).ConfigureAwait(false);
+
+            var data = await _installpaymentService.ImportExcel(filters);
+
+            //往财务导出记录表添加记录
+            FinanceExportRecordAddDto dto = new()
+            {
+                Creator = User.Identity.Name,
+                ExportNameType = "新装回款查询"
+            };
+
+            await _financeexportrecordService.AddAsync(dto);
+
+            return Json(data);
+        }
+
+        /// <summary>
+        /// 初始化过滤条件
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        private async Task InitFilters(InstallPaymentFilters filters)
+        {
             string userId = User.Identity.GetLoginUserId();
 
             bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
@@ -495,19 +469,6 @@ namespace JC.Core.Web.Finance.Controllers
                         filters.TerminalIDArray = (string[])StringExtension.GetSeparateSubString(content, n).ToArray(typeof(string));
                 }
             }
-
-            var data = await _installpaymentService.ImportExcel(filters);
-
-            //往财务导出记录表添加记录
-            FinanceExportRecordAddDto dto = new FinanceExportRecordAddDto()
-            {
-                Creator = User.Identity.Name,
-                ExportNameType = "新装回款查询"
-            };
-            var result = await _financeexportrecordService.AddAsync(dto);
-
-            return Json(data);
         }
-
     }
 }
