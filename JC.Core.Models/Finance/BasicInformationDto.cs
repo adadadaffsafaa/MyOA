@@ -264,6 +264,18 @@ namespace JC.Core.Models
         public string CarType { get; set; }
 
         /// <summary>
+        /// 所属业务员ID
+        /// </summary>
+        [Display(Name = "所属业务员ID")]
+        public String BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 所属业务员
+        /// </summary>
+        [Display(Name = "所属业务员")]
+        public String BelongingBusiness { get; set; }
+
+        /// <summary>
         /// 主键
         /// </summary>
         [Display(Name = "主键")]

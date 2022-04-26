@@ -271,7 +271,11 @@ function getJsonData() {
         EndCollectionDate: $("#EndCollectionDate").val(),
         DepartmentId: $("#DepartmentId").val(),
         CostType: $("#CostType").val(),
-        IsCommission: $("#IsCommission").val()
+        IsCommission: $("#IsCommission").val(),
+        BatchQueryId: "",
+        Field: "",
+        Separator: "",
+        Content: ""
     };
 
     return json;

@@ -540,6 +540,8 @@ namespace JC.Core.Services.AppServices
                 ModifiedContents = x.ModifiedContents,
                 CheckStatus = x.CheckStatus,
                 CarType = x.CarType,
+                BelongingBusinessId = x.BelongingBusinessId,
+                BelongingBusiness = x.BelongingBusiness,
                 Id = x.Id,
                 CreateDateTime = x.CreateDateTime,
                 Creator = x.Creator,
@@ -854,6 +856,7 @@ namespace JC.Core.Services.AppServices
                 dt.Columns.Add("部门", typeof(string));
                 dt.Columns.Add("安装业务员", typeof(string));
                 dt.Columns.Add("入账业务员", typeof(string));
+                dt.Columns.Add("所属业务员", typeof(string));
                 dt.Columns.Add("第一签约人", typeof(string));
                 dt.Columns.Add("第一签约时间", typeof(string));
                 dt.Columns.Add("平台名称", typeof(string));
@@ -890,6 +893,7 @@ namespace JC.Core.Services.AppServices
                     row["部门"] = ve.DepartmentName;
                     row["安装业务员"] = ve.Business;
                     row["入账业务员"] = ve.EntryBusiness;
+                    row["所属业务员"] = ve.BelongingBusiness;
                     row["第一签约人"] = ve.FirstSigner;
                     row["第一签约时间"] = ve.FirstSigningTime == null ? "" : Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd");
                     row["平台名称"] = ve.PlatformType;
@@ -1363,6 +1367,14 @@ namespace JC.Core.Services.AppServices
             if (filters.TerminalID.IsNotBlank())
             {
                 query = query.Where(x => x.TerminalID == filters.TerminalID);
+            }
+            if (filters.FirstSigningTime != null)
+            {
+                query = query.Where(x => x.FirstSigningTime.Value == filters.FirstSigningTime);
+            }
+            if (filters.BelongingBusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
             }
             if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
             {

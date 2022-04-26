@@ -148,5 +148,15 @@ namespace JC.Core.Models.Filters
         ///审核状态【已审核、未审核】
         /// </summary>
         public string CheckStatus { get; set; }
+
+        /// <summary>
+        /// 第一签约时间
+        /// </summary>
+        public DateTime? FirstSigningTime { get; set; }
+
+        /// <summary>
+        /// 所属业务员ID
+        /// </summary>
+        public string BelongingBusinessId { get; set; }
     }
 }

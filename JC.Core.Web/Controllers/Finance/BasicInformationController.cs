@@ -306,9 +306,8 @@ namespace JC.Core.Web.Finance.Controllers
                 model.UseStateDateStr = model.UseStateDate == null ? "" : Convert.ToDateTime(model.UseStateDate).ToString("yyyy-MM-dd");
                 return View(model);
             }
+
             return RedirectToAction("Index", "CloseWindows");
-
-
         }
 
         /// <summary>

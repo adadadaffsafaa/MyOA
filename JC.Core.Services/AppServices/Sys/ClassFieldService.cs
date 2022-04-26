@@ -112,67 +112,47 @@ namespace JC.Core.Services.AppServices
                 query = query.Where(x => x.ClassName == filters.ClassName);
             }
 
-            if (String.IsNullOrEmpty(filters.sidx))
+            var querySelect = query.Select(x => new ClassFieldDto
             {
-                return await query.OrderByDescending(x => x.CreateDateTime)
-                .Select(x => new ClassFieldDto
-                {
-                    Id = x.Id,
-                    ClassName = x.ClassName,
-                    EntityName = x.EntityName,
-                    EntityField = x.EntityField,
-                    EntityFieldDescribe = x.EntityFieldDescribe,
-                    CreateDateTime = x.CreateDateTime,
-                    Creator = x.Creator,
-                    Updater = x.Updater,
-                    UpdateTime = x.UpdateTime,
-                    IsDeleted = x.IsDeleted
+                Id = x.Id,
+                ClassName = x.ClassName,
+                EntityName = x.EntityName,
+                EntityField = x.EntityField,
+                EntityFieldDescribe = x.EntityFieldDescribe,
+                CreateDateTime = x.CreateDateTime,
+                Creator = x.Creator,
+                Updater = x.Updater,
+                UpdateTime = x.UpdateTime,
+                IsDeleted = x.IsDeleted
+            });
 
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
-                }).PagingAsync(filters.page, filters.rows);
-            }
-            else
+            //if (String.IsNullOrEmpty(filters.sidx))
+            //{
+            //    querySelect = querySelect.OrderByDescending(x => x.CreateDateTime);
+            //}
+            //else
+            //{
+            //    if (filters.sord.Equals("asc"))
+            //    {
+            //        querySelect = querySelect.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+            //    }
+            //    else
+            //    {
+            //        querySelect = querySelect.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+            //    }
+            //}
+
+            querySelect = querySelect.Skip(skip).Take(filters.rows);
+
+            return new PagedResult<ClassFieldDto>
             {
-                if (filters.sord.Equals("asc"))
-                {
-                    return await query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
-                    .Select(x => new ClassFieldDto
-                    {
-                        Id = x.Id,
-                        ClassName = x.ClassName,
-                        EntityName = x.EntityName,
-                        EntityField = x.EntityField,
-                        EntityFieldDescribe = x.EntityFieldDescribe,
-                        CreateDateTime = x.CreateDateTime,
-                        Creator = x.Creator,
-                        Updater = x.Updater,
-                        UpdateTime = x.UpdateTime,
-                        IsDeleted = x.IsDeleted
-
-
-                    }).PagingAsync(filters.page, filters.rows);
-                }
-                else
-                {
-                    return await query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
-                    .Select(x => new ClassFieldDto
-                    {
-                        Id = x.Id,
-                        ClassName = x.ClassName,
-                        EntityName = x.EntityName,
-                        EntityField = x.EntityField,
-                        EntityFieldDescribe = x.EntityFieldDescribe,
-                        CreateDateTime = x.CreateDateTime,
-                        Creator = x.Creator,
-                        Updater = x.Updater,
-                        UpdateTime = x.UpdateTime,
-                        IsDeleted = x.IsDeleted
-
-
-                    }).PagingAsync(filters.page, filters.rows);
-                }
-
-            }
+                rows = await querySelect.ToListAsync(),
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
         }
     }
 }

@@ -573,7 +573,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/BasicInformation/GetListWithPager',
-        colNames: ['查看', '编辑', '审核', '审核状态', '操作记录', '安装模式', '车类型','客户单位名称', '数据来源', '是否挂账', '车牌号', '车载号', '安装日期', '安装业务员', '入账业务员', '第一签约人', '主键', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '添加时间', '第二车牌号', '自编号', '客户类型', 'SIM 卡号','车架号', '隶属车队', '设备名称','部门', '第一签约时间', '平台名称', '服务费', '服务费单位', '缴费方式', '安装费', '上次缴费时间', '下次缴费时间', '最后入账时间', '使用状态', '退网/暂停时间', '车主联系方式', '市场费', '变更内容'],
+        colNames: ['查看', '编辑', '审核', '审核状态', '操作记录', '安装模式', '车类型', '客户单位名称', '数据来源', '是否挂账', '车牌号', '车载号', '安装日期', '安装业务员', '入账业务员', '所属业务员', '第一签约人', '主键', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '添加时间', '第二车牌号', '自编号', '客户类型', 'SIM 卡号','车架号', '隶属车队', '设备名称','部门', '第一签约时间', '平台名称', '服务费', '服务费单位', '缴费方式', '安装费', '上次缴费时间', '下次缴费时间', '最后入账时间', '使用状态', '退网/暂停时间', '车主联系方式', '市场费', '变更内容'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, frozen: true, sortable: false },
             { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
@@ -621,7 +621,8 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('InstallDate')
             },
             { name: 'business', index: 'business', width: 100, hidden: common.fieldVisible('Business') },
-            { name: 'entryBusiness', index: 'entryBusiness', width: 130, hidden: common.fieldVisible('EntryBusiness') },//首字母必须大写
+            { name: 'entryBusiness', index: 'entryBusiness', width: 100, hidden: common.fieldVisible('EntryBusiness') },
+            { name: 'belongingBusiness', index: 'belongingBusiness', width: 100 },
             { name: 'firstSigner', index: 'firstSigner', width: 100, hidden: common.fieldVisible('FirstSigner') },
             { name: 'id', index: 'id', width: 60, key: true, hidden: true },
             { name: 'departmentId', index: 'businessId', width: 60, hidden: true },

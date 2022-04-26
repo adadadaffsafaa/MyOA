@@ -302,5 +302,19 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("车类型")]
         public string CarType { get; set; }
+
+        /// <summary>
+        /// 所属业务员ID
+        /// </summary>
+        [Description("所属业务员ID")]
+        [MaxLength(36)]
+        public string BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 所属业务员
+        /// </summary>
+        [Description("所属业务员")]
+        [MaxLength(20)]
+        public string BelongingBusiness { get; set; }
     }
 }

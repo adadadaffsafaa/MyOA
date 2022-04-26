@@ -838,77 +838,63 @@ namespace JC.CoreServices.AppServices
                 Type[] entityTypes = assemblies.SelectMany(assembly =>
                         assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(BaseEntity))))
                         .Distinct().ToArray();
-                List<ClassFieldEntity> classField = new List<ClassFieldEntity>();
-                //List<UserClassFieldEntity> userClassField = new List<UserClassFieldEntity>();
+
+                List<ClassFieldEntity> classField = new();
 
                 var olds = await _context.ClassField.ToListAsync();
                 if (olds.Count > 0)
                 {
-                    //在此进行现有实体与查出来的实体比较是否有新增的
-                    return true;
+                    ////在此进行现有实体与查出来的实体比较是否有新增的
+                    //return true;
+                    _context.ClassField.RemoveRange(olds);
                 }
-                else
+
+                foreach (Type type in entityTypes.OrderBy(m => m.FullName))
                 {
-                    foreach (Type type in entityTypes.OrderBy(m => m.FullName))
+                    string className = type.Name.Replace("Entity", "");
+                    string entityName = "";
+                    DescriptionAttribute desc = type.GetAttribute<DescriptionAttribute>(false);
+                    if (null == desc)
+                        entityName = type.FullName;
+                    else
+                        entityName = desc.Description;
+
+                    PropertyInfo[] properties = type.GetProperties(BindingFlags.Instance | BindingFlags.Public);
+
+                    foreach (PropertyInfo property in properties)
                     {
-                        string className = type.Name.Replace("Entity", "");
-                        string entityName = "";
-                        DescriptionAttribute desc = type.GetAttribute<DescriptionAttribute>(false);
-                        if (null == desc)
-                            entityName = type.FullName;
-                        else
-                            entityName = desc.Description;
-
-                        PropertyInfo[] properties = type.GetProperties(BindingFlags.Instance | BindingFlags.Public);
-                        //var users = await _context.Users.ToListAsync();
-
-                        foreach (PropertyInfo property in properties)
+                        string protyName = "";
+                        if (isAdd(property.Name))
                         {
-                            string protyName = "";
-                            if (isAdd(property.Name))
+                            DescriptionAttribute proty = property.GetAttribute<DescriptionAttribute>(false);
+                            if (proty != null)
+                                protyName = proty.Description;
+                            DisplayNameAttribute displayName = property.GetAttribute<DisplayNameAttribute>(false);
+                            if (displayName != null)
+                                protyName = displayName.DisplayName;
+                            DisplayAttribute display = property.GetAttribute<DisplayAttribute>(false);
+                            if (display != null)
+                                protyName = display.Name;
+
+                            ClassFieldEntity classFieldEntity = new ClassFieldEntity()
                             {
-                                DescriptionAttribute proty = property.GetAttribute<DescriptionAttribute>(false);
-                                if (proty != null)
-                                    protyName = proty.Description;
-                                DisplayNameAttribute displayName = property.GetAttribute<DisplayNameAttribute>(false);
-                                if (displayName != null)
-                                    protyName = displayName.DisplayName;
-                                DisplayAttribute display = property.GetAttribute<DisplayAttribute>(false);
-                                if (display != null)
-                                    protyName = display.Name;
-
-                                ClassFieldEntity classFieldEntity = new ClassFieldEntity()
-                                {
-                                    Id = Guid.NewGuid().ToString("N"),
-                                    ClassName = className,
-                                    EntityName = entityName,
-                                    EntityField = property.Name,
-                                    EntityFieldDescribe = protyName,
-                                    CreateDateTime = DateTime.Now
-                                };
-                                classField.Add(classFieldEntity);
-
-                                //foreach (UserEntity userEntity in users)
-                                //{
-                                //    UserClassFieldEntity UserClassFieldEntity = new UserClassFieldEntity()
-                                //    {
-                                //        Id = Guid.NewGuid().ToString("N"),
-                                //        UserId = userEntity.Id,
-                                //        ClassName = className,
-                                //        EntityField = property.Name,
-                                //        EntityFieldDescribe = protyName,
-                                //        CreateDateTime = DateTime.Now
-                                //    };
-                                //    userClassField.Add(UserClassFieldEntity);
-                                //}
-                            }
+                                Id = Guid.NewGuid().ToString("N"),
+                                ClassName = className,
+                                EntityName = entityName,
+                                EntityField = property.Name,
+                                EntityFieldDescribe = protyName,
+                                CreateDateTime = DateTime.Now
+                            };
+                            classField.Add(classFieldEntity);
                         }
                     }
-                    _context.ClassField.AddRange(classField);
-                    //_context.UserClassField.AddRange(userClassField);
-                    await _context.SaveChangesAsync();
-                    return true;
                 }
+                
+                _context.ClassField.AddRange(classField);
+
+                await _context.SaveChangesAsync();
+
+                return true;
             }
             catch (Exception ex)
             {
