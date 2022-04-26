@@ -53,6 +53,15 @@ namespace JC.Core.Data.Entity
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 车牌号
+        /// 对 CarNum 作特殊处理，便于查询过滤
+        /// 例如：CarNum 值为：吉AY6251（01号），处理后 CarNum_query 值为：吉AY6251
+        /// </summary>
+        [Description("用于查询车牌号")]
+        [MaxLength(50)]
+        public string CarNum_query { get; set; }
+
+        /// <summary>
         /// 车载号（终端ID号）
         /// </summary>
         [Description("车载号")]

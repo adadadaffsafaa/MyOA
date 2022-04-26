@@ -14,6 +14,7 @@ using JC.CoreInterfaces;
 using JC.Core.Interfaces.FinanceExportRecord;
 using JC.Core.Models.FinanceExportRecord;
 using System;
+using System.Text.RegularExpressions;
 
 namespace JC.Core.Web.Finance.Controllers
 {
@@ -98,38 +99,18 @@ namespace JC.Core.Web.Finance.Controllers
         /// <returns></returns>
         public async Task<IActionResult> Export(CommissionFilters filters)
         {
-            string userId = User.Identity.GetLoginUserId();
-
-            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
-
-            string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
-
-            BusinessIdArrayFilters businessIdArrayFilters = await FiltersClassAssignment.SetBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
-            if (null != businessIdArrayFilters)
-                filters.BusinessIdArray = businessIdArrayFilters.BusinessIdArray;
-
-            BatchQueryFilters batchQueryFilters = new BatchQueryFilters
-            {
-                Field = filters.Field,
-                Separator = filters.Separator,
-                Content = filters.Content
-
-            };
-
-            FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
-
-            filters.CarNumArray = batchQueryFilters.CarNumArray;
-            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+            await InitFilters(filters).ConfigureAwait(false);
 
             var data = _commissionService.Export(filters);
 
             //往财务导出记录表添加记录
-            FinanceExportRecordAddDto dto = new FinanceExportRecordAddDto()
+            FinanceExportRecordAddDto dto = new()
             {
                 Creator = User.Identity.Name,
                 ExportNameType = "提成"
             };
-            var result = await _financeexportrecordService.AddAsync(dto);
+
+            await _financeexportrecordService.AddAsync(dto);
 
             return Json(data);
         }
@@ -206,6 +187,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             if (ModelState.IsValid)
             {
+                dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
                 var result = await _commissionService.AddAsync(dto).ConfigureAwait(false);
                 if (result.IsNotBlank())
                     return RedirectToAction("Index");
@@ -270,21 +252,10 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("提成控制器--计算金额合计")]
         public async Task<IActionResult> CalculateSumByFilters([FromBody] CommissionFilters filters)
         {
-
-            BatchQueryFilters batchQueryFilters = new BatchQueryFilters
-            {
-                Field = filters.Field,
-                Separator = filters.Separator,
-                Content = filters.Content
-           
-            };
-
-            FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
-
-            filters.CarNumArray = batchQueryFilters.CarNumArray;
-            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+            await InitFilters(filters).ConfigureAwait(false);
 
             var result = await _commissionService.CalculateSumByFilters(filters).ConfigureAwait(false);
+
             return Json(result);
         }
 
@@ -297,6 +268,20 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("提成控制器-搜索页面")]
         public async Task<IActionResult> GetListWithPager(CommissionFilters filters)
         {
+            await InitFilters(filters).ConfigureAwait(false);
+
+            var result = await _commissionService.SearchAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 初始化过滤条件
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        private async Task InitFilters(CommissionFilters filters)
+        {
             string userId = User.Identity.GetLoginUserId();
 
             bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
@@ -307,21 +292,17 @@ namespace JC.Core.Web.Finance.Controllers
             if (null != businessIdArrayFilters)
                 filters.BusinessIdArray = businessIdArrayFilters.BusinessIdArray;
 
-            BatchQueryFilters batchQueryFilters = new BatchQueryFilters
+            BatchQueryFilters batchQueryFilters = new()
             {
                 Field = filters.Field,
                 Separator = filters.Separator,
                 Content = filters.Content
-
             };
 
             FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
 
             filters.CarNumArray = batchQueryFilters.CarNumArray;
             filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
-
-            var result = await _commissionService.SearchAsync(filters).ConfigureAwait(false);
-            return Json(result);
         }
     }
 }
