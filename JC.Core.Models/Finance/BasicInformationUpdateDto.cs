@@ -353,6 +353,12 @@ namespace JC.Core.Models
         public String BelongingBusiness { get; set; }
 
         /// <summary>
+        /// 所属业务员扩展
+        /// </summary>
+        [Display(Name = "所属业务员扩展")]
+        public String BelongingBusinessExt { get; set; }
+
+        /// <summary>
         /// 主键
         /// </summary>
         [Display(Name = "主键")]

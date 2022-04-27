@@ -219,6 +219,7 @@ namespace JC.Core.Web.Finance.Controllers
                 model.DepartmentNameExt = model.DepartmentName;
                 model.BusinessExt = model.Business;
                 model.FirstSignerExt = model.FirstSigner;
+                model.BelongingBusinessExt = model.BelongingBusiness;
                 model.InstallDateStr = model.InstallDate == null ? "" : Convert.ToDateTime(model.InstallDate).ToString("yyyy-MM-dd");
                 model.FirstSigningTimeStr = model.FirstSigningTime == null ? "" : Convert.ToDateTime(model.FirstSigningTime).ToString("yyyy-MM-dd");
                 model.ThisTimePayDateStr = model.ThisTimePayDate == null ? "" : Convert.ToDateTime(model.ThisTimePayDate).ToString("yyyy-MM-dd");
@@ -244,6 +245,7 @@ namespace JC.Core.Web.Finance.Controllers
                 model.DepartmentNameExt = model.DepartmentName;
                 model.BusinessExt = model.Business;
                 model.FirstSignerExt = model.FirstSigner;
+                model.BelongingBusinessExt = model.BelongingBusiness;
                 model.InstallDateStr = model.InstallDate == null ? "" : Convert.ToDateTime(model.InstallDate).ToString("yyyy-MM-dd");
                 model.FirstSigningTimeStr = model.FirstSigningTime == null ? "" : Convert.ToDateTime(model.FirstSigningTime).ToString("yyyy-MM-dd");
                 model.ThisTimePayDateStr = model.ThisTimePayDate == null ? "" : Convert.ToDateTime(model.ThisTimePayDate).ToString("yyyy-MM-dd");
@@ -270,6 +272,7 @@ namespace JC.Core.Web.Finance.Controllers
                 model.DepartmentNameExt = model.DepartmentName;
                 model.BusinessExt = model.Business;
                 model.FirstSignerExt = model.FirstSigner;
+                model.BelongingBusinessExt = model.BelongingBusiness;
                 model.OtherTaskId = OtherTaskid;
                 model.InstallDateStr = model.InstallDate == null ? "" : Convert.ToDateTime(model.InstallDate).ToString("yyyy-MM-dd");
                 model.FirstSigningTimeStr = model.FirstSigningTime == null ? "" : Convert.ToDateTime(model.FirstSigningTime).ToString("yyyy-MM-dd");
@@ -298,6 +301,7 @@ namespace JC.Core.Web.Finance.Controllers
                 model.DepartmentNameExt = model.DepartmentName;
                 model.BusinessExt = model.Business;
                 model.FirstSignerExt = model.FirstSigner;
+                model.BelongingBusinessExt = model.BelongingBusiness;
                 model.InstallDateStr = model.InstallDate == null ? "" : Convert.ToDateTime(model.InstallDate).ToString("yyyy-MM-dd");
                 model.FirstSigningTimeStr = model.FirstSigningTime == null ? "" : Convert.ToDateTime(model.FirstSigningTime).ToString("yyyy-MM-dd");
                 model.ThisTimePayDateStr = model.ThisTimePayDate == null ? "" : Convert.ToDateTime(model.ThisTimePayDate).ToString("yyyy-MM-dd");
@@ -326,6 +330,7 @@ namespace JC.Core.Web.Finance.Controllers
                 model.DepartmentNameExt = model.DepartmentName;
                 model.BusinessExt = model.Business;
                 model.FirstSignerExt = model.FirstSigner;
+                model.BelongingBusinessExt = model.BelongingBusiness;
                 model.InstallDateStr = model.InstallDate == null ? "" : Convert.ToDateTime(model.InstallDate).ToString("yyyy-MM-dd");
                 model.FirstSigningTimeStr = model.FirstSigningTime == null ? "" : Convert.ToDateTime(model.FirstSigningTime).ToString("yyyy-MM-dd");
                 model.ThisTimePayDateStr = model.ThisTimePayDate == null ? "" : Convert.ToDateTime(model.ThisTimePayDate).ToString("yyyy-MM-dd");
@@ -366,6 +371,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.EntryBusinessId = dto.BusinessId;
                 dto.EntryBusiness = dto.BusinessExt;
                 dto.FirstSigner = dto.FirstSignerExt;
+                dto.BelongingBusiness = dto.BelongingBusinessExt;
                 dto.Creator = User.Identity.Name;
                 dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
                 var result = await _basicinformationService.AddAsync(dto).ConfigureAwait(false);
@@ -393,6 +399,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.EntryBusiness = dto.BusinessExt;
                 //dto.EntryBusiness = dto.EntryBusinessExt;
                 dto.FirstSigner = dto.FirstSignerExt;
+                dto.BelongingBusiness = dto.BelongingBusinessExt;
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
                 dto.IsRead = true;
@@ -426,6 +433,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.EntryBusiness = dto.BusinessExt;
                 //dto.EntryBusiness = dto.EntryBusinessExt;
                 dto.FirstSigner = dto.FirstSignerExt;
+                dto.BelongingBusiness = dto.BelongingBusinessExt;
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
                 dto.IsRead = true;

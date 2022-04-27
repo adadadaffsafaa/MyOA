@@ -571,6 +571,27 @@ $("#FirstSigner").on("change", function (e) {
     }
 });
 
+$('#BelongingBusiness').select2({
+    placeholder: "请选择所属业务员",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
+    }
+});
+
+$("#BelongingBusiness").on("change", function (e) {
+    var belongingBusinessId = $(this).val();
+    if (!common.isEmpty(belongingBusinessId)) {
+        $("#BelongingBusinessId").val(belongingBusinessId);
+        $("#BelongingBusinessExt").val($("#BelongingBusiness").select2("data")[0].text);
+    }
+    else {
+        $("#BelongingBusinessId").val("");
+        $("#BelongingBusinessExt").val("");
+    }
+});
+
 $("#CostomerType").bsSuggest({
     allowNoKeyword: true,
     multiWord: true,

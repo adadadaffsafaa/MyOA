@@ -276,6 +276,21 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        @Html.HiddenFor(m => m.BelongingBusinessId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)</label>
+                        <div class="col-sm-4">
+                            <select id="BelongingBusiness" name="BelongingBusiness" class="form-control">
+                                @if (Model.BelongingBusiness != null)
+                                {
+                                    <option value="@Model.BelongingBusiness" selected="selected">@Model.BelongingBusiness</option>
+                                }
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.BelongingBusinessExt)
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">平台名称</label>
                         <div class="col-sm-8">
                             <div id="checkbox_list">

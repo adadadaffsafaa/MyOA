@@ -129,6 +129,8 @@ namespace JC.Core.Services.AppServices
                 entity.EntryBusiness = dto.EntryBusiness;
                 entity.FirstSignerId = dto.FirstSignerId;
                 entity.FirstSigner = dto.FirstSigner;
+                entity.BelongingBusinessId = dto.BelongingBusinessId;
+                entity.BelongingBusiness = dto.BelongingBusiness;
                 entity.FirstSigningTime = dto.FirstSigningTime;
                 entity.PlatformType = dto.PlatformType;
                 entity.ServiceFee = dto.ServiceFee;
