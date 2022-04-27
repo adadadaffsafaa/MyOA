@@ -246,8 +246,8 @@ namespace JC.Core.Services.AppServices
             using (var transaction = _context.Database.BeginTransaction())
             {
                 //单条或批量逻辑删除基础资料表数据
-                var entities = _context.BasicInformation.Where(item => ids.Contains(item.Id));
-                entities.ToList().ForEach(item =>
+                var entities = await _context.BasicInformation.Where(item => ids.Contains(item.Id)).ToListAsync();
+                entities.ForEach(item =>
                 {
                     item.IsDeleted = true;
                     item.Updater = updater;
@@ -256,19 +256,19 @@ namespace JC.Core.Services.AppServices
                 //entities.ForEach(item => item.IsDeleted = true);
 
                 //单条或批量逻辑删除新装挂账、装挂回款和相应提成表数据
-                var installAccountEntities = _context.InstallAccount.Where(item => !item.IsDeleted && ids.Contains(item.BasicInformationId));
+                var installAccountEntities = await _context.InstallAccount.Where(item => !item.IsDeleted && ids.Contains(item.BasicInformationId)).ToListAsync();
                 var installAccountIdArray = installAccountEntities.Select(x => x.Id).ToArray();
                 if (null != installAccountIdArray && !installAccountIdArray.Any(x => string.IsNullOrEmpty(x)))
                 {
-                    installAccountEntities.ToList().ForEach(item =>
+                    installAccountEntities.ForEach(item =>
                     {
                         item.IsDeleted = true;
                         item.Updater = updater;
                         item.UpdateTime = DateTime.Now;
                     });
 
-                    var installPaymentEntities = _context.InstallPayment.Where(item => !item.IsDeleted && installAccountIdArray.Contains(item.InstallAccountId));
-                    if (null != installPaymentEntities && installPaymentEntities.Count() > 0)
+                    var installPaymentEntities = await _context.InstallPayment.Where(item => !item.IsDeleted && installAccountIdArray.Contains(item.InstallAccountId)).ToListAsync();
+                    if (null != installPaymentEntities && installPaymentEntities.Count > 0)
                     {
                         foreach (var item in installPaymentEntities)
                         {
@@ -282,8 +282,8 @@ namespace JC.Core.Services.AppServices
                 }
 
                 //单条或批量逻辑删除服务费收款记录和相应提成表数据
-                var serviceFeeRecordsEntities = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && ids.Contains(item.BasicInformationId));
-                if (null != serviceFeeRecordsEntities && serviceFeeRecordsEntities.Count() > 0)
+                var serviceFeeRecordsEntities = await _context.ServiceFeeRecords.Where(item => !item.IsDeleted && ids.Contains(item.BasicInformationId)).ToListAsync();
+                if (null != serviceFeeRecordsEntities && serviceFeeRecordsEntities.Count > 0)
                 {
                     foreach (var item in serviceFeeRecordsEntities)
                     {

@@ -2,14 +2,6 @@
 var editRight = $("#EditRight").val();
 var deleteRight = $("#DeleteRight").val();
 
-//if (batchEditRight === "'False'") {
-//    $("#btnBatchEidt").hide();
-//}
-
-//if (deleteRight === "'False'") {
-//    $("#btnDel").hide();
-//}
-
 function searchData() {
     var json = {
         CostomerUnit: $("#CostomerUnit").val(),
@@ -185,6 +177,14 @@ function batchEdit() {
     } else {
         parent.layer.alert("请选择要批量编辑的数据！");
     }
+}
+
+function delData() {
+    if (deleteRight === "'False'") {
+        layer.msg("没有删除权限,需要请联系管理员！");
+        return false;
+    }
+    XPage.DelData("/BasicInformation/Delete");
 }
 
 //回调函数
