@@ -206,11 +206,19 @@
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/Finance/FinancialVehicleManagementIndex.min.js",
+    "outputFileName": "wwwroot/js/page/Finance/FinancialVehicleManagement/Index.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
       "wwwroot/js/plugins/select2/js/select2.js",
-      "wwwroot/js/page/Finance/FinancialVehicleManagementIndex.js"
+      "wwwroot/js/page/Finance/FinancialVehicleManagement/Index.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Finance/FinancialVehicleManagement/BatchEdit.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/Finance/FinancialVehicleManagement/BatchEdit.js"
     ]
   },
   {

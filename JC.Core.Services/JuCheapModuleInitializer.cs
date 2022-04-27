@@ -285,7 +285,6 @@ namespace JC.CoreServices
             config.CreateMap<CommissionModelEntity, CommissionModelUpdateDto>().ReverseMap();
             config.CreateMap<CommissionModelDto, CommissionModelUpdateDto>().ReverseMap();
 
-
             //批量市场费表
             config.CreateMap<BatchMarketFeeEntity, BatchMarketFeeDto>().ReverseMap();
             config.CreateMap<BatchMarketFeeEntity, BatchMarketFeeAddDto>().ReverseMap();
@@ -298,13 +297,14 @@ namespace JC.CoreServices
             config.CreateMap<FinanceOtherTaskEntity, FinanceOtherTaskUpdateDto>().ReverseMap();
             config.CreateMap<FinanceOtherTaskDto, FinanceOtherTaskUpdateDto>().ReverseMap();
 
-
             //其他任务常规表
             config.CreateMap<RoutineTaskEntity, RoutineTaskDto>().ReverseMap();
             config.CreateMap<RoutineTaskEntity, RoutineTaskAddDto>().ReverseMap();
             config.CreateMap<RoutineTaskEntity, RoutineTaskUpdateDto>().ReverseMap();
             config.CreateMap<RoutineTaskDto, RoutineTaskUpdateDto>().ReverseMap();
 
+            //财务批量操作记录表
+            config.CreateMap<FinanceBatchOperationRecordEntity, FinanceBatchOperationRecordAddDto>().ReverseMap();
         }
     }
 }

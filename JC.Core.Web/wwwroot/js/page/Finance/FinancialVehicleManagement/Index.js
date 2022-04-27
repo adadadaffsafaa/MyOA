@@ -1,4 +1,16 @@
-﻿function searchData() {
+﻿var batchEditRight = $("#BatchEditRight").val();
+var editRight = $("#EditRight").val();
+var deleteRight = $("#DeleteRight").val();
+
+//if (batchEditRight === "'False'") {
+//    $("#btnBatchEidt").hide();
+//}
+
+//if (deleteRight === "'False'") {
+//    $("#btnDel").hide();
+//}
+
+function searchData() {
     var json = {
         CostomerUnit: $("#CostomerUnit").val(),
         CostomerType: $("#CostomerTypeName").val(),
@@ -26,8 +38,9 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/BasicInformation/GetListWithPager',
-        colNames: ['客户单位名称', '客户类型', '车类型', '车载号', '车牌号', '第二车牌号', '自编号', '第一签约时间', '第一签约人', '所属业务员', '变更内容'],
+        colNames: ['编辑','客户单位名称', '客户类型', '车类型', '车载号', '车牌号', '第二车牌号', '自编号', '第一签约时间', '第一签约人', '所属业务员', '变更内容'],
         colModel: [
+            { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
             { name: 'costomerUnit', index: 'costomerUnit', width: 180, frozen: true },
             { name: 'costomerType', index: 'costomerType', width: 120, frozen: true },
             { name: 'carType', index: 'carType', width: 80, frozen: true },
@@ -43,6 +56,14 @@ $(document).ready(function () {
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             for (var i = 0; i < dataIDs.length; i++) {
+                var id = dataIDs[i].split("|");
+                var edit = "";
+                if (editRight === "'True'") {
+                    edit = "<div class=\"btnexit\" onclick=\"editModel('" + id[0] + "')\"></div>";
+                } else {
+                    $("#table_list").setGridParam().hideCol("Edit");
+                }
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Edit: edit });
                 //冻结列：setRowData（rowid,data, cssprop）
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
@@ -138,6 +159,33 @@ $('#BelongingBusinessId').select2({
         dataType: 'json'
     }
 });
+
+function batchEdit() {
+    if (batchEditRight === "'False'") {
+        layer.msg("没有批量编辑权限,需要请联系管理员！");
+        return false;
+    }
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    if (batchEditDatas.Len > 0 && batchEditDatas.Data.length > 0) {
+        parent.layer.open({
+            title: "批量编辑",
+            skin: 'demo-class',
+            type: 2,
+            content: ['/FinancialVehicleManagement/BatchEdit'],
+            area: ['65%', '50%'],
+            maxmin: true,
+            success: function (dom) {
+                var a = $(dom[0]).find("iframe").eq(0).contents();
+                a.find("#Ids").val(JSON.stringify(batchEditDatas.Data));
+            },
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    } else {
+        parent.layer.alert("请选择要批量编辑的数据！");
+    }
+}
 
 //回调函数
 //批量查询车牌号时会回调这个方法，提示未发现的车牌号

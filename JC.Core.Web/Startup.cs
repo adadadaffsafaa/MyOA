@@ -333,6 +333,9 @@ namespace JC.Core.Web
             //app新装入账
             services.AddScoped<IInstallAccountApiService, InstallAccountApiService>();
 
+            //app新装入账
+            services.AddScoped<IFinancialVehicleManagementBatchEditService, FinancialVehicleManagementBatchEditService>();
+
             //ElasticSearch
             services.Configure<EsConfig>(options =>
             {
