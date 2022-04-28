@@ -49,12 +49,7 @@ $(document).ready(function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             for (var i = 0; i < dataIDs.length; i++) {
                 var id = dataIDs[i].split("|");
-                var edit = "";
-                if (editRight === "'True'") {
-                    edit = "<div class=\"btnexit\" onclick=\"editModel('" + id[0] + "')\"></div>";
-                } else {
-                    $("#table_list").setGridParam().hideCol("Edit");
-                }
+                var edit = "<div class=\"btnexit\" onclick=\"editModel('" + id[0] + "')\"></div>";
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Edit: edit });
                 //冻结列：setRowData（rowid,data, cssprop）
                 //更新行的值，rowid为行id。
@@ -188,6 +183,10 @@ function delData() {
 }
 
 function editModel(id) {
+    if (editRight === "'False'") {
+        layer.msg("没有编辑权限,需要请联系管理员！");
+        return false;
+    }
     if (id != null) {
         parent.layer.open({
             title: "编辑",
