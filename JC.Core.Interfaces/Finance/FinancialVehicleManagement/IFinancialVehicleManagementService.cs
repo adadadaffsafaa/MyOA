@@ -28,5 +28,12 @@ namespace JC.Core.Interfaces.Finance.FinancialVehicleManagement
         /// <param name="dto">模型</param>
         /// <returns></returns>
         Task<bool> UpdateAsync(FinancialVehicleManagementUpdateDto dto);
+
+        /// <summary>
+        /// 变更业务员
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        Task<bool> ChangeBusinessAsync(FinancialVehicleManagementChangeBusinessDto dto);
     }
 }

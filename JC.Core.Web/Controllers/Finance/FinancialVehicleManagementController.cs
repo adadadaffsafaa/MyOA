@@ -91,5 +91,31 @@ namespace JC.Core.Web.Controllers.Finance
             dto.UpdateTime = DateTime.Now;
             return await _financialVehicleManagementService.UpdateAsync(dto);
         }
+
+        /// <summary>
+        /// 变更业务员
+        /// </summary>
+        /// <returns></returns>
+        [Description("财务车辆档案管理控制器-变更业务员")]
+        public IActionResult ChangeBusiness()
+        {
+            return View(new FinancialVehicleManagementChangeBusinessDto());
+        }
+
+        /// <summary>
+        /// 变更业务员保存
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Description("新装回款记录控制器--变更业务员保存")]
+        [IgnoreRightFilter]
+        public async Task<bool> SaveChangeBusiness(FinancialVehicleManagementChangeBusinessDto dto)
+        {
+            dto.Updater = User.Identity.Name;
+            dto.UpdateTime = DateTime.Now;
+            return await _financialVehicleManagementService.ChangeBusinessAsync(dto);
+        }
     }
 }

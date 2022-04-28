@@ -1,6 +1,7 @@
 ﻿var batchEditRight = $("#BatchEditRight").val();
 var editRight = $("#EditRight").val();
 var deleteRight = $("#DeleteRight").val();
+var changeBusinessRight = $("#ChangeBusinessRight").val();
 
 function searchData() {
     var json = {
@@ -202,6 +203,33 @@ function editModel(id) {
         });
     } else {
         parent.layer.alert("请选择要编辑的数据");
+    }
+}
+
+function changeBusiness() {
+    if (changeBusinessRight === "'False'") {
+        layer.msg("没有变更业务员权限,需要请联系管理员！");
+        return false;
+    }
+    var changeBusinessDatas = JucheapGrid.GetDataTableDeleteData();
+    if (changeBusinessDatas.Len > 0 && changeBusinessDatas.Data.length > 0) {
+        parent.layer.open({
+            title: "变更业务员",
+            skin: 'demo-class',
+            type: 2,
+            content: ['/FinancialVehicleManagement/ChangeBusiness'],
+            area: ['45%', '40%'],
+            maxmin: true,
+            success: function (dom) {
+                var a = $(dom[0]).find("iframe").eq(0).contents();
+                a.find("#Ids").val(JSON.stringify(changeBusinessDatas.Data));
+            },
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    } else {
+        parent.layer.alert("请选择要变更业务员的数据！");
     }
 }
 

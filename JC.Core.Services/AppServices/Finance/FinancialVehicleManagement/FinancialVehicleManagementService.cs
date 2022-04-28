@@ -108,7 +108,7 @@ namespace JC.Core.Services.AppServices.Finance.FinancialVehicleManagement
                     {
                         item.BelongingBusinessId = dto.BelongingBusinessId;
                         item.BelongingBusiness = dto.BelongingBusinessExt;
-                        modifiedContents += "第一签约人：由" + oldBelongingBusiness + "变更为" + item.BelongingBusiness + "；";
+                        modifiedContents += "所属业务员：由" + oldBelongingBusiness + "变更为" + item.BelongingBusiness + "；";
                     }
 
                     modifiedContents += "】";
@@ -201,6 +201,83 @@ namespace JC.Core.Services.AppServices.Finance.FinancialVehicleManagement
             }
 
             return flag;
+        }
+
+        /// <summary>
+        /// 变更业务员
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public async Task<bool> ChangeBusinessAsync(FinancialVehicleManagementChangeBusinessDto dto)
+        {
+            var flag = false;
+            List<string> ids = JsonHelper.DeserializeJsonToList<string>(dto.Ids);
+            if (ids.Count > 0)
+            {
+                using var transaction = _context.Database.BeginTransaction();
+                FinanceBatchOperationRecordAddDto financeBatchOperationRecordAddDto = new()
+                {
+                    Creator = dto.Updater,
+                    Modular = "资料管理",
+                    PageName = "财务车辆档案管理",
+                    Function = "变更业务员",
+                    BatchIds = string.Join(',', ids.ToArray()),
+                    BatchEditContent = GetChangeBusinessContent(dto)
+                };
+
+                var financeBatchOperationRecordEntity = _mapper.Map<FinanceBatchOperationRecordAddDto, FinanceBatchOperationRecordEntity>(financeBatchOperationRecordAddDto);
+                _context.FinanceBatchOperationRecord.Add(financeBatchOperationRecordEntity);
+
+                var basicInformationData = _context.BasicInformation.Where(u => !u.IsDeleted && ids.Contains(u.Id));
+
+                foreach (var item in basicInformationData)
+                {
+                    var oldFirstSigner = item.FirstSigner;
+                    var oldBelongingBusiness = item.BelongingBusiness;
+
+                    var modifiedContents = " 【本次批量操作号为：" + financeBatchOperationRecordAddDto.Id + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据，";
+
+                    if (!string.IsNullOrEmpty(dto.FirstSignerExt) && oldFirstSigner != dto.FirstSignerExt)
+                    {
+                        item.FirstSignerId = dto.FirstSignerId;
+                        item.FirstSigner = dto.FirstSignerExt;
+                        modifiedContents += "第一签约人：由" + oldFirstSigner + "变更为" + item.FirstSigner + "；";
+                    }
+
+                    if (!string.IsNullOrEmpty(dto.BelongingBusinessExt) && oldBelongingBusiness != dto.BelongingBusinessExt)
+                    {
+                        item.BelongingBusinessId = dto.BelongingBusinessId;
+                        item.BelongingBusiness = dto.BelongingBusinessExt;
+                        modifiedContents += "所属业务员：由" + oldBelongingBusiness + "变更为" + item.BelongingBusiness + "；";
+                    }
+
+                    modifiedContents += "】";
+                    item.ModifiedContents += modifiedContents;
+                    item.Updater = dto.Updater;
+                    item.UpdateTime = dto.UpdateTime;
+                }
+
+                flag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+
+            return flag;
+        }
+
+        /// <summary>
+        /// 获取变更业务员内容
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public static string GetChangeBusinessContent(FinancialVehicleManagementChangeBusinessDto dto)
+        {
+            string batchEditContent = "第一签约人ID:" + dto.FirstSignerId;
+            batchEditContent += "|第一签约人:" + dto.FirstSignerExt;
+            batchEditContent += "|所属业务员ID:" + dto.BelongingBusinessId;
+            batchEditContent += "|所属业务员:" + dto.BelongingBusinessExt;
+
+            return batchEditContent;
         }
     }
 }

@@ -62,11 +62,14 @@
                 <button id="btnBatchQuery" type="button" class="btn btn-info" onclick="common.batchQuery()">
                     <i class="fa fa-search"></i><span class="bold">批量查询</span>
                 </button>
-                 <button id="btnBatchEidt" type="button" class="btn btn-info" onclick="batchEdit()">
+                <button id="btnBatchEidt" type="button" class="btn btn-info" onclick="batchEdit()">
                     <img src="~/images/tianjia.png"><span class="bold">批量编辑</span>
                 </button>
-                 <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
                     <i class="fa fa-dedent"></i><span class="bold">删除</span>
+                </button>
+                <button id="btnChangeBusiness" type="button" class="btn btn-info" onclick="changeBusiness()">
+                    <img src="~/images/tianjia.png"><span class="bold">变更业务员</span>
                 </button>
             </div>
             <div id="SelectDiv" style="display: none;">
@@ -143,6 +146,7 @@
             <input id="BatchEditRight" name="BatchEditRight" hidden="hidden" value="'@ViewBag.BatchEditRight'" />
             <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
             <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
+            <input id="ChangeBusinessRight" name="ChangeBusinessRight" hidden="hidden" value="'@ViewBag.ChangeBusinessRight'" />
             <input id="BatchQueryId" name="BatchQueryId" hidden="hidden" value="" />
             <input id="Field" name="Field" hidden="hidden" value="" />
             <input id="Separator" name="Separator" hidden="hidden" value="" />
