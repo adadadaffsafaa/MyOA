@@ -44,7 +44,6 @@ namespace JC.Core.Services.AppServices
         public async Task<string> AddAsync(InstallAccountAddDto installaccount)
         {
             var entity = _mapper.Map<InstallAccountAddDto, InstallAccountEntity>(installaccount);
-            entity.Init();
             _context.InstallAccount.Add(entity);
 
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;

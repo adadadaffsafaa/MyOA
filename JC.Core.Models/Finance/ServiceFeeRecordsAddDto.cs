@@ -233,13 +233,13 @@ namespace JC.Core.Models
         /// 主键
         /// </summary>
         [Display(Name = "主键")]
-        public Guid Id { get; set; }
+        public String Id { get; set; } = Guid.NewGuid().ToString("N");
 
         /// <summary>
         /// 创建日期
         /// </summary>
         [Display(Name = "创建日期")]
-        public DateTime CreateDateTime { get; set; }
+        public DateTime CreateDateTime { get; set; } = DateTime.Now;
 
         /// <summary>
         /// 创建者

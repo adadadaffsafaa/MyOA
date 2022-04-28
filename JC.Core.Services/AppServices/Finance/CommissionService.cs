@@ -43,7 +43,6 @@ namespace JC.Core.Services.AppServices
         public async Task<string> AddAsync(CommissionAddDto commission)
         {
             var entity = _mapper.Map<CommissionAddDto, CommissionEntity>(commission);
-            entity.Init();
             _context.Commission.Add(entity);
 
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
