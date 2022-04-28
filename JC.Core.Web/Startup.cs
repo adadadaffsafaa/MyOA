@@ -46,7 +46,6 @@ using JC.Core.Services.AppServices;
 using JC.Core.Interfaces.FinanceOtherTask;
 using JC.Core.Interfaces.FinanceExportRecord;
 using JC.Core.Services.AppServices.FinanceExportRecord;
-using JC.Core.Code.Option;
 using JC.Core.Services.AppServices.RoutineTask;
 using JC.Core.Interfaces.RoutineTask;
 using JC.Core.Interfaces.Finance;
@@ -54,10 +53,11 @@ using JC.Core.Services.AppServices.Finance;
 using Microsoft.AspNetCore.Mvc;
 using JC.Core.Interfaces.SMS;
 using JC.Core.Services.AppServices.SMS;
-using Microsoft.AspNetCore.DataProtection;
 using System.Security.Cryptography.X509Certificates;
 using JC.Core.Interfaces.install;
 using JC.Core.Services.AppServices.install;
+using JC.Core.Interfaces.Finance.FinancialVehicleManagement;
+using JC.Core.Services.AppServices.Finance.FinancialVehicleManagement;
 
 namespace JC.Core.Web
 {
@@ -333,8 +333,8 @@ namespace JC.Core.Web
             //app新装入账
             services.AddScoped<IInstallAccountApiService, InstallAccountApiService>();
 
-            //app新装入账
-            services.AddScoped<IFinancialVehicleManagementBatchEditService, FinancialVehicleManagementBatchEditService>();
+            //财务车辆档案管理
+            services.AddScoped<IFinancialVehicleManagementService, FinancialVehicleManagementService>();
 
             //ElasticSearch
             services.Configure<EsConfig>(options =>

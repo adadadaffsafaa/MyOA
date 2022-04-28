@@ -187,6 +187,25 @@ function delData() {
     XPage.DelData("/BasicInformation/Delete");
 }
 
+function editModel(id) {
+    if (id != null) {
+        parent.layer.open({
+            title: "编辑",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/FinancialVehicleManagement/Edit?id=' + id],
+            area: ['70%', '75%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    } else {
+        parent.layer.alert("请选择要编辑的数据");
+    }
+}
+
 //回调函数
 //批量查询车牌号时会回调这个方法，提示未发现的车牌号
 function SetBatchQueryData(json) {

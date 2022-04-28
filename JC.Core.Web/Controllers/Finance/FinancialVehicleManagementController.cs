@@ -1,15 +1,10 @@
-﻿using AutoMapper;
-using JC.Core.Data;
-using JC.Core.Infrastructure.Extentions;
-using JC.Core.Interfaces.Finance;
+﻿using JC.Core.Interfaces.Finance.FinancialVehicleManagement;
 using JC.Core.Models.Finance.FinancialVehicleManagement;
 using JC.Core.Web.Filters;
-using JC.Core.Web.Models;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
 
@@ -22,12 +17,12 @@ namespace JC.Core.Web.Controllers.Finance
     [Description("财务车辆档案管理控制器")]
     public class FinancialVehicleManagementController : Controller
     {
-        private readonly IFinancialVehicleManagementBatchEditService _financialVehicleManagementBatchEditService;
+        private readonly IFinancialVehicleManagementService _financialVehicleManagementService;
         private readonly IUserService _userService;
 
-        public FinancialVehicleManagementController(IFinancialVehicleManagementBatchEditService financialVehicleManagementBatchEditService, IUserService userService)
+        public FinancialVehicleManagementController(IFinancialVehicleManagementService financialVehicleManagementService, IUserService userService)
         {
-            _financialVehicleManagementBatchEditService = financialVehicleManagementBatchEditService;
+            _financialVehicleManagementService = financialVehicleManagementService;
             _userService = userService;
         }
 
@@ -65,7 +60,36 @@ namespace JC.Core.Web.Controllers.Finance
         {
             dto.Updater = User.Identity.Name;
             dto.UpdateTime = DateTime.Now;
-            return await _financialVehicleManagementBatchEditService.BatchEditAsync(dto);
+            return await _financialVehicleManagementService.BatchEditAsync(dto);
+        }
+
+        /// <summary>
+        /// 编辑
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [Description("基础资料控制器-编辑")]
+        public async Task<IActionResult> Edit(string id)
+        {
+            var model = await _financialVehicleManagementService.UpdateInfoShowAsync(id);
+
+            return View(model);
+        }
+
+        /// <summary>
+        /// 编辑保存
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Description("新装回款记录控制器--编辑保存")]
+        [IgnoreRightFilter]
+        public async Task<bool> SaveEdit(FinancialVehicleManagementUpdateDto dto)
+        {
+            dto.Updater = User.Identity.Name;
+            dto.UpdateTime = DateTime.Now;
+            return await _financialVehicleManagementService.UpdateAsync(dto);
         }
     }
 }

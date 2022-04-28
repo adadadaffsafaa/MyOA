@@ -2,32 +2,37 @@
 using HanSa.Core.Infrastructure.Utilities;
 using JC.Core.Data;
 using JC.Core.Data.Entity.Finance;
-using JC.Core.Interfaces.Finance;
+using JC.Core.Interfaces;
+using JC.Core.Interfaces.Finance.FinancialVehicleManagement;
 using JC.Core.Models.Finance;
 using JC.Core.Models.Finance.FinancialVehicleManagement;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace JC.Core.Services.AppServices.Finance
+namespace JC.Core.Services.AppServices.Finance.FinancialVehicleManagement
 {
     /// <summary>
     /// 财务车辆档案管理接口实现
     /// </summary>
-    public class FinancialVehicleManagementBatchEditService: IFinancialVehicleManagementBatchEditService
+    public class FinancialVehicleManagementService: IFinancialVehicleManagementService
     {
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
+        private readonly IBasicInformationService _basicinformationService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public FinancialVehicleManagementBatchEditService(MySQLContext context, IMapper mapper)
+        public FinancialVehicleManagementService(MySQLContext context, IMapper mapper, IBasicInformationService basicinformationSvc)
         {
             _context = context;
             _mapper = mapper;
+            _basicinformationService = basicinformationSvc;
         }
 
         /// <summary>
@@ -137,6 +142,65 @@ namespace JC.Core.Services.AppServices.Finance
             batchEditContent += "|所属业务员:" + dto.BelongingBusinessExt;
 
             return batchEditContent;
+        }
+
+        /// <summary>
+        /// 编辑信息显示
+        /// </summary>
+        /// <param name="id">Id</param>
+        /// <returns></returns>
+        public async Task<FinancialVehicleManagementUpdateDto> UpdateInfoShowAsync(string id)
+        {
+            var basicinformationEntity = await _basicinformationService.FindAsync(id).ConfigureAwait(false);
+            var financialVehicleManagementUpdateDto = new FinancialVehicleManagementUpdateDto();
+            if (null != basicinformationEntity)
+            {
+                financialVehicleManagementUpdateDto.Id = basicinformationEntity.Id;
+                financialVehicleManagementUpdateDto.CostomerUnit = basicinformationEntity.CostomerUnit;
+                financialVehicleManagementUpdateDto.CostomerType = basicinformationEntity.CostomerType;
+                financialVehicleManagementUpdateDto.CarType = basicinformationEntity.CarType;
+                financialVehicleManagementUpdateDto.TerminalID = basicinformationEntity.TerminalID;
+                financialVehicleManagementUpdateDto.CarNum = basicinformationEntity.CarNum;
+                financialVehicleManagementUpdateDto.SecondCarNum = basicinformationEntity.SecondCarNum;
+                financialVehicleManagementUpdateDto.SelfMadeNumber = basicinformationEntity.SelfMadeNumber;
+                financialVehicleManagementUpdateDto.FirstSigningTime = basicinformationEntity.FirstSigningTime;
+                financialVehicleManagementUpdateDto.FirstSigningTimeStr = basicinformationEntity.FirstSigningTime == null ? "" : Convert.ToDateTime(basicinformationEntity.FirstSigningTime).ToString("yyyy-MM-dd");
+                financialVehicleManagementUpdateDto.FirstSignerId = basicinformationEntity.FirstSignerId;
+                financialVehicleManagementUpdateDto.FirstSigner = basicinformationEntity.FirstSigner;
+                financialVehicleManagementUpdateDto.FirstSignerExt = basicinformationEntity.FirstSigner;
+                financialVehicleManagementUpdateDto.BelongingBusinessId = basicinformationEntity.BelongingBusinessId;
+                financialVehicleManagementUpdateDto.BelongingBusiness = basicinformationEntity.BelongingBusiness;
+                financialVehicleManagementUpdateDto.BelongingBusinessExt = basicinformationEntity.BelongingBusiness;
+                financialVehicleManagementUpdateDto.ModifiedContents = basicinformationEntity.ModifiedContents;
+            }
+
+            return financialVehicleManagementUpdateDto;
+        }
+
+        /// <summary>
+        /// 更新基础信息
+        /// </summary>
+        /// <param name="id">Id</param>
+        /// <returns></returns>
+        public async Task<bool> UpdateAsync(FinancialVehicleManagementUpdateDto dto)
+        {
+            var flag = false;
+
+            var basicinformationEntity = await _context.BasicInformation.FirstOrDefaultAsync(u => u.Id == dto.Id);
+
+            if (null != basicinformationEntity)
+            {
+                basicinformationEntity.TerminalID = dto.TerminalID;
+                basicinformationEntity.CarNum = dto.CarNum;
+                basicinformationEntity.SecondCarNum = dto.SecondCarNum;
+                basicinformationEntity.SelfMadeNumber = dto.SelfMadeNumber;
+                basicinformationEntity.Updater = dto.Updater;
+                basicinformationEntity.UpdateTime = dto.UpdateTime;
+
+                flag = await _context.SaveChangesAsync() > 0;
+            }
+
+            return flag;
         }
     }
 }
