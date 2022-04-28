@@ -156,7 +156,7 @@ function batchEdit() {
     var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
     if (batchEditDatas.Len > 0 && batchEditDatas.Data.length > 0) {
         parent.layer.open({
-            title: "批量编辑",
+            title: "批量编辑，已选择 " + batchEditDatas.Len+" 条",
             skin: 'demo-class',
             type: 2,
             content: ['/FinancialVehicleManagement/BatchEdit'],
@@ -214,7 +214,7 @@ function changeBusiness() {
     var changeBusinessDatas = JucheapGrid.GetDataTableDeleteData();
     if (changeBusinessDatas.Len > 0 && changeBusinessDatas.Data.length > 0) {
         parent.layer.open({
-            title: "变更业务员",
+            title: "变更业务员，已选择 " + changeBusinessDatas.Len + " 条",
             skin: 'demo-class',
             type: 2,
             content: ['/FinancialVehicleManagement/ChangeBusiness'],
