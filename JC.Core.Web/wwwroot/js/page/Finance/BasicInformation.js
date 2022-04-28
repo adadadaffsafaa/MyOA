@@ -641,6 +641,7 @@ $("#CarType").bsSuggest({
 });
 
 $(document).ready(function () {
+    $("#btnSaveCheck").hide();
     getPlatformTypeList();
 });
 
@@ -825,7 +826,7 @@ function calculateNextTimePayDate() {
         $("#NextTimePayDate").val("");
 }
 var checkRight = $("#CheckRight").val();
-console.log(checkRight)
+//console.log(checkRight)
 if (checkRight =="'True'") {
     common.FormDisable(true);
     $("#FirstSigningTime").prop('disabled', 'disabled');
@@ -860,7 +861,7 @@ $("#btnEdit").click(function () {
     common.SetBackGroundColor("UseStateDate", "#FFFFFF");
 
     $("#btnEdit").hide();
-    $("#btnSave").show();
+   /* $("#btnSave").show();*/
     $("#btnSaveCheck").show();
 });
 
