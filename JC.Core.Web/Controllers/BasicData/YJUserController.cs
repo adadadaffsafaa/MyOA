@@ -1008,7 +1008,7 @@ namespace JC.Core.Web.Controllers
                                     //根据传过来的油检车辆过滤数据库中的油检车辆
                                     var queryUntreated = query.Where(x => simIds.Contains(x.SimId));
 
-                                    //取库中有而传过来没有的油检车辆（即这些车之前需要进行油检，而往后不需要油检了，则从油检车辆表中删除）
+                                    //取库中有而传过来没有的油检车辆（即这些车之前需要进行油检，而往后不需要油检了，则更改油检车辆表中的油检状态为"false",如果此车辆从没进行油检过则移除）
                                     queryProcessed = query.Except(queryUntreated, new YjcarComparer());
                                     var queryProcessedList = queryProcessed.ToList();
 
@@ -1035,7 +1035,7 @@ namespace JC.Core.Web.Controllers
                                         for (int j = 0; j < yjcar.Count; j++)
                                         {
                                             var yjcarentity = await _context.YjCar.FirstOrDefaultAsync(x => !x.IsDeleted && x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId && x.SimId == yjcar[j].SimId);
-                                            if (null == yjcarentity)//油检车辆没有该车，则该车属于该车队下新增的油检车辆
+                                            if (null == yjcarentity)//油检车辆表没有该车，则该车属于该车队下新增的油检车辆
                                             {
                                                 yjcar[j].UserId = dto.Id;
                                                 yjcar[j].Creator = username;
@@ -1076,29 +1076,7 @@ namespace JC.Core.Web.Controllers
                                 }
                                 else
                                 {
-                                    //这一步为了处理历史遗留问题，即之前新增的时候，把没有装油针的车辆也进行入库，处理完后，后面一般都不走以下逻辑
-                                    #region--------删掉该车队下没有油针的油检车辆-----------------
-                                    queryProcessed = _context.YjCar.Where(x => !x.IsDeleted && !x.IsNeedle && x.Isfirst && x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId).ToList();
-                                    var queryProcessedList = queryProcessed.ToList();
-                                    if (queryProcessedList.Count > 0)
-                                    {
-                                        foreach (var item in queryProcessedList)
-                                        {
-                                            var oilabnquery = _context.OilAbnormal.Where(x => !x.IsDeleted && x.HandleType == 0 && x.CarNum == item.CarNum).ToList();
-                                            if (oilabnquery.Count > 0)
-                                            {
-                                                foreach (var oilabnentity in oilabnquery)
-                                                {
-                                                    _context.OilAbnormal.Remove(oilabnentity);
-                                                }
-                                            }
-                                            _context.YjCar.Remove(item);
-                                        }
-                                        await _context.SaveChangesAsync();//以上的删除更新到库中
-                                    }
-                                    #endregion----------------------
-
-                                    //库中剩余的油检车辆进行更新
+                                    //库中的油检车辆进行更新
                                     var yjcarList = await _context.YjCar.Where(x => !x.IsDeleted && x.UserId == xhuserentity.Id && x.CBL_MotorcadeId == motorCadeInfos[i].CBLId).ToListAsync();
                                     if (yjcarList.Count > 0)
                                     {
@@ -1395,24 +1373,27 @@ namespace JC.Core.Web.Controllers
                 dto.MotorcadeName = json_GetMotorCade["data"][0]["MOTORCADE_NAME"].ToString();
                 dto.CBLMotorcadeId = cdid;
                 dto.SimId = simid;
-                var cdentity = await _context.YjCar.FirstOrDefaultAsync(x => !x.IsDeleted && x.CBL_MotorcadeId == cdid && x.SimId == simid);
-                if (cdentity == null)
+                var Yjuser = await _context.XJUser.FirstOrDefaultAsync(x => !x.IsDeleted && x.CBLId == yhid && x.Typenum == 1 );
+                if (null != Yjuser)
                 {
-                    dto.IsNeedlestring = "否";
-                    dto.IsPumpCarstring = "否";
-                    dto.DrivePhoneNum = "";
+                    var cdentity = await _context.YjCar.FirstOrDefaultAsync(x => !x.IsDeleted && x.CBL_MotorcadeId == cdid && x.SimId == simid && x.UserId == Yjuser.Id);
+                    if (cdentity == null)
+                    {
+                        dto.IsNeedlestring = "否";
+                        dto.IsPumpCarstring = "否";
+                        dto.DrivePhoneNum = "";
+                    }
+                    else
+                    {
+                        dto.IsNeedlestring = cdentity.IsNeedle ? "是" : "否";
+                        dto.IsPumpCarstring = cdentity.IsPumpCar ? "是" : "否"; ;
+                        dto.DrivePhoneNum = cdentity.DrivePhoneNum;
+                        dto.OilNeedleHigh = cdentity.OilNeedleHigh;
+                        dto.TankLong = cdentity.TankLong;
+                        dto.TankHigh = cdentity.TankHigh;
+                        dto.TankWide = cdentity.TankWide;
+                    }
                 }
-                else
-                {
-                    dto.IsNeedlestring = cdentity.IsNeedle?"是":"否";
-                    dto.IsPumpCarstring = cdentity.IsPumpCar ? "是" : "否"; ;
-                    dto.DrivePhoneNum = cdentity.DrivePhoneNum;
-                    dto.OilNeedleHigh = cdentity.OilNeedleHigh;
-                    dto.TankLong = cdentity.TankLong;
-                    dto.TankHigh = cdentity.TankHigh;
-                    dto.TankWide = cdentity.TankWide;
-                }
-                
                 returnlist.Add(dto);
                 aaa++;
             }

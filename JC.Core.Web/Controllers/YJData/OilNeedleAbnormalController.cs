@@ -74,7 +74,7 @@ namespace JC.Core.Web.YjCar.Controllers
         /// <param name="dto"></param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        public async Task<IActionResult> AddOilNeedleBrokenCar(string id)
+        public IActionResult AddOilNeedleBrokenCar()
         {
             OilAbnormalDto dto = new OilAbnormalDto();
             return View(dto);

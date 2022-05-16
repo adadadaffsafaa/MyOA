@@ -1348,7 +1348,7 @@ namespace JC.CoreServices.AppServices
                     oilabnormalentity.HandleType = 2;
                     oilabnormalentity.IsHandle = true;
                     var yjcarentity = _context.YjCar.FirstOrDefault(x => !x.IsDeleted && x.SimId == oilabnormalentity.SimId);
-                    if (null != yjcarentity) { yjcarentity.IsNeedle = true; }
+                    if (null != yjcarentity) { yjcarentity.IsNeedle = true; yjcarentity.Lasttime = DateTime.Now.AddMinutes(-30); }
                 }
                 Entity_MaintainData.KHAutograph = dto.KHAutograph;//客户签名
                 if (null != dto.ProcessMess)    //处理情况只存最后记录

@@ -145,10 +145,14 @@
             <div class="mb15"></div>
             <div class="tool-div" style="padding-left:10px; padding-right:10px;">
 
-                <button id="btnEdit" type="button" class="btn btn-info " onclick="editModel()"><i class="fa fa-paste"></i>批量修改</button>
-                <font style="color:#f00"><b>提示：1、更新时如需新增新的车队，需选择油检车辆，然后会自动勾选安装油针，否则新增车队失败&nbsp; 2、如果之前勾选车队，现在不勾选了，则会移除油检车队及车队下的油检车辆</b></font><br>
+                <button style=" float:left; width:110px" id="btnEdit" type="button" class="btn btn-info " onclick="editModel()"><i class="fa fa-paste"></i>批量修改</button>
+                <div style="float:left; margin-left:16px">
+                    <font style="color:#f00"><b>提示：1、更新时如需新增新的车队，需选择油检车辆，然后会自动勾选安装油针，否则新增车队失败&nbsp; 2、如果之前勾选车队，现在不勾选了，则会移除油检车队及车队下的油检车辆</b></font><br>
+                    <font style="color:#f00"><b>注意：如果车百路车辆车牌变更，需在车辆选择确认一下并保存更新，则会同步车百路最新车辆数据</b></font>
+                </div>
+                
             </div>
-            <div class="jqGrid_wrapper" style="padding-left:10px; padding-right:10px;">
+            <div class="jqGrid_wrapper" style="padding-left:10px; padding-right:10px; clear:both; padding-top:10px">
                 <table id="table_list"></table>
                 <div id="pager_list" style="display:none"></div>
             </div>

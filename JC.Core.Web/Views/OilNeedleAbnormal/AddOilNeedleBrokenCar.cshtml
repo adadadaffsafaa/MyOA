@@ -320,8 +320,8 @@
             
             var today = new Date();
             var todaystr = today.getFullYear() + "-" + (today.getMonth() + 1) + "-" + today.getDate();
-            $("#StartTime").val(todaystr + " 00:00");
-            $("#EndTime").val(todaystr + " 23:59");
+            $("#StartTime").val(todaystr + " 00:00:00");
+            $("#EndTime").val(todaystr + " 23:59:59");
         });
 
 
@@ -429,7 +429,7 @@
 
         //异常开始时间
         $('#StartTime').datetimepicker({
-            format: 'yyyy-mm-dd hh:mm',
+            format: 'yyyy-mm-dd hh:mm:ss',
             language: 'zh-CN',
             weekStart: 1,
             todayBtn: 1,
@@ -442,7 +442,7 @@
 
         //异常结束时间
         $('#EndTime').datetimepicker({
-            format: 'yyyy-mm-dd hh:mm',
+            format: 'yyyy-mm-dd hh:mm:ss',
             language: 'zh-CN',
             weekStart: 1,
             todayBtn: 1,

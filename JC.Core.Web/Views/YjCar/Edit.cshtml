@@ -133,7 +133,7 @@
                 <div class="form-group">
                     <label class="col-sm-2 control-label">是否有油针</label>
                     <div class="col-sm-3">
-                        <select asp-for="IsNeedle" id="IsNeedle" name="IsNeedle" class="form-control">
+                        <select asp-for="IsNeedle" id="IsNeedle" name="IsNeedle" class="form-control" disabled>
                             @if (Model.IsNeedle == true)
                             {
                                 <option value="@Model.IsNeedle" selected>是</option>
@@ -144,7 +144,6 @@
                                 <option value="@Model.IsNeedle" selected>否</option>
                                 <option value="true">是</option>
                             }
-
                         </select>
                         <span asp-validation-for="IsNeedle"></span>
                     </div>

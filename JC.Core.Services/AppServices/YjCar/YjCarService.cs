@@ -62,7 +62,7 @@ namespace JC.Core.Services.AppServices.YjCar
             entity.TankLong = dto.TankLong;
             entity.TankWide = dto.TankWide;
             entity.TankHigh = dto.TankHigh;
-            entity.IsNeedle = true;
+            //entity.IsNeedle = true;
             entity.CustomerType = dto.CustomerType;
             entity.CustomerLevel = dto.CustomerLevel;
             entity.Region = dto.Region;
@@ -115,8 +115,10 @@ namespace JC.Core.Services.AppServices.YjCar
         {
             if (filters == null)
                 return new PagedResult<YjCarDto>(1, 0);
+            var yjUserquery = _context.XJUser.Where(x => !x.IsDeleted && x.Typenum == 1);
+            string[] Ids = yjUserquery.Select(x => x.Id).ToArray();
 
-            var query = _context.YjCar.Where(item => !item.IsDeleted && item.IsNeedle); //&& item.UserId != null && item.UserId != ""
+            var query = _context.YjCar.Where(item => !item.IsDeleted && Ids.Contains(item.UserId)); //&& item.UserId != null && item.UserId != ""
 
             if (filters.carnum.IsNotBlank())
             {
