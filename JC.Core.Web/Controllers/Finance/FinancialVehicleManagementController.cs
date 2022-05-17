@@ -1,4 +1,6 @@
-﻿using JC.Core.Interfaces.Finance.FinancialVehicleManagement;
+﻿using JC.Core.Interfaces;
+using JC.Core.Interfaces.Finance.FinancialVehicleManagement;
+using JC.Core.Models.Filters;
 using JC.Core.Models.Finance.FinancialVehicleManagement;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
@@ -18,11 +20,13 @@ namespace JC.Core.Web.Controllers.Finance
     public class FinancialVehicleManagementController : Controller
     {
         private readonly IFinancialVehicleManagementService _financialVehicleManagementService;
+        private readonly IBasicInformationService _basicinformationService;
         private readonly IUserService _userService;
 
-        public FinancialVehicleManagementController(IFinancialVehicleManagementService financialVehicleManagementService, IUserService userService)
+        public FinancialVehicleManagementController(IFinancialVehicleManagementService financialVehicleManagementService, IBasicInformationService basicinformationService, IUserService userService)
         {
             _financialVehicleManagementService = financialVehicleManagementService;
+            _basicinformationService = basicinformationService;
             _userService = userService;
         }
 
@@ -35,6 +39,32 @@ namespace JC.Core.Web.Controllers.Finance
             @ViewBag.ChangeBusinessRight = _userService.HasRightAsync(userid, "/FinancialVehicleManagement/ChangeBusiness").Result;
 
             return View();
+        }
+
+        /// <summary>
+        /// 搜索页面
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("基础资料控制器-搜索页面")]
+        public async Task<IActionResult> GetListWithPager(BasicInformationFilters filters)
+        {
+            BatchQueryFilters batchQueryFilters = new()
+            {
+                Field = filters.Field,
+                Separator = filters.Separator,
+                Content = filters.Content
+            };
+
+            FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
+
+            filters.CarNumArray = batchQueryFilters.CarNumArray;
+            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+
+            var result = await _basicinformationService.SearchAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
         }
 
         /// <summary>

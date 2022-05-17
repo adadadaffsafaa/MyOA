@@ -30,7 +30,7 @@ $(document).ready(function () {
         autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
         autoScroll: false,
         frozen: true,
-        url: '/BasicInformation/GetListWithPager',
+        url: '/FinancialVehicleManagement/GetListWithPager',
         colNames: ['编辑','客户单位名称', '客户类型', '车类型', '车载号', '车牌号', '第二车牌号', '自编号', '第一签约时间', '第一签约人', '所属业务员', '变更内容'],
         colModel: [
             { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
