@@ -1,0 +1,114 @@
+﻿@model JC.Core.Models.LoginDto
+
+@{
+    ViewBag.Title = "管理授权";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<script language="javascript" type="text/javascript">
+    function SetDivHeight() {
+        document.getElementById('hei').style.height = (document.documentElement.clientHeight * 0.82) + 'px';
+    }
+</script>
+
+@section styles
+    {
+
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+        <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    </environment>
+}
+<style  type="text/css">
+    .ui-jqgrid tr.jqgrow td {
+        padding-top: 3px;
+        padding-bottom: 3px;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+    #loading img {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 80px;
+        height: 80px;
+        margin-top: -50px;
+        margin-left: -50px;
+    }
+
+</style>
+<body onLoad="javascript:document.FromEmpower.reset()">
+<div class=" wrapper-content">
+    <form id="FromEmpower" class="form-horizontal" method="POST">
+        <span><font style="color:#f00">提示：基础资料已存在该车辆信息，若仍要审核则需要授权账号进行授权</font></span>
+        <div id="hei" class="hei">
+            <div class="form-group">
+                <label class="col-sm-3 control-label"><img src="/wapimages/gerenzhongxin.png"></label>
+                <div class="col-sm-6">
+                    <input id="LoginName" type="text" name="LoginName" autocomplete="off" class="form-control" data-name="用户名"  placeholder="用户名"/>
+                </div>
+            </div>
+        </div>
+        <div id="hei" class="hei">
+            <div class="form-group">
+                <label class="col-sm-3 control-label"><img src="/wapimages/mima.png"></label>
+                <div class="col-sm-6">
+                    <input name="Password" type="password" data-name="密码" id="Password" class="form-control layui-icon-password" placeholder="密码"
+                           autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" onblur="this.setAttribute('readonly',true);" />
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+</body>
+@section scripts{
+    <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+    <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+    <script src="~/js/jqgrid-list.js"></script>
+    <script src="~/js/json2.js"></script>
+    <script src="~/js/jquery.validate.js"></script>
+    <script src="~/js/jquery.validate.unobtrusive.js"></script>
+    <script src="~/js/base.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            $("#LoginName").blur(function () {
+                var $el = $(this);
+                if ($el.val() == '') {
+                    var name = $el.attr("data-name");
+                    alert(name + "不能为空");
+                }
+            });
+            $("#Password").blur(function () {
+                var $el = $(this);
+                if ($el.val() == '') {
+                    var name = $el.attr("data-name");
+                    alert(name + "不能为空");
+                }
+            });
+        })
+
+        $("#btnBack").bind("click", function(e) {
+            XPage.GoTo(e.target, "@Url.Action("Index")");
+        });
+
+
+    </script>
+
+
+}
+

@@ -438,9 +438,9 @@ namespace JC.Core.Web.Controllers
         public async Task<IActionResult> Examine(InstallCKSIMInfoDto dto, string id)
         {
             var username = User.Identity.GetLoginUserName();
-            var data = await _InstallService.ExamineAsync(dto, id, username).ConfigureAwait(false);
+            var flag = await _InstallService.ExamineAsync(dto, id, username).ConfigureAwait(false);
            
-            return Json(data);
+            return flag ? Json("yes") : Json("no");
         }
 
         /// <summary>
@@ -459,7 +459,7 @@ namespace JC.Core.Web.Controllers
             data.ShCompleteTime = DateTime.Now;
             data.XTYNExamine = "未审核";
 
-            _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
 
             return Json(data);
 
@@ -731,14 +731,16 @@ namespace JC.Core.Web.Controllers
                         entity.Creator = username;
                         entity.JFSFWCAZ = "未完成";
                         entity.JSYNComplete = "未结单";//是否结单
-                        if (dto.OnThePlatform=="是"&& dto.YNTechnologyScene == false &&item.CarInfoISComplete== true)
+                        //于2022/5/23号注释
+                        /*if (dto.OnThePlatform=="是"&& dto.YNTechnologyScene == false &&item.CarInfoISComplete== true)
                         {
                             entity.XTYNExamine = "已审核";//已审核
                         }
                         else
                         {
                             entity.XTYNExamine = "未审核";//未审核
-                        }
+                        }*/
+                        entity.XTYNExamine = "未审核";//现在所有的车辆信息必须经过协调审核
                         entity.YNPlatform = "否";//是否上平台
                         entity.installLevel = "立即";//安装等级
                         entity.installTime = Convert.ToDateTime(DateTime.Now.Date.ToString("yyyy-MM-dd HH:mm:ss"));//安装时间为当天
@@ -875,6 +877,39 @@ namespace JC.Core.Web.Controllers
                 result.flag = await _InstallService.DeleteAsync(ids).ConfigureAwait(false);
             }
             return Json(result);
+        }
+
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("协调审核-校验基础信息")]
+        public async Task<IActionResult> IsRepeatBasicInformation(string carNum , string equipmentID)
+        {
+            var flag = await _InstallService.checkBasicInformation(carNum,equipmentID);
+            return flag ? Json("yes") : Json("no");
+        }
+
+        [IgnoreRightFilter]
+        [Description("安装管理-协调审核-管理授权")]
+        public IActionResult Empower()
+        {
+            return View(new LoginDto());
+        }
+
+        [IgnoreRightFilter]
+        [HttpPost]
+        public async Task<IActionResult> EmpowerLogin(LoginDto model)
+        {
+            var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.LoginName.Equals(model.LoginName));
+            if (userEntity.IsAuthorizer)
+            {
+                var loginDto = await _userService.LoginAsync(model);
+                return Json(loginDto);
+            }
+            else
+            {
+                return Json("no");
+            }
+            
         }
 
     }

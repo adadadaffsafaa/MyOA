@@ -287,13 +287,13 @@
 
                 <div class="layui-tab-item  layui-show ">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">车牌：</label>
+                        <label class="col-sm-2 control-label">车牌：<span class="red">*</span></label>
                         <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", style = "background-color: #FFFFFF" })
                             @Html.ValidationMessageFor(m => m.CarNum)
                         </div>
 
-                        <label class="col-sm-2 control-label">ID：</label>
+                        <label class="col-sm-2 control-label">ID：<span class="red">*</span></label>
                         <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.EquipmentID, new { @class = "form-control", style = "background-color: #FFFFFF" })
                             @Html.ValidationMessageFor(m => m.EquipmentID)
@@ -607,8 +607,9 @@
         <input id="XTYNExamine" asp-for="XTYNExamine" hidden="hidden" />
         <input id="JSYNComplete" asp-for="JSYNComplete" hidden="hidden" />
         <input id="OnThePlatform" asp-for="OnThePlatform" hidden="hidden" />
-        <input id="YNTechnologyScenevalue" asp-for="YNTechnologyScenevalue"  />
+        <input id="YNTechnologyScenevalue" asp-for="YNTechnologyScenevalue" />
         <input id="CarInfoISComplete" asp-for="CarInfoISComplete" hidden="hidden" />
+        <input id="Authorizer" asp-for="Authorizer" hidden="hidden" />
         <div class="box_btm">
             <button class="btn btn-info" type="button" id="btnEdit" onclick="editModel()"><i class="fa fa-floppy-o"></i>编辑</button>
             <button class="btn btn-info" type="button" id="btnSave" onclick="saveModel()" style="display:none"><i class="fa fa-floppy-o"></i>保存</button>
@@ -766,26 +767,83 @@
             var jsYNComplete = $("#JSYNComplete").val();
             var onThePlatform = $("#OnThePlatform").val();
             var yNTechnologyScene = $("#YNTechnologyScenevalue").val();
-            console.log(jsYNComplete);
-            console.log(onThePlatform);
-            debugger
-            console.log(yNTechnologyScene);
-            if (jsYNComplete=="已结单")
-            {
-                //$.ajax({
-                //    url: "/Install/Examine?id=" + id,    //请求的url地址
-                   
-                //    dataType: "json",   //返回格式为json
-                //    async: true,//请求是否异步，默认为异步，这也是ajax重要特性
-                //    /*  data: { "id": "value" }, */   //参数值
-                //    type: "Post",   //请求方式
-                //    success: function (req) {
-                //        var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
-                //        parent.layer.close(index); //再执行关闭
-                //    }
+            var carNum = $("#CarNum").val();
+            if (common.isEmpty(carNum)) {
+                layer.msg("车牌不能为空");
+                return false;
+            }
+            var equipmentID = $("#EquipmentID").val();
+            if (common.isEmpty(equipmentID)) {
+                layer.msg("ID不能为空");
+                return false;
+            }
 
-                //});
-                 //提交表单
+            $.ajax({
+                url: "/Install/IsRepeatBasicInformation?carNum=" + carNum + "&equipmentID=" + equipmentID,    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                type: "Post",   //请求方式
+                success: function (result) {
+
+                    if (result == "no") {
+                        Examine(jsYNComplete, onThePlatform, yNTechnologyScene);
+                    } else {
+
+                        parent.layer.open({
+                            title: "进行授权确认",
+                            offset: 'auto',
+                            skin: 'demo-class',
+                            type: 2,
+                            content: ['/Install/Empower'],
+                            btn: ['授权', '取消'],
+                            area: ['50%', '40%'],
+                            yes: function (index, layero) {
+
+                                var body = layero.find("iframe").contents().find("body");
+
+                                $.ajax({
+                                    url: '/Install/EmpowerLogin',    //请求的url地址
+                                    dataType: "json",   //返回格式为json
+                                    async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                                    type: "POST",   //请求方式
+                                    data: $(body).find('#FromEmpower').serialize(),
+                                    success: function (result) {
+                                        if (result == "no") {
+
+                                            parent.layer.msg("该用户没有授权权限！", { icon: 2 });
+
+                                        }else if (result.loginSuccess) {
+                                            $("#Authorizer").val(result.user.realName);
+                                            parent.layer.msg('已授权，开始审核！', { icon: 1 });
+                                            //关闭弹窗
+                                            picPath = layero.find("iframe")[0].contentWindow.picPath;
+                                            parent.layer.close(index); //再执行关闭
+                                            Examine(jsYNComplete, onThePlatform, yNTechnologyScene);
+                                        } else {
+                                            parent.layer.msg(result.message, { icon: 2 });
+                                        }
+                                    },
+                                    error: function (e) {
+                                        console.log(e);
+                                    },
+                                });
+                            },
+                            btn2: function (index) {
+                                parent.layer.close(index);
+                            },
+
+                        });
+
+                    }
+                }
+
+            });
+        });
+
+        function Examine(jsYNComplete, onThePlatform, yNTechnologyScene) {
+
+            if (jsYNComplete == "已结单") {
+                //提交表单
                 $.ajax({
                     url: '/Install/Examine',    //请求的url地址
                     dataType: "json",   //返回格式为json
@@ -796,18 +854,18 @@
                         //请求成功时处理
                         //alert("返回值：" + result);
 
-                        if (result != null) {
-                            parent.layer.msg('修改成功！');
+                        if (result == "yes") {
+                            parent.layer.msg('审核通过！', { icon: 1 });
                             //关闭弹窗
                             var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
                             parent.layer.close(index); //再执行关闭
                         } else {
-                            parent.layer.msg('修改失败！');
+                            parent.layer.msg('审核失败！', { icon: 2 });
                         }
                     },
                 });
             }
-            else if (onThePlatform == "是" && yNTechnologyScene == "否"){
+            else if (onThePlatform == "是" && yNTechnologyScene == "否") {
 
                     $.ajax({
                         url: '/Install/Examine',    //请求的url地址
@@ -819,25 +877,22 @@
                             //请求成功时处理
                             //alert("返回值：" + result);
 
-                            if (result != null) {
-                                parent.layer.msg('修改成功！');
+                            if (result == "yes") {
+                                parent.layer.msg('审核成功！', { icon: 1 });
                                 //关闭弹窗
                                 var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
                                 parent.layer.close(index); //再执行关闭
                             } else {
-                                parent.layer.msg('修改失败！');
+                                parent.layer.msg('审核失败！', { icon: 2 });
                             }
                         },
                     });
-             }
-
-            else
-            {
-               
+            }
+            else {
                 alert("技术未结单,还不能审核");
             }
-           
-        });
+
+        }
 
         ///取消审核
         $("#qxBack").click(function () {

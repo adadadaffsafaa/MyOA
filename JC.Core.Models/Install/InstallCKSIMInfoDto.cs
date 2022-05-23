@@ -712,6 +712,8 @@ namespace JC.Core.Models
 		[Display(Name = "技服是否到现场")]
 		public string YNTechnologyScenevalue { get; set; }
 
+		[Display(Name = "授权人")]
+		public string Authorizer { get; set; }
 
 	}
 

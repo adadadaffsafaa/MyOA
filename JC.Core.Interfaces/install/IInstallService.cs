@@ -61,7 +61,7 @@ namespace JC.Core.Interfaces.Install
         /// <param name="id">主键</param>
         /// <param name="username">用户名</param>
         /// <returns></returns>
-        Task<CKSIMInfoEntity> ExamineAsync(InstallCKSIMInfoDto dto,string id,string username);
+        Task<bool> ExamineAsync(InstallCKSIMInfoDto dto,string id,string username);
 
         /// <summary>
         /// 根据主键查询模型
@@ -120,5 +120,8 @@ namespace JC.Core.Interfaces.Install
         /// <param name="id">ID</param>
         /// <returns></returns>
         Task<bool> InitInstallAbnormal(string id);
+
+
+        Task<bool> checkBasicInformation(string carNum ,string equipmentID);
     }
 }
