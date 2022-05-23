@@ -70,5 +70,11 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "技服所属区域")]
         public string JFArea { get; set; }
+
+        /// <summary>
+        /// 是否可以授权（否认：否）
+        /// </summary>
+        [Display(Name = "是否可以授权")]
+        public bool IsAuthorizer { get; set; }
     }
 }

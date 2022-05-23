@@ -88,6 +88,11 @@ namespace JC.Core.Data.Entity
         /// </summary>
         public string OpenId { get; set; }
 
+        /// <summary>
+        /// 是否可以授权
+        /// </summary>
+        public bool IsAuthorizer { get; set; }
+
         ///_____________关联的表________________________
         /// <summary>
         /// 关联技术心得表：一对多双向关联：子

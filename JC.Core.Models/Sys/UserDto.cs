@@ -65,5 +65,10 @@ namespace JC.Core.Models
         /// </summary>
         public string JFArea { get; set; }
 
+        /// <summary>
+        /// 是否可以授权（默认：否）
+        /// </summary>
+        public bool IsAuthorizer { get; set; }
+
     }
 }
