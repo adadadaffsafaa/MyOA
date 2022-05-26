@@ -158,5 +158,10 @@ namespace JC.Core.Models.Filters
         /// 所属业务员ID
         /// </summary>
         public string BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 所属业务员ID数组
+        /// </summary>
+        public string[] BelongingBusinessIdArray { get; set; }
     }
 }
