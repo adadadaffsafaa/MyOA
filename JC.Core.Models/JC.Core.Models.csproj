@@ -14,8 +14,6 @@
     <Compile Remove="Filters\BasicData\OrderReceiptFilters.cs" />
     <Compile Remove="Filters\BasicData\TablesFilters.cs" />
     <Compile Remove="Filters\BasicData\WarehouseFilters.cs" />
-    <Compile Remove="Filters\Common\Class1.cs" />
-    <Compile Remove="Filters\Common\NewEditorScript1.cs" />
   </ItemGroup>
 
   <ItemGroup>

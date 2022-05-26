@@ -726,9 +726,9 @@ namespace JC.Core.Web.Finance.Controllers
 
             string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
 
-            BasicInformationFilters businessIdArrayFilters = await FiltersClassAssignment.SetBelongingBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
+            BusinessIdArrayFilters businessIdArrayFilters = await FiltersClassAssignment.SetBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
             if (null != businessIdArrayFilters)
-                filters.BelongingBusinessIdArray = businessIdArrayFilters.BelongingBusinessIdArray;
+                filters.BusinessIdArray = businessIdArrayFilters.BusinessIdArray;
 
             BatchQueryFilters batchQueryFilters = new()
             {
