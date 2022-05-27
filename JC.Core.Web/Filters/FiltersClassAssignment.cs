@@ -64,16 +64,17 @@ namespace JC.Core.Web.Filters
                 }
             }
         }
+
         /// <summary>
-        /// 赋值业务员Id数组
+        /// 赋值所属业务员Id数组
         /// </summary>
         /// <param name="userId">当前登录的用户ID</param>
         /// <param name="flag">是否拥有查看财务所有 true表示拥有 false则表示不拥有</param>
         /// <param name="groupId">组ID数组</param>
         /// <returns></returns>
-        public static async Task<BasicInformationFilters> SetBelongingBusinessIdArray(IUserService userService, string userId, bool flag, string[] groupId)
+        public static async Task<AllBusinessIdArray> SetBelongingBusinessIdArray(IUserService userService, string userId, bool flag, string[] groupId)
         {
-            BasicInformationFilters belongingbusinessIdArrayFilters = new BasicInformationFilters();
+            AllBusinessIdArray belongingbusinessIdArrayFilters = new AllBusinessIdArray();
             if (!flag)
             {
                 if (groupId == null)

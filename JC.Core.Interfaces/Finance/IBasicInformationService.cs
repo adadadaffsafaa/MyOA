@@ -95,7 +95,7 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
-        Task<PagedResult<BasicInformationDto>> SearchAsync(BasicInformationFilters filters);
+        Task<PagedResult<BasicInformationDto>> SearchAsync(BasicInformationFilters filters, AllBusinessIdArray belongingbusinessIdArrayFilters);
 
         /// <summary>
         /// 分页搜索异常数据
@@ -109,14 +109,14 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="filter">查询条件</param>
         /// <returns></returns>
-        Task<bool> ImportExcel(BasicInformationFilters filter);
+        Task<bool> ImportExcel(BasicInformationFilters filter, AllBusinessIdArray belongingBusinessIdArrayFilters);
 
         /// <summary>
         /// 导出excel-服务费入账
         /// </summary>
         /// <param name="filter">查询条件</param>
         /// <returns></returns>
-        Task<bool> ImportExcel_FWFRZ(BasicInformationFilters filter);
+        Task<bool> ImportExcel_FWFRZ(BasicInformationFilters filter, AllBusinessIdArray belongingBusinessIdArrayFilters);
 
         /// <summary>
         /// 导出excel

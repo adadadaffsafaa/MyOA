@@ -484,9 +484,9 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("基础资料控制器-搜索页面")]
         public async Task<IActionResult> GetListWithPager(BasicInformationFilters filters)
         {
-            await InitFilters(filters).ConfigureAwait(false);
+            AllBusinessIdArray belongingbusinessIdArrayFilters = await InitFilters(filters).ConfigureAwait(false);
 
-            var result = await _basicinformationService.SearchAsync(filters).ConfigureAwait(false);
+            var result = await _basicinformationService.SearchAsync(filters, belongingbusinessIdArrayFilters).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -534,9 +534,9 @@ namespace JC.Core.Web.Finance.Controllers
         //[IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
         public async Task<IActionResult> ImportExcel(BasicInformationFilters filters)
         {
-            await InitFilters(filters).ConfigureAwait(false);
+            AllBusinessIdArray belongingBusinessIdArrayFilters = await InitFilters(filters).ConfigureAwait(false);
 
-            var data = await _basicinformationService.ImportExcel(filters);
+            var data = await _basicinformationService.ImportExcel(filters,belongingBusinessIdArrayFilters);
 
             //往财务导出记录表添加记录
             FinanceExportRecordAddDto dto = new()
@@ -558,9 +558,9 @@ namespace JC.Core.Web.Finance.Controllers
         //[IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
         public async Task<IActionResult> ImportExcel_FWFRZ(BasicInformationFilters filters)
         {
-            await InitFilters(filters).ConfigureAwait(false);
+            AllBusinessIdArray belongingBusinessIdArrayFilters = await InitFilters(filters).ConfigureAwait(false);
 
-            var data = await _basicinformationService.ImportExcel_FWFRZ(filters);
+            var data = await _basicinformationService.ImportExcel_FWFRZ(filters,belongingBusinessIdArrayFilters);
 
             //往财务导出记录表添加记录
             FinanceExportRecordAddDto dto = new()
@@ -718,7 +718,7 @@ namespace JC.Core.Web.Finance.Controllers
         /// </summary>
         /// <param name="filters"></param>
         /// <returns></returns>
-        private async Task InitFilters(BasicInformationFilters filters)
+        private async Task<AllBusinessIdArray> InitFilters(BasicInformationFilters filters)
         {
             string userId = User.Identity.GetLoginUserId();
 
@@ -726,9 +726,7 @@ namespace JC.Core.Web.Finance.Controllers
 
             string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
 
-            BasicInformationFilters businessIdArrayFilters = await FiltersClassAssignment.SetBelongingBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
-            if (null != businessIdArrayFilters)
-                filters.BelongingBusinessIdArray = businessIdArrayFilters.BelongingBusinessIdArray;
+            AllBusinessIdArray belongingbusinessIdArrayFilters = await FiltersClassAssignment.SetBelongingBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
 
             BatchQueryFilters batchQueryFilters = new()
             {
@@ -741,6 +739,7 @@ namespace JC.Core.Web.Finance.Controllers
 
             filters.CarNumArray = batchQueryFilters.CarNumArray;
             filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+            return belongingbusinessIdArrayFilters;
         }
     }
 }
