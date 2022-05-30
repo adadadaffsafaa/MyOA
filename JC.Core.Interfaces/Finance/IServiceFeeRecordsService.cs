@@ -134,5 +134,21 @@ namespace JC.Core.Interfaces
         /// <param name="filter">查询条件</param>
         /// <returns></returns>
         Task<bool> ImportExcel(ServiceFeeRecordsFilters filter);
+
+
+        /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        Task<ServiceFeeRecordsUpdateDto> FindUpdateDtoAsync(string id);
+
+        /// <summary>
+        /// 单条取消审核
+        /// </summary>
+        /// <param name="id">主键ID</param>
+        /// <param name="updater">更新人</param>
+        /// <returns></returns>
+        Task<bool> BackCheckAsync(ServiceFeeRecordsUpdateDto dto, string updater);
     }
 }

@@ -402,6 +402,115 @@ namespace JC.Core.Services.AppServices
                 {
                     foreach (var entity in entities)
                     {
+                        var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
+                        if (null != basicInformationIdEntity && basicInformationIdEntity.OldContent != null)
+                        {
+                            //恢复基础资料相关字段数据
+                            var arrs = basicInformationIdEntity.OldContent.Split('|');
+                            foreach (var arr in arrs.ToList())
+                            {
+                                var item = arr.Split('：');
+                                if (item[0] == "ThisTimePayDate")
+                                {
+                                    if (!string.IsNullOrEmpty(item[1]))
+                                    {
+                                        string time = "";
+                                        if (item[1].Contains("下午") || item[1].Contains("PM"))
+                                        {
+                                            var arrtime = item[1].Contains("下午") ? item[1].ToString().Split("下午") : item[1].ToString().Split("PM");
+                                            string strtime = arrtime[0] + "" + arrtime[1];
+                                            time = Convert.ToDateTime(strtime).AddHours(12).ToString("yyyy-MM-dd HH:mm:ss");
+                                        }
+                                        else if (item[1].Contains("上午") || item[1].Contains("AM"))
+                                        {
+                                            var arrtime = item[1].Contains("上午") ? item[1].ToString().Split("上午") : item[1].ToString().Split("AM");
+                                            string strtime = arrtime[0] + "" + arrtime[1];
+                                            time = Convert.ToDateTime(strtime).ToString("yyyy-MM-dd HH:mm:ss");
+                                        }
+                                        else
+                                        {
+                                            time = Convert.ToDateTime(item[1]).ToString("yyyy-MM-dd HH:mm:ss");
+                                        }
+                                        basicInformationIdEntity.ThisTimePayDate = Convert.ToDateTime(time);
+                                    }
+                                    else
+                                    {
+                                        basicInformationIdEntity.ThisTimePayDate = new DateTime?();
+                                    }
+                                }
+                                else if (item[0] == "NextTimePayDate")
+                                {
+                                    if (!string.IsNullOrEmpty(item[1]))
+                                    {
+                                        string time = "";
+                                        if (item[1].Contains("下午"))
+                                        {
+                                            var arrtime = item[1].ToString().Split("下午");
+                                            string strtime = arrtime[0] + "" + arrtime[1];
+                                            time = Convert.ToDateTime(strtime).AddHours(12).ToString("yyyy-MM-dd HH:mm:ss");
+                                        }
+                                        else if (item[1].Contains("上午"))
+                                        {
+                                            var arrtime = item[1].ToString().Split("上午");
+                                            string strtime = arrtime[0] + "" + arrtime[1];
+                                            time = Convert.ToDateTime(strtime).ToString("yyyy-MM-dd HH:mm:ss");
+                                        }
+                                        else
+                                        {
+                                            time = Convert.ToDateTime(item[1]).ToString("yyyy-MM-dd HH:mm:ss");
+                                        }
+                                        basicInformationIdEntity.NextTimePayDate = Convert.ToDateTime(time);
+                                    }
+                                    else
+                                    {
+                                        basicInformationIdEntity.NextTimePayDate = new DateTime?();
+                                    }
+                                }
+                                else if (item[0] == "LastPayDate")
+                                {
+                                    if (!string.IsNullOrEmpty(item[1]))
+                                    {
+                                        string time = "";
+                                        if (item[1].Contains("下午"))
+                                        {
+                                            var arrtime = item[1].ToString().Split("下午");
+                                            string strtime = arrtime[0] + "" + arrtime[1];
+                                            time = Convert.ToDateTime(strtime).AddHours(12).ToString("yyyy-MM-dd HH:mm:ss");
+                                        }
+                                        else if (item[1].Contains("上午"))
+                                        {
+                                            var arrtime = item[1].ToString().Split("上午");
+                                            string strtime = arrtime[0] + "" + arrtime[1];
+                                            time = Convert.ToDateTime(strtime).ToString("yyyy-MM-dd HH:mm:ss");
+                                        }
+                                        else
+                                        {
+                                            time = Convert.ToDateTime(item[1]).ToString("yyyy-MM-dd HH:mm:ss");
+                                        }
+                                        basicInformationIdEntity.LastPayDate = Convert.ToDateTime(time);
+                                    }
+                                    else
+                                    {
+                                        basicInformationIdEntity.LastPayDate = new DateTime?();
+                                    }
+                                }
+                                else if (item[0] == "MarketFee")
+                                {
+                                    if (!string.IsNullOrEmpty(item[1]))
+                                        basicInformationIdEntity.MarketFee = Convert.ToDecimal(item[1]);
+                                }
+                                else if (item[0] == "EntryBusinessId")
+                                {
+                                    if (!string.IsNullOrEmpty(item[1]))
+                                        basicInformationIdEntity.EntryBusinessId = item[1];
+                                }
+                                else if (item[0] == "EntryBusiness")
+                                {
+                                    if (!string.IsNullOrEmpty(item[1]))
+                                        basicInformationIdEntity.EntryBusiness = item[1];
+                                }
+                            }
+                        }
                         entity.CheckStatus = "未审核";
                         entity.Updater = updater;
                         entity.UpdateTime = DateTime.Now;
@@ -430,13 +539,125 @@ namespace JC.Core.Services.AppServices
             using (var transaction = _context.Database.BeginTransaction())
             {
                 var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == id);
-                entity.CheckStatus = "未审核";
-                entity.Updater = updater;
-                entity.UpdateTime = DateTime.Now;
-                entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
+                if (null != entity)
+                {
+                    var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
+                    if (null != basicInformationIdEntity && basicInformationIdEntity.OldContent != null)
+                    {
+                        //恢复基础资料相关字段数据
+                        var arrs = basicInformationIdEntity.OldContent.Split('|');
+                        foreach (var arr in arrs.ToList())
+                        {
+                            var item = arr.Split('：');
+                            if (item[0] == "ThisTimePayDate")
+                            {
+                                if (!string.IsNullOrEmpty(item[1]))
+                                {
+                                    string time = "";
+                                    if (item[1].Contains("下午") || item[1].Contains("PM"))
+                                    {
+                                        var arrtime = item[1].Contains("下午") ? item[1].ToString().Split("下午") : item[1].ToString().Split("PM");
+                                        string strtime = arrtime[0] + "" + arrtime[1];
+                                        time = Convert.ToDateTime(strtime).AddHours(12).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    else if (item[1].Contains("上午") || item[1].Contains("AM"))
+                                    {
+                                        var arrtime = item[1].Contains("上午") ? item[1].ToString().Split("上午") : item[1].ToString().Split("AM");
+                                        string strtime = arrtime[0] + "" + arrtime[1];
+                                        time = Convert.ToDateTime(strtime).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    else
+                                    {
+                                        time = Convert.ToDateTime(item[1]).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    basicInformationIdEntity.ThisTimePayDate = Convert.ToDateTime(time);
+                                }
+                                else
+                                {
+                                    basicInformationIdEntity.ThisTimePayDate = new DateTime?();
+                                }
+                            }
+                            else if (item[0] == "NextTimePayDate")
+                            {
+                                if (!string.IsNullOrEmpty(item[1]))
+                                {
+                                    string time = "";
+                                    if (item[1].Contains("下午"))
+                                    {
+                                        var arrtime = item[1].ToString().Split("下午");
+                                        string strtime = arrtime[0] + "" + arrtime[1];
+                                        time = Convert.ToDateTime(strtime).AddHours(12).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    else if (item[1].Contains("上午"))
+                                    {
+                                        var arrtime = item[1].ToString().Split("上午");
+                                        string strtime = arrtime[0] + "" + arrtime[1];
+                                        time = Convert.ToDateTime(strtime).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    else
+                                    {
+                                        time = Convert.ToDateTime(item[1]).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    basicInformationIdEntity.NextTimePayDate = Convert.ToDateTime(time);
+                                }
+                                else
+                                {
+                                    basicInformationIdEntity.NextTimePayDate = new DateTime?();
+                                }
+                            }
+                            else if (item[0] == "LastPayDate")
+                            {
+                                if (!string.IsNullOrEmpty(item[1]))
+                                {
+                                    string time = "";
+                                    if (item[1].Contains("下午"))
+                                    {
+                                        var arrtime = item[1].ToString().Split("下午");
+                                        string strtime = arrtime[0] + "" + arrtime[1];
+                                        time = Convert.ToDateTime(strtime).AddHours(12).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    else if (item[1].Contains("上午"))
+                                    {
+                                        var arrtime = item[1].ToString().Split("上午");
+                                        string strtime = arrtime[0] + "" + arrtime[1];
+                                        time = Convert.ToDateTime(strtime).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    else
+                                    {
+                                        time = Convert.ToDateTime(item[1]).ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                    basicInformationIdEntity.LastPayDate = Convert.ToDateTime(time);
+                                }
+                                else
+                                {
+                                    basicInformationIdEntity.LastPayDate = new DateTime?();
+                                }
+                            }
+                            else if (item[0] == "MarketFee")
+                            {
+                                if (!string.IsNullOrEmpty(item[1]))
+                                    basicInformationIdEntity.MarketFee = Convert.ToDecimal(item[1]);
+                            }
+                            else if (item[0] == "EntryBusinessId")
+                            {
+                                if (!string.IsNullOrEmpty(item[1]))
+                                    basicInformationIdEntity.EntryBusinessId = item[1];
+                            }
+                            else if (item[0] == "EntryBusiness")
+                            {
+                                if (!string.IsNullOrEmpty(item[1]))
+                                    basicInformationIdEntity.EntryBusiness = item[1];
+                            }
+                        }
+                    }
+                    entity.CheckStatus = "未审核";
+                    entity.Updater = updater;
+                    entity.UpdateTime = DateTime.Now;
+                    entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
 
-                await _commissionService.DelCommissionOnServiceFeeRecords(entity);
-
+                    await _commissionService.DelCommissionOnServiceFeeRecords(entity);
+                }
+                
                 boolFlag = await _context.SaveChangesAsync() > 0;
 
                 transaction.Commit();
@@ -884,6 +1105,145 @@ namespace JC.Core.Services.AppServices
             }
 
             return query;
+        }
+
+        public async Task<ServiceFeeRecordsUpdateDto> FindUpdateDtoAsync(string id)
+        {
+            var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => u.Id == id);
+            var dto = _mapper.Map<ServiceFeeRecordsEntity, ServiceFeeRecordsDto>(entity);
+            var updatedto = _mapper.Map<ServiceFeeRecordsDto,ServiceFeeRecordsUpdateDto>(dto);
+            if(null != updatedto)
+            {
+                var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
+                if (null != basicInformationIdEntity && basicInformationIdEntity.OldContent != null)
+                {
+                    
+                    var arrs = basicInformationIdEntity.OldContent.Split('|');
+                    foreach (var arr in arrs.ToList())
+                    {
+                        var item = arr.Split('：');
+                        if (item[0] == "ThisTimePayDate")
+                        {
+                            if (!string.IsNullOrEmpty(item[1]))
+                            {
+                                string time = "";
+                                if (item[1].Contains("下午") || item[1].Contains("PM"))
+                                {
+                                    var arrtime = item[1].Contains("下午") ? item[1].ToString().Split("下午") : item[1].ToString().Split("PM");
+                                    string strtime = arrtime[0] + "" + arrtime[1];
+                                    time = Convert.ToDateTime(strtime).AddHours(12).ToString("yyyy-MM-dd HH:mm:ss");
+                                }
+                                else if (item[1].Contains("上午") || item[1].Contains("AM"))
+                                {
+                                    var arrtime = item[1].Contains("上午") ? item[1].ToString().Split("上午") : item[1].ToString().Split("AM");
+                                    string strtime = arrtime[0] + "" + arrtime[1];
+                                    time = Convert.ToDateTime(strtime).ToString("yyyy-MM-dd HH:mm:ss");
+                                }
+                                else
+                                {
+                                    time = Convert.ToDateTime(item[1]).ToString("yyyy-MM-dd HH:mm:ss");
+                                }
+                                updatedto.OldThisTimePayDate = Convert.ToDateTime(time);
+                            }
+                            else
+                            {
+                                updatedto.OldThisTimePayDate = new DateTime?();
+                            }
+                        }
+                        else if (item[0] == "NextTimePayDate")
+                        {
+                            if (!string.IsNullOrEmpty(item[1]))
+                            {
+                                string time = "";
+                                if (item[1].Contains("下午"))
+                                {
+                                    var arrtime = item[1].ToString().Split("下午");
+                                    string strtime = arrtime[0] + "" + arrtime[1];
+                                    time = Convert.ToDateTime(strtime).AddHours(12).ToString("yyyy-MM-dd HH:mm:ss");
+                                }
+                                else if (item[1].Contains("上午"))
+                                {
+                                    var arrtime = item[1].ToString().Split("上午");
+                                    string strtime = arrtime[0] + "" + arrtime[1];
+                                    time = Convert.ToDateTime(strtime).ToString("yyyy-MM-dd HH:mm:ss");
+                                }
+                                else
+                                {
+                                    time = Convert.ToDateTime(item[1]).ToString("yyyy-MM-dd HH:mm:ss");
+                                }
+                                updatedto.OldNextTimePayDate = Convert.ToDateTime(time);
+                            }
+                            else
+                            {
+                                updatedto.OldNextTimePayDate = new DateTime?();
+                            }
+                        }
+                        else if (item[0] == "LastPayDate")
+                        {
+                            if (!string.IsNullOrEmpty(item[1]))
+                            {
+                                string time = "";
+                                if (item[1].Contains("下午"))
+                                {
+                                    var arrtime = item[1].ToString().Split("下午");
+                                    string strtime = arrtime[0] + "" + arrtime[1];
+                                    time = Convert.ToDateTime(strtime).AddHours(12).ToString("yyyy-MM-dd HH:mm:ss");
+                                }
+                                else if (item[1].Contains("上午"))
+                                {
+                                    var arrtime = item[1].ToString().Split("上午");
+                                    string strtime = arrtime[0] + "" + arrtime[1];
+                                    time = Convert.ToDateTime(strtime).ToString("yyyy-MM-dd HH:mm:ss");
+                                }
+                                else
+                                {
+                                    time = Convert.ToDateTime(item[1]).ToString("yyyy-MM-dd HH:mm:ss");
+                                }
+                                updatedto.OldLastPayDate = Convert.ToDateTime(time);
+                            }
+                            else
+                            {
+                                updatedto.OldLastPayDate = new DateTime?();
+                            }
+                        }
+                        
+                    }
+                }
+            }
+
+            return updatedto;
+
+        }
+
+        public async Task<bool> BackCheckAsync(ServiceFeeRecordsUpdateDto dto, string updater)
+        {
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == dto.Id);
+                if (null != entity)
+                {
+                    var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
+                    if (null != basicInformationIdEntity)
+                    {
+                        basicInformationIdEntity.ThisTimePayDate = dto.OldThisTimePayDate;
+                        basicInformationIdEntity.NextTimePayDate = dto.OldNextTimePayDate;
+                        basicInformationIdEntity.LastPayDate = dto.OldLastPayDate;
+                    }
+                    entity.CheckStatus = "未审核";
+                    entity.Updater = updater;
+                    entity.UpdateTime = DateTime.Now;
+                    entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
+
+                    await _commissionService.DelCommissionOnServiceFeeRecords(entity);
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+            return boolFlag;
+
         }
     }
 }

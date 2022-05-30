@@ -480,5 +480,45 @@ namespace JC.Core.Web.Finance.Controllers
             filters.CarNumArray = batchQueryFilters.CarNumArray;
             filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
         }
+
+        /// <summary>
+        /// 单条取消审核
+        /// </summary>
+        /// <returns></returns>
+        [Description("服务费收款记录控制器-单条取消审核查询")]
+        public async Task<IActionResult> BackCheck(string id)
+        {
+            var model = await _servicefeerecordsService.FindUpdateDtoAsync(id).ConfigureAwait(false);
+            if (null != model)
+            {
+                model.DepartmentNameExt = model.DepartmentName;
+                model.BusinessExt = model.Business;
+                model.EntryBusinessExt = model.EntryBusiness;
+                model.FirstSignerExt = model.FirstSigner;
+                model.InstallDateStr = model.InstallDate == null ? "" : Convert.ToDateTime(model.InstallDate).ToString("yyyy-MM-dd");
+                model.FirstSigningTimeStr = model.FirstSigningTime == null ? "" : Convert.ToDateTime(model.FirstSigningTime).ToString("yyyy-MM-dd");
+                model.NextTimePayDateStr = model.NextTimePayDate == null ? "" : Convert.ToDateTime(model.NextTimePayDate).ToString("yyyy-MM-dd");
+                model.EntryDateStr = model.EntryDate == null ? "" : Convert.ToDateTime(model.EntryDate).ToString("yyyy-MM-dd");
+                model.ThisTimePayDateStr = model.ThisTimePayDate == null ? "" :  Convert.ToDateTime(model.ThisTimePayDate).ToString("yyyy-MM-dd");
+                model.OldThisTimePayDateStr = model.OldThisTimePayDate == null ? "" : Convert.ToDateTime(model.OldThisTimePayDate).ToString("yyyy-MM-dd");
+                model.OldNextTimePayDateStr = model.OldNextTimePayDate == null ? "" : Convert.ToDateTime(model.OldNextTimePayDate).ToString("yyyy-MM-dd");
+                model.OldLastPayDateStr = model.OldLastPayDate == null ? "" : Convert.ToDateTime(model.OldLastPayDate).ToString("yyyy-MM-dd");
+            }
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Description("服务费收款记录控制器--单条取消审核")]
+        public async Task<IActionResult> BackCheck(ServiceFeeRecordsUpdateDto dto)
+        {
+            var result = new JsonResultModel<bool>();
+            if (ModelState.IsValid)
+            {
+                result.flag = await _servicefeerecordsService.BackCheckAsync(dto, User.Identity.Name).ConfigureAwait(false);
+            }
+            return result.flag ? Json("ok") : Json("on");
+        }
+
     }
 }
