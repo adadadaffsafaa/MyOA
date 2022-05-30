@@ -61,8 +61,8 @@ namespace JC.Core.Web.Controllers.Finance
 
             filters.CarNumArray = batchQueryFilters.CarNumArray;
             filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
-
-            var result = await _basicinformationService.SearchAsync(filters).ConfigureAwait(false);
+            AllBusinessIdArray belongingbusinessIdArrayFilters = new AllBusinessIdArray();
+            var result = await _basicinformationService.SearchAsync(filters, belongingbusinessIdArrayFilters).ConfigureAwait(false);
 
             return Json(result);
         }

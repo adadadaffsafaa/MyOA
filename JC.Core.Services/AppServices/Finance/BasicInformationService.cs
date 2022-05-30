@@ -492,12 +492,12 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
-        public async Task<PagedResult<BasicInformationDto>> SearchAsync(BasicInformationFilters filters)
+        public async Task<PagedResult<BasicInformationDto>> SearchAsync(BasicInformationFilters filters, AllBusinessIdArray belongingBusinessIdArrayFilters)
         {
             if (filters == null)
                 return new PagedResult<BasicInformationDto>(1, 1);
 
-            IQueryable<BasicInformationEntity> query =await QueryFilterData(filters, true);
+            IQueryable<BasicInformationEntity> query =await QueryBasicinformation (filters,belongingBusinessIdArrayFilters, true);
 
             var querySelect = query.Select(x => new BasicInformationDto
             {
@@ -831,12 +831,12 @@ namespace JC.Core.Services.AppServices
         /// 导出excel
         /// </summary>
         /// <param name="filter">查询条件</param>
-        public async Task<bool> ImportExcel(BasicInformationFilters filters)
+        public async Task<bool> ImportExcel(BasicInformationFilters filters, AllBusinessIdArray belongingBusinessIdArrayFilters)
         {
             int count = 0;
             try
             {
-                IQueryable<BasicInformationEntity> query = await QueryFilterData(filters);
+                IQueryable<BasicInformationEntity> query = await QueryBasicinformation (filters,belongingBusinessIdArrayFilters);
 
                 var queryData = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
 
@@ -941,9 +941,9 @@ namespace JC.Core.Services.AppServices
         /// 导出excel-服务费入账
         /// </summary>
         /// <param name="filter">查询条件</param>
-        public async Task<bool> ImportExcel_FWFRZ(BasicInformationFilters filters)
+        public async Task<bool> ImportExcel_FWFRZ(BasicInformationFilters filters, AllBusinessIdArray belongingBusinessIdArrayFilters)
         {
-            IQueryable<BasicInformationEntity> query = await QueryFilterData(filters);
+            IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters,belongingBusinessIdArrayFilters);
 
             var queryData = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
 
@@ -2029,6 +2029,138 @@ namespace JC.Core.Services.AppServices
                 item.UpdateTime = DateTime.Now;
             });
             return await _context.SaveChangesAsync() > 0;
+        }
+        /// <summary>
+        /// 筛选基础资料的查询条件与权限
+        /// </summary>
+        /// <param name="filters">过滤条件</param>
+        /// <param name="isCache">是否缓存不存在的车牌号码数据</param>
+        /// <returns></returns>
+        private async Task<IQueryable<BasicInformationEntity>> QueryBasicinformation(BasicInformationFilters filters, AllBusinessIdArray belongingbusinessIdArrayFilters, bool isCache = false)
+        {
+            var query = _context.BasicInformation.Where(item => !item.IsDeleted);
+
+            if (filters.InstallationMode.IsNotBlank())
+            {
+                query = query.Where(x => x.InstallationMode == filters.InstallationMode);
+            }
+            if (filters.CarType.IsNotBlank())
+            {
+                query = query.Where(x => x.CarType == filters.CarType);
+            }
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID));
+            }
+            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
+            }
+            if (filters.MotorCade.IsNotBlank())
+            {
+                query = query.Where(x => x.MotorCade != null && x.MotorCade.Contains(filters.MotorCade));
+            }
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerUnit != null && x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.CostomerType.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerType == filters.CostomerType);
+            }
+            if (filters.BusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BusinessId == filters.BusinessId);
+            }
+            if (filters.StartInstallDate != null)
+            {
+                query = query.Where(x => x.InstallDate.Value >= filters.StartInstallDate);
+            }
+            if (filters.EndInstallDate != null)
+            {
+                query = query.Where(x => x.InstallDate.Value <= filters.EndInstallDate);
+            }
+            if (filters.StartNextTimePayDate != null)
+            {
+                query = query.Where(x => x.NextTimePayDate.Value >= filters.StartNextTimePayDate);
+            }
+            if (filters.EndNextTimePayDate != null)
+            {
+                query = query.Where(x => x.NextTimePayDate.Value <= filters.EndNextTimePayDate);
+            }
+            if (filters.PlatformType.IsNotBlank())
+            {
+                query = query.Where(x => x.PlatformType != null && x.PlatformType.Contains(filters.PlatformType));
+            }
+            if (filters.BusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BusinessId == filters.BusinessId);
+            }
+            if (filters.FirstSignerId.IsNotBlank())
+            {
+                query = query.Where(x => x.FirstSignerId == filters.FirstSignerId);
+            }
+            if (filters.DepartmentId.IsNotBlank())
+            {
+                query = query.Where(x => x.DepartmentId == filters.DepartmentId);
+            }
+            if (filters.PaymentMode.IsNotBlank())
+            {
+                query = query.Where(x => x.PaymentMode == filters.PaymentMode);
+            }
+            if (filters.UseState.IsNotBlank())
+            {
+                query = query.Where(x => x.UseState == filters.UseState);
+            }
+            if (filters.IsOnAccount.IsNotBlank())
+            {
+                query = query.Where(x => filters.IsOnAccount == "1" ? x.IsOnAccount : !x.IsOnAccount);
+            }
+            if (filters.InstallId.IsNotBlank())
+            {
+                query = query.Where(x => filters.InstallId == "1" ? (x.InstallId != null && x.InstallId != "") : (x.InstallId == null || x.InstallId == ""));
+            }
+            if (null != belongingbusinessIdArrayFilters.BelongingBusinessIdArray && !belongingbusinessIdArrayFilters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => x.BelongingBusinessId != null && belongingbusinessIdArrayFilters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            }
+            if (filters.StartEntryDate != null)
+            {
+                query = query.Where(x => x.LastPayDate.Value >= filters.StartEntryDate);
+            }
+            if (filters.EndEntryDate != null)
+            {
+                query = query.Where(x => x.LastPayDate.Value <= filters.EndEntryDate);
+            }
+            if (filters.CheckStatus.IsNotBlank())
+            {
+                query = query.Where(x => x.CheckStatus == filters.CheckStatus);
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID == filters.TerminalID);
+            }
+            if (filters.FirstSigningTime != null)
+            {
+                query = query.Where(x => x.FirstSigningTime.Value == filters.FirstSigningTime);
+            }
+            if (filters.BelongingBusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
+            }
+            if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum)));
+
+                if (isCache)
+                    await CacheNoExistCarNum(filters, query);
+            }
+
+            return query;
         }
     }
 }
