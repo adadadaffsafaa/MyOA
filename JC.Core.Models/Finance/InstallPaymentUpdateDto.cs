@@ -288,5 +288,23 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "是否删除")]
         public Boolean IsDeleted { get; set; }
+
+        ///------------对应基础资料审核之前的数据-----------------------------
+        /// <summary>
+        /// 基础资料审核之前的下次缴费时间
+        /// </summary>
+        [Display(Name = "下次缴费时间（审核前）")]
+        public DateTime? OldNextTimePayDate { get; set; }
+
+        public string OldNextTimePayDateStr { get; set; }
+
+        /// <summary>
+        /// 基础资料审核之前的最后入账时间
+        /// </summary>
+        [Display(Name = "最后入账时间（审核前）")]
+        public DateTime? OldLastPayDate { get; set; }
+
+        public string OldLastPayDateStr { get; set; }
+        ///----------------------------------------------------------------
     }
 }

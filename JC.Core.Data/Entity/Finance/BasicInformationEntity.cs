@@ -316,5 +316,16 @@ namespace JC.Core.Data.Entity
         [Description("所属业务员")]
         [MaxLength(20)]
         public string BelongingBusiness { get; set; }
+
+        /// <summary>
+        /// 1、ThisTimePayDate（上次缴费时间）
+        /// 2、NextTimePayDate（下次缴费时间）
+        /// 3、LastPayDate（最后入账时间）
+        /// 4、MarketFee（市场费）
+        /// 5、EntryBusinessId（入账业务员ID）
+        /// 6、EntryBusiness（入账业务员）
+        /// </summary>
+        [Description("新装回款旧内容")]
+        public string InstallPayOldContent { get; set; }
     }
 }

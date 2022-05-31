@@ -323,7 +323,8 @@ function check(id, status) {
     if (status == "审核") {
         selectCheck(id);
     } else {
-        cancelCheck(common.GetSelected(id));
+        //cancelCheck(common.GetSelected(id));之前的取消审核
+        selectCancelCheck(id);//目前的取消审核
     }
 }
 
@@ -343,6 +344,25 @@ function selectCheck(id) {
         });
     } else {
         parent.layer.alert("请选择要查看的数据");
+    }
+}
+
+function selectCancelCheck(id) {
+    if (id != null) {
+        parent.layer.open({
+            title: "取消审核",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/InstallPayment/BackCheck?id=' + id],
+            area: ['90%', '95%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    } else {
+        parent.layer.alert("请选择要取消审核的数据");
     }
 }
 

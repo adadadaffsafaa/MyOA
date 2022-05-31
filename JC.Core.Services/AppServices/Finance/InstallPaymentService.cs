@@ -15,6 +15,8 @@ using System.Threading.Tasks;
 using System.Data;
 using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
 
 namespace JC.Core.Services.AppServices
 {
@@ -431,6 +433,14 @@ namespace JC.Core.Services.AppServices
                         var basicInformationEntity = _context.BasicInformation.FirstOrDefault(u => !u.IsDeleted && u.Id == entity.BasicInformationId);
                         if (null != basicInformationEntity)
                         {
+                            JObject obj = new JObject();
+                            obj["ThisTimePayDate"] = basicInformationEntity.ThisTimePayDate;
+                            obj["NextTimePayDate"] = basicInformationEntity.NextTimePayDate;
+                            obj["LastPayDate"] = basicInformationEntity.LastPayDate;
+                            obj["MarketFee"] = basicInformationEntity.MarketFee;
+                            obj["EntryBusinessId"] = basicInformationEntity.EntryBusinessId;
+                            obj["EntryBusiness"] = basicInformationEntity.EntryBusiness;
+                            string strdata = obj.ToString();
                             basicInformationEntity.SelfMadeNumber = entity.SelfMadeNumber;
                             basicInformationEntity.CostomerUnit = entity.CostomerUnit;
                             basicInformationEntity.TerminalID = entity.TerminalID;
@@ -490,6 +500,14 @@ namespace JC.Core.Services.AppServices
                 var basicInformationEntity = _context.BasicInformation.FirstOrDefault(u => !u.IsDeleted && u.Id == entity.BasicInformationId);
                 if (null != basicInformationEntity)
                 {
+                    JObject obj = new JObject();
+                    obj["ThisTimePayDate"] = basicInformationEntity.ThisTimePayDate;
+                    obj["NextTimePayDate"] = basicInformationEntity.NextTimePayDate;
+                    obj["LastPayDate"] = basicInformationEntity.LastPayDate;
+                    obj["MarketFee"] = basicInformationEntity.MarketFee;
+                    obj["EntryBusinessId"] = basicInformationEntity.EntryBusinessId;
+                    obj["EntryBusiness"] = basicInformationEntity.EntryBusiness;
+                    basicInformationEntity.InstallPayOldContent = obj.ToString();
                     basicInformationEntity.SelfMadeNumber = entity.SelfMadeNumber;
                     basicInformationEntity.CostomerUnit = entity.CostomerUnit;
                     basicInformationEntity.TerminalID = entity.TerminalID;
@@ -572,12 +590,27 @@ namespace JC.Core.Services.AppServices
             using (var transaction = _context.Database.BeginTransaction())
             {
                 var entity = await _context.InstallPayment.FirstOrDefaultAsync(u => u.Id == id);
-                entity.CheckStatus = "未审核";
-                entity.Updater = updater;
-                entity.UpdateTime = DateTime.Now;
-                entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
+                if (null != entity)
+                {
+                    var basicInformationIdEntity = await _context.BasicInformation.FirstOrDefaultAsync(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
+                    if (null != basicInformationIdEntity && basicInformationIdEntity.InstallPayOldContent.IsNotBlank())
+                    {
+                        var json = JsonConvert.DeserializeObject(basicInformationIdEntity.InstallPayOldContent);
+                        JObject obj = JObject.Parse(basicInformationIdEntity.InstallPayOldContent);
+                        basicInformationIdEntity.NextTimePayDate = string.IsNullOrEmpty(obj["NextTimePayDate"].ToString()) ? new DateTime?() : Convert.ToDateTime(obj["NextTimePayDate"].ToString());
+                        basicInformationIdEntity.LastPayDate = string.IsNullOrEmpty(obj["LastPayDate"].ToString()) ? new DateTime?() : Convert.ToDateTime(obj["LastPayDate"].ToString());
+                        basicInformationIdEntity.MarketFee = string.IsNullOrEmpty(obj["MarketFee"].ToString()) ? new decimal() :Convert.ToDecimal(obj["MarketFee"].ToString());
+                        basicInformationIdEntity.EntryBusinessId = obj["EntryBusinessId"].ToString();
+                        basicInformationIdEntity.EntryBusiness = obj["EntryBusiness"].ToString();
 
-                await _commissionService.DelCommissionOnInstallPayment(entity);
+                    }
+                    entity.CheckStatus = "未审核";
+                    entity.Updater = updater;
+                    entity.UpdateTime = DateTime.Now;
+                    entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
+
+                    await _commissionService.DelCommissionOnInstallPayment(entity);
+                }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
 
@@ -853,6 +886,51 @@ namespace JC.Core.Services.AppServices
             }
 
             return query;
+        }
+
+        public async Task<InstallPaymentUpdateDto> FindUpdateDtoAsync(string id)
+        {
+            var entity = await _context.InstallPayment.FirstOrDefaultAsync(item => item.Id == id);
+            var dto = _mapper.Map<InstallPaymentEntity, InstallPaymentDto>(entity);
+            var updatedto = _mapper.Map<InstallPaymentDto, InstallPaymentUpdateDto>(dto);
+            var basicInformationIdEntity = await _context.BasicInformation.FirstOrDefaultAsync(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
+            if (null != basicInformationIdEntity && basicInformationIdEntity.InstallPayOldContent.IsNotBlank())
+            {
+                JObject obj = JObject.Parse(basicInformationIdEntity.InstallPayOldContent);
+                updatedto.OldNextTimePayDate = string.IsNullOrEmpty(obj["NextTimePayDate"].ToString()) ? new DateTime?() : Convert.ToDateTime(obj["NextTimePayDate"].ToString());
+                updatedto.OldLastPayDate = string.IsNullOrEmpty(obj["LastPayDate"].ToString()) ? new DateTime?() : Convert.ToDateTime(obj["LastPayDate"].ToString());
+            }
+            return updatedto;
+        }
+
+        public async Task<bool> BackCheckAsync(InstallPaymentUpdateDto dto, string updater)
+        {
+
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var entity = await _context.InstallPayment.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == dto.Id);
+                if (null != entity)
+                {
+                    var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
+                    if (null != basicInformationIdEntity)
+                    {
+                        basicInformationIdEntity.NextTimePayDate = dto.OldNextTimePayDate;
+                        basicInformationIdEntity.LastPayDate = dto.OldLastPayDate;
+                    }
+                    entity.CheckStatus = "未审核";
+                    entity.Updater = updater;
+                    entity.UpdateTime = DateTime.Now;
+                    entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
+
+                    await _commissionService.DelCommissionOnInstallPayment(entity);
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+            return boolFlag;
         }
     }
 }
