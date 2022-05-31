@@ -492,12 +492,12 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
-        public async Task<PagedResult<BasicInformationDto>> SearchAsync(BasicInformationFilters filters, AllBusinessIdArray belongingBusinessIdArrayFilters)
+        public async Task<PagedResult<BasicInformationDto>> SearchAsync(BasicInformationFilters filters)
         {
             if (filters == null)
                 return new PagedResult<BasicInformationDto>(1, 1);
 
-            IQueryable<BasicInformationEntity> query =await QueryBasicinformation (filters,belongingBusinessIdArrayFilters, true);
+            IQueryable<BasicInformationEntity> query =await QueryBasicinformation (filters, true);
 
             var querySelect = query.Select(x => new BasicInformationDto
             {
@@ -831,12 +831,12 @@ namespace JC.Core.Services.AppServices
         /// 导出excel
         /// </summary>
         /// <param name="filter">查询条件</param>
-        public async Task<bool> ImportExcel(BasicInformationFilters filters, AllBusinessIdArray belongingBusinessIdArrayFilters)
+        public async Task<bool> ImportExcel(BasicInformationFilters filters)
         {
             int count = 0;
             try
             {
-                IQueryable<BasicInformationEntity> query = await QueryBasicinformation (filters,belongingBusinessIdArrayFilters);
+                IQueryable<BasicInformationEntity> query = await QueryBasicinformation (filters);
 
                 var queryData = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
 
@@ -941,9 +941,9 @@ namespace JC.Core.Services.AppServices
         /// 导出excel-服务费入账
         /// </summary>
         /// <param name="filter">查询条件</param>
-        public async Task<bool> ImportExcel_FWFRZ(BasicInformationFilters filters, AllBusinessIdArray belongingBusinessIdArrayFilters)
+        public async Task<bool> ImportExcel_FWFRZ(BasicInformationFilters filters)
         {
-            IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters,belongingBusinessIdArrayFilters);
+            IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters);
 
             var queryData = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
 
@@ -2036,7 +2036,7 @@ namespace JC.Core.Services.AppServices
         /// <param name="filters">过滤条件</param>
         /// <param name="isCache">是否缓存不存在的车牌号码数据</param>
         /// <returns></returns>
-        private async Task<IQueryable<BasicInformationEntity>> QueryBasicinformation(BasicInformationFilters filters, AllBusinessIdArray belongingbusinessIdArrayFilters, bool isCache = false)
+        private async Task<IQueryable<BasicInformationEntity>> QueryBasicinformation(BasicInformationFilters filters,bool isCache = false)
         {
             var query = _context.BasicInformation.Where(item => !item.IsDeleted);
 
@@ -2124,9 +2124,9 @@ namespace JC.Core.Services.AppServices
             {
                 query = query.Where(x => filters.InstallId == "1" ? (x.InstallId != null && x.InstallId != "") : (x.InstallId == null || x.InstallId == ""));
             }
-            if (null != belongingbusinessIdArrayFilters.BelongingBusinessIdArray && !belongingbusinessIdArrayFilters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            if (null != filters.BelongingBusinessIdArray && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                query = query.Where(x => x.BelongingBusinessId != null && belongingbusinessIdArrayFilters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
+                query = query.Where(x => x.BelongingBusinessId != null && filters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
             }
             if (filters.StartEntryDate != null)
             {

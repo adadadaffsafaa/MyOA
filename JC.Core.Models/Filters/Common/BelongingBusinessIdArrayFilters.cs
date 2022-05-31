@@ -3,7 +3,7 @@
     /// <summary>
     /// 所属业务员Id数组类
     /// </summary>
-    public class AllBusinessIdArray
+    public class BelongingBusinessIdArrayFilters
     {
         /// <summary>
         /// 所属业务员Id数组
