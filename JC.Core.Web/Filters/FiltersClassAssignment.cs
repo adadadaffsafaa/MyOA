@@ -72,9 +72,9 @@ namespace JC.Core.Web.Filters
         /// <param name="flag">是否拥有查看财务所有 true表示拥有 false则表示不拥有</param>
         /// <param name="groupId">组ID数组</param>
         /// <returns></returns>
-        public static async Task<AllBusinessIdArray> SetBelongingBusinessIdArray(IUserService userService, string userId, bool flag, string[] groupId)
+        public static async Task<BelongingBusinessIdArrayFilters> SetBelongingBusinessIdArray(IUserService userService, string userId, bool flag, string[] groupId)
         {
-            AllBusinessIdArray belongingbusinessIdArrayFilters = new AllBusinessIdArray();
+            BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = new BelongingBusinessIdArrayFilters();
             if (!flag)
             {
                 if (groupId == null)
