@@ -1,0 +1,61 @@
+﻿using AutoMapper;
+using JC.Core.Data;
+using JC.Core.Infrastructure;
+using JC.Core.Interfaces;
+using JC.Core.Models;
+using JC.Core.Models.Filters;
+using JctsSafe.Core.Infrastructure.Utilities;
+using log4net;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+
+
+namespace JC.Core.Services.AppServices
+{
+    public class CustomerArchivesService : ICustomerArchivesService
+    {
+        private readonly MySQLContext _context;
+        private readonly IMapper _mapper;
+        private readonly IDataCacheService _dataCacheService;
+        private readonly ICommissionService _commissionService;
+
+        /// <summary>
+        /// ctor
+        /// </summary>
+        /// <param name="context"></param>
+        /// <param name="mapper"></param>
+        public CustomerArchivesService(MySQLContext context, IMapper mapper, IDataCacheService dataCacheService, ICommissionService commissionService)
+        {
+            _mapper = mapper;
+            _context = context;
+            _dataCacheService = dataCacheService;
+            _commissionService = commissionService;
+        }
+        public async Task<PagedResult<CustomerArchivesDto>> SearchAsync(CustomerArchivesFilters filters)
+        {
+            var query = _context.CustomerArchives.Where(item => !item.IsDeleted);
+            var querySelect = query.Select(x => new CustomerArchivesDto
+            {
+                CustomerUnit = x.CustomerUnit,
+                MemberShipGroup = x.MemberShipGroup,
+            });
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+
+
+
+
+            return new PagedResult<CustomerArchivesDto>
+            {
+                rows = await querySelect.ToListAsync(),
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
+
+        }
+    }
+}

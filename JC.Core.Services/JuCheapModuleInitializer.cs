@@ -305,6 +305,10 @@ namespace JC.CoreServices
 
             //财务批量操作记录表
             config.CreateMap<FinanceBatchOperationRecordEntity, FinanceBatchOperationRecordAddDto>().ReverseMap();
+
+            //客户档案
+            config.CreateMap<CustomerArchivesEntity, CustomerArchivesDto>().ReverseMap();
+
         }
     }
 }
