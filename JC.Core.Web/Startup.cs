@@ -336,6 +336,9 @@ namespace JC.Core.Web
             //财务车辆档案管理
             services.AddScoped<IFinancialVehicleManagementService, FinancialVehicleManagementService>();
 
+            //客户档案
+            services.AddScoped<ICustomerArchivesService, CustomerArchivesService>();
+
             //ElasticSearch
             services.Configure<EsConfig>(options =>
             {

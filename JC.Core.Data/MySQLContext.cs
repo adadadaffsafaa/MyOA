@@ -646,6 +646,11 @@ namespace JC.Core.Data
         /// </summary>
         public DbSet<FinanceBatchOperationRecordEntity> FinanceBatchOperationRecord { get; set; }
 
+        /// <summary>
+        /// 实体类——客户档案表
+        /// </summary>
+        public DbSet<CustomerArchivesEntity> CustomerArchives { get; set; }
+
         #endregion
     }
 }
