@@ -406,5 +406,19 @@ namespace JC.Core.Models
         [Display(Name = "其他任务Id")]
         public string OtherTaskId { get; set; }
 
+        /// <summary>
+        /// 收费状态【收费、不收费】
+        /// </summary>
+        [Display(Name = "收费状态")]
+        public string ChargeStatus { get; set; }
+
+        /// <summary>
+        /// 收费说明
+        /// </summary>
+        [Display(Name = "收费说明")]
+        public string ChargeDescription { get; set; }
+
+        public string ChargeDescriptionText { get; set; }
+
     }
 }

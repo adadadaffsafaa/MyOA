@@ -71,6 +71,7 @@ namespace JC.Core.Web.Finance.Controllers
             var cancelCheckRight = _userService.HasRightAsync(userid, "/ServiceFeeRecords/CancelCheck").Result;
             var batchCheckRight = _userService.HasRightAsync(userid, "/ServiceFeeRecords/BatchCheck").Result;
             var batchEdit = _userService.HasRightAsync(userid, "/BasicInformation/BatchEdit").Result;
+            var chargeRight = _userService.HasRightAsync(userid, "/BasicInformation/Charge").Result;
 
             @ViewBag.AddRight = addRight;
             @ViewBag.EditRight = editRight;
@@ -84,6 +85,7 @@ namespace JC.Core.Web.Finance.Controllers
             @ViewBag.CancelCheckRight = cancelCheckRight;
             @ViewBag.BatchCheckRight = batchCheckRight;
             @ViewBag.BatchEdit = batchEdit;
+            @ViewBag.ChargeRight = chargeRight;
 
             return View();
         }
@@ -742,6 +744,39 @@ namespace JC.Core.Web.Finance.Controllers
 
             filters.CarNumArray = batchQueryFilters.CarNumArray;
             filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+        }
+
+        /// <summary>
+        /// 是否收费
+        /// </summary>
+        /// <returns></returns>
+        [Description("基础资料控制器-收费")]
+        public async Task<IActionResult> Charge(string id)
+        {
+            var dto = await _basicinformationService.FindAsync(id).ConfigureAwait(false);
+            var model = _mapper.Map<BasicInformationDto, BasicInformationUpdateDto>(dto);
+
+            return View(model);
+        }
+
+        /// <summary>
+        /// 是否收费
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Description("基础资料控制器-收费保存")]
+        public async Task<IActionResult> Charge(BasicInformationUpdateDto dto)
+        {
+            if (ModelState.IsValid)
+            {
+                dto.Updater = User.Identity.Name;
+                dto.UpdateTime = DateTime.Now;
+                var result = await _basicinformationService.ChargeAsync(dto).ConfigureAwait(false);
+                if (result)
+                    return Json(result);
+            }
+            return View(dto);
         }
     }
 }

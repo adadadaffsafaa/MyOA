@@ -156,5 +156,13 @@ namespace JC.Core.Interfaces
         /// <param name="updater">更新人</param>
         /// <returns></returns>
         Task<bool> CancelCheckAsync(string id, string updater);
+
+        /// <summary>
+        /// 是否收费
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <param name="updater">更新人</param>
+        /// <returns></returns>
+        Task<bool> ChargeAsync(BasicInformationUpdateDto dto);
     }
 }

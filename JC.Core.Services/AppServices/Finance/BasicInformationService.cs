@@ -549,7 +549,8 @@ namespace JC.Core.Services.AppServices
                 Creator = x.Creator,
                 Updater = x.Updater,
                 UpdateTime = x.UpdateTime,
-                IsDeleted = x.IsDeleted
+                IsDeleted = x.IsDeleted,
+                ChargeStatus = x.ChargeStatus
             });
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
@@ -2161,6 +2162,28 @@ namespace JC.Core.Services.AppServices
             }
 
             return query;
+        }
+
+        public async Task<bool> ChargeAsync(BasicInformationUpdateDto dto)
+        {
+            var entity = _context.BasicInformation.FirstOrDefault(u => u.Id == dto.Id);
+            entity.ChargeStatus = dto.ChargeStatus;
+            entity.UpdateTime = dto.UpdateTime;
+            entity.Updater = dto.Updater;
+            if (!string.IsNullOrEmpty(dto.ChargeDescriptionText))
+            {
+                if (string.IsNullOrEmpty(entity.ChargeDescription))
+                {
+                    entity.ChargeDescription =  dto.ChargeDescriptionText + "【在" + entity.UpdateTime + "时刻，" + entity.Updater + "更改改了收费状态】";
+                }
+                else
+                {
+                    entity.ChargeDescription = entity.ChargeDescription + "\r\n" + dto.ChargeDescriptionText + "【在" + entity.UpdateTime + "时刻，" + entity.Updater + "更改改了收费状态】";
+                }
+               
+            }
+            
+            return await _context.SaveChangesAsync() > 0;
         }
     }
 }

@@ -327,5 +327,15 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("新装回款旧内容")]
         public string InstallPayOldContent { get; set; }
+
+        /// <summary>
+        /// 收费状态【收费、不收费】
+        /// </summary>
+        public string ChargeStatus { get; set; } = "收费";
+
+        /// <summary>
+        /// 收费说明
+        /// </summary>
+        public string ChargeDescription { get; set; }
     }
 }

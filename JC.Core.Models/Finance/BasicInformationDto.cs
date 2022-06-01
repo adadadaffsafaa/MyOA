@@ -310,5 +310,15 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "是否删除")]
         public Boolean IsDeleted { get; set; }
+
+        /// <summary>
+        /// 收费状态【收费、不收费】
+        /// </summary>
+        public string ChargeStatus { get; set; }
+
+        /// <summary>
+        /// 收费说明
+        /// </summary>
+        public string ChargeDescription { get; set; }
     }
 }
