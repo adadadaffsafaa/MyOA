@@ -36,7 +36,7 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
-        ///分页列表 
+        /// 分页列表
         /// </summary>
         /// <param name="filters">条件过滤</param>
         /// <returns></returns>
@@ -61,6 +61,19 @@ namespace JC.Core.Services.AppServices
                 pagesize = filters.rows
             };
 
+        }
+
+        /// <summary>
+        /// 添加
+        /// </summary>
+        /// <param name="customerArchives">添加数据</param>
+        /// <returns></returns>
+        public async Task<string> AddAsync(CustomerArchivesAddDto customerArchives)
+        {
+            var entity = _mapper.Map<CustomerArchivesAddDto, CustomerArchivesEntity>(customerArchives);
+            _context.CustomerArchives.Add(entity);
+
+            return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
         }
     }
 }

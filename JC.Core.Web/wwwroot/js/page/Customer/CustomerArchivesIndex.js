@@ -1,4 +1,26 @@
-﻿$(document).ready(function () {
+﻿var addRight = $("#AddRight").val();
+
+if (addRight == "'False'") {
+    $("#btnAdd").hide();
+}
+
+function addModel() {
+    parent.layer.open({
+        title: "添加",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/CustomerArchives/Add'],
+        shadeClose: true,
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        },
+    });
+}
+
+$(document).ready(function () {
     var config = {
         title: '列表',
         shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略

@@ -238,6 +238,18 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/CustomerArchivesIndex.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/CustomerArchivesIndex.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Customer/CustomerArchives.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/CustomerArchives.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",

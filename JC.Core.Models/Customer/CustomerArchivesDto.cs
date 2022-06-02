@@ -1,5 +1,4 @@
 ﻿using System;
-using System.ComponentModel.DataAnnotations;
 
 namespace JC.Core.Models
 {
@@ -23,8 +22,12 @@ namespace JC.Core.Models
         /// <summary>
         /// 创建日期
         /// </summary>
-        [Display(Name = "创建日期")]
         public DateTime CreateDateTime { get; set; }
+
+        /// <summary>
+        /// 主键
+        /// </summary>
+        public String Id { get; set; }
 
     }
 }

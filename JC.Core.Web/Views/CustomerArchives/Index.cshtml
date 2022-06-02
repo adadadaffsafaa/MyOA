@@ -15,14 +15,19 @@
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content">
+            <div class="tool-div">
+                <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="/images/tianjia.png">&nbsp;添加</button>
+            </div>
             <div class="mb15"></div>
             <div class="jqGrid_wrapper">
                 <table id="table_list"></table>
                 <div id="pager_list"></div>
             </div>
+            <input id="AddRight" name="AddRight" hidden="hidden" value="'@ViewBag.AddRight'" />
         </div>
     </div>
 </div>
+
 
 @section scripts
 {

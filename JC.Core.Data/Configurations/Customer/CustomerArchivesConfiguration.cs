@@ -14,6 +14,18 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.IsDeleted).IsRequired();
             builder.Property(e => e.MemberShipGroup).IsRequired();
             builder.Property(e => e.CustomerUnit).IsRequired();
+            builder.Property(e => e.CustomerType).IsRequired();
+            builder.Property(e => e.Principal).IsRequired();
+            builder.Property(e => e.PrincipalPhone).IsRequired();
+            builder.Property(e => e.PrincipalId).IsRequired();
+            builder.Property(e => e.FirstSignatory).IsRequired();
+            builder.Property(e => e.FirstSignatoryId).IsRequired();
+            builder.Property(e => e.BelongingBusinessId).IsRequired();
+            builder.Property(e => e.BelongingBusiness).IsRequired();
+            builder.Property(e => e.ModifiedContents).IsRequired();
+            builder.Property(e => e.Updater).IsRequired();
+            builder.Property(e => e.UpdateTime).IsRequired();
+            builder.Property(e => e.Creator).IsRequired();
 
         }
     }

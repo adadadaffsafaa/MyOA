@@ -29,7 +29,7 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("客户类型")]
         [MaxLength(20)]
-        public string CostomerType { get; set; }
+        public string CustomerType { get; set; }
 
         /// <summary>
         /// 负责人
