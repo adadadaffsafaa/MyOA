@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using JC.Core.Data;
+using JC.Core.Data.Entity;
 using JC.Core.Infrastructure;
 using JC.Core.Interfaces;
 using JC.Core.Models;
@@ -33,6 +34,12 @@ namespace JC.Core.Services.AppServices
             _dataCacheService = dataCacheService;
             _commissionService = commissionService;
         }
+
+        /// <summary>
+        ///分页列表 
+        /// </summary>
+        /// <param name="filters">条件过滤</param>
+        /// <returns></returns>
         public async Task<PagedResult<CustomerArchivesDto>> SearchAsync(CustomerArchivesFilters filters)
         {
             var query = _context.CustomerArchives.Where(item => !item.IsDeleted);
@@ -44,9 +51,7 @@ namespace JC.Core.Services.AppServices
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
-
-
-
+            querySelect = querySelect.Skip(skip).Take(filters.rows);
 
             return new PagedResult<CustomerArchivesDto>
             {
