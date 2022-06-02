@@ -1504,7 +1504,7 @@ namespace JC.Core.Services.AppServices.Install
         /// 新装结单--安装模式为移装、平移、安装、对接+新安装、对接的数据，添加到基础资料表
         /// </summary>
         /// <returns></returns>
-        public async Task AddDateToBasicInformation(string username, InstallEntity entity, CKSIMInfoEntity CKSIMInfo, string authorizer)
+        public async Task AddDateToBasicInformation(string username, InstallEntity entity, CKSIMInfoEntity CKSIMInfo, InstallCKSIMInfoDto installCKSIMInfoDto )
         {
             var basicInformationEntity = await _context.BasicInformation.OrderByDescending(u => u.CreateDateTime).FirstOrDefaultAsync(u => !u.IsDeleted && u.CostomerUnit == entity.Costomerunit);
             string firstSignerId = null; //第一签约人ID
@@ -1545,6 +1545,7 @@ namespace JC.Core.Services.AppServices.Install
 
             BasicInformationAddDto basicInformationAddDto = new BasicInformationAddDto
             {
+                Id = installCKSIMInfoDto.BasicInformationId,
                 Creator = username,
                 InstallId = entity.Id,
                 CKSIMInfoId = CKSIMInfo.Id,
@@ -1578,7 +1579,7 @@ namespace JC.Core.Services.AppServices.Install
                 ContactMode = null,
                 MarketFee = null,
                 IsRead = false,
-                Remarks = string.IsNullOrEmpty(authorizer) ? "" : authorizer + "已授权",
+                Remarks = string.IsNullOrEmpty(installCKSIMInfoDto.Authorizer) ? "" : installCKSIMInfoDto.Authorizer + "已授权",
                 InstallationMode = entity.InstallationMode,//安装模式
                 ServiceFee = entity.ServiceFee,//服务费
                 ServiceFeeUnit = entity.ServiceFeeUnit,//服务费单位
@@ -1588,14 +1589,13 @@ namespace JC.Core.Services.AppServices.Install
                 IsOnAccount = true,//是否挂账
             };
 
-            string id = string.Empty;
             var basicInformation = _mapper.Map<BasicInformationAddDto, BasicInformationEntity>(basicInformationAddDto);
             _context.BasicInformation.Add(basicInformation);
-            id = basicInformation.Id;
-            if (!string.IsNullOrEmpty(id) && basicInformation.IsOnAccount)
+            if (basicInformation.IsOnAccount)
             {
                 InstallAccountAddDto installAccountAddDto = new InstallAccountAddDto
                 {
+                    Id = installCKSIMInfoDto.InstallAccountId,
                     Creator = username,
                     BasicInformationId = basicInformation.Id,
                     InstallId = basicInformation.InstallId,
@@ -1635,10 +1635,10 @@ namespace JC.Core.Services.AppServices.Install
         /// <param name="id">主键</param>
         /// /// <param name="username">用户名</param>
         /// <returns></returns>
-        public async Task<bool> ExamineAsync(InstallCKSIMInfoDto dto, string id, string username)
+        public async Task<bool> ExamineAsync(InstallCKSIMInfoDto dto, string username)
         {
             var boolFlag = false;
-            var data = await _context.CKSIMInfo.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+            var data = await _context.CKSIMInfo.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.Id);
             using (var transaction = _context.Database.BeginTransaction())
             {
                 try
@@ -1671,7 +1671,7 @@ namespace JC.Core.Services.AppServices.Install
                     //本来只有安装单进入基础资料表
                     //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
                     if (installdata.InstallationMode == "移装" || installdata.InstallationMode == "平移" || installdata.InstallationMode == "安装" || installdata.InstallationMode == "对接+新安装" || installdata.InstallationMode == "对接")
-                        await AddDateToBasicInformation(username, installdata, data,dto.Authorizer);
+                        await AddDateToBasicInformation(username, installdata, data, dto);
                     else
                         await AddFinanceOtherTasks(username, installdata, data);
                     boolFlag = await _context.SaveChangesAsync() > 0;

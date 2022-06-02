@@ -715,6 +715,10 @@ namespace JC.Core.Models
 		[Display(Name = "授权人")]
 		public string Authorizer { get; set; }
 
+		public string BasicInformationId { get; set; } = Guid.NewGuid().ToString("N");//基础资料Id
+
+		public string InstallAccountId { get; set; } = Guid.NewGuid().ToString("N");//新装入账Id
+
 	}
 
 	public class InstallCKSIMInfoDtoComparer : IEqualityComparer<InstallCKSIMInfoDto>

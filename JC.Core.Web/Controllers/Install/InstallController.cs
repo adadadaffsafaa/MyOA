@@ -435,10 +435,10 @@ namespace JC.Core.Web.Controllers
         [HttpPost]
         [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
         [Description("安装单跟进-审核")]
-        public async Task<IActionResult> Examine(InstallCKSIMInfoDto dto, string id)
+        public async Task<IActionResult> Examine(InstallCKSIMInfoDto dto)
         {
             var username = User.Identity.GetLoginUserName();
-            var flag = await _InstallService.ExamineAsync(dto, id, username).ConfigureAwait(false);
+            var flag = await _InstallService.ExamineAsync(dto,username).ConfigureAwait(false);
            
             return flag ? Json("yes") : Json("no");
         }
