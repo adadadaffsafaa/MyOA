@@ -17,6 +17,9 @@
         <div class="ibox-content">
             <div class="tool-div">
                 <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="/images/tianjia.png">&nbsp;添加</button>
+                <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                    <i class="fa fa-dedent"></i><span class="bold">删除</span>
+                </button>
             </div>
             <div class="mb15"></div>
             <div class="jqGrid_wrapper">
@@ -24,6 +27,7 @@
                 <div id="pager_list"></div>
             </div>
             <input id="AddRight" name="AddRight" hidden="hidden" value="'@ViewBag.AddRight'" />
+            <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
         </div>
     </div>
 </div>

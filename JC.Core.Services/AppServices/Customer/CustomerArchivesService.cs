@@ -9,6 +9,7 @@ using JctsSafe.Core.Infrastructure.Utilities;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -47,6 +48,7 @@ namespace JC.Core.Services.AppServices
             {
                 CustomerUnit = x.CustomerUnit,
                 MemberShipGroup = x.MemberShipGroup,
+                Id = x.Id,
             });
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
@@ -75,5 +77,31 @@ namespace JC.Core.Services.AppServices
 
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
         }
+
+        /// <summary>
+        /// 逻辑删除
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="updater">用户信息</param>
+        /// <returns></returns>
+        public async Task<bool> DeleteAsync(IEnumerable<string> ids, string updater)
+        {
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var cust = _context.CustomerArchives;
+                var entities = await cust.Where(item => ids.Contains(item.Id)).ToListAsync();
+                entities.ForEach(item =>
+                {
+                    item.IsDeleted = true;
+                    item.Updater = updater;
+                    item.UpdateTime = DateTime.Now;
+                });
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+            return boolFlag;
+        }
+
     }
 }

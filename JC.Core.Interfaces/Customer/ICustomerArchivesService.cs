@@ -2,6 +2,7 @@
 using JC.Core.Models;
 using JC.Core.Models.Filters;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces
@@ -22,5 +23,13 @@ namespace JC.Core.Interfaces
         /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
         Task<PagedResult<CustomerArchivesDto>> SearchAsync(CustomerArchivesFilters filters);
+
+        /// <summary>
+        /// 批量删除
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <param name="updater">更新人</param>
+        /// <returns></returns>
+        Task<bool> DeleteAsync(IEnumerable<string> ids, string updater);
     }
 }

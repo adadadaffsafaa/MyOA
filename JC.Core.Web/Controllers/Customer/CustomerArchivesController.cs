@@ -3,8 +3,10 @@ using JC.Core.Interfaces;
 using JC.Core.Models;
 using JC.Core.Models.Filters;
 using JC.Core.Web.Filters;
+using JC.Core.Web.Models;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
 
@@ -29,9 +31,11 @@ namespace JC.Core.Web.Controllers.Customer
         public IActionResult Index()
         {
             var userid = User.Identity.GetLoginUserId();
-            var addRight = _userService.HasRightAsync(userid, "/BasicInformation/Add").Result;
+            var addRight = _userService.HasRightAsync(userid, "/CustomerArchives/Add").Result;
+            var deleteRight = _userService.HasRightAsync(userid, "/CustomerArchives/Delete").Result;
 
             @ViewBag.AddRight = addRight;
+            @ViewBag.DeleteRight = deleteRight;
 
             return View();
         }
@@ -76,6 +80,22 @@ namespace JC.Core.Web.Controllers.Customer
                     return Json(result);
             }
             return View(dto);
+        }
+
+        /// <summary>
+        /// 删除
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        [Description("基础资料控制器-删除")]
+        public async Task<IActionResult> Delete([FromBody] List<string> ids)
+        {
+            var result = new JsonResultModel<bool>();
+            if (ids.AnyOne())
+            {
+                result.flag = await _customerarchivesService.DeleteAsync(ids, User.Identity.Name).ConfigureAwait(false);
+            }
+            return Json(result);
         }
 
     }

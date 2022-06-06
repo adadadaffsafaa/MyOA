@@ -21,13 +21,13 @@ namespace JC.Core.Models
         /// 是否删除
         /// </summary>
         [Display(Name = "是否删除")]
-        public Boolean IsDeleted { get; set; }
+        public Boolean IsDeleted { get; set; } = false;
 
         /// <summary>
         /// 创建日期
         /// </summary>
         [Display(Name = "创建日期")]
-        public DateTime CreateDateTime { get; set; }
+        public DateTime CreateDateTime { get; set; } = DateTime.Now;
 
         /// <summary>
         /// 主键
