@@ -10,23 +10,24 @@ namespace JC.Core.Data.Configurations.Customer
         {
             builder.HasKey(e => e.Id);
             builder.Property(e => e.Id).HasMaxLength(36).ValueGeneratedNever();
-            builder.Property(e => e.CreateDateTime).IsRequired();
+            builder.Property(e => e.CreateDateTime);
             builder.Property(e => e.IsDeleted).IsRequired();
-            builder.Property(e => e.MemberShipGroup).IsRequired();
-            builder.Property(e => e.CustomerUnit).IsRequired();
-            builder.Property(e => e.CustomerType).IsRequired();
-            builder.Property(e => e.Principal).IsRequired();
-            builder.Property(e => e.PrincipalPhone).IsRequired();
-            builder.Property(e => e.PrincipalId).IsRequired();
-            builder.Property(e => e.FirstSignatory).IsRequired();
-            builder.Property(e => e.FirstSignatoryId).IsRequired();
-            builder.Property(e => e.BelongingBusinessId).IsRequired();
-            builder.Property(e => e.BelongingBusiness).IsRequired();
-            builder.Property(e => e.ModifiedContents).IsRequired();
-            builder.Property(e => e.Updater).IsRequired();
-            builder.Property(e => e.UpdateTime).IsRequired();
-            builder.Property(e => e.Creator).IsRequired();
-
+            builder.Property(e => e.MemberShipGroup);
+            builder.Property(e => e.CustomerUnit);
+            builder.Property(e => e.CustomerType);
+            builder.Property(e => e.Principal);
+            builder.Property(e => e.PrincipalPhone);
+            builder.Property(e => e.PrincipalId);
+            builder.Property(e => e.PrincipalDuty);
+            builder.Property(e => e.FirstSignatory);
+            builder.Property(e => e.FirstSignatoryId);
+            builder.Property(e => e.FirstSignTime);
+            builder.Property(e => e.BelongingBusinessId);
+            builder.Property(e => e.BelongingBusiness);
+            builder.Property(e => e.ModifiedContents);
+            builder.Property(e => e.Updater);
+            builder.Property(e => e.UpdateTime);
+            builder.Property(e => e.Creator);
         }
     }
 }

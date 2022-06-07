@@ -31,7 +31,7 @@ namespace JC.Core.Data.Entity
         /// <summary>
         /// 负责人
         /// </summary>
-        [Description("负责人")]
+        [Description("负责人姓名")]
         public string Principal { get; set; }
 
         /// <summary>
@@ -50,7 +50,7 @@ namespace JC.Core.Data.Entity
         /// 负责人职务
         /// </summary>
         [Description("负责人职务")]
-        public string Principalduty { get; set; }
+        public string PrincipalDuty { get; set; }
 
         /// <summary>
         /// 第一签约人
@@ -81,6 +81,12 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("变更内容")]
         public string ModifiedContents { get; set; }
+
+        /// <summary>
+        /// 第一签约时间
+        /// </summary>
+        [Description("第一签约时间")]
+        public DateTime FirstSignTime { get; set; }
 
     }
 }

@@ -6,6 +6,7 @@ using JC.Core.Web.Filters;
 using JC.Core.Web.Models;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
@@ -33,7 +34,9 @@ namespace JC.Core.Web.Controllers.Customer
             var userid = User.Identity.GetLoginUserId();
             var addRight = _userService.HasRightAsync(userid, "/CustomerArchives/Add").Result;
             var deleteRight = _userService.HasRightAsync(userid, "/CustomerArchives/Delete").Result;
+            var editRight = _userService.HasRightAsync(userid, "/CustomerArchives/Edit").Result;
 
+            @ViewBag.EditRight = editRight;
             @ViewBag.AddRight = addRight;
             @ViewBag.DeleteRight = deleteRight;
 
@@ -98,5 +101,36 @@ namespace JC.Core.Web.Controllers.Customer
             return Json(result);
         }
 
+        /// <summary>
+        /// 编辑
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<IActionResult> Edit(string id)
+        {
+            var dto = await _customerarchivesService.FindAsync(id).ConfigureAwait(false);
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 编辑保存
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Description("客户档案-编辑保存")]
+        public async Task<IActionResult> Edit(CustomerArchivesUpdateDto dto)
+        {
+            if (ModelState.IsValid)
+            {
+                dto.Updater = User.Identity.Name;
+                dto.UpdateTime = DateTime.Now;
+                var result = await _customerarchivesService.UpdateAsync(dto).ConfigureAwait(false);
+                if (result)
+                    return Json(result);
+            }
+            return View(dto);
+        }
     }
 }

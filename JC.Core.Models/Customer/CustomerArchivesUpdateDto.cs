@@ -1,0 +1,118 @@
+﻿using System;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+
+namespace JC.Core.Models
+{
+    public class CustomerArchivesUpdateDto
+    {
+        /// <summary>
+        /// 客户单位
+        /// </summary>
+        [Display(Name = "客户单位")]
+        public string CustomerUnit { get; set; }
+
+        /// <summary>
+        /// 所属集团
+        /// </summary>
+        [Display(Name = "所属集团")]
+        public string MemberShipGroup { get; set; }
+
+        /// <summary>
+        /// 客户类型
+        /// </summary>
+        [Display(Name = "客户类型")]
+        public string CustomerType { get; set; }
+
+        /// <summary>
+        /// 负责人
+        /// </summary>
+        [Display(Name = "负责人姓名")]
+        public string Principal { get; set; }
+
+        /// <summary>
+        /// 负责人电话
+        /// </summary>
+        [Display(Name = "负责人电话")]
+        public string PrincipalPhone { get; set; }
+
+        /// <summary>
+        /// 负责人Id
+        /// </summary>
+        [Display(Name = "负责人Id")]
+        public string PrincipalId { get; set; }
+
+        /// <summary>
+        /// 负责人职务
+        /// </summary>
+        [Display(Name = "负责人职务")]
+        public string PrincipalDuty { get; set; }
+
+        /// <summary>
+        /// 第一签约人
+        /// </summary>
+        [Display(Name = "第一签约人")]
+        public string FirstSignatory { get; set; }
+
+        /// <summary>
+        /// 第一签约人Id
+        /// </summary>
+        [Display(Name = "第一签约人Id")]
+        public string FirstSignatoryId { get; set; }
+
+        /// <summary>
+        /// 所属业务员Id
+        /// </summary>
+        [Display(Name = "所属业务员Id")]
+        public string BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 所属业务员
+        /// </summary>
+        [Display(Name = "所属业务员")]
+        public string BelongingBusiness { get; set; }
+
+        /// <summary>
+        /// 变更内容
+        /// </summary>
+        [Display(Name = "变更内容")]
+        public string ModifiedContents { get; set; }
+
+        /// <summary>
+        /// 第一签约时间
+        /// </summary>
+        [Display(Name = "第一签约时间")]
+        public DateTime FirstSignTime { get; set; }
+
+        /// <summary>
+        /// 是否删除
+        /// </summary>
+        [Display(Name = "是否删除")]
+        public Boolean IsDeleted { get; set; } = false;
+
+        /// <summary>
+        /// 创建日期
+        /// </summary>
+        [Display(Name = "创建日期")]
+        public DateTime CreateDateTime { get; set; } = DateTime.Now;
+
+        /// <summary>
+        /// 主键
+        /// </summary>
+        [Display(Name = "主键")]
+        public String Id { get; set; } = Guid.NewGuid().ToString("N");
+
+        /// <summary>
+        /// 更新人
+        /// </summary>
+        [Display(Name = "更新人")]
+        public String Updater { get; set; }
+
+        /// <summary>
+        /// 更新时间
+        /// </summary>
+        [Display(Name = "更新时间")]
+        public DateTime UpdateTime { get; set; }
+
+    }
+}

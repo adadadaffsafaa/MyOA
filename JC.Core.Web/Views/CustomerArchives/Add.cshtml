@@ -32,6 +32,57 @@
                         </div>
                     </div>
                 </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerType)</label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.CustomerType, new { @class = "form-control", placeholder = "客户类型" })
+                            @Html.ValidationMessageFor(m => m.CustomerType)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Principal)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.Principal, new { @class = "form-control", placeholder = "负责人姓名" })
+                            @Html.ValidationMessageFor(m => m.Principal)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PrincipalPhone)</label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.PrincipalPhone, new { @class = "form-control", placeholder = "负责人电话" })
+                            @Html.ValidationMessageFor(m => m.PrincipalPhone)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PrincipalDuty)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.PrincipalDuty, new { @class = "form-control", placeholder = "负责人职务" })
+                            @Html.ValidationMessageFor(m => m.PrincipalDuty)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSignatory)</label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.FirstSignatory, new { @class = "form-control", placeholder = "第一签约人" })
+                            @Html.ValidationMessageFor(m => m.FirstSignatory)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSignTime)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.FirstSignTime, new { @class = "form-control", placeholder = "负责人职务" })
+                            @Html.ValidationMessageFor(m => m.FirstSignTime)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.BelongingBusiness, new { @class = "form-control", placeholder = "所属业务员" })
+                            @Html.ValidationMessageFor(m => m.BelongingBusiness)
+                        </div>
+                    </div>
+                </div>
                 <div style="margin-bottom:165px;"></div>
                 <div class="box_btm" style="margin-top:100px">
                     <button class="btn btn-info" type="button" id="btnAddSave"><i class="fa fa-floppy-o"></i>保 存</button>
@@ -41,6 +92,7 @@
         </div>
     </div>
 </div>
+
 @section styles{
     <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
 }
@@ -59,10 +111,4 @@
         <script src="~/js/base.min.js" asp-append-version="true"></script>
         <script src="~/js/page/Customer/CustomerArchives.min.js" asp-append-version="true"></script>
     </environment>
-    <script>
-        $("#FirstSigningTime").on("change", function (e) {
-            var firstSigningTime = $(this).val();
-            $("#NextTimePayDate").val(firstSigningTime);
-        });
-    </script>
 }

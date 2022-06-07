@@ -5,8 +5,6 @@ using JC.Core.Infrastructure;
 using JC.Core.Interfaces;
 using JC.Core.Models;
 using JC.Core.Models.Filters;
-using JctsSafe.Core.Infrastructure.Utilities;
-using log4net;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -43,13 +41,20 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<PagedResult<CustomerArchivesDto>> SearchAsync(CustomerArchivesFilters filters)
         {
-            var query = _context.CustomerArchives.Where(item => !item.IsDeleted);
-            var querySelect = query.Select(x => new CustomerArchivesDto
-            {
-                CustomerUnit = x.CustomerUnit,
-                MemberShipGroup = x.MemberShipGroup,
-                Id = x.Id,
-            });
+                var query = _context.CustomerArchives.Where(item => !item.IsDeleted);
+                var querySelect = query.Select(x => new CustomerArchivesDto
+                {
+                    CustomerUnit = x.CustomerUnit,
+                    MemberShipGroup = x.MemberShipGroup,
+                    CustomerType = x.CustomerType,
+                    Principal = x.Principal,
+                    PrincipalDuty = x.PrincipalDuty,
+                    PrincipalPhone = x.PrincipalPhone,
+                    FirstSignatory = x.FirstSignatory,
+                    FirstSignTime = x.FirstSignTime,
+                    BelongingBusiness = x.BelongingBusiness,
+                    Id = x.Id,
+                });
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
@@ -103,5 +108,40 @@ namespace JC.Core.Services.AppServices
             return boolFlag;
         }
 
+        /// <summary>
+        /// 编辑
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<CustomerArchivesUpdateDto> FindAsync(string id)
+        {
+            var entity = await _context.CustomerArchives.FirstOrDefaultAsync(u => u.Id == id);
+            var dto = _mapper.Map<CustomerArchivesEntity, CustomerArchivesUpdateDto>(entity);
+            return dto;
+        }
+
+        /// <summary>
+        /// 编辑储存
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public async Task<bool> UpdateAsync(CustomerArchivesUpdateDto dto)
+        {
+            var entity = _context.CustomerArchives.FirstOrDefault(u => u.Id == dto.Id);
+            entity.CustomerUnit = dto.CustomerUnit;
+            entity.CustomerType = dto.CustomerType;
+            entity.MemberShipGroup = dto.MemberShipGroup;
+            entity.PrincipalPhone = dto.PrincipalPhone;
+            entity.PrincipalDuty = dto.PrincipalDuty;
+            entity.Principal = dto.Principal;
+            entity.FirstSignatory = dto.FirstSignatory;
+            entity.BelongingBusiness = dto.BelongingBusiness;
+            entity.FirstSignTime = dto.FirstSignTime;
+            entity.Updater = dto.Updater;
+            entity.UpdateTime = dto.UpdateTime;
+            entity.IsDeleted = dto.IsDeleted;
+
+            return await _context.SaveChangesAsync() > 0;
+        }
     }
 }
