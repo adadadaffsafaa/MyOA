@@ -14,5 +14,30 @@ namespace JC.Core.Models.Filters
         /// 所属集团
         /// </summary>
         public string MemberShipGroup { get; set; }
+
+        /// <summary>
+        /// 客户类型
+        /// </summary>
+        public string CustomerType { get; set; }
+
+        /// <summary>
+        /// 所属业务员
+        /// </summary>
+        public string BelongingBusiness { get; set; }
+
+        /// <summary>
+        /// 第一签约人
+        /// </summary>
+        public string FirstSignatory { get; set; }
+        
+        /// <summary>
+        /// 第一签约时间开始
+        /// </summary>
+        public DateTime? StartFirstSignTime { get; set; }
+
+        /// <summary>
+        /// 第一签约时间截至
+        /// </summary>
+        public DateTime? EndFirstSignTime { get; set; }
     }
 }

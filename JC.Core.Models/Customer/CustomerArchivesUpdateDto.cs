@@ -82,7 +82,7 @@ namespace JC.Core.Models
         /// 第一签约时间
         /// </summary>
         [Display(Name = "第一签约时间")]
-        public DateTime FirstSignTime { get; set; }
+        public DateTime? FirstSignTime { get; set; }
 
         /// <summary>
         /// 是否删除

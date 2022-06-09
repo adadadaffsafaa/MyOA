@@ -59,7 +59,9 @@ function CustomerArchivesAdd() {
         type: "POST",
         data: $('#FromAddCustomerArchives').serialize(),
         success: function (result) {
-            if (result != null) {
+            if (result == "contain") {
+                layer.msg("该客户单位已存在，不允许再次提交保存");
+            } else if (result != null) {
                 parent.layer.msg('添加成功！');
                 var index = parent.layer.getFrameIndex(window.name);
                 parent.layer.close(index);
@@ -131,27 +133,6 @@ $("#btnSave").click(function () {
                 parent.layer.msg('保存成功！');
                 var index = parent.layer.getFrameIndex(window.name);
                 parent.layer.close(index);
-            } else {
-                parent.layer.msg('保存失败！');
-            }
-        },
-    });
-    parent.layer.closeAll();
-});
-
-$("#btnSaveCheck").click(function () {
-    $.ajax({
-        url: '/CustomerArchives/Edit',
-        dataType: "json",
-        async: true,
-        type: "POST",
-        data: $('#FromCustomerArchives').serialize(),
-        success: function (result) {
-            if (result) {
-                parent.layer.msg('保存成功！');
-                common.FormDisable(true);
-               
-
             } else {
                 parent.layer.msg('保存失败！');
             }

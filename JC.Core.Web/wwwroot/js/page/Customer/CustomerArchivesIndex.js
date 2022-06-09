@@ -10,6 +10,77 @@ if (deleteRight == "'False'") {
     $("#btnDel").hide();
 }
 
+$('#StartFirstSignTime').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#EndFirstSignTime').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#CustomerType').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypesCustomer?a=客户类型',
+        dataType: 'json'
+    }
+});
+
+$("#CustomerType").on("change", function (e) {
+    var customerType = $(this).val();
+    if (customerType != "" && customerType != null) {
+        $("#CustomerTypeName").val($("#CustomerType").select2("data")[0].text);
+    }
+    else {
+        $("#CustomerTypeName").val("");
+    }
+});
+
+$('#MemberShipGroup').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypesCustomer?a=所属集团',
+        dataType: 'json'
+    }
+});
+
+$("#MemberShipGroup").on("change", function (e) {
+    var memberShipGroup = $(this).val();
+    if (memberShipGroup != "" && memberShipGroup != null) {
+        $("#MemberShipGroupName").val($("#MemberShipGroup").select2("data")[0].text);
+    }
+    else {
+        $("#MemberShipGroup").val("");
+    }
+});
+
+$("#Select").click(function (e) {
+    if ($("#SelectDiv").attr("style") == "display: none;") {
+        $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
+    } else {
+        $("#table_list").setGridHeight($(window).height() * 0.7);
+    }
+    $("#SelectDiv").toggle();
+});
+
 function editModel(id) {
     if (id != null) {
         parent.layer.open({
@@ -47,6 +118,20 @@ function addModel() {
 
 function delData() {
     XPage.DelData("/CustomerArchives/Delete");
+}
+
+function searchData() {
+    var json = {
+        CustomerUnit: $("#CustomerUnit").val(),
+        CustomerType: $("#CustomerTypeName").val(),
+        MemberShipGroup: $("#MemberShipGroupName").val(),
+        BelongingBusiness: $("#BelongingBusiness").val(),
+        FirstSignatory: $("#FirstSignatory").val(),
+        StartFirstSignTime: $("#StartFirstSignTime").val(),
+        EndFirstSignTime: $("#EndFirstSignTime").val(),
+    };
+    XPage.Search(json);
+    document.getElementById("Select").click();
 }
 
 $(document).ready(function () {
@@ -94,6 +179,7 @@ $(document).ready(function () {
     };
     JucheapGrid.Load(config);
 
+    $("#btnSearch").bind("click", searchData);
     $("#table_list").setGridHeight($(window).height() * 0.7);
     //冻结列
     $("#table_list").jqGrid('setFrozenColumns');

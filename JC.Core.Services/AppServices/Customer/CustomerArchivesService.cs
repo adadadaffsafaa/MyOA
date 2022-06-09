@@ -2,6 +2,7 @@
 using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces;
 using JC.Core.Models;
 using JC.Core.Models.Filters;
@@ -41,7 +42,8 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<PagedResult<CustomerArchivesDto>> SearchAsync(CustomerArchivesFilters filters)
         {
-                var query = _context.CustomerArchives.Where(item => !item.IsDeleted);
+            IQueryable<CustomerArchivesEntity> query =QueryBasicinformation (filters);
+
                 var querySelect = query.Select(x => new CustomerArchivesDto
                 {
                     CustomerUnit = x.CustomerUnit,
@@ -77,6 +79,10 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<string> AddAsync(CustomerArchivesAddDto customerArchives)
         {
+            if (_context.CustomerArchives.Any(u => !u.IsDeleted && u.CustomerUnit == customerArchives.CustomerUnit)) {
+                return "contain";
+            }
+
             var entity = _mapper.Map<CustomerArchivesAddDto, CustomerArchivesEntity>(customerArchives);
             _context.CustomerArchives.Add(entity);
 
@@ -142,6 +148,46 @@ namespace JC.Core.Services.AppServices
             entity.IsDeleted = dto.IsDeleted;
 
             return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 查询过滤
+        /// </summary>
+        /// <param name="filters">过滤类</param>
+        /// <returns></returns>
+        private IQueryable<CustomerArchivesEntity> QueryBasicinformation(CustomerArchivesFilters filters)
+        {
+            var query = _context.CustomerArchives.Where(item => !item.IsDeleted);
+
+            if (filters.CustomerUnit.IsNotBlank())
+            {
+                query = query.Where(x => x.CustomerUnit == filters.CustomerUnit);
+            }
+            if (filters.MemberShipGroup.IsNotBlank())
+            {
+                query = query.Where(x => x.MemberShipGroup == filters.MemberShipGroup);
+            }
+            if (filters.CustomerType.IsNotBlank())
+            {
+                query = query.Where(x => x.CustomerType == filters.CustomerType);
+            }
+            if (filters.BelongingBusiness.IsNotBlank())
+            {
+                query = query.Where(x => x.BelongingBusiness == filters.BelongingBusiness);
+            }
+            if (filters.FirstSignatory.IsNotBlank())
+            {
+                query = query.Where(x => x.FirstSignatory == filters.FirstSignatory);
+            }
+            if (filters.StartFirstSignTime != null)
+            {
+                query = query.Where(x => x.FirstSignTime.Value >= filters.StartFirstSignTime);
+            }
+            if (filters.EndFirstSignTime != null)
+            {
+                query = query.Where(x => x.FirstSignTime.Value <= filters.EndFirstSignTime);
+            }
+            return query;
         }
     }
 }

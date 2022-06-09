@@ -86,7 +86,7 @@ namespace JC.Core.Data.Entity
         /// 第一签约时间
         /// </summary>
         [Description("第一签约时间")]
-        public DateTime FirstSignTime { get; set; }
+        public DateTime? FirstSignTime { get; set; }
 
     }
 }

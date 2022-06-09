@@ -59,10 +59,68 @@
     <div class="ibox float-e-margins">
         <div class="ibox-content">
             <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
                 <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="/images/tianjia.png">&nbsp;添加</button>
                 <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
                     <i class="fa fa-dedent"></i><span class="bold">删除</span>
                 </button>
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right">
+                            客户全称
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="CustomerUnit" name="CustomerUnit" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            客户类型
+                        </td>
+                        <td>
+                            <select id="CustomerType" style="width:200px" name="CustomerType" class="form-control" placeholder=""></select>
+                            <input id="CustomerTypeName" name="CustomerTypeName" type="hidden" value="">
+                        </td>
+                        <td align="right">
+                            所属集团
+                        </td>
+                        <td>
+                            <select id="MemberShipGroup" style="width:200px" name="MemberShipGroup" class="form-control" placeholder=""></select>
+                            <input id="MemberShipGroupName" name="MemberShipGroupName" type="hidden" value="">
+                        </td>
+                        <td align="right">
+                            所属业务员
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="BelongingBusiness" name="CustomerUnit" type="text" class="input form-control" placeholder="" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right">
+                            第一签约人
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="FirstSignatory" name="CustomerUnit" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td>
+                            第一签约时间从
+                        </td>
+                        <td>
+                            <input id="StartFirstSignTime" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndFirstSignTime" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                    </tr>
+                </table>
             </div>
             <div class="mb15"></div>
             <div class="jqGrid_wrapper">
