@@ -168,6 +168,24 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Finance/InstallPaymentBackCheck.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Finance/InstallPaymentBackCheck.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Finance/Charge.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Finance/Charge.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Finance/BackCheck.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Finance/BackCheck.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Finance/InstallAccount.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
