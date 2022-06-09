@@ -1,4 +1,140 @@
-﻿$(document).ready(function () {
+﻿var addRight = $("#AddRight").val();
+var deleteRight = $("#DeleteRight").val();
+var editRight = $("#EditRight").val();
+
+if (addRight == "'False'") {
+    $("#btnAdd").hide();
+}
+
+if (deleteRight == "'False'") {
+    $("#btnDel").hide();
+}
+
+$('#StartFirstSignTime').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#EndFirstSignTime').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#CustomerType').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypesCustomer?a=客户类型',
+        dataType: 'json'
+    }
+});
+
+$("#CustomerType").on("change", function (e) {
+    var customerType = $(this).val();
+    if (customerType != "" && customerType != null) {
+        $("#CustomerTypeName").val($("#CustomerType").select2("data")[0].text);
+    }
+    else {
+        $("#CustomerTypeName").val("");
+    }
+});
+
+$('#MemberShipGroup').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypesCustomer?a=所属集团',
+        dataType: 'json'
+    }
+});
+
+$("#MemberShipGroup").on("change", function (e) {
+    var memberShipGroup = $(this).val();
+    if (memberShipGroup != "" && memberShipGroup != null) {
+        $("#MemberShipGroupName").val($("#MemberShipGroup").select2("data")[0].text);
+    }
+    else {
+        $("#MemberShipGroup").val("");
+    }
+});
+
+$("#Select").click(function (e) {
+    if ($("#SelectDiv").attr("style") == "display: none;") {
+        $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
+    } else {
+        $("#table_list").setGridHeight($(window).height() * 0.7);
+    }
+    $("#SelectDiv").toggle();
+});
+
+function editModel(id) {
+    if (id != null) {
+        parent.layer.open({
+            title: "编辑",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/CustomerArchives/edit?id=' + id],
+            area: ['90%', '95%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    } else {
+        parent.layer.alert("请选择要编辑的数据");
+    }
+}
+
+function addModel() {
+    parent.layer.open({
+        title: "添加",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/CustomerArchives/Add'],
+        shadeClose: true,
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        },
+    });
+}
+
+function delData() {
+    XPage.DelData("/CustomerArchives/Delete");
+}
+
+function searchData() {
+    var json = {
+        CustomerUnit: $("#CustomerUnit").val(),
+        CustomerType: $("#CustomerTypeName").val(),
+        MemberShipGroup: $("#MemberShipGroupName").val(),
+        BelongingBusiness: $("#BelongingBusiness").val(),
+        FirstSignatory: $("#FirstSignatory").val(),
+        StartFirstSignTime: $("#StartFirstSignTime").val(),
+        EndFirstSignTime: $("#EndFirstSignTime").val(),
+    };
+    XPage.Search(json);
+    document.getElementById("Select").click();
+}
+
+$(document).ready(function () {
     var config = {
         title: '列表',
         shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
@@ -6,15 +142,44 @@
         autoScroll: false,
         frozen: true,
         url: '/CustomerArchives/GetListWithPager',
-        colNames: ['客户单位', '所属集团'],
+        colNames: ['编辑','客户单位', '所属集团','客户类型','负责人联系方式','负责人职务','第一签约人','第一签约时间','所属业务员'],
         colModel: [
+            { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 120, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'memberShipGroup', index: 'memberShipGroup', width: 120, hidden: common.fieldVisible('MemberShipGroup') },
+            { name: 'customerType', index: 'customerType', width: 120, hidden: common.fieldVisible('CustomerType') },
+            { name: 'principalPhone', index: 'principalPhone', width: 120, hidden: common.fieldVisible('PrincipalPhone') },
+            { name: 'principalDuty', index: 'principalDuty', width: 120, hidden: common.fieldVisible('PrincipalDuty') },
+            { name: 'firstSignatory', index: 'firstSignatory', width: 120, hidden: common.fieldVisible('FirstSignatory') },
+            { name: 'firstSignTime', index: 'firstSignTime', width: 120, hidden: common.fieldVisible('FirstSignTime') },
+            { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
         ],
         gridComplete: function () {
+            var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
+            for (var i = 0; i < dataIDs.length; i++) {
+                var ids = dataIDs[i];
+                var id = ids.split("|");
+                var edit = "";
+                //更新行的值，rowid为行id。
+                //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
+                //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
+                jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
+                if (editRight == "'True'") {
+                    edit = "<div class=\"btnexit\" onclick=\"editModel('" + id[0] + "')\"></div>";
+                } else {
+                    $("#table_list").setGridParam().hideCol("Edit");
+                }
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Edit: edit });
+            }
+            var batchQueryId = $("#BatchQueryId").val();
+            $("#BatchQueryId").val("");
+            if (!common.isEmpty(batchQueryId))
+                common.NotFoundCarNums(batchQueryId);
         },
     };
     JucheapGrid.Load(config);
+
+    $("#btnSearch").bind("click", searchData);
     $("#table_list").setGridHeight($(window).height() * 0.7);
     //冻结列
     $("#table_list").jqGrid('setFrozenColumns');

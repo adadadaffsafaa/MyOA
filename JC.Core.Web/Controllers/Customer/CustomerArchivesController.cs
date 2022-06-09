@@ -1,7 +1,13 @@
-﻿using JC.Core.Interfaces;
+﻿using JC.Core.Infrastructure.Extentions;
+using JC.Core.Interfaces;
+using JC.Core.Models;
 using JC.Core.Models.Filters;
 using JC.Core.Web.Filters;
+using JC.Core.Web.Models;
+using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
 
@@ -10,10 +16,12 @@ namespace JC.Core.Web.Controllers.Customer
     public class CustomerArchivesController : Controller
     {
         private readonly ICustomerArchivesService _customerarchivesService;
+        private readonly IUserService _userService;
 
-        public CustomerArchivesController(ICustomerArchivesService customerArchivesService)
+        public CustomerArchivesController(ICustomerArchivesService customerArchivesService , IUserService userService)
         {
             _customerarchivesService = customerArchivesService;
+            _userService = userService;
         }
 
         /// <summary>
@@ -24,6 +32,13 @@ namespace JC.Core.Web.Controllers.Customer
         public IActionResult Index()
         {
             var userid = User.Identity.GetLoginUserId();
+            var addRight = _userService.HasRightAsync(userid, "/CustomerArchives/Add").Result;
+            var deleteRight = _userService.HasRightAsync(userid, "/CustomerArchives/Delete").Result;
+            var editRight = _userService.HasRightAsync(userid, "/CustomerArchives/Edit").Result;
+
+            @ViewBag.EditRight = editRight;
+            @ViewBag.AddRight = addRight;
+            @ViewBag.DeleteRight = deleteRight;
 
             return View();
         }
@@ -42,5 +57,80 @@ namespace JC.Core.Web.Controllers.Customer
             return Json(result);
         }
 
+        /// <summary>
+        /// 添加
+        /// </summary>
+        /// <returns></returns>
+        [Description("数据档案-添加")]
+        public IActionResult Add()
+        {
+            return View(new CustomerArchivesAddDto());
+        }
+
+        /// <summary>
+        /// 添加保存
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Description("数据档案--添加保存")]
+        public async Task<IActionResult> Add(CustomerArchivesAddDto dto)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = await _customerarchivesService.AddAsync(dto).ConfigureAwait(false);
+                if (result.IsNotBlank())
+                    return Json(result);
+            }
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 删除
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        [Description("基础资料控制器-删除")]
+        public async Task<IActionResult> Delete([FromBody] List<string> ids)
+        {
+            var result = new JsonResultModel<bool>();
+            if (ids.AnyOne())
+            {
+                result.flag = await _customerarchivesService.DeleteAsync(ids, User.Identity.Name).ConfigureAwait(false);
+            }
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 编辑
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<IActionResult> Edit(string id)
+        {
+            var dto = await _customerarchivesService.FindAsync(id).ConfigureAwait(false);
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 编辑保存
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Description("客户档案-编辑保存")]
+        public async Task<IActionResult> Edit(CustomerArchivesUpdateDto dto)
+        {
+            if (ModelState.IsValid)
+            {
+                dto.Updater = User.Identity.Name;
+                dto.UpdateTime = DateTime.Now;
+                var result = await _customerarchivesService.UpdateAsync(dto).ConfigureAwait(false);
+                if (result)
+                    return Json(result);
+            }
+            return View(dto);
+        }
     }
 }

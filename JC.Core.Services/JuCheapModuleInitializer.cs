@@ -308,6 +308,8 @@ namespace JC.CoreServices
 
             //客户档案
             config.CreateMap<CustomerArchivesEntity, CustomerArchivesDto>().ReverseMap();
+            config.CreateMap<CustomerArchivesEntity, CustomerArchivesAddDto>().ReverseMap();
+            config.CreateMap<CustomerArchivesEntity, CustomerArchivesUpdateDto>().ReverseMap();
 
         }
     }

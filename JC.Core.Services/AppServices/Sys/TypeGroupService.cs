@@ -7,7 +7,6 @@ using JC.Core.Data.Entity;
 using JC.Core.Infrastructure;
 using JC.CoreInterfaces;
 using JC.Core.Models;
-using JC.Core.Models.Enum;
 using JC.Core.Models.Filters;
 using JC.Core.Infrastructure.Extentions;
 using Microsoft.EntityFrameworkCore;
@@ -292,6 +291,47 @@ namespace JC.CoreServices.AppServices
                    TypeCode = x.TypeCode
                    //DepartmentName = x.Department.FullName,
 
+               }).PagingAsync(filters.page, filters.rows);
+        }
+
+        /// <summary>
+        /// 获取用户
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="typegroupname"></param>
+        /// <returns></returns>
+        public async Task<PagedResult<TypeDto>> Search_Customer(BaseFilter filters, string typegroupname, string search)
+        {
+            var dbSet = _context.TypeGroup;
+            var type = _context.Type;
+            var query = dbSet.Where(item => !item.IsDeleted);
+            var typegroup = query.Where(u => u.TypeGroupName == search);
+
+            var typegroupid = await typegroup.OrderByDescending(x => x.CreateDateTime)
+                .Select(x => new TypeGroupDto
+                {
+                    Id = x.Id,
+                    TypeGroupCode = x.TypeGroupCode,
+                    CreateDateTime = x.CreateDateTime,
+                    TypeGroupName = x.TypeGroupName
+                }).PagingAsync(filters.page, filters.rows);
+
+            var asd = typegroupid.rows[0];
+
+            var typeid = type.Where(x => !x.IsDeleted && x.TypeGroupId.Contains(asd.Id));
+
+            if (typegroupname.IsNotBlank())
+            {
+                typeid = typeid.Where(x => x.TypeName.Contains(typegroupname));
+            }
+
+            return await typeid.OrderByDescending(x => x.CreateDateTime)
+               .Select(x => new TypeDto
+               {
+                   Id = x.Id,
+                   TypeGroupId = x.TypeGroupId,
+                   TypeName = x.TypeName,
+                   TypeCode = x.TypeCode
                }).PagingAsync(filters.page, filters.rows);
         }
 

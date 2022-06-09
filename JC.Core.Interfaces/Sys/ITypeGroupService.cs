@@ -50,6 +50,15 @@ namespace JC.CoreInterfaces
 
         Task<PagedResult<TypeDto>> Search(BaseFilter filters,string name);
 
+        /// <summary>
+        /// 引用字典
+        /// </summary>
+        /// <param name="filters">过滤</param>
+        /// <param name="name">字典名</param>
+        /// <param name="search">查询</param>
+        /// <returns></returns>
+        Task<PagedResult<TypeDto>> Search_Customer(BaseFilter filters, string name,string search);
+
         Task<PagedResult<DistributionAreaDto>> SearchDistributionArea(BaseFilter filters);
 
         Task<List<TreeDto>> Search_User(BaseFilter filters, string name);

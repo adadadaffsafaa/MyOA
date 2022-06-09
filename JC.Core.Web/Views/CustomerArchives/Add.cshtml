@@ -1,0 +1,114 @@
+﻿@model JC.Core.Models.CustomerArchivesAddDto
+
+@{
+    ViewBag.Title = "添加";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            @using (Html.BeginForm("Add", "CustomerArchives", FormMethod.Post, new { @class = "form-horizontal", id = "FromAddCustomerArchives" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerUnit)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control", placeholder = "客户单位" })
+                            @Html.ValidationMessageFor(m => m.CustomerUnit)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MemberShipGroup)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.MemberShipGroup, new { @class = "form-control", placeholder = "所属集团" })
+                            @Html.ValidationMessageFor(m => m.MemberShipGroup)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerType)<span class="red">*</span></label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.CustomerType, new { @class = "form-control", placeholder = "客户类型" })
+                            @Html.ValidationMessageFor(m => m.CustomerType)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Principal)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.Principal, new { @class = "form-control", placeholder = "负责人姓名" })
+                            @Html.ValidationMessageFor(m => m.Principal)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PrincipalPhone)<span class="red">*</span></label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.PrincipalPhone, new { @class = "form-control", placeholder = "负责人电话" })
+                            @Html.ValidationMessageFor(m => m.PrincipalPhone)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PrincipalDuty)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.PrincipalDuty, new { @class = "form-control", placeholder = "负责人职务" })
+                            @Html.ValidationMessageFor(m => m.PrincipalDuty)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSignatory)<span class="red">*</span></label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.FirstSignatory, new { @class = "form-control", placeholder = "第一签约人" })
+                            @Html.ValidationMessageFor(m => m.FirstSignatory)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSignTime)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.FirstSignTime, new { @class = "form-control", placeholder = "负责人职务" })
+                            @Html.ValidationMessageFor(m => m.FirstSignTime)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.BelongingBusiness, new { @class = "form-control", placeholder = "所属业务员" })
+                            @Html.ValidationMessageFor(m => m.BelongingBusiness)
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-bottom:165px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnAddSave"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/Customer/CustomerArchives.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/CustomerArchives.min.js" asp-append-version="true"></script>
+    </environment>
+}
