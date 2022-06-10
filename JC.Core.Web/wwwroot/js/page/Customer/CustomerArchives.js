@@ -72,6 +72,50 @@ function CustomerArchivesAdd() {
     });
 }
 
+$('#FirstSignTime').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$("#MemberShipGroup").bsSuggest({
+    allowNoKeyword: true,
+    multiWord: true,
+    showHeader: true,
+    effectiveFieldsAlias: { typeName: "所属集团" },
+    effectiveFields: ["typeName"],
+    getDataMethod: "url",
+    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=Group&typeGroupName=",
+    idField: "typeCode",
+    keyField: "typeName"
+}).on('onSetSelectValue', function (e, data) {
+
+}).on('onUnsetSelectValue', function () {
+
+});
+
+$("#CustomerType").bsSuggest({
+    allowNoKeyword: true,
+    multiWord: true,
+    showHeader: true,
+    effectiveFieldsAlias: { typeName: "客户类别" },
+    effectiveFields: ["typeName"],
+    getDataMethod: "url",
+    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=UserType&typeGroupName=",
+    idField: "typeCode",
+    keyField: "typeName"
+}).on('onSetSelectValue', function (e, data) {
+
+}).on('onUnsetSelectValue', function () {
+
+});
+
 $("#btnSave").click(function () {
 
     var customerUnit = $("#CustomerUnit").val();
@@ -144,8 +188,3 @@ $("#btnSave").click(function () {
 $("#btnBack").bind("click", function (e) {
     parent.layer.closeAll();
 });
-
-$("#btnBack").bind("click", function (e) {
-    parent.layer.closeAll();
-});
-

@@ -79,7 +79,8 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<string> AddAsync(CustomerArchivesAddDto customerArchives)
         {
-            if (_context.CustomerArchives.Any(u => !u.IsDeleted && u.CustomerUnit == customerArchives.CustomerUnit)) {
+            if (_context.CustomerArchives.Any(u => !u.IsDeleted && u.CustomerUnit == customerArchives.CustomerUnit))
+            {
                 return "contain";
             }
 
@@ -134,6 +135,7 @@ namespace JC.Core.Services.AppServices
         public async Task<bool> UpdateAsync(CustomerArchivesUpdateDto dto)
         {
             var entity = _context.CustomerArchives.FirstOrDefault(u => u.Id == dto.Id);
+            entity.ModifiedContents = Change(entity, dto);
             entity.CustomerUnit = dto.CustomerUnit;
             entity.CustomerType = dto.CustomerType;
             entity.MemberShipGroup = dto.MemberShipGroup;
@@ -189,5 +191,73 @@ namespace JC.Core.Services.AppServices
             }
             return query;
         }
+
+        /// <summary>
+        /// 检测是否存在客户名称
+        /// </summary>
+        /// <param name="CustomerUnit">客户单位</param>
+        /// <returns></returns>
+        public async Task<bool> CustomerUnitAsync(string CustomerUnit)
+        {
+            var query = _context.CustomerArchives.Where(u => !u.IsDeleted && u.CustomerUnit == CustomerUnit);
+            return await query.AnyAsync();
+        }
+
+        /// <summary>
+        /// 变更内容记录
+        /// </summary>
+        /// <param name="entity">实体类</param>
+        /// <param name="dto">变更内容</param>
+        /// <returns></returns>
+        private String Change(CustomerArchivesEntity entity, CustomerArchivesUpdateDto dto) 
+        {
+            if (dto.CustomerUnit != entity.CustomerUnit)
+            {
+                entity.ModifiedContents += System.DateTime.Now+entity.Updater +" 变更“客户单位” "+" ，由 “"+entity.CustomerUnit+"” 变更为 “" + dto.CustomerUnit+"”"+Environment.NewLine;
+            }
+
+            if (dto.CustomerType != entity.CustomerType)
+            {
+                entity.ModifiedContents += System.DateTime.Now + entity.Updater + " 变更“客户类别” " + " ，由 “" + entity.CustomerType + "” 变更为 “" + dto.CustomerType + "”" + Environment.NewLine;
+            }
+
+            if (dto.MemberShipGroup != entity.MemberShipGroup)
+            {
+                entity.ModifiedContents += System.DateTime.Now + entity.Updater + " 变更“所属集团” " + " ，由 “" + entity.MemberShipGroup + "” 变更为 “" + dto.MemberShipGroup + "”" + Environment.NewLine;
+            }
+
+            if (dto.Principal != entity.Principal)
+            {
+                entity.ModifiedContents += System.DateTime.Now + entity.Updater + " 变更“负责人姓名” " + " ，由 “" + entity.Principal + "” 变更为 “" + dto.Principal + "”" + Environment.NewLine;
+            }
+
+            if (dto.PrincipalPhone != entity.PrincipalPhone)
+            {
+                entity.ModifiedContents += System.DateTime.Now + entity.Updater + " 变更“负责人联系方式” " + " ，由 “" + entity.PrincipalPhone + "” 变更为 “" + dto.PrincipalPhone + "”" + Environment.NewLine;
+            }
+
+            if (dto.PrincipalDuty != entity.PrincipalDuty)
+            {
+                entity.ModifiedContents += System.DateTime.Now + entity.Updater + " 变更“负责人职务” " + " ，由 “" + entity.PrincipalDuty + "” 变更为 “" + dto.PrincipalDuty + "”" + Environment.NewLine;
+            }
+
+            if (dto.FirstSignatory != entity.FirstSignatory)
+            {
+                entity.ModifiedContents += System.DateTime.Now + entity.Updater + " 变更“第一签约人” " + " ，由 “" + entity.FirstSignatory + "” 变更为 “" + dto.FirstSignatory + "”" + Environment.NewLine;
+            }
+
+            if (dto.FirstSignTime != entity.FirstSignTime)
+            {
+                entity.ModifiedContents += System.DateTime.Now + entity.Updater + " 变更“第一签约时间” " + " ，由 “" + entity.FirstSignTime + "” 变更为 “" + dto.FirstSignTime + "”" + Environment.NewLine;
+            }
+
+            if (dto.BelongingBusiness != entity.BelongingBusiness)
+            {
+                entity.ModifiedContents += System.DateTime.Now + entity.Updater + " 变更“所属业务员” " + " ，由 “" + entity.BelongingBusiness + "” 变更为 “" + dto.BelongingBusiness + "”" + Environment.NewLine;
+            }
+
+            return entity.ModifiedContents;
+        } 
+
     }
 }

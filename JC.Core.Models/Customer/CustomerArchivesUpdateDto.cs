@@ -1,5 +1,5 @@
-﻿using System;
-using System.ComponentModel;
+﻿using Microsoft.AspNetCore.Mvc;
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace JC.Core.Models
@@ -10,6 +10,7 @@ namespace JC.Core.Models
         /// 客户单位
         /// </summary>
         [Display(Name = "客户单位")]
+        [Remote("CustomerUnitAsync", "CustomerArchives", ErrorMessage = "客户单位已经存在")]
         public string CustomerUnit { get; set; }
 
         /// <summary>
@@ -83,6 +84,12 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "第一签约时间")]
         public DateTime? FirstSignTime { get; set; }
+
+        /// <summary>
+        /// 第一签约时间字符串格式 yyyy-MM-dd
+        /// </summary>
+        [Display(Name = "第一签约日期字符串")]
+        public String FirstSignTimeStr { get; set; }
 
         /// <summary>
         /// 是否删除

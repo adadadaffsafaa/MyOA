@@ -35,10 +35,12 @@ namespace JC.Core.Web.Controllers.Customer
             var addRight = _userService.HasRightAsync(userid, "/CustomerArchives/Add").Result;
             var deleteRight = _userService.HasRightAsync(userid, "/CustomerArchives/Delete").Result;
             var editRight = _userService.HasRightAsync(userid, "/CustomerArchives/Edit").Result;
+            var selectRight = _userService.HasRightAsync(userid, "/CustomerArchives/Select").Result;
 
             @ViewBag.EditRight = editRight;
             @ViewBag.AddRight = addRight;
             @ViewBag.DeleteRight = deleteRight;
+            @ViewBag.SelectRight = selectRight;
 
             return View();
         }
@@ -65,6 +67,17 @@ namespace JC.Core.Web.Controllers.Customer
         public IActionResult Add()
         {
             return View(new CustomerArchivesAddDto());
+        }
+
+        /// <summary>
+        /// 查看
+        /// </summary>
+        /// <returns></returns>
+        [Description("基础资料控制器-查看")]
+        public async Task<IActionResult> Select(string id)
+        {
+            var dto = await _customerarchivesService.FindAsync(id).ConfigureAwait(false);
+            return View(dto);
         }
 
         /// <summary>
@@ -131,6 +144,19 @@ namespace JC.Core.Web.Controllers.Customer
                     return Json(result);
             }
             return View(dto);
+        }
+
+        /// <summary>
+        /// 客户单位查重
+        /// </summary>
+        /// <param name="CustomerUnit">公司名称</param>
+        /// <returns></returns>
+        [HttpGet]
+        [IgnoreRightFilter]
+        public async Task<IActionResult> CustomerUnitAsync(string CustomerUnit)
+        {
+            var isExists = await _customerarchivesService.CustomerUnitAsync(CustomerUnit).ConfigureAwait(false);
+            return isExists ? Json("该客户全称已存在") : Json(data: true);
         }
     }
 }

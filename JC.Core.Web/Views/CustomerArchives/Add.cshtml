@@ -26,9 +26,14 @@
                             @Html.ValidationMessageFor(m => m.CustomerUnit)
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MemberShipGroup)</label>
-                        <div class="col-sm-4">
+                        <div class="col-sm-4 input-group">
                             @Html.TextBoxFor(m => m.MemberShipGroup, new { @class = "form-control", placeholder = "所属集团" })
-                            @Html.ValidationMessageFor(m => m.MemberShipGroup)
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -37,7 +42,12 @@
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerType)<span class="red">*</span></label>
                         <div class="col-sm-4 input-group">
                             @Html.TextBoxFor(m => m.CustomerType, new { @class = "form-control", placeholder = "客户类型" })
-                            @Html.ValidationMessageFor(m => m.CustomerType)
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                            </div>
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Principal)<span class="red">*</span></label>
                         <div class="col-sm-4">

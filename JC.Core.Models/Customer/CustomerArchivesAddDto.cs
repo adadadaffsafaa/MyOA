@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Mvc;
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace JC.Core.Models
@@ -9,6 +10,7 @@ namespace JC.Core.Models
         /// 客户单位
         /// </summary>
         [Display(Name = "客户单位")]
+        [Remote("CustomerUnitAsync", "CustomerArchives", ErrorMessage = "客户单位已经存在")]
         public string CustomerUnit { get; set; }
 
         /// <summary>

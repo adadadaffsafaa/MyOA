@@ -1,6 +1,7 @@
 ﻿var addRight = $("#AddRight").val();
 var deleteRight = $("#DeleteRight").val();
 var editRight = $("#EditRight").val();
+var selectRight = $("#SelectRight").val();
 
 if (addRight == "'False'") {
     $("#btnAdd").hide();
@@ -50,6 +51,15 @@ $("#CustomerType").on("change", function (e) {
     }
     else {
         $("#CustomerTypeName").val("");
+    }
+});
+
+$('#BelongingBusiness').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_UserExt',
+        dataType: 'json'
     }
 });
 
@@ -116,6 +126,25 @@ function addModel() {
     });
 }
 
+function selectModel(id) {
+    if (id != null) {
+        parent.layer.open({
+            title: "查看详细",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/CustomerArchives/select?id=' + id],
+            area: ['90%', '95%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    } else {
+        parent.layer.alert("请选择要查看的数据");
+    }
+}
+
 function delData() {
     XPage.DelData("/CustomerArchives/Delete");
 }
@@ -142,8 +171,9 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/CustomerArchives/GetListWithPager',
-        colNames: ['编辑','客户单位', '所属集团','客户类型','负责人联系方式','负责人职务','第一签约人','第一签约时间','所属业务员'],
+        colNames: ['查看','编辑','客户单位', '所属集团','客户类型','负责人联系方式','负责人职务','第一签约人','第一签约时间','所属业务员'],
         colModel: [
+            { name: 'Select', index: 'Select', width: 50, frozen: true, sortable: false },
             { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 120, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'memberShipGroup', index: 'memberShipGroup', width: 120, hidden: common.fieldVisible('MemberShipGroup') },
@@ -151,7 +181,14 @@ $(document).ready(function () {
             { name: 'principalPhone', index: 'principalPhone', width: 120, hidden: common.fieldVisible('PrincipalPhone') },
             { name: 'principalDuty', index: 'principalDuty', width: 120, hidden: common.fieldVisible('PrincipalDuty') },
             { name: 'firstSignatory', index: 'firstSignatory', width: 120, hidden: common.fieldVisible('FirstSignatory') },
-            { name: 'firstSignTime', index: 'firstSignTime', width: 120, hidden: common.fieldVisible('FirstSignTime') },
+            {
+                name: 'firstSignTime',
+                index: 'firstSignTime',
+                width: 100,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('firstSignTime')
+            },
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
         ],
         gridComplete: function () {
@@ -159,6 +196,7 @@ $(document).ready(function () {
             for (var i = 0; i < dataIDs.length; i++) {
                 var ids = dataIDs[i];
                 var id = ids.split("|");
+                var select = "";
                 var edit = "";
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
@@ -169,7 +207,13 @@ $(document).ready(function () {
                 } else {
                     $("#table_list").setGridParam().hideCol("Edit");
                 }
+                if (selectRight == "'True'") {
+                    select = "<div class=\"btnPrice\" onclick=\"selectModel('" + id[0] + "')\"></div>";
+                } else {
+                    $("#table_list").setGridParam().hideCol("Select");
+                }
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Edit: edit });
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Select: select });
             }
             var batchQueryId = $("#BatchQueryId").val();
             $("#BatchQueryId").val("");

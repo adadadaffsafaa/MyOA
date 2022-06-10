@@ -45,5 +45,12 @@ namespace JC.Core.Interfaces
         /// <param name="dto">模型</param>
         /// <returns></returns>
         Task<bool> UpdateAsync(CustomerArchivesUpdateDto dto);
+
+        /// <summary>
+        /// 客户单位查重
+        /// </summary>
+        /// <param name="CustomerUnit">客户单位</param>
+        /// <returns></returns>
+        Task<bool> CustomerUnitAsync(string CustomerUnit);
     }
 }
