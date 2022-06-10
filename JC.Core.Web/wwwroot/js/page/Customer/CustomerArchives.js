@@ -72,6 +72,24 @@ function CustomerArchivesAdd() {
     });
 }
 
+$('#BelongingBusiness').select2({
+    placeholder: "请选择所属业务员",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_UserExt',
+        dataType: 'json'
+    }
+});
+
+$('#FirstSignatory').select2({
+    placeholder: "请选择第一签约人",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_UserExt',
+        dataType: 'json'
+    }
+});
+
 $('#FirstSignTime').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
@@ -92,6 +110,22 @@ $("#MemberShipGroup").bsSuggest({
     effectiveFields: ["typeName"],
     getDataMethod: "url",
     url: "/Type/GetTypeListWithTypeCode?typeGroupCode=Group&typeGroupName=",
+    idField: "typeCode",
+    keyField: "typeName"
+}).on('onSetSelectValue', function (e, data) {
+
+}).on('onUnsetSelectValue', function () {
+
+});
+
+$("#BelongingBusiness").bsSuggest({
+    allowNoKeyword: true,
+    multiWord: true,
+    showHeader: true,
+    effectiveFieldsAlias: { typeName: "所属业务员" },
+    effectiveFields: ["typeName"],
+    getDataMethod: "url",
+    url: "/TypeGroup/GetTypes_UserExt",
     idField: "typeCode",
     keyField: "typeName"
 }).on('onSetSelectValue', function (e, data) {

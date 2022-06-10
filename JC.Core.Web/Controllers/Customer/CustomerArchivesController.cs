@@ -5,6 +5,7 @@ using JC.Core.Models.Filters;
 using JC.Core.Web.Filters;
 using JC.Core.Web.Models;
 using JC.CoreInterfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
@@ -13,6 +14,11 @@ using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Customer
 {
+    /// <summary>
+    /// 客户档案控制器
+    /// </summary>
+    [Authorize]
+    [Description("客户档案控制器")]
     public class CustomerArchivesController : Controller
     {
         private readonly ICustomerArchivesService _customerarchivesService;
@@ -153,7 +159,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [HttpGet]
         [IgnoreRightFilter]
-        public async Task<IActionResult> CustomerUnitAsync(string CustomerUnit)
+        public async Task<IActionResult> VerifyCustomerUnit(string CustomerUnit)
         {
             var isExists = await _customerarchivesService.CustomerUnitAsync(CustomerUnit).ConfigureAwait(false);
             return isExists ? Json("该客户全称已存在") : Json(data: true);

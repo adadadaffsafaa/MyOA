@@ -74,7 +74,8 @@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSignatory)<span class="red">*</span></label>
                         <div class="col-sm-4 input-group">
-                            @Html.TextBoxFor(m => m.FirstSignatory, new { @class = "form-control", placeholder = "第一签约人" })
+                            <select id="FirstSignatory" name="FirstSignatory" class="form-control">
+                            </select>
                             @Html.ValidationMessageFor(m => m.FirstSignatory)
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSignTime)<span class="red">*</span></label>
@@ -86,8 +87,9 @@
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)<span class="red">*</span></label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.BelongingBusiness, new { @class = "form-control", placeholder = "所属业务员" })
+                        <div class="col-sm-4 input-group">
+                            <select id="BelongingBusiness" name="BelongingBusiness" class="form-control">
+                            </select>
                             @Html.ValidationMessageFor(m => m.BelongingBusiness)
                         </div>
                     </div>

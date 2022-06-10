@@ -63,7 +63,7 @@ namespace JC.Core.Data.Entity
         /// 第一签约人
         /// </summary>
         [Description("第一签约人")]
-        [MaxLength(16)]
+        [MaxLength(40)]
         public string FirstSignatory { get; set; }
 
         /// <summary>
@@ -84,7 +84,7 @@ namespace JC.Core.Data.Entity
         /// 所属业务员
         /// </summary>
         [Description("所属业务员")]
-        [MaxLength(16)]
+        [MaxLength(40)]
         public string BelongingBusiness { get; set; }
 
         /// <summary>
