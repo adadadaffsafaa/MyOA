@@ -125,15 +125,15 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
-        /// 编辑
+        /// 根据主键查询模型
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        public async Task<CustomerArchivesUpdateDto> FindAsync(string id)
+        public async Task<CustomerArchivesDto> FindAsync(string id)
         {
             var entity = await _context.CustomerArchives.FirstOrDefaultAsync(u => u.Id == id);
-            var content = _context.CustomerContent.Where(x => id.Contains(x.CustomerArchivesId));
-            var dto = _mapper.Map<CustomerArchivesEntity, CustomerArchivesUpdateDto>(entity);
+            var content = _context.CustomerArchivesChangeContent.Where(x => id.Contains(x.CustomerArchivesId));
+            var dto = _mapper.Map<CustomerArchivesEntity, CustomerArchivesDto>(entity);
             content.ForEach(item =>
             {
                 dto.ModifiedContents += item.ModifiedContent;
@@ -152,14 +152,22 @@ namespace JC.Core.Services.AppServices
             using (var transaction = _context.Database.BeginTransaction())
             {
                 var ent = _context.CustomerArchives.FirstOrDefault(x => x.Id == dto.Id);
-                var ModifiedContents = Change(ent, dto);
-                var entity = _context.CustomerArchives.FirstOrDefault(x => !x.IsDeleted && x.Id == dto.Id);
-                entity.CustomerType = dto.CustomerType;
-                entity.Principal = dto.Principal;
-                entity.PrincipalPhone = dto.PrincipalPhone;
-                entity.PrincipalDuty = dto.PrincipalDuty;
-                entity.FirstSignatory = dto.FirstSignatory;
-                entity.BelongingBusiness = dto.BelongingBusiness;
+
+                await AddCustomerArchivesChangeContent(ent, dto);
+
+                ent.MemberShipGroup = dto.MemberShipGroup;
+                ent.CustomerType = dto.CustomerType;
+                ent.PrincipalId = dto.PrincipalId;
+                ent.Principal = dto.Principal;
+                ent.PrincipalPhone = dto.PrincipalPhone;
+                ent.PrincipalDuty = dto.PrincipalDuty;
+                ent.FirstSignatoryId = dto.FirstSignatoryId;
+                ent.FirstSignatory = dto.FirstSignatoryExt;
+                ent.BelongingBusinessId = dto.BelongingBusinessId;
+                ent.BelongingBusiness = dto.BelongingBusiness;
+                ent.Updater = dto.Updater;
+                ent.UpdateTime = dto.UpdateTime;
+
                 boolFlag = await _context.SaveChangesAsync() > 0;
 
                 transaction.Commit();
@@ -219,67 +227,83 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
-        /// 变更内容记录
+        /// 添加客户档案变更内容到客户档案变更记录表
         /// </summary>
         /// <param name="entity">实体类</param>
-        /// <param name="dto">变更内容</param>
+        /// <param name="dto">编辑操作内容</param>
         /// <returns></returns>
-        private async Task<bool> Change(CustomerArchivesEntity entity, CustomerArchivesUpdateDto dto) 
+        private async Task AddCustomerArchivesChangeContent(CustomerArchivesEntity entity, CustomerArchivesUpdateDto dto) 
         {
-            CustomerContentEntity customer = new CustomerContentEntity();
-            customer.Id = Guid.NewGuid().ToString("N");
-            customer.Creator = entity.Updater;
-            customer.CreateDateTime = System.DateTime.Now;
-            customer.CustomerArchivesId = entity.Id;
+            List<CustomerArchivesChangeContentEntity> customerArchivesChangeContentEntities = new();
+            string modifiedContent = string.Empty;
 
             if (dto.CustomerType != entity.CustomerType)
             {
-                customer.ModifiedContent += System.DateTime.Now + entity.Updater + " 变更“客户类别” " + " ，由 “" + entity.CustomerType + "” 变更为 “" + dto.CustomerType + "”" + Environment.NewLine;
-                _context.CustomerContent.Add(customer);
-                
+                modifiedContent = DateTime.Now + dto.Updater + " 变更“客户类别” " + " ，由 “" + entity.CustomerType + "” 变更为 “" + dto.CustomerType + "”" + Environment.NewLine;
+                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
             }
 
             if (dto.MemberShipGroup != entity.MemberShipGroup)
             {
-                customer.ModifiedContent += System.DateTime.Now + entity.Updater + " 变更“所属集团” " + " ，由 “" + entity.MemberShipGroup + "” 变更为 “" + dto.MemberShipGroup + "”" + Environment.NewLine;
-                _context.CustomerContent.Add(customer);
+                modifiedContent = DateTime.Now + dto.Updater + " 变更“所属集团” " + " ，由 “" + entity.MemberShipGroup + "” 变更为 “" + dto.MemberShipGroup + "”" + Environment.NewLine;
+                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
             }
 
             if (dto.Principal != entity.Principal)
             {
-                customer.ModifiedContent += System.DateTime.Now + entity.Updater + " 变更“负责人姓名” " + " ，由 “" + entity.Principal + "” 变更为 “" + dto.Principal + "”" + Environment.NewLine;
-                _context.CustomerContent.Add(customer);
+                modifiedContent = DateTime.Now + dto.Updater + " 变更“负责人姓名” " + " ，由 “" + entity.Principal + "” 变更为 “" + dto.Principal + "”" + Environment.NewLine;
+                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
             }
 
             if (dto.PrincipalPhone != entity.PrincipalPhone)
             {
-                customer.ModifiedContent += System.DateTime.Now + entity.Updater + " 变更“负责人联系方式” " + " ，由 “" + entity.PrincipalPhone + "” 变更为 “" + dto.PrincipalPhone + "”" + Environment.NewLine;
-                _context.CustomerContent.Add(customer);
+                modifiedContent = DateTime.Now + dto.Updater + " 变更“负责人联系方式” " + " ，由 “" + entity.PrincipalPhone + "” 变更为 “" + dto.PrincipalPhone + "”" + Environment.NewLine;
+                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
             }
 
             if (dto.PrincipalDuty != entity.PrincipalDuty)
             {
-                customer.ModifiedContent += System.DateTime.Now + entity.Updater + " 变更“负责人职务” " + " ，由 “" + entity.PrincipalDuty + "” 变更为 “" + dto.PrincipalDuty + "”" + Environment.NewLine;
-                _context.CustomerContent.Add(customer);
+                modifiedContent = DateTime.Now + dto.Updater + " 变更“负责人职务” " + " ，由 “" + entity.PrincipalDuty + "” 变更为 “" + dto.PrincipalDuty + "”" + Environment.NewLine;
+                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
             }
 
             if (dto.FirstSignatory != entity.FirstSignatory)
             {
-                customer.ModifiedContent += System.DateTime.Now + entity.Updater + " 变更“第一签约人” " + " ，由 “" + entity.FirstSignatory + "” 变更为 “" + dto.FirstSignatory + "”" + Environment.NewLine;
-                _context.CustomerContent.Add(customer);
+                modifiedContent = DateTime.Now + dto.Updater + " 变更“第一签约人” " + " ，由 “" + entity.FirstSignatory + "” 变更为 “" + dto.FirstSignatory + "”" + Environment.NewLine;
+                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
             }
 
             if (dto.BelongingBusiness != entity.BelongingBusiness)
             {
-                customer.ModifiedContent += System.DateTime.Now + entity.Updater + " 变更“所属业务员” " + " ，由 “" + entity.BelongingBusiness + "” 变更为 “" + dto.BelongingBusiness + "”" + Environment.NewLine;
-                _context.CustomerContent.Add(customer);
+                modifiedContent = DateTime.Now + dto.Updater + " 变更“所属业务员” " + " ，由 “" + entity.BelongingBusiness + "” 变更为 “" + dto.BelongingBusiness + "”" + Environment.NewLine;
+                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
             }
-            if (customer.ModifiedContent != null)
-            {
-                return await _context.SaveChangesAsync() > 0;
-            }
-            return false;
-        } 
 
+            if (customerArchivesChangeContentEntities.Count > 0)
+            {
+                await _context.CustomerArchivesChangeContent.AddRangeAsync(customerArchivesChangeContentEntities);
+            }
+        }
+
+        /// <summary>
+        /// 创建客户档案变更记录实体数据
+        /// </summary>
+        /// <param name="customerArchivesId"></param>
+        /// <param name="creator"></param>
+        /// <param name="modifiedContent"></param>
+        /// <returns></returns>
+        private static CustomerArchivesChangeContentEntity CreateCustomerArchivesChangeContentEntity(string customerArchivesId,string creator,string modifiedContent)
+        {
+            CustomerArchivesChangeContentEntity customerArchivesChangeContentEntity = new()
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Creator = creator,
+                CreateDateTime = DateTime.Now,
+                CustomerArchivesId = customerArchivesId,
+                ModifiedContent = modifiedContent
+            };
+
+            return customerArchivesChangeContentEntity;
+        }
     }
 }

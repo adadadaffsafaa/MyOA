@@ -4,9 +4,9 @@ using JC.Core.Data.Entity;
 
 namespace JC.Core.Data.Configurations.Customer
 {
-    public class CustomerContentConfiguration : IEntityTypeConfiguration<CustomerContentEntity>
+    public class CustomerContentConfiguration : IEntityTypeConfiguration<CustomerArchivesChangeContentEntity>
     {
-        public void Configure(EntityTypeBuilder<CustomerContentEntity> builder)
+        public void Configure(EntityTypeBuilder<CustomerArchivesChangeContentEntity> builder)
         {
             builder.HasKey(e => e.Id);
             builder.Property(e => e.Id).HasMaxLength(36).ValueGeneratedNever();

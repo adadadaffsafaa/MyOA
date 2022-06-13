@@ -1,4 +1,5 @@
-﻿using JC.Core.Infrastructure.Extentions;
+﻿using AutoMapper;
+using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces;
 using JC.Core.Models;
 using JC.Core.Models.Filters;
@@ -23,11 +24,13 @@ namespace JC.Core.Web.Controllers.Customer
     {
         private readonly ICustomerArchivesService _customerarchivesService;
         private readonly IUserService _userService;
+        private readonly IMapper _mapper;
 
-        public CustomerArchivesController(ICustomerArchivesService customerArchivesService , IUserService userService)
+        public CustomerArchivesController(ICustomerArchivesService customerArchivesService , IUserService userService, IMapper mapper)
         {
             _customerarchivesService = customerArchivesService;
             _userService = userService;
+            _mapper = mapper;
         }
 
         /// <summary>
@@ -127,7 +130,11 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         public async Task<IActionResult> Edit(string id)
         {
-            var dto = await _customerarchivesService.FindAsync(id).ConfigureAwait(false);
+            var entity = await _customerarchivesService.FindAsync(id).ConfigureAwait(false);
+            var dto = _mapper.Map<CustomerArchivesDto, CustomerArchivesUpdateDto>(entity);
+            dto.FirstSignatoryExt = dto.FirstSignatory;
+            dto.BelongingBusinessExt = dto.BelongingBusiness;
+            dto.PrincipalExt = dto.Principal;
             return View(dto);
         }
 

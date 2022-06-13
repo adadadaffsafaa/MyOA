@@ -652,9 +652,9 @@ namespace JC.Core.Data
         public DbSet<CustomerArchivesEntity> CustomerArchives { get; set; }
 
         /// <summary>
-        /// 实体类--客户档案编辑记录
+        /// 实体类--客户档案变更记录表
         /// </summary>
-        public DbSet<CustomerContentEntity> CustomerContent { get; set; }
+        public DbSet<CustomerArchivesChangeContentEntity> CustomerArchivesChangeContent { get; set; }
 
         #endregion
     }

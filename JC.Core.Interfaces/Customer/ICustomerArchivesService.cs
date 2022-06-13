@@ -37,7 +37,7 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="id">主键</param>
         /// <returns></returns>
-        Task<CustomerArchivesUpdateDto> FindAsync(string id);
+        Task<CustomerArchivesDto> FindAsync(string id);
 
         /// <summary>
         /// 编辑储存

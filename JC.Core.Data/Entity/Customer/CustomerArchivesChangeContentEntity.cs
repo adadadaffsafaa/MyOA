@@ -1,17 +1,13 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JC.Core.Data.Entity
 {
     /// <summary>
-    /// 客户档案表
+    /// 客户档案变更记录表
     /// </summary>
-    [Description("客户档案编辑记录表实体")]
-    public class CustomerContentEntity
+    [Description("客户档案变更记录表实体")]
+    public class CustomerArchivesChangeContentEntity
     {
         /// <summary>
         /// 主键
@@ -25,12 +21,21 @@ namespace JC.Core.Data.Entity
         [Description("创建日期")]
         public DateTime CreateDateTime { get; set; }
 
+        /// <summary>
+        /// 创建者
+        /// </summary>
         [Description("创建者")]
         public string Creator { get; set; }
 
+        /// <summary>
+        /// 客户档案Id
+        /// </summary>
         [Description("客户档案Id")]
         public string CustomerArchivesId { get; set; }
 
+        /// <summary>
+        /// 变更内容
+        /// </summary>
         [Description("变更内容")]
         public string ModifiedContent { get; set; }
     }

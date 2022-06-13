@@ -24,10 +24,22 @@ namespace JC.Core.Models
         public string CustomerType { get; set; }
 
         /// <summary>
+        /// 负责人Id
+        /// </summary>
+        [Display(Name = "负责人Id")]
+        public string PrincipalId { get; set; }
+
+        /// <summary>
         /// 负责人
         /// </summary>
         [Display(Name = "负责人姓名")]
         public string Principal { get; set; }
+
+        /// <summary>
+        /// 负责人姓名拓展
+        /// </summary>
+        [Display(Name = "负责人姓名拓展")]
+        public string PrincipalExt { get; set; }
 
         /// <summary>
         /// 负责人电话
@@ -36,16 +48,16 @@ namespace JC.Core.Models
         public string PrincipalPhone { get; set; }
 
         /// <summary>
-        /// 负责人Id
-        /// </summary>
-        [Display(Name = "负责人Id")]
-        public string PrincipalId { get; set; }
-
-        /// <summary>
         /// 负责人职务
         /// </summary>
         [Display(Name = "负责人职务")]
         public string PrincipalDuty { get; set; }
+
+        /// <summary>
+        /// 第一签约人Id
+        /// </summary>
+        [Display(Name = "第一签约人Id")]
+        public string FirstSignatoryId { get; set; }
 
         /// <summary>
         /// 第一签约人
@@ -54,10 +66,10 @@ namespace JC.Core.Models
         public string FirstSignatory { get; set; }
 
         /// <summary>
-        /// 第一签约人Id
+        /// 第一签约人拓展
         /// </summary>
-        [Display(Name = "第一签约人Id")]
-        public string FirstSignatoryId { get; set; }
+        [Display(Name = "第一签约人拓展")]
+        public string FirstSignatoryExt { get; set; }
 
         /// <summary>
         /// 所属业务员Id
@@ -70,6 +82,12 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "所属业务员")]
         public string BelongingBusiness { get; set; }
+
+        /// <summary>
+        /// 所属业务员拓展
+        /// </summary>
+        [Display(Name = "所属业务员拓展")]
+        public string BelongingBusinessExt { get; set; }
 
         /// <summary>
         /// 变更内容
