@@ -76,8 +76,20 @@ $('#BelongingBusiness').select2({
     placeholder: "请选择所属业务员",
     allowClear: true,
     ajax: {
-        url: '/TypeGroup/GetTypes_UserExt',
+        url: '/TypeGroup/GetTypes_User',
         dataType: 'json'
+    }
+});
+
+$("#BelongingBusiness").on("change", function (e) {
+    var belongingBusinessId = $(this).val();
+    if (!common.isEmpty(belongingBusinessId)) {
+        $("#BelongingBusinessId").val(belongingBusinessId);
+        $("#BelongingBusinessExt").val($("#BelongingBusiness").select2("data")[0].text);
+    }
+    else {
+        $("#BelongingBusinessId").val("");
+        $("#BelongingBusinessExt").val("");
     }
 });
 
@@ -85,8 +97,20 @@ $('#FirstSignatory').select2({
     placeholder: "请选择第一签约人",
     allowClear: true,
     ajax: {
-        url: '/TypeGroup/GetTypes_UserExt',
+        url: '/TypeGroup/GetTypes_User',
         dataType: 'json'
+    }
+});
+
+$("#FirstSignatory").on("change", function (e) {
+    var firstSignatoryId = $(this).val();
+    if (!common.isEmpty(firstSignatoryId)) {
+        $("#FirstSignatoryId").val(firstSignatoryId);
+        $("#FirstSignatoryExt").val($("#FirstSignatory").select2("data")[0].text);
+    }
+    else {
+        $("#FirstSignatoryId").val("");
+        $("#FirstSignatoryExt").val("");
     }
 });
 
@@ -179,12 +203,6 @@ $("#btnSave").click(function () {
     var principalDuty = $("#PrincipalDuty").val();
     if (common.isEmpty(principalDuty)) {
         layer.msg("负责人职位不能为空");
-        return false;
-    }
-
-    var firstSignatory = $("#FirstSignatory").val();
-    if (common.isEmpty(firstSignatory)) {
-        layer.msg("第一签约人不能为空");
         return false;
     }
 

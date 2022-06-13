@@ -148,28 +148,23 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<bool> UpdateAsync(CustomerArchivesUpdateDto dto)
         {
-            var query = _context.Users.Where(x => !x.IsDeleted && x.Id == dto.BelongingBusiness);
-            var queries = _context.Users.Where(x => !x.IsDeleted && x.Id == dto.FirstSignatory);
-            query.ForEach(item =>
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                dto.BelongingBusiness = item.RealName;
-            });
-            queries.ForEach(item =>
-            {
-                dto.FirstSignatory = item.RealName;
-            });
-            var ent = _context.CustomerArchives.FirstOrDefault(x => x.Id == dto.Id);
-            var ModifiedContents = Change(ent, dto);
-            var entity = _context.CustomerArchives.FirstOrDefault(x => !x.IsDeleted && x.Id == dto.Id);
-            entity.CustomerType = dto.CustomerType;
-            entity.Principal = dto.Principal;
-            entity.PrincipalPhone = dto.PrincipalPhone;
-            entity.PrincipalDuty = dto.PrincipalDuty;
-            entity.FirstSignatory = dto.FirstSignatory;
-            entity.FirstSignTime = dto.FirstSignTime;
-            entity.BelongingBusiness = dto.BelongingBusiness;
+                var ent = _context.CustomerArchives.FirstOrDefault(x => x.Id == dto.Id);
+                var ModifiedContents = Change(ent, dto);
+                var entity = _context.CustomerArchives.FirstOrDefault(x => !x.IsDeleted && x.Id == dto.Id);
+                entity.CustomerType = dto.CustomerType;
+                entity.Principal = dto.Principal;
+                entity.PrincipalPhone = dto.PrincipalPhone;
+                entity.PrincipalDuty = dto.PrincipalDuty;
+                entity.FirstSignatory = dto.FirstSignatory;
+                entity.BelongingBusiness = dto.BelongingBusiness;
+                boolFlag = await _context.SaveChangesAsync() > 0;
 
-            return await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+            return boolFlag;
         }
 
         /// <summary>

@@ -62,6 +62,12 @@ namespace JC.Core.Models
         public string FirstSignatoryId { get; set; }
 
         /// <summary>
+        /// 第一签约人拓展
+        /// </summary>
+        [Display(Name = "第一签约人拓展")]
+        public string FirstSignatoryExt { get; set; }
+
+        /// <summary>
         /// 所属业务员Id
         /// </summary>
         [Display(Name = "所属业务员Id")]
@@ -72,6 +78,12 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "所属业务员")]
         public string BelongingBusiness { get; set; }
+
+        /// <summary>
+        /// 所属业务员拓展
+        /// </summary>
+        [Display(Name = "所属业务员拓展")]
+        public string BelongingBusinessExt { get; set; }
 
         /// <summary>
         /// 变更内容

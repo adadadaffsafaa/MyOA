@@ -143,6 +143,8 @@ namespace JC.Core.Web.Controllers.Customer
         {
             if (ModelState.IsValid)
             {
+                dto.BelongingBusiness = dto.BelongingBusinessExt;
+                dto.FirstSignatory = dto.FirstSignatoryExt;
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
                 var result = await _customerarchivesService.UpdateAsync(dto).ConfigureAwait(false);
