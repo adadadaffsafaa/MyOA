@@ -10,6 +10,7 @@
         padding-left: 15px;
         padding-right: 15px;
     }
+
 </style>
 
 <div class="wrapper wrapper-content">
@@ -21,12 +22,12 @@
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerUnit)<span class="red">*</span></label>
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control", placeholder = "客户单位" })
                             @Html.ValidationMessageFor(m => m.CustomerUnit)
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MemberShipGroup)</label>
-                        <div class="col-sm-4 input-group">
+                        <div class="col-sm-3 input-group">
                             @Html.TextBoxFor(m => m.MemberShipGroup, new { @class = "form-control", placeholder = "所属集团" })
                             <div class="input-group-btn">
                                 <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
@@ -40,7 +41,7 @@
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerType)<span class="red">*</span></label>
-                        <div class="col-sm-4 input-group">
+                        <div class="col-sm-3 input-group">
                             @Html.TextBoxFor(m => m.CustomerType, new { @class = "form-control", placeholder = "客户类型" })
                             <div class="input-group-btn">
                                 <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
@@ -50,8 +51,8 @@
                             </div>
                         </div>
                         @Html.HiddenFor(m => m.PrincipalId)
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Principal)</label>
-                        <div class="col-sm-4">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Principal)<span class="red">*</span></label>
+                        <div class="col-sm-3">
                             <select id="Principal" name="Principal" class="form-control">
                                 @if (Model.Principal != null)
                                 {
@@ -65,12 +66,12 @@
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PrincipalPhone)<span class="red">*</span></label>
-                        <div class="col-sm-4 input-group">
+                        <div class="col-sm-3 input-group">
                             @Html.TextBoxFor(m => m.PrincipalPhone, new { @class = "form-control", placeholder = "负责人电话" })
                             @Html.ValidationMessageFor(m => m.PrincipalPhone)
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PrincipalDuty)<span class="red">*</span></label>
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.PrincipalDuty, new { @class = "form-control", placeholder = "负责人职务" })
                             @Html.ValidationMessageFor(m => m.PrincipalDuty)
                         </div>
@@ -80,7 +81,7 @@
                     <div class="form-group">
                         @Html.HiddenFor(m => m.FirstSignatoryId)
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSignatory)<span class="red">*</span></label>
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                             <select id="FirstSignatory" name="FirstSignatory" class="form-control">
                                 @if (Model.FirstSignatory != null)
                                 {
@@ -90,7 +91,7 @@
                         </div>
                         @Html.HiddenFor(m => m.FirstSignatoryExt)
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSignTime)<span class="red">*</span></label>
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.FirstSignTime, new { @class = "form-control", placeholder = "第一签约时间" })
                             @Html.ValidationMessageFor(m => m.FirstSignTime)
                         </div>
@@ -100,7 +101,7 @@
                     <div class="form-group">
                         @Html.HiddenFor(m => m.BelongingBusinessId)
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)<span class="red">*</span></label>
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                             <select id="BelongingBusiness" name="BelongingBusiness" class="form-control">
                                 @if (Model.BelongingBusiness != null)
                                 {
