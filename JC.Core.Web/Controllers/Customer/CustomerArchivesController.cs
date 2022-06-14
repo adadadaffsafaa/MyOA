@@ -98,6 +98,7 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("数据档案--添加保存")]
         public async Task<IActionResult> Add(CustomerArchivesAddDto dto)
         {
+            dto.Creator = User.Identity.GetLoginUserName();
             if (ModelState.IsValid)
             {
                 var result = await _customerarchivesService.AddAsync(dto).ConfigureAwait(false);
@@ -152,6 +153,7 @@ namespace JC.Core.Web.Controllers.Customer
             {
                 dto.BelongingBusiness = dto.BelongingBusinessExt;
                 dto.FirstSignatory = dto.FirstSignatoryExt;
+                dto.Principal = dto.PrincipalExt;
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
                 var result = await _customerarchivesService.UpdateAsync(dto).ConfigureAwait(false);

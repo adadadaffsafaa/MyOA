@@ -93,6 +93,27 @@ $("#BelongingBusiness").on("change", function (e) {
     }
 });
 
+$('#Principal').select2({
+    placeholder: "请选择负责人",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
+    }
+});
+
+$("#Principal").on("change", function (e) {
+    var principalId = $(this).val();
+    if (!common.isEmpty(principalId)) {
+        $("#PrincipalId").val(principalId);
+        $("#PrincipalExt").val($("#Principal").select2("data")[0].text);
+    }
+    else {
+        $("#PrincipalId").val("");
+        $("#PrincipalExt").val("");
+    }
+});
+
 $('#FirstSignatory').select2({
     placeholder: "请选择第一签约人",
     allowClear: true,
@@ -188,7 +209,7 @@ $("#btnSave").click(function () {
         return false;
     }
 
-    var principal = $("#Principal").val();
+    var principal = $("#PrincipalId").val();
     if (common.isEmpty(principal)) {
         layer.msg("负责人姓名不能为空");
         return false;

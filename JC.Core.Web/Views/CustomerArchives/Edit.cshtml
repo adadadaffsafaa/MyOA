@@ -49,11 +49,17 @@
                                 <ul class="dropdown-menu dropdown-menu-right"></ul>
                             </div>
                         </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Principal)<span class="red">*</span></label>
+                        @Html.HiddenFor(m => m.PrincipalId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Principal)</label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.Principal, new { @class = "form-control", placeholder = "负责人姓名" })
-                            @Html.ValidationMessageFor(m => m.Principal)
+                            <select id="Principal" name="Principal" class="form-control">
+                                @if (Model.Principal != null)
+                                {
+                                    <option value="@Model.Principal" selected="selected">@Model.Principal</option>
+                                }
+                            </select>
                         </div>
+                        @Html.HiddenFor(m => m.PrincipalExt)
                     </div>
                 </div>
                 <div class="row">

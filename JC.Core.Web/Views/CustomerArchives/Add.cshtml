@@ -1,7 +1,7 @@
 ﻿@model JC.Core.Models.CustomerArchivesAddDto
 
 @{
-    ViewBag.Title = "添加";
+    ViewBag.Title = "添加客户档案";
     Layout = "~/Views/Shared/_Layout_Content.cshtml";
 }
 
@@ -49,11 +49,17 @@
                                 <ul class="dropdown-menu dropdown-menu-right"></ul>
                             </div>
                         </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Principal)<span class="red">*</span></label>
+                        @Html.HiddenFor(m => m.PrincipalId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Principal)</label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.Principal, new { @class = "form-control", placeholder = "负责人姓名" })
-                            @Html.ValidationMessageFor(m => m.Principal)
+                            <select id="Principal" name="Principal" class="form-control">
+                                @if (Model.Principal != null)
+                                {
+                                    <option value="@Model.Principal" selected="selected">@Model.Principal</option>
+                                }
+                            </select>
                         </div>
+                        @Html.HiddenFor(m => m.PrincipalExt)
                     </div>
                 </div>
                 <div class="row">
@@ -72,12 +78,17 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        @Html.HiddenFor(m => m.FirstSignatoryId)
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSignatory)<span class="red">*</span></label>
-                        <div class="col-sm-4 input-group">
-                                <select id="FirstSignatory" name="FirstSignatory" class="form-control">
-                                </select>
-                            @Html.HiddenFor(m => m.FirstSignatory)
+                        <div class="col-sm-4">
+                            <select id="FirstSignatory" name="FirstSignatory" class="form-control">
+                                @if (Model.FirstSignatory != null)
+                                {
+                                    <option value="@Model.FirstSignatory" selected="selected">@Model.FirstSignatory</option>
+                                }
+                            </select>
                         </div>
+                        @Html.HiddenFor(m => m.FirstSignatoryExt)
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSignTime)<span class="red">*</span></label>
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.FirstSignTime, new { @class = "form-control", placeholder = "第一签约时间" })
@@ -87,12 +98,17 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        @Html.HiddenFor(m => m.BelongingBusinessId)
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)<span class="red">*</span></label>
-                        <div class="col-sm-4 input-group">
-                                <select id="BelongingBusiness" name="BelongingBusiness" class="form-control">
-                                </select>
-                            @Html.HiddenFor(m => m.BelongingBusiness)
+                        <div class="col-sm-4">
+                            <select id="BelongingBusiness" name="BelongingBusiness" class="form-control">
+                                @if (Model.BelongingBusiness != null)
+                                {
+                                    <option value="@Model.BelongingBusiness" selected="selected">@Model.BelongingBusiness</option>
+                                }
+                            </select>
                         </div>
+                        @Html.HiddenFor(m => m.BelongingBusinessExt)
                     </div>
                 </div>
                 <div style="margin-bottom:165px;"></div>

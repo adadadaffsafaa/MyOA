@@ -83,16 +83,9 @@ namespace JC.Core.Services.AppServices
             {
                 return "contain";
             }
-            var query = _context.Users.Where(x => !x.IsDeleted && x.Id == customerArchives.BelongingBusiness);
-            var queries = _context.Users.Where(x => !x.IsDeleted && x.Id == customerArchives.FirstSignatory);
-            query.ForEach(item =>
-            {
-                customerArchives.BelongingBusiness = item.RealName;
-            });
-            queries.ForEach(item =>
-            {
-                customerArchives.FirstSignatory = item.RealName;
-            });
+            customerArchives.BelongingBusiness = customerArchives.BelongingBusinessExt;
+            customerArchives.FirstSignatory = customerArchives.FirstSignatoryExt;
+            customerArchives.Principal = customerArchives.PrincipalExt;
             var entity = _mapper.Map<CustomerArchivesAddDto, CustomerArchivesEntity>(customerArchives);
             _context.CustomerArchives.Add(entity);
 
