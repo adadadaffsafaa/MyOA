@@ -102,6 +102,12 @@ namespace JC.Core.Models
         public DateTime? FirstSignTime { get; set; }
 
         /// <summary>
+        /// 第一签约时间字符串格式 yyyy-MM-dd
+        /// </summary>
+        [Display(Name = "第一签约时间字符串")]
+        public String FirstSignTimeStr { get; set; }
+
+        /// <summary>
         /// 是否删除
         /// </summary>
         [Display(Name = "是否删除")]

@@ -137,7 +137,7 @@ namespace JC.Core.Models
         /// 更新时间
         /// </summary>
         [Display(Name = "更新时间")]
-        public DateTime UpdateTime { get; set; }
+        public DateTime? UpdateTime { get; set; }
 
     }
 }

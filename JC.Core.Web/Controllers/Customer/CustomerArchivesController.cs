@@ -86,6 +86,10 @@ namespace JC.Core.Web.Controllers.Customer
         public async Task<IActionResult> Select(string id)
         {
             var dto = await _customerarchivesService.FindAsync(id).ConfigureAwait(false);
+            if (null != dto)
+            {
+                dto.FirstSignTimeStr = dto.FirstSignTime == null ? "" : Convert.ToDateTime(dto.FirstSignTime).ToString("yyyy-MM-dd");
+            }
             return View(dto);
         }
 
@@ -136,6 +140,7 @@ namespace JC.Core.Web.Controllers.Customer
             dto.FirstSignatoryExt = dto.FirstSignatory;
             dto.BelongingBusinessExt = dto.BelongingBusiness;
             dto.PrincipalExt = dto.Principal;
+            dto.FirstSignTimeStr = dto.FirstSignTime == null ? "" : Convert.ToDateTime(dto.FirstSignTime).ToString("yyyy-MM-dd");
             return View(dto);
         }
 
@@ -172,7 +177,7 @@ namespace JC.Core.Web.Controllers.Customer
         [IgnoreRightFilter]
         public async Task<IActionResult> VerifyCustomerUnit(string CustomerUnit)
         {
-            var isExists = await _customerarchivesService.CustomerUnitAsync(CustomerUnit).ConfigureAwait(false);
+            var isExists = await _customerarchivesService.VerifyCustomerUnitAsync(CustomerUnit.Replace(" ", "")).ConfigureAwait(false);
             return isExists ? Json("该客户全称已存在") : Json(data: true);
         }
     }

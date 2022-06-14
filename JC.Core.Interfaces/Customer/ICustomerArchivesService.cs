@@ -1,15 +1,16 @@
 ﻿using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.Filters;
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces
 {
+    /// <summary>
+    /// 客户档案接口
+    /// </summary>
     public interface ICustomerArchivesService
     {
-
         /// <summary>
         /// 添加
         /// </summary>
@@ -51,6 +52,6 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="CustomerUnit">客户单位</param>
         /// <returns></returns>
-        Task<bool> CustomerUnitAsync(string CustomerUnit);
+        Task<bool> VerifyCustomerUnitAsync(string CustomerUnit);
     }
 }

@@ -59,7 +59,7 @@ function CustomerArchivesAdd() {
         type: "POST",
         data: $('#FromAddCustomerArchives').serialize(),
         success: function (result) {
-            if (result == "contain") {
+            if (result == "exist") {
                 layer.msg("该客户单位已存在，不允许再次提交保存");
             } else if (result != null) {
                 parent.layer.msg('添加成功！');
@@ -224,6 +224,12 @@ $("#btnSave").click(function () {
     var principalDuty = $("#PrincipalDuty").val();
     if (common.isEmpty(principalDuty)) {
         layer.msg("负责人职位不能为空");
+        return false;
+    }
+
+    var firstSignatory = $("#FirstSignatory").val();
+    if (common.isEmpty(firstSignatory)) {
+        layer.msg("第一签约人不能为空");
         return false;
     }
 

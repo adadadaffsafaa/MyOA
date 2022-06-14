@@ -48,13 +48,12 @@ $("#CustomerType").on("change", function (e) {
     var customerType = $(this).val();
     if (customerType != "" && customerType != null) {
         $("#CustomerTypeName").val($("#CustomerType").select2("data")[0].text);
-    }
-    else {
+    } else {
         $("#CustomerTypeName").val("");
     }
 });
 
-$('#BelongingBusiness').select2({
+$('#BelongingBusinessId').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
@@ -76,9 +75,17 @@ $("#MemberShipGroup").on("change", function (e) {
     var memberShipGroup = $(this).val();
     if (memberShipGroup != "" && memberShipGroup != null) {
         $("#MemberShipGroupName").val($("#MemberShipGroup").select2("data")[0].text);
+    } else {
+        $("#MemberShipGroupName").val("");
     }
-    else {
-        $("#MemberShipGroup").val("");
+});
+
+$('#FirstSignatoryId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
     }
 });
 
@@ -99,7 +106,7 @@ function editModel(id) {
             skin: 'demo-class',
             type: 2,
             content: ['/CustomerArchives/edit?id=' + id],
-            area: ['90%', '95%'],
+            area: ['70%', '65%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");
@@ -118,7 +125,7 @@ function addModel() {
         type: 2,
         content: ['/CustomerArchives/Add'],
         shadeClose: true,
-        area: ['90%', '95%'],
+        area: ['70%', '65%'],
         closeBtn: 1,
         end: function () {
             $("#table_list").trigger("reloadGrid");
@@ -134,7 +141,7 @@ function selectModel(id) {
             skin: 'demo-class',
             type: 2,
             content: ['/CustomerArchives/select?id=' + id],
-            area: ['90%', '95%'],
+            area: ['70%', '70%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");
@@ -154,8 +161,8 @@ function searchData() {
         CustomerUnit: $("#CustomerUnit").val(),
         CustomerType: $("#CustomerTypeName").val(),
         MemberShipGroup: $("#MemberShipGroupName").val(),
-        BelongingBusiness: $("#BelongingBusiness").val(),
-        FirstSignatory: $("#FirstSignatory").val(),
+        BelongingBusinessId: $("#BelongingBusinessId").val(),
+        FirstSignatoryId: $("#FirstSignatoryId").val(),
         StartFirstSignTime: $("#StartFirstSignTime").val(),
         EndFirstSignTime: $("#EndFirstSignTime").val(),
     };
@@ -171,13 +178,14 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/CustomerArchives/GetListWithPager',
-        colNames: ['查看','编辑','客户单位', '所属集团','客户类型','负责人联系方式','负责人职务','第一签约人','第一签约时间','所属业务员'],
+        colNames: ['查看', '编辑', '客户单位', '所属集团', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '所属业务员'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, frozen: true, sortable: false },
             { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
-            { name: 'customerUnit', index: 'customerUnit', width: 120, hidden: common.fieldVisible('CustomerUnit') },
-            { name: 'memberShipGroup', index: 'memberShipGroup', width: 120, hidden: common.fieldVisible('MemberShipGroup') },
+            { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
+            { name: 'memberShipGroup', index: 'memberShipGroup', width: 180, hidden: common.fieldVisible('MemberShipGroup') },
             { name: 'customerType', index: 'customerType', width: 120, hidden: common.fieldVisible('CustomerType') },
+            { name: 'principal', index: 'principal', width: 120, hidden: common.fieldVisible('Principal') },
             { name: 'principalPhone', index: 'principalPhone', width: 120, hidden: common.fieldVisible('PrincipalPhone') },
             { name: 'principalDuty', index: 'principalDuty', width: 120, hidden: common.fieldVisible('PrincipalDuty') },
             { name: 'firstSignatory', index: 'firstSignatory', width: 120, hidden: common.fieldVisible('FirstSignatory') },
@@ -215,10 +223,6 @@ $(document).ready(function () {
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Edit: edit });
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Select: select });
             }
-            var batchQueryId = $("#BatchQueryId").val();
-            $("#BatchQueryId").val("");
-            if (!common.isEmpty(batchQueryId))
-                common.NotFoundCarNums(batchQueryId);
         },
     };
     JucheapGrid.Load(config);

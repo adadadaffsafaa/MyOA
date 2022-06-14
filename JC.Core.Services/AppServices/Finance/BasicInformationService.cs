@@ -497,7 +497,7 @@ namespace JC.Core.Services.AppServices
             if (filters == null)
                 return new PagedResult<BasicInformationDto>(1, 1);
 
-            IQueryable<BasicInformationEntity> query =await QueryBasicinformation (filters, true);
+            IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters, true);
 
             var querySelect = query.Select(x => new BasicInformationDto
             {

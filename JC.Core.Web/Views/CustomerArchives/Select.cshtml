@@ -10,6 +10,10 @@
         padding-left: 15px;
         padding-right: 15px;
     }
+
+     .form-control, input[type="text"] {
+        background-color: #e5e6e7;
+    }
 </style>
 
 <div class="wrapper wrapper-content">
@@ -23,12 +27,10 @@
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerUnit)</label>
                         <div class="col-sm-3 input-group">
                             @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control", placeholder = "" })
-                            @Html.ValidationMessageFor(m => m.CustomerUnit)
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MemberShipGroup)</label>
                         <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.MemberShipGroup, new { @class = "form-control", placeholder = "" })
-                            @Html.ValidationMessageFor(m => m.MemberShipGroup)
                         </div>
                     </div>
                 </div>
@@ -37,12 +39,10 @@
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerType)</label>
                         <div class="col-sm-3 input-group">
                             @Html.TextBoxFor(m => m.CustomerType, new { @class = "form-control", placeholder = "" })
-                            @Html.ValidationMessageFor(m => m.CustomerType)
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Principal)</label>
                         <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.Principal, new { @class = "form-control", placeholder = "" })
-                            @Html.ValidationMessageFor(m => m.Principal)
                         </div>
                     </div>
                 </div>
@@ -51,12 +51,10 @@
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PrincipalPhone)</label>
                         <div class="col-sm-3 input-group">
                             @Html.TextBoxFor(m => m.PrincipalPhone, new { @class = "form-control", placeholder = "" })
-                            @Html.ValidationMessageFor(m => m.PrincipalPhone)
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PrincipalDuty)</label>
                         <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.PrincipalDuty, new { @class = "form-control", placeholder = "" })
-                            @Html.ValidationMessageFor(m => m.PrincipalDuty)
                         </div>
                     </div>
                 </div>
@@ -65,12 +63,10 @@
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSignatory)</label>
                         <div class="col-sm-3 input-group">
                             @Html.TextBoxFor(m => m.FirstSignatory, new { @class = "form-control", placeholder = "" })
-                            @Html.ValidationMessageFor(m => m.FirstSignatory)
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSignTime)</label>
                         <div class="col-sm-3">
-                            @Html.TextBoxFor(m => m.FirstSignTime, new { @class = "form-control", placeholder = "" })
-                            @Html.ValidationMessageFor(m => m.FirstSignTime)
+                            <input id="FirstSignTime" name="FirstSignTime" class="form-control" value="@Model.FirstSignTimeStr" />
                         </div>
                     </div>
                 </div>
@@ -79,7 +75,6 @@
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)</label>
                         <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.BelongingBusiness, new { @class = "form-control", placeholder = "" })
-                            @Html.ValidationMessageFor(m => m.BelongingBusiness)
                         </div>
                     </div>
                 </div>
@@ -108,14 +103,10 @@
         <script src="~/js/jquery.validate.js"></script>
         <script src="~/js/jquery.validate.unobtrusive.js"></script>
         <script src="~/js/base.js" asp-append-version="true"></script>
-        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
-        <script src="~/js/plugins/select2/js/select2.js"></script>
-        <script src="~/js/page/Customer/CustomerArchives.js" asp-append-version="true"></script>
     </environment>
     <environment names="Staging,Production">
         <script src="~/js/validate.min.js" asp-append-version="true"></script>
         <script src="~/js/base.min.js" asp-append-version="true"></script>
-        <script src="~/js/page/Customer/CustomerArchives.min.js" asp-append-version="true"></script>
     </environment>
     <script>
         $("#btnBack").bind("click", function (e) {

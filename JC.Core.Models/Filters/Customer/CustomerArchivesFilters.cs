@@ -23,12 +23,12 @@ namespace JC.Core.Models.Filters
         /// <summary>
         /// 所属业务员
         /// </summary>
-        public string BelongingBusiness { get; set; }
+        public string BelongingBusinessId { get; set; }
 
         /// <summary>
         /// 第一签约人
         /// </summary>
-        public string FirstSignatory { get; set; }
+        public string FirstSignatoryId { get; set; }
         
         /// <summary>
         /// 第一签约时间开始
