@@ -438,7 +438,7 @@ $("#CostomerUnit").on("change", function (e) {
     var id = $("#Id").val();
     if (!common.isEmpty(costomerUnit)) {
         $.ajax({
-            url: '/BasicInformation/FindLastByCostomerUnitAsync?id=' + id + '&costomerUnit=' + costomerUnit,
+            url: '/BasicInformation/FindLastByCostomerUnit?id=' + id + '&costomerUnit=' + costomerUnit,
             dataType: "json",
             async: true,
             type: "get",

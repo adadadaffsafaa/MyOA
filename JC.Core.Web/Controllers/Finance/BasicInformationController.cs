@@ -351,7 +351,7 @@ namespace JC.Core.Web.Finance.Controllers
         /// <returns></returns>
         [Description("基础资料控制器-根据客户单位名称获取上条数据")]
         [IgnoreRightFilter]
-        public async Task<IActionResult> FindLastByCostomerUnitAsync(string id, string costomerUnit)
+        public async Task<IActionResult> FindLastByCostomerUnit(string id, string costomerUnit)
         {
             var result = await _basicinformationService.FindLastByCostomerUnitAsync(id, costomerUnit).ConfigureAwait(false);
             return Json(result);
