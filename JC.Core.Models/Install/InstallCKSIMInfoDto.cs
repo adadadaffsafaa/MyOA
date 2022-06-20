@@ -77,12 +77,6 @@ namespace JC.Core.Models
 		public String CostomerType { get; set; }
 
 		/// <summary>
-		/// 车辆类型
-		/// </summary>
-		[Display(Name = "客户类型")]
-		public String CarType { get; set; }
-
-		/// <summary>
 		/// 设备名称
 		/// </summary>
 		[Display(Name = "设备名称")]
@@ -717,6 +711,25 @@ namespace JC.Core.Models
 		/// </summary>
 		[Display(Name = "技服是否到现场")]
 		public string YNTechnologyScenevalue { get; set; }
+
+		/// <summary>
+		/// 所属业务员
+		/// </summary>
+		[Display(Name = "所属业务员")]
+		public string BelongingBusiness { get; set; }
+
+		/// <summary>
+		/// 第一签约时间
+		/// </summary>
+		[Display(Name = "第一签约时间")]
+		public DateTime? FirstSignTime { get; set; }
+
+		/// <summary>
+		/// 第一签约人
+		/// </summary>
+		[Display(Name = "第一签约人")]
+		public string FirstSignatory { get; set; }
+
 
 		[Display(Name = "授权人")]
 		public string Authorizer { get; set; }

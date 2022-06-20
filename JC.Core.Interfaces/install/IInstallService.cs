@@ -126,7 +126,7 @@ namespace JC.Core.Interfaces.Install
         /// </summary>
         /// <param name="CustomerUnit">客户单位</param>
         /// <returns></returns>
-        Task<bool> CustomerUnitAsync(string CustomerUnit);
+        Task<bool> CustomerUnitVerify(string CustomerUnit);
 
 
         Task<bool> checkBasicInformation(string carNum ,string equipmentID);

@@ -930,7 +930,7 @@ namespace JC.Core.Web.Controllers
         [IgnoreRightFilter]
         public async Task<IActionResult> Abc(string Costomerunit)
         {
-            var isExists = await _InstallService.CustomerUnitAsync(Costomerunit).ConfigureAwait(false);
+            var isExists = await _InstallService.CustomerUnitVerify(Costomerunit).ConfigureAwait(false);
             return isExists ? Json("该客户全称已存在") : Json(data: true);
         }
 

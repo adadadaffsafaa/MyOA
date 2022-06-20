@@ -56,6 +56,18 @@ namespace JC.Core.Models
         public String SelfMadeNumber { get; set; }
 
         /// <summary>
+        /// 所属业务员ID
+        /// </summary>
+        [Display(Name = "所属业务员ID")]
+        public string BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 所属业务员
+        /// </summary>
+        [Display(Name = "所属业务员")]
+        public string BelongingBusiness { get; set; }
+
+        /// <summary>
         /// 车载号
         /// </summary>
         [Display(Name = "车载号")]

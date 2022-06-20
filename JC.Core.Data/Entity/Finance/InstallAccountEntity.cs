@@ -112,6 +112,20 @@ namespace JC.Core.Data.Entity
         public string Business { get; set; }
 
         /// <summary>
+        /// 安装业务员ID
+        /// </summary>
+        [Description("所属业务员ID")]
+        [MaxLength(36)]
+        public string BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 安装业务员
+        /// </summary>
+        [Description("所属业务员")]
+        [MaxLength(20)]
+        public string BelongingBusiness { get; set; }
+
+        /// <summary>
         /// 入账业务员ID
         /// </summary>
         [Description("入账业务员ID")]

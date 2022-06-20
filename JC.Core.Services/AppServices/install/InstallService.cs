@@ -1507,6 +1507,7 @@ namespace JC.Core.Services.AppServices.Install
         public async Task AddDateToBasicInformation(string username, InstallEntity entity, CKSIMInfoEntity CKSIMInfo, InstallCKSIMInfoDto installCKSIMInfoDto )
         {
             var basicInformationEntity = await _context.BasicInformation.OrderByDescending(u => u.CreateDateTime).FirstOrDefaultAsync(u => !u.IsDeleted && u.CostomerUnit == entity.Costomerunit);
+            var Customer = await _context.CustomerArchives.FirstOrDefaultAsync(b => !b.IsDeleted && b.CustomerUnit == installCKSIMInfoDto.Costomerunit);
             string firstSignerId = null; //第一签约人ID
             string firstSigner = null; //第一签约人姓名
             DateTime? firstSigningTime = null; //第一签约时间
@@ -1514,6 +1515,8 @@ namespace JC.Core.Services.AppServices.Install
             string departmentName = null; //部门名称
             string businessId = null; //业务负责人ID
             string business = entity.Bussiness; //业务负责人姓名
+            string belongingBusiness = null;//所属业务员
+            string belongingBusinessid = null;//所属业务员ID
 
             var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == entity.Bussiness); //获取业务负责人在用户表中的实体数据
             if (null != userEntity)
@@ -1522,12 +1525,14 @@ namespace JC.Core.Services.AppServices.Install
                 departmentId = userEntity.DepartmentId;
             }
 
-            //客户单位在基础资料中若存在且安装单为行业车，则获取此条数据的第一签约人ID、第一签约人姓名、第一签约时间
-            if (null != basicInformationEntity && entity.CarType == "行业车")
+            //客户单位在客户档案中若存在且安装单为行业车，则获取此条数据的第一签约人ID、第一签约人姓名、第一签约时间、所属业务员
+            if (null != Customer && entity.CarType == "行业车")
             {
-                firstSignerId = basicInformationEntity.FirstSignerId;
-                firstSigner = basicInformationEntity.FirstSigner;
-                firstSigningTime = basicInformationEntity.FirstSigningTime;
+                firstSignerId = Customer.FirstSignatoryId;
+                firstSigner = Customer.FirstSignatory;
+                firstSigningTime = Customer.FirstSignTime;
+                belongingBusiness = Customer.BelongingBusiness;
+                belongingBusinessid = Customer.BelongingBusinessId;
             }
             else //若不存在，则第一签约人为安装任务中业务负责人、第一签约时间为此任务中安装日期
             {
@@ -1587,6 +1592,8 @@ namespace JC.Core.Services.AppServices.Install
                 InstallFee = entity.InstallFee,//安装费
                 CarType = entity.CarType,
                 IsOnAccount = true,//是否挂账
+                BelongingBusiness = belongingBusiness,
+                BelongingBusinessId = belongingBusinessid,
             };
 
             var basicInformation = _mapper.Map<BasicInformationAddDto, BasicInformationEntity>(basicInformationAddDto);
@@ -1623,6 +1630,8 @@ namespace JC.Core.Services.AppServices.Install
                     MarketFee = basicInformation.MarketFee,
                     NotReceivedAmount = basicInformation.InstallFee,
                     Remarks = basicInformation.Creator + "审核安装单后并同步信息到基础资料，并挂账了； " + basicInformation.Remarks,
+                    BelongingBusiness = belongingBusiness,
+                    BelongingBusinessId = belongingBusinessid,
                 };
                 var ibaEntity = _mapper.Map<InstallAccountAddDto, InstallAccountEntity>(installAccountAddDto);
                 _context.InstallAccount.Add(ibaEntity);
@@ -1664,6 +1673,9 @@ namespace JC.Core.Services.AppServices.Install
                     data.CollectionOrNot = dto.CollectionOrNot;
                     data.AmountCollected = dto.AmountCollected;
                     var installdata = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == data.InstallID);
+                    if(installdata != null)
+                    dto.Costomerunit = installdata.Costomerunit;
+
                     if (installdata.ShStartTime == null)
                     {
                         installdata.ShStartTime = data.ShCompleteTime;
@@ -2858,7 +2870,7 @@ namespace JC.Core.Services.AppServices.Install
         /// </summary>
         /// <param name="CustomerUnit">客户单位</param>
         /// <returns></returns>
-        public async Task<bool> CustomerUnitAsync(string CustomerUnit)
+        public async Task<bool> CustomerUnitVerify(string CustomerUnit)
         {
             var query = _context.CustomerArchives.Where(u => !u.IsDeleted && u.CustomerUnit == CustomerUnit);
             return await query.AnyAsync();
