@@ -37,6 +37,7 @@ namespace JC.Core.Web.Controllers
     /// <summary>
     /// 安装数据
     /// </summary>
+   [Description("安装数据")]
     [Authorize]
     public class InstallController : Controller
     {
@@ -697,9 +698,17 @@ namespace JC.Core.Web.Controllers
         [Description("维护跟进-添加操作")]
         public async Task<IActionResult> Add(InstallAddDto dto, string postData)
         {
+            if (dto.CarType == "行业车")
+            {
+                dto.Costomerunit = dto.CostomerunitEx;
+            }else
+            {
+                dto.Costomerunit = dto.CostomerunitExt;
+            }
             List<CKSIMInfoAddDto> motorCadeInfos = JsonHelper.DeserializeJsonToList<CKSIMInfoAddDto>(postData);
             //var userid = User.Identity.GetLoginUserId();
             var username = User.Identity.GetLoginUserName();
+            //dto.Costomerunit = dto.CostomerunitExt;
             dto.OaOperator = username;
             dto.Creator = username;//数据创建人
             if (ModelState.IsValid)
@@ -910,6 +919,19 @@ namespace JC.Core.Web.Controllers
                 return Json("no");
             }
             
+        }
+
+        /// <summary>
+        /// 客户单位查重
+        /// </summary>
+        /// <param name="CustomerUnit">公司名称</param>
+        /// <returns></returns>
+        [HttpGet]
+        [IgnoreRightFilter]
+        public async Task<IActionResult> Abc(string Costomerunit)
+        {
+            var isExists = await _InstallService.CustomerUnitAsync(Costomerunit).ConfigureAwait(false);
+            return isExists ? Json("该客户全称已存在") : Json(data: true);
         }
 
     }

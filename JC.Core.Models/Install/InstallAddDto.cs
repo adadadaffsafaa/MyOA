@@ -18,6 +18,12 @@ namespace JC.Core.Models.Install
         public String CostomerName { get; set; }
 
         /// <summary>
+        /// 客户姓名Id
+        /// </summary>
+        [Display(Name = "客户姓名")]
+        public String CostomerNameId { get; set; }
+
+        /// <summary>
         /// 联系电话
         /// </summary>
         [Display(Name = "联系电话")]
@@ -34,6 +40,24 @@ namespace JC.Core.Models.Install
         /// </summary>
         [Display(Name = "客户单位名称")]
         public String Costomerunit { get; set; }
+
+        /// <summary>
+        /// 客户单位名称id
+        /// </summary>
+        [Display(Name = "客户单位名称")]
+        public String CostomerunitId { get; set; }
+
+        /// <summary>
+        /// 客户单位名称拓展
+        /// </summary>
+        [Display(Name = "客户单位名称拓展")]
+        public String CostomerunitEx { get; set; }
+
+        /// <summary>
+        /// 客户单位名称拓展筛选
+        /// </summary>
+        [Display(Name = "客户单位名称拓展筛选")]
+        public String CostomerunitExt { get; set; }
 
         /// <summary>
         /// 安装区域

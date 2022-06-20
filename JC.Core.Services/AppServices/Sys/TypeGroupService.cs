@@ -335,5 +335,25 @@ namespace JC.CoreServices.AppServices
                }).PagingAsync(filters.page, filters.rows);
         }
 
+        /// <summary>
+        /// 获取客户单位
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="typegroupname"></param>
+        /// <returns></returns>
+        public async Task<List<CustomerArchivesDto>> Search_CustomerUnit(BaseFilter filters, string typegroupname)
+        {
+            var query = _context.CustomerArchives.Where(x => !x.IsDeleted)
+                .WhereIf(typegroupname.IsNotBlank(), x => x.CustomerUnit.Contains(typegroupname));
+            return await query.Select(x => new CustomerArchivesDto
+            {
+                Id = x.Id,
+                CustomerUnit = x.CustomerUnit,
+                Principal = x.Principal + "/" + x.PrincipalDuty,
+                PrincipalPhone = x.PrincipalPhone,
+                CustomerType = x.CustomerType,
+            }).ToListAsync();
+        }
+
     }
 }

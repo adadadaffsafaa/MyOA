@@ -121,6 +121,13 @@ namespace JC.Core.Interfaces.Install
         /// <returns></returns>
         Task<bool> InitInstallAbnormal(string id);
 
+        /// <summary>
+        /// 客户单位输入校验
+        /// </summary>
+        /// <param name="CustomerUnit">客户单位</param>
+        /// <returns></returns>
+        Task<bool> CustomerUnitAsync(string CustomerUnit);
+
 
         Task<bool> checkBasicInformation(string carNum ,string equipmentID);
     }

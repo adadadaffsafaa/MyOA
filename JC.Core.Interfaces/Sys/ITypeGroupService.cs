@@ -63,6 +63,8 @@ namespace JC.CoreInterfaces
 
         Task<List<TreeDto>> Search_User(BaseFilter filters, string name);
 
+        Task<List<CustomerArchivesDto>> Search_CustomerUnit(BaseFilter filters, string name);
+
         Task<List<TreeDto>> Search_UserExt(BaseFilter filters, bool flag, string[] businessIdArray, string name);
 
         //获取岗位为技服的用户

@@ -88,28 +88,33 @@
         <div class="box-content_b">
             <form asp-controller="Install" asp-action="Add" id="FromAddInstall" class="form-horizontal" method="POST">
                 <div class="form-group">
-                    <label class="col-sm-2 control-label">车类型：<span class="red">*</span></label>
-                    <div class="col-sm-3 input-group">
-                        <input asp-for="CarType" type="text" id="CarType" class="input form-control" placeholder="车类型" />
-                        <div class="input-group-btn">
-                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
-                        </div>
+                    <label class="col-sm-2 control-label">车辆类型：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <select id="CarType" name="CarType" class="form-control">
+                            <option value="行业车" selected>行业车</option>
+                            <option value="个人车辆">个人车辆</option>
+                        </select>
                     </div>
+
+                    @Html.HiddenFor(m => m.CostomerunitId)
+                    <label class="col-sm-2 control-label" id="label_CustomerUnit">客户单位：<span class="red">*</span></label>
+                    <div class="col-sm-3" id="CostomerUnitShow">
+                        <select id="Costomerunit" name="Costomerunit" class="form-control">
+                        </select>
+                    </div>
+                    @Html.HiddenFor(m => m.CostomerunitEx)
+                    <label class="col-sm-2 control-label" id="label_CustomerUnits">客户单位：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.CostomerunitExt, new { @class = "form-control", placeholder = "客户单位" })
+                        @Html.ValidationMessageFor(m => m.CostomerunitExt)
+                    </div>
+                </div>
+
+                <div class="form-group">
                     <label class="col-sm-2 control-label">业务负责人：<span class="red">*</span></label>
                     <div class="col-sm-3">
                         <select id="Bussiness" name="Bussiness" class="form-control">
                         </select>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">客户单位：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <div>
-                            <input class="form-control" id="Costomerunit" name="Costomerunit" />
-                        </div>
                     </div>
                     <label class="col-sm-2 control-label">负责人/职务：<span class="red">*</span></label>
                     <div class="col-sm-3">
@@ -494,8 +499,12 @@
 
 @section scripts
     {
-
-
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <script src="~/js/jquery.validate.js"></script>
+    <script src="~/js/jquery.validate.unobtrusive.js"></script>
+    <script src="~/js/base.js" asp-append-version="true"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
     <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
     <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
     <script src="~/js/jqgrid-list.js"></script>
@@ -531,6 +540,49 @@
             } else {
                 $("#label_CollectingAmount").hide();
                 $("#CollectingAmount").hide();
+            }
+
+            //是否应用客户单位模糊搜索
+            var poss = $('#CarType').val();
+            if (poss == "行业车") {
+                $("#label_CustomerUnit").show();
+                $("#label_CustomerUnits").hide();
+                $("#CostomerUnitShow").show();
+                $("#CostomerunitExt").hide();
+            } else {
+                $("#label_CustomerUnit").hide();
+                $("#CostomerUnitShow").hide();
+                $("#label_CustomerUnits").show();
+                $("#CostomerunitExt").show();
+            }
+        });
+
+        $('#Costomerunit').select2({
+            placeholder: "请选择安装业务员",
+            allowClear: true,
+            ajax: {
+                url: '/TypeGroup/GetTypes_Customer',
+                dataType: 'json'
+            },
+            language: {
+                noResults: function (params) {
+                    return "客户档案中不存在此客户单位信息，请重新输入！若确认无误请先在客户档案中添加客户信息！";
+                }
+            }
+        });
+
+        $("#Costomerunit").on("change", function (e) {
+            var costomerunitId = $(this).val();
+            if (!common.isEmpty(costomerunitId)) {
+                $("#CostomerunitId").val(costomerunitId);
+                $("#CostomerunitEx").val($("#Costomerunit").select2("data")[0].text);
+                $("#CostomerName").val($("#Costomerunit").select2("data")[0].principal);
+                $("#ContactTel").val($("#Costomerunit").select2("data")[0].principalPhone);
+                $("#CostomerType").val($("#Costomerunit").select2("data")[0].customerType);
+                }
+            else {
+                $("#CostomerunitId").val("");
+                $("#CostomerunitEx").val("");
             }
         });
 
@@ -1241,6 +1293,19 @@
                 layer.msg("车类型不能为空");
                 return false;
             }
+            if (carType == "行业车") {
+                if ($("#CostomerunitEx").val() == "" || $("#CostomerunitEx").val() == null) {
+                    layer.msg("请输入客户单位")
+                    $("#CostomerunitEx").focus();
+                    return false
+                }
+            } else {
+                if ($("#CostomerunitExt").val() == "" || $("#CostomerunitExt").val() == null) {
+                    layer.msg("请输入客户单位")
+                    $("#CostomerunitExt").focus();
+                    return false
+                }
+            }
             if ($("#CustomerPayment").val() == "技服代收") {
                 if ($("#CollectingAmount").val() <= 0 || $("#CollectingAmount").val() == "" || $("#CollectingAmount").val() == null) {
                     layer.msg("代收金额必须大于0")
@@ -1252,11 +1317,7 @@
                 layer.msg("请选择业务负责人")
                 $("#Bussiness").focus();
                 return false;
-            } else if ($("#Costomerunit").val() == "" || $("#Costomerunit").val() == null) {
-                layer.msg("请输入客户单位")
-                $("#Costomerunit").focus();
-                return false;
-            } else if ($("#CostomerName").val() == "" || $("#CostomerName").val() == null) {
+            }else if ($("#CostomerName").val() == "" || $("#CostomerName").val() == null) {
                 layer.msg("请输入负责人/职务")
                 $("#CostomerName").focus();
                 return false;
@@ -1369,6 +1430,19 @@
                 $("#CollectingAmount").hide();
             }
 
+            var poss = $('#CarType').val();
+            if (poss == "行业车") {
+                $("#label_CustomerUnit").show();
+                $("#CostomerUnitShow").show();
+                $("#label_CustomerUnits").hide();
+                $("#CostomerunitExt").hide();
+            } else {
+                $("#label_CustomerUnit").hide();
+                $("#CostomerUnitShow").hide();
+                $("#label_CustomerUnits").show();
+                $("#CostomerunitExt").show();
+            }
+
             var config = {
                 title: '车队列表',
                 datatype: "local",
@@ -1471,6 +1545,21 @@
                 $("#CollectingAmount").hide();
             }
         });
+
+        $("#CarType").change(function () {
+        var poss = $('#CarType').val();
+        if (poss == "行业车") {
+            $("#label_CustomerUnit").show();
+            $("#CostomerUnitShow").show();
+            $("#label_CustomerUnits").hide();
+            $("#CostomerunitExt").hide();
+        } else {
+            $("#label_CustomerUnit").hide();
+            $("#CostomerUnitShow").hide();
+            $("#label_CustomerUnits").show();
+            $("#CostomerunitExt").show();
+            }
+        })
 
         //点击添加行事件
         function AddModel() {
