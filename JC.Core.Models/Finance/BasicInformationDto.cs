@@ -320,5 +320,35 @@ namespace JC.Core.Models
         /// 收费说明
         /// </summary>
         public string ChargeDescription { get; set; }
+
+        /// <summary>
+        /// 最后跟进时间
+        /// </summary>
+        [Display(Name = "最后跟进时间")]
+        public DateTime? EndFollowTime { get; set; }
+
+        /// <summary>
+        /// 下次跟进时间
+        /// </summary>
+        [Display(Name = "下次跟进时间")]
+        public DateTime? NextFollowTime { get; set; }
+
+        /// <summary>
+        /// 最后开证明时间
+        /// </summary>
+        [Display(Name = "最后开证明时间")]
+        public DateTime? EndCertifyTime { get; set; }
+
+        /// <summary>
+        /// 跟进状态
+        /// </summary>
+        [Display(Name = "跟进状态")]
+        public string FollowState { get; set; }
+
+        /// <summary>
+        /// 跟进记录
+        /// </summary>
+        [Display(Name = "跟进记录")]
+        public string FollowRecord { get; set; }
     }
 }

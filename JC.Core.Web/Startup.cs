@@ -339,6 +339,9 @@ namespace JC.Core.Web
             //客户档案
             services.AddScoped<ICustomerArchivesService, CustomerArchivesService>();
 
+            //个人货车
+            services.AddScoped<IPrivateTruckService, PrivateTruckService>();
+
             //ElasticSearch
             services.Configure<EsConfig>(options =>
             {

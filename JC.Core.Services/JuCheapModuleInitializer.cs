@@ -311,6 +311,9 @@ namespace JC.CoreServices
             config.CreateMap<CustomerArchivesEntity, CustomerArchivesAddDto>().ReverseMap();
             config.CreateMap<CustomerArchivesEntity, CustomerArchivesUpdateDto>().ReverseMap();
             config.CreateMap<CustomerArchivesDto, CustomerArchivesUpdateDto>().ReverseMap();
+
+            //个人货车
+            config.CreateMap<BasicInformationEntity, PrivateTruckDto>().ReverseMap();
         }
     }
 }
