@@ -32,7 +32,7 @@ namespace JC.Core.Data.Entity
         public string CustomerType { get; set; }
 
         /// <summary>
-        /// 负责人
+        /// 负责人姓名
         /// </summary>
         [Description("负责人姓名")]
         [MaxLength(16)]
@@ -44,13 +44,6 @@ namespace JC.Core.Data.Entity
         [Description("负责人电话")]
         [MaxLength(16)]
         public string PrincipalPhone { get; set; }
-
-        /// <summary>
-        /// 负责人id
-        /// </summary>
-        [Description("负责人id")]
-        [MaxLength(36)]
-        public string PrincipalId { get; set; }
 
         /// <summary>
         /// 负责人职务

@@ -84,7 +84,6 @@ namespace JC.Core.Services.AppServices
             }
             customerArchives.BelongingBusiness = customerArchives.BelongingBusinessExt;
             customerArchives.FirstSignatory = customerArchives.FirstSignatoryExt;
-            customerArchives.Principal = customerArchives.PrincipalExt;
             var entity = _mapper.Map<CustomerArchivesAddDto, CustomerArchivesEntity>(customerArchives);
             _context.CustomerArchives.Add(entity);
 
@@ -150,7 +149,6 @@ namespace JC.Core.Services.AppServices
 
                 ent.MemberShipGroup = dto.MemberShipGroup;
                 ent.CustomerType = dto.CustomerType;
-                ent.PrincipalId = dto.PrincipalId;
                 ent.Principal = dto.Principal;
                 ent.PrincipalPhone = dto.PrincipalPhone;
                 ent.PrincipalDuty = dto.PrincipalDuty;

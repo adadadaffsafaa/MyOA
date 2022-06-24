@@ -17,7 +17,6 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.CustomerType);
             builder.Property(e => e.Principal);
             builder.Property(e => e.PrincipalPhone);
-            builder.Property(e => e.PrincipalId);
             builder.Property(e => e.PrincipalDuty);
             builder.Property(e => e.FirstSignatory);
             builder.Property(e => e.FirstSignatoryId);

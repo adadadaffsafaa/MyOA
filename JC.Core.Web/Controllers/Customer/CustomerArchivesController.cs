@@ -139,7 +139,6 @@ namespace JC.Core.Web.Controllers.Customer
             var dto = _mapper.Map<CustomerArchivesDto, CustomerArchivesUpdateDto>(entity);
             dto.FirstSignatoryExt = dto.FirstSignatory;
             dto.BelongingBusinessExt = dto.BelongingBusiness;
-            dto.PrincipalExt = dto.Principal;
             dto.FirstSignTimeStr = dto.FirstSignTime == null ? "" : Convert.ToDateTime(dto.FirstSignTime).ToString("yyyy-MM-dd");
             return View(dto);
         }
@@ -158,7 +157,6 @@ namespace JC.Core.Web.Controllers.Customer
             {
                 dto.BelongingBusiness = dto.BelongingBusinessExt;
                 dto.FirstSignatory = dto.FirstSignatoryExt;
-                dto.Principal = dto.PrincipalExt;
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
                 var result = await _customerarchivesService.UpdateAsync(dto).ConfigureAwait(false);

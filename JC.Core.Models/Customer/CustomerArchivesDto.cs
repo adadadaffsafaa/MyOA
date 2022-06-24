@@ -24,22 +24,10 @@ namespace JC.Core.Models
         public string CustomerType { get; set; }
 
         /// <summary>
-        /// 负责人Id
-        /// </summary>
-        [Display(Name = "负责人Id")]
-        public string PrincipalId { get; set; }
-
-        /// <summary>
         /// 负责人
         /// </summary>
         [Display(Name = "负责人姓名")]
         public string Principal { get; set; }
-
-        /// <summary>
-        /// 负责人姓名拓展
-        /// </summary>
-        [Display(Name = "负责人姓名拓展")]
-        public string PrincipalExt { get; set; }
 
         /// <summary>
         /// 负责人电话
