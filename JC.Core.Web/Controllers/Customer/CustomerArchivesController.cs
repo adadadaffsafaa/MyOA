@@ -88,7 +88,7 @@ namespace JC.Core.Web.Controllers.Customer
             var dto = await _customerarchivesService.FindAsync(id).ConfigureAwait(false);
             if (null != dto)
             {
-                dto.FirstSignTimeStr = dto.FirstSignTime == null ? "" : Convert.ToDateTime(dto.FirstSignTime).ToString("yyyy-MM-dd");
+                dto.FirstSigningTimeStr = dto.FirstSigningTime == null ? "" : Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd");
             }
             return View(dto);
         }
@@ -137,9 +137,9 @@ namespace JC.Core.Web.Controllers.Customer
         {
             var entity = await _customerarchivesService.FindAsync(id).ConfigureAwait(false);
             var dto = _mapper.Map<CustomerArchivesDto, CustomerArchivesUpdateDto>(entity);
-            dto.FirstSignatoryExt = dto.FirstSignatory;
+            dto.FirstSignerExt = dto.FirstSigner;
             dto.BelongingBusinessExt = dto.BelongingBusiness;
-            dto.FirstSignTimeStr = dto.FirstSignTime == null ? "" : Convert.ToDateTime(dto.FirstSignTime).ToString("yyyy-MM-dd");
+            dto.FirstSigningTimeStr = dto.FirstSigningTime == null ? "" : Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd");
             return View(dto);
         }
 
@@ -156,7 +156,7 @@ namespace JC.Core.Web.Controllers.Customer
             if (ModelState.IsValid)
             {
                 dto.BelongingBusiness = dto.BelongingBusinessExt;
-                dto.FirstSignatory = dto.FirstSignatoryExt;
+                dto.FirstSigner = dto.FirstSignerExt;
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
                 var result = await _customerarchivesService.UpdateAsync(dto).ConfigureAwait(false);

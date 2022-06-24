@@ -60,13 +60,13 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSignatory)</label>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigner)</label>
                         <div class="col-sm-3 input-group">
-                            @Html.TextBoxFor(m => m.FirstSignatory, new { @class = "form-control", placeholder = "" })
+                            @Html.TextBoxFor(m => m.FirstSigner, new { @class = "form-control", placeholder = "" })
                         </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSignTime)</label>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigningTime)</label>
                         <div class="col-sm-3">
-                            <input id="FirstSignTime" name="FirstSignTime" class="form-control" value="@Model.FirstSignTimeStr" />
+                            <input id="FirstSigningTime" name="FirstSigningTime" class="form-control" value="@Model.FirstSigningTimeStr" />
                         </div>
                     </div>
                 </div>

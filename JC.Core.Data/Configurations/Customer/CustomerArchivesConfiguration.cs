@@ -18,12 +18,11 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.Principal);
             builder.Property(e => e.PrincipalPhone);
             builder.Property(e => e.PrincipalDuty);
-            builder.Property(e => e.FirstSignatory);
-            builder.Property(e => e.FirstSignatoryId);
-            builder.Property(e => e.FirstSignTime);
+            builder.Property(e => e.FirstSigner);
+            builder.Property(e => e.FirstSignerId);
+            builder.Property(e => e.FirstSigningTime);
             builder.Property(e => e.BelongingBusinessId);
             builder.Property(e => e.BelongingBusiness);
-            builder.Property(e => e.ModifiedContents);
             builder.Property(e => e.Updater);
             builder.Property(e => e.UpdateTime);
             builder.Property(e => e.Creator);

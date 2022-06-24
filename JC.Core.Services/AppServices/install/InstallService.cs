@@ -1528,9 +1528,9 @@ namespace JC.Core.Services.AppServices.Install
             //客户单位在客户档案中若存在且安装单为行业车，则获取此条数据的第一签约人ID、第一签约人姓名、第一签约时间、所属业务员
             if (null != Customer && entity.CarType == "行业车")
             {
-                firstSignerId = Customer.FirstSignatoryId;
-                firstSigner = Customer.FirstSignatory;
-                firstSigningTime = Customer.FirstSignTime;
+                firstSignerId = Customer.FirstSignerId;
+                firstSigner = Customer.FirstSigner;
+                firstSigningTime = Customer.FirstSigningTime;
                 belongingBusiness = Customer.BelongingBusiness;
                 belongingBusinessid = Customer.BelongingBusinessId;
             }

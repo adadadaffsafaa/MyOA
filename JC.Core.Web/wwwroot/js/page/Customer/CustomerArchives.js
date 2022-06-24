@@ -30,14 +30,14 @@
         return false;
     }
 
-    var firstSignatory = $("#FirstSignatory").val();
-    if (common.isEmpty(firstSignatory)) {
+    var firstSigner = $("#FirstSigner").val();
+    if (common.isEmpty(firstSigner)) {
         layer.msg("第一签约人不能为空");
         return false;
     }
 
-    var firstSignTime = $("#FirstSignTime").val();
-    if (common.isEmpty(firstSignTime)) {
+    var firstSigningTime = $("#FirstSigningTime").val();
+    if (common.isEmpty(firstSigningTime)) {
         layer.msg("第一签约时间不能为空");
         return false;
     }
@@ -93,7 +93,7 @@ $("#BelongingBusiness").on("change", function (e) {
     }
 });
 
-$('#FirstSignatory').select2({
+$('#FirstSigner').select2({
     placeholder: "请选择第一签约人",
     allowClear: true,
     ajax: {
@@ -102,19 +102,19 @@ $('#FirstSignatory').select2({
     }
 });
 
-$("#FirstSignatory").on("change", function (e) {
-    var firstSignatoryId = $(this).val();
-    if (!common.isEmpty(firstSignatoryId)) {
-        $("#FirstSignatoryId").val(firstSignatoryId);
-        $("#FirstSignatoryExt").val($("#FirstSignatory").select2("data")[0].text);
+$("#FirstSigner").on("change", function (e) {
+    var firstSignerId = $(this).val();
+    if (!common.isEmpty(firstSignerId)) {
+        $("#FirstSignerId").val(firstSignerId);
+        $("#FirstSignerExt").val($("#FirstSigner").select2("data")[0].text);
     }
     else {
-        $("#FirstSignatoryId").val("");
-        $("#FirstSignatoryExt").val("");
+        $("#FirstSignerId").val("");
+        $("#FirstSignerExt").val("");
     }
 });
 
-$('#FirstSignTime').datetimepicker({
+$('#FirstSigningTime').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
     weekStart: 1,
@@ -206,14 +206,14 @@ $("#btnSave").click(function () {
         return false;
     }
 
-    var firstSignatory = $("#FirstSignatory").val();
-    if (common.isEmpty(firstSignatory)) {
+    var firstSigner = $("#FirstSigner").val();
+    if (common.isEmpty(firstSigner)) {
         layer.msg("第一签约人不能为空");
         return false;
     }
 
-    var firstSignTime = $("#FirstSignTime").val();
-    if (common.isEmpty(firstSignTime)) {
+    var firstSigningTime = $("#FirstSigningTime").val();
+    if (common.isEmpty(firstSigningTime)) {
         layer.msg("第一签约时间不能为空");
         return false;
     }

@@ -1,6 +1,5 @@
 ﻿using System;
 
-
 namespace JC.Core.Models.Filters
 {
     public class CustomerArchivesFilters : BaseFilter
@@ -28,16 +27,16 @@ namespace JC.Core.Models.Filters
         /// <summary>
         /// 第一签约人
         /// </summary>
-        public string FirstSignatoryId { get; set; }
+        public string FirstSignerId { get; set; }
         
         /// <summary>
         /// 第一签约时间开始
         /// </summary>
-        public DateTime? StartFirstSignTime { get; set; }
+        public DateTime? StartFirstSigningTime { get; set; }
 
         /// <summary>
         /// 第一签约时间截至
         /// </summary>
-        public DateTime? EndFirstSignTime { get; set; }
+        public DateTime? EndFirstSigningTime { get; set; }
     }
 }

@@ -51,8 +51,8 @@ namespace JC.Core.Services.AppServices
                 Principal = x.Principal,
                 PrincipalDuty = x.PrincipalDuty,
                 PrincipalPhone = x.PrincipalPhone,
-                FirstSignatory = x.FirstSignatory,
-                FirstSignTime = x.FirstSignTime,
+                FirstSigner = x.FirstSigner,
+                FirstSigningTime = x.FirstSigningTime,
                 BelongingBusiness = x.BelongingBusiness,
                 Id = x.Id,
             });
@@ -83,7 +83,7 @@ namespace JC.Core.Services.AppServices
                 return "exist";
             }
             customerArchives.BelongingBusiness = customerArchives.BelongingBusinessExt;
-            customerArchives.FirstSignatory = customerArchives.FirstSignatoryExt;
+            customerArchives.FirstSigner = customerArchives.FirstSignerExt;
             var entity = _mapper.Map<CustomerArchivesAddDto, CustomerArchivesEntity>(customerArchives);
             _context.CustomerArchives.Add(entity);
 
@@ -152,8 +152,8 @@ namespace JC.Core.Services.AppServices
                 ent.Principal = dto.Principal;
                 ent.PrincipalPhone = dto.PrincipalPhone;
                 ent.PrincipalDuty = dto.PrincipalDuty;
-                ent.FirstSignatoryId = dto.FirstSignatoryId;
-                ent.FirstSignatory = dto.FirstSignatoryExt;
+                ent.FirstSignerId = dto.FirstSignerId;
+                ent.FirstSigner = dto.FirstSignerExt;
                 ent.BelongingBusinessId = dto.BelongingBusinessId;
                 ent.BelongingBusiness = dto.BelongingBusiness;
                 ent.Updater = dto.Updater;
@@ -193,17 +193,17 @@ namespace JC.Core.Services.AppServices
             {
                 query = query.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
             }
-            if (filters.FirstSignatoryId.IsNotBlank())
+            if (filters.FirstSignerId.IsNotBlank())
             {
-                query = query.Where(x => x.FirstSignatoryId == filters.FirstSignatoryId);
+                query = query.Where(x => x.FirstSignerId == filters.FirstSignerId);
             }
-            if (filters.StartFirstSignTime != null)
+            if (filters.StartFirstSigningTime != null)
             {
-                query = query.Where(x => x.FirstSignTime.Value >= filters.StartFirstSignTime);
+                query = query.Where(x => x.FirstSigningTime.Value >= filters.StartFirstSigningTime);
             }
-            if (filters.EndFirstSignTime != null)
+            if (filters.EndFirstSigningTime != null)
             {
-                query = query.Where(x => x.FirstSignTime.Value <= DateTime.Parse(filters.EndFirstSignTime.ToString()).AddHours(23).AddMinutes(59).AddSeconds(59));
+                query = query.Where(x => x.FirstSigningTime.Value <= DateTime.Parse(filters.EndFirstSigningTime.ToString()).AddHours(23).AddMinutes(59).AddSeconds(59));
             }
             return query;
         }
@@ -260,9 +260,9 @@ namespace JC.Core.Services.AppServices
                 customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
             }
 
-            if (dto.FirstSignatory != entity.FirstSignatory)
+            if (dto.FirstSigner != entity.FirstSigner)
             {
-                modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“第一签约人” " + " ，由 “" + entity.FirstSignatory + "” 变更为 “" + dto.FirstSignatory + "”" + Environment.NewLine;
+                modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“第一签约人” " + " ，由 “" + entity.FirstSigner + "” 变更为 “" + dto.FirstSigner + "”" + Environment.NewLine;
                 customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
             }
 

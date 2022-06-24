@@ -11,7 +11,7 @@ if (deleteRight == "'False'") {
     $("#btnDel").hide();
 }
 
-$('#StartFirstSignTime').datetimepicker({
+$('#StartFirstSigningTime').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
     weekStart: 1,
@@ -23,7 +23,7 @@ $('#StartFirstSignTime').datetimepicker({
     forceParse: 0
 });
 
-$('#EndFirstSignTime').datetimepicker({
+$('#EndFirstSigningTime').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
     weekStart: 1,
@@ -80,7 +80,7 @@ $("#MemberShipGroup").on("change", function (e) {
     }
 });
 
-$('#FirstSignatoryId').select2({
+$('#FirstSignerId').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
@@ -162,9 +162,9 @@ function searchData() {
         CustomerType: $("#CustomerTypeName").val(),
         MemberShipGroup: $("#MemberShipGroupName").val(),
         BelongingBusinessId: $("#BelongingBusinessId").val(),
-        FirstSignatoryId: $("#FirstSignatoryId").val(),
-        StartFirstSignTime: $("#StartFirstSignTime").val(),
-        EndFirstSignTime: $("#EndFirstSignTime").val(),
+        FirstSignerId: $("#FirstSignerId").val(),
+        StartFirstSigningTime: $("#StartFirstSigningTime").val(),
+        EndFirstSigningTime: $("#EndFirstSigningTime").val(),
     };
     XPage.Search(json);
     document.getElementById("Select").click();
@@ -188,14 +188,14 @@ $(document).ready(function () {
             { name: 'principal', index: 'principal', width: 120, hidden: common.fieldVisible('Principal') },
             { name: 'principalPhone', index: 'principalPhone', width: 120, hidden: common.fieldVisible('PrincipalPhone') },
             { name: 'principalDuty', index: 'principalDuty', width: 120, hidden: common.fieldVisible('PrincipalDuty') },
-            { name: 'firstSignatory', index: 'firstSignatory', width: 120, hidden: common.fieldVisible('FirstSignatory') },
+            { name: 'firstSigner', index: 'firstSigner', width: 120, hidden: common.fieldVisible('FirstSigner') },
             {
-                name: 'firstSignTime',
-                index: 'firstSignTime',
+                name: 'firstSigningTime',
+                index: 'firstSigningTime',
                 width: 100,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
-                hidden: common.fieldVisible('firstSignTime')
+                hidden: common.fieldVisible('FirstSigningTime')
             },
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
         ],

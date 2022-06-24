@@ -44,22 +44,22 @@ namespace JC.Core.Models
         public string PrincipalDuty { get; set; }
 
         /// <summary>
-        /// 第一签约人
-        /// </summary>
-        [Display(Name = "第一签约人")]
-        public string FirstSignatory { get; set; }
-
-        /// <summary>
         /// 第一签约人Id
         /// </summary>
         [Display(Name = "第一签约人Id")]
-        public string FirstSignatoryId { get; set; }
+        public string FirstSignerId { get; set; }
+
+        /// <summary>
+        /// 第一签约人
+        /// </summary>
+        [Display(Name = "第一签约人")]
+        public string FirstSigner { get; set; }
 
         /// <summary>
         /// 第一签约人拓展
         /// </summary>
-        [Display(Name = "第一签约人Id")]
-        public string FirstSignatoryExt { get; set; }
+        [Display(Name = "第一签约人拓展")]
+        public string FirstSignerExt { get; set; }
 
         /// <summary>
         /// 所属业务员Id
@@ -80,16 +80,10 @@ namespace JC.Core.Models
         public string BelongingBusinessExt { get; set; }
 
         /// <summary>
-        /// 变更内容
-        /// </summary>
-        [Display(Name = "变更内容")]
-        public string ModifiedContents { get; set; }
-
-        /// <summary>
         /// 第一签约时间
         /// </summary>
         [Display(Name = "第一签约时间")]
-        public DateTime? FirstSignTime { get; set; }
+        public DateTime? FirstSigningTime { get; set; }
 
         /// <summary>
         /// 是否删除
