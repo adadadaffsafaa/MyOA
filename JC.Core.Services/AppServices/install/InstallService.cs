@@ -2864,16 +2864,5 @@ namespace JC.Core.Services.AppServices.Install
                 return false;
             }
         }
-
-        /// <summary>
-        /// 检测是否存在客户单位
-        /// </summary>
-        /// <param name="CustomerUnit">客户单位</param>
-        /// <returns></returns>
-        public async Task<bool> CustomerUnitVerify(string CustomerUnit)
-        {
-            var query = _context.CustomerArchives.Where(u => !u.IsDeleted && u.CustomerUnit == CustomerUnit);
-            return await query.AnyAsync();
-        }
     }
 }

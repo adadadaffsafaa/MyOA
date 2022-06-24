@@ -88,422 +88,422 @@
         <div class="box-content_b">
             <form asp-controller="Install" asp-action="Add" id="FromAddInstall" class="form-horizontal" method="POST">
                 <div class="form-group">
-                    <label class="col-sm-2 control-label">车辆类型：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <select id="CarType" name="CarType" class="form-control">
-                            <option value="行业车" selected>行业车</option>
-                            <option value="个人车辆">个人车辆</option>
-                        </select>
-                    </div>
-
-                    @Html.HiddenFor(m => m.CostomerunitId)
-                    <label class="col-sm-2 control-label" id="label_CustomerUnit">客户单位：<span class="red">*</span></label>
-                    <div class="col-sm-3" id="CostomerUnitShow">
-                        <select id="Costomerunit" name="Costomerunit" class="form-control">
-                        </select>
-                    </div>
-                    @Html.HiddenFor(m => m.CostomerunitEx)
-                    <label class="col-sm-2 control-label" id="label_CustomerUnits">客户单位：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        @Html.TextBoxFor(m => m.CostomerunitExt, new { @class = "form-control", placeholder = "客户单位" })
-                        @Html.ValidationMessageFor(m => m.CostomerunitExt)
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">业务负责人：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <select id="Bussiness" name="Bussiness" class="form-control">
-                        </select>
-                    </div>
-                    <label class="col-sm-2 control-label">负责人/职务：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <div>
-                            <input class="form-control" id="CostomerName" name="CostomerName" />
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">负责人电话：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <div>
-                            <input class="form-control" id="ContactTel" name="ContactTel" />
-                        </div>
-                    </div>
-                    <label class="col-sm-2 control-label">安装联系电话：</label>
-                    <div class="col-sm-3">
-                        <div>
-                            <input class="form-control" id="VehicleOwnerTel" name="VehicleOwnerTel" />
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">客户类型：<span class="red">*</span></label>
+                    <label class="col-sm-2 control-label">车类型：<span class="red">*</span></label>
                     <div class="col-sm-3 input-group">
-                        <input asp-for="CostomerType" type="text" id="CostomerType" class="input form-control" placeholder="客户类型" />
+                        <input asp-for="CarType" type="text" id="CarType" class="input form-control" placeholder="车类型" />
                         <div class="input-group-btn">
                             <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
                                 <span class="caret"></span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
                         </div>
-                    </div>
 
-                    <label class="col-sm-2 control-label">安装区域：<span class="red">*</span></label>
-                    <div class="col-sm-3 input-group">
-                        <input asp-for="InstallArea" class="form-control" placeholder="" />
-                        <div class="input-group-btn">
-                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        @Html.HiddenFor(m => m.CostomerunitId)
+                        <label class="col-sm-2 control-label" id="label_CustomerUnit">客户单位：<span class="red">*</span></label>
+                        <div class="col-sm-3" id="CostomerUnitShow">
+                            <select id="Costomerunit" name="Costomerunit" class="form-control">
+                            </select>
                         </div>
-                    </div>
-
-                </div>
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">安装地址：</label>
-                    <div class="col-sm-8">
-                        <input id="InstallAddress" name="InstallAddress" asp-for="InstallAddress" class="form-control" />
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">安装模式：<span class="red">*</span></label>
-                    <div class="col-sm-3 input-group">
-                        <input id="InstallationMode" asp-for="InstallationMode" class="form-control" placeholder="" />
-                        <div class="input-group-btn">
-                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
-                        </div>
-                    </div>
-
-                    <label class="col-sm-2 control-label">安装标准：<span class="red">*</span></label>
-                    <div class="col-sm-3 input-group">
-                        <input asp-for="InstallationStandard" class="form-control" placeholder="" />
-                        <div class="input-group-btn">
-                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
-                        </div>
-                    </div>
-
-                </div>
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">计划安装时间：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        @Html.TextBoxFor(m => m.PlannedInstallationTime, new { @class = "form-control" })
-                    </div>
-
-                    <label class="col-sm-2 control-label">计划安装数量：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <input class="form-control" type="number" id="PlanInstalledQuantity" name="PlanInstalledQuantity" value="0" />
-                    </div>
-
-
-                </div>
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">客户付款情况：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <select id="CustomerPayment" name="CustomerPayment" class="form-control">
-                            <option value="业务收款" selected>业务收款</option>
-                            <option value="技服代收">技服代收</option>
-                        </select>
-                    </div>
-
-                    <label class="col-sm-2 control-label" id="label_CollectingAmount">代收金额：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        @Html.TextBoxFor(m => m.CollectingAmount, new { @type = "number", @class = "form-control", min = "0", step = "0.01", placeholder = "" })
-                        @Html.ValidationMessageFor(m => m.CollectingAmount)
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">是否带证明：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <select id="IsTakeProve" name="IsTakeProve" class="form-control">
-                            <option value=true>是</option>
-                            <option value=false selected>否</option>
-                        </select>
-                    </div>
-
-                    <label class="col-sm-2 control-label">是否带合同：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <select id="IsTakeContract" name="IsTakeContract" class="form-control">
-                            <option value=true>是</option>
-                            <option value=false selected>否</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">是否需要转网：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <select id="IsNeedTurnTheNet" name="IsNeedTurnTheNet" class="form-control">
-                            <option value=true>是</option>
-                            <option value=false selected>否</option>
-                        </select>
-                    </div>
-
-                    <label class="col-sm-2 control-label">是否搜集货运资料：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <select id="IsCollectFreightInfo" name="IsCollectFreightInfo" class="form-control">
-                            <option value=true>是</option>
-                            <option value=false selected>否</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">是否需要技服到现场：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <select id="YNTechnologyScene" name="YNTechnologyScene" class="form-control">
-                            <option value=true>是</option>
-                            <option value=false selected>否</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">现场要求：</label>
-                    <div class="col-sm-8">
-                        <textarea rows="5" cols="20" asp-for="SiteRequirements" class="form-control"></textarea>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">注意事项：</label>
-                    <div class="col-sm-8">
-                        <textarea rows="5" cols="20" asp-for="Attention" class="form-control"></textarea>
-                    </div>
-                </div>
-                <div style="margin-bottom:100px"></div>
-
-                <h2 class="pdi_h2" id="SBTitle" align="center" style="font-size:15px;">【&nbsp;缴&nbsp;&nbsp;费&nbsp;】</h2>
-                <div>
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFee)</label>
+                        @Html.HiddenFor(m => m.CostomerunitEx)
+                        <label class="col-sm-2 control-label" id="label_CustomerUnits">客户单位：<span class="red">*</span></label>
                         <div class="col-sm-3">
-                            @Html.TextBoxFor(m => m.ServiceFee, new { @type = "number", @class = "form-control", placeholder = "服务费" })
-                            @Html.ValidationMessageFor(m => m.ServiceFee)
+                            @Html.TextBoxFor(m => m.CostomerunitExt, new { @class = "form-control", placeholder = "客户单位" })
+                            @Html.ValidationMessageFor(m => m.CostomerunitExt)
                         </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFeeUnit)</label>
-                        <div class="col-sm-3 input-group">
-                            @Html.TextBoxFor(m => m.ServiceFeeUnit, new { @class = "form-control", placeholder = "服务费单位" })
-                            <div class="input-group-btn">
-                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">业务负责人：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="Bussiness" name="Bussiness" class="form-control">
+                            </select>
+                        </div>
+                        <label class="col-sm-2 control-label">负责人/职务：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <div>
+                                <input class="form-control" id="CostomerName" name="CostomerName" />
                             </div>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PaymentMode)</label>
+                        <label class="col-sm-2 control-label">负责人电话：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <div>
+                                <input class="form-control" id="ContactTel" name="ContactTel" />
+                            </div>
+                        </div>
+                        <label class="col-sm-2 control-label">安装联系电话：</label>
+                        <div class="col-sm-3">
+                            <div>
+                                <input class="form-control" id="VehicleOwnerTel" name="VehicleOwnerTel" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">客户类型：<span class="red">*</span></label>
                         <div class="col-sm-3 input-group">
-                            @Html.TextBoxFor(m => m.PaymentMode, new { @class = "form-control", placeholder = "缴费方式" })
+                            <input asp-for="CostomerType" type="text" id="CostomerType" class="input form-control" placeholder="客户类型" />
                             <div class="input-group-btn">
                                 <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
                                     <span class="caret"></span>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
                             </div>
                         </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallFee)</label>
-                        <div class="col-sm-3">
-                            @Html.TextBoxFor(m => m.InstallFee, new { @type = "number", @class = "form-control", placeholder = "安装费" })
-                            @Html.ValidationMessageFor(m => m.InstallFee)
+
+                        <label class="col-sm-2 control-label">安装区域：<span class="red">*</span></label>
+                        <div class="col-sm-3 input-group">
+                            <input asp-for="InstallArea" class="form-control" placeholder="" />
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">安装地址：</label>
+                        <div class="col-sm-8">
+                            <input id="InstallAddress" name="InstallAddress" asp-for="InstallAddress" class="form-control" />
                         </div>
                     </div>
-                </div>
-
-
-                <!--仓库备货表单-->
-                <h2 class="pdi_h2" id="SBTitle" align="center" style="font-size:15px;">【&nbsp;仓&nbsp;&nbsp;库&nbsp;&nbsp;备&nbsp;&nbsp;货&nbsp;】</h2>
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">是否需要仓库备货：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <select id="YNCKStockUp" name="YNCKStockUp" class="form-control" onchange="IsYNCKStockUp(this.value)">
-                            <option value=true selected>是</option>
-                            <option value=false>否</option>
-                        </select>
-                    </div>
-                </div>
-                <div id="YNCKStockUp_DIV" hidden>
-
-                    <div class="form-group" id="SB_1">
-                        <input type="button" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row_SB()" value="+设备" />
-                    </div>
-                    <!--创建一个表格-->
-                    <div style="width:100%" id="addDIV_SB" name="addDIV_SB"></div>
-                    <input id="Equipment" name="Equipment" hidden="hidden" placeholder="设备存放值" />
-                    <input id="EquipmentNumber" name="EquipmentNumber" hidden="hidden" placeholder="设备数量存放值" />
-
-
-                    <div class="form-group" id="CG_1">
-                        <input type="button" id="addSBBtn" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row()" value="+常规配件" />
-                    </div>
-                    <!--创建一个表格-->
-                    <div style="width:100%" id="addDIV" name="addDIV"></div>
-                    <input id="RegularAccessories" name="RegularAccessories" hidden="hidden" placeholder="常规配件存放值" />
-                    <input id="RegularAccessoriesNumber" name="RegularAccessoriesNumber" hidden="hidden" placeholder="常规配件数量存放值" />
-
-
-
-                    <div class="form-group" id="SXT_1">
-                        <input type="button" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row_SXTPJ()" value="+摄像头配件" />
-                    </div>
-                    <!--创建一个表格-->
-                    <div style="width:100%" id="addDIV_SXTPJ" name="addDIV_SXTPJ"></div>
-                    <input id="CameraAccessories" name="CameraAccessories" hidden="hidden" placeholder="摄像头配件存放值" />
-                    <input id="CameraAccessoriesNumber" name="CameraAccessoriesNumber" hidden="hidden" placeholder="摄像头配件存放值" />
-
-
-
-                    <div class="form-group" id="CC_1">
-                        <input type="button" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row_CCPJ()" value="+存储配件" />
-                    </div>
-                    <!--创建一个表格-->
-                    <div style="width:100%" id="addDIV_CCPJ" name="addDIV_CCPJ"></div>
-                    <input id="StorageAccessories" name="StorageAccessories" hidden="hidden" placeholder="存储配件存放值" />
-                    <input id="StorageAccessoriesNumber" name="StorageAccessoriesNumber" hidden="hidden" placeholder="存储配件存放值" />
-
-                </div>
-
-                <!--平台表单-->
-                <h2 class="pdi_h2" align="center" style="font-size:15px;">【&nbsp;平&nbsp;&nbsp;台&nbsp;】</h2>
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">是否上平台：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <select id="OnThePlatform" name="OnThePlatform" asp-for="OnThePlatform" class="form-control" onchange="IsPlatform(this.value)">
-                            <option value="是" selected>是</option>
-                            <option value="否">否</option>
-                        </select>
-                    </div>
-                </div>
-                <div id="Platform_DIV" hidden>
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">新老客户：</label>
+                        <label class="col-sm-2 control-label">安装模式：<span class="red">*</span></label>
+                        <div class="col-sm-3 input-group">
+                            <input id="InstallationMode" asp-for="InstallationMode" class="form-control" placeholder="" />
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+
+                        <label class="col-sm-2 control-label">安装标准：<span class="red">*</span></label>
+                        <div class="col-sm-3 input-group">
+                            <input asp-for="InstallationStandard" class="form-control" placeholder="" />
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">计划安装时间：<span class="red">*</span></label>
                         <div class="col-sm-3">
-                            <select id="NewAndOldCostomer" name="NewAndOldCostomer" class="form-control" onchange="GetNewAndOldCostomer(this.value)">
-                                <option value="" selected="selected">-请选择-</option>
-                                <option value="新客户">新客户</option>
-                                <option value="老客户">老客户</option>
+                            @Html.TextBoxFor(m => m.PlannedInstallationTime, new { @class = "form-control" })
+                        </div>
+
+                        <label class="col-sm-2 control-label">计划安装数量：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <input class="form-control" type="number" id="PlanInstalledQuantity" name="PlanInstalledQuantity" value="0" />
+                        </div>
+
+
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">客户付款情况：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="CustomerPayment" name="CustomerPayment" class="form-control">
+                                <option value="业务收款" selected>业务收款</option>
+                                <option value="技服代收">技服代收</option>
+                            </select>
+                        </div>
+
+                        <label class="col-sm-2 control-label" id="label_CollectingAmount">代收金额：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.CollectingAmount, new { @type = "number", @class = "form-control", min = "0", step = "0.01", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.CollectingAmount)
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">是否带证明：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="IsTakeProve" name="IsTakeProve" class="form-control">
+                                <option value=true>是</option>
+                                <option value=false selected>否</option>
+                            </select>
+                        </div>
+
+                        <label class="col-sm-2 control-label">是否带合同：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="IsTakeContract" name="IsTakeContract" class="form-control">
+                                <option value=true>是</option>
+                                <option value=false selected>否</option>
                             </select>
                         </div>
                     </div>
 
-                    <div class="form-group" id="NewAccountDIV" style="display:none">
-                        <label class="col-sm-2 control-label">车百路账号：</label>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">是否需要转网：<span class="red">*</span></label>
                         <div class="col-sm-3">
-                            <input id="NewAccount" name="NewAccount" asp-for="NewAccount" class="form-control" placeholder="请输入新账号" />
+                            <select id="IsNeedTurnTheNet" name="IsNeedTurnTheNet" class="form-control">
+                                <option value=true>是</option>
+                                <option value=false selected>否</option>
+                            </select>
                         </div>
-                    </div>
-                    <div class="form-group" id="JoinPlatformDIV" style="display:none">
-                        <label class="col-sm-2 control-label">车百路账号：</label>
+
+                        <label class="col-sm-2 control-label">是否搜集货运资料：<span class="red">*</span></label>
                         <div class="col-sm-3">
-                            <input id="JoinPlatform" name="JoinAccount" asp-for="JoinAccount" class="form-control" placeholder="请输入需要加入的账号" />
+                            <select id="IsCollectFreightInfo" name="IsCollectFreightInfo" class="form-control">
+                                <option value=true>是</option>
+                                <option value=false selected>否</option>
+                            </select>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">隶属车队：</label>
+                        <label class="col-sm-2 control-label">是否需要技服到现场：<span class="red">*</span></label>
                         <div class="col-sm-3">
-                            <input id="SubjectionMotorcade" name="SubjectionMotorcade" asp-for="SubjectionMotorcade" class="form-control" />
-                        </div>
-                        <label class="col-sm-2 control-label">启动车辆联系电话：</label>
-                        <div class="col-sm-3">
-                            <input id="VehicleContact" name="VehicleContact" asp-for="VehicleContact" class="form-control" />
+                            <select id="YNTechnologyScene" name="YNTechnologyScene" class="form-control">
+                                <option value=true>是</option>
+                                <option value=false selected>否</option>
+                            </select>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">平台名称：<span class="red">*</span></label>
+                        <label class="col-sm-2 control-label">现场要求：</label>
                         <div class="col-sm-8">
-                            <div class="layui-form-item layui-form">
-                                <div style="width:100%;margin:0 auto" class="layui-input-block" id="likeCheckBox" name="likeCheckBox">
+                            <textarea rows="5" cols="20" asp-for="SiteRequirements" class="form-control"></textarea>
+                        </div>
+                    </div>
 
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">注意事项：</label>
+                        <div class="col-sm-8">
+                            <textarea rows="5" cols="20" asp-for="Attention" class="form-control"></textarea>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:100px"></div>
+
+                    <h2 class="pdi_h2" id="SBTitle" align="center" style="font-size:15px;">【&nbsp;缴&nbsp;&nbsp;费&nbsp;】</h2>
+                    <div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFee)</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.ServiceFee, new { @type = "number", @class = "form-control", placeholder = "服务费" })
+                                @Html.ValidationMessageFor(m => m.ServiceFee)
+                            </div>
+                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFeeUnit)</label>
+                            <div class="col-sm-3 input-group">
+                                @Html.TextBoxFor(m => m.ServiceFeeUnit, new { @class = "form-control", placeholder = "服务费单位" })
+                                <div class="input-group-btn">
+                                    <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                        <span class="caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-right"></ul>
                                 </div>
                             </div>
-                            <input id="PlatformName" name="PlatformName" hidden="hidden" placeholder="平台名称存放值" />
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PaymentMode)</label>
+                            <div class="col-sm-3 input-group">
+                                @Html.TextBoxFor(m => m.PaymentMode, new { @class = "form-control", placeholder = "缴费方式" })
+                                <div class="input-group-btn">
+                                    <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                        <span class="caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-right"></ul>
+                                </div>
+                            </div>
+                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallFee)</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.InstallFee, new { @type = "number", @class = "form-control", placeholder = "安装费" })
+                                @Html.ValidationMessageFor(m => m.InstallFee)
+                            </div>
                         </div>
                     </div>
 
 
+                    <!--仓库备货表单-->
+                    <h2 class="pdi_h2" id="SBTitle" align="center" style="font-size:15px;">【&nbsp;仓&nbsp;&nbsp;库&nbsp;&nbsp;备&nbsp;&nbsp;货&nbsp;】</h2>
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">平台要求：</label>
-                        <div class="col-sm-8">
-                            <textarea rows="5" cols="20" asp-for="PlatformRequirement" class="form-control"></textarea>
-                            <span asp-validation-for="PlatformRequirement"></span>
+                        <label class="col-sm-2 control-label">是否需要仓库备货：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="YNCKStockUp" name="YNCKStockUp" class="form-control" onchange="IsYNCKStockUp(this.value)">
+                                <option value=true selected>是</option>
+                                <option value=false>否</option>
+                            </select>
                         </div>
                     </div>
+                    <div id="YNCKStockUp_DIV" hidden>
 
-                </div>
-
-
-                <!--仓库列表容器-->
-                <div id="PTDJ_DIV" class="form-group">
-                    <div class="col-sm-12">
-                        <h2 class="pdi_h2" align="center" style="font-size:15px;">【车&nbsp;辆&nbsp;信&nbsp;息】</h2>
-                        <div class="tool-div" style="margin-left:1%">
-                            <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
-                            <button id="btnAdd" type="button" class="btn btn-info" onclick="AddModel()"><img src="~/images/tianjia.png">添加</button>
-                            <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
-                            <button id="btnUp" type="button" class="btn button_btn bg-deep-blue" data-toggle="modal" data-target="#import"><i class="fa fa-download"></i>批量导入</button>
-                            <button id="btnDel" type="button" class="btn btn-info " onclick="DeleteSelectRow()">
-                                <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">批量删除</span>
-                            </button>
+                        <div class="form-group" id="SB_1">
+                            <input type="button" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row_SB()" value="+设备" />
                         </div>
-                        <div id="SelectDiv" style="display: none;">
-                            <table>
-                                <tr>
+                        <!--创建一个表格-->
+                        <div style="width:100%" id="addDIV_SB" name="addDIV_SB"></div>
+                        <input id="Equipment" name="Equipment" hidden="hidden" placeholder="设备存放值" />
+                        <input id="EquipmentNumber" name="EquipmentNumber" hidden="hidden" placeholder="设备数量存放值" />
 
-                                    <td align="right"> 佳创号/车牌：</td>
-                                    <td><input style="background-color: #FFFFFF;width:150px" id="carNum" name="carNum" type="text" class="input form-control" placeholder="" /></td>
-                                    <td align="right"> ID：</td>
-                                    <td><input style="background-color: #FFFFFF;width:150px" id="equipmentID" name="equipmentID" type="text" class="input form-control" placeholder="" /></td>
-                                    <td>
-                                        <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
-                                    </td>
-                                </tr>
-                                <tr>
-                                </tr>
 
-                            </table>
+                        <div class="form-group" id="CG_1">
+                            <input type="button" id="addSBBtn" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row()" value="+常规配件" />
                         </div>
-                        <div class="jqGrid_wrapper" style="padding-left:10px; padding-right:10px;">
-                            <table id="table_list"></table>
+                        <!--创建一个表格-->
+                        <div style="width:100%" id="addDIV" name="addDIV"></div>
+                        <input id="RegularAccessories" name="RegularAccessories" hidden="hidden" placeholder="常规配件存放值" />
+                        <input id="RegularAccessoriesNumber" name="RegularAccessoriesNumber" hidden="hidden" placeholder="常规配件数量存放值" />
+
+
+
+                        <div class="form-group" id="SXT_1">
+                            <input type="button" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row_SXTPJ()" value="+摄像头配件" />
+                        </div>
+                        <!--创建一个表格-->
+                        <div style="width:100%" id="addDIV_SXTPJ" name="addDIV_SXTPJ"></div>
+                        <input id="CameraAccessories" name="CameraAccessories" hidden="hidden" placeholder="摄像头配件存放值" />
+                        <input id="CameraAccessoriesNumber" name="CameraAccessoriesNumber" hidden="hidden" placeholder="摄像头配件存放值" />
+
+
+
+                        <div class="form-group" id="CC_1">
+                            <input type="button" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row_CCPJ()" value="+存储配件" />
+                        </div>
+                        <!--创建一个表格-->
+                        <div style="width:100%" id="addDIV_CCPJ" name="addDIV_CCPJ"></div>
+                        <input id="StorageAccessories" name="StorageAccessories" hidden="hidden" placeholder="存储配件存放值" />
+                        <input id="StorageAccessoriesNumber" name="StorageAccessoriesNumber" hidden="hidden" placeholder="存储配件存放值" />
+
+                    </div>
+
+                    <!--平台表单-->
+                    <h2 class="pdi_h2" align="center" style="font-size:15px;">【&nbsp;平&nbsp;&nbsp;台&nbsp;】</h2>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">是否上平台：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="OnThePlatform" name="OnThePlatform" asp-for="OnThePlatform" class="form-control" onchange="IsPlatform(this.value)">
+                                <option value="是" selected>是</option>
+                                <option value="否">否</option>
+                            </select>
                         </div>
                     </div>
-                </div>
-                <!--列表数据存放-->
-                <input type="hidden" value="" name="PostData" id="PostData" />
+                    <div id="Platform_DIV" hidden>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">新老客户：</label>
+                            <div class="col-sm-3">
+                                <select id="NewAndOldCostomer" name="NewAndOldCostomer" class="form-control" onchange="GetNewAndOldCostomer(this.value)">
+                                    <option value="" selected="selected">-请选择-</option>
+                                    <option value="新客户">新客户</option>
+                                    <option value="老客户">老客户</option>
+                                </select>
+                            </div>
+                        </div>
 
-                <!--遮盖层-->
-                <div id="loading">
-                    <img src="~/img/loading.gif">
-                </div>
-                <div class="box_btm" style="margin-top:100px">
-                    <button class="btn btn-info " id="TJ-box" type="button"><i class="fa fa-floppy-o"></i> 保 存</button>
-                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
-                </div>
-            </form>
+                        <div class="form-group" id="NewAccountDIV" style="display:none">
+                            <label class="col-sm-2 control-label">车百路账号：</label>
+                            <div class="col-sm-3">
+                                <input id="NewAccount" name="NewAccount" asp-for="NewAccount" class="form-control" placeholder="请输入新账号" />
+                            </div>
+                        </div>
+                        <div class="form-group" id="JoinPlatformDIV" style="display:none">
+                            <label class="col-sm-2 control-label">车百路账号：</label>
+                            <div class="col-sm-3">
+                                <input id="JoinPlatform" name="JoinAccount" asp-for="JoinAccount" class="form-control" placeholder="请输入需要加入的账号" />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">隶属车队：</label>
+                            <div class="col-sm-3">
+                                <input id="SubjectionMotorcade" name="SubjectionMotorcade" asp-for="SubjectionMotorcade" class="form-control" />
+                            </div>
+                            <label class="col-sm-2 control-label">启动车辆联系电话：</label>
+                            <div class="col-sm-3">
+                                <input id="VehicleContact" name="VehicleContact" asp-for="VehicleContact" class="form-control" />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">平台名称：<span class="red">*</span></label>
+                            <div class="col-sm-8">
+                                <div class="layui-form-item layui-form">
+                                    <div style="width:100%;margin:0 auto" class="layui-input-block" id="likeCheckBox" name="likeCheckBox">
+
+                                    </div>
+                                </div>
+                                <input id="PlatformName" name="PlatformName" hidden="hidden" placeholder="平台名称存放值" />
+                            </div>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">平台要求：</label>
+                            <div class="col-sm-8">
+                                <textarea rows="5" cols="20" asp-for="PlatformRequirement" class="form-control"></textarea>
+                                <span asp-validation-for="PlatformRequirement"></span>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!--仓库列表容器-->
+                    <div id="PTDJ_DIV" class="form-group">
+                        <div class="col-sm-12">
+                            <h2 class="pdi_h2" align="center" style="font-size:15px;">【车&nbsp;辆&nbsp;信&nbsp;息】</h2>
+                            <div class="tool-div" style="margin-left:1%">
+                                <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+                                <button id="btnAdd" type="button" class="btn btn-info" onclick="AddModel()"><img src="~/images/tianjia.png">添加</button>
+                                <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+                                <button id="btnUp" type="button" class="btn button_btn bg-deep-blue" data-toggle="modal" data-target="#import"><i class="fa fa-download"></i>批量导入</button>
+                                <button id="btnDel" type="button" class="btn btn-info " onclick="DeleteSelectRow()">
+                                    <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">批量删除</span>
+                                </button>
+                            </div>
+                            <div id="SelectDiv" style="display: none;">
+                                <table>
+                                    <tr>
+
+                                        <td align="right"> 佳创号/车牌：</td>
+                                        <td><input style="background-color: #FFFFFF;width:150px" id="carNum" name="carNum" type="text" class="input form-control" placeholder="" /></td>
+                                        <td align="right"> ID：</td>
+                                        <td><input style="background-color: #FFFFFF;width:150px" id="equipmentID" name="equipmentID" type="text" class="input form-control" placeholder="" /></td>
+                                        <td>
+                                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                    </tr>
+
+                                </table>
+                            </div>
+                            <div class="jqGrid_wrapper" style="padding-left:10px; padding-right:10px;">
+                                <table id="table_list"></table>
+                            </div>
+                        </div>
+                    </div>
+                    <!--列表数据存放-->
+                    <input type="hidden" value="" name="PostData" id="PostData" />
+
+                    <!--遮盖层-->
+                    <div id="loading">
+                        <img src="~/img/loading.gif">
+                    </div>
+                    <div class="box_btm" style="margin-top:100px">
+                        <button class="btn btn-info " id="TJ-box" type="button"><i class="fa fa-floppy-o"></i> 保 存</button>
+                        <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                    </div>
+</form>
         </div>
     </div>
 </div>
 
 @section scripts
     {
-    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
     <script src="~/js/jquery.validate.js"></script>
     <script src="~/js/jquery.validate.unobtrusive.js"></script>
     <script src="~/js/base.js" asp-append-version="true"></script>
-    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
     <script src="~/js/plugins/select2/js/select2.js"></script>
     <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
     <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
@@ -558,7 +558,7 @@
         });
 
         $('#Costomerunit').select2({
-            placeholder: "请选择安装业务员",
+            placeholder: "请选择客户单位",
             allowClear: true,
             ajax: {
                 url: '/TypeGroup/GetTypes_Customer',
