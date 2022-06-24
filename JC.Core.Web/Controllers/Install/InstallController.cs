@@ -921,18 +921,5 @@ namespace JC.Core.Web.Controllers
             
         }
 
-        /// <summary>
-        /// 客户单位查重
-        /// </summary>
-        /// <param name="CustomerUnit">公司名称</param>
-        /// <returns></returns>
-        [HttpGet]
-        [IgnoreRightFilter]
-        public async Task<IActionResult> CustomerUnitVerifies(string Costomerunit)
-        {
-            var isExists = await _InstallService.CustomerUnitVerify(Costomerunit).ConfigureAwait(false);
-            return isExists ? Json("该客户全称已存在") : Json(data: true);
-        }
-
     }
 }
