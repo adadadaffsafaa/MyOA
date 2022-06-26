@@ -36,22 +36,16 @@ namespace JC.Core.Models.Install
         public String VehicleOwnerTel { get; set; }
 
         /// <summary>
+        /// 客户单位名称Id
+        /// </summary>
+        [Display(Name = "客户单位名称Id")]
+        public String CostomerunitId { get; set; }
+
+        /// <summary>
         /// 客户单位名称
         /// </summary>
         [Display(Name = "客户单位名称")]
         public String Costomerunit { get; set; }
-
-        /// <summary>
-        /// 客户单位名称id
-        /// </summary>
-        [Display(Name = "客户单位名称")]
-        public String CostomerunitId { get; set; }
-
-        /// <summary>
-        /// 客户单位名称拓展
-        /// </summary>
-        [Display(Name = "客户单位名称拓展")]
-        public String CostomerunitEx { get; set; }
 
         /// <summary>
         /// 客户单位名称拓展筛选

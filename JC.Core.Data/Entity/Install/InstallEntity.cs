@@ -42,6 +42,12 @@ namespace JC.Core.Data.Entity.XJData
         public string VehicleOwnerTel { get; set; }
 
         /// <summary>
+        /// 客户单位名称Id
+        /// </summary>
+        [Description("客户单位名称Id")]
+        public string CostomerunitId { get; set; }
+
+        /// <summary>
         /// 客户单位名称
         /// </summary>
         [Description("客户单位名称")]

@@ -39,6 +39,12 @@ namespace JC.Core.Models
 		public String VehicleOwnerTel { get; set; }
 
 		/// <summary>
+		/// 客户单位名称Id
+		/// </summary>
+		[Display(Name = "客户单位名称Id")]
+		public String CostomerunitId { get; set; }
+
+		/// <summary>
 		/// 客户单位名称
 		/// </summary>
 		[Display(Name = "客户单位名称")]

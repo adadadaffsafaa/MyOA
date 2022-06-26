@@ -14,7 +14,6 @@
     <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
 }
 
-
 <style type="text/css">
     .form-group .input-group {
         padding-left: 15px;
@@ -25,12 +24,9 @@
         display: none
     }
 
-
-
     .layui-form-checkbox i {
         height: 30px;
     }
-
 
     /*列表头居中*/
     .ui-jqgrid-hbox th {
@@ -88,25 +84,32 @@
         <div class="box-content_b">
             <form asp-controller="Install" asp-action="Add" id="FromAddInstall" class="form-horizontal" method="POST">
                 <div class="form-group">
-                    <label class="col-sm-2 control-label">车辆类型：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <select id="CarType" name="CarType" class="form-control">
-                            <option value="行业车" selected>行业车</option>
-                            <option value="个人车辆">个人车辆</option>
-                        </select>
+                    <label class="col-sm-2 control-label">车类型：<span class="red">*</span></label>
+                    <div class="col-sm-3 input-group">
+                        <input asp-for="CarType" type="text" id="CarType" class="input form-control" placeholder="车类型" />
+                        <div class="input-group-btn">
+                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                <span class="caret"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                        </div>
                     </div>
 
-                    @Html.HiddenFor(m => m.CostomerunitId)
-                    <label class="col-sm-2 control-label" id="label_CustomerUnit">客户单位：<span class="red">*</span></label>
-                    <div class="col-sm-3" id="CostomerUnitShow">
-                        <select id="Costomerunit" name="Costomerunit" class="form-control">
-                        </select>
+                    <div id="CustomerUnitSelect">
+                        @Html.HiddenFor(m => m.CostomerunitId)
+                        <label class="col-sm-2 control-label">客户单位：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <select id="CostomerunitSelect" name="CostomerunitSelect" class="form-control">
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.CostomerunitExt)
                     </div>
-                    @Html.HiddenFor(m => m.CostomerunitEx)
-                    <label class="col-sm-2 control-label" id="label_CustomerUnits">客户单位：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        @Html.TextBoxFor(m => m.CostomerunitExt, new { @class = "form-control", placeholder = "客户单位" })
-                        @Html.ValidationMessageFor(m => m.CostomerunitExt)
+                    <div id="CustomerUnitText">
+                        <label class="col-sm-2 control-label">客户单位：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.Costomerunit, new { @class = "form-control", placeholder = "客户单位" })
+                            @Html.ValidationMessageFor(m => m.Costomerunit)
+                        </div>
                     </div>
                 </div>
 
@@ -540,22 +543,40 @@
                 $("#CollectingAmount").hide();
             }
 
-            //是否应用客户单位模糊搜索
-            var poss = $('#CarType').val();
-            if (poss == "行业车") {
-                $("#label_CustomerUnit").show();
-                $("#label_CustomerUnits").hide();
-                $("#CostomerUnitShow").show();
-                $("#CostomerunitExt").hide();
-            } else {
-                $("#label_CustomerUnit").hide();
-                $("#CostomerUnitShow").hide();
-                $("#label_CustomerUnits").show();
-                $("#CostomerunitExt").show();
-            }
+            $("#CarType").change(function () {
+                var carType = $('#CarType').val();
+                if (carType == "") {
+                    $("#CustomerUnitSelect").hide();
+                    $("#CustomerUnitText").show();
+                    $("#CostomerName").val("");
+                    $("#ContactTel").val("");
+                    $("#CostomerType").val("");
+                }
+            })
+
+            carTypeChange();
         });
 
-        $('#Costomerunit').select2({
+        //是否应用客户单位模糊搜索
+        function carTypeChange() {
+            var carType = $('#CarType').val();
+            if (carType == "行业车") {
+                $("#CostomerunitId").val("");
+                $("#CostomerunitSelect").val("");
+                $("#CostomerunitExt").val("");
+                $("#CustomerUnitText").hide();
+                $("#CustomerUnitSelect").show();
+            } else {
+                $("#Costomerunit").val("");
+                $("#CustomerUnitSelect").hide();
+                $("#CustomerUnitText").show();
+            }
+            $("#CostomerName").val("");
+            $("#ContactTel").val("");
+            $("#CostomerType").val("");
+        }
+
+        $('#CostomerunitSelect').select2({
             placeholder: "请选择客户单位",
             allowClear: true,
             ajax: {
@@ -569,18 +590,21 @@
             }
         });
 
-        $("#Costomerunit").on("change", function (e) {
+        $("#CostomerunitSelect").on("change", function (e) {
             var costomerunitId = $(this).val();
             if (!common.isEmpty(costomerunitId)) {
                 $("#CostomerunitId").val(costomerunitId);
-                $("#CostomerunitEx").val($("#Costomerunit").select2("data")[0].text);
-                $("#CostomerName").val($("#Costomerunit").select2("data")[0].principal);
-                $("#ContactTel").val($("#Costomerunit").select2("data")[0].principalPhone);
-                $("#CostomerType").val($("#Costomerunit").select2("data")[0].customerType);
+                $("#CostomerunitExt").val($("#CostomerunitSelect").select2("data")[0].text);
+                $("#CostomerName").val($("#CostomerunitSelect").select2("data")[0].principal);
+                $("#ContactTel").val($("#CostomerunitSelect").select2("data")[0].principalPhone);
+                $("#CostomerType").val($("#CostomerunitSelect").select2("data")[0].customerType);
                 }
             else {
                 $("#CostomerunitId").val("");
                 $("#CostomerunitEx").val("");
+                $("#CostomerName").val("");
+                $("#ContactTel").val("");
+                $("#CostomerType").val("");
             }
         });
 
@@ -703,11 +727,11 @@
                 type: "Post",   //请求方式
                 success: function (req) {
                     //请求成功时处理
-                    console.log("设备名称：" + req);
+                    //console.log("设备名称：" + req);
                     for (k in req) {
 
                         for (var i = 0; i < req[k].length; i++) {
-                            console.log("设备" + numSB + req[k][i]["typeName"]);
+                            //console.log("设备" + numSB + req[k][i]["typeName"]);
                             $("#Equipment" + numSB).append("<option selected value='" + req[k][i]["typeName"] + "'>" + req[k][i]["typeName"] + "</option>");
 
                         }
@@ -719,7 +743,7 @@
         }
         //删除行
         function del_SB(obj) {
-            console.log("删除常规配件");
+            //console.log("删除常规配件");
             obj.parents(".repSB").remove();
         }
 
@@ -727,7 +751,7 @@
         //添加行
         var numCGPJ = 0;
         function insert_row() {
-            console.log(numCGPJ);
+            //console.log(numCGPJ);
             var tables = $('#addDIV');
             var addtr = $("<div class='form-group rep' id='HDiv" + numCGPJ + "' name='HDiv'>" +
                 "<label class='col-sm-2 control-label'>常规配件：</label>" +
@@ -756,11 +780,11 @@
                 type: "Post",   //请求方式
                 success: function (req) {
                     //请求成功时处理
-                    console.log("常规配件：" + req);
+                    //console.log("常规配件：" + req);
                     for (k in req) {
 
                         for (var i = 0; i < req[k].length; i++) {
-                            console.log("拼多多" + numCGPJ + req[k][i]["typeName"]);
+                            //console.log("拼多多" + numCGPJ + req[k][i]["typeName"]);
                             $("#RegularAccessories" + numCGPJ).append("<option selected value='" + req[k][i]["typeName"] + "'>" + req[k][i]["typeName"] + "</option>");
 
                         }
@@ -773,7 +797,7 @@
         }
         //删除行
         function del(obj) {
-            console.log("删除常规配件");
+            //console.log("删除常规配件");
             obj.parents(".rep").remove();
         }
         //------------------------摄像头配件---------------------------------
@@ -807,11 +831,11 @@
                 type: "Post",   //请求方式
                 success: function (req) {
                     //请求成功时处理
-                    console.log("摄像头配件：" + req);
+                    //console.log("摄像头配件：" + req);
                     for (k in req) {
 
                         for (var i = 0; i < req[k].length; i++) {
-                            console.log("拼多多" + numSXTPJ + req[k][i]["typeName"]);
+                            //console.log("拼多多" + numSXTPJ + req[k][i]["typeName"]);
                             $("#CameraAccessories" + numSXTPJ).append("<option selected value='" + req[k][i]["typeName"] + "'>" + req[k][i]["typeName"] + "</option>");
 
                         }
@@ -824,7 +848,7 @@
         }
         //删除行
         function del_SXTPJ(obj) {
-            console.log("删除摄像头配件");
+            //console.log("删除摄像头配件");
             obj.parents(".repSXTPJ").remove();
         }
 
@@ -859,11 +883,11 @@
                 type: "Post",   //请求方式
                 success: function (req) {
                     //请求成功时处理
-                    console.log("存储配件：" + req);
+                    //console.log("存储配件：" + req);
                     for (k in req) {
 
                         for (var i = 0; i < req[k].length; i++) {
-                            console.log("拼多多" + numCCPJ + req[k][i]["typeName"]);
+                            //console.log("拼多多" + numCCPJ + req[k][i]["typeName"]);
                             $("#StorageAccessories" + numCCPJ).append("<option selected value='" + req[k][i]["typeName"] + "'>" + req[k][i]["typeName"] + "</option>");
 
                         }
@@ -876,7 +900,7 @@
         }
         //删除行
         function del_CCPJ(obj) {
-            console.log("删除存储配件");
+            //console.log("删除存储配件");
             obj.parents(".repCCPJ").remove();
         }
 
@@ -923,8 +947,8 @@
             idField: "typeCode",
             keyField: "typeName"
         }).on('onSetSelectValue', function (e, data) {
-            console.log(data);
-            console.log(data.id);
+            //console.log(data);
+            //console.log(data.id);
         }).on('onUnsetSelectValue', function () {
         });
 
@@ -940,8 +964,8 @@
             idField: "typeCode",
             keyField: "typeName"
         }).on('onSetSelectValue', function (e, data) {
-            console.log(data);
-            console.log(data.id);
+            //console.log(data);
+            //console.log(data.id);
         }).on('onUnsetSelectValue', function () {
         });
 
@@ -958,50 +982,9 @@
             keyField: "typeName"
         }).on('onSetSelectValue', function (e, data) {
             //选中之后触发事件
-            console.log(data);
-            console.log(data.id);
-            console.log(data.key);
-
-
-            //if (data.key == "平台对接") {
-            //    //隐藏设备与配件
-            //    $("#SBTitle").hide();
-            //    $("#SB_1").hide();
-            //    $("#addDIV_SB").hide();
-
-            //    $("#CGTitle").hide();
-            //    $("#CG_1").hide();
-            //    $("#addDIV").hide();
-
-            //    $("#SXT_1").hide();
-            //    $("#addDIV_SXTPJ").hide();
-
-            //    $("#CC_1").hide();
-            //    $("#addDIV_CCPJ").hide();
-
-            //    //显示对接车辆列表
-            //    $("#PTDJ_DIV").show();
-
-            //} else {
-            //    //显示设备与配件
-            //    $("#SBTitle").show();
-            //    $("#SB_1").show();
-            //    $("#addDIV_SB").show();
-
-            //    $("#CGTitle").show();
-            //    $("#CG_1").show();
-            //    $("#addDIV").show();
-
-            //    $("#SXT_1").show();
-            //    $("#addDIV_SXTPJ").show();
-
-            //    $("#CC_1").show();
-            //    $("#addDIV_CCPJ").show();
-
-            //    //隐藏对接车辆列表
-            //    $("#PTDJ_DIV").hide();
-            //}
-
+            //console.log(data);
+            //console.log(data.id);
+            //console.log(data.key);
         }).on('onUnsetSelectValue', function () {
         });
 
@@ -1017,29 +1000,12 @@
             idField: "typeCode",
             keyField: "typeName"
         }).on('onSetSelectValue', function (e, data) {
-            console.log(data);
-            console.log(data.id);
+            //console.log(data);
+            //console.log(data.id);
         }).on('onUnsetSelectValue', function () {
         });
 
-        //客户付款情况
-        //$("#CustomerPayment").bsSuggest({
-        //    allowNoKeyword: true,
-        //    multiWord: true,
-        //    showHeader: true,
-        //    effectiveFieldsAlias: { typeName: "安装标准" },
-        //    effectiveFields: ["typeName"],
-        //    getDataMethod: "url",
-        //    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=CustomerPayment&typeGroupName=",
-        //    idField: "typeCode",
-        //    keyField: "typeName"
-        //}).on('onSetSelectValue', function (e, data) {
-        //    console.log(data);
-        //    console.log(data.id);
-        //}).on('onUnsetSelectValue', function () {
-        //});
-
-
+        // 车类型
         $("#CarType").bsSuggest({
             allowNoKeyword: true,
             multiWord: true,
@@ -1050,10 +1016,17 @@
             url: "/Type/GetTypeListWithTypeCode?typeGroupCode=CarType&typeGroupName=",
             idField: "typeCode",
             keyField: "typeName"
-        }).on('onSetSelectValue', function (e, data) {
-
+        }).on('onDataRequestSuccess', function (e, result) {
+            //console.log('onDataRequestSuccess: ', result);
+        }).on('onSetSelectValue', function (e, selectedData, selectedRawData) {
+            carTypeChange();
+            //console.log('onSetSelectValue: ', e.target.value, selectedData, selectedRawData);
         }).on('onUnsetSelectValue', function () {
-
+            //console.log('onUnsetSelectValue');
+        }).on('onShowDropdown', function (e, data) {
+            //console.log('onShowDropdown', e.target.value, data);
+        }).on('onHideDropdown', function (e, data) {
+            //console.log('onHideDropdown', e.target.value, data);
         });
 
 
@@ -1143,7 +1116,7 @@
                 //console.log("平台名称：" + req);
                 for (k in req) {
                     for (var i = 0; i < req[k].length; i++) {
-                        console.log("拼多多平台" + req[k][i]["typeName"]);
+                        // console.log("拼多多平台" + req[k][i]["typeName"]);
                         $("#likeCheckBox").append("<input lay-filter='switchTest' type='checkbox' id='PT_' name='PT_' value='" + req[k][i]["typeName"] + "' title='" + req[k][i]["typeName"] + "'>");
                     }
                 }
@@ -1211,7 +1184,7 @@
             var StringarrNum_boxSB = stateNum_SB.toString();
             $("#Equipment").val(Stringarr_boxSB);
             $("#EquipmentNumber").val(StringarrNum_boxSB);
-            console.log("设备：" + Stringarr_boxSB + "数量：" + StringarrNum_boxSB);
+            //console.log("设备：" + Stringarr_boxSB + "数量：" + StringarrNum_boxSB);
 
             //【常规配件拼接】
             var state = [];
@@ -1227,7 +1200,7 @@
             var StringarrNum_boxCGPJ = stateNum.toString();
             $("#RegularAccessories").val(Stringarr_boxCGPJ);
             $("#RegularAccessoriesNumber").val(StringarrNum_boxCGPJ);
-            console.log("常规配件：" + Stringarr_boxCGPJ + "数量：" + StringarrNum_boxCGPJ);
+            //console.log("常规配件：" + Stringarr_boxCGPJ + "数量：" + StringarrNum_boxCGPJ);
 
             //【摄像头配件】
             var state_SXTPJ = [];
@@ -1243,7 +1216,7 @@
             var StringarrNum_box_SXTPJ = stateNum_SXTPJ.toString();
             $("#CameraAccessories").val(Stringarr_box_SXTPJ);
             $("#CameraAccessoriesNumber").val(StringarrNum_box_SXTPJ);
-            console.log("摄像头配件：" + Stringarr_box_SXTPJ + "数量：" + StringarrNum_box_SXTPJ);
+            //console.log("摄像头配件：" + Stringarr_box_SXTPJ + "数量：" + StringarrNum_box_SXTPJ);
 
             //【存储配件】
             var state_CCPJ = [];
@@ -1259,7 +1232,7 @@
             var StringarrNum_box_CCPJ = stateNum_CCPJ.toString();
             $("#StorageAccessories").val(Stringarr_box_CCPJ);
             $("#StorageAccessoriesNumber").val(StringarrNum_box_CCPJ);
-            console.log("摄像头配件：" + Stringarr_box_CCPJ + "数量：" + StringarrNum_box_CCPJ);
+            //console.log("摄像头配件：" + Stringarr_box_CCPJ + "数量：" + StringarrNum_box_CCPJ);
 
             //列表赋给存放值
             getJQAllData();
@@ -1270,12 +1243,12 @@
             var Bussiness = $("#Bussiness").val();
             var RegularAccessories = $("#RegularAccessories").val();
             var RegularAccessoriesNumber = $("#RegularAccessoriesNumber").val();
-            console.log("Bussiness：" + Bussiness);
-            console.log("RegularAccessories：" + RegularAccessories);
-            console.log("RegularAccessoriesNumber：" + RegularAccessoriesNumber);
+            //console.log("Bussiness：" + Bussiness);
+            //console.log("RegularAccessories：" + RegularAccessories);
+            //console.log("RegularAccessoriesNumber：" + RegularAccessoriesNumber);
 
             var PlatformName = $("#PlatformName").val();//平台值
-            console.log("平台值：PlatformName：" + PlatformName);
+            //console.log("平台值：PlatformName：" + PlatformName);
 
             //拿到grid对象
             var obj = $("#table_list");
@@ -1291,19 +1264,21 @@
                 layer.msg("车类型不能为空");
                 return false;
             }
+
             if (carType == "行业车") {
-                if ($("#CostomerunitEx").val() == "" || $("#CostomerunitEx").val() == null) {
+                if ($("#CostomerunitSelect").val() == "" || $("#CostomerunitSelect").val() == null) {
                     layer.msg("请输入客户单位")
-                    $("#CostomerunitEx").focus();
+                    $("#CostomerunitSelect").focus();
                     return false
                 }
             } else {
-                if ($("#CostomerunitExt").val() == "" || $("#CostomerunitExt").val() == null) {
+                if ($("#Costomerunit").val() == "" || $("#Costomerunit").val() == null) {
                     layer.msg("请输入客户单位")
-                    $("#CostomerunitExt").focus();
+                    $("#Costomerunit").focus();
                     return false
                 }
             }
+
             if ($("#CustomerPayment").val() == "技服代收") {
                 if ($("#CollectingAmount").val() <= 0 || $("#CollectingAmount").val() == "" || $("#CollectingAmount").val() == null) {
                     layer.msg("代收金额必须大于0")
@@ -1428,19 +1403,6 @@
                 $("#CollectingAmount").hide();
             }
 
-            var poss = $('#CarType').val();
-            if (poss == "行业车") {
-                $("#label_CustomerUnit").show();
-                $("#CostomerUnitShow").show();
-                $("#label_CustomerUnits").hide();
-                $("#CostomerunitExt").hide();
-            } else {
-                $("#label_CustomerUnit").hide();
-                $("#CostomerUnitShow").hide();
-                $("#label_CustomerUnits").show();
-                $("#CostomerunitExt").show();
-            }
-
             var config = {
                 title: '车队列表',
                 datatype: "local",
@@ -1543,21 +1505,6 @@
                 $("#CollectingAmount").hide();
             }
         });
-
-        $("#CarType").change(function () {
-        var poss = $('#CarType').val();
-        if (poss == "行业车") {
-            $("#label_CustomerUnit").show();
-            $("#CostomerUnitShow").show();
-            $("#label_CustomerUnits").hide();
-            $("#CostomerunitExt").hide();
-        } else {
-            $("#label_CustomerUnit").hide();
-            $("#CostomerUnitShow").hide();
-            $("#label_CustomerUnits").show();
-            $("#CostomerunitExt").show();
-            }
-        })
 
         //点击添加行事件
         function AddModel() {

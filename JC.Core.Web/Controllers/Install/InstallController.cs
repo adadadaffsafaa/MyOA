@@ -700,9 +700,6 @@ namespace JC.Core.Web.Controllers
         {
             if (dto.CarType == "行业车")
             {
-                dto.Costomerunit = dto.CostomerunitEx;
-            }else
-            {
                 dto.Costomerunit = dto.CostomerunitExt;
             }
             List<CKSIMInfoAddDto> motorCadeInfos = JsonHelper.DeserializeJsonToList<CKSIMInfoAddDto>(postData);
