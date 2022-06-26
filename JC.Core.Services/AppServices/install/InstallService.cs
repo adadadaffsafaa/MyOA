@@ -1507,7 +1507,7 @@ namespace JC.Core.Services.AppServices.Install
         public async Task AddDateToBasicInformation(string username, InstallEntity entity, CKSIMInfoEntity CKSIMInfo, InstallCKSIMInfoDto installCKSIMInfoDto )
         {
             var basicInformationEntity = await _context.BasicInformation.OrderByDescending(u => u.CreateDateTime).FirstOrDefaultAsync(u => !u.IsDeleted && u.CostomerUnit == entity.Costomerunit);
-            var Customer = await _context.CustomerArchives.FirstOrDefaultAsync(b => !b.IsDeleted && b.CustomerUnit == installCKSIMInfoDto.Costomerunit);
+            
             string firstSignerId = null; //第一签约人ID
             string firstSigner = null; //第一签约人姓名
             DateTime? firstSigningTime = null; //第一签约时间
@@ -1526,13 +1526,17 @@ namespace JC.Core.Services.AppServices.Install
             }
 
             //客户单位在客户档案中若存在且安装单为行业车，则获取此条数据的第一签约人ID、第一签约人姓名、第一签约时间、所属业务员
-            if (null != Customer && entity.CarType == "行业车")
+            if (entity.CarType == "行业车")
             {
-                firstSignerId = Customer.FirstSignerId;
-                firstSigner = Customer.FirstSigner;
-                firstSigningTime = Customer.FirstSigningTime;
-                belongingBusiness = Customer.BelongingBusiness;
-                belongingBusinessid = Customer.BelongingBusinessId;
+                var customerInfo = await _context.CustomerArchives.FirstOrDefaultAsync(b => !b.IsDeleted && b.CustomerUnit == installCKSIMInfoDto.Costomerunit);
+                if (null != customerInfo)
+                {
+                    firstSignerId = customerInfo.FirstSignerId;
+                    firstSigner = customerInfo.FirstSigner;
+                    firstSigningTime = customerInfo.FirstSigningTime;
+                    belongingBusinessid = customerInfo.BelongingBusinessId;
+                    belongingBusiness = customerInfo.BelongingBusiness;
+                }
             }
             else //若不存在，则第一签约人为安装任务中业务负责人、第一签约时间为此任务中安装日期
             {
@@ -1592,8 +1596,8 @@ namespace JC.Core.Services.AppServices.Install
                 InstallFee = entity.InstallFee,//安装费
                 CarType = entity.CarType,
                 IsOnAccount = true,//是否挂账
-                BelongingBusiness = belongingBusiness,
                 BelongingBusinessId = belongingBusinessid,
+                BelongingBusiness = belongingBusiness
             };
 
             var basicInformation = _mapper.Map<BasicInformationAddDto, BasicInformationEntity>(basicInformationAddDto);
@@ -1630,8 +1634,8 @@ namespace JC.Core.Services.AppServices.Install
                     MarketFee = basicInformation.MarketFee,
                     NotReceivedAmount = basicInformation.InstallFee,
                     Remarks = basicInformation.Creator + "审核安装单后并同步信息到基础资料，并挂账了； " + basicInformation.Remarks,
-                    BelongingBusiness = belongingBusiness,
                     BelongingBusinessId = belongingBusinessid,
+                    BelongingBusiness = belongingBusiness
                 };
                 var ibaEntity = _mapper.Map<InstallAccountAddDto, InstallAccountEntity>(installAccountAddDto);
                 _context.InstallAccount.Add(ibaEntity);
@@ -1673,8 +1677,8 @@ namespace JC.Core.Services.AppServices.Install
                     data.CollectionOrNot = dto.CollectionOrNot;
                     data.AmountCollected = dto.AmountCollected;
                     var installdata = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == data.InstallID);
-                    if(installdata != null)
-                    dto.Costomerunit = installdata.Costomerunit;
+                    if (installdata != null)
+                        dto.Costomerunit = installdata.Costomerunit;
 
                     if (installdata.ShStartTime == null)
                     {
