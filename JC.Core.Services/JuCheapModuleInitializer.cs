@@ -314,6 +314,7 @@ namespace JC.CoreServices
 
             //个人货车
             config.CreateMap<BasicInformationEntity, PrivateTruckDto>().ReverseMap();
+            config.CreateMap<BasicInformationEntity, PrivateTruckFollowDto>().ReverseMap();
         }
     }
 }

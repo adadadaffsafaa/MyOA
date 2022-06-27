@@ -23,5 +23,10 @@ namespace JC.Core.Models.Filters
         /// 跟进状态
         /// </summary>
         public string FollowState { get; set; }
+
+        /// <summary>
+        /// 过滤条件
+        /// </summary>
+        public string Filter { get; set; }
     }
 }

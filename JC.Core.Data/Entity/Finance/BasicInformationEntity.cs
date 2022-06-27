@@ -355,18 +355,5 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("最后开证明时间")]
         public DateTime? EndCertifyTime { get; set; }
-
-        /// <summary>
-        /// 跟进状态
-        /// </summary>
-        [Description("跟进状态")]
-        [MaxLength(5)]
-        public string FollowState { get; set; }
-
-        /// <summary>
-        /// 跟进记录
-        /// </summary>
-        [Description("跟进记录")]
-        public string FollowRecord { get; set; }
     }
 }

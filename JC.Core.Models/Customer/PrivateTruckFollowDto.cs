@@ -1,0 +1,112 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+
+namespace JC.Core.Models
+{
+    public class PrivateTruckFollowDto
+    {
+        /// <summary>
+        /// 主键
+        /// </summary>
+        [Display(Name = "主键")]
+        public String Id { get; set; }
+
+        /// <summary>
+        /// 车牌号
+        /// </summary>
+        [Display(Name = "车牌号")]
+        public string CarNum { get; set; }
+
+        /// <summary>
+        /// 车载号
+        /// </summary>
+        [Display(Name = "车载号")]
+        public string TerminalID { get; set; }
+
+        /// <summary>
+        /// 车主联系方式
+        /// </summary>
+        [Display(Name = "车主联系方式")]
+        public string ContactMode { get; set; }
+
+        /// <summary>
+        /// 下次缴费时间
+        /// </summary>
+        [Display(Name = "下次缴费时间")]
+        public DateTime? NextTimePayDate { get; set; }
+
+        /// <summary>
+        /// 下次缴费时间字符串格式 yyyy-MM-dd
+        /// </summary>
+        [Display(Name = "下次缴费时间字符串")]
+        public String NextTimePayDateStr { get; set; }
+
+        /// <summary>
+        /// 下次跟进时间
+        /// </summary>
+        [Display(Name = "下次跟进时间")]
+        public DateTime? NextFollowTime { get; set; }
+
+        /// <summary>
+        /// 下次跟进时间字符串格式 yyyy-MM-dd
+        /// </summary>
+        [Display(Name = "下次跟进时间字符串")]
+        public String NextFollowTimeStr { get; set; }
+
+        /// <summary>
+        /// 最后开证明时间
+        /// </summary>
+        [Display(Name = "最后开证明时间")]
+        public DateTime? EndCertifyTime { get; set; }
+
+        /// <summary>
+        /// 最后开证明时间字符串格式 yyyy-MM-dd
+        /// </summary>
+        [Display(Name = "最后开证明时间字符串")]
+        public String EndCertifyTimeStr { get; set; }
+
+        /// <summary>
+        /// 跟进记录
+        /// </summary>
+        [Display(Name = "跟进记录")]
+        public string FollowRecord { get; set; }
+
+        /// <summary>
+        /// 最后入账时间
+        /// </summary>
+        [Display(Name = "最后入账时间")]
+        public DateTime? LastPayDate { get; set; }
+
+        /// <summary>
+        /// 最后入账时间字符串格式 yyyy-MM-dd
+        /// </summary>
+        [Display(Name = "最后入账时间字符串")]
+        public String LastPayDateStr { get; set; }
+
+        /// <summary>
+        /// 本次跟进情况
+        /// </summary>
+        [Display(Name = "最后入账时间")]
+        public string ModifiedContent { get; set; }
+
+        /// <summary>
+        /// 使用状态（在网、退网、暂停）
+        /// </summary>
+        [Display(Name = "使用状态（在网、退网、暂停）")]
+        [MaxLength(36)]
+        public string UseState { get; set; }
+
+        /// <summary>
+        /// 更新人
+        /// </summary>
+        [Display(Name = "更新人")]
+        public String Updater { get; set; }
+
+        /// <summary>
+        /// 更新时间
+        /// </summary>
+        [Display(Name = "更新时间")]
+        public DateTime UpdateTime { get; set; }
+
+    }
+}

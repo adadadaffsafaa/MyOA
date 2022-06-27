@@ -51,10 +51,10 @@ namespace JC.Core.Services.AppServices
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
                 ContactMode = x.ContactMode,
-                FollowState = x.FollowState,
-                FollowRecord = x.FollowRecord,
+                FollowState = DateTime.Now > x.NextFollowTime ?  "未超期" : "超期",
                 //FollowRecordEx = x.FollowRecord.Length > maxLength ? x.FollowRecord.Substring(0,maxLength) + "..." : x.FollowRecord,
                 EndCertifyTime = x.EndCertifyTime,
+                EndFollowTime = x.EndFollowTime,
                 Id = x.Id,
             });
 
@@ -76,10 +76,10 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        public async Task<BasicInformationDto> FindAsync(string id)
+        public async Task<PrivateTruckFollowDto> FindAsync(string id)
         {
-            var entity = await _context.BasicInformation.FirstOrDefaultAsync(u => u.Id == id && !u.IsDeleted);
-            var dto = _mapper.Map<BasicInformationEntity, BasicInformationDto>(entity);
+            var entity = await _context.BasicInformation.FirstOrDefaultAsync(u => u.Id == id);
+            var dto = _mapper.Map<BasicInformationEntity, PrivateTruckFollowDto>(entity);
 
             return dto;
         }
@@ -91,7 +91,27 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         private IQueryable<BasicInformationEntity> QueryCustomerArchives(PrivateTruckFilters filters)
         {
-            var query = _context.BasicInformation.Where(item => !item.IsDeleted);
+            var query = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人货车");
+
+            if (filters.Filter.IsNotBlank())
+            {
+                if(filters.Filter == "0")
+                {
+                  query = query.Where(x => x.NextFollowTime <= DateTime.Now || x.NextFollowTime == null);
+                }
+                else if (filters.Filter == "1")
+                {
+                    query = query.Where(x => x.NextTimePayDate > DateTime.Now && x.NextTimePayDate < DateTime.Now.AddMonths(3));
+                }
+                else if (filters.Filter == "2")
+                {
+                    query = query.Where(x => x.NextTimePayDate < DateTime.Now);
+                }
+                else if (filters.Filter == "3")
+                {
+                    query = query.Where(x => x.UseState == "退网");
+                }
+            }
 
             if (filters.CarNum.IsNotBlank())
             {
@@ -109,11 +129,11 @@ namespace JC.Core.Services.AppServices
             {
                 if(filters.FollowState == "超期")
                 {
-                    query = query.Where(x => x.FollowState == filters.FollowState);
+                    query = query.Where(x => x.NextFollowTime <= DateTime.Now || x.NextFollowTime == null);
                 }
                 else if(filters.FollowState == "未超期")
                 {
-                    query = query.Where(x => x.FollowState != "超期");
+                    query = query.Where(x => x.NextFollowTime > DateTime.Now);
                 }
             }
 
@@ -123,6 +143,54 @@ namespace JC.Core.Services.AppServices
             }
 
             return query;
+        }
+
+        /// <summary>
+        /// 跟进储存
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public async Task<bool> UpdateAsync(PrivateTruckFollowDto dto)
+        {
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var ent = _context.BasicInformation.FirstOrDefault(x => x.Id == dto.Id);
+
+                ent.ContactMode = dto.ContactMode;
+                ent.NextFollowTime = dto.NextFollowTime;
+                ent.UseState = dto.UseState;
+                ent.Updater = dto.Updater;
+                ent.UpdateTime = DateTime.Now;
+                ent.EndFollowTime = DateTime.Now;
+
+                _context.BasicInformation.Update(ent);
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 各类个人货车各类状态数量
+        /// </summary>
+        /// <returns></returns>
+        public string TruckCount()
+        {
+            var allTruck = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车");
+            var allTrucks = allTruck.Count();
+            var exceed = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车" && (x.NextFollowTime <= DateTime.Now || x.NextFollowTime == null));
+            var exceeds = exceed.Count();
+            var will = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车" && x.NextTimePayDate > DateTime.Now && x.NextTimePayDate < DateTime.Now.AddMonths(3));
+            var wil = will.Count();
+            var expire = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车" && x.NextTimePayDate < DateTime.Now);
+            var expires = expire.Count();
+            var quit = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车" && x.UseState == "退网");
+            var exit = quit.Count();
+
+            return allTrucks.ToString() + ";" + exceeds.ToString() + ";" + wil.ToString() + ";"+expires.ToString() + ";" + exit.ToString();
         }
     }
 }

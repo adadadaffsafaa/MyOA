@@ -35,9 +35,9 @@ namespace JC.Core.Web.Controllers.Customer
         public IActionResult Index()
         {
             var userid = User.Identity.GetLoginUserId();
-            var editRight = _userService.HasRightAsync(userid, "/CustomerArchives/Edit").Result;
+            var followRight = _userService.HasRightAsync(userid, "/PrivateTruck/Follow").Result;
 
-            @ViewBag.EditRight = editRight;
+            @ViewBag.FollowRight = followRight;
 
             return View();
         }
@@ -61,11 +61,41 @@ namespace JC.Core.Web.Controllers.Customer
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        public async Task<IActionResult> Edit(string id)
+        public async Task<IActionResult> Follow(string id)
         {
             var entity = await _privateTruckService.FindAsync(id).ConfigureAwait(false);
-            var dto = _mapper.Map<BasicInformationDto, BasicInformationUpdateDto>(entity);
+            return View(entity);
+        }
+
+        /// <summary>
+        /// 确认跟进
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Description("客户档案-编辑保存")]
+        public async Task<IActionResult> Follow(PrivateTruckFollowDto dto)
+        {
+            if (ModelState.IsValid)
+            {
+                dto.Updater = User.Identity.Name;
+                dto.UpdateTime = DateTime.Now;
+                var result = await _privateTruckService.UpdateAsync(dto).ConfigureAwait(false);
+                if (result)
+                    return Json(result);
+            }
             return View(dto);
+        }
+
+        /// <summary>
+        /// 各类个人货车数量
+        /// </summary>
+        /// <returns></returns>
+        public IActionResult FollowStates()
+        {
+            var carnum = _privateTruckService.TruckCount();
+            return Json(carnum);
         }
 
     }

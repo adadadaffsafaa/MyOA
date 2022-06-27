@@ -58,7 +58,10 @@ namespace JC.Core.Data.Configurations.Finance
 			builder.Property(e => e.Creator);
 			builder.Property(e => e.Updater);
 			builder.Property(e => e.UpdateTime);
+			builder.Property(e => e.EndFollowTime);
+			builder.Property(e => e.NextFollowTime);
+			builder.Property(e => e.EndCertifyTime);
 			builder.ToTable("BasicInformation");
-        }
+	}
     }
 }

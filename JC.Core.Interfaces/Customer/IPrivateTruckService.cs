@@ -20,6 +20,19 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="id">主键</param>
         /// <returns></returns>
-        Task<BasicInformationDto> FindAsync(string id);
+        Task<PrivateTruckFollowDto> FindAsync(string id);
+
+        /// <summary>
+        /// 编辑储存
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        Task<bool> UpdateAsync(PrivateTruckFollowDto dto);
+
+        /// <summary>
+        /// 超期与跟进状态
+        /// </summary>
+        /// <returns></returns>
+        string TruckCount();
     }
 }

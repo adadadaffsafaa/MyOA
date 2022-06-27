@@ -1,14 +1,5 @@
 ﻿var followRight = $("#FollowRight").val();
 
-$("#Select").click(function (e) {
-    if ($("#SelectDiv").attr("style") == "display: none;") {
-        $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
-    } else {
-        $("#table_list").setGridHeight($(window).height() * 0.7);
-    }
-    $("#SelectDiv").toggle();
-});
-
 function followModel(id) {
     if (id != null) {
         parent.layer.open({
@@ -16,15 +7,15 @@ function followModel(id) {
             offset: 'auto',
             skin: 'demo-class',
             type: 2,
-            content: ['/CustomerArchives/edit?id=' + id],
-            area: ['70%', '65%'],
+            content: ['/PrivateTruck/follow?id=' + id],
+            area: ['50%', '80%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");
             }
         });
     } else {
-        parent.layer.alert("请选择要编辑的数据");
+        parent.layer.alert("请选择你要跟进的车辆");
     }
 }
 
@@ -38,7 +29,80 @@ function searchData() {
     XPage.Search(json);
 }
 
+function searchAll() {
+    var json = {
+        CarNum: $("#CarNum").val(),
+        TerminalID: $("#TerminalID").val(),
+        ContactMode: $("#ContactMode").val(),
+        FollowState: $("#FollowState").val(),
+        Filter: null,
+    };
+    XPage.Search(json);
+}
+
+function searchExceeds() {
+    var json = {
+        CarNum: $("#CarNum").val(),
+        TerminalID: $("#TerminalID").val(),
+        ContactMode: $("#ContactMode").val(),
+        FollowState: $("#FollowState").val(),
+        Filter: "0",
+    };
+    XPage.Search(json);
+}
+
+function searchFuture() {
+    var json = {
+        CarNum: $("#CarNum").val(),
+        TerminalID: $("#TerminalID").val(),
+        ContactMode: $("#ContactMode").val(),
+        FollowState: $("#FollowState").val(),
+        Filter: "1",
+    };
+    XPage.Search(json);
+}
+
+function searchExpires() {
+    var json = {
+        CarNum: $("#CarNum").val(),
+        TerminalID: $("#TerminalID").val(),
+        ContactMode: $("#ContactMode").val(),
+        FollowState: $("#FollowState").val(),
+        Filter: "2",
+    };
+    XPage.Search(json);
+}
+
+function searchExits() {
+    var json = {
+        CarNum: $("#CarNum").val(),
+        TerminalID: $("#TerminalID").val(),
+        ContactMode: $("#ContactMode").val(),
+        FollowState: $("#FollowState").val(),
+        Filter: "3",
+    };
+    XPage.Search(json);
+}
+
 $(document).ready(function () {
+
+        $.ajax({
+            url: "/PrivateTruck/FollowStates",    //请求的url地址
+            dataType: "json",   //返回格式为json
+            async: false,//请求是否异步，默认为异步，这也是ajax重要特性
+            //data: { "id": "value" },    //参数值
+            type: "GET",   //请求方式
+            success: function (req) {
+                var arr = req.split(";");
+                $("#TruckAll").text(arr[0]);
+                $("#Exceed").text(arr[1]);
+                $("#Will").text(arr[2]);
+                $("#Expire").text(arr[3]);
+                $("#Exit").text(arr[4]);
+
+            },
+        });
+
     var config = {
         title: '列表',
         shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
@@ -104,7 +168,7 @@ $(document).ready(function () {
                 if (followRight == "'True'") {
                     follow = "<div class=\"btnexit\" onclick=\"followModel('" + id[0] + "')\"></div>";
                 } else {
-                    $("#table_list").setGridParam().hideCol("Edit");
+                    $("#table_list").setGridParam().hideCol("Follow");
                 }
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Follow: follow });
             }
@@ -113,6 +177,11 @@ $(document).ready(function () {
     JucheapGrid.Load(config);
 
     $("#btnSearch").bind("click", searchData);
+    $("#AllTruck").bind("click", searchAll);
+    $("#Exceeds").bind("click", searchExceeds);
+    $("#Future").bind("click", searchFuture);
+    $("#Expires").bind("click", searchExpires);
+    $("#Exits").bind("click", searchExits);
     $("#table_list").setGridHeight($(window).height() * 0.7);
     //冻结列
     $("#table_list").jqGrid('setFrozenColumns');
