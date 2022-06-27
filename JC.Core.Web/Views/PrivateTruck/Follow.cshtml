@@ -40,19 +40,22 @@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextTimePayDate)</label>
                         <div class="col-sm-4">
-                            <input id="ThisTimePayDate" name="ThisTimePayDate" class="form-control text-background-color" ,disabled="disabled" , value="@Model.NextTimePayDateStr" />
+                            @Html.TextBoxFor(m => m.NextTimePayDate, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车载号" })
+                            @Html.ValidationMessageFor(m => m.NextTimePayDate)
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EndCertifyTime)</label>
                         <div class="col-sm-4">
-                            <input id="EndCertifyTime" name="EndCertifyTime" class="form-control text-background-color" ,disabled="disabled" , value="@Model.EndCertifyTimeStr" />
+                            @Html.TextBoxFor(m => m.EndCertifyTime, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车载号" })
+                            @Html.ValidationMessageFor(m => m.EndCertifyTime)
                         </div>
                     </div>
                 </div>
                 <div class="row">
-                    <div class="form-group">
+                    <div class="form-group" ,disabled="disabled">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.LastPayDate)</label>
                         <div class="col-sm-4">
-                            <input id="LastPayDate" name="LastPayDate" class="form-control text-background-color" ,disabled="disabled" , value="@Model.LastPayDateStr" />
+                            @Html.TextBoxFor(m => m.LastPayDate, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车载号" })
+                            @Html.ValidationMessageFor(m => m.LastPayDate)
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContactMode)</label>
                         <div class="col-sm-4">
