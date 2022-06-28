@@ -1234,6 +1234,9 @@
             $("#StorageAccessoriesNumber").val(StringarrNum_box_CCPJ);
             //console.log("摄像头配件：" + Stringarr_box_CCPJ + "数量：" + StringarrNum_box_CCPJ);
 
+            //列表赋给存放值
+            getJQAllData();
+
             //------------------------提交校验-----------------------------
 
             var carType = $("#CarType").val(); //车类型
@@ -1312,7 +1315,7 @@
              {
 
                  layer.msg("【移装】模式下，必须有车且旧车牌不可为空！");
-                return false;
+
             }
             //else if ($("#InstallationMode").val() == "平移" && Car_FrameNumber == null)
             // {
@@ -1320,7 +1323,11 @@
             //     layer.msg("【平移】模式下，必须有车且【车牌】或【车架号】不可为空！");
 
             //}
-             else if ($("#InstallationStandard").val() == "" || $("#InstallationStandard").val() == null) {
+            else if (rowIds.length > 0 && RowsNotNull == null) {
+
+                 layer.msg("存在空行，请处理...");
+
+            } else if ($("#InstallationStandard").val() == "" || $("#InstallationStandard").val() == null) {
                 layer.msg("请选择安装标准")
                 $("#InstallationStandard").focus();
                 return false;
@@ -1339,23 +1346,13 @@
             } else if ($("#YNCKStockUp").val() == "true" && (Stringarr_boxSB == "" && Stringarr_boxCGPJ == "" && Stringarr_box_SXTPJ == "" && Stringarr_box_CCPJ == "")) {
                 //是否需要仓库备货
                 layer.msg("仓库备货不可为空！请检查后重新提交...");
-                return false;
+
             } else if ($("#OnThePlatform").val() == "否" && $("#YNTechnologyScene").val() == "false") {
                 layer.msg("不上平台且不在派技服到现场的额情况不在此处下单！")
                 return false;
             } else if ($("#OnThePlatform").val() == "是" && (PlatformName == "" || PlatformName == null))//是否上平台校验
             {
                 layer.msg("平台名称不可为空！")
-                return false;
-            }
-
-            //列表赋给存放值
-            getJQAllData();
-
-           if (rowIds.length > 0 && RowsNotNull == null) {
-                
-               layer.msg("存在空行，请处理...");
-               return false;
             }else {
                 $('#loading').show();
                 document.getElementById("TJ-box").setAttribute("disabled", true);//设置不可点击
