@@ -85,5 +85,11 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("第一签约时间")]
         public DateTime? FirstSigningTime { get; set; }
+
+        /// <summary>
+        /// 原始表Id
+        /// </summary>
+        [Description("原始表Id")]
+        public int OriginalTableId { get; set; }
     }
 }
