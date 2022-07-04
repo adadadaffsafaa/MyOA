@@ -159,19 +159,23 @@ namespace JC.Core.Web.Controllers
                         filters.TerminalIDArray = (string[])StringExtension.GetSeparateSubString(content, n).ToArray(typeof(string));
                 }
             }
-            var data = await _SelectEntryService.ImportExcel(filters, User.Identity.Name);
+            string fileName = $"入账查询-{DateTime.Now:yyyyMMddHHmmssfff}.xlsx";
 
-            //往财务导出记录表添加记录
-            FinanceExportRecordAddDto dto = new FinanceExportRecordAddDto()
+            var result = await _SelectEntryService.ImportExcel(filters, fileName, User.Identity.Name);
+
+            if (result)
             {
-                Creator = User.Identity.Name,
-                ExportNameType = "入账查询"
-            };
+                //往财务导出记录表添加记录
+                FinanceExportRecordAddDto dto = new()
+                {
+                    Creator = User.Identity.Name,
+                    ExportNameType = "入账查询"
+                };
 
-            var result = await _financeexportrecordService.AddAsync(dto);
+                await _financeexportrecordService.AddAsync(dto);
+            }
 
-            return Json(data);
+            return result ? Json(fileName) : Json("");
         }
-
     }
 }

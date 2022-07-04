@@ -243,8 +243,8 @@
                         data: filters,
                         async: true,
                         success: function (data) {
-                            if (data) {
-                                window.location.href = "/UploadFile/财务入账查询资料.xls";//数据的文件路径
+                            if (data != "") {
+                                window.location.href = "/UploadFile/" + data;
                                 $('#loading').hide();
                             }
                         }

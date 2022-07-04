@@ -130,6 +130,98 @@ namespace JC.Core.Infrastructure.Utilities
         /// <summary>
         ///  Export Excel
         /// </summary>
+        /// <param name="dataTable">data source</param>
+        /// <param name="fileInfo">fileInfo</param>
+        /// <param name="heading">Workbook Worksheet</param>
+        /// <param name="sheetName">表名</param>
+        /// <param name="showSrNo">Whether to display the line number</param>
+        /// <param name="columnsToTale">Columns to be exported</param>
+        /// <returns></returns>
+        public static bool ExportExcel(DataTable dataTable, FileInfo fileInfo, string heading = "", string sheetName = "sheet1", bool showSrNo = false, params string[] columnsToTale)
+        {
+            bool flag = false;
+            try
+            {
+                using (ExcelPackage package = new(fileInfo))
+                {
+                    ExcelWorksheet workSheet = package.Workbook.Worksheets.Add(string.Format("{0}数据", sheetName));
+                    int startRowFrom = string.IsNullOrEmpty(heading) ? 1 : 3;
+                    if (showSrNo)
+                    {
+                        DataColumn dataColumn = dataTable.Columns.Add("#", typeof(int));
+                        dataColumn.SetOrdinal(0);
+                        int index = 1;
+                        foreach (DataRow item in dataTable.Rows)
+                        {
+                            item[0] = index;
+                            index++;
+                        }
+                    }
+                    workSheet.Cells["A" + startRowFrom].LoadFromDataTable(dataTable, true);
+                    int columnIndex = 1;
+                    foreach (DataColumn item in dataTable.Columns)
+                    {
+                        ExcelRange columnCells = workSheet.Cells[workSheet.Dimension.Start.Row, columnIndex, workSheet.Dimension.End.Row, columnIndex];
+                        int maxLength = columnCells.Max(cell => cell.Value == null ? 1 : cell.Value.ToString().Count());
+                        if (maxLength < 150)
+                        {
+                            workSheet.Column(columnIndex).AutoFit();
+                        }
+                        columnIndex++;
+                    }
+                    using (ExcelRange r = workSheet.Cells[startRowFrom, 1, startRowFrom, dataTable.Columns.Count])
+                    {
+                        r.Style.Font.Color.SetColor(System.Drawing.Color.White);
+                        r.Style.Font.Bold = true;
+                        r.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        r.Style.Fill.BackgroundColor.SetColor(System.Drawing.ColorTranslator.FromHtml("#3CB371")); // #1fb5ad #3CB371
+                    }
+                    using (ExcelRange r = workSheet.Cells[startRowFrom + 1, 1, startRowFrom + dataTable.Rows.Count, dataTable.Columns.Count])
+                    {
+                        r.Style.Border.Top.Style = ExcelBorderStyle.Thin;
+                        r.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
+                        r.Style.Border.Left.Style = ExcelBorderStyle.Thin;
+                        r.Style.Border.Right.Style = ExcelBorderStyle.Thin;
+                        r.Style.Border.Top.Color.SetColor(System.Drawing.Color.Black);
+                        r.Style.Border.Bottom.Color.SetColor(System.Drawing.Color.Black);
+                        r.Style.Border.Left.Color.SetColor(System.Drawing.Color.Black);
+                        r.Style.Border.Right.Color.SetColor(System.Drawing.Color.Black);
+                    }
+                    for (int i = 0; i >= dataTable.Columns.Count - 1; i++)
+                    {
+                        if (i == 0 && showSrNo)
+                        {
+                            continue;
+                        }
+                        if (!columnsToTale.Contains(dataTable.Columns[i].ColumnName))
+                        {
+                            workSheet.DeleteRow(i + 1);
+                        }
+                    }
+                    if (!String.IsNullOrEmpty(heading))
+                    {
+                        workSheet.Cells["A1"].Value = heading;
+                        workSheet.Cells["A1"].Style.Font.Size = 20;
+                        workSheet.InsertColumn(1, 1);
+                        workSheet.InsertRow(1, 1);
+                        workSheet.Column(1).Width = 5;
+                    }
+                    package.Save();
+                }
+
+                flag = true;
+            }
+            catch (Exception ex)
+            {
+                flag = false;
+            }
+
+            return flag;
+        }
+
+        /// <summary>
+        ///  Export Excel
+        /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="data"></param>
         /// <param name="heading"></param>

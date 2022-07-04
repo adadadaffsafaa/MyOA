@@ -48,6 +48,12 @@ namespace JC.Core.Models.Finance
         public String MotorCade { get; set; }
 
         /// <summary>
+        /// 车类型
+        /// </summary>
+        [Display(Name = "车类型")]
+        public String CarType { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         [Display(Name = "车牌号")]

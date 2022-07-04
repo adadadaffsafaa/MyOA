@@ -1,4 +1,3 @@
-using AutoMapper;
 using JC.Core.Interfaces;
 using JC.Core.Models.Filters;
 using JctsSafe.Core.Infrastructure.Utilities;
@@ -11,11 +10,11 @@ using System.Threading.Tasks;
 using JC.Core.Models.Finance;
 using System.Data;
 using System.IO;
-using Jcts.Core.Infrastructure.Utilities;
 using log4net;
 using JC.Core.Infrastructure.Utilities;
 using System.Collections.Generic;
 using JC.Core.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 
 namespace JC.Core.Services.AppServices
 {
@@ -294,16 +293,14 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 导出excel
         /// </summary>
-        /// <param name="filter">查询条件</param>
+        /// <param name="filters">查询条件</param>
+        /// <param name="fileName">文件名称</param>
         /// <param name="name">操作人</param>
-        public async Task<bool> ImportExcel(SelectEntryFilters filters, string name)
+        public async Task<bool> ImportExcel(SelectEntryFilters filters, string fileName, string name)
         {
-            int count = 0;
+            bool flag = false;
             try
             {
-                System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
-                sw.Start();
-
                 var query_InstallPayment = from i in _context.InstallPayment
                                            join b in _context.InstallAccount on i.InstallAccountId equals b.Id
                                            where !i.IsDeleted && !b.IsDeleted
@@ -365,16 +362,20 @@ namespace JC.Core.Services.AppServices
                     query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.EntryDate.Value <= filters.EndEntryDate);
                 }
 
-                var query_InstallPaymentList = query_InstallPayment.ToList();
-                var query_ServiceFeeRecordsList = query_ServiceFeeRecords.ToList();
+                var query_InstallPaymentList = await query_InstallPayment.ToListAsync();
+                var query_ServiceFeeRecordsList = await query_ServiceFeeRecords.ToListAsync();
 
-                var commissionList = _context.Commission.Where(x => !x.IsDeleted).ToList();
+                var commissionList = await _context.Commission.Where(x => !x.IsDeleted).ToListAsync();
                 //先按创建时间降序排序，然后根据外键分组，相同的组，只取第一条数据，这样就起到了，按外键去重的效果
                 var commission = commissionList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.ForeignKeysId).Select(g => g.First());
-                
+
+                var BasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted).ToListAsync();
+
                 var query_A = from i in query_InstallPaymentList
                               join c in commission on i.Id equals c.ForeignKeysId into gj
                               from x in gj.DefaultIfEmpty()
+                              join b in BasicInformationList on i.BasicInformationId equals b.Id into bi
+                              from y in bi.DefaultIfEmpty()
                               select new SelectEntryDto()
                               {
                                   BasicInformationId = i.BasicInformationId,
@@ -382,6 +383,7 @@ namespace JC.Core.Services.AppServices
                                   BatchId = i.BatchId,
                                   CostomerUnit = i.CostomerUnit,
                                   MotorCade = i.MotorCade,
+                                  CarType = y.CarType,
                                   CarNum = i.CarNum,
                                   SelfMadeNumber = i.SelfMadeNumber,
                                   TerminalID = i.TerminalID,
@@ -423,6 +425,8 @@ namespace JC.Core.Services.AppServices
                 var query_B = from s in query_ServiceFeeRecordsList
                               join c in commission on s.Id equals c.ForeignKeysId into gj
                               from x in gj.DefaultIfEmpty()
+                              join b in BasicInformationList on s.BasicInformationId equals b.Id into bi
+                              from y in bi.DefaultIfEmpty()
                               select new SelectEntryDto()
                               {
                                   BasicInformationId = s.BasicInformationId,
@@ -430,6 +434,7 @@ namespace JC.Core.Services.AppServices
                                   BatchId = s.BatchId,
                                   CostomerUnit = s.CostomerUnit,
                                   MotorCade = s.MotorCade,
+                                  CarType = y.CarType,
                                   CarNum = s.CarNum,
                                   SelfMadeNumber = s.SelfMadeNumber,
                                   TerminalID = s.TerminalID,
@@ -467,11 +472,8 @@ namespace JC.Core.Services.AppServices
                                   SurplusCommissionAmount = x == null ? null : x.SurplusCommissionAmount
                               };
 
-                //将俩变数据整合到一起
-                //var query = query_A.Concat(query_B);
-
                 //添加Excel列头
-                DataTable dt = new DataTable();
+                DataTable dt = new();
                 dt.Columns.Add("费用类型", typeof(string));
                 dt.Columns.Add("部门", typeof(string));
                 dt.Columns.Add("单位名称", typeof(string));
@@ -496,12 +498,8 @@ namespace JC.Core.Services.AppServices
                 dt.Columns.Add("车类型", typeof(string));
                 dt.Columns.Add("审核状态", typeof(string));
 
-                var basicEntity = _context.BasicInformation.Where(x => !x.IsDeleted);
-                var carType = "";
                 foreach (SelectEntryDto ve in query_A)
                 {
-                    if (ve.BasicInformationId.IsNotBlank())
-                        carType = basicEntity.FirstOrDefault(x => x.Id == ve.BasicInformationId).CarType;
                     DataRow row = dt.NewRow();
                     row["费用类型"] = ve.CostType;
                     row["部门"] = ve.DepartmentName;
@@ -524,15 +522,13 @@ namespace JC.Core.Services.AppServices
                     row["剩余提成金额"] = String.Format("{0:N2}", ve.SurplusCommissionAmount);
                     row["提成点数"] = ve.CommissionPoint;
                     row["市场费"] = String.Format("{0:N2}", ve.MarketFee);
-                    row["车类型"] = carType;
+                    row["车类型"] = ve.CarType;
                     row["审核状态"] = string.IsNullOrEmpty(ve.CheckStatus) ? "未审核" : ve.CheckStatus;
                     dt.Rows.Add(row);
                 }
 
                 foreach (SelectEntryDto ve in query_B)
                 {
-                    if (ve.BasicInformationId.IsNotBlank())
-                        carType = basicEntity.FirstOrDefault(x => x.Id == ve.BasicInformationId).CarType;
                     DataRow row = dt.NewRow();
                     row["费用类型"] = ve.CostType;
                     row["部门"] = ve.DepartmentName;
@@ -555,32 +551,32 @@ namespace JC.Core.Services.AppServices
                     row["剩余提成金额"] = String.Format("{0:N2}", ve.SurplusCommissionAmount);
                     row["提成点数"] = ve.CommissionPoint;
                     row["市场费"] = String.Format("{0:N2}", ve.MarketFee);
-                    row["车类型"] = carType;
+                    row["车类型"] = ve.CarType;
                     row["审核状态"] = string.IsNullOrEmpty(ve.CheckStatus) ? "未审核" : ve.CheckStatus;
                     dt.Rows.Add(row);
                 }
 
                 //IO文件流
-                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "财务入账查询资料.xls";
-                //引用样式
-                ExcelHelper eh = new ExcelHelper(path);
-                var sheetname = "财务入账查询资料";
-                count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName;
+             
+                var sheetName = "财务入账查询资料";
 
-                sw.Stop();
-                TimeSpan ts = sw.Elapsed;
-                log.Info("【入账查询导出】操作人：" + name + "，操作时间：" + DateTime.Now + "，导出" + (count - 2) + "条数据，执行时间（秒数）：" + ts.ToString());
-                //Thread.Sleep(120000); 模拟延迟
+                FileInfo file = new(path);
+                if (file.Exists)
+                {
+                    file.Delete();
+                    file = new FileInfo(path);
+                }
+
+                flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
             }
             catch (Exception ex)
             {
+                flag = false;
                 log.Error("【入账查询导出】" + ex.ToString());
             }
 
-            if (count == 0 || count == -1)
-                return false;
-            else
-                return true;
+            return flag;
         }
 
         public static void Delay(int milliSecond)

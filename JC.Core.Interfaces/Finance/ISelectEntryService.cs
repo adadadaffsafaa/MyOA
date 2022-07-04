@@ -19,8 +19,9 @@ namespace JC.Core.Interfaces
         /// 导出excel
         /// </summary>
         /// <param name="filter">查询条件</param>
+        /// <param name="fileName">文件名称</param>
         /// <param name="name">操作人</param>
         /// <returns></returns>
-        Task<bool> ImportExcel(SelectEntryFilters filter, string name);
+        Task<bool> ImportExcel(SelectEntryFilters filter, string fileName, string name);
     }
 }
