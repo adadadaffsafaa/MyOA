@@ -344,3 +344,4 @@ healthchecksdb
 /JC.Core.Data/Migrations/20201201075203_init74.Designer.cs
 
 /JC.Core.Web/appsettings.json
+/JC.Core.Web/wwwroot/UploadFile
