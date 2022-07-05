@@ -109,10 +109,11 @@ namespace JC.Core.Services.AppServices
                 query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.EntryDate.Value <= filters.EndEntryDate);
             }
 
-            var query_InstallPaymentList = query_InstallPayment.ToList();
-            var query_ServiceFeeRecordsList = query_ServiceFeeRecords.ToList();
+            var query_InstallPaymentList = await query_InstallPayment.ToListAsync();
+            var query_ServiceFeeRecordsList = await query_ServiceFeeRecords.ToListAsync();
 
-            var commissionList = _context.Commission.Where(x => !x.IsDeleted).ToList();
+            var commissionList = await _context.Commission.Where(x => !x.IsDeleted).ToListAsync();
+
             //先按创建时间降序排序，然后根据外键分组，相同的组，只取第一条数据，这样就起到了，按外键去重的效果
             var commission = commissionList.OrderByDescending(x => x.CreateDateTime).GroupBy(x=>x.ForeignKeysId).Select(g => g.First());
 
@@ -155,13 +156,13 @@ namespace JC.Core.Services.AppServices
                               EntryType = i.EntryType,
                               CostType = i.CostType,
                               CheckStatus = i.CheckStatus,
-                              ReceivablesTime = x == null ? null : x.ReceivablesTime,
-                              CollectionDate = x == null ? null : x.CollectionDate,
-                              CommissionAmount = x == null ? null : x.CommissionAmount,
-                              DeductionAmount = x == null ? null : x.DeductionAmount,
-                              DepartmentFee = x == null ? null : x.DepartmentFee,
-                              CommissionPoint = x == null ? null : x.CommissionPoint,
-                              SurplusCommissionAmount = x == null ? null : x.SurplusCommissionAmount
+                              ReceivablesTime = x?.ReceivablesTime,
+                              CollectionDate = x?.CollectionDate,
+                              CommissionAmount = x?.CommissionAmount,
+                              DeductionAmount = x?.DeductionAmount,
+                              DepartmentFee = x?.DepartmentFee,
+                              CommissionPoint = x?.CommissionPoint,
+                              SurplusCommissionAmount = x?.SurplusCommissionAmount
                           };
 
             var query_B = from s in query_ServiceFeeRecordsList
@@ -202,21 +203,20 @@ namespace JC.Core.Services.AppServices
                               EntryType = s.EntryType,
                               CostType = s.CostType,
                               CheckStatus = s.CheckStatus,
-                              ReceivablesTime = x == null ? null : x.ReceivablesTime,
-                              CollectionDate = x == null ? null : x.CollectionDate,
-                              CommissionAmount = x == null ? null : x.CommissionAmount,
-                              DeductionAmount = x == null ? null : x.DeductionAmount,
-                              DepartmentFee = x == null ? null : x.DepartmentFee,
-                              CommissionPoint = x == null ? null : x.CommissionPoint,
-                              SurplusCommissionAmount = x == null ? null : x.SurplusCommissionAmount
+                              ReceivablesTime = x?.ReceivablesTime,
+                              CollectionDate = x?.CollectionDate,
+                              CommissionAmount = x?.CommissionAmount,
+                              DeductionAmount = x?.DeductionAmount,
+                              DepartmentFee = x?.DepartmentFee,
+                              CommissionPoint = x?.CommissionPoint,
+                              SurplusCommissionAmount = x?.SurplusCommissionAmount
                           };
 
             //将俩变数据整合到一起
             var query = query_A.Concat(query_B);
 
-            var skip = 0;
-            var queryList = query;
-            skip = Math.Max((filters.page - 1) * filters.rows, 0);
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+            IEnumerable<SelectEntryDto> queryList = null;
 
             if (String.IsNullOrEmpty(filters.sidx))
             {
@@ -234,7 +234,7 @@ namespace JC.Core.Services.AppServices
                 }
             }
 
-            queryList = query.Select(x => new SelectEntryDto
+            var querySkipList = queryList.Select(x => new SelectEntryDto
             {
                 BasicInformationId = x.BasicInformationId,
                 InstallId = x.InstallId,
@@ -283,8 +283,8 @@ namespace JC.Core.Services.AppServices
 
             return new PagedResult<SelectEntryDto>
             {
-                rows = queryList.ToList(),
-                records = query.Count(),
+                rows = querySkipList.ToList(),
+                records = queryList.Count(),
                 page = filters.page,
                 pagesize = filters.rows
             };
