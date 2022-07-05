@@ -383,7 +383,7 @@ namespace JC.Core.Services.AppServices
                                   BatchId = i.BatchId,
                                   CostomerUnit = i.CostomerUnit,
                                   MotorCade = i.MotorCade,
-                                  CarType = y.CarType,
+                                  CarType = y?.CarType,
                                   CarNum = i.CarNum,
                                   SelfMadeNumber = i.SelfMadeNumber,
                                   TerminalID = i.TerminalID,
@@ -413,13 +413,13 @@ namespace JC.Core.Services.AppServices
                                   EntryType = i.EntryType,
                                   CostType = i.CostType,
                                   CheckStatus = i.CheckStatus,
-                                  ReceivablesTime = x == null ? null : x.ReceivablesTime,
-                                  CollectionDate = x == null ? null : x.CollectionDate,
-                                  CommissionAmount = x == null ? null : x.CommissionAmount,
-                                  DeductionAmount = x == null ? null : x.DeductionAmount,
-                                  DepartmentFee = x == null ? null : x.DepartmentFee,
-                                  CommissionPoint = x == null ? null : x.CommissionPoint,
-                                  SurplusCommissionAmount = x == null ? null : x.SurplusCommissionAmount
+                                  ReceivablesTime = x?.ReceivablesTime,
+                                  CollectionDate = x?.CollectionDate,
+                                  CommissionAmount = x?.CommissionAmount,
+                                  DeductionAmount = x?.DeductionAmount,
+                                  DepartmentFee = x?.DepartmentFee,
+                                  CommissionPoint = x?.CommissionPoint,
+                                  SurplusCommissionAmount = x?.SurplusCommissionAmount
                               };
 
                 var query_B = from s in query_ServiceFeeRecordsList
@@ -434,7 +434,7 @@ namespace JC.Core.Services.AppServices
                                   BatchId = s.BatchId,
                                   CostomerUnit = s.CostomerUnit,
                                   MotorCade = s.MotorCade,
-                                  CarType = y.CarType,
+                                  CarType = y?.CarType,
                                   CarNum = s.CarNum,
                                   SelfMadeNumber = s.SelfMadeNumber,
                                   TerminalID = s.TerminalID,
@@ -463,13 +463,13 @@ namespace JC.Core.Services.AppServices
                                   EntryType = s.EntryType,
                                   CostType = s.CostType,
                                   CheckStatus = s.CheckStatus,
-                                  ReceivablesTime = x == null ? null : x.ReceivablesTime,
-                                  CollectionDate = x == null ? null : x.CollectionDate,
-                                  CommissionAmount = x == null ? null : x.CommissionAmount,
-                                  DeductionAmount = x == null ? null : x.DeductionAmount,
-                                  DepartmentFee = x == null ? null : x.DepartmentFee,
-                                  CommissionPoint = x == null ? null : x.CommissionPoint,
-                                  SurplusCommissionAmount = x == null ? null : x.SurplusCommissionAmount
+                                  ReceivablesTime = x?.ReceivablesTime,
+                                  CollectionDate = x?.CollectionDate,
+                                  CommissionAmount = x?.CommissionAmount,
+                                  DeductionAmount = x?.DeductionAmount,
+                                  DepartmentFee = x?.DepartmentFee,
+                                  CommissionPoint = x?.CommissionPoint,
+                                  SurplusCommissionAmount = x?.SurplusCommissionAmount
                               };
 
                 //添加Excel列头
