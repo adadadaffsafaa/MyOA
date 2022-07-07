@@ -66,10 +66,16 @@ namespace JC.Core.Models
         public String EndCertifyTimeStr { get; set; }
 
         /// <summary>
-        /// 跟进记录
+        /// 最近三次跟进记录
         /// </summary>
-        [Display(Name = "跟进记录")]
+        [Display(Name = "最近三次跟进记录")]
         public string FollowRecord { get; set; }
+
+        /// <summary>
+        /// 所有跟进记录
+        /// </summary>
+        [Display(Name = "所有跟进记录")]
+        public string AllFollowRecord { get; set; }
 
         /// <summary>
         /// 最后入账时间
@@ -82,12 +88,6 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "最后入账时间字符串")]
         public String LastPayDateStr { get; set; }
-
-        /// <summary>
-        /// 本次跟进情况
-        /// </summary>
-        [Display(Name = "最后入账时间")]
-        public string ModifiedContent { get; set; }
 
         /// <summary>
         /// 使用状态（在网、退网、暂停）
@@ -107,6 +107,12 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "更新时间")]
         public DateTime UpdateTime { get; set; }
+
+        /// <summary>
+        /// 本次跟进情况
+        /// </summary>
+        [Display(Name = "本次跟进情况")]
+        public String FollowCondition { get; set; }
 
     }
 }

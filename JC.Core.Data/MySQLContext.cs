@@ -656,6 +656,11 @@ namespace JC.Core.Data
         /// </summary>
         public DbSet<CustomerArchivesChangeContentEntity> CustomerArchivesChangeContent { get; set; }
 
+        /// <summary>
+        /// 实体类--个人货车跟进记录表
+        /// </summary>
+        public DbSet<PrivateTruckChangeContentEntity> PrivateTruckChangeContent { get; set; }
+
         #endregion
     }
 }

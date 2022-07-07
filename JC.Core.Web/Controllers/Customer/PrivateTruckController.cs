@@ -15,16 +15,17 @@ namespace JC.Core.Web.Controllers.Customer
 {
     public class PrivateTruckController : Controller
     {
-        private readonly IBasicInformationService _basicInformationService;
         private readonly IUserService _userService;
         private readonly IPrivateTruckService _privateTruckService;
         private readonly IMapper _mapper;
+        private readonly IRoleService _roleService;
 
-        public PrivateTruckController(IMapper mapper, IUserService userService, IPrivateTruckService privateTruckService)
+        public PrivateTruckController(IMapper mapper, IUserService userService, IPrivateTruckService privateTruckService, IRoleService roleService)
         {
             _userService = userService;
             _privateTruckService = privateTruckService;
             _mapper = mapper;
+            _roleService = roleService;
         }
 
         /// <summary>
@@ -36,8 +37,10 @@ namespace JC.Core.Web.Controllers.Customer
         {
             var userid = User.Identity.GetLoginUserId();
             var followRight = _userService.HasRightAsync(userid, "/PrivateTruck/Follow").Result;
+            var historyRight = _userService.HasRightAsync(userid, "/PrivateTruck/History").Result;
 
             @ViewBag.FollowRight = followRight;
+            @ViewBag.HistoryRight = historyRight;
 
             return View();
         }
@@ -54,6 +57,17 @@ namespace JC.Core.Web.Controllers.Customer
             var result = await _privateTruckService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
+        }
+
+        /// <summary>
+        /// 查看历史
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<IActionResult> History(string id)
+        {
+            var entity = await _privateTruckService.FindAsync(id).ConfigureAwait(false);
+            return View(entity);
         }
 
         /// <summary>

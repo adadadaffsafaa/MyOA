@@ -1,0 +1,115 @@
+﻿@model JC.Core.Models.PrivateTruckFollowDto
+
+@{
+    ViewBag.Title = "查看历史";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            @using (Html.BeginForm("History", "PrivateTruck", FormMethod.Post, new { @class = "form-horizontal", id = "FromPrivateTruck" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarNum)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车牌号" })
+                            @Html.ValidationMessageFor(m => m.CarNum)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.TerminalID)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.TerminalID, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车载号" })
+                            @Html.ValidationMessageFor(m => m.TerminalID)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextTimePayDate)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.NextTimePayDate, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "下次缴费时间" })
+                            @Html.ValidationMessageFor(m => m.NextTimePayDate)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EndCertifyTime)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.EndCertifyTime, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "最后开证明时间" })
+                            @Html.ValidationMessageFor(m => m.EndCertifyTime)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.LastPayDate)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.LastPayDate, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "最后入账时间" })
+                            @Html.ValidationMessageFor(m => m.LastPayDate)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContactMode)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.ContactMode, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车主联系方式" })
+                            @Html.ValidationMessageFor(m => m.ContactMode)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextFollowTime)</label>
+                        <div class="col-sm-4">
+                            <input id="NextFollowTime" name="NextFollowTime" class="form-control text-background-color" disabled = "disabled" value="@Model.NextFollowTimeStr" />
+                        </div>
+                        <label class="col-sm-2 control-label">使用状态</label>
+                            <div class="col-sm-4">
+                                @Html.TextBoxFor(m => m.UseState, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "使用状态" })
+                                @Html.ValidationMessageFor(m => m.UseState)
+                            </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.AllFollowRecord)</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.AllFollowRecord, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "", rows = "5" })
+                            @Html.ValidationMessageFor(m => m.AllFollowRecord)
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-bottom:165px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/Customer/PrivateTruck.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/PrivateTruck.min.js" asp-append-version="true"></script>
+    </environment>
+}

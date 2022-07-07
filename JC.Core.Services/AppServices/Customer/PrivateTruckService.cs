@@ -39,11 +39,20 @@ namespace JC.Core.Services.AppServices
         {
             IQueryable<BasicInformationEntity> query = QueryCustomerArchives(filters);
 
-            //int maxLength = 10;
+            var modified = _context.PrivateTruckChangeContent;
 
-            var querySelect = query.Select(x => new BasicInformationDto
+            List<BasicInformationEntity> text = query.ToList();
+            for (int i = 0; i < text.Count; i++)
             {
-                UseState = x.UseState,
+                text[i].ModifiedContents = (from tg in query
+                                            join t in modified on tg.Id equals t.BasicInformationId
+                                            where !tg.IsDeleted && t.BasicInformationId == text[i].Id
+                                            select t.ModifiedContent).Skip(0).Take(3).Join("") ?? "";
+            }
+
+            var querySelect = text.Select(x => new BasicInformationDto
+            {
+                  UseState = x.UseState,
                 LastPayDate = x.LastPayDate,
                 NextTimePayDate = x.NextTimePayDate,
                 CostomerType = x.CostomerType,
@@ -52,19 +61,19 @@ namespace JC.Core.Services.AppServices
                 TerminalID = x.TerminalID,
                 ContactMode = x.ContactMode,
                 FollowState = DateTime.Now > x.NextFollowTime ?  "未超期" : "超期",
-                //FollowRecordEx = x.FollowRecord.Length > maxLength ? x.FollowRecord.Substring(0,maxLength) + "..." : x.FollowRecord,
+                FollowRecord = x.ModifiedContents,
+                FollowRecordEx = x.ModifiedContents.Length > 10 ? x.ModifiedContents.Substring(0, 10) + "..." : x.ModifiedContents,
                 EndCertifyTime = x.EndCertifyTime,
                 EndFollowTime = x.EndFollowTime,
                 Id = x.Id,
             });
-
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
             querySelect = querySelect.Skip(skip).Take(filters.rows);
 
             return new PagedResult<BasicInformationDto>
             {
-                rows = await querySelect.ToListAsync(),
+                rows = querySelect.ToList(),
                 records = query.Count(),
                 page = filters.page,
                 pagesize = filters.rows
@@ -80,6 +89,18 @@ namespace JC.Core.Services.AppServices
         {
             var entity = await _context.BasicInformation.FirstOrDefaultAsync(u => u.Id == id);
             var dto = _mapper.Map<BasicInformationEntity, PrivateTruckFollowDto>(entity);
+            var privateTruckChangeContent = _context.PrivateTruckChangeContent.Where(a => a.BasicInformationId == id);
+
+            var Modified = privateTruckChangeContent.Skip(0).Take(3).ToArray();
+            Modified.ForEach (item =>
+            {
+                dto.FollowRecord += item.ModifiedContent;
+            });
+
+            privateTruckChangeContent.ForEach(a =>
+            {
+                dto.AllFollowRecord += a.ModifiedContent;
+            });
 
             return dto;
         }
@@ -112,10 +133,9 @@ namespace JC.Core.Services.AppServices
                     query = query.Where(x => x.UseState == "退网");
                 }
             }
-
             if (filters.CarNum.IsNotBlank())
             {
-                query = query.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum));
+                query = query.Where(x => x.CarNum != null && x.CarNum == filters.CarNum);
             }
             if (filters.TerminalID.IsNotBlank())
             {
@@ -136,12 +156,10 @@ namespace JC.Core.Services.AppServices
                     query = query.Where(x => x.NextFollowTime > DateTime.Now);
                 }
             }
-
-            if(filters.FollowState.IsBlank() && filters.ContactMode.IsBlank() && filters.TerminalID.IsBlank() && filters.CarNum.IsBlank())
+            if (filters.ContactMode.IsBlank() && filters.TerminalID.IsBlank() && filters.CarNum.IsBlank())
             {
                 query = query.Where(x => x.Id == null);
             }
-
             return query;
         }
 
@@ -155,6 +173,21 @@ namespace JC.Core.Services.AppServices
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
+                if (dto.FollowCondition != null)
+                {
+                    string modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + "" + dto.FollowCondition + Environment.NewLine;
+                    List<PrivateTruckChangeContentEntity> privatetruckchangecontentEntities = new();
+                    PrivateTruckChangeContentEntity privatetruckchangecontentEntity = new()
+                    {
+                        Id = Guid.NewGuid().ToString("N"),
+                        Creator = dto.Updater,
+                        CreateDateTime = DateTime.Now,
+                        BasicInformationId = dto.Id,
+                        ModifiedContent = modifiedContent
+                    };
+                    _context.PrivateTruckChangeContent.Add(privatetruckchangecontentEntity);
+                }
+
                 var ent = _context.BasicInformation.FirstOrDefault(x => x.Id == dto.Id);
 
                 ent.ContactMode = dto.ContactMode;
