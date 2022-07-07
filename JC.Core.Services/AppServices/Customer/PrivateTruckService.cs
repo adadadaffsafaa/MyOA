@@ -35,9 +35,9 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="filters"></param>
         /// <returns></returns>
-        public async Task<PagedResult<BasicInformationDto>> SearchAsync(PrivateTruckFilters filters)
+        public async Task<PagedResult<BasicInformationDto>> SearchAsync(PrivateTruckFilters filters, bool power)
         {
-            IQueryable<BasicInformationEntity> query = QueryCustomerArchives(filters);
+            IQueryable<BasicInformationEntity> query = QueryCustomerArchives(filters,power);
 
             var modified = _context.PrivateTruckChangeContent;
 
@@ -110,7 +110,7 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="filters">过滤类</param>
         /// <returns></returns>
-        private IQueryable<BasicInformationEntity> QueryCustomerArchives(PrivateTruckFilters filters)
+        private IQueryable<BasicInformationEntity> QueryCustomerArchives(PrivateTruckFilters filters, bool power)
         {
             var query = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人货车");
 
@@ -133,9 +133,19 @@ namespace JC.Core.Services.AppServices
                     query = query.Where(x => x.UseState == "退网");
                 }
             }
-            if (filters.CarNum.IsNotBlank())
+            if (power == true)
             {
-                query = query.Where(x => x.CarNum != null && x.CarNum == filters.CarNum);
+                if (filters.CarNum.IsNotBlank())
+                {
+                    query = query.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum));
+                }
+            }
+            else
+            {
+                if (filters.CarNum.IsNotBlank())
+                {
+                    query = query.Where(x => x.CarNum != null && x.CarNum == filters.CarNum);
+                }
             }
             if (filters.TerminalID.IsNotBlank())
             {
@@ -156,9 +166,12 @@ namespace JC.Core.Services.AppServices
                     query = query.Where(x => x.NextFollowTime > DateTime.Now);
                 }
             }
-            if (filters.ContactMode.IsBlank() && filters.TerminalID.IsBlank() && filters.CarNum.IsBlank())
+            if (power == false)
             {
-                query = query.Where(x => x.Id == null);
+                if (filters.ContactMode.IsBlank() && filters.TerminalID.IsBlank() && filters.CarNum.IsBlank())
+                {
+                    query = query.Where(x => x.Id == null);
+                }
             }
             return query;
         }

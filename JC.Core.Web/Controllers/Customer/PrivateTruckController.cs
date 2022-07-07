@@ -54,7 +54,11 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("客户档案-搜索页面")]
         public async Task<IActionResult> GetListWithPager(PrivateTruckFilters filters)
         {
-            var result = await _privateTruckService.SearchAsync(filters).ConfigureAwait(false);
+            string userId = User.Identity.GetLoginUserId();
+
+            bool power = await _roleService.IsPossessRoleNameAsync(userId, "查看个人货车所有").ConfigureAwait(false);
+
+            var result = await _privateTruckService.SearchAsync(filters,power).ConfigureAwait(false);
 
             return Json(result);
         }
