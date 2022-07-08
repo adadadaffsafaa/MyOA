@@ -44,10 +44,11 @@ namespace JC.Core.Services.AppServices
             List<BasicInformationEntity> basicInformationEntities = query.ToList();
             for (int i = 0; i < basicInformationEntities.Count; i++)
             {
-                basicInformationEntities[i].ModifiedContents = (from tg in query
-                                            join t in privateTruckChangeContent on tg.Id equals t.BasicInformationId
-                                            where !tg.IsDeleted && t.BasicInformationId == basicInformationEntities[i].Id
-                                            select t.ModifiedContent).Skip(0).Take(3).Join("") ?? "";
+                var a = (from tg in query
+                         join t in privateTruckChangeContent on tg.Id equals t.BasicInformationId
+                         where !tg.IsDeleted && t.BasicInformationId == basicInformationEntities[i].Id
+                         select t).OrderByDescending(c => c.CreateDateTime);
+                basicInformationEntities[i].ModifiedContents = (from t in a select t.ModifiedContent).Skip(0).Take(3).Join("") ?? "";
             }
 
             var querySelect = basicInformationEntities.Select(x => new BasicInformationDto
@@ -89,7 +90,7 @@ namespace JC.Core.Services.AppServices
         {
             var entity = await _context.BasicInformation.FirstOrDefaultAsync(u => u.Id == id);
             var dto = _mapper.Map<BasicInformationEntity, PrivateTruckFollowDto>(entity);
-            var privateTruckChangeContent = _context.PrivateTruckChangeContent.Where(a => a.BasicInformationId == id);
+            var privateTruckChangeContent = _context.PrivateTruckChangeContent.Where(a => a.BasicInformationId == id).OrderByDescending(x =>x.CreateDateTime);
 
             var privateTruckChangeContents = privateTruckChangeContent.Skip(0).Take(3).ToArray();
             privateTruckChangeContents.ForEach (item =>
