@@ -25,7 +25,12 @@ $("#UseState").bsSuggest({
     idField: "typeCode",
     keyField: "typeName"
 }).on('onSetSelectValue', function (e, data) {
-
+    var useState = $('#UseState').val();
+    if (useState == "退网") {
+        $("#MoveCompanyEx").show();
+    } else {
+        $("#MoveCompanyEx").hide();
+    }
 }).on('onUnsetSelectValue', function () {
 
 });
@@ -35,6 +40,18 @@ $("#btnSave").click(function () {
     var nextFollowTime = $("#NextFollowTime").val();
     if (common.isEmpty(nextFollowTime)) {
         layer.msg("下次跟进时间不能为空");
+        return false;
+    }
+
+    var nextFollowTime = $("#UseState").val();
+    if (common.isEmpty(nextFollowTime)) {
+        layer.msg("跟进状态不能为空");
+        return false;
+    }
+
+    var nextFollowTime = $("#FollowCondition").val();
+    if (common.isEmpty(nextFollowTime)) {
+        layer.msg("跟进内容不能为空");
         return false;
     }
 

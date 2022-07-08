@@ -60,7 +60,7 @@ namespace JC.Core.Services.AppServices
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
                 ContactMode = x.ContactMode,
-                FollowState = DateTime.Now > x.NextFollowTime ?  "未超期" : "超期",
+                FollowState = x.UseState == "在网" ?(DateTime.Now > x.NextFollowTime ?  "未超期" : "超期") : "已"+x.UseState,
                 FollowRecord = x.ModifiedContents,
                 FollowRecordEx = x.ModifiedContents.Length > 10 ? x.ModifiedContents.Substring(0, 10) + "..." : x.ModifiedContents,
                 EndCertifyTime = x.EndCertifyTime,
@@ -118,15 +118,15 @@ namespace JC.Core.Services.AppServices
             {
                 if(filters.Filter == "0")
                 {
-                  query = query.Where(x => x.NextFollowTime <= DateTime.Now || x.NextFollowTime == null);
+                  query = query.Where(x => (x.NextFollowTime <= DateTime.Now || x.NextFollowTime == null) && x.UseState == "在网");
                 }
                 else if (filters.Filter == "1")
                 {
-                    query = query.Where(x => x.NextTimePayDate > DateTime.Now && x.NextTimePayDate < DateTime.Now.AddMonths(3));
+                    query = query.Where(x => x.NextTimePayDate > DateTime.Now && x.NextTimePayDate < DateTime.Now.AddMonths(3) && x.UseState == "在网");
                 }
                 else if (filters.Filter == "2")
                 {
-                    query = query.Where(x => x.NextTimePayDate < DateTime.Now);
+                    query = query.Where(x => x.NextTimePayDate < DateTime.Now && x.UseState == "在网");
                 }
                 else if (filters.Filter == "3")
                 {
@@ -159,11 +159,11 @@ namespace JC.Core.Services.AppServices
             {
                 if(filters.FollowState == "超期")
                 {
-                    query = query.Where(x => x.NextFollowTime <= DateTime.Now || x.NextFollowTime == null);
+                    query = query.Where(x => (x.NextFollowTime <= DateTime.Now || x.NextFollowTime == null) && x.UseState == "在网");
                 }
                 else if(filters.FollowState == "未超期")
                 {
-                    query = query.Where(x => x.NextFollowTime > DateTime.Now);
+                    query = query.Where(x => x.NextFollowTime > DateTime.Now && x.UseState == "在网");
                 }
             }
             if (power == false)
@@ -209,6 +209,7 @@ namespace JC.Core.Services.AppServices
                 ent.Updater = dto.Updater;
                 ent.UpdateTime = DateTime.Now;
                 ent.EndFollowTime = DateTime.Now;
+                ent.MoveCompany = dto.MoveCompany;
 
                 _context.BasicInformation.Update(ent);
 

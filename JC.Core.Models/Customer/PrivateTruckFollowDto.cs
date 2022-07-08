@@ -90,9 +90,9 @@ namespace JC.Core.Models
         public String LastPayDateStr { get; set; }
 
         /// <summary>
-        /// 使用状态（在网、退网、暂停）
+        /// 使用状态（在网、退网、暂停、退网）
         /// </summary>
-        [Display(Name = "使用状态（在网、退网、暂停）")]
+        [Display(Name = "使用状态（在网、退网、暂停、报废）")]
         [MaxLength(36)]
         public string UseState { get; set; }
 
@@ -113,6 +113,12 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "本次跟进情况")]
         public String FollowCondition { get; set; }
+
+        /// <summary>
+        /// 转入公司
+        /// </summary>
+        [Display(Name = "转入公司")]
+        public String MoveCompany { get; set; }
 
     }
 }

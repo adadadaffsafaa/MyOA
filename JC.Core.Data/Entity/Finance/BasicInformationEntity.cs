@@ -230,7 +230,7 @@ namespace JC.Core.Data.Entity
         public DateTime? LastPayDate { get; set; }
 
         /// <summary>
-        /// 使用状态（在网、退网、暂停）
+        /// 使用状态（在网、退网、暂停、报废）
         /// </summary>
         [Description("使用状态")]
         [MaxLength(36)]
@@ -355,5 +355,11 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("最后开证明时间")]
         public DateTime? EndCertifyTime { get; set; }
+
+        /// <summary>
+        /// 转入公司
+        /// </summary>
+        [Description("转入公司")]
+        public string MoveCompany { get; set; }
     }
 }

@@ -75,11 +75,16 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextFollowTime)</label>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextFollowTime)<span class="red">*</span></label>
                         <div class="col-sm-4">
                             <input id="NextFollowTime" name="NextFollowTime" class="form-control" value="@Model.NextFollowTimeStr" />
                         </div>
-                        <label class="col-sm-2 control-label">使用状态</label>
+                        
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">使用状态:<span class="red">*</span></label>
                         <div class="col-sm-4 input-group">
                             @Html.TextBoxFor(m => m.UseState, new { @class = "form-control", placeholder = "使用状态" })
                             <div class="input-group-btn">
@@ -89,24 +94,31 @@
                                 <ul class="dropdown-menu dropdown-menu-right"></ul>
                             </div>
                         </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FollowCondition)</label>
-                        <div class="col-sm-10">
-                            @Html.TextAreaFor(m => m.FollowCondition, new { @class = "form-control", placeholder = "", rows = "5" })
-                            @Html.ValidationMessageFor(m => m.FollowCondition)
+                        <div id="MoveCompanyEx" style="display: none;">
+                            <label class="col-sm-2 control-label">转入公司:</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.MoveCompany, new { @class = "form-control", placeholder = "转入公司" })
+                                @Html.ValidationMessageFor(m => m.MoveCompany)
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div style="margin-bottom:165px;"></div>
-                <div class="box_btm" style="margin-top:100px">
-                    <button class="btn btn-info" type="button" id="btnSave"><i class="fa fa-floppy-o"></i>保 存</button>
-                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                    <div class="row">
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FollowCondition)<span class="red">*</span></label>
+                            <div class="col-sm-10">
+                                @Html.TextAreaFor(m => m.FollowCondition, new { @class = "form-control", placeholder = "", rows = "5" })
+                                @Html.ValidationMessageFor(m => m.FollowCondition)
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:165px;"></div>
+                    <div class="box_btm" style="margin-top:100px">
+                        <button class="btn btn-info" type="button" id="btnSave"><i class="fa fa-floppy-o"></i>保 存</button>
+                        <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                    </div>
+                    }
                 </div>
-            }
-        </div>
     </div>
 </div>
 
