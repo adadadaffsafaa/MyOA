@@ -1251,6 +1251,23 @@
             var obj = $("#table_list");
             //获取grid表中所有的rowid值
             var rowIds = obj.getDataIDs();
+            if (rowIds.length > 0) {
+                for (var i = 0; i < rowIds.length; i++) {
+                    //1、安装模式为移装时，旧车牌不为空
+                    if ($("#UsedCar" + rowIds[i]).val() == "" || $("#UsedCar" + rowIds[i]).val() == undefined) {
+                        UsedCar_ = null;
+                    } else {
+                        UsedCar_ = "ok";
+                    }
+
+                    //2、安装模式为平移时时，车牌或车架号不为空
+                    if (($("#CarNum" + rowIds[i]).val() == "" || $("#CarNum" + rowIds[i]).val() == undefined) && ($("#FrameNumber" + rowIds[i]).val() == "" || $("#FrameNumber" + rowIds[i]).val() == undefined)) {
+                        Car_FrameNumber = null;
+                    } else {
+                        Car_FrameNumber = "ok";
+                    }
+                }
+            }
             //if (rowIds.length > 0 && RowsNotNull == null)
             //{
             //    alert("我行数大于零");
@@ -1720,7 +1737,7 @@
 
         //列表赋值
         function getJQAllData() {
-            debugger;
+            //debugger;
             //拿到grid对象
             var obj = $("#table_list");
             //获取grid表中所有的rowid值
@@ -1734,13 +1751,7 @@
                     var newData = new Object();
 
                     newData.UsedCar = $("#UsedCar" + rowIds[i]).val();//旧车牌
-                    //1、安装模式为移装时，旧车牌不为空
-                    if ($("#UsedCar" + rowIds[i]).val() == "" || $("#UsedCar" + rowIds[i]).val() == undefined)
-                    {
-                        UsedCar_ = null;
-                    } else {
-                        UsedCar_ = "ok";
-                    }
+                    
                     newData.CarNum = $("#CarNum" + rowIds[i]).val();
                     newData.OwnerPhone = $("#OwnerPhone" + rowIds[i]).val();//车主实名认证电话
                     newData.FrameNumber = $("#FrameNumber" + rowIds[i]).val();
@@ -1752,15 +1763,9 @@
                     newData.CarInfoISComplete = $("#" + rowIds[i] + "_CarInfoISComplete").val();//车辆资料是否齐全
                     newData.ZLSFBQ = $("#" + rowIds[i] + "_ZLSFBQ").val();//货运资料是否齐全
 
-                    //2、安装模式为平移时时，车牌或车架号不为空
-                    if (($("#CarNum" + rowIds[i]).val() == "" || $("#CarNum" + rowIds[i]).val() == undefined) && ($("#FrameNumber" + rowIds[i]).val() == "" || $("#FrameNumber" + rowIds[i]).val() == undefined))
-                    {
-                        Car_FrameNumber = null;
-                    } else {
-                        Car_FrameNumber = "ok";
-                    }
-                    debugger;
-                    //3.存在行时，行内数据不能为空
+                    
+                    //debugger;
+                    //存在行时，行内数据不能为空
                     if (($("#UsedCar" + rowIds[i]).val() == "" || $("#UsedCar" + rowIds[i]).val() == undefined) && ($("#CarNum" + rowIds[i]).val() == "" || $("#CarNum" + rowIds[i]).val() == undefined) && ($("#OwnerPhone" + rowIds[i]).val() == "" || $("#OwnerPhone" + rowIds[i]).val() == undefined) && ($("#FrameNumber" + rowIds[i]).val() == "" || $("#FrameNumber" + rowIds[i]).val() == undefined) && ($("#EquipmentID" + rowIds[i]).val() == "" || $("#EquipmentID" + rowIds[i]).val() == undefined) && ($("#Enclosure" + rowIds[i]).val() == "" || $("#Enclosure" + rowIds[i]).val() == undefined)) {
                         RowsNotNull = null;
                     } else {
