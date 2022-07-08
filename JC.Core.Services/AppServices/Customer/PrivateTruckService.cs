@@ -39,18 +39,18 @@ namespace JC.Core.Services.AppServices
         {
             IQueryable<BasicInformationEntity> query = QueryCustomerArchives(filters,power);
 
-            var modified = _context.PrivateTruckChangeContent;
-
-            List<BasicInformationEntity> text = query.ToList();
-            for (int i = 0; i < text.Count; i++)
+            var privateTruckChangeContent = _context.PrivateTruckChangeContent;
+            
+            List<BasicInformationEntity> basicInformationEntities = query.ToList();
+            for (int i = 0; i < basicInformationEntities.Count; i++)
             {
-                text[i].ModifiedContents = (from tg in query
-                                            join t in modified on tg.Id equals t.BasicInformationId
-                                            where !tg.IsDeleted && t.BasicInformationId == text[i].Id
+                basicInformationEntities[i].ModifiedContents = (from tg in query
+                                            join t in privateTruckChangeContent on tg.Id equals t.BasicInformationId
+                                            where !tg.IsDeleted && t.BasicInformationId == basicInformationEntities[i].Id
                                             select t.ModifiedContent).Skip(0).Take(3).Join("") ?? "";
             }
 
-            var querySelect = text.Select(x => new BasicInformationDto
+            var querySelect = basicInformationEntities.Select(x => new BasicInformationDto
             {
                   UseState = x.UseState,
                 LastPayDate = x.LastPayDate,
@@ -91,8 +91,8 @@ namespace JC.Core.Services.AppServices
             var dto = _mapper.Map<BasicInformationEntity, PrivateTruckFollowDto>(entity);
             var privateTruckChangeContent = _context.PrivateTruckChangeContent.Where(a => a.BasicInformationId == id);
 
-            var Modified = privateTruckChangeContent.Skip(0).Take(3).ToArray();
-            Modified.ForEach (item =>
+            var privateTruckChangeContents = privateTruckChangeContent.Skip(0).Take(3).ToArray();
+            privateTruckChangeContents.ForEach (item =>
             {
                 dto.FollowRecord += item.ModifiedContent;
             });
@@ -201,17 +201,17 @@ namespace JC.Core.Services.AppServices
                     _context.PrivateTruckChangeContent.Add(privatetruckchangecontentEntity);
                 }
 
-                var ent = _context.BasicInformation.FirstOrDefault(x => x.Id == dto.Id);
+                var basicInformation = _context.BasicInformation.FirstOrDefault(x => x.Id == dto.Id);
 
-                ent.ContactMode = dto.ContactMode;
-                ent.NextFollowTime = dto.NextFollowTime;
-                ent.UseState = dto.UseState;
-                ent.Updater = dto.Updater;
-                ent.UpdateTime = DateTime.Now;
-                ent.EndFollowTime = DateTime.Now;
-                ent.MoveCompany = dto.MoveCompany;
+                basicInformation.ContactMode = dto.ContactMode;
+                basicInformation.NextFollowTime = dto.NextFollowTime;
+                basicInformation.UseState = dto.UseState;
+                basicInformation.Updater = dto.Updater;
+                basicInformation.UpdateTime = DateTime.Now;
+                basicInformation.EndFollowTime = DateTime.Now;
+                basicInformation.MoveCompany = dto.MoveCompany;
 
-                _context.BasicInformation.Update(ent);
+                _context.BasicInformation.Update(basicInformation);
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
 
@@ -227,17 +227,17 @@ namespace JC.Core.Services.AppServices
         public string TruckCount()
         {
             var allTruck = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车");
-            var allTrucks = allTruck.Count();
+            var allTruckCount = allTruck.Count();
             var exceed = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车" && (x.NextFollowTime <= DateTime.Now || x.NextFollowTime == null));
-            var exceeds = exceed.Count();
-            var will = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车" && x.NextTimePayDate > DateTime.Now && x.NextTimePayDate < DateTime.Now.AddMonths(3));
-            var wil = will.Count();
+            var exceedCount = exceed.Count();
+            var willThreeMonth = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车" && x.NextTimePayDate > DateTime.Now && x.NextTimePayDate < DateTime.Now.AddMonths(3));
+            var willThreeMonthCount = willThreeMonth.Count();
             var expire = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车" && x.NextTimePayDate < DateTime.Now);
-            var expires = expire.Count();
+            var expireCount = expire.Count();
             var quit = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车" && x.UseState == "退网");
-            var exit = quit.Count();
+            var quitCount = quit.Count();
 
-            return allTrucks.ToString() + ";" + exceeds.ToString() + ";" + wil.ToString() + ";"+expires.ToString() + ";" + exit.ToString();
+            return allTruckCount.ToString() + ";" + exceedCount.ToString() + ";" + willThreeMonthCount.ToString() + ";"+ expireCount.ToString() + ";" + quitCount.ToString();
         }
     }
 }

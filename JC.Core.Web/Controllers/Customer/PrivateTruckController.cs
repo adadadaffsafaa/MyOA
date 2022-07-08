@@ -32,12 +32,12 @@ namespace JC.Core.Web.Controllers.Customer
         /// 列表页
         /// </summary>
         /// <returns></returns>
-        [Description("客户档案-列表页")]
+        [Description("个人货车-列表页")]
         public IActionResult Index()
         {
-            var userid = User.Identity.GetLoginUserId();
-            var followRight = _userService.HasRightAsync(userid, "/PrivateTruck/Follow").Result;
-            var historyRight = _userService.HasRightAsync(userid, "/PrivateTruck/History").Result;
+            var userId = User.Identity.GetLoginUserId();
+            var followRight = _userService.HasRightAsync(userId, "/PrivateTruck/Follow").Result;
+            var historyRight = _userService.HasRightAsync(userId, "/PrivateTruck/History").Result;
 
             @ViewBag.FollowRight = followRight;
             @ViewBag.HistoryRight = historyRight;
@@ -51,7 +51,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("客户档案-搜索页面")]
+        [Description("个人货车-搜索页面")]
         public async Task<IActionResult> GetListWithPager(PrivateTruckFilters filters)
         {
             string userId = User.Identity.GetLoginUserId();
@@ -92,7 +92,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Description("客户档案-编辑保存")]
+        [Description("个人货车-编辑保存")]
         public async Task<IActionResult> Follow(PrivateTruckFollowDto dto)
         {
             if (ModelState.IsValid)
@@ -112,8 +112,8 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         public IActionResult FollowStates()
         {
-            var carnum = _privateTruckService.TruckCount();
-            return Json(carnum);
+            var carNum = _privateTruckService.TruckCount();
+            return Json(carNum);
         }
 
     }
