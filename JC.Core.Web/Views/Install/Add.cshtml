@@ -1266,6 +1266,13 @@
                     } else {
                         Car_FrameNumber = "ok";
                     }
+
+                    //存在行时，行内数据不能为空
+                    if (($("#UsedCar" + rowIds[i]).val() == "" || $("#UsedCar" + rowIds[i]).val() == undefined) && ($("#CarNum" + rowIds[i]).val() == "" || $("#CarNum" + rowIds[i]).val() == undefined) && ($("#OwnerPhone" + rowIds[i]).val() == "" || $("#OwnerPhone" + rowIds[i]).val() == undefined) && ($("#FrameNumber" + rowIds[i]).val() == "" || $("#FrameNumber" + rowIds[i]).val() == undefined) && ($("#EquipmentID" + rowIds[i]).val() == "" || $("#EquipmentID" + rowIds[i]).val() == undefined) && ($("#Enclosure" + rowIds[i]).val() == "" || $("#Enclosure" + rowIds[i]).val() == undefined)) {
+                        RowsNotNull = null;
+                    } else {
+                        RowsNotNull = "ok";
+                    }
                 }
             }
             //if (rowIds.length > 0 && RowsNotNull == null)
@@ -1364,16 +1371,14 @@
             {
                 layer.msg("平台名称不可为空！")
                 return false;
+            } else if (rowIds.length > 0 && RowsNotNull == null) {
+               layer.msg("存在空行，请处理...");
+               return false;
             }
 
             //列表赋给存放值
             getJQAllData();
 
-           if (rowIds.length > 0 && RowsNotNull == null) {
-
-               layer.msg("存在空行，请处理...");
-               return false;
-            }else {
                 $('#loading').show();
                 document.getElementById("TJ-box").setAttribute("disabled", true);//设置不可点击
                 document.getElementById("TJ-box").style.backgroundColor = 'grey';//设置背景色
@@ -1401,10 +1406,6 @@
                         }
                     },
                 });
-
-            }
-
-
         });
 
 
@@ -1765,12 +1766,6 @@
 
                     
                     //debugger;
-                    //存在行时，行内数据不能为空
-                    if (($("#UsedCar" + rowIds[i]).val() == "" || $("#UsedCar" + rowIds[i]).val() == undefined) && ($("#CarNum" + rowIds[i]).val() == "" || $("#CarNum" + rowIds[i]).val() == undefined) && ($("#OwnerPhone" + rowIds[i]).val() == "" || $("#OwnerPhone" + rowIds[i]).val() == undefined) && ($("#FrameNumber" + rowIds[i]).val() == "" || $("#FrameNumber" + rowIds[i]).val() == undefined) && ($("#EquipmentID" + rowIds[i]).val() == "" || $("#EquipmentID" + rowIds[i]).val() == undefined) && ($("#Enclosure" + rowIds[i]).val() == "" || $("#Enclosure" + rowIds[i]).val() == undefined)) {
-                        RowsNotNull = null;
-                    } else {
-                        RowsNotNull = "ok";
-                    }
 
 
                     $("#table_list").jqGrid("setRowData", rowIds[i], newData);
