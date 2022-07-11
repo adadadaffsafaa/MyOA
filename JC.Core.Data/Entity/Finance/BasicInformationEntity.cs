@@ -230,7 +230,7 @@ namespace JC.Core.Data.Entity
         public DateTime? LastPayDate { get; set; }
 
         /// <summary>
-        /// 使用状态（在网、退网、暂停、报废）
+        /// 使用状态（在网、退网、暂停、已报废）
         /// </summary>
         [Description("使用状态")]
         [MaxLength(36)]

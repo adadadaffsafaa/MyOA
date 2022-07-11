@@ -44,11 +44,11 @@ namespace JC.Core.Services.AppServices
             List<BasicInformationEntity> basicInformationEntities = query.ToList();
             for (int i = 0; i < basicInformationEntities.Count; i++)
             {
-                var a = (from tg in query
+                var modifiedContents = (from tg in query
                          join t in privateTruckChangeContent on tg.Id equals t.BasicInformationId
                          where !tg.IsDeleted && t.BasicInformationId == basicInformationEntities[i].Id
                          select t).OrderByDescending(c => c.CreateDateTime);
-                basicInformationEntities[i].ModifiedContents = (from t in a select t.ModifiedContent).Skip(0).Take(3).Join("") ?? "";
+                basicInformationEntities[i].ModifiedContents = (from t in modifiedContents select t.ModifiedContent).Skip(0).Take(3).Join("") ?? "";
             }
 
             var querySelect = basicInformationEntities.Select(x => new BasicInformationDto
@@ -61,7 +61,7 @@ namespace JC.Core.Services.AppServices
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
                 ContactMode = x.ContactMode,
-                FollowState = x.UseState == "在网" ?(DateTime.Now > x.NextFollowTime ?  "未超期" : "超期") : "已"+x.UseState,
+                FollowState = x.UseState == "在网" ?(DateTime.Now > x.NextFollowTime ?  "未超期" : "超期") : x.UseState,
                 FollowRecord = x.ModifiedContents,
                 FollowRecordEx = x.ModifiedContents.Length > 10 ? x.ModifiedContents.Substring(0, 10) + "..." : x.ModifiedContents,
                 EndCertifyTime = x.EndCertifyTime,
