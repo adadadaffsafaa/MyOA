@@ -5,9 +5,11 @@ using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces
 {
+    /// <summary>
+    /// 个人货车接口
+    /// </summary>
     public interface IPrivateTruckService
     {
-
         /// <summary>
         /// 分页搜索
         /// </summary>
@@ -33,6 +35,6 @@ namespace JC.Core.Interfaces
         /// 超期与跟进状态
         /// </summary>
         /// <returns></returns>
-        string TruckCount();
+        Task<string> TruckCategoryCount();
     }
 }

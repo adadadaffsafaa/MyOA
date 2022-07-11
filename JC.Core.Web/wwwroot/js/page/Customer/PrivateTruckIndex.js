@@ -28,7 +28,7 @@ function historyModel(id) {
             skin: 'demo-class',
             type: 2,
             content: ['/PrivateTruck/history?id=' + id],
-            area: ['55%', '80%'],
+            area: ['55%', '70%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");
@@ -39,69 +39,48 @@ function historyModel(id) {
     }
 }
 
+// 查询
 function searchData() {
-    var json = {
-        CarNum: $("#CarNum").val(),
-        TerminalID: $("#TerminalID").val(),
-        ContactMode: $("#ContactMode").val(),
-        FollowState: $("#FollowState").val(),
-    };
+    var json = filterJson();
     XPage.Search(json);
 }
 
-function searchAll() {
-    var json = {
-        CarNum: $("#CarNum").val(),
-        TerminalID: $("#TerminalID").val(),
-        ContactMode: $("#ContactMode").val(),
-        FollowState: $("#FollowState").val(),
-        Filter: null,
-    };
+// 全部
+function searchAllTruck() {
+    $("#Filter").val("");
+    var json = filterJson();
     XPage.Search(json);
 }
 
-function searchExceeds() {
-    var json = {
-        CarNum: $("#CarNum").val(),
-        TerminalID: $("#TerminalID").val(),
-        ContactMode: $("#ContactMode").val(),
-        FollowState: $("#FollowState").val(),
-        Filter: "0",
-    };
+// 超期未跟进
+function searchExceed() {
+    $("#Filter").val("0");
+    var json = filterJson();
     XPage.Search(json);
 }
 
-function searchFuture() {
-    var json = {
-        CarNum: $("#CarNum").val(),
-        TerminalID: $("#TerminalID").val(),
-        ContactMode: $("#ContactMode").val(),
-        FollowState: $("#FollowState").val(),
-        Filter: "1",
-    };
+// 近三月到期
+function searchWillThreeMonth() {
+    $("#Filter").val("1");
+    var json = filterJson();
     XPage.Search(json);
 }
 
-function searchExpires() {
-    var json = {
-        CarNum: $("#CarNum").val(),
-        TerminalID: $("#TerminalID").val(),
-        ContactMode: $("#ContactMode").val(),
-        FollowState: $("#FollowState").val(),
-        Filter: "2",
-    };
+// 退网
+function searchQuit() {
+    $("#Filter").val("2");
+    var json = filterJson();
     XPage.Search(json);
 }
 
-function searchExits() {
-    var json = {
+function filterJson() {
+    return {
         CarNum: $("#CarNum").val(),
         TerminalID: $("#TerminalID").val(),
         ContactMode: $("#ContactMode").val(),
         FollowState: $("#FollowState").val(),
-        Filter: "3",
+        Filter: $("#Filter").val()
     };
-    XPage.Search(json);
 }
 
 $(document).ready(function () {
@@ -109,17 +88,14 @@ $(document).ready(function () {
         $.ajax({
             url: "/PrivateTruck/FollowStates",    //请求的url地址
             dataType: "json",   //返回格式为json
-            async: false,//请求是否异步，默认为异步，这也是ajax重要特性
-            //data: { "id": "value" },    //参数值
+            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
             type: "GET",   //请求方式
             success: function (req) {
                 var arr = req.split(";");
-                $("#TruckAll").text(arr[0]);
-                $("#Exceed").text(arr[1]);
-                $("#Will").text(arr[2]);
-                $("#Expire").text(arr[3]);
-                $("#Exit").text(arr[4]);
-
+                $("#fontAllTruck").text(arr[0]);
+                $("#fontExceed").text(arr[1]);
+                $("#fontWillThreeMonth").text(arr[2]);
+                $("#fontQuit").text(arr[3]);
             },
         });
 
@@ -133,8 +109,8 @@ $(document).ready(function () {
         colNames: ['跟进', '查看历史', '跟进状态', '最后跟进时间', '客户全称', '客户类型', '车牌号', '车载号', '车主联系方式', '下次缴费时间', '最后开证明时间', '最后回款时间', '使用状态', '最近三次跟进状态','最近三次跟进状态缩写'],
         colModel: [
             { name: 'Follow', index: 'Follow', width: 50, frozen: true, sortable: false },
-            { name: 'History', index: 'History', width: 50, frozen: true, sortable: false },
-            { name: 'followState', index: 'followState', width: 180, hidden: common.fieldVisible('FollowState') },
+            { name: 'History', index: 'History', width: 100, frozen: true, sortable: false },
+            { name: 'followState', index: 'followState', width: 100, hidden: common.fieldVisible('FollowState') },
             {
                 name: 'endFollowTime',
                 index: 'endFollowTime',
@@ -159,7 +135,7 @@ $(document).ready(function () {
             {
                 name: 'endCertifyTime',
                 index: 'endCertifyTime',
-                width: 100,
+                width: 120,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('EndCertifyTime')
@@ -174,7 +150,7 @@ $(document).ready(function () {
             },
             { name: 'useState', index: 'useState', width: 100, hidden: common.fieldVisible('UseState') },
             { name: 'followRecord', index: 'followRecord', width: 180, hidden: common.fieldVisible('FollowRecord') },
-            { name: 'followRecordEx', index: 'followRecordEx', width: 180, hidden: true}
+            { name: 'followRecordExt', index: 'followRecordExt', width: 180, hidden: true}
         ],
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
@@ -199,7 +175,7 @@ $(document).ready(function () {
                 } else {
                     $("#table_list").setGridParam().hideCol("History");
                 }
-                followrecord = "<div title=\'" + rowData["followRecord"] + "'>" + rowData["followRecordEx"] + "</div>";
+                followrecord = "<div title=\'" + rowData["followRecord"] + "'>" + rowData["followRecordExt"] + "</div>";
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Follow: follow });
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { History: history });
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { followRecord: followrecord });
@@ -209,11 +185,10 @@ $(document).ready(function () {
     JucheapGrid.Load(config);
 
     $("#btnSearch").bind("click", searchData);
-    $("#AllTruck").bind("click", searchAll);
-    $("#Exceeds").bind("click", searchExceeds);
-    $("#Future").bind("click", searchFuture);
-    $("#Expires").bind("click", searchExpires);
-    $("#Exits").bind("click", searchExits);
+    $("#btnAllTruck").bind("click", searchAllTruck);
+    $("#btnExceed").bind("click", searchExceed);
+    $("#btnWillThreeMonth").bind("click", searchWillThreeMonth);
+    $("#btnQuit").bind("click", searchQuit);
     $("#table_list").setGridHeight($(window).height() * 0.7);
     //冻结列
     $("#table_list").jqGrid('setFrozenColumns');

@@ -1,4 +1,8 @@
-﻿$('#NextFollowTime').datetimepicker({
+﻿$(document).ready(function () {
+    moveCompanyShowOrHide();
+});
+
+$('#NextFollowTime').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
     weekStart: 1,
@@ -25,15 +29,19 @@ $("#UseState").bsSuggest({
     idField: "typeCode",
     keyField: "typeName"
 }).on('onSetSelectValue', function (e, data) {
-    var useState = $('#UseState').val();
-    if (useState == "退网") {
-        $("#MoveCompanyEx").show();
-    } else {
-        $("#MoveCompanyEx").hide();
-    }
+    moveCompanyShowOrHide();
 }).on('onUnsetSelectValue', function () {
 
 });
+
+function moveCompanyShowOrHide() {
+    var useState = $('#UseState').val();
+    if (useState == "退网") {
+        $("#divMoveCompany").show();
+    } else {
+        $("#divMoveCompany").hide();
+    }
+}
 
 $("#btnSave").click(function () {
 

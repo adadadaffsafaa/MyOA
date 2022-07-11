@@ -26,6 +26,10 @@ namespace JC.Core.Models.Filters
 
         /// <summary>
         /// 过滤条件
+        /// null值表示：全部  
+        /// "0"值表示：超期未跟进  
+        /// "1"值表示：近三月到期  
+        /// "2"值表示：退网
         /// </summary>
         public string Filter { get; set; }
     }

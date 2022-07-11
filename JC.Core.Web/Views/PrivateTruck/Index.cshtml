@@ -59,10 +59,10 @@
     <div class="ibox float-e-margins">
         <div class="ibox-content">
             <div class="tool-div">
-                <button id="AllTruck" type="button" class="btn btn-info">&nbsp;全部&nbsp;（<font id="TruckAll" style="color:#ffffff;"></font>）</button>
-                <button id="Exceeds" type="button" class="btn btn-info">&nbsp;超期未跟进&nbsp;（<font id="Exceed" style="color: #ffffff; "></font>）</button>
-                <button id="Future" type="button" class="btn btn-info">&nbsp;近三月到期&nbsp;（<font id="Will" style="color: #ffffff; "></font>）</button>
-                <button id="Exits" type="button" class="btn btn-info">&nbsp;退网&nbsp;（<font id="Exit" style="color: #ffffff; "></font>）</button>
+                <button id="btnAllTruck" type="button" class="btn btn-info">&nbsp;全部&nbsp;（<font id="fontAllTruck" style="color:#ffffff;"></font>）</button>
+                <button id="btnExceed" type="button" class="btn btn-info">&nbsp;超期未跟进&nbsp;（<font id="fontExceed" style="color: #ffffff; "></font>）</button>
+                <button id="btnWillThreeMonth" type="button" class="btn btn-info">&nbsp;近三月到期&nbsp;（<font id="fontWillThreeMonth" style="color: #ffffff; "></font>）</button>
+                <button id="btnQuit" type="button" class="btn btn-info">&nbsp;退网&nbsp;（<font id="fontQuit" style="color: #ffffff; "></font>）</button>
             </div>
             <div id="SelectDiv">
                 <table>
@@ -108,6 +108,7 @@
             </div>
             <input id="FollowRight" name="FollowRight" hidden="hidden" value="'@ViewBag.FollowRight'" />
             <input id="HistoryRight" name="HistoryRight" hidden="hidden" value="'@ViewBag.HistoryRight'" />
+            <input id="Filter" name="Filter" hidden="hidden" value="" />
         </div>
     </div>
 </div>

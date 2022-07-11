@@ -40,22 +40,19 @@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextTimePayDate)</label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.NextTimePayDate, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "下次缴费时间" })
-                            @Html.ValidationMessageFor(m => m.NextTimePayDate)
+                            @Html.TextBoxFor(m => m.NextTimePayDateStr, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "下次缴费时间" })
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EndCertifyTime)</label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.EndCertifyTime, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "最后开证明时间" })
-                            @Html.ValidationMessageFor(m => m.EndCertifyTime)
+                            @Html.TextBoxFor(m => m.EndCertifyTimeStr, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "最后开证明时间" })
                         </div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.LastPayDate)</label>
+                        <label class="col-sm-2 control-label">最后回款时间</label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.LastPayDate, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "最后入账时间" })
-                            @Html.ValidationMessageFor(m => m.LastPayDate)
+                            @Html.TextBoxFor(m => m.LastPayDateStr, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "最后入账时间" })
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContactMode)</label>
                         <div class="col-sm-4">
@@ -66,7 +63,7 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FollowRecord)</label>
+                        <label class="col-sm-2 control-label">近3次跟进情况</label>
                         <div class="col-sm-10">
                             @Html.TextAreaFor(m => m.FollowRecord, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "", rows = "5" })
                             @Html.ValidationMessageFor(m => m.FollowRecord)
@@ -94,9 +91,9 @@
                                 <ul class="dropdown-menu dropdown-menu-right"></ul>
                             </div>
                         </div>
-                        <div id="MoveCompanyEx" style="display: none;">
+                        <div id="divMoveCompany" style="display: none;">
                             <label class="col-sm-2 control-label">转入公司:</label>
-                            <div class="col-sm-3">
+                            <div class="col-sm-4">
                                 @Html.TextBoxFor(m => m.MoveCompany, new { @class = "form-control", placeholder = "转入公司" })
                                 @Html.ValidationMessageFor(m => m.MoveCompany)
                             </div>

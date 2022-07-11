@@ -14,6 +14,9 @@ using System.Threading.Tasks;
 
 namespace JC.Core.Services.AppServices
 {
+    /// <summary>
+    /// 个人货车接口实现
+    /// </summary>
     public class PrivateTruckService : IPrivateTruckService
     {
         private readonly MySQLContext _context;
@@ -37,44 +40,38 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<PagedResult<BasicInformationDto>> SearchAsync(PrivateTruckFilters filters, bool power)
         {
-            IQueryable<BasicInformationEntity> query = QueryCustomerArchives(filters,power);
+            IQueryable<BasicInformationEntity> query = QueryCustomerArchives(filters, power);
 
-            var privateTruckChangeContent = _context.PrivateTruckChangeContent;
-            
-            List<BasicInformationEntity> basicInformationEntities = query.ToList();
-            for (int i = 0; i < basicInformationEntities.Count; i++)
+            var privateTruckChangeContent = await _context.PrivateTruckChangeContent.ToListAsync();
+
+            var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
+
+            var data = await query.OrderByDescending(x => x.CreateDateTime)
+                    .Select(x => new BasicInformationDto
+                    {
+                        Id = x.Id,
+                        UseState = x.UseState,
+                        LastPayDate = x.LastPayDate,
+                        NextTimePayDate = x.NextTimePayDate,
+                        CostomerType = x.CostomerType,
+                        CostomerUnit = x.CostomerUnit,
+                        CarNum = x.CarNum,
+                        TerminalID = x.TerminalID,
+                        ContactMode = x.ContactMode,
+                        FollowState = x.UseState == "在网" ? ((x.EndFollowTime < DateTime.Parse(currentTime) || x.EndFollowTime == null) ? "超期" : "未超期") : x.UseState,
+                        EndCertifyTime = x.EndCertifyTime,
+                        EndFollowTime = x.EndFollowTime
+                    }).PagingAsync(filters.page, filters.rows);
+
+            foreach (var basicInformation in data.rows)
             {
-                var modifiedContents = (from tg in query
-                         join t in privateTruckChangeContent on tg.Id equals t.BasicInformationId
-                         where !tg.IsDeleted && t.BasicInformationId == basicInformationEntities[i].Id
-                         select t).OrderByDescending(c => c.CreateDateTime);
-                basicInformationEntities[i].ModifiedContents = (from t in modifiedContents select t.ModifiedContent).Skip(0).Take(3).Join("") ?? "";
+                basicInformation.FollowRecord = privateTruckChangeContent.Where(x => x.BasicInformationId == basicInformation.Id).OrderByDescending(c => c.CreateDateTime).Select(x => x.ModifiedContent).Skip(0).Take(3).Join("") ?? "";
+                basicInformation.FollowRecordExt = basicInformation.FollowRecord.Length > 10 ? basicInformation.FollowRecord[..10] + "..." : basicInformation.FollowRecord;
             }
-
-            var querySelect = basicInformationEntities.Select(x => new BasicInformationDto
-            {
-                  UseState = x.UseState,
-                LastPayDate = x.LastPayDate,
-                NextTimePayDate = x.NextTimePayDate,
-                CostomerType = x.CostomerType,
-                CostomerUnit = x.CostomerUnit,
-                CarNum = x.CarNum,
-                TerminalID = x.TerminalID,
-                ContactMode = x.ContactMode,
-                FollowState = x.UseState == "在网" ?(DateTime.Now > x.NextFollowTime ?  "未超期" : "超期") : x.UseState,
-                FollowRecord = x.ModifiedContents,
-                FollowRecordEx = x.ModifiedContents.Length > 10 ? x.ModifiedContents.Substring(0, 10) + "..." : x.ModifiedContents,
-                EndCertifyTime = x.EndCertifyTime,
-                EndFollowTime = x.EndFollowTime,
-                Id = x.Id,
-            });
-            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
-
-            querySelect = querySelect.Skip(skip).Take(filters.rows);
 
             return new PagedResult<BasicInformationDto>
             {
-                rows = querySelect.ToList(),
+                rows = data.rows,
                 records = query.Count(),
                 page = filters.page,
                 pagesize = filters.rows
@@ -90,17 +87,16 @@ namespace JC.Core.Services.AppServices
         {
             var entity = await _context.BasicInformation.FirstOrDefaultAsync(u => u.Id == id);
             var dto = _mapper.Map<BasicInformationEntity, PrivateTruckFollowDto>(entity);
-            var privateTruckChangeContent = _context.PrivateTruckChangeContent.Where(a => a.BasicInformationId == id).OrderByDescending(x =>x.CreateDateTime);
 
-            var privateTruckChangeContents = privateTruckChangeContent.Skip(0).Take(3).ToArray();
-            privateTruckChangeContents.ForEach (item =>
-            {
-                dto.FollowRecord += item.ModifiedContent;
-            });
+            var privateTruckChangeContent = _context.PrivateTruckChangeContent.Where(a => a.BasicInformationId == id).OrderByDescending(x => x.CreateDateTime);
 
-            privateTruckChangeContent.ForEach(a =>
+            int i = 0;
+            privateTruckChangeContent.ForEach(item =>
             {
-                dto.AllFollowRecord += a.ModifiedContent;
+                i++;
+                if (i <= 3)
+                    dto.FollowRecord += item.ModifiedContent;
+                dto.AllFollowRecord += item.ModifiedContent;
             });
 
             return dto;
@@ -114,22 +110,20 @@ namespace JC.Core.Services.AppServices
         private IQueryable<BasicInformationEntity> QueryCustomerArchives(PrivateTruckFilters filters, bool power)
         {
             var query = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人货车");
+            var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
 
             if (filters.Filter.IsNotBlank())
             {
-                if(filters.Filter == "0")
+                if (filters.Filter == "0")
                 {
-                  query = query.Where(x => (x.NextFollowTime <= DateTime.Now || x.NextFollowTime == null) && x.UseState == "在网");
+                    query = query.Where(x => (x.EndFollowTime < DateTime.Parse(currentTime) || x.EndFollowTime == null) && x.UseState == "在网");
                 }
                 else if (filters.Filter == "1")
                 {
-                    query = query.Where(x => x.NextTimePayDate > DateTime.Now && x.NextTimePayDate < DateTime.Now.AddMonths(3) && x.UseState == "在网");
+                    var after3MonthsTime = DateTime.Now.AddMonths(3).ToString("yyyy-MM-dd") + " 00:00:00";
+                    query = query.Where(x => x.NextTimePayDate > DateTime.Parse(currentTime) && x.NextTimePayDate <= DateTime.Parse(after3MonthsTime) && x.UseState == "在网");
                 }
                 else if (filters.Filter == "2")
-                {
-                    query = query.Where(x => x.NextTimePayDate < DateTime.Now && x.UseState == "在网");
-                }
-                else if (filters.Filter == "3")
                 {
                     query = query.Where(x => x.UseState == "退网");
                 }
@@ -140,40 +134,54 @@ namespace JC.Core.Services.AppServices
                 {
                     query = query.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum));
                 }
+
+                if (filters.TerminalID.IsNotBlank())
+                {
+                    query = query.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID));
+                }
+
+                if (filters.ContactMode.IsNotBlank())
+                {
+                    query = query.Where(x => x.ContactMode != null && x.ContactMode.Contains(filters.ContactMode));
+                }
+
+                if (filters.FollowState.IsNotBlank())
+                {
+                    if (filters.FollowState == "超期")
+                    {
+                        query = query.Where(x => (x.EndFollowTime < DateTime.Parse(currentTime) || x.EndFollowTime == null) && x.UseState == "在网");
+                    }
+                    else if (filters.FollowState == "未超期")
+                    {
+                        query = query.Where(x => x.EndFollowTime >= DateTime.Parse(currentTime) && x.UseState == "在网");
+                    }
+                }
             }
             else
-            {
-                if (filters.CarNum.IsNotBlank())
-                {
-                    query = query.Where(x => x.CarNum != null && x.CarNum == filters.CarNum);
-                }
-            }
-            if (filters.TerminalID.IsNotBlank())
-            {
-                query = query.Where(x => x.TerminalID == filters.TerminalID);
-            }
-            if (filters.ContactMode.IsNotBlank())
-            {
-                query = query.Where(x => x.ContactMode == filters.ContactMode);
-            }
-            if (filters.FollowState.IsNotBlank())
-            {
-                if(filters.FollowState == "超期")
-                {
-                    query = query.Where(x => (x.NextFollowTime <= DateTime.Now || x.NextFollowTime == null) && x.UseState == "在网");
-                }
-                else if(filters.FollowState == "未超期")
-                {
-                    query = query.Where(x => x.NextFollowTime > DateTime.Now && x.UseState == "在网");
-                }
-            }
-            if (power == false)
             {
                 if (filters.ContactMode.IsBlank() && filters.TerminalID.IsBlank() && filters.CarNum.IsBlank())
                 {
                     query = query.Where(x => x.Id == null);
                 }
+                else
+                {
+                    if (filters.CarNum.IsNotBlank())
+                    {
+                        query = query.Where(x => x.CarNum != null && x.CarNum == filters.CarNum);
+                    }
+
+                    if (filters.TerminalID.IsNotBlank())
+                    {
+                        query = query.Where(x => x.TerminalID == filters.TerminalID);
+                    }
+
+                    if (filters.ContactMode.IsNotBlank())
+                    {
+                        query = query.Where(x => x.ContactMode == filters.ContactMode);
+                    }
+                }
             }
+
             return query;
         }
 
@@ -189,8 +197,7 @@ namespace JC.Core.Services.AppServices
             {
                 if (dto.FollowCondition != null)
                 {
-                    string modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + "" + dto.FollowCondition + Environment.NewLine;
-                    List<PrivateTruckChangeContentEntity> privatetruckchangecontentEntities = new();
+                    string modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " " + dto.FollowCondition + Environment.NewLine;
                     PrivateTruckChangeContentEntity privatetruckchangecontentEntity = new()
                     {
                         Id = Guid.NewGuid().ToString("N"),
@@ -202,17 +209,19 @@ namespace JC.Core.Services.AppServices
                     _context.PrivateTruckChangeContent.Add(privatetruckchangecontentEntity);
                 }
 
-                var basicInformation = _context.BasicInformation.FirstOrDefault(x => x.Id == dto.Id);
+                var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => x.Id == dto.Id);
+                if (basicInformation != null)
+                {
+                    basicInformation.ContactMode = dto.ContactMode;
+                    basicInformation.NextFollowTime = dto.NextFollowTime;
+                    basicInformation.UseState = dto.UseState;
+                    basicInformation.Updater = dto.Updater;
+                    basicInformation.UpdateTime = DateTime.Now;
+                    basicInformation.EndFollowTime = DateTime.Now;
+                    basicInformation.MoveCompany = dto.MoveCompany;
 
-                basicInformation.ContactMode = dto.ContactMode;
-                basicInformation.NextFollowTime = dto.NextFollowTime;
-                basicInformation.UseState = dto.UseState;
-                basicInformation.Updater = dto.Updater;
-                basicInformation.UpdateTime = DateTime.Now;
-                basicInformation.EndFollowTime = DateTime.Now;
-                basicInformation.MoveCompany = dto.MoveCompany;
-
-                _context.BasicInformation.Update(basicInformation);
+                    _context.BasicInformation.Update(basicInformation);
+                }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
 
@@ -225,20 +234,15 @@ namespace JC.Core.Services.AppServices
         /// 各类个人货车各类状态数量
         /// </summary>
         /// <returns></returns>
-        public string TruckCount()
+        public async Task<string> TruckCategoryCount()
         {
-            var allTruck = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车");
-            var allTruckCount = allTruck.Count();
-            var exceed = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车" && (x.NextFollowTime <= DateTime.Now || x.NextFollowTime == null));
-            var exceedCount = exceed.Count();
-            var willThreeMonth = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车" && x.NextTimePayDate > DateTime.Now && x.NextTimePayDate < DateTime.Now.AddMonths(3));
-            var willThreeMonthCount = willThreeMonth.Count();
-            var expire = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车" && x.NextTimePayDate < DateTime.Now);
-            var expireCount = expire.Count();
-            var quit = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车" && x.UseState == "退网");
-            var quitCount = quit.Count();
+            var allTruck = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车").ToListAsync(); //所有个人货车
+            var allTruckCount = allTruck.Count;
+            var exceedCount = allTruck.Where(x => x.UseState == "在网" && (x.EndFollowTime < DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")) || x.EndFollowTime == null)).Count(); //超期未跟进数量
+            var willThreeMonthCount = allTruck.Where(x => x.UseState == "在网" && x.NextTimePayDate > DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")) && x.NextTimePayDate <= DateTime.Parse(DateTime.Now.AddMonths(3).ToString("yyyy-MM-dd"))).Count(); // 近三月到期数量
+            var quitCount = allTruck.Where(x => x.UseState == "退网").Count(); //退网数量
 
-            return allTruckCount.ToString() + ";" + exceedCount.ToString() + ";" + willThreeMonthCount.ToString() + ";"+ expireCount.ToString() + ";" + quitCount.ToString();
+            return allTruckCount.ToString() + ";" + exceedCount.ToString() + ";" + willThreeMonthCount.ToString() + ";" + quitCount.ToString();
         }
     }
 }

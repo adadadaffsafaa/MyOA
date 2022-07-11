@@ -355,6 +355,6 @@ namespace JC.Core.Models
         /// 跟进记录拓展
         /// </summary>
         [Display(Name = "跟进记录拓展")]
-        public string FollowRecordEx { get; set; }
+        public string FollowRecordExt { get; set; }
     }
 }

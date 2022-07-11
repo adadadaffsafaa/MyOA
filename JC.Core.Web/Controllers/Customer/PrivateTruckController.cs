@@ -6,13 +6,14 @@ using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Customer
 {
+    /// <summary>
+    /// 个人货车管理
+    /// </summary>
     public class PrivateTruckController : Controller
     {
         private readonly IUserService _userService;
@@ -56,9 +57,9 @@ namespace JC.Core.Web.Controllers.Customer
         {
             string userId = User.Identity.GetLoginUserId();
 
-            bool power = await _roleService.IsPossessRoleNameAsync(userId, "查看个人货车所有").ConfigureAwait(false);
+            bool power = await _roleService.IsPossessRoleNameAsync(userId, "个人货车").ConfigureAwait(false);
 
-            var result = await _privateTruckService.SearchAsync(filters,power).ConfigureAwait(false);
+            var result = await _privateTruckService.SearchAsync(filters, power).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -71,6 +72,13 @@ namespace JC.Core.Web.Controllers.Customer
         public async Task<IActionResult> History(string id)
         {
             var entity = await _privateTruckService.FindAsync(id).ConfigureAwait(false);
+            if (null != entity)
+            {
+                entity.NextTimePayDateStr = entity.NextTimePayDate == null ? "" : Convert.ToDateTime(entity.NextTimePayDate).ToString("yyyy-MM-dd");
+                entity.EndCertifyTimeStr = entity.EndCertifyTime == null ? "" : Convert.ToDateTime(entity.EndCertifyTime).ToString("yyyy-MM-dd");
+                entity.LastPayDateStr = entity.LastPayDate == null ? "" : Convert.ToDateTime(entity.LastPayDate).ToString("yyyy-MM-dd");
+                entity.NextFollowTimeStr = entity.NextFollowTime == null ? "" : Convert.ToDateTime(entity.NextFollowTime).ToString("yyyy-MM-dd");
+            }
             return View(entity);
         }
 
@@ -82,6 +90,12 @@ namespace JC.Core.Web.Controllers.Customer
         public async Task<IActionResult> Follow(string id)
         {
             var entity = await _privateTruckService.FindAsync(id).ConfigureAwait(false);
+            if (null != entity)
+            {
+                entity.NextTimePayDateStr = entity.NextTimePayDate == null ? "" : Convert.ToDateTime(entity.NextTimePayDate).ToString("yyyy-MM-dd");
+                entity.EndCertifyTimeStr = entity.EndCertifyTime == null ? "" : Convert.ToDateTime(entity.EndCertifyTime).ToString("yyyy-MM-dd");
+                entity.LastPayDateStr = entity.LastPayDate == null ? "" : Convert.ToDateTime(entity.LastPayDate).ToString("yyyy-MM-dd");
+            }
             return View(entity);
         }
 
@@ -110,11 +124,10 @@ namespace JC.Core.Web.Controllers.Customer
         /// 各类个人货车数量
         /// </summary>
         /// <returns></returns>
-        public IActionResult FollowStates()
+        public async Task<IActionResult> FollowStates()
         {
-            var carNum = _privateTruckService.TruckCount();
+            var carNum = await _privateTruckService.TruckCategoryCount();
             return Json(carNum);
         }
-
     }
 }
