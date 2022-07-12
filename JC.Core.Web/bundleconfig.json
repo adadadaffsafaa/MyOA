@@ -284,6 +284,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerIndex.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/IndustryCustomerIndex.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",
