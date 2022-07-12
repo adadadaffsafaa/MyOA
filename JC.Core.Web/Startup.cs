@@ -342,6 +342,9 @@ namespace JC.Core.Web
             //个人货车
             services.AddScoped<IPrivateTruckService, PrivateTruckService>();
 
+            //行业客户信息
+            services.AddScoped<IIndustryCustomerService, IndustryCustomerService>();
+
             //ElasticSearch
             services.Configure<EsConfig>(options =>
             {

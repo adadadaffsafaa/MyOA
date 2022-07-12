@@ -1,0 +1,60 @@
+﻿function searchData() {
+    var json = {
+        CustomerUnit: $("#CustomerUnit").val(),
+        State: $("#State").val(),
+        StartFirstExpireTime: $("#StartFirstExpireTime").val(),
+        EndFirstExpireTime: $("#EndFirstExpireTime").val()
+    };
+    XPage.Search(json);
+}
+
+$(document).ready(function () {
+    var config = {
+        title: '列表',
+        shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
+        autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
+        autoScroll: false,
+        frozen: true,
+        url: '/IndustryCustomer/GetListWithPager',
+        colNames: ['查看车辆明细', '客户全称', '车辆数', '最早到期时间', '状态', '所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人'],
+        colModel: [
+            { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
+            { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
+            { name: 'carNum', index: 'carNum', width: 180, hidden: common.fieldVisible('CarNum') },
+            {
+                name: 'firstExpireTime',
+                index: 'firstExpireTime',
+                width: 100,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('FirstExpireTime')
+            },
+            { name: 'state', index: 'state', width: 180, hidden: common.fieldVisible('State') },
+            { name: 'memberShipGroup', index: 'memberShipGroup', width: 180, hidden: common.fieldVisible('MemberShipGroup') },
+            { name: 'customerType', index: 'customerType', width: 180, hidden: common.fieldVisible('CustomerType') },
+            { name: 'firstSigner', index: 'firstSigner', width: 120, hidden: common.fieldVisible('FirstSigner') },
+            {
+                name: 'firstSigningTime',
+                index: 'firstSigningTime',
+                width: 100,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('FirstSigningTime')
+            },
+            { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
+        ],
+        gridComplete: function () {
+            var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
+            for (var i = 0; i < dataIDs.length; i++) {
+            }
+        },
+    };
+    JucheapGrid.Load(config);
+
+    $("#btnSearch").bind("click", searchData);
+    $("#table_list").setGridHeight($(window).height() * 0.7);
+    //冻结列
+    $("#table_list").jqGrid('setFrozenColumns');
+    $(".frozen-div").css("top", "0px");
+    $(".frozen-bdiv").css("top", "38.5px");
+});
