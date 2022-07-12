@@ -54,7 +54,14 @@ namespace JC.Core.Services.AppServices
 
             foreach (var industryCustomer in querySelect.rows)
             {
-                industryCustomer.State = (industryCustomer.FirstExpireTime < DateTime.Now || industryCustomer.FirstExpireTime == null) ? "已过期": industryCustomer.FirstExpireTime > DateTime.Now.AddMonths(3) ? "未到期":"近三月到期";
+                if (industryCustomer.CarNum == 0)
+                {
+                    industryCustomer.State = "";
+                }
+                else
+                {
+                    industryCustomer.State = (industryCustomer.FirstExpireTime < DateTime.Now || industryCustomer.FirstExpireTime == null) ? "已过期" : industryCustomer.FirstExpireTime > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期";
+                }
             }
 
             return new PagedResult<IndustryCustomerDto>
@@ -66,7 +73,11 @@ namespace JC.Core.Services.AppServices
             };
         }
 
-
+        /// <summary>
+        /// 条件过滤
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
         private IQueryable<CustomerArchivesEntity> QueryCustomerArchives(IndustryCustomerFilters filters)
         {
             var query = _context.CustomerArchives.Where(x => !x.IsDeleted);
@@ -81,24 +92,26 @@ namespace JC.Core.Services.AppServices
                 query = query.Where(x => basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit) != null);
                 if (filters.State == "已到期")
                 {
-                    query = query.Where(x => basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextFollowTime < DateTime.Now);
+                    query = query.Where(x => basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextTimePayDate < DateTime.Now 
+                    || basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextTimePayDate == null);
                 }
                 else if (filters.State == "近三月到期")
                 {
-                    query = query.Where(x => basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextFollowTime < DateTime.Now.AddMonths(3)
-                    && basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextFollowTime > DateTime.Now);
+                    query = query.Where(x => basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextTimePayDate < DateTime.Now.AddMonths(3)
+                    && basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextTimePayDate > DateTime.Now);
                 }
                 else if (filters.State == "未到期")
                 {
-                    query = query.Where(x => basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextFollowTime > DateTime.Now.AddMonths(3));
+                    query = query.Where(x => basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextTimePayDate > DateTime.Now.AddMonths(3));
                 }
                 if (filters.StartFirstExpireTime != null)
                 {
-                    query = query.Where(x => basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextFollowTime > filters.StartFirstExpireTime);
+                    var bas = basicInformation.OrderBy(x => x.NextTimePayDate).FirstOrDefault(item => item.CostomerUnit == "常林汽车");
+                    query = query.Where(x => basicInformation.OrderBy(x => x.NextTimePayDate).FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextTimePayDate.Value > filters.StartFirstExpireTime);
                 }
                 if (filters.EndFirstExpireTime != null)
                 {
-                    query = query.Where(x => basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextFollowTime > filters.EndFirstExpireTime);
+                    query = query.Where(x => basicInformation.OrderBy(x => x.NextTimePayDate).FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextTimePayDate.Value < filters.EndFirstExpireTime);
                 }
             }
             return query;
