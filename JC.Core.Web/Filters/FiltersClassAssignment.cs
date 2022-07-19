@@ -66,6 +66,38 @@ namespace JC.Core.Web.Filters
         }
 
         /// <summary>
+        /// 行业客户信息车辆明细批量查询
+        /// </summary>
+        /// <param name="filters">批量查询过滤类</param>
+        public static void BatchIndustryCustomerFilters(BatchQueryFilters filters)
+        {
+            if (!string.IsNullOrEmpty(filters.Separator) && !string.IsNullOrEmpty(filters.Content))
+            {
+                var field = filters.Field;
+                var separator = filters.Separator;
+                var content = filters.Content;
+                if (field == "车牌号")
+                {
+                    string[] sArray = content.Split(separator);
+                    filters.CarNumArray = new string[sArray.Length];
+                    for (int i = 0; i < sArray.Length; i++)
+                    {
+                        filters.CarNumArray[i] = sArray[i];
+                    }
+                }
+                else if (field == "车载号")
+                {
+                    string[] sArray = content.Split(separator);
+                    filters.TerminalIDArray = new string[sArray.Length];
+                    for (int i = 0; i < sArray.Length; i++)
+                    {
+                        filters.TerminalIDArray[i] = sArray[i];
+                    }
+                }
+            }
+        }
+
+        /// <summary>
         /// 赋值所属业务员Id数组
         /// </summary>
         /// <param name="userId">当前登录的用户ID</param>

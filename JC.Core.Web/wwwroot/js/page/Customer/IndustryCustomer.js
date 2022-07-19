@@ -37,7 +37,13 @@ function searchData() {
         TerminalID: $("#TerminalID").val(),
         StartNextTimePayDate: $("#StartNextTimePayDate").val(),
         EndNextTimePayDate: $("#EndNextTimePayDate").val(),
+        Field: "",
+        Content: "",
+        Separator: "",
     };
+    $("#Field").val("");
+    $("#Separator").val("");
+    $("#Content").val("");
     XPage.Search(json);
     document.getElementById("Select").click();
 }
@@ -50,6 +56,9 @@ function ExportExcal() {//导出
     filters.StartNextTimePayDate = $("StartNextTimePayDate").val();
     filters.EndNextTimePayDate = $("#EndNextTimePayDate").val();
     filters.CustomerUnit = $("#CustomerUnit").val();
+    filters.Field = $("#Field").val();
+    filters.Separator = $("#Separator").val();
+    filters.Content = $("#Content").val();
 
     var o = jQuery("#table_list");
     var rowNum = o.jqGrid('getRowData');

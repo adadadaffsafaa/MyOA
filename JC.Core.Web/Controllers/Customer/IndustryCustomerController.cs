@@ -64,12 +64,23 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
+        /// 批量查询
+        /// </summary>
+        /// <returns></returns>
+        [Description("行业客户信息-批量查询")]
+        public IActionResult BatchQuery()
+        {
+            return View(new IndustryCustomerEditFilters());
+        }
+
+        /// <summary>
         /// 基于单位名称查询基础资料
         /// </summary>
         /// <returns></returns>
         [IgnoreRightFilter]
         public async Task<IActionResult> GetBasicInformation(IndustryCustomerEditFilters filters, string customerUnit)
         {
+            await BatchFilters(filters).ConfigureAwait(false);
 
             var result = await _industryCustomerService.FindBasicInformation(filters, customerUnit).ConfigureAwait(false);
 
@@ -85,8 +96,31 @@ namespace JC.Core.Web.Controllers.Customer
         [IgnoreRightFilter]
         public async Task<IActionResult> Export(IndustryCustomerEditFilters filters, string customerUnit)
         {
+            await BatchFilters(filters).ConfigureAwait(false);
 
             var data = _industryCustomerService.ExportExcel(filters);
 
             return Json(data);
         }
+
+        /// <summary>
+        /// 过滤批量查询
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        private async Task BatchFilters(IndustryCustomerEditFilters filters)
+        {
+            BatchQueryFilters batchQueryFilters = new()
+            {
+                Field = filters.Field,
+                Separator = filters.Separator,
+                Content = filters.Content
+            };
+
+            FiltersClassAssignment.BatchIndustryCustomerFilters(batchQueryFilters);
+
+            filters.CarNumArray = batchQueryFilters.CarNumArray;
+            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+        }
+    }
+}

@@ -151,6 +151,14 @@ namespace JC.Core.Services.AppServices
             {
                 query = query.Where(a => a.NextTimePayDate < DateTime.Parse(filters.EndNextTimePayDate.ToString()).AddHours(23).AddMinutes(59).AddSeconds(59));
             }
+            if (null != filters.CarNumArray)
+            {
+                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum)));
+            }
+            if (null != filters.TerminalIDArray)
+            {
+                query = query.Where(x =>x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
+            }
 
             return query;
         }

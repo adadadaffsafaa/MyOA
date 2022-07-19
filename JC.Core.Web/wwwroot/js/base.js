@@ -502,6 +502,48 @@ var common = {
             }
         });
     },
+    batchIndustryCustomerQuery: function () {
+        layer.open({
+            title: "批量查询",
+            type: 2,
+            area: ['40%', '85%'],
+            content: ['/IndustryCustomer/BatchQuery'],
+            btn: ['查询', '返回'],
+            yes: function (index) {
+                //当点击‘确定’按钮的时候，获取弹出层返回的值
+                var res = window["layui-layer-iframe" + index].callbackdata();
+                var field = res["Field"];
+                var separator = res["Separator"];
+                var checkstatus = res["CheckStatus"];
+                var content = res["Content"];
+                //去掉空格
+                content = content.replace(/\ +/g, "");
+                //去掉回车换行        
+                content = content.replace(/[\r\n]/g, "");
+                var batchQueryId = common.GuidValue();
+                var json = {
+                    BatchQueryId: batchQueryId,
+                    Field: field,
+                    Separator: separator,
+                    CheckStatus: checkstatus,
+                    Content: content
+                };
+
+                XPage.Search(json);
+
+                //最后关闭弹出层
+                layer.close(index);
+
+                if (field == "车牌号")
+                    common.CallbackFunction("SetBatchQueryData", json);
+
+                common.CallbackFunction("BatchQueryCalculateSum", json);
+            },
+            cancel: function () {
+                //右上角关闭回调
+            }
+        });
+    },
     //回调函数（用于判断当前页是否存在该函数，存在则执行该函数）
     //functionName：函数名称
     //parameter：参数
