@@ -356,5 +356,11 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "跟进记录拓展")]
         public string FollowRecordExt { get; set; }
+
+        /// <summary>
+        /// 序号
+        /// </summary>
+        [Display(Name = "序号")]
+        public int SerialNumber { get; set; }
     }
 }

@@ -1,10 +1,9 @@
 ﻿using JC.Core.Interfaces;
 using JC.Core.Models.Filters;
 using JC.Core.Web.Filters;
+using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
 
@@ -18,10 +17,12 @@ namespace JC.Core.Web.Controllers.Customer
     public class IndustryCustomerController : Controller
     {
         private readonly IIndustryCustomerService _industryCustomerService;
+        private readonly IUserService _userService;
 
-        public IndustryCustomerController(IIndustryCustomerService industryCustomerService)
+        public IndustryCustomerController(IIndustryCustomerService industryCustomerService, IUserService userService)
         {
             _industryCustomerService = industryCustomerService;
+            _userService = userService;
         }
         /// <summary>
         /// 列表页
@@ -30,6 +31,10 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("个人货车-列表页")]
         public IActionResult Index()
         {
+            var userId = User.Identity.GetLoginUserId();
+            var editRight = _userService.HasRightAsync(userId, "/IndustryCustomer/Edit").Result;
+
+            @ViewBag.EditRight = editRight;
             return View();
         }
 
@@ -46,5 +51,42 @@ namespace JC.Core.Web.Controllers.Customer
 
             return Json(result);
         }
-    }
-}
+
+        /// <summary>
+        /// 查看车辆明细
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<IActionResult> Edit(string id)
+        {
+            var result = await _industryCustomerService.FindAsync(id).ConfigureAwait(false);
+            return View(result);
+        }
+
+        /// <summary>
+        /// 基于单位名称查询基础资料
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> GetBasicInformation(IndustryCustomerEditFilters filters, string customerUnit)
+        {
+
+            var result = await _industryCustomerService.FindBasicInformation(filters, customerUnit).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 导出excal
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="customerUnit"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> Export(IndustryCustomerEditFilters filters, string customerUnit)
+        {
+
+            var data = _industryCustomerService.ExportExcel(filters);
+
+            return Json(data);
+        }

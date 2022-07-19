@@ -6,7 +6,11 @@ using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces;
 using JC.Core.Models;
 using JC.Core.Models.Filters;
+using Jcts.Core.Infrastructure.Utilities;
+using Microsoft.EntityFrameworkCore;
 using System;
+using System.Data;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -74,6 +78,136 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 根据客户单位分页搜索基础资料
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        public async Task<PagedResult<BasicInformationDto>> FindBasicInformation(IndustryCustomerEditFilters filters, string customerUnit)
+        {
+            var query = QueryBasicInformation(filters, customerUnit);
+
+            var num = 1;
+
+            var querySelect = await query.Select(a => new BasicInformationDto
+            {
+                CarNum = a.CarNum,
+                SelfMadeNumber = a.SelfMadeNumber,
+                TerminalID = a.TerminalID,
+                NextTimePayDate = a.NextTimePayDate,
+                LastPayDate = a.LastPayDate,
+                UseState = a.UseState,
+                Id = a.Id,
+            }).PagingAsync(filters.page, filters.rows);
+
+            foreach(var basicInformation in querySelect.rows)
+            {
+                basicInformation.SerialNumber = num + filters.rows * (filters.page -1);
+                num++;
+            }
+
+            return new PagedResult<BasicInformationDto>
+            {
+                rows = querySelect.rows,
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
+        /// 根据主键搜索
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<BasicInformationDto> FindAsync(string id)
+        {
+            var entity = await _context.BasicInformation.FirstOrDefaultAsync(x => _context.CustomerArchives.FirstOrDefault(a => a.Id == id).CustomerUnit == x.CostomerUnit);
+            var dto = _mapper.Map<BasicInformationEntity,BasicInformationDto>(entity);
+            return dto;
+        }
+
+        /// <summary>
+        /// 车辆明细条件过滤
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        public IQueryable<BasicInformationEntity> QueryBasicInformation(IndustryCustomerEditFilters filters, string customerUnit)
+        {
+            var query = _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == customerUnit);
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(a => a.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(a => a.TerminalID == filters.TerminalID);
+            }
+            if (filters.StartNextTimePayDate != null)
+            {
+                query = query.Where(a => a.NextTimePayDate > filters.StartNextTimePayDate);
+            }
+            if (filters.EndNextTimePayDate != null)
+            {
+                query = query.Where(a => a.NextTimePayDate < DateTime.Parse(filters.EndNextTimePayDate.ToString()).AddHours(23).AddMinutes(59).AddSeconds(59));
+            }
+
+            return query;
+        }
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        public bool ExportExcel(IndustryCustomerEditFilters filters)
+        {
+            var query = QueryBasicInformation(filters, filters.CustomerUnit);
+
+            var num = 1;
+            
+            DataTable dt = new DataTable();
+            dt.Columns.Add("序号", typeof(int));
+            dt.Columns.Add("车牌号", typeof(string));
+            dt.Columns.Add("自编号", typeof(string));
+            dt.Columns.Add("车载号", typeof(string));
+            dt.Columns.Add("下次缴费时间", typeof(string));
+            dt.Columns.Add("最后缴费时间", typeof(string));
+            dt.Columns.Add("使用状态", typeof(string));
+
+            foreach (BasicInformationEntity ve in query)
+            {
+                DataRow dataRow = dt.NewRow();
+                dataRow["序号"] = num;
+                dataRow["车牌号"] = ve.CarNum;
+                dataRow["自编号"] = ve.SelfMadeNumber;
+                dataRow["车载号"] = ve.TerminalID;
+                dataRow["下次缴费时间"] = ve.NextTimePayDate;
+                dataRow["最后缴费时间"] = ve.LastPayDate;
+                dataRow["使用状态"] = ve.UseState;
+                //dataRow["开始安装时间"] = Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd hh:mm:ss");
+                num++;
+                dt.Rows.Add(dataRow);
+            }
+            //IO文件流
+            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "车辆明细.xls";
+            //引用样式
+            ExcelHelper eh = new ExcelHelper(path);
+            var sheetname = "车辆明细";//title
+            //var columnnum = "A2: AI2"; | ｜ | | | |
+            int count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
+
+            if (count == 0 || count == -1)
+            {
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+
+        }
+
+        /// <summary>
         /// 条件过滤
         /// </summary>
         /// <param name="filters"></param>
@@ -106,12 +240,11 @@ namespace JC.Core.Services.AppServices
                 }
                 if (filters.StartFirstExpireTime != null)
                 {
-                    var bas = basicInformation.OrderBy(x => x.NextTimePayDate).FirstOrDefault(item => item.CostomerUnit == "常林汽车");
                     query = query.Where(x => basicInformation.OrderBy(x => x.NextTimePayDate).FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextTimePayDate.Value > filters.StartFirstExpireTime);
                 }
                 if (filters.EndFirstExpireTime != null)
                 {
-                    query = query.Where(x => basicInformation.OrderBy(x => x.NextTimePayDate).FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextTimePayDate.Value < filters.EndFirstExpireTime);
+                    query = query.Where(x => basicInformation.OrderBy(x => x.NextTimePayDate).FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextTimePayDate.Value < DateTime.Parse(filters.EndFirstExpireTime.ToString()).AddHours(23).AddMinutes(59).AddSeconds(59));
                 }
             }
             return query;

@@ -290,6 +290,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomer.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/IndustryCustomer.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",

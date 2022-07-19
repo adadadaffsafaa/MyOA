@@ -1,4 +1,25 @@
-﻿$('#StartFirstExpireTime').datetimepicker({
+﻿var editRight = $("#EditRight").val();
+
+function editModel(id) {
+    if (id != null) {
+        parent.layer.open({
+            title: "查看车辆明细",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/IndustryCustomer/Edit?id=' +id],
+            area: ['75%', '95%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    } else {
+        parent.layer.alert("请选择你要跟进的车辆");
+    }
+}
+
+$('#StartFirstExpireTime').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
     weekStart: 1,
@@ -70,6 +91,16 @@ $(document).ready(function () {
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             for (var i = 0; i < dataIDs.length; i++) {
+                var ids = dataIDs[i];
+                var id = ids.split("|");
+                var edit = "";
+                jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });//将行对齐
+                if (editRight == "'True'") {
+                    edit = "<div class=\"btnPrice\" onclick=\"editModel('" + id[0] + "')\"></div>";
+                } else {
+                    $("#table_list").setGridParam().hideCol("Edit");
+                }
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Edit: edit });
             }
         },
     };
