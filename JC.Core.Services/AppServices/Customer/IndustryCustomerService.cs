@@ -47,7 +47,7 @@ namespace JC.Core.Services.AppServices
             {
                 CustomerUnit = x.CustomerUnit,
                 CustomerType = x.CustomerType,
-                CarNum = basicInformation.Where(item => item.CostomerUnit == x.CustomerUnit).Count(),
+                CarCount = basicInformation.Where(item => item.CostomerUnit == x.CustomerUnit).Count(),
                 FirstExpireTime = basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit) == null ? null : basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit).NextTimePayDate,
                 MemberShipGroup = x.MemberShipGroup,
                 FirstSigner = x.FirstSigner,
@@ -58,7 +58,7 @@ namespace JC.Core.Services.AppServices
 
             foreach (var industryCustomer in querySelect.rows)
             {
-                if (industryCustomer.CarNum == 0)
+                if (industryCustomer.CarCount == 0)
                 {
                     industryCustomer.State = "";
                 }
@@ -115,6 +115,44 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 全部车辆付款申请
+        /// </summary>
+        /// <param name="CustomerUnit"></param>
+        /// <returns></returns>
+        public async Task<IndustryCustomerCarPayDto> FindAllCar(string CustomerUnit)
+        {
+            var entity = await _context.CustomerArchives.FirstOrDefaultAsync(x => !x.IsDeleted && x.CustomerUnit == CustomerUnit);
+            var dto = _mapper.Map<CustomerArchivesEntity, IndustryCustomerCarPayDto>(entity);
+            dto.CarCount = _context.CustomerArchives.Where(x => !x.IsDeleted && x.CustomerUnit == CustomerUnit).Count();
+            return dto;
+
+        }
+
+        /// <summary>
+        /// 所选车辆付款申请
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <returns></returns>
+        public IndustryCustomerCarPayDto BatchCar(string ids)
+        {
+            var entities = _context.BasicInformation.Where(item => ids.Contains(item.Id));
+            var entity = entities.FirstOrDefault(x => !x.IsDeleted);
+            var customerArchives = _context.CustomerArchives.FirstOrDefault(a => a.CustomerUnit == entity.CostomerUnit);
+            var carCount = entities.Count();
+            var carNums = String.Join(",", entities.Select(b => b.CarNum).ToArray());
+            IndustryCustomerCarPayDto dto = new IndustryCustomerCarPayDto
+            {
+                Ids = ids,
+                SelectCar = carNums,
+                CarCount = carCount,
+                CustomerUnit = customerArchives.CustomerUnit,
+                CustomerType = customerArchives.CustomerType,
+                MemberShipGroup = customerArchives.MemberShipGroup,
+            };
+            return dto;
+        }
+
+        /// <summary>
         /// 根据主键搜索
         /// </summary>
         /// <param name="id"></param>
@@ -123,6 +161,7 @@ namespace JC.Core.Services.AppServices
         {
             var entity = await _context.BasicInformation.FirstOrDefaultAsync(x => _context.CustomerArchives.FirstOrDefault(a => a.Id == id).CustomerUnit == x.CostomerUnit);
             var dto = _mapper.Map<BasicInformationEntity,BasicInformationDto>(entity);
+            dto.CarCount = _context.BasicInformation.Where(item => item.CostomerUnit == dto.CostomerUnit).Count().ToString();
             return dto;
         }
 

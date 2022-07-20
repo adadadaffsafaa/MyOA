@@ -30,6 +30,13 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="CustomerUnit">客户全称</param>
         /// <returns></returns>
+        Task<IndustryCustomerCarPayDto> FindAllCar(string customerUnit);
+
+        /// <summary>
+        /// 根据客户全称查询基础资料表
+        /// </summary>
+        /// <param name="CustomerUnit">客户全称</param>
+        /// <returns></returns>
         Task<PagedResult<BasicInformationDto>> FindBasicInformation(IndustryCustomerEditFilters filters, string customerUnit);
 
         /// <summary>
@@ -39,5 +46,12 @@ namespace JC.Core.Interfaces
         /// <param name="customerUnit"></param>
         /// <returns></returns>
         bool ExportExcel(IndustryCustomerEditFilters filters);
+
+        /// <summary>
+        /// 查看所选车辆付款申请
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <returns></returns>
+        IndustryCustomerCarPayDto BatchCar(string ids);
     }
 }

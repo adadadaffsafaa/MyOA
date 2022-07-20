@@ -1,4 +1,5 @@
-﻿using JC.Core.Interfaces;
+﻿using JC.Core.Infrastructure.Extentions;
+using JC.Core.Interfaces;
 using JC.Core.Models.Filters;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
@@ -61,6 +62,33 @@ namespace JC.Core.Web.Controllers.Customer
         {
             var result = await _industryCustomerService.FindAsync(id).ConfigureAwait(false);
             return View(result);
+        }
+
+        /// <summary>
+        /// 查看所有车辆付款申请
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<IActionResult> AllCarPay(string customerUnit)
+        {
+            var result = await _industryCustomerService.FindAllCar(customerUnit).ConfigureAwait(false);
+            return View(result);
+        }
+
+        /// <summary>
+        /// 查看所选车辆付款申请
+        /// </summary>
+        /// <returns></returns>
+        [Description("行业客户车辆明细-查看所选车辆付款申请")]
+        [IgnoreRightFilter]
+        public IActionResult SelectCarPay(string ids)
+        {
+            if (ids.IsNotBlank())
+            {
+                var result = _industryCustomerService.BatchCar(ids);
+                return View(result);
+            }
+            return Json("参数有误");
         }
 
         /// <summary>

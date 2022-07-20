@@ -362,5 +362,11 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "序号")]
         public int SerialNumber { get; set; }
+
+        /// <summary>
+        /// 车辆数
+        /// </summary>
+        [Display(Name = "车辆数")]
+        public string CarCount { get; set; }
     }
 }

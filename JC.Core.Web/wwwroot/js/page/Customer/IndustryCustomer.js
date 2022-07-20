@@ -19,6 +19,47 @@ $('#StartNextTimePayDate').datetimepicker({
     forceParse: 0
 });
 
+$("#btnBack").bind("click", function () {
+    parent.layer.closeAll();
+});
+
+function allCarPay() {
+    var customerUnit = $("#CustomerUnit").val();
+    parent.layer.open({
+        title: "全部车辆生成付款申请",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/IndustryCustomer/AllCarPay?customerUnit=' + customerUnit],
+        shadeClose: true,
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        },
+    });
+}
+function selectCarPay() {
+    var carPayIds = JucheapGrid.GetDataTableDeleteData();
+    if (carPayIds.Len > 0 && carPayIds.Data.length > 0) {
+        parent.layer.open({
+            title: "所选车辆生成付款申请",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/IndustryCustomer/SelectCarPay?ids=' + carPayIds.Data],
+            shadeClose: true,
+            area: ['90%', '95%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            },
+        });
+    }else {
+        parent.layer.alert("请选择要操作的数据！");
+    }
+}
+
 $('#EndNextTimePayDate').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
@@ -81,8 +122,10 @@ function ExportExcal() {//导出
 }
 
 $(document).ready(function () {
-    common.getField('IndustryCustomer');
     var CustomerUnit = $("#CustomerUnit").val();
+    $("#fontCustomerUnit").text(CustomerUnit);
+    $("#fontCarCount").text($("#CarCount").val());
+    common.getField('IndustryCustomer');
     var config = {
         title: '列表',
         shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略

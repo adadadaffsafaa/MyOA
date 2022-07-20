@@ -85,7 +85,7 @@ namespace JC.Core.Models
         /// <summary>
         /// 车辆数
         /// </summary>
-        public int CarNum { get; set; }
+        public int CarCount { get; set; }
 
         /// <summary>
         /// 最早到期时间

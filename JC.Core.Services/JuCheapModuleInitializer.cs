@@ -318,6 +318,8 @@ namespace JC.CoreServices
 
             //行业客户信息
             config.CreateMap<CustomerArchivesEntity, IndustryCustomerDto>().ReverseMap();
+            config.CreateMap<BasicInformationEntity, IndustryCustomerEditDto>().ReverseMap();
+            config.CreateMap<CustomerArchivesEntity, IndustryCustomerCarPayDto>().ReverseMap();
         }
     }
 }
