@@ -296,6 +296,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/RecordEntryIndex.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/RecordEntryIndex.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",

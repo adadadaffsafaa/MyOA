@@ -58,6 +58,8 @@ using JC.Core.Interfaces.install;
 using JC.Core.Services.AppServices.install;
 using JC.Core.Interfaces.Finance.FinancialVehicleManagement;
 using JC.Core.Services.AppServices.Finance.FinancialVehicleManagement;
+using JC.Core.Interfaces.Customer;
+using JC.Core.Services.AppServices.Customer;
 
 namespace JC.Core.Web
 {
@@ -344,6 +346,9 @@ namespace JC.Core.Web
 
             //行业客户信息
             services.AddScoped<IIndustryCustomerService, IndustryCustomerService>();
+
+            //入账记录查询
+            services.AddScoped<IRecordEntryService, RecordEntryService>();
 
             //ElasticSearch
             services.Configure<EsConfig>(options =>
