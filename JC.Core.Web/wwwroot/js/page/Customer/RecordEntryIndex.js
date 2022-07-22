@@ -60,95 +60,122 @@ function filterJson() {
 var url = '/RecordEntry/GetListWithPager';
 var Iselectbol = false;
 var Pselectbol = true;
+filter(url, Iselectbol, Pselectbol);
 
-$("#Iselect").click(function (e) {
+$("#Iselect").click(function () {
     $("#demo").show();//控制单选框的显示与隐藏
      url = '/RecordEntry/GetListWithPager';
      Iselectbol = false;
-    Pselectbol = true;
+     Pselectbol = true;
+    filter(url, Iselectbol, Pselectbol);
 });
 
-$("#Pselect").click(function (e) {
+$("#Pselect").click(function () {
     $("#demo").hide();
+     url = '/RecordEntry/GetListVehicle';
+     Iselectbol = true;
+     Pselectbol = false;
+    filter(url, Iselectbol, Pselectbol);
+});
+
+$("#Customer").click(function () {
+    url = '/RecordEntry/GetListWithPager';
+    Iselectbol = false;
+    Pselectbol = true;
+    filter(url, Iselectbol, Pselectbol);
+});
+
+$("#Vehicle").click(function () {
     url = '/RecordEntry/GetListVehicle';
     Iselectbol = true;
     Pselectbol = false;
+    filter(url, Iselectbol, Pselectbol);
 });
 
-$(document).ready(function () {
+function filter(url, Iselectbol, Pselectbol) {
 
-    var config = {
-        title: '列表',
-        shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
-        autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
-        autoScroll: false,
-        frozen: true,
-        url: url,
-        colNames: [ '客户全称', '客户类型', '回款类型', '车辆总数', '入账车辆总数', '入账总金额', '入账业务员','入账金额','车牌号','车载号','入账时间','入账方式'],
-        colModel: [
-            { name: 'costomerUnit', index: 'costomerUnit', width: 310, hidden: common.fieldVisible('CostomerUnit') },
-            { name: 'customerType', index: 'customerType', width: 180, hidden: common.fieldVisible('CustomerType') },
-            { name: 'costType', index: 'costType', width: 180, hidden: common.fieldVisible('CostType') },
-            { name: 'carSum', index: 'carSum', width: 180, hidden: common.fieldVisible('CarSum'), hidden: Iselectbol },
-            { name: 'entryCarNum', index: 'entryCarNum', width: 180, hidden: common.fieldVisible('EntryCarNum'), hidden: Iselectbol },
-            { name: 'entryAmounts', index: 'entryAmounts', width: 180, hidden: common.fieldVisible('EntryAmounts'), hidden: Iselectbol },
-            { name: 'entryBusiness', index: 'entryBusiness', width: 180, hidden: common.fieldVisible('EntryBusiness') },
-            { name: 'entryAmount', index: 'entryAmount', width: 180, hidden: common.fieldVisible('EntryAmount'), hidden: Pselectbol},
-            { name: 'carNum', index: 'carNum', width: 180, hidden: common.fieldVisible('CarNum') ,hidden: Pselectbol},
-            { name: 'terminalID', index: 'terminalID', width: 180, hidden: common.fieldVisible('TerminalID'), hidden: Pselectbol},
-            { name: 'entryDate', index: 'entryDate', width: 180, hidden: common.fieldVisible('EntryDate'), hidden: Pselectbol},
-            { name: 'entryType', index: 'entryType', width: 180, hidden: common.fieldVisible('EntryType'), hidden: Pselectbol },
-        ],
-        subGrid: Pselectbol, // (1)开启子表格支持
-        subGridRowExpanded: function (id, row_id) {  // (2)子表格容器的id和需要展开子表格的行id，将传入此事件函数
-            var table_id;
-            table_id = id + "_t";   // (3)根据subgrid_id定义对应的子表格的table的id  
+    //强制清除容器的html,这个标签在渲染表格后由jqgrid创建的表格最外层标签
+    $("#gbox_table_list").remove();
+    //重新创建标签
+    $("body").append('<table id="table_list"></table><div id="pager_list"></div>');
 
-            var Unit = $("#CostomerUnit").val();  // (4)拿到搜索框的值
-            var Type = $("#CustomerTypeName").val();
-            var StartDate = $("#StartEntryDate").val();
-            var EndDate = $("#EndEntryDate").val();
+    $(document).ready(function () {
+       
+        var config = {
+            title: '列表',
+            shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
+            autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
+            autoScroll: false,
+            frozen: true,
+            url: url,
+            colNames: ['客户全称', '客户类型', '回款类型', '车辆总数', '入账车辆总数', '入账总金额', '入账业务员', '入账金额', '车牌号', '车载号', '入账时间', '入账方式'],
+            colModel: [
+                { name: 'costomerUnit', index: 'costomerUnit', width: 310, hidden: common.fieldVisible('CostomerUnit') },
+                { name: 'customerType', index: 'customerType', width: 180, hidden: common.fieldVisible('CustomerType') },
+                { name: 'costType', index: 'costType', width: 180, hidden: common.fieldVisible('CostType') },
+                { name: 'carSum', index: 'carSum', width: 180, hidden: common.fieldVisible('CarSum'), hidden: Iselectbol },
+                { name: 'entryCarNum', index: 'entryCarNum', width: 180, hidden: common.fieldVisible('EntryCarNum'), hidden: Iselectbol },
+                { name: 'entryAmounts', index: 'entryAmounts', width: 180, hidden: common.fieldVisible('EntryAmounts'), hidden: Iselectbol },
+                { name: 'entryBusiness', index: 'entryBusiness', width: 180, hidden: common.fieldVisible('EntryBusiness') },
+                { name: 'entryAmount', index: 'entryAmount', width: 180, hidden: common.fieldVisible('EntryAmount'), hidden: Pselectbol },
+                { name: 'carNum', index: 'carNum', width: 180, hidden: common.fieldVisible('CarNum'), hidden: Pselectbol },
+                { name: 'terminalID', index: 'terminalID', width: 180, hidden: common.fieldVisible('TerminalID'), hidden: Pselectbol },
+                { name: 'entryDate', index: 'entryDate', width: 180, hidden: common.fieldVisible('EntryDate'), hidden: Pselectbol },
+                { name: 'entryType', index: 'entryType', width: 180, hidden: common.fieldVisible('EntryType'), hidden: Pselectbol },
+            ],
+            subGrid: Pselectbol, // (1)开启子表格支持
+            subGridRowExpanded: function (id, row_id) {  // (2)子表格容器的id和需要展开子表格的行id，将传入此事件函数
+                var table_id;
+                table_id = id + "_t";   // (3)根据subgrid_id定义对应的子表格的table的id  
 
-            var pager_id;
-            pager_id = id + "_pgr"  // (5)根据subgrid_id定义对应的子表格的pager的id  
+                var Unit = $("#CostomerUnit").val();  // (4)拿到搜索框的值
+                var Type = $("#CustomerTypeName").val();
+                var StartDate = $("#StartEntryDate").val();
+                var EndDate = $("#EndEntryDate").val();
 
-            // (6)动态添加子报表的table和pager   
-            $("#" + id).html("<table id='" + table_id + "' class='scroll'></table><div id='" + pager_id + "' class='scroll'></div>");
+                var pager_id;
+                pager_id = id + "_pgr"  // (5)根据subgrid_id定义对应的子表格的pager的id  
 
-            // (7)创建jqGrid对象   
-            $("#" + table_id).jqGrid({
-                rownumbers: false,  //隐藏序列号
-                rownumWidth: 50,　　//序号列宽
-                url: "/RecordEntry/Detailed?CostomerUnit=" + Unit + "&id=" + row_id + "&CustomerType=" + Type + "&StartEntryDate=" + StartDate + "&EndEntryDate=" + EndDate,  // (7)子表格数据对应的url，注意传入的contact.id参数
-                datatype: "json",
-                colNames: ['车牌号', '自编号', '车载号', '应回款时间', '入账时间', '下次缴费时间', '入账业务员', "入账方式", '入账金额'],
-                colModel: [
-                    { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
-                    { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 80, hidden: common.fieldVisible('SelfMadeNumber') },
-                    { name: 'terminalID', index: 'terminalID', width: 170, hidden: common.fieldVisible('TerminalID') },
-                    { name: 'receivablesTime', index: 'receivablesTime', width: 150, hidden: common.fieldVisible('ReceivablesTime') },
-                    { name: 'entryDate', index: 'entryDate', width: 150, hidden: common.fieldVisible('EntryDate') },
-                    { name: 'nextTimePayDate', index: 'nextTimePayDate', width: 150, hidden: common.fieldVisible('NextTimePayDate') },
-                    { name: 'entryBusiness', index: 'entryBusiness', width: 100, hidden: common.fieldVisible('EntryBusiness') },
-                    { name: 'entryType', index: 'entryType', width: 100, hidden: common.fieldVisible('EntryType') },
-                    { name: 'entryAmount', index: 'entryAmount', width: 100, hidden: common.fieldVisible('EntryAmount') },
-                ],
-                styleUI: 'Bootstrap',
-                prmNames: { search: "search" },
-                pager: pager_id,
-                viewrecords: true,
-                height: "100%", 
-                rowNum: 5
-            });
-        }
-    };
+                // (6)动态添加子报表的table和pager   
+                $("#" + id).html("<table id='" + table_id + "' class='scroll'></table><div id='" + pager_id + "' class='scroll'></div>");
 
-    JucheapGrid.Load(config);
+                // (7)创建jqGrid对象   
+                $("#" + table_id).jqGrid({
+                    rownumbers: false,  //隐藏序列号
+                    rownumWidth: 50,　　//序号列宽
+                    url: "/RecordEntry/Detailed?CostomerUnit=" + Unit + "&id=" + row_id + "&CustomerType=" + Type + "&StartEntryDate=" + StartDate + "&EndEntryDate=" + EndDate,  // (7)子表格数据对应的url，注意传入的contact.id参数
+                    datatype: "json",
+                    colNames: ['车牌号', '自编号', '车载号', '应回款时间', '入账时间', '下次缴费时间', '入账业务员', "入账方式", '入账金额'],
+                    colModel: [
+                        { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
+                        { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 80, hidden: common.fieldVisible('SelfMadeNumber') },
+                        { name: 'terminalID', index: 'terminalID', width: 170, hidden: common.fieldVisible('TerminalID') },
+                        { name: 'receivablesTime', index: 'receivablesTime', width: 150, hidden: common.fieldVisible('ReceivablesTime') },
+                        { name: 'entryDate', index: 'entryDate', width: 150, hidden: common.fieldVisible('EntryDate') },
+                        { name: 'nextTimePayDate', index: 'nextTimePayDate', width: 150, hidden: common.fieldVisible('NextTimePayDate') },
+                        { name: 'entryBusiness', index: 'entryBusiness', width: 100, hidden: common.fieldVisible('EntryBusiness') },
+                        { name: 'entryType', index: 'entryType', width: 100, hidden: common.fieldVisible('EntryType') },
+                        { name: 'entryAmount', index: 'entryAmount', width: 100, hidden: common.fieldVisible('EntryAmount') },
+                    ],
+                    styleUI: 'Bootstrap',
+                    prmNames: { search: "search" },
+                    pager: pager_id,
+                    viewrecords: true,
+                    height: "100%",
+                    rowNum: 5
+                });
+            }
+        };
+        
+        JucheapGrid.Load(config);
 
-    $("#btnSearch").bind("click", searchData);
-    $("#table_list").setGridHeight($(window).height() * 0.7);
-    //冻结列
-    $("#table_list").jqGrid('setFrozenColumns');
-    $(".frozen-div").css("top", "0px");
-    $(".frozen-bdiv").css("top", "38.5px");
-});
+        $("#btnSearch").bind("click", searchData);
+        $("#table_list").setGridHeight($(window).height() * 0.7);
+        //冻结列
+        $("#table_list").jqGrid('setFrozenColumns');
+        $(".frozen-div").css("top", "0px");
+        $(".frozen-bdiv").css("top", "38.5px");
+
+
+    });
+}

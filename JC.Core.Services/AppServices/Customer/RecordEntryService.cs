@@ -55,20 +55,20 @@ namespace JC.Core.Services.AppServices.Customer
                                   EntryCarNum = grp.Count(t => t.EntryAmount != 0).ToString(),
                               };
 
-            var result =await (from s in query_ServiceFeeRecords
-                          join b in query_BasicInformation on s.BasicInformationId equals b.Id
-                          where (!s.IsDeleted && !b.IsDeleted)
-                          select new
-                          {
-                              s.CostomerUnit,
-                              s.Id,
-                              s.CostType,
-                              b.CostomerType,
-                              s.EntryBusiness,
-                          }).ToListAsync();
+            var result = await (from s in query_ServiceFeeRecords
+                                join b in query_BasicInformation on s.BasicInformationId equals b.Id
+                                where (!s.IsDeleted && !b.IsDeleted)
+                                select new
+                                {
+                                    s.CostomerUnit,
+                                    s.Id,
+                                    s.CostType,
+                                    b.CostomerType,
+                                    s.EntryBusiness,
+                                }).ToListAsync();
 
             //先按创建时间降序排序，然后根据客户分组，相同的组，只取第一条数据，这样就起到了按客户去重的效果
-            var resultList = result.OrderByDescending(x=>x.CostomerUnit).GroupBy(x => x.CostomerUnit).Select(g => g.First());
+            var resultList = result.OrderByDescending(x => x.CostomerUnit).GroupBy(x => x.CostomerUnit).Select(g => g.First());
 
             var query = (from r in resultList
                          join t in query_Total on r.CostomerUnit equals t.CostomerUnit
@@ -122,45 +122,30 @@ namespace JC.Core.Services.AppServices.Customer
             IQueryable<ServiceFeeRecordsEntity> query_ServiceFeeRecords = QueryServiceFeeRecords(filters);
             IQueryable<BasicInformationEntity> query_BasicInformation = QueryBasicInformation(filters);
 
-            var result =await (from s in query_ServiceFeeRecords
-                               join b in query_BasicInformation on s.BasicInformationId equals b.Id
-                               where (!s.IsDeleted && !b.IsDeleted)
-                               select new
-                               {
-                                   s.Id,
-                                   s.CostomerUnit,
-                                   b.CostomerType,
-                                   s.CarNum,
-                                   s.TerminalID,
-                                   s.EntryType,
-                                   s.EntryAmount,
-                                   s.EntryDate,
-                                   s.EntryBusiness,
-                                   s.CostType
-                               }).ToListAsync();
+            var data = await query_ServiceFeeRecords.OrderByDescending(s => s.CreateDateTime)
+                    .Select(s => new RecordEntryPselectDto
+                    {
+                        Id = s.Id,
+                        CostomerUnit = s.CostomerUnit,
+                        CarNum = s.CarNum,
+                        TerminalID = s.TerminalID,
+                        EntryType = s.EntryType,
+                        EntryAmount = s.EntryAmount,
+                        EntryDate = s.EntryDate,
+                        EntryBusiness = s.EntryBusiness,
+                        BasicInformationId = s.BasicInformationId,
+                        CostType = s.CostType
+                    }).PagingAsync(filters.page, filters.rows);
 
-            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
-
-            IEnumerable<RecordEntryPselectDto> queryList = null;
-
-            queryList = result.Select(x => new RecordEntryPselectDto
+            foreach (var serviceFeeRecords in data.rows)
             {
-                Id = x.Id,
-                CostomerUnit = x.CostomerUnit,
-                CustomerType = x.CostomerType,
-                CarNum=x.CarNum,
-                TerminalID=x.TerminalID,
-                EntryType=x.EntryType,
-                EntryAmount=x.EntryAmount,
-                EntryDate=x.EntryDate,
-                EntryBusiness=x.EntryBusiness,
-                CostType = x.CostType,
-            }).Skip(skip).Take(filters.rows).ToList();
+                serviceFeeRecords.CustomerType = query_BasicInformation.Where(b => b.Id == serviceFeeRecords.BasicInformationId).Select(x => x.CarType).Join("") ?? "";
+            }
 
             return new PagedResult<RecordEntryPselectDto>
             {
-                rows = queryList.ToList(),
-                records = result.Count(),
+                rows = data.rows,
+                records = query_ServiceFeeRecords.Count(),
                 page = filters.page,
                 pagesize = filters.rows
             };
@@ -200,8 +185,26 @@ namespace JC.Core.Services.AppServices.Customer
                                                s.EntryAmount,
                                                s.Id,
                                                s.Updater,
-                                               s.UpdateTime
+                                               s.UpdateTime,
+                                               b.CostomerType
                                            });
+
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.CustomerType.IsNotBlank())
+            {
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.CostomerType.Contains(filters.CustomerType));
+            }
+            if (filters.StartEntryDate != null)
+            {
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.EntryDate.Value >= filters.StartEntryDate);
+            }
+            if (filters.EndEntryDate != null)
+            {
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.EntryDate.Value <= filters.EndEntryDate);
+            }
             var query_ServiceFeeRecordsList = await query_ServiceFeeRecords.ToListAsync();
 
             var commissionList = await _context.Commission.Where(x => !x.IsDeleted).ToListAsync();
@@ -254,7 +257,7 @@ namespace JC.Core.Services.AppServices.Customer
         }
 
         /// <summary>
-        /// 查询过滤
+        /// 服务费收款记录表查询过滤
         /// </summary>
         /// <param name="filters">过滤类</param>
         /// <returns></returns>
@@ -277,7 +280,7 @@ namespace JC.Core.Services.AppServices.Customer
             return query_ServiceFeeRecords;
         }
         /// <summary>
-        /// 查询过滤
+        /// 基础资料表查询过滤
         /// </summary>
         /// <param name="filters">过滤类</param>
         /// <returns></returns>
