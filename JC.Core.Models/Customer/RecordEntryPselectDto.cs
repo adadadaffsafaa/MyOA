@@ -72,6 +72,12 @@ namespace JC.Core.Models.Customer
         public String Id { get; set; }
 
         /// <summary>
+        /// 基础资料id
+        /// </summary>
+        [Display(Name = "基础资料id")]
+        public String BasicInformationId { get; set; }
+
+        /// <summary>
         /// 是否删除
         /// </summary>
         [Display(Name = "是否删除")]
