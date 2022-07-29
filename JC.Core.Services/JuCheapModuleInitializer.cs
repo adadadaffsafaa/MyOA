@@ -24,6 +24,7 @@ using JC.Core.Models.FinanceOtherTask;
 using JC.Core.Data.Entity.OtherTasks;
 using JC.Core.Models.RoutineTask;
 using JC.Core.Models.Customer;
+using JC.Core.Data.Entity.Customer;
 
 namespace JC.CoreServices
 {
@@ -325,6 +326,7 @@ namespace JC.CoreServices
             //入账记录查询
             config.CreateMap<InstallPaymentEntity, RecordEntryDto>().ReverseMap();
             config.CreateMap<InstallPaymentEntity, RecordEntryDetailedDto>().ReverseMap();
+            config.CreateMap<RecordEntryIndustryEntity, RecordEntryIndustryDto>().ReverseMap();
         }
     }
 }

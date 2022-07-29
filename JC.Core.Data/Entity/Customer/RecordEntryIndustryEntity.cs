@@ -1,0 +1,72 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JC.Core.Data.Entity.Customer
+{
+    /// <summary>
+    /// 入账记录查询行业表
+    /// </summary>
+    [Description("入账记录查询行业表")]
+    public class RecordEntryIndustryEntity
+    {
+
+        /// <summary>
+        /// 主键
+        /// </summary>
+        [Description("主键")]
+        public string Id { get; set; }
+
+        /// <summary>
+        /// 创建日期
+        /// </summary>
+        [Description("创建日期")]
+        public DateTime CreateDateTime { get; set; }
+
+        /// <summary>
+        /// 客户全称
+        /// </summary>
+        [Description("客户全称")]
+        public string CostomerUnit { get; set; }
+
+        /// <summary>
+        /// 车辆总数
+        /// </summary>
+        [Description("车辆总数")]
+        public string CarSum { get; set; }
+
+        /// <summary>
+        /// 入账车辆数
+        /// </summary>
+        [Description("入账车辆数")]
+        public string EntryCarNum { get; set; }
+
+        /// <summary>
+        /// 入账总金额
+        /// </summary>
+        [Description("入账总金额")]
+        public decimal? EntryAmounts { get; set; }
+
+        /// <summary>
+        /// 客户类型
+        /// </summary>
+        [Description("客户类型")]
+        public string CustomerType { get; set; }
+
+        /// <summary>
+        /// 入账业务员
+        /// </summary>
+        [Description("入账业务员")]
+        public string EntryBusiness { get; set; }
+
+        /// <summary>
+        /// 费用类型
+        /// </summary>
+        [Description("费用类型")]
+        public string CostType { get; set; }
+
+    }
+}

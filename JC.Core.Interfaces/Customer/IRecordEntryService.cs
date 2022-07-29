@@ -13,7 +13,7 @@ namespace JC.Core.Interfaces.Customer
         /// 按客户分页搜索
         /// </summary>
         /// <returns></returns>
-        Task<PagedResult<RecordEntryDto>> CustomerSearchAsync(RecordEntryFilters filters);
+        Task<PagedResult<RecordEntryIndustryDto>> CustomerSearchAsync(RecordEntryFilters filters);
 
         /// <summary>
         /// 按车辆分页搜索
@@ -26,6 +26,18 @@ namespace JC.Core.Interfaces.Customer
         /// </summary>
         /// <returns></returns>
         Task<PagedResult<RecordEntryDetailedDto>> FindAsync(VehicleDetailedFilters filters);
+
+        /// <summary>
+        /// 各类模块数量
+        /// </summary>
+        /// <returns></returns>
+        Task<string> TruckCategoryCount();
+
+        /// <summary>
+        /// 定时存储行业客户统计数据
+        /// </summary>
+        /// <returns></returns>
+        Task<bool> CustomerStat_XJData();
 
     }
 }

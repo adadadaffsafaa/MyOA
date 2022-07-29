@@ -47,6 +47,19 @@ function searchData() {
     var json = filterJson();
     XPage.Search(json);
 }
+// 行业
+function searchIselect() {
+    $("#Filter").val("");
+    var json = filterJson();
+    XPage.Search(json);
+}
+
+// 个人货车
+function searchPselect() {
+    $("#Filter").val("0");
+    var json = filterJson();
+    XPage.Search(json);
+}
 
 function filterJson() {
     return {
@@ -54,9 +67,11 @@ function filterJson() {
         CustomerType: $("#CustomerTypeName").val(),
         StartEntryDate: $("#StartEntryDate").val(),
         EndEntryDate: $("#EndEntryDate").val(),
+        Filter: $("#Filter").val(),
     };
 }
 
+//Iselectbol为true显示行业的列表头，反之Pselectbol为true显示个人货车的列表头
 var url = '/RecordEntry/GetListWithPager';
 var Iselectbol = false;
 var Pselectbol = true;
@@ -64,6 +79,10 @@ filter(url, Iselectbol, Pselectbol);
 
 $("#Iselect").click(function () {
     $("#demo").show();//控制单选框的显示与隐藏
+    $("#Customer").prop("checked", true);//切换单选框的状态
+    $("#Vehicle").prop("checked", false);
+    $('.text input').val('');//清空输入框的值
+    $('.text select').val(null).trigger("change");//清除下拉框选中的值
      url = '/RecordEntry/GetListWithPager';
      Iselectbol = false;
      Pselectbol = true;
@@ -72,6 +91,8 @@ $("#Iselect").click(function () {
 
 $("#Pselect").click(function () {
     $("#demo").hide();
+    $('.text input').val('');//清空输入框的值
+    $('.text select').val(null).trigger("change");//清除下拉框选中的值
      url = '/RecordEntry/GetListVehicle';
      Iselectbol = true;
      Pselectbol = false;
@@ -79,6 +100,8 @@ $("#Pselect").click(function () {
 });
 
 $("#Customer").click(function () {
+    $('.text input').val('');//清空输入框的值
+    $('.text select').val(null).trigger("change");//清除下拉框选中的值
     url = '/RecordEntry/GetListWithPager';
     Iselectbol = false;
     Pselectbol = true;
@@ -86,6 +109,8 @@ $("#Customer").click(function () {
 });
 
 $("#Vehicle").click(function () {
+    $('.text input').val('');//清空输入框的值
+    $('.text select').val(null).trigger("change");//清除下拉框选中的值
     url = '/RecordEntry/GetListVehicle';
     Iselectbol = true;
     Pselectbol = false;
@@ -97,9 +122,11 @@ function filter(url, Iselectbol, Pselectbol) {
     //强制清除容器的html,这个标签在渲染表格后由jqgrid创建的表格最外层标签
     $("#gbox_table_list").remove();
     //重新创建标签
-    $("body").append('<table id="table_list"></table><div id="pager_list"></div>');
+    $("#jqGrid_wrapper").append('<table id="table_list"></table><div id="pager_list"></div>');
 
+   
     $(document).ready(function () {
+        
        
         var config = {
             title: '列表',
@@ -169,6 +196,8 @@ function filter(url, Iselectbol, Pselectbol) {
         
         JucheapGrid.Load(config);
 
+        $("#Iselect").bind("click", searchIselect);
+        $("#Pselect").bind("click", searchPselect);
         $("#btnSearch").bind("click", searchData);
         $("#table_list").setGridHeight($(window).height() * 0.7);
         //冻结列

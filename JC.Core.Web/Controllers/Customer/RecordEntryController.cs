@@ -92,6 +92,14 @@ namespace JC.Core.Web.Controllers.Customer
             return Json(entity);
         }
 
-
+        /// <summary>
+        /// 各类模块数量
+        /// </summary>
+        /// <returns></returns>
+        public async Task<IActionResult> FollowStates()
+        {
+            var carNum = await _RecordEntryService.TruckCategoryCount();
+            return Json(carNum);
+        }
     }
 }

@@ -32,6 +32,7 @@ using JC.Core.Data.Entity.Finance;
 using JC.Core.Data.Entity.OtherTasks;
 using log4net;
 using JC.Core.Infrastructure.Utilities;
+using JC.Core.Data.Entity.Customer;
 
 namespace JC.Core.Data
 {
@@ -660,6 +661,11 @@ namespace JC.Core.Data
         /// 实体类--个人货车跟进记录表
         /// </summary>
         public DbSet<PrivateTruckChangeContentEntity> PrivateTruckChangeContent { get; set; }
+
+        /// <summary>
+        /// 实体类--入账记录查询行业表
+        /// </summary>
+        public DbSet<RecordEntryIndustryEntity> RecordEntryIndustry{ get; set; }
 
         #endregion
     }
