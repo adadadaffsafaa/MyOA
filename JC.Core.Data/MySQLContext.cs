@@ -667,6 +667,11 @@ namespace JC.Core.Data
         /// </summary>
         public DbSet<RecordEntryIndustryEntity> RecordEntryIndustry{ get; set; }
 
+        /// <summary>
+        /// 实体类--入账记录查询基础表
+        /// </summary>
+        public DbSet<RecordEntryFoundationEntity> RecordEntryFoundation { get; set; }
+
         #endregion
     }
 }

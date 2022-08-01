@@ -83,8 +83,8 @@ namespace JC.Core.Web.Controllers.Customer
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        /// [IgnoreRightFilter]
-        [Description("入账查询控制器-查看车辆明细页面")]
+        [IgnoreRightFilter]
+        [Description("入账记录查询控制器-查看车辆明细页面")]
         public async Task<IActionResult> Detailed(VehicleDetailedFilters filters)
         {
             var entity = await _RecordEntryService.FindAsync(filters).ConfigureAwait(false);
@@ -96,7 +96,9 @@ namespace JC.Core.Web.Controllers.Customer
         /// 各类模块数量
         /// </summary>
         /// <returns></returns>
-        public async Task<IActionResult> FollowStates()
+        [IgnoreRightFilter]
+        [Description("入账记录查询控制器-查看模块数量")]
+        public async Task<IActionResult> Quantity()
         {
             var carNum = await _RecordEntryService.TruckCategoryCount();
             return Json(carNum);

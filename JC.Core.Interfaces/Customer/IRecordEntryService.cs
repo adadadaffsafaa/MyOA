@@ -39,5 +39,11 @@ namespace JC.Core.Interfaces.Customer
         /// <returns></returns>
         Task<bool> CustomerStat_XJData();
 
+        /// <summary>
+        /// 定时存储基础数据
+        /// </summary>
+        /// <returns></returns>
+        Task<bool> DoundationDataAsync_XJData();
+
     }
 }

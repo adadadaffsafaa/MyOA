@@ -78,6 +78,7 @@ var Pselectbol = true;
 filter(url, Iselectbol, Pselectbol);
 
 $("#Iselect").click(function () {
+    
     $("#demo").show();//控制单选框的显示与隐藏
     $("#Customer").prop("checked", true);//切换单选框的状态
     $("#Vehicle").prop("checked", false);
@@ -87,6 +88,8 @@ $("#Iselect").click(function () {
      Iselectbol = false;
      Pselectbol = true;
     filter(url, Iselectbol, Pselectbol);
+
+   
 });
 
 $("#Pselect").click(function () {
@@ -124,10 +127,20 @@ function filter(url, Iselectbol, Pselectbol) {
     //重新创建标签
     $("#jqGrid_wrapper").append('<table id="table_list"></table><div id="pager_list"></div>');
 
-   
     $(document).ready(function () {
-        
-       
+
+        $.ajax({
+            url: "/RecordEntry/Quantity",    //请求的url地址
+            dataType: "json",   //返回格式为json
+            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+            type: "GET",   //请求方式
+            success: function (req) {
+                var arr = req.split(";");
+                $("#fontIselect").text(arr[0]);
+                $("#fontPselect").text(arr[1]);
+            },
+        });
+
         var config = {
             title: '列表',
             shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略

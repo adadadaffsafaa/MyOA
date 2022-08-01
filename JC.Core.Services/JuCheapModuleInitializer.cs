@@ -326,7 +326,13 @@ namespace JC.CoreServices
             //入账记录查询
             config.CreateMap<InstallPaymentEntity, RecordEntryDto>().ReverseMap();
             config.CreateMap<InstallPaymentEntity, RecordEntryDetailedDto>().ReverseMap();
+            
+            //入账记录查询行业表
             config.CreateMap<RecordEntryIndustryEntity, RecordEntryIndustryDto>().ReverseMap();
+
+            //入账记录查询基础表
+            config.CreateMap<RecordEntryFoundationEntity, RecordEntryFoundationDto>().ReverseMap();
+
         }
     }
 }
