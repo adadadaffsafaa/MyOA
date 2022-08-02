@@ -72,7 +72,7 @@ namespace JC.Core.Services.AppServices.Customer
                               {
                                   CarSum = grp.Count().ToString(),
                                   grp.Key.CostomerUnit,
-                                  EntryAmounts=grp.Count(x => x.EntryAmount != 0),
+                                  EntryAmounts=grp.Sum(t=>t.EntryAmount),
                                   EntryCarNum = grp.Count(t => t.EntryAmount != 0).ToString(),
                               };
 
