@@ -84,6 +84,8 @@ $("#Iselect").click(function () {
     $("#Vehicle").prop("checked", false);
     $('.text input').val('');//清空输入框的值
     $('.text select').val(null).trigger("change");//清除下拉框选中的值
+    document.getElementById('Iselect').style.backgroundColor = '#3aa0ff'; //修改按钮颜色
+    document.getElementById('Pselect').style.backgroundColor = '#f7f7f7';
      url = '/RecordEntry/GetListWithPager';
      Iselectbol = false;
      Pselectbol = true;
@@ -96,6 +98,8 @@ $("#Pselect").click(function () {
     $("#demo").hide();
     $('.text input').val('');//清空输入框的值
     $('.text select').val(null).trigger("change");//清除下拉框选中的值
+    document.getElementById('Pselect').style.backgroundColor = '#3aa0ff'; //修改按钮颜色
+    document.getElementById('Iselect').style.backgroundColor = '#f7f7f7';
      url = '/RecordEntry/GetListVehicle';
      Iselectbol = true;
      Pselectbol = false;
