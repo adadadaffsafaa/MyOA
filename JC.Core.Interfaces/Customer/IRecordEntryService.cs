@@ -31,7 +31,7 @@ namespace JC.Core.Interfaces.Customer
         /// 各类模块数量
         /// </summary>
         /// <returns></returns>
-        Task<string> TruckCategoryCount();
+        Task<string> TruckCategoryCount(RecordEntryFilters filters);
 
         /// <summary>
         /// 定时存储行业客户统计数据

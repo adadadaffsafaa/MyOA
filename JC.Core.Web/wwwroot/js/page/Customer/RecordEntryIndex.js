@@ -120,17 +120,50 @@ $("#Vehicle").click(function () {
     filter(url, Iselectbol, Pselectbol);
 });
 
+//判断搜索按钮是否点击，点击就重新统计模块的数量
+$("#btnSearch").click(function () {
+    filterQuantity();
+});
+
+//统计模块数量方法
+function filterQuantity() {
+    
+    var Unit = $("#CostomerUnit").val();  // (4)拿到搜索框的值
+    var Type = $("#CustomerTypeName").val();
+    var StartDate = $("#StartEntryDate").val();
+    var EndDate = $("#EndEntryDate").val();
+
+    $.ajax({
+
+        url: "/RecordEntry/Quantity?CostomerUnit=" + Unit + "&CustomerType=" + Type + "&StartEntryDate=" + StartDate + "&EndEntryDate=" + EndDate,    //请求的url地址
+        dataType: "json",   //返回格式为json
+        async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+        type: "GET",   //请求方式
+        success: function (req) {
+            var arr = req.split(";");
+            $("#fontIselect").text(arr[0]);
+            $("#fontPselect").text(arr[1]);
+        },
+    });
+   
+}
+
 function filter(url, Iselectbol, Pselectbol) {
 
     //强制清除容器的html,这个标签在渲染表格后由jqgrid创建的表格最外层标签
     $("#gbox_table_list").remove();
     //重新创建标签
     $("#jqGrid_wrapper").append('<table id="table_list"></table><div id="pager_list"></div>');
-
+    
     $(document).ready(function () {
+        var Unit = $("#CostomerUnit").val();  // (4)拿到搜索框的值
+        var Type = $("#CustomerTypeName").val();
+        var StartDate = $("#StartEntryDate").val();
+        var EndDate = $("#EndEntryDate").val();
 
         $.ajax({
-            url: "/RecordEntry/Quantity",    //请求的url地址
+
+            url: "/RecordEntry/Quantity?CostomerUnit=" + Unit + "&CustomerType=" + Type + "&StartEntryDate=" + StartDate + "&EndEntryDate=" + EndDate,    //请求的url地址
             dataType: "json",   //返回格式为json
             async: true,//请求是否异步，默认为异步，这也是ajax重要特性
             type: "GET",   //请求方式

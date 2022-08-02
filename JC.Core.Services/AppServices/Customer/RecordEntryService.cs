@@ -43,6 +43,20 @@ namespace JC.Core.Services.AppServices.Customer
 
             //查询入账记录查询基础数据
             var query_RecordEntryFoundation = _context.RecordEntryFoundation.Where(item => item.Id != null);
+            
+            //查询入账记录查询行业表数据
+            var query_RecordEntryIndustry = _context.RecordEntryIndustry.Where(item => item.Id != null);
+
+           //对基础数据跟行业表数据进行过滤
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                query_RecordEntryIndustry = query_RecordEntryIndustry.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.CustomerType.IsNotBlank())
+            {
+                query_RecordEntryIndustry = query_RecordEntryIndustry.Where(x => x.CustomerType.Contains(filters.CustomerType));
+                query_RecordEntryFoundation = query_RecordEntryFoundation.Where(x => x.CustomerType.Contains(filters.CustomerType));
+            }
             if (filters.StartEntryDate != null)
             {
                 query_RecordEntryFoundation = query_RecordEntryFoundation.Where(x => x.EntryDate >= filters.StartEntryDate);
@@ -51,6 +65,7 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 query_RecordEntryFoundation = query_RecordEntryFoundation.Where(x => x.EntryDate <= filters.EndEntryDate);
             }
+            //对过滤后的数据进行分组，得到车辆总数，入账车辆数，入账总金额
             var query_Total = from r in query_RecordEntryFoundation
                               group r by new { r.CostomerUnit } into grp
                               select new
@@ -61,21 +76,11 @@ namespace JC.Core.Services.AppServices.Customer
                                   EntryCarNum = grp.Count(t => t.EntryAmount != 0).ToString(),
                               };
 
-            //查询入账记录查询行业表数据
-            var query_RecordEntryIndustry = _context.RecordEntryIndustry.Where(item => item.Id != null);
-
-            if (filters.CostomerUnit.IsNotBlank())
-            {
-                query_RecordEntryIndustry = query_RecordEntryIndustry.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
-            }
-            if (filters.CustomerType.IsNotBlank())
-            {
-                query_RecordEntryIndustry = query_RecordEntryIndustry.Where(x => x.CustomerType.Contains(filters.CustomerType));
-            }
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
             IEnumerable<RecordEntryIndustryDto> queryList = null;
 
+            //将过滤后的行业表数据跟分组后的基础数据根据客户名称进行联查
             var query = from r in query_RecordEntryIndustry
                         join t in query_Total on r.CostomerUnit equals t.CostomerUnit
                         select new
@@ -91,7 +96,7 @@ namespace JC.Core.Services.AppServices.Customer
                         };
 
             //分页搜索，一次赋值十五条
-            queryList = query.Select(x => new RecordEntryIndustryDto
+            queryList =await query.Select(x => new RecordEntryIndustryDto
             {
                 Id = x.Id,
                 CostomerUnit = x.CostomerUnit,
@@ -101,7 +106,7 @@ namespace JC.Core.Services.AppServices.Customer
                 EntryAmounts = x.EntryAmounts,
                 EntryCarNum = x.EntryCarNum,
                 CarSum =x.CarSum,
-            }).Skip(skip).Take(filters.rows).ToList();
+            }).Skip(skip).Take(filters.rows).ToListAsync();
 
             return new PagedResult<RecordEntryIndustryDto>
             {
@@ -126,6 +131,7 @@ namespace JC.Core.Services.AppServices.Customer
             //查询入账记录查询基础数据
             var query_RecordEntryFoundation = _context.RecordEntryFoundation.Where(item => item.Id != null);
            
+            //对数据进行过滤
             if (filters.CostomerUnit.IsNotBlank())
             {
                 query_RecordEntryFoundation = query_RecordEntryFoundation.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
@@ -146,7 +152,7 @@ namespace JC.Core.Services.AppServices.Customer
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
             IEnumerable<RecordEntryPselectDto> queryList = null;
-            queryList = query_RecordEntryFoundation.Select(s => new RecordEntryPselectDto
+            queryList =await query_RecordEntryFoundation.Select(s => new RecordEntryPselectDto
             {
                 Id = s.Id,
                 CostomerUnit = s.CostomerUnit,
@@ -158,7 +164,7 @@ namespace JC.Core.Services.AppServices.Customer
                 EntryBusiness = s.EntryBusiness,
                 CostType = s.CostType,
                 CustomerType = s.CustomerType,
-            }).Skip(skip).Take(filters.rows).ToList();
+            }).Skip(skip).Take(filters.rows).ToListAsync();
 
             return new PagedResult<RecordEntryPselectDto>
             {
@@ -212,7 +218,7 @@ namespace JC.Core.Services.AppServices.Customer
 
             IEnumerable<RecordEntryDetailedDto> queryList = null;
 
-            queryList = query_RecordEntryFoundation.Select(x => new RecordEntryDetailedDto
+            queryList =await query_RecordEntryFoundation.Select(x => new RecordEntryDetailedDto
             {
                 Id = x.Id,
                 CarNum = x.CarNum,
@@ -224,7 +230,7 @@ namespace JC.Core.Services.AppServices.Customer
                 EntryBusiness = x.EntryBusiness,
                 EntryDate = x.EntryDate,
                 EntryAmount = x.EntryAmount,
-            }).Skip(skip).Take(filters.rows).ToList();
+            }).Skip(skip).Take(filters.rows).ToListAsync();
 
             return new PagedResult<RecordEntryDetailedDto>
             {
@@ -239,16 +245,53 @@ namespace JC.Core.Services.AppServices.Customer
         /// 各类模块状态数量
         /// </summary>
         /// <returns></returns>
-        public async Task<string> TruckCategoryCount()
+        public async Task<string> TruckCategoryCount(RecordEntryFilters filters)
         {
 
             //查询入账记录查询行业表数据
-            var query_RecordEntryIndustry = await _context.RecordEntryIndustry.Where(item => item.Id != null).ToListAsync();
+            var query_RecordEntryIndustry =  _context.RecordEntryIndustry.Where(item => item.Id != null);
             //查询入账记录查询基础数据
-            var query_RecordEntryFoundation =await _context.RecordEntryFoundation.Where(item => item.Id != null).ToListAsync();
+            var query_RecordEntryFoundation = _context.RecordEntryFoundation.Where(item => item.Id != null);
+            //对数据进行过滤处理
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                query_RecordEntryIndustry = query_RecordEntryIndustry.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+                query_RecordEntryFoundation = query_RecordEntryFoundation.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
 
-            var IselectCount = query_RecordEntryIndustry.Count;
-            var PselectCount = query_RecordEntryFoundation.Count;
+            }
+            if (filters.CustomerType.IsNotBlank())
+            {
+                query_RecordEntryIndustry = query_RecordEntryIndustry.Where(x => x.CustomerType.Contains(filters.CustomerType));
+                query_RecordEntryFoundation = query_RecordEntryFoundation.Where(x => x.CustomerType.Contains(filters.CustomerType));
+            }
+            if (filters.StartEntryDate != null)
+            {
+                query_RecordEntryFoundation = query_RecordEntryFoundation.Where(x => x.EntryDate >= filters.StartEntryDate);
+            }
+            if (filters.EndEntryDate != null)
+            {
+                query_RecordEntryFoundation = query_RecordEntryFoundation.Where(x => x.EntryDate <= filters.EndEntryDate);
+            }
+            //将过滤后的基础数据进行分组
+            var query_Total = from r in query_RecordEntryFoundation
+                              group r by new { r.CostomerUnit } into grp
+                              select new
+                              {
+                                  grp.Key.CostomerUnit,
+                              };
+            //分组后的基础数据跟行业表数据进行联查，为了对行业表数据进行入账时间的过滤
+            var query = from r in query_RecordEntryIndustry
+                        join t in query_Total on r.CostomerUnit equals t.CostomerUnit
+                        select new
+                        {
+                            r.Id,
+                            r.CostomerUnit,
+                        };
+            var query_IndustryList = await query.ToListAsync();
+            var query_FoundationList = await query_RecordEntryFoundation.ToListAsync();
+
+            var IselectCount = query_IndustryList.Count;
+            var PselectCount = query_FoundationList.Count;
 
             return IselectCount.ToString() + ";" + PselectCount.ToString() ;
         }

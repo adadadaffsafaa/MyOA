@@ -98,9 +98,9 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("入账记录查询控制器-查看模块数量")]
-        public async Task<IActionResult> Quantity()
+        public async Task<IActionResult> Quantity(RecordEntryFilters filters)
         {
-            var carNum = await _RecordEntryService.TruckCategoryCount();
+            var carNum = await _RecordEntryService.TruckCategoryCount(filters);
             return Json(carNum);
         }
     }
