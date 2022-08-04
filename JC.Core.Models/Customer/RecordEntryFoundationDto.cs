@@ -93,5 +93,11 @@ namespace JC.Core.Models.Customer
         [Display(Name = "下次回款时间")]
         public DateTime? NextTimePayDate { get; set; }
 
+        /// <summary>
+        /// 所属业务员id
+        /// </summary>
+        [Display(Name = "所属业务员id")]
+        public String BelongingBusinessId { get; set; }
+
     }
 }

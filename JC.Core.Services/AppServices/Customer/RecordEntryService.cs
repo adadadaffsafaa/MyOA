@@ -41,13 +41,29 @@ namespace JC.Core.Services.AppServices.Customer
             if (filters == null)
                 return new PagedResult<RecordEntryIndustryDto>(1, 0);
 
-            //查询入账记录查询基础数据
-            var query_RecordEntryFoundation = _context.RecordEntryFoundation.Where(item => item.Id != null);
-            
-            //查询入账记录查询行业表数据
-            var query_RecordEntryIndustry = _context.RecordEntryIndustry.Where(item => item.Id != null);
+            IQueryable<RecordEntryFoundationEntity> query_RecordEntryFoundation ;
+            IQueryable<RecordEntryIndustryEntity> query_RecordEntryIndustry ;
 
-           //对基础数据跟行业表数据进行过滤
+            //判断所属业务员id数组是否为空（为空说明没有分组）
+            if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
+            {
+                //查询入账记录查询基础数据
+                 query_RecordEntryFoundation = _context.RecordEntryFoundation.Where(item => item.Id!=null);
+
+                //查询入账记录查询行业表数据
+                 query_RecordEntryIndustry = _context.RecordEntryIndustry.Where(item => item.Id != null);
+            }
+            //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
+            else
+            {
+                //查询入账记录查询基础数据
+                 query_RecordEntryFoundation = _context.RecordEntryFoundation.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
+
+                //查询入账记录查询行业表数据
+                 query_RecordEntryIndustry = _context.RecordEntryIndustry.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
+            }
+
+            //对基础数据跟行业表数据进行过滤
             if (filters.CostomerUnit.IsNotBlank())
             {
                 query_RecordEntryIndustry = query_RecordEntryIndustry.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
@@ -128,9 +144,21 @@ namespace JC.Core.Services.AppServices.Customer
             if (filters == null)
                 return new PagedResult<RecordEntryPselectDto>(1, 0);
 
-            //查询入账记录查询基础数据
-            var query_RecordEntryFoundation = _context.RecordEntryFoundation.Where(item => item.Id != null);
-           
+            IQueryable<RecordEntryFoundationEntity> query_RecordEntryFoundation;
+
+            //判断所属业务员id数组是否为空（为空说明没有分组）
+            if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
+            {
+                //查询入账记录查询基础数据
+                query_RecordEntryFoundation = _context.RecordEntryFoundation.Where(item => item.Id!=null);
+
+            }
+            //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
+            else
+            {
+                //查询入账记录查询基础数据
+                query_RecordEntryFoundation = _context.RecordEntryFoundation.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
+            }
             //对数据进行过滤
             if (filters.CostomerUnit.IsNotBlank())
             {
@@ -247,11 +275,28 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public async Task<string> TruckCategoryCount(RecordEntryFilters filters)
         {
+            IQueryable<RecordEntryFoundationEntity> query_RecordEntryFoundation;
+            IQueryable<RecordEntryIndustryEntity> query_RecordEntryIndustry;
 
-            //查询入账记录查询行业表数据
-            var query_RecordEntryIndustry =  _context.RecordEntryIndustry.Where(item => item.Id != null);
-            //查询入账记录查询基础数据
-            var query_RecordEntryFoundation = _context.RecordEntryFoundation.Where(item => item.Id != null);
+            //判断所属业务员id数组是否为空（为空说明没有分组）
+            if (filters.BelongingBusinessIdArray==null||filters.BelongingBusinessIdArray.Length == 0)
+            {
+                //查询入账记录查询基础数据
+                query_RecordEntryFoundation = _context.RecordEntryFoundation.Where(item => item.Id != null);
+
+                //查询入账记录查询行业表数据
+                query_RecordEntryIndustry = _context.RecordEntryIndustry.Where(item => item.Id != null);
+            }
+            //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
+            else
+            {
+                //查询入账记录查询基础数据
+                query_RecordEntryFoundation = _context.RecordEntryFoundation.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
+
+                //查询入账记录查询行业表数据
+                query_RecordEntryIndustry = _context.RecordEntryIndustry.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
+            }
+
             //对数据进行过滤处理
             if (filters.CostomerUnit.IsNotBlank())
             {
@@ -309,14 +354,15 @@ namespace JC.Core.Services.AppServices.Customer
                                        where !i.IsDeleted && !a.IsDeleted && !b.IsDeleted
                                        select new
                                        {
-                                           CostomerUnit = i.CostomerUnit,
-                                           Id = i.Id,
-                                           CostType = i.CostType,
-                                           EntryBusiness = i.EntryBusiness,
-                                           EntryAmount = i.EntryAmount,
-                                           CustomerType = b.CostomerType,
-                                           EntryDate = i.EntryDate,
-                                           IsDeleted = i.IsDeleted,
+                                           i.CostomerUnit,
+                                           i.Id,
+                                           i.CostType,
+                                           i.EntryBusiness,
+                                           i.EntryAmount,
+                                           b.CostomerType,
+                                           i.EntryDate,
+                                           i.IsDeleted,
+                                           b.BelongingBusinessId,
                                        };
 
             //查询服务收款表的基础字段
@@ -325,14 +371,15 @@ namespace JC.Core.Services.AppServices.Customer
                                           where !s.IsDeleted && !b.IsDeleted
                                           select new
                                           {
-                                              CostomerUnit = s.CostomerUnit,
-                                              Id = s.Id,
-                                              CostType = s.CostType,
-                                              EntryBusiness = s.EntryBusiness,
-                                              EntryAmount = s.EntryAmount,
-                                              CustomerType = b.CostomerType,
-                                              EntryDate = s.EntryDate,
-                                              IsDeleted = s.IsDeleted,
+                                              s.CostomerUnit,
+                                              s.Id,
+                                              s.CostType,
+                                              s.EntryBusiness,
+                                              s.EntryAmount,
+                                              b.CostomerType,
+                                              s.EntryDate,
+                                              s.IsDeleted,
+                                              b.BelongingBusinessId,
                                           };
 
             //查询服务费表统计的字段
@@ -375,8 +422,9 @@ namespace JC.Core.Services.AppServices.Customer
                                     r.CostomerUnit,
                                     r.Id,
                                     r.CostType,
-                                    r.CustomerType,
+                                    r.CostomerType,
                                     r.EntryBusiness,
+                                    r.BelongingBusinessId,
                                 }).ToList();
 
             //将RecordEntryIndustry表里的数据清空
@@ -393,9 +441,10 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 Id = x.Id,
                 CostomerUnit = x.CostomerUnit,
-                CustomerType = x.CustomerType,
+                CustomerType = x.CostomerType,
                 CostType = x.CostType,
                 EntryBusiness = x.EntryBusiness,
+                BelongingBusinessId = x.BelongingBusinessId,
                 CreateDateTime = DateTime.Now,
             })).ToList();
             foreach (var item in addList)
@@ -425,6 +474,7 @@ namespace JC.Core.Services.AppServices.Customer
                                             i.CostomerUnit,
                                             i.EntryAmount,
                                             b.CostomerType,
+                                            b.BelongingBusinessId,
                                             i.CreateDateTime,
                                             i.CostType,
                                             i.EntryBusiness,
@@ -444,6 +494,7 @@ namespace JC.Core.Services.AppServices.Customer
                                                s.EntryDate,
                                                s.CostomerUnit,
                                                s.EntryAmount,
+                                               b.BelongingBusinessId,
                                                b.CostomerType,
                                                s.CreateDateTime,
                                                s.CostType,
@@ -481,6 +532,7 @@ namespace JC.Core.Services.AppServices.Customer
                                s.EntryType,
                                s.SelfMadeNumber,
                                s.NextTimePayDate,
+                               s.BelongingBusinessId,
                                x?.ReceivablesTime,
                            }).ToList();
             var query_I = (from i in query_InstallPaymentList
@@ -501,6 +553,7 @@ namespace JC.Core.Services.AppServices.Customer
                                i.EntryType,
                                i.SelfMadeNumber,
                                i.NextTimePayDate,
+                               i.BelongingBusinessId,
                                x?.ReceivablesTime,
                            }).ToList();
             var query = query_S.Concat(query_I);
@@ -532,6 +585,7 @@ namespace JC.Core.Services.AppServices.Customer
                 SelfMadeNumber = x.SelfMadeNumber,
                 NextTimePayDate = x.NextTimePayDate,
                 ReceivablesTime = x.ReceivablesTime,
+                BelongingBusinessId=x.BelongingBusinessId,
             })).ToList();
             foreach (var item in addList)
             {

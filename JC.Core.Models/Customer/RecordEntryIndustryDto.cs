@@ -63,5 +63,11 @@ namespace JC.Core.Models.Customer
         [Display(Name = "创建时间")]
         public DateTime CreateDateTime { get; set; }
 
+        /// <summary>
+        /// 所属业务员id
+        /// </summary>
+        [Display(Name = "所属业务员id")]
+        public String BelongingBusinessId { get; set; }
+
     }
 }

@@ -2,6 +2,7 @@
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.Customer;
 using JC.Core.Interfaces.FinanceExportRecord;
+using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Customer;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
@@ -59,9 +60,15 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("入账记录查询控制器-按客户搜索页面")]
         public async Task<IActionResult> GetListWithPager(RecordEntryFilters filters)
         {
+            //获取到所属业务员组id
+            BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = await InitFilters(filters).ConfigureAwait(false);
+
+            //将获取到所属业务员组id赋值给所属业务员数组
+            filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
+
             var result = await _RecordEntryService.CustomerSearchAsync(filters).ConfigureAwait(false);
 
-                return Json(result);
+            return Json(result);
         }
 
         /// <summary>
@@ -73,6 +80,12 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("入账记录查询控制器-按车辆显示页面")]
         public async Task<IActionResult> GetListVehicle(RecordEntryFilters filters)
         {
+            //获取到所属业务员组id
+            BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = await InitFilters(filters).ConfigureAwait(false);
+
+            //将获取到所属业务员组id赋值给所属业务员数组
+            filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
+
             var result = await _RecordEntryService.VehicleSearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
@@ -100,8 +113,31 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("入账记录查询控制器-查看模块数量")]
         public async Task<IActionResult> Quantity(RecordEntryFilters filters)
         {
+            //获取到所属业务员组id
+            BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = await InitFilters(filters).ConfigureAwait(false);
+
+            //将获取到所属业务员组id赋值给所属业务员数组
+            filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
+
             var carNum = await _RecordEntryService.TruckCategoryCount(filters);
             return Json(carNum);
+        }
+
+        /// <summary>
+        /// 查询当前登录业务员的所属业务员组id
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        private async Task<BelongingBusinessIdArrayFilters> InitFilters(RecordEntryFilters filters)
+        {
+            string userId = User.Identity.GetLoginUserId();
+
+            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
+            
+            string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
+            
+            BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = await FiltersClassAssignment.SetBelongingBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
+            return belongingbusinessIdArrayFilters;
         }
     }
 }

@@ -98,6 +98,12 @@ namespace JC.Core.Data.Entity.Customer
         [Description("下次缴费时间")]
         public DateTime NextTimePayDate { get; set; }
 
+        /// <summary>
+        /// 所属业务员id
+        /// </summary>
+        [Description("所属业务员id")]
+        public string BelongingBusinessId { get; set; }
+
 
     }
 }

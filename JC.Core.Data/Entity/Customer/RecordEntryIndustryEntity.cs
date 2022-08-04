@@ -68,5 +68,11 @@ namespace JC.Core.Data.Entity.Customer
         [Description("费用类型")]
         public string CostType { get; set; }
 
+        /// <summary>
+        /// 所属业务员id
+        /// </summary>
+        [Description("所属业务员id")]
+        public string BelongingBusinessId { get; set; }
+
     }
 }

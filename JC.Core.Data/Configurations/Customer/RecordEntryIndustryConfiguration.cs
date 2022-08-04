@@ -23,6 +23,7 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.EntryBusiness);
             builder.Property(e => e.CostType);
             builder.Property(e => e.CreateDateTime);
+            builder.Property(e => e.BelongingBusinessId);
             builder.ToTable("RecordEntryIndustry");
         }
     }

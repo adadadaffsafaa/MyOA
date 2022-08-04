@@ -28,5 +28,10 @@ namespace JC.Core.Models.Filters.Customer
         /// </summary>
         public DateTime? EndEntryDate { get; set; }
 
+        /// <summary>
+        /// 所属业务员Id数组
+        /// </summary>
+        public string[] BelongingBusinessIdArray { get; set; }
+
     }
 }
