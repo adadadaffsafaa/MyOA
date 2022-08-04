@@ -81,12 +81,11 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 query_RecordEntryFoundation = query_RecordEntryFoundation.Where(x => x.EntryDate <= filters.EndEntryDate);
             }
-            //对过滤后的数据进行分组，得到车辆总数，入账车辆数，入账总金额
+            //对过滤后的数据进行分组，得到入账车辆数，入账总金额
             var query_Total = from r in query_RecordEntryFoundation
                               group r by new { r.CostomerUnit } into grp
                               select new
                               {
-                                  CarSum = grp.Count().ToString(),
                                   grp.Key.CostomerUnit,
                                   EntryAmounts=grp.Sum(t=>t.EntryAmount),
                                   EntryCarNum = grp.Count(t => t.EntryAmount != 0).ToString(),
@@ -106,9 +105,10 @@ namespace JC.Core.Services.AppServices.Customer
                             r.CustomerType,
                             r.CostType,
                             r.EntryBusiness,
+                            r.CarSum,
                             t.EntryCarNum,
                             t.EntryAmounts,
-                            t.CarSum,
+                            
                         };
 
             //分页搜索，一次赋值十五条
@@ -388,6 +388,7 @@ namespace JC.Core.Services.AppServices.Customer
                                  group q by new { q.CostomerUnit } into grp
                                  select new
                                  {
+                                     CarSum=grp.Count().ToString(),
                                      grp.Key.CostomerUnit,
                                  });
             //查询新装回款表统计的字段
@@ -396,15 +397,26 @@ namespace JC.Core.Services.AppServices.Customer
                                 group q by new { q.CostomerUnit } into grp
                                 select new
                                 {
-                                     grp.Key.CostomerUnit,
+                                    CarSum = grp.Count().ToString(),
+                                    grp.Key.CostomerUnit,
 
                                 });
+            //查询两张表相同的字段相加后的数值
+            var query_Total = await (from s in query_Service
+                                     join i in query_Instal on s.CostomerUnit equals i.CostomerUnit
+                                     select new
+                                     {
+                                         CarSum = (Convert.ToInt32(s.CarSum) + Convert.ToInt32(i.CarSum)).ToString(),
+                                         CostomerUnit = s.CostomerUnit,
+                                     }).ToListAsync();
             var query_ServiceList = await query_Service.ToListAsync();
             var query_InstalList = await query_Instal.ToListAsync();
 
-            //将服务费表统计表集合跟新装回款统计表集合以及两表相同字段相加后的数值表集合数据整合在一起，
-            var query_TotalList = query_InstalList.Concat(query_ServiceList);
-            //然后根据客户全称排序分组，只取每组第一条数据，达到去重的效果
+            //将服务费表统计表集合跟两表相同字段相加后的数值表集合相加在一起，
+            var query_TotalList = query_Total.Concat(query_ServiceList);
+            //在跟新装回款统计表集合数据相加在一起
+            query_TotalList = query_TotalList.Concat(query_InstalList);
+            //将相加后的数据根据客户名称排序，然后根据客户名称分组，最后只取第一条数据，达到去重的效果
             query_TotalList = query_TotalList.OrderByDescending(x => x.CostomerUnit).GroupBy(x => x.CostomerUnit).Select(x => x.First());
 
             //将服务费表跟新装回款表的基础字段数据合并在一起
@@ -425,6 +437,7 @@ namespace JC.Core.Services.AppServices.Customer
                                     r.CostomerType,
                                     r.EntryBusiness,
                                     r.BelongingBusinessId,
+                                    t.CarSum,
                                 }).ToList();
 
             //将RecordEntryIndustry表里的数据清空
@@ -445,6 +458,7 @@ namespace JC.Core.Services.AppServices.Customer
                 CostType = x.CostType,
                 EntryBusiness = x.EntryBusiness,
                 BelongingBusinessId = x.BelongingBusinessId,
+                CarSum=x.CarSum,
                 CreateDateTime = DateTime.Now,
             })).ToList();
             foreach (var item in addList)
