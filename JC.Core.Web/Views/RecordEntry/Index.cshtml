@@ -3,7 +3,7 @@
     Layout = "~/Views/Shared/_Layout_Content.cshtml";
 }
 @section styles
-{
+    {
     <environment names="Development">
         <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
     </environment>
@@ -11,105 +11,104 @@
         <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
     </environment>
 }
-<style type="text/css">
-    .ui-jqgrid-bdiv {
-        overflow-x: auto !important;
-    }
-
-    .ui-jqgrid-hbox th {
-        text-align: center;
-    }
-
-    .ui-pg-input {
-        text-align: center;
-    }
-
-    /*冻结列头文字居中*/
-    .table > thead:first-child > tr:first-child > th {
-        text-align: center;
-    }
-    /*冻结列文字内容居中*/
-    .ui-jqgrid tr.jqgrow {
-        text-align: center;
-    }
-
-    #loading {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.7);
-        z-index: 15000;
-    }
-
-        #loading img {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 80px;
-            height: 80px;
-            margin-top: -50px;
-            margin-left: -50px;
+    <style type="text/css">
+        .ui-jqgrid-bdiv {
+            overflow-x: auto !important;
         }
-</style>
 
-<div class="wrapper wrapper-content">
-    <div class="ibox float-e-margins">
-        <div class="ibox-content">
-            <div class="tool-div" style="display:inline">
-                <button id="Iselect" type="button" class="btn btn-info" style="color: #000000; background: #3aa0ff">&nbsp;行业&nbsp;（<font id="fontIselect" style="color:#000000;"></font>）</button>
-                <button id="Pselect" type="button" class="btn btn-info" style="color: #000000; background: #ffffff;margin-left:10px">&nbsp;个人货车&nbsp;（<font id="fontPselect" style="color:#000000;"></font>）</button>
+        .ui-jqgrid-hbox th {
+            text-align: center;
+        }
+
+        .ui-pg-input {
+            text-align: center;
+        }
+
+        /*冻结列头文字居中*/
+        .table > thead:first-child > tr:first-child > th {
+            text-align: center;
+        }
+        /*冻结列文字内容居中*/
+        .ui-jqgrid tr.jqgrow {
+            text-align: center;
+        }
+
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 15000;
+        }
+
+            #loading img {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 80px;
+                height: 80px;
+                margin-top: -50px;
+                margin-left: -50px;
+            }
+    </style>
+
+    <div class="wrapper wrapper-content">
+        <div class="ibox float-e-margins">
+            <div class="ibox-content">
+                <div class="tool-div" style="display:inline">
+                    <button id="Iselect" type="button" class="btn btn-info" style="color: #000000; background: #3aa0ff">&nbsp;行业&nbsp;（<font id="fontIselect" style="color:#000000;"></font>）</button>
+                    <button id="Pselect" type="button" class="btn btn-info" style="color: #000000; background: #ffffff;margin-left:10px">&nbsp;个人货车&nbsp;（<font id="fontPselect" style="color:#000000;"></font>）</button>
+                </div>
+                <div id="demo" class="bto-div" style="display:inline">
+                    <input id="Vehicle" type="radio" name="display" style="margin-left:20px" value="按车辆显示" />按车辆显示
+                    <input id="Customer" type="radio" name="display" style="margin-left:20px" value="按客户显示" checked="checked" />按客户显示
+                </div>
+                <div id="SelectDiv" class="text">
+                    <table>
+                        <tr>
+                            <td align="right">客户全称</td>
+                            <td>
+                                <input id="CostomerUnit" style="width:300px" name="CostomerUnit" type="text" class="input form-control" placeholder="输入客户全称" />
+                            </td>
+                            <td align="right">客户类型</td>
+                            <td>
+                                <select id="CustomerType" style="width:200px" name="CustomerType" class="form-control" placeholder=""></select>
+                                <input id="CustomerTypeName" name="CustomerTypeName" type="hidden" value="">
+                            </td>
+                            <td align="right">
+                                回款日期
+                            </td>
+                            <td>
+                                <input id="StartEntryDate" type="text" style="width:150px" class="input form-control" />
+                            </td>
+                            <td style="text-align:center">
+                                至
+                            </td>
+                            <td>
+                                <input id="EndEntryDate" type="text" style="width:150px" class="input form-control" />
+                            </td>
+                            <td>
+                                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="mb15"></div>
+                <div id="jqGrid_wrapper" class="jqGrid_wrapper">
+                    <table id="table_list"></table>
+                    <div id="pager_list"></div>
+                </div>
+                <input id="IndustryRight" name="IndustryRight" hidden="hidden" value="' @ViewBag.IndustryRight'" />
+                <input id="PersonalRight" name="PersonalRight" hidden="hidden" value="'@ViewBag.PersonalRight'" />
+                <input id="Filter" name="Filter" hidden="hidden" value="" />
+                <input id="CarType" name="CarType" hidden="hidden" value="" />
             </div>
-            <div id="demo" class="bto-div" style="display:inline">
-                <input id="Vehicle" type="radio" name="display" style="margin-left:20px" value="按车辆显示" />按车辆显示
-                <input id="Customer" type="radio" name="display" style="margin-left:20px" value="按客户显示" checked="checked" />按客户显示
-            </div>
-            <div id="SelectDiv" class="text">
-                <table>
-                    <tr>
-                        <td align="right">客户全称</td>
-                        <td >
-                            <input id="CostomerUnit" style="width:300px" name="CostomerUnit" type="text" class="input form-control" placeholder="输入客户全称"  />
-                        </td>
-                        <td style="width:50px"></td>
-                        <td align="right">客户类型</td>
-                        <td>
-                            <select id="CustomerType" style="width:230px" name="CustomerType" class="form-control" placeholder=""></select>
-                            <input id="CustomerTypeName" name="CustomerTypeName" type="hidden" value="">
-                        </td>
-                        <td style="width:50px"></td>
-                        <td>
-                            回款日期
-                        </td>
-                        <td>
-                            <input id="StartEntryDate" type="text" style="width:150px" class="input form-control" />
-                        </td>
-                        <td style="text-align:center">
-                            至
-                        </td>
-                        <td>
-                            <input id="EndEntryDate" type="text" style="width:150px" class="input form-control" />
-                        </td>
-                        <td>
-                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-            <div class="mb15"></div>
-            <div id="jqGrid_wrapper" class="jqGrid_wrapper">
-                <table id="table_list"></table>
-                <div id="pager_list"></div>
-            </div>
-            <input id="IndustryRight" name="IndustryRight" hidden="hidden" value="' @ViewBag.IndustryRight'" />
-            <input id="PersonalRight" name="PersonalRight" hidden="hidden" value="'@ViewBag.PersonalRight'" />
-            <input id="Filter" name="Filter" hidden="hidden" value="" />
         </div>
     </div>
-</div>
-@section scripts
-{
+    @section scripts
+    {
     <environment names="Development">
         <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
         <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>

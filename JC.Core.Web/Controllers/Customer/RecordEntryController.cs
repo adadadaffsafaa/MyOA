@@ -100,7 +100,7 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("入账记录查询控制器-查看车辆明细页面")]
         public async Task<IActionResult> Detailed(VehicleDetailedFilters filters)
         {
-            var entity = await _RecordEntryService.FindAsync(filters).ConfigureAwait(false);
+            var entity = await _RecordEntryService.DetailedAsync(filters).ConfigureAwait(false);
 
             return Json(entity);
         }

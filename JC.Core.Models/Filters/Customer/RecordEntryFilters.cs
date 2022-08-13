@@ -1,8 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel;
 
 namespace JC.Core.Models.Filters.Customer
 {
@@ -19,6 +16,11 @@ namespace JC.Core.Models.Filters.Customer
         public string CustomerType { get; set; }
 
         /// <summary>
+        /// 车类型【行业车或是个人货车】
+        /// </summary>
+        public string CarType { get; set; }
+
+        /// <summary>
         /// 入账日期
         /// </summary>
         public DateTime? StartEntryDate { get; set; }
@@ -32,6 +34,5 @@ namespace JC.Core.Models.Filters.Customer
         /// 所属业务员Id数组
         /// </summary>
         public string[] BelongingBusinessIdArray { get; set; }
-
     }
 }

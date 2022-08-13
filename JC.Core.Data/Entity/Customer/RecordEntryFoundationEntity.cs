@@ -1,9 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JC.Core.Data.Entity.Customer
 {
@@ -13,7 +9,6 @@ namespace JC.Core.Data.Entity.Customer
     [Description("入账记录查询基础表")]
     public class RecordEntryFoundationEntity
     {
-
         /// <summary>
         /// 主键
         /// </summary>
@@ -30,7 +25,7 @@ namespace JC.Core.Data.Entity.Customer
         /// 入账时间
         /// </summary>
         [Description("入账时间")]
-        public DateTime EntryDate { get; set; }
+        public DateTime? EntryDate { get; set; }
 
         /// <summary>
         /// 客户全称
@@ -49,6 +44,12 @@ namespace JC.Core.Data.Entity.Customer
         /// </summary>
         [Description("客户类型")]
         public string CustomerType { get; set; }
+
+        /// <summary>
+        /// 车类型【行业车或是个人货车】
+        /// </summary>
+        [Description("车类型")]
+        public string CarType { get; set; }
 
         /// <summary>
         /// 费用类型
@@ -90,20 +91,18 @@ namespace JC.Core.Data.Entity.Customer
         /// 应回款时间
         /// </summary>
         [Description("应回款时间")]
-        public DateTime ReceivablesTime { get; set; }
+        public DateTime? ReceivablesTime { get; set; }
 
         /// <summary>
         /// 下次缴费时间
         /// </summary>
         [Description("下次缴费时间")]
-        public DateTime NextTimePayDate { get; set; }
+        public DateTime? NextTimePayDate { get; set; }
 
         /// <summary>
         /// 所属业务员id
         /// </summary>
         [Description("所属业务员id")]
         public string BelongingBusinessId { get; set; }
-
-
     }
 }

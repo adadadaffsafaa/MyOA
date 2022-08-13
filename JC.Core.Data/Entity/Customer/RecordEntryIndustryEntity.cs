@@ -1,9 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JC.Core.Data.Entity.Customer
 {
@@ -13,7 +9,6 @@ namespace JC.Core.Data.Entity.Customer
     [Description("入账记录查询行业表")]
     public class RecordEntryIndustryEntity
     {
-
         /// <summary>
         /// 主键
         /// </summary>
@@ -24,7 +19,7 @@ namespace JC.Core.Data.Entity.Customer
         /// 创建日期
         /// </summary>
         [Description("创建日期")]
-        public DateTime CreateDateTime { get; set; }
+        public DateTime CreateDateTime { get; set; } = DateTime.Now;
 
         /// <summary>
         /// 客户全称
@@ -73,6 +68,5 @@ namespace JC.Core.Data.Entity.Customer
         /// </summary>
         [Description("所属业务员id")]
         public string BelongingBusinessId { get; set; }
-
     }
 }

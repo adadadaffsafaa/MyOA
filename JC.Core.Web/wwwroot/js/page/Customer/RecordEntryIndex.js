@@ -50,6 +50,7 @@ function searchData() {
 // 行业
 function searchIselect() {
     $("#Filter").val("");
+    $("#CarType").val("行业车");
     var json = filterJson();
     XPage.Search(json);
 }
@@ -57,6 +58,7 @@ function searchIselect() {
 // 个人货车
 function searchPselect() {
     $("#Filter").val("0");
+    $("#CarType").val("个人货车");
     var json = filterJson();
     XPage.Search(json);
 }
@@ -67,6 +69,7 @@ function filterJson() {
         CustomerType: $("#CustomerTypeName").val(),
         StartEntryDate: $("#StartEntryDate").val(),
         EndEntryDate: $("#EndEntryDate").val(),
+        CarType: $("#CarType").val(),
         Filter: $("#Filter").val(),
     };
 }
@@ -78,7 +81,7 @@ var Pselectbol = true;
 filter(url, Iselectbol, Pselectbol);
 
 $("#Iselect").click(function () {
-    
+    $("#CarType").val("行业车");
     $("#demo").show();//控制单选框的显示与隐藏
     $("#Customer").prop("checked", true);//切换单选框的状态
     $("#Vehicle").prop("checked", false);
@@ -86,23 +89,23 @@ $("#Iselect").click(function () {
     $('.text select').val(null).trigger("change");//清除下拉框选中的值
     document.getElementById('Iselect').style.backgroundColor = '#3aa0ff'; //修改按钮颜色
     document.getElementById('Pselect').style.backgroundColor = '#f7f7f7';
-     url = '/RecordEntry/GetListWithPager';
-     Iselectbol = false;
-     Pselectbol = true;
+    url = '/RecordEntry/GetListWithPager';
+    Iselectbol = false;
+    Pselectbol = true;
     filter(url, Iselectbol, Pselectbol);
-
-   
 });
 
 $("#Pselect").click(function () {
+    $("#CarType").val("个人货车");
+    let carType = $("#CarType").val();
     $("#demo").hide();
     $('.text input').val('');//清空输入框的值
     $('.text select').val(null).trigger("change");//清除下拉框选中的值
     document.getElementById('Pselect').style.backgroundColor = '#3aa0ff'; //修改按钮颜色
     document.getElementById('Iselect').style.backgroundColor = '#f7f7f7';
-     url = '/RecordEntry/GetListVehicle';
-     Iselectbol = true;
-     Pselectbol = false;
+    url = '/RecordEntry/GetListVehicle?CarType=' + carType;
+    Iselectbol = true;
+    Pselectbol = false;
     filter(url, Iselectbol, Pselectbol);
 });
 
@@ -116,9 +119,11 @@ $("#Customer").click(function () {
 });
 
 $("#Vehicle").click(function () {
+    $("#CarType").val("行业车");
+    let carType = $("#CarType").val();
     $('.text input').val('');//清空输入框的值
     $('.text select').val(null).trigger("change");//清除下拉框选中的值
-    url = '/RecordEntry/GetListVehicle';
+    url = '/RecordEntry/GetListVehicle?CarType=' + carType;
     Iselectbol = true;
     Pselectbol = false;
     filter(url, Iselectbol, Pselectbol);
@@ -131,14 +136,13 @@ $("#btnSearch").click(function () {
 
 //统计模块数量方法
 function filterQuantity() {
-    
+
     var Unit = $("#CostomerUnit").val();  // (4)拿到搜索框的值
     var Type = $("#CustomerTypeName").val();
     var StartDate = $("#StartEntryDate").val();
     var EndDate = $("#EndEntryDate").val();
 
     $.ajax({
-
         url: "/RecordEntry/Quantity?CostomerUnit=" + Unit + "&CustomerType=" + Type + "&StartEntryDate=" + StartDate + "&EndEntryDate=" + EndDate,    //请求的url地址
         dataType: "json",   //返回格式为json
         async: true,//请求是否异步，默认为异步，这也是ajax重要特性
@@ -149,7 +153,6 @@ function filterQuantity() {
             $("#fontPselect").text(arr[1]);
         },
     });
-   
 }
 
 function filter(url, Iselectbol, Pselectbol) {
@@ -158,7 +161,7 @@ function filter(url, Iselectbol, Pselectbol) {
     $("#gbox_table_list").remove();
     //重新创建标签
     $("#jqGrid_wrapper").append('<table id="table_list"></table><div id="pager_list"></div>');
-    
+
     $(document).ready(function () {
         var Unit = $("#CostomerUnit").val();  // (4)拿到搜索框的值
         var Type = $("#CustomerTypeName").val();
@@ -243,7 +246,7 @@ function filter(url, Iselectbol, Pselectbol) {
                 });
             }
         };
-        
+
         JucheapGrid.Load(config);
 
         $("#Iselect").bind("click", searchIselect);
@@ -254,7 +257,5 @@ function filter(url, Iselectbol, Pselectbol) {
         $("#table_list").jqGrid('setFrozenColumns');
         $(".frozen-div").css("top", "0px");
         $(".frozen-bdiv").css("top", "38.5px");
-
-
     });
 }
