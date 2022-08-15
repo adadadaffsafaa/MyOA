@@ -78,23 +78,35 @@ namespace JC.Core.Services.AppServices.Customer
                 queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.EntryDate <= filters.EndEntryDate);
             }
 
-            //对过滤后的数据进行分组，得到入账车辆数，入账总金额
-            var queryTotal = from r in queryRecordEntryFoundation
-                              group r by new { r.CostomerUnit } into grp
-                              select new
-                              {
-                                  grp.Key.CostomerUnit,
-                                  EntryAmounts = grp.Sum(t => t.EntryAmount),
-                                  EntryCarNum = grp.Count(t => t.EntryAmount != 0).ToString(),
-                              };
+            var queryRecordEntryFoundationList = await queryRecordEntryFoundation.ToListAsync();
 
-            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+            //去掉客户单位下重复的车辆，用于统计入账车辆数
+            var queryRecordEntryFoundationCarNumList = queryRecordEntryFoundationList.GroupBy(x => x.CarNum).Select(x => x.First());
 
-            IEnumerable<RecordEntryIndustryDto> queryList = null;
+            //对过滤后的数据进行分组，得到入账总金额
+            var queryEntryAmounts = from r in queryRecordEntryFoundation
+                                    group r by new { r.CostomerUnit } into grp
+                                    select new
+                                    {
+                                        grp.Key.CostomerUnit,
+                                        EntryAmounts = grp.Sum(t => t.EntryAmount),
+                                        /*EntryCarNum = grp.Count(t => t.EntryAmount != 0).ToString(),*/
+                                    };
+
+            //对过滤后的数据进行分组，得到入账总车辆
+            var queryEntryCarNum = from r in queryRecordEntryFoundationCarNumList
+                                   group r by new { r.CostomerUnit } into grp
+                             select new
+                             {
+                                 grp.Key.CostomerUnit,
+                                 EntryCarNum = grp.Count(t => t.EntryAmount != 0).ToString(),
+                             };
+
+
 
             //将过滤后的行业表数据跟分组后的基础数据根据客户名称进行联查
             var query = from r in queryRecordEntryIndustry
-                        join t in queryTotal on r.CostomerUnit equals t.CostomerUnit
+                        join a in queryEntryAmounts on r.CostomerUnit equals a.CostomerUnit
                         select new
                         {
                             r.Id,
@@ -103,12 +115,11 @@ namespace JC.Core.Services.AppServices.Customer
                             r.CostType,
                             r.EntryBusiness,
                             r.CarSum,
-                            t.EntryCarNum,
-                            t.EntryAmounts
+                            a.EntryAmounts
                         };
 
             //分页
-            queryList = await query.Select(x => new RecordEntryIndustryDto
+            var queryList = await query.Select(x => new RecordEntryIndustryDto
             {
                 Id = x.Id,
                 CostomerUnit = x.CostomerUnit,
@@ -116,13 +127,18 @@ namespace JC.Core.Services.AppServices.Customer
                 CostType = x.CostType,
                 EntryBusiness = x.EntryBusiness,
                 EntryAmounts = x.EntryAmounts,
-                EntryCarNum = x.EntryCarNum,
                 CarSum = x.CarSum
-            }).Skip(skip).Take(filters.rows).ToListAsync();
+            }).PagingAsync(filters.page, filters.rows);
+
+            //循环集合，依次给数据赋值入账车辆数
+            foreach (var item in queryList.rows)
+            {
+                item.EntryCarNum = queryEntryCarNum.Where(x => x.CostomerUnit == item.CostomerUnit).Select(x => x.EntryCarNum).Join("") ?? "";
+            }
 
             return new PagedResult<RecordEntryIndustryDto>
             {
-                rows = queryList.ToList(),
+                rows = queryList.rows,
                 records = query.Count(),
                 page = filters.page,
                 pagesize = filters.rows
@@ -349,6 +365,7 @@ namespace JC.Core.Services.AppServices.Customer
                                           i.EntryDate,
                                           i.IsDeleted,
                                           b.BelongingBusinessId,
+                                          b.CarNum,
                                       };
 
             //查询服务收款表的基础字段
@@ -366,10 +383,18 @@ namespace JC.Core.Services.AppServices.Customer
                                              s.EntryDate,
                                              s.IsDeleted,
                                              b.BelongingBusinessId,
+                                             b.CarNum,
                                          };
 
+            var queryInstallPaymentList = await queryInstallPayment.ToListAsync();
+            var queryServiceFeeRecordsList = await queryServiceFeeRecords.ToListAsync();
+
+            //去掉客户单位下重复的车辆
+            var queryInstallPaymentCarNumList = queryInstallPaymentList.GroupBy(x => x.CarNum).Select(x => x.First());
+            var queryServiceFeeRecordsCarNumList = queryServiceFeeRecordsList.GroupBy(x => x.CarNum).Select(x => x.First());
+
             //查询新装回款表统计的字段
-            var queryInstal = (from q in queryInstallPayment
+            var queryInstal = (from q in queryInstallPaymentCarNumList
                                group q by new { q.CostomerUnit } into grp
                                select new
                                {
@@ -378,7 +403,7 @@ namespace JC.Core.Services.AppServices.Customer
                                });
 
             //查询服务费表统计的字段
-            var queryService = (from q in queryServiceFeeRecords
+            var queryService = (from q in queryServiceFeeRecordsCarNumList
                                 group q by new { q.CostomerUnit } into grp
                                 select new
                                 {
@@ -387,17 +412,17 @@ namespace JC.Core.Services.AppServices.Customer
                                 });
 
             //统计新装回款和服务费表中相同客户单位的车辆数
-            var queryTotal = await (from s in queryService
+            var queryTotal =  (from s in queryService
                                     join i in queryInstal on s.CostomerUnit equals i.CostomerUnit
                                     select new
                                     {
                                         CarSum = (Convert.ToInt32(s.CarSum) + Convert.ToInt32(i.CarSum)).ToString(),
                                         s.CostomerUnit,
-                                    }).ToListAsync();
+                                    }).ToList();
 
             var queryTotalCostomerUnitList = queryTotal.Select(it => it.CostomerUnit).ToList();
-            var queryInstalCostomerUnitList = await queryInstal.Select(it => it.CostomerUnit).ToListAsync();
-            var queryServiceCostomerUnitList = await queryService.Select(it => it.CostomerUnit).ToListAsync();
+            var queryInstalCostomerUnitList =  queryInstal.Select(it => it.CostomerUnit).ToList();
+            var queryServiceCostomerUnitList =  queryService.Select(it => it.CostomerUnit).ToList();
 
             // 只在 queryInstal 中存在的客户单位
             string[] itemsOnlyInQueryInstal = queryInstalCostomerUnitList.Except(queryTotalCostomerUnitList).ToArray();
@@ -407,19 +432,16 @@ namespace JC.Core.Services.AppServices.Customer
             // 将只在新装回款中存在的客户单位数据添加到 queryTotal
             if (null != itemsOnlyInQueryInstal && !itemsOnlyInQueryInstal.Any(x => string.IsNullOrEmpty(x)))
             {
-                var tempInstalList = await queryInstal.Where(x => itemsOnlyInQueryInstal.Contains(x.CostomerUnit)).ToListAsync();
+                var tempInstalList =  queryInstal.Where(x => itemsOnlyInQueryInstal.Contains(x.CostomerUnit)).ToList();
                 queryTotal = queryTotal.Concat(tempInstalList).ToList();
             }
 
             // 将只在服务费中存在的客户单位数据添加到 queryTotal
             if (null != itemsOnlyInQueryService && !itemsOnlyInQueryService.Any(x => string.IsNullOrEmpty(x)))
             {
-                var tempServiceList = await queryService.Where(x => itemsOnlyInQueryService.Contains(x.CostomerUnit)).ToListAsync();
+                var tempServiceList =  queryService.Where(x => itemsOnlyInQueryService.Contains(x.CostomerUnit)).ToList();
                 queryTotal = queryTotal.Concat(tempServiceList).ToList();
             }
-
-            var queryInstallPaymentList = await queryInstallPayment.ToListAsync();
-            var queryServiceFeeRecordsList = await queryServiceFeeRecords.ToListAsync();
 
             var queryInstallPaymentGroupList = queryInstallPaymentList.GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
             var queryServiceFeeRecordsGroupList = queryServiceFeeRecordsList.GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
@@ -437,7 +459,8 @@ namespace JC.Core.Services.AppServices.Customer
                                       s.CostomerType,
                                       s.EntryDate,
                                       s.IsDeleted,
-                                      s.BelongingBusinessId
+                                      s.BelongingBusinessId,
+                                      s.CarNum
                                   }).ToList();
 
             var basicFieldListCostomerUnitList = basicFieldList.Select(it => it.CostomerUnit).ToList();
@@ -480,9 +503,7 @@ namespace JC.Core.Services.AppServices.Customer
             var queryRemoveList = await _context.RecordEntryIndustry.ToListAsync();
 
             _context.RecordEntryIndustry.RemoveRange(queryRemoveList);
-
             _context.RecordEntryIndustry.AddRange(recordEntryIndustryList);
-
             return await _context.SaveChangesAsync() > 0;
         }
 
@@ -546,7 +567,6 @@ namespace JC.Core.Services.AppServices.Customer
             var queryRemoveList = await _context.RecordEntryFoundation.ToListAsync();
 
             _context.RecordEntryFoundation.RemoveRange(queryRemoveList);
-
             _context.RecordEntryFoundation.AddRange(query);
 
             return await _context.SaveChangesAsync() > 0;

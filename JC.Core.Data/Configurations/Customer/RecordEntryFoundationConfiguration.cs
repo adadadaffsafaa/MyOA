@@ -28,6 +28,7 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.ReceivablesTime);
             builder.Property(e => e.NextTimePayDate);
             builder.Property(e => e.BelongingBusinessId);
+            builder.Property(e => e.CarType);
             builder.ToTable("RecordEntryFoundation");
         }
     }
