@@ -32,7 +32,7 @@ namespace JC.Core.Models
         /// <summary>
         /// 车辆数
         /// </summary>
-        public int CarCount { get; set; }
+        public decimal? CarCount { get; set; }
 
         /// <summary>
         /// 费用类别
@@ -58,5 +58,40 @@ namespace JC.Core.Models
         /// 所选车辆信息
         /// </summary>
         public string SelectCar { get; set; }
+
+        /// <summary>
+        /// 金额
+        /// </summary>
+        public int Money { get; set; }
+
+        /// <summary>
+        /// 存储车辆编辑信息
+        /// </summary>
+        public string Store { get; set; }
+
+        /// <summary>
+        /// 总金额
+        /// </summary>
+        public int AllMoney { get; set; }
+
+        /// <summary>
+        /// 总金额大写
+        /// </summary>
+        public string AllMoneyChinese { get; set; }
+
+        /// <summary>
+        /// 当前年份
+        /// </summary>
+        public string NowTimeYear { get; set; }
+
+        /// <summary>
+        /// 当前时间
+        /// </summary>
+        public string NowTime { get; set; }
+
+        /// <summary>
+        /// 用户姓名
+        /// </summary>
+        public string RealName { get; set; }
     }
 }

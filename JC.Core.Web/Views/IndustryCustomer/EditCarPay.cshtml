@@ -1,0 +1,110 @@
+﻿@model JC.Core.Models.IndustryCustomerEditDto
+
+@{
+    ViewBag.Title = "编辑";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            @using (Html.BeginForm("EditCarPay", "IndustryCustomer", FormMethod.Post, new { @class = "form-horizontal", id = "FromIndustryCustomerEditCarPay" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MotorCade)</label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.MotorCade, new { @class = "form-control ", placeholder = "车队名" })
+                            @Html.ValidationMessageFor(m => m.MotorCade)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Month)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.Month, new { @class = "form-control", placeholder = "月份" })
+                            @Html.ValidationMessageFor(m => m.Month)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceBeginTime)</label>
+                        <div class="col-sm-4">
+                            <input id="ServiceBeginTime" name="ServiceBeginTime" class="form-control" value="@Model.ServiceBeginTimeEx" />
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceEndTime)</label>
+                        <div class="col-sm-4">
+                            <input id="ServiceEndTime" name="ServiceEndTime" class="form-control" value="@Model.ServiceEndTimeEx" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFee)</label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.ServiceFee, new { @class = "form-control ", placeholder = "服务费/年" })
+                            @Html.ValidationMessageFor(m => m.ServiceFee)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallFee)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.InstallFee, new { @class = "form-control", placeholder = "设备费/套" })
+                            @Html.ValidationMessageFor(m => m.InstallFee)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Money)</label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.Money, new { @class = "form-control ", placeholder = "金额" })
+                            @Html.ValidationMessageFor(m => m.Money)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Remarks)</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "备注", rows = "5" })
+                            @Html.ValidationMessageFor(m => m.Remarks)
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-bottom:165px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnSave"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/Customer/IndustryCustomerCarEdit.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/IndustryCustomerCarEdit.min.js" asp-append-version="true"></script>
+    </environment>
+}

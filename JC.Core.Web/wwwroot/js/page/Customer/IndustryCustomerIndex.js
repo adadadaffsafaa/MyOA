@@ -15,7 +15,7 @@ function editModel(id) {
             }
         });
     } else {
-        parent.layer.alert("请选择你要跟进的车辆");
+        parent.layer.alert("请选择你要查看的车辆");
     }
 }
 

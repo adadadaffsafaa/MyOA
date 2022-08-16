@@ -62,6 +62,22 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
+        /// 车辆付款明细分页查询
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("车辆付款明细分页查询")]
+        public async Task<IActionResult> GetCarPayEdit(IndustryCustomerEditFilters filters, string store)
+        {
+            await BatchFilters(filters).ConfigureAwait(false);
+
+            var result = _industryCustomerService.SearchCarPay(filters);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 查看车辆明细
         /// </summary>
         /// <param name="id"></param>
@@ -70,6 +86,110 @@ namespace JC.Core.Web.Controllers.Customer
         {
             var result = await _industryCustomerService.FindAsync(id).ConfigureAwait(false);
             return View(result);
+        }
+
+        /// <summary>
+        /// 生成编辑车辆支付明细
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("行业客户信息-编辑车辆付款申请页面")]
+        public IActionResult EditCar(IndustryCustomerEditFilters filters)
+        {
+            var result = _industryCustomerService.FindCarPay(filters);
+            return View(result);
+        }
+
+        /// <summary>
+        /// 编辑车辆支付明细
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<IActionResult> EditCarPay(string id)
+        {
+            var entity = _industryCustomerService.FindEditCarPay(id);
+            return View(entity);
+        }
+
+        /// <summary>
+        /// 编辑保存车辆支付明细
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Description("车辆支付明细-编辑保存")]
+        public IActionResult EditSaveCarPay(IndustryCustomerEditDto dto)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = _industryCustomerService.UpdateCarPayAsync(dto);
+                    return Json(result);
+            }
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 批量编辑
+        /// </summary>
+        /// <returns></returns>
+        [Description("新装回款记录控制器-批量编辑")]
+        [IgnoreRightFilter]
+        public IActionResult BatchEdit([FromBody] List<string> ids)
+        {
+            if (ids.AnyOne())
+            {
+                var result = new IndustryCustomerEditDto();
+                result.Ids = String.Join(",", ids);
+                return Json(result);
+            }
+            return Json("参数有误");
+        }
+
+        /// <summary>
+        /// 批量编辑车辆支付明细
+        /// </summary>
+        /// <returns></returns>
+        [Description("批量编辑车辆支付明细")]
+        [IgnoreRightFilter]
+        public IActionResult AddEditCarPay()
+        {
+            return View(new IndustryCustomerEditDto());
+        }
+
+        /// <summary>
+        /// 批量编辑保存
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [IgnoreRightFilter]
+        public IActionResult SaveBatchEdit(IndustryCustomerEditDto dto)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = new JsonResultModel<bool>();
+                result.flag = _industryCustomerService.BatchUpdateAsync(dto);
+                
+                    return Json(result.flag);
+            }
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 删除
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        [Description("车辆支付明细编辑-删除")]
+        [IgnoreRightFilter]
+        public IActionResult DeleteCarPay(string id)
+        {
+            var result = _industryCustomerService.DeleteAsync(id);
+
+            return Json(result);
         }
 
         /// <summary>

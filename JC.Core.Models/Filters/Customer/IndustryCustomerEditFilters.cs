@@ -58,5 +58,30 @@ namespace JC.Core.Models.Filters
         /// 分隔符
         /// </summary>
         public string Separator { get; set; }
+
+        /// <summary>
+        /// 主键组
+        /// </summary>
+        public string Ids { get; set; }
+
+        /// <summary>
+        /// 费用类型
+        /// </summary>
+        public string FeeType { get; set; }
+
+        /// <summary>
+        /// 应收金额
+        /// </summary>
+        public int Money { get; set; }
+
+        /// <summary>
+        /// 车辆数
+        /// </summary>
+        public int CarCount { get; set; }
+
+        /// <summary>
+        /// 存储编辑数据
+        /// </summary>
+        public string BusinessContacts { get; set; }
     }
 }
