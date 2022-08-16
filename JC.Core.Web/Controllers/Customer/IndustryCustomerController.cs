@@ -284,6 +284,21 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
+        /// 导出车辆付款申请excal
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="customerUnit"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public IActionResult ExportPay(IndustryCustomerEditFilters filters)
+        {
+            var name = User.Identity.GetLoginUserName();
+            var data =  _industryCustomerService.ExportPayExcel(filters, name);
+
+            return Json(data);
+        }
+
+        /// <summary>
         /// 过滤批量查询
         /// </summary>
         /// <param name="filters"></param>

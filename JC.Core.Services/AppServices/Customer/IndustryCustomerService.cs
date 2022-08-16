@@ -669,6 +669,86 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 导出付款申请excel
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        public bool ExportPayExcel(IndustryCustomerEditFilters filters, string name)
+        {
+            var query = _context.BasicInformation.Where(item => filters.Ids.Contains(item.Id));
+
+            var customerUnit = _context.BasicInformation.FirstOrDefault(item => filters.Ids.Contains(item.Id)).CostomerUnit;
+
+            var num = 1;
+
+            decimal? total = 0;
+
+            DataTable dt = new DataTable();
+            dt.Columns.Add("序号", typeof(int));
+            dt.Columns.Add("车队", typeof(string));
+            dt.Columns.Add("车牌", typeof(string));
+            dt.Columns.Add("终端ID", typeof(string));
+            dt.Columns.Add("服务起始时间", typeof(string));
+            dt.Columns.Add("服务截至时间", typeof(string));
+            dt.Columns.Add("月份", typeof(string));
+            dt.Columns.Add("服务费/年", typeof(string));
+            dt.Columns.Add("设备费/套", typeof(string));
+            dt.Columns.Add("金额", typeof(string));
+            dt.Columns.Add("备注", typeof(string));
+
+            foreach (BasicInformationEntity ve in query)
+            {
+                DataRow dataRow = dt.NewRow();
+                dataRow["序号"] = num;
+                dataRow["车队"] = ve.MotorCade;
+                dataRow["车牌"] = ve.CarNum;
+                dataRow["终端ID"] = ve.TerminalID;
+                dataRow["服务起始时间"] = Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
+                dataRow["服务截至时间"] = Convert.ToDateTime(ve.NextTimePayDate).AddYears(1).ToString("yyyy-MM-dd");
+                dataRow["月份"] = "12";
+                dataRow["服务费/年"] = filters.FeeType == "服务费" ? (ve.ServiceFeeUnit == "月" ? ve.ServiceFee*12 : ve.ServiceFee) : "";
+                dataRow["设备费/套"] = filters.FeeType == "服务费" ? "" : ve.InstallFee;
+                dataRow["金额"] = filters.FeeType == "服务费" ? (ve.ServiceFeeUnit == "月" ? ve.ServiceFee*12 : ve.ServiceFee) : ve.InstallFee;
+                dataRow["备注"] = arres[0].Remarks;
+                //dataRow["开始安装时间"] = Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd hh:mm:ss");
+                num++;
+                if (filters.FeeType == "服务费")
+                {
+                    if(ve.ServiceFeeUnit == "月")
+                    {
+                        total += ve.ServiceFee * 12;
+                    }
+                    else
+                    {
+                        total += ve.ServiceFee;
+                    }
+                }
+                else
+                {
+                    total += ve.InstallFee;
+                }
+                dt.Rows.Add(dataRow);
+            }
+            //IO文件流
+            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "车辆明细.xls";
+            //引用样式
+            ExcelHelper eh = new ExcelHelper(path);
+            var sheetname = customerUnit;//title
+            //var columnnum = "A2: AI2"; | ｜ | | | |
+            var chineseMoney = NumtoChinese((decimal)total);
+            int count = eh.DataTableToExcelCar(dt, sheetname, true, "A4:L4",total, customerUnit, chineseMoney, name);
+
+            if (count == 0 || count == -1)
+            {
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+
+        }
+
+        /// <summary>
         /// 数字金额转中文大写
         /// </summary>
         /// <param name="total"></param>
