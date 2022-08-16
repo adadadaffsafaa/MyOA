@@ -102,7 +102,7 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="dto">模型</param>
         /// <returns></returns>
-        Task<string> CreatePay(IndustryCustomerEditFilters filters);
+        //Task<string> CreatePay(IndustryCustomerEditFilters filters);
 
         /// <summary>
         /// 生成付款申请excel

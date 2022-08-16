@@ -81,7 +81,7 @@ namespace JC.Core.Services.AppServices.Customer
             var queryRecordEntryFoundationList = await queryRecordEntryFoundation.ToListAsync();
 
             //去掉客户单位下重复的车辆，用于统计入账车辆数
-            var queryRecordEntryFoundationCarNumList = queryRecordEntryFoundationList.GroupBy(x => x.CarNum).Select(x => x.First());
+            var queryRecordEntryFoundationCarNumList = queryRecordEntryFoundationList.GroupBy(x => new { x.CostomerUnit, x.CarNum}).Select(x => x.First());
 
             //对过滤后的数据进行分组，得到入账总金额
             var queryEntryAmounts = from r in queryRecordEntryFoundation
@@ -96,13 +96,11 @@ namespace JC.Core.Services.AppServices.Customer
             //对过滤后的数据进行分组，得到入账总车辆
             var queryEntryCarNum = from r in queryRecordEntryFoundationCarNumList
                                    group r by new { r.CostomerUnit } into grp
-                             select new
-                             {
-                                 grp.Key.CostomerUnit,
-                                 EntryCarNum = grp.Count(t => t.EntryAmount != 0).ToString(),
-                             };
-
-
+                                   select new
+                                   {
+                                       grp.Key.CostomerUnit,
+                                       EntryCarNum = grp.Count(t => t.EntryAmount != 0).ToString(),
+                                   };
 
             //将过滤后的行业表数据跟分组后的基础数据根据客户名称进行联查
             var query = from r in queryRecordEntryIndustry
@@ -388,7 +386,7 @@ namespace JC.Core.Services.AppServices.Customer
             var queryBasicInformationList = await _context.BasicInformation.Where(x => x.CarType == "行业车" && !x.IsDeleted).ToListAsync();
 
             //去掉基础资料下重复的车辆
-            var queryBasicInformationCarNumList = queryBasicInformationList.GroupBy(x => x.CarNum).Select(x => x.First());
+            var queryBasicInformationCarNumList = queryBasicInformationList.GroupBy(x => new { x.CostomerUnit, x.CarNum }).Select(x => x.First());
 
             //查询基础资料表每个客户下的总车辆
             var queryTotal = (from q in queryBasicInformationCarNumList
