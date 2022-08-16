@@ -243,8 +243,8 @@ namespace JC.Core.Services.AppServices.Customer
 
                 var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
-                //查询入账记录查询基础数据
-                var queryRecordEntryFoundation = _context.RecordEntryFoundation.Where(item => item.CostomerUnit == costomerUnit);
+                //查询入账记录查询基础数据，筛选出行业车
+                var queryRecordEntryFoundation = _context.RecordEntryFoundation.Where(item => item.CostomerUnit == costomerUnit && item.CarType=="行业车");
 
                 if (filters.CostomerUnit.IsNotBlank())
                 {
@@ -365,7 +365,6 @@ namespace JC.Core.Services.AppServices.Customer
                                           i.EntryDate,
                                           i.IsDeleted,
                                           b.BelongingBusinessId,
-                                          b.CarNum,
                                       };
 
             //查询服务收款表的基础字段
@@ -383,18 +382,16 @@ namespace JC.Core.Services.AppServices.Customer
                                              s.EntryDate,
                                              s.IsDeleted,
                                              b.BelongingBusinessId,
-                                             b.CarNum,
                                          };
 
-            var queryInstallPaymentList = await queryInstallPayment.ToListAsync();
-            var queryServiceFeeRecordsList = await queryServiceFeeRecords.ToListAsync();
+            //筛选出基础资料里的行业车数据
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => x.CarType == "行业车" && !x.IsDeleted).ToListAsync();
 
-            //去掉客户单位下重复的车辆
-            var queryInstallPaymentCarNumList = queryInstallPaymentList.GroupBy(x => x.CarNum).Select(x => x.First());
-            var queryServiceFeeRecordsCarNumList = queryServiceFeeRecordsList.GroupBy(x => x.CarNum).Select(x => x.First());
+            //去掉基础资料下重复的车辆
+            var queryBasicInformationCarNumList = queryBasicInformationList.GroupBy(x => x.CarNum).Select(x => x.First());
 
-            //查询新装回款表统计的字段
-            var queryInstal = (from q in queryInstallPaymentCarNumList
+            //查询基础资料表每个客户下的总车辆
+            var queryTotal = (from q in queryBasicInformationCarNumList
                                group q by new { q.CostomerUnit } into grp
                                select new
                                {
@@ -402,46 +399,8 @@ namespace JC.Core.Services.AppServices.Customer
                                    grp.Key.CostomerUnit
                                });
 
-            //查询服务费表统计的字段
-            var queryService = (from q in queryServiceFeeRecordsCarNumList
-                                group q by new { q.CostomerUnit } into grp
-                                select new
-                                {
-                                    CarSum = grp.Count().ToString(),
-                                    grp.Key.CostomerUnit
-                                });
-
-            //统计新装回款和服务费表中相同客户单位的车辆数
-            var queryTotal =  (from s in queryService
-                                    join i in queryInstal on s.CostomerUnit equals i.CostomerUnit
-                                    select new
-                                    {
-                                        CarSum = (Convert.ToInt32(s.CarSum) + Convert.ToInt32(i.CarSum)).ToString(),
-                                        s.CostomerUnit,
-                                    }).ToList();
-
-            var queryTotalCostomerUnitList = queryTotal.Select(it => it.CostomerUnit).ToList();
-            var queryInstalCostomerUnitList =  queryInstal.Select(it => it.CostomerUnit).ToList();
-            var queryServiceCostomerUnitList =  queryService.Select(it => it.CostomerUnit).ToList();
-
-            // 只在 queryInstal 中存在的客户单位
-            string[] itemsOnlyInQueryInstal = queryInstalCostomerUnitList.Except(queryTotalCostomerUnitList).ToArray();
-            // 只在 queryService 中存在的客户单位
-            string[] itemsOnlyInQueryService = queryServiceCostomerUnitList.Except(queryTotalCostomerUnitList).ToArray();
-
-            // 将只在新装回款中存在的客户单位数据添加到 queryTotal
-            if (null != itemsOnlyInQueryInstal && !itemsOnlyInQueryInstal.Any(x => string.IsNullOrEmpty(x)))
-            {
-                var tempInstalList =  queryInstal.Where(x => itemsOnlyInQueryInstal.Contains(x.CostomerUnit)).ToList();
-                queryTotal = queryTotal.Concat(tempInstalList).ToList();
-            }
-
-            // 将只在服务费中存在的客户单位数据添加到 queryTotal
-            if (null != itemsOnlyInQueryService && !itemsOnlyInQueryService.Any(x => string.IsNullOrEmpty(x)))
-            {
-                var tempServiceList =  queryService.Where(x => itemsOnlyInQueryService.Contains(x.CostomerUnit)).ToList();
-                queryTotal = queryTotal.Concat(tempServiceList).ToList();
-            }
+            var queryInstallPaymentList = await queryInstallPayment.ToListAsync();
+            var queryServiceFeeRecordsList = await queryServiceFeeRecords.ToListAsync();
 
             var queryInstallPaymentGroupList = queryInstallPaymentList.GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
             var queryServiceFeeRecordsGroupList = queryServiceFeeRecordsList.GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
@@ -460,7 +419,6 @@ namespace JC.Core.Services.AppServices.Customer
                                       s.EntryDate,
                                       s.IsDeleted,
                                       s.BelongingBusinessId,
-                                      s.CarNum
                                   }).ToList();
 
             var basicFieldListCostomerUnitList = basicFieldList.Select(it => it.CostomerUnit).ToList();
