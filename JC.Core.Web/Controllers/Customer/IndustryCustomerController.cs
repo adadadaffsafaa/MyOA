@@ -1,11 +1,16 @@
 ﻿using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces;
+using JC.Core.Models;
 using JC.Core.Models.Filters;
 using JC.Core.Web.Filters;
+using JC.Core.Web.Models;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Customer
@@ -25,6 +30,9 @@ namespace JC.Core.Web.Controllers.Customer
             _industryCustomerService = industryCustomerService;
             _userService = userService;
         }
+
+        IQueryable<IndustryCustomerEditDto> arrs;
+
         /// <summary>
         /// 列表页
         /// </summary>
@@ -65,6 +73,20 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
+        /// 查看预览
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public IActionResult Preview(IndustryCustomerEditFilters filters)
+        {
+            var result = _industryCustomerService.FindPreview(filters);
+            return View(result);
+        }
+
+        
+
+        /// <summary>
         /// 查看所有车辆付款申请
         /// </summary>
         /// <param name="id"></param>
@@ -72,23 +94,8 @@ namespace JC.Core.Web.Controllers.Customer
         public async Task<IActionResult> AllCarPay(string customerUnit)
         {
             var result = await _industryCustomerService.FindAllCar(customerUnit).ConfigureAwait(false);
+            result.BusinessContacts = User.Identity.GetLoginUserName();
             return View(result);
-        }
-
-        /// <summary>
-        /// 查看所选车辆付款申请
-        /// </summary>
-        /// <returns></returns>
-        [Description("行业客户车辆明细-查看所选车辆付款申请")]
-        [IgnoreRightFilter]
-        public IActionResult SelectCarPay(string ids)
-        {
-            if (ids.IsNotBlank())
-            {
-                var result = _industryCustomerService.BatchCar(ids);
-                return View(result);
-            }
-            return Json("参数有误");
         }
 
         /// <summary>

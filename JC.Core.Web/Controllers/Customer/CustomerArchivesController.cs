@@ -117,7 +117,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// </summary>
         /// <param name="ids"></param>
         /// <returns></returns>
-        [Description("基础资料控制器-删除")]
+        [Description("客户档案控制器-删除")]
         public async Task<IActionResult> Delete([FromBody] List<string> ids)
         {
             var result = new JsonResultModel<bool>();

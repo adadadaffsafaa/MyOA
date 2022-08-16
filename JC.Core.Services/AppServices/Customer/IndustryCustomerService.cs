@@ -9,6 +9,7 @@ using JC.Core.Models.Filters;
 using Jcts.Core.Infrastructure.Utilities;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
@@ -31,6 +32,10 @@ namespace JC.Core.Services.AppServices
             _mapper = mapper;
             _context = context;
         }
+
+        static IndustryCustomerEditDto[] arres = new IndustryCustomerEditDto[1];
+        static int allMoney;
+        static string customerUnits = "";
 
         /// <summary>
         /// 分页搜索
@@ -76,6 +81,8 @@ namespace JC.Core.Services.AppServices
                 pagesize = filters.rows
             };
         }
+
+
 
         /// <summary>
         /// 根据客户单位分页搜索基础资料
@@ -123,7 +130,7 @@ namespace JC.Core.Services.AppServices
         {
             var entity = await _context.CustomerArchives.FirstOrDefaultAsync(x => !x.IsDeleted && x.CustomerUnit == CustomerUnit);
             var dto = _mapper.Map<CustomerArchivesEntity, IndustryCustomerCarPayDto>(entity);
-            dto.CarCount = _context.CustomerArchives.Where(x => !x.IsDeleted && x.CustomerUnit == CustomerUnit).Count();
+           
             return dto;
 
         }
@@ -133,13 +140,13 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="ids">主键ID集合</param>
         /// <returns></returns>
-        public IndustryCustomerCarPayDto BatchCar(string ids)
+        public bool BatchCar(List<string> ids)
         {
             var entities = _context.BasicInformation.Where(item => ids.Contains(item.Id));
             var entity = entities.FirstOrDefault(x => !x.IsDeleted);
             var customerArchives = _context.CustomerArchives.FirstOrDefault(a => a.CustomerUnit == entity.CostomerUnit);
             var carCount = entities.Count();
-            var carNums = String.Join(",", entities.Select(b => b.CarNum).ToArray());
+            var carNums = String.Join(" , ", entities.Select(b => b.CarNum).ToArray());
             IndustryCustomerCarPayDto dto = new IndustryCustomerCarPayDto
             {
                 Ids = ids,
@@ -148,6 +155,7 @@ namespace JC.Core.Services.AppServices
                 CustomerUnit = customerArchives.CustomerUnit,
                 CustomerType = customerArchives.CustomerType,
                 MemberShipGroup = customerArchives.MemberShipGroup,
+                Money = allMoney,
             };
             return dto;
         }
@@ -163,6 +171,66 @@ namespace JC.Core.Services.AppServices
             var dto = _mapper.Map<BasicInformationEntity,BasicInformationDto>(entity);
             dto.CarCount = _context.BasicInformation.Where(item => item.CostomerUnit == dto.CostomerUnit).Count().ToString();
             return dto;
+        }
+
+        /// <summary>
+        /// 预览
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public IndustryCustomerCarPayDto FindPreview(IndustryCustomerEditFilters filters)
+        {
+            var serviceFee = "";
+
+            var installFee = "";
+
+            var previewAllMoney = 0;
+
+            if (filters.FeeType == "服务费")
+            {
+                serviceFee = (filters.Money / filters.CarCount).ToString();
+            }
+            else
+            {
+                installFee = (filters.Money / filters.CarCount).ToString();
+            }
+
+            allMoney = filters.Money;
+            int i = 0;
+
+            if (arres.Any(x => x == null) || !arres.Any(x => x.Money != ""))
+            {
+                for (i = 0; i < arres.Length; i++)
+                {
+                    arres[i].ServiceFee = serviceFee;
+                    arres[i].InstallFee = installFee;
+                    arres[i].Money = (serviceFee == "" ? installFee : serviceFee);
+                    arres[i].Remarks = "";
+                }
+                previewAllMoney = allMoney;
+            }
+            else
+            {
+                foreach(var ve in arres)
+                {
+                    previewAllMoney += int.Parse(ve.Money);
+                }
+            }
+
+            var allMoneyChinese = NumtoChinese(previewAllMoney);
+
+            var entity = new IndustryCustomerCarPayDto
+            {
+                CustomerUnit = customerUnits,
+                NowTime = DateTime.Now.ToString("yyyy-MM-dd"),
+                NowTimeYear = DateTime.Now.ToString("yyyy"),
+                AllMoney = previewAllMoney,
+                FeeType = arres[0].ServiceFee == "" ? "安装费" : "服务费",
+                BusinessContacts = filters.BusinessContacts,
+                AllMoneyChinese = allMoneyChinese,
+            };
+
+            return entity;
         }
 
         /// <summary>
@@ -198,7 +266,6 @@ namespace JC.Core.Services.AppServices
             {
                 query = query.Where(x =>x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
             }
-
             return query;
         }
 
@@ -252,6 +319,41 @@ namespace JC.Core.Services.AppServices
                 return true;
             }
 
+        }
+
+        /// <summary>
+        /// 数字金额转中文大写
+        /// </summary>
+        /// <param name="total"></param>
+        /// <returns></returns>
+        public string NumtoChinese(decimal s)
+        {
+            s = Math.Round(s, 2);//四舍五入到两位小数，即分
+            string[] n = { "零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖" };
+            //数字转大写
+            string[] d = { "", "分", "角", "元", "拾", "佰", "仟", "万", "拾", "佰", "仟", "亿" };
+            //不同位置的数字要加单位
+            List<string> needReplace = new List<string> { "零拾", "零佰", "零仟", "零万", "零亿", "亿万", "零元", "零零", "零角", "零分" };
+            List<string> afterReplace = new List<string> { "零", "零", "零", "万", "亿", "亿", "元", "零", "", "" };//特殊情况用replace剔除
+            string e = s % 1 == 0 ? "整" : "";//金额是整数要加一个“整”结尾
+            string re = "";
+            Int64 a = (Int64)(s * 100);
+            int k = 1;
+            while (a != 0)
+            {//初步转换为大写+单位
+                re = n[a % 10] + d[k] + re;
+                a = a / 10;
+                k = k < 11 ? k + 1 : 4;
+            }
+            string need = needReplace.Where(tb => re.Contains(tb)).FirstOrDefault<string>();
+            while (need != null)
+            {
+                int i = needReplace.IndexOf(need);
+                re = re.Replace(needReplace[i], afterReplace[i]);
+                need = needReplace.Where(tb => re.Contains(tb)).FirstOrDefault<string>();
+            }//循环排除特殊情况
+            re = re == "" ? "" : re + e;
+            return re;
         }
 
         /// <summary>
