@@ -40,8 +40,8 @@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">客户类型<span class="red">*</span>:</label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "客户类型" })
-                            @Html.ValidationMessageFor(m => m.CustomerUnit)
+                            @Html.TextBoxFor(m => m.CustomerType, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "客户类型" })
+                            @Html.ValidationMessageFor(m => m.CustomerType)
                         </div>
                         <label class="col-sm-2 control-label">车辆数<span class="red">*</span>:</label>
                         <div class="col-sm-4">
@@ -59,25 +59,30 @@
                         </div>
                     </div>
                 </div>
+                <div style="display: none;">
+                    <input style="width:200px;" id="Ids" name=@Html.TextBoxFor(m => m.Ids) />
+                </div>
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">费用类型<span class="red">*</span>:</label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.FeeType, new { @class = "form-control", placeholder = "费用类型" })
-                            @Html.ValidationMessageFor(m => m.FeeType)
+                            <select id="FeeType" name="FeeType" class="form-control">
+                                <option value="服务费">服务费</option>
+                                <option value="安装费">安装费</option>
+                            </select>
                         </div>
                         <label class="col-sm-2 control-label">应收金额<span class="red">*</span>:</label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.AmountReceivable, new { @class = "form-control", placeholder = "应收金额" })
-                            @Html.ValidationMessageFor(m => m.AmountReceivable)
+                            @Html.TextBoxFor(m => m.Money, new { @class = "form-control", placeholder = "应收金额" })
+                            @Html.ValidationMessageFor(m => m.Money)
                         </div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">业务联系人<span class="red">*</span>:</label>
-                        <div class="col-sm-10">
-                            @Html.TextAreaFor(m => m.BusinessContacts, new { @class = "form-control", placeholder = "业务联系人" })
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.BusinessContacts, new { @class = "form-control", placeholder = "业务联系人" })
                             @Html.ValidationMessageFor(m => m.BusinessContacts)
                         </div>
                     </div>
@@ -85,13 +90,13 @@
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label"> </label>
-                        <label style="text-decoration: underline; color: #2300ff;">点击编辑具体车辆付款申请信息</label>
+                        <label style="text-decoration: underline; color: #2300ff;" onclick="editCar()">点击编辑具体车辆付款申请信息</label>
                     </div>
                 </div>
                 <div style="margin-bottom:165px;"></div>
                 <div class="box_btm" style="margin-top:100px">
-                    <button class="btn btn-info" type="button" id="btnSave">预 览</button>
-                    <button class="btn btn-info" type="button" id="btnSave">生成付款申请</button>
+                    <button class="btn btn-info" type="button" id="btnPreview" onclick="previews()">预 览</button>
+                    <button class="btn btn-info" type="button" id="btnCreatePay" onclick="create()">生成付款申请</button>
                     <button class="btn btn-info" type="button" id="btnBack">关 闭</button>
                 </div>
             }

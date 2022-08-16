@@ -99,6 +99,31 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
+        /// 查看所选车辆付款申请
+        /// </summary>
+        /// <returns></returns>
+        [Description("行业客户车辆明细-查看所选车辆付款申请")]
+        [IgnoreRightFilter]
+        public IActionResult BatchSelectCar([FromBody] List<string> ids)
+        {
+                var result = _industryCustomerService.BatchCar(ids);
+                return Json(result);
+        }
+
+        /// <summary>
+        /// 所选车辆支付明细
+        /// </summary>
+        /// <returns></returns>
+        [Description("行业客户信息控制器--所选车辆支付明细")]
+        [IgnoreRightFilter]
+        public IActionResult SelectCarPay()
+        {
+            var result = _industryCustomerService.BatchCarPay();
+            result.BusinessContacts = User.Identity.GetLoginUserName();
+            return View(result);
+        }
+
+        /// <summary>
         /// 批量查询
         /// </summary>
         /// <returns></returns>

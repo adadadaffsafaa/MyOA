@@ -82,8 +82,6 @@ namespace JC.Core.Services.AppServices
             };
         }
 
-
-
         /// <summary>
         /// 根据客户单位分页搜索基础资料
         /// </summary>
@@ -130,7 +128,37 @@ namespace JC.Core.Services.AppServices
         {
             var entity = await _context.CustomerArchives.FirstOrDefaultAsync(x => !x.IsDeleted && x.CustomerUnit == CustomerUnit);
             var dto = _mapper.Map<CustomerArchivesEntity, IndustryCustomerCarPayDto>(entity);
-           
+            var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == CustomerUnit);
+            customerUnits = CustomerUnit;
+            int i = 0;
+            var serviceFee = "";
+            var installFee = "";
+            dto.CarCount = basicInformation.Count();
+            foreach (BasicInformationEntity qe in basicInformation)
+            {
+                dto.Ids += qe.Id + ",";
+            };
+            dto.Ids = dto.Ids[0..^1];
+            arres = new IndustryCustomerEditDto[basicInformation.Count()];
+            foreach (var ve in basicInformation)
+            {
+                arres[i] = new IndustryCustomerEditDto
+                {
+                    MotorCade = ve.MotorCade,
+                    CarNum = ve.CarNum,
+                    TerminalID = ve.TerminalID,
+                    ServiceBeginTimeEx = Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd"),
+                    ServiceEndTimeEx = Convert.ToDateTime(ve.NextTimePayDate).AddYears(1).ToString("yyyy-MM-dd"),
+                    Month = "12",
+                    ServiceFee = serviceFee,
+                    InstallFee = installFee,
+                    Money = (serviceFee == "" ? installFee : serviceFee),
+                    Remarks = "",
+                    Id = ve.Id,
+                    Ids = dto.Ids,
+                };
+                i++;
+            }
             return dto;
 
         }
@@ -142,6 +170,52 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public bool BatchCar(List<string> ids)
         {
+            int i = 0;
+            allMoney = 0;
+            var query = _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id));
+            customerUnits = query.FirstOrDefault(x => !x.IsDeleted).CostomerUnit;
+
+            var serviceFee = "";
+
+            var installFee = "";
+
+            arres = new IndustryCustomerEditDto[query.Count()];
+            foreach (var ve in query)
+            {
+                arres[i] = new IndustryCustomerEditDto
+                {
+                    MotorCade = ve.MotorCade,
+                    CarNum = ve.CarNum,
+                    TerminalID = ve.TerminalID,
+                    ServiceBeginTimeEx = Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd"),
+                    ServiceEndTimeEx = Convert.ToDateTime(ve.NextTimePayDate).AddYears(1).ToString("yyyy-MM-dd"),
+                    Month = "12",
+                    ServiceFee = serviceFee,
+                    InstallFee = installFee,
+                    Money = (serviceFee == "" ? installFee.ToString() : serviceFee.ToString()),
+                    Remarks = "",
+                    Id = ve.Id,
+                    Ids = ids.ToString(),
+                };
+                i++;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// 所选车辆付款申请
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <returns></returns>
+        public IndustryCustomerCarPayDto BatchCarPay()
+        {
+            var ids = "";
+
+            foreach (var query in arres)
+            {
+                ids += query.Id + ",";
+            };
+            ids = ids.Substring(0, ids.Length - 1);
             var entities = _context.BasicInformation.Where(item => ids.Contains(item.Id));
             var entity = entities.FirstOrDefault(x => !x.IsDeleted);
             var customerArchives = _context.CustomerArchives.FirstOrDefault(a => a.CustomerUnit == entity.CostomerUnit);
