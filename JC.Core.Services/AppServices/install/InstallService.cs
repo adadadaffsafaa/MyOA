@@ -1543,6 +1543,8 @@ namespace JC.Core.Services.AppServices.Install
                 firstSignerId = businessId;
                 firstSigner = entity.Bussiness;
                 firstSigningTime = entity.PlannedInstallationTime;
+                belongingBusiness = entity.Bussiness;
+                belongingBusinessid = entity.BusinessId;
             }
 
             if (!string.IsNullOrEmpty(departmentId))
@@ -1581,7 +1583,7 @@ namespace JC.Core.Services.AppServices.Install
                 FirstSigningTime = firstSigningTime,
                 PlatformType = entity.PlatformName,
                 ThisTimePayDate = null,
-                NextTimePayDate = firstSigningTime,
+                NextTimePayDate = CKSIMInfo.installTime,
                 LastPayDate = null,
                 UseState = "在网",
                 UseStateDate = null,

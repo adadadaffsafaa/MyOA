@@ -289,7 +289,7 @@
                 <h2 class="pdi_h2" id="SBTitle" align="center" style="font-size:15px;">【&nbsp;缴&nbsp;&nbsp;费&nbsp;】</h2>
                 <div>
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFee)</label>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFee)<span class="red">*</span></label>
                         <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.ServiceFee, new { @type = "number", @class = "form-control", placeholder = "服务费" })
                             @Html.ValidationMessageFor(m => m.ServiceFee)
@@ -317,7 +317,7 @@
                                 <ul class="dropdown-menu dropdown-menu-right"></ul>
                             </div>
                         </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallFee)</label>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallFee)<span class="red">*</span></label>
                         <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.InstallFee, new { @type = "number", @class = "form-control", placeholder = "安装费" })
                             @Html.ValidationMessageFor(m => m.InstallFee)
@@ -1356,6 +1356,14 @@
                 layer.msg("请输入计划安装数量")
                 $("#PlanInstalledQuantity").focus();
                 return false;
+            } else if ($("#InstallFee").val() == "" || $("#InstallFee").val() == null) {
+                layer.msg("请输入安装费")
+                $("#InstallFee").focus();
+                return false;
+            } else if ($("#ServiceFee").val() == "" || $("#ServiceFee").val() == null) {
+                layer.msg("请输入服务费")
+                $("#ServiceFee").focus();
+                return false;
             } else if ($("#CustomerPayment").val() == "" || $("#CustomerPayment").val() == null) {
                 layer.msg("请选择客户付款情况")
                 $("#CustomerPayment").focus();
@@ -1764,7 +1772,7 @@
                     newData.CarInfoISComplete = $("#" + rowIds[i] + "_CarInfoISComplete").val();//车辆资料是否齐全
                     newData.ZLSFBQ = $("#" + rowIds[i] + "_ZLSFBQ").val();//货运资料是否齐全
 
-                    
+
                     //debugger;
 
 

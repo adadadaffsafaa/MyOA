@@ -514,7 +514,6 @@ var common = {
                 var res = window["layui-layer-iframe" + index].callbackdata();
                 var field = res["Field"];
                 var separator = res["Separator"];
-                var checkstatus = res["CheckStatus"];
                 var content = res["Content"];
                 //去掉空格
                 content = content.replace(/\ +/g, "");
@@ -525,7 +524,6 @@ var common = {
                     BatchQueryId: batchQueryId,
                     Field: field,
                     Separator: separator,
-                    CheckStatus: checkstatus,
                     Content: content
                 };
 
