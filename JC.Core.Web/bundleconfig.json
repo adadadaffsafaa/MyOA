@@ -296,12 +296,6 @@
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerCarEdit.min.js",
-    "inputFiles": [
-      "wwwroot/js/page/Customer/IndustryCustomerCarEdit.js"
-    ]
-  },
-  {
     "outputFileName": "wwwroot/js/page/Customer/RecordEntryIndex.min.js",
     "inputFiles": [
       "wwwroot/js/page/Customer/RecordEntryIndex.js"

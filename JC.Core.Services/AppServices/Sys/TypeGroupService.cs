@@ -214,30 +214,6 @@ namespace JC.CoreServices.AppServices
             }).ToListAsync();
         }
 
-        /// <summary>
-        /// 获取用户
-        /// </summary>
-        /// <param name="filters"></param>
-        /// <param name="typegroupname"></param>
-        /// <returns></returns>
-        public async Task<List<TreeDto>> Search_CustomerExt(BaseFilter filters, bool flag, string[] businessIdArray, string typegroupname)
-        {
-            var query = _context.CustomerArchives.Where(x => !x.IsDeleted)
-                //.WhereIf(typegroupname.IsNotBlank(), x => x.RealName == typegroupname);
-                .WhereIf(typegroupname.IsNotBlank(), x => x.CustomerUnit.Contains(typegroupname));
-
-            if (!flag && null != businessIdArray && !businessIdArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                query = query.Where(x => businessIdArray.Contains(x.Id));
-            }
-
-            return await query.Select(x => new TreeDto
-            {
-                id = x.Id,
-                name = x.CustomerUnit,
-            }).ToListAsync();
-        }
-
 
         /// <summary>
         /// 分页搜索,获取岗位为技服的用户

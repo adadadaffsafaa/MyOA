@@ -188,32 +188,6 @@ namespace JC.Core.Web.Controllers
             return Json(depts);
         }
 
-        /// <summary>
-        /// 获取树-用户扩展
-        /// </summary>
-        /// <param name="q">查询关键字</param>
-        /// <returns></returns>
-        [HttpGet, IgnoreRightFilter]
-        public async Task<ActionResult> GetTypes_CustomerExt(string q)
-        {
-            string userId = User.Identity.GetLoginUserId();
-            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有");
-            //string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId);
-            string[] businessIdArray = await _userService.FindGroupUsersByUserId(userId);
-
-            var filter = new BaseFilter
-            {
-                page = 1,
-                rows = 1000,
-            };
-            var result = await _TypeGroupService.Search_CustomerExt(filter, flag, businessIdArray, q);
-            var depts = new
-            {
-                results = result.Select(x => new { Id = x.id, text = x.name })
-            };
-            return Json(depts);
-        }
-
 
 
         /// <summary>

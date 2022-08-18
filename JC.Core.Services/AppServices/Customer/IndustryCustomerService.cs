@@ -124,24 +124,6 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
-        /// 入账
-        /// </summary>
-        /// <param name="customerArchives">添加数据</param>
-        /// <returns></returns>
-        public async Task<string> AccountAsync(CustomerArchivesAddDto customerArchives)
-        {
-            customerArchives.CustomerUnit = customerArchives.CustomerUnit.Replace(" ", "");
-            if (_context.CustomerArchives.Any(u => !u.IsDeleted && u.CustomerUnit == customerArchives.CustomerUnit))
-            {
-                return "exist";
-            }
-            var entity = _mapper.Map<IndustryCustomerEditDto[], CustomerArchivesEntity>(arres);
-            _context.CustomerArchives.Add(entity);
-
-            return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
-        }
-
-        /// <summary>
         /// 编辑车辆支付明细保存
         /// </summary>
         /// <param name="dto"></param>
@@ -463,19 +445,6 @@ namespace JC.Core.Services.AppServices
                 }
             }
             return true;
-        }
-
-        /// <summary>
-        /// 生成入账支付明细
-        /// </summary>
-        /// <param name="customerArchives">添加数据</param>
-        /// <returns></returns>
-        public async Task<string> CreatePay(IndustryCustomerEditFilters filters)
-        {
-            var entity = _mapper.Map<IndustryCustomerEditFilters, IndustryCustomerAccountEntity>(filters);
-            _context.IndustryCustomerAccount.Add(entity);
-
-            return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
         }
 
         /// <summary>
