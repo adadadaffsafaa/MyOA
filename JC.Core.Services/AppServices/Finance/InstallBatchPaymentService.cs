@@ -263,8 +263,7 @@ namespace JC.Core.Services.AppServices
             var boolFlag = false;
             DateTime? firstSigningTime = null; //第一签约时间
             var entryAmount = dto.EntryAmount; //录入的批量金额
-            decimal? realityEntry = 0; //实际入账金额
-            int realityEntryAmount = 0; //实际入账金额
+            decimal? realityEntryAmount = 0; //实际入账金额
             
 
             using (var transaction = _context.Database.BeginTransaction())
@@ -286,13 +285,13 @@ namespace JC.Core.Services.AppServices
                             //这里的未收金额应该等于这笔挂账的未收金额减去当前录入的优惠金额
                             var notReceivedAmount = item.NotReceivedAmount - dto.PreferentialAmount; //该车还应收金额
                             notReceivedAmount = notReceivedAmount < 0 ? 0 : notReceivedAmount;
-                            realityEntry = entryAmount / dto.InstallAccountIdArray.Length;
+                            realityEntryAmount = entryAmount / dto.InstallAccountIdArray.Length;
+                            realityEntryAmount = Math.Floor((decimal)realityEntryAmount);
 
                             if (i == num -1)
                             {
-                                realityEntry += entryAmount % dto.InstallAccountIdArray.Length;
+                                realityEntryAmount += entryAmount % dto.InstallAccountIdArray.Length;
                             }
-                            realityEntryAmount = (int)realityEntry;
 
                             //realityEntryAmount = entryAmount > notReceivedAmount ? notReceivedAmount : entryAmount; //该车最终入账金额
                             //realityEntryAmount = realityEntryAmount < 0 ? 0 : realityEntryAmount;
