@@ -159,6 +159,24 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
+        /// 添加保存
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Description("数据档案--添加保存")]
+        public async Task<IActionResult> Create(IndustryCustomerEditFilters filters)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = await _industryCustomerService.CreatePay(filters).ConfigureAwait(false);
+                if (result.IsNotBlank())
+                    return Json(result);
+            }
+            return View(filters);
+        }
+
+        /// <summary>
         /// 批量编辑保存
         /// </summary>
         /// <param name="dto"></param>

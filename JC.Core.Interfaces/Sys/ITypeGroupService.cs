@@ -67,6 +67,8 @@ namespace JC.CoreInterfaces
 
         Task<List<TreeDto>> Search_UserExt(BaseFilter filters, bool flag, string[] businessIdArray, string name);
 
+        Task<List<TreeDto>> Search_CustomerExt(BaseFilter filters, bool flag, string[] businessIdArray, string name);
+
         //获取岗位为技服的用户
         Task<PagedResult<UserDto>> SearchAsync_UserJF(UserFilters filters);
 

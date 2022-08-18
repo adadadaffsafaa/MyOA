@@ -277,6 +277,8 @@ namespace JC.Core.Services.AppServices
                     var entityId = await AddAsync(dto);
                     var i = 0;
                     var num = entities.Count();
+                    realityEntryAmount = entryAmount / dto.InstallAccountIdArray.Length;
+                    realityEntryAmount = Math.Floor((decimal)realityEntryAmount);
                     if (!string.IsNullOrEmpty(entityId))
                     {
                         foreach (var item in entities)
@@ -285,8 +287,6 @@ namespace JC.Core.Services.AppServices
                             //这里的未收金额应该等于这笔挂账的未收金额减去当前录入的优惠金额
                             var notReceivedAmount = item.NotReceivedAmount - dto.PreferentialAmount; //该车还应收金额
                             notReceivedAmount = notReceivedAmount < 0 ? 0 : notReceivedAmount;
-                            realityEntryAmount = entryAmount / dto.InstallAccountIdArray.Length;
-                            realityEntryAmount = Math.Floor((decimal)realityEntryAmount);
 
                             if (i == num -1)
                             {
