@@ -1423,7 +1423,7 @@ namespace JC.Core.Services.AppServices
             DataRow dr;
             long size = files.Length;
             //验证车辆信息表列表字段  间隔符用英文，
-            string column = "车牌号(必填),第二车牌号,自编号,客户单位名称(必填),客户类型,SIM卡号,车载号(必填),车架号,隶属车队,设备名称,安装日期(必填),部门(必填),安装业务员(必填),入账业务员(拥有此条数据权限的人员),第一签约人(必填),第一签约时间(必填),平台名称,服务费(必填),服务费单位(必填),缴费方式(必填),安装费(必填),上次缴费时间,下次缴费时间(必填),最后入账时间,使用状态,退网/暂停时间,车主联系方式,市场费";
+            string column = "车牌号(必填),第二车牌号,自编号,客户单位名称(必填),客户类型,SIM卡号,车载号(必填),车架号,隶属车队,设备名称,安装日期(必填),部门(必填),安装业务员(必填),入账业务员(拥有此条数据权限的人员),第一签约人(必填),第一签约时间(必填),平台名称,服务费(必填),服务费单位(必填),缴费方式(必填),安装费(必填),上次缴费时间,下次缴费时间(必填),最后入账时间,使用状态,退网/暂停时间,车主联系方式,市场费,车类型,所属业务员";
             try
             {
                 var formFile = files;
@@ -1463,6 +1463,8 @@ namespace JC.Core.Services.AppServices
                                 }
                                 sptBasicInformation.SecondCarNum = rows["第二车牌号"].ToString();
                                 sptBasicInformation.SelfMadeNumber = rows["自编号"].ToString();
+                                sptBasicInformation.BelongingBusiness = rows["所属业务员"].ToString();
+                                sptBasicInformation.CarType = rows["车类型"].ToString();
 
                                 if (rows["客户单位名称(必填)"].ToString() == null || rows["客户单位名称(必填)"].ToString() == "")
                                 {
