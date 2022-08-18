@@ -1463,8 +1463,20 @@ namespace JC.Core.Services.AppServices
                                 }
                                 sptBasicInformation.SecondCarNum = rows["第二车牌号"].ToString();
                                 sptBasicInformation.SelfMadeNumber = rows["自编号"].ToString();
-                                sptBasicInformation.BelongingBusiness = rows["所属业务员"].ToString();
                                 sptBasicInformation.CarType = rows["车类型"].ToString();
+                                if (rows["所属业务员"].ToString() != null && rows["所属业务员"].ToString() != "")
+                                {
+                                    var usersEntity = await _context.Users.FirstOrDefaultAsync(item => !item.IsDeleted && item.RealName == rows["所属业务员"].ToString());//查询字典
+                                    if (usersEntity != null)
+                                    {
+                                        sptBasicInformation.BelongingBusiness = rows["所属业务员"].ToString();
+                                        sptBasicInformation.BelongingBusinessId = usersEntity.Id.ToString();
+                                    }
+                                    else
+                                    {
+                                        return "系统不存在" + "第" + sum + "条数据 -" + "所属业务员--" + rows["所属业务员"].ToString() + "\r\n" + "请和系统管理员了解相关信息";
+                                    }
+                                }
 
                                 if (rows["客户单位名称(必填)"].ToString() == null || rows["客户单位名称(必填)"].ToString() == "")
                                 {
