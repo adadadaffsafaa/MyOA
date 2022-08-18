@@ -253,10 +253,8 @@ namespace JC.Core.Services.AppServices
         /// 批量回款
         /// 这里记录每辆车的回款
         /// 这里会记录每笔回款的提成（这里会做配置，是否需要回完款再算提成）
-        /// 需要的注意的是：这里的批量回款金额，会分配到每辆车，循坏分配，直到分配完
-        /// 例如：
-        /// 1、有10辆车，每辆车应回款100元，本次批量金额是900元，则最后会有辆车的回款金额为0元；
-        /// 2、有10辆车，每辆车应回款100元，本次批量金额是950元，则最后会有辆车的回款金额为50元；
+        /// 需要的注意的是：这里的批量回款金额，会直接平均分配到每辆车上。
+        /// 余数将直接加在最后一辆车上。
         /// </summary>
         /// <param name="dto">模型</param>
         /// <returns></returns>
@@ -265,7 +263,9 @@ namespace JC.Core.Services.AppServices
             var boolFlag = false;
             DateTime? firstSigningTime = null; //第一签约时间
             var entryAmount = dto.EntryAmount; //录入的批量金额
-            decimal? realityEntryAmount = 0; //实际入账金额
+            decimal? realityEntry = 0; //实际入账金额
+            int realityEntryAmount = 0; //实际入账金额
+            
 
             using (var transaction = _context.Database.BeginTransaction())
             {
@@ -276,7 +276,8 @@ namespace JC.Core.Services.AppServices
                     var basicInformationIdArray = entities.Select(b => b.BasicInformationId).ToArray();
                     var bifEntities = await _context.BasicInformation.Where(item => !item.IsDeleted && basicInformationIdArray.Contains(item.Id)).ToListAsync();
                     var entityId = await AddAsync(dto);
-
+                    var i = 0;
+                    var num = entities.Count();
                     if (!string.IsNullOrEmpty(entityId))
                     {
                         foreach (var item in entities)
@@ -285,8 +286,16 @@ namespace JC.Core.Services.AppServices
                             //这里的未收金额应该等于这笔挂账的未收金额减去当前录入的优惠金额
                             var notReceivedAmount = item.NotReceivedAmount - dto.PreferentialAmount; //该车还应收金额
                             notReceivedAmount = notReceivedAmount < 0 ? 0 : notReceivedAmount;
-                            realityEntryAmount = entryAmount > notReceivedAmount ? notReceivedAmount : entryAmount; //该车最终入账金额
-                            realityEntryAmount = realityEntryAmount < 0 ? 0 : realityEntryAmount;
+                            realityEntry = entryAmount / dto.InstallAccountIdArray.Length;
+
+                            if (i == num -1)
+                            {
+                                realityEntry += entryAmount % dto.InstallAccountIdArray.Length;
+                            }
+                            realityEntryAmount = (int)realityEntry;
+
+                            //realityEntryAmount = entryAmount > notReceivedAmount ? notReceivedAmount : entryAmount; //该车最终入账金额
+                            //realityEntryAmount = realityEntryAmount < 0 ? 0 : realityEntryAmount;
 
                             receivedAmount += realityEntryAmount;
                             notReceivedAmount = notReceivedAmount - realityEntryAmount;
@@ -314,7 +323,7 @@ namespace JC.Core.Services.AppServices
                             item.EntryBusinessId = dto.EntryBusinessId;
                             item.EntryBusiness = dto.EntryBusiness;
 
-                            entryAmount -= realityEntryAmount; //entryAmount是批量车的金额合计，每入账一辆车（应收金额_entryAmount），entryAmount会相应减去_entryAmount，直到用完；
+                            //entryAmount -= realityEntryAmount; //entryAmount是批量车的金额合计，每入账一辆车（应收金额_entryAmount），entryAmount会相应减去_entryAmount，直到用完；
                             var installPaymentId = Guid.NewGuid().ToString("N");
                             var basicInformationEntities = bifEntities.Where(a => a.Id == item.BasicInformationId).FirstOrDefault();
                             if (null != basicInformationEntities)
@@ -360,6 +369,7 @@ namespace JC.Core.Services.AppServices
                                 PreferentialAmount = dto.PreferentialAmount,
                                 Remarks = dto.Remarks + " 【" + dto.CarNums + "】",
                             });
+                            i++;
                         }
 
                         boolFlag = await _context.SaveChangesAsync() > 0;
