@@ -1708,13 +1708,13 @@
                 layer.msg("请选择客户类型")
                 $("#CostomerType").focus();
                 return false;
-            } else if ($("#InstallFee").val() == "" || $("#InstallFee").val() == null) {
-                layer.msg("请输入安装费")
-                $("#InstallFee").focus();
-                return false;
             } else if ($("#ServiceFee").val() == "" || $("#ServiceFee").val() == null) {
                 layer.msg("请输入服务费")
                 $("#ServiceFee").focus();
+                return false;
+            } else if ($("#InstallFee").val() == "" || $("#InstallFee").val() == null) {
+                layer.msg("请输入安装费")
+                $("#InstallFee").focus();
                 return false;
             } else if ($("#InstallArea").val() == "" || $("#InstallArea").val() == null) {
                 layer.msg("请选择安装区域")
