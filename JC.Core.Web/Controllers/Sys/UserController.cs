@@ -149,6 +149,7 @@ namespace JC.Core.Web.Controllers
         {
             if (ModelState.IsValid)
             {
+                dto.Updater = User.Identity.Name;
                 var result = await _userService.UpdateAsync(dto);
                 if (result)
                     return RedirectToAction("Index");

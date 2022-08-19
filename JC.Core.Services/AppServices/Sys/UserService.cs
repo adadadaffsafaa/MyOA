@@ -77,6 +77,8 @@ namespace JC.CoreServices.AppServices
             entity.PostName = dto.PostName;
             entity.XJArea = dto.XJArea;
             entity.JFArea = dto.JFArea;
+            entity.Updater = dto.Updater;
+            entity.UpdateTime = dto.UpdateTime;
             if (dto.Password.IsNotBlank())
             {
                 entity.Password = dto.Password.ToMd5();

@@ -81,5 +81,17 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "是否可以授权")]
         public bool IsAuthorizer { get; set; }
+
+        /// <summary>
+        /// 更新人
+        /// </summary>
+        [Display(Name = "更新人")]
+        public String Updater { get; set; }
+
+        /// <summary>
+        /// 更新时间
+        /// </summary>
+        [Display(Name = "更新时间")]
+        public DateTime? UpdateTime { get; set; }= DateTime.Now;
     }
 }
