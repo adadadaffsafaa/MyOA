@@ -72,9 +72,8 @@ namespace JC.CoreServices.AppServices
             entity.LoginName = dto.LoginName;
             entity.RealName = dto.RealName;
             entity.Email = dto.Email;
-
             entity.DepartmentId = dto.DepartmentId;
-
+            entity.IsAuthorizer = dto.IsAuthorizer;
             entity.PostName = dto.PostName;
             entity.XJArea = dto.XJArea;
             entity.JFArea = dto.JFArea;
