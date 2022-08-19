@@ -1544,7 +1544,6 @@ namespace JC.Core.Services.AppServices.Install
                 firstSigner = entity.Bussiness;
                 firstSigningTime = entity.PlannedInstallationTime;
                 belongingBusiness = entity.Bussiness;
-                belongingBusinessid = entity.BusinessId;
             }
 
             if (!string.IsNullOrEmpty(departmentId))
