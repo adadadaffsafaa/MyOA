@@ -287,7 +287,7 @@ namespace Jcts.Core.Infrastructure.Utilities
         /// <param name="isColumnWritten">DataTable的列名是否要导入</param>
         /// <param name="sheetName">要导入的excel的sheet的名称</param>
         /// <returns>导入数据行数(包含列名那一行)</returns>
-        public int DataTableToExcelCar(DataTable data, string sheetName, bool isColumnWritten, string screen, decimal? total,string customerUnit, string chineseMoney, string name)
+        public int DataTableToExcelCar(DataTable data, string sheetName, bool isColumnWritten, string screen, decimal? total, string chineseMoney, string name)
         {
             int i;
             int j;
@@ -322,6 +322,12 @@ namespace Jcts.Core.Infrastructure.Utilities
                 sheet.AddMergedRegion(new CellRangeAddress(0, 0, 0, data.Columns.Count - 1));//合并列  该方法的参数次序是：开始行号，结束行号，开始列号，结束列号。
                 row0.Height = 30 * 30; //行高
                 cel0.CellStyle = HeadStyle(workbook);
+
+                ICell cel1i = row0.CreateCell(1);
+                cel1i.CellStyle.BorderBottom = BorderStyle.Thin;
+                cel1i.CellStyle.BorderLeft = BorderStyle.Thin;
+                cel1i.CellStyle.BorderRight = BorderStyle.Thin;
+                cel1i.CellStyle.BorderTop = BorderStyle.Thin;
 
                 IRow rowAll = sheet.CreateRow(1);
                 ICell celAll = rowAll.CreateCell(0);
@@ -361,7 +367,7 @@ namespace Jcts.Core.Infrastructure.Utilities
                 ICell cel1b = row1.CreateCell(8);
                 ICell cel1c = row1.CreateCell(9);
                 cel1a.SetCellValue("GPS系统服务费");
-                cel1b.SetCellValue("小写:"); 
+                cel1b.SetCellValue("小写:");
                 cel1c.SetCellValue((int)total);
                 sheet.AddMergedRegion(new CellRangeAddress(data.Rows.Count + 4, data.Rows.Count + 4, 2, 7));//合并列  该方法的参数次序是：开始行号，结束行号，开始列号，结束列号。
                 sheet.AddMergedRegion(new CellRangeAddress(data.Rows.Count + 4, data.Rows.Count + 4, 9, 10));
