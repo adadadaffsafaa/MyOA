@@ -27,18 +27,18 @@ function createPay() {
     var filters = new Object();
     filters.Ids = $("#Ids").val();
     filters.FeeType = $("#FeeType").val();
-        $('#loading').show();
-        layer.msg("正在导出.....");
-        $.ajax({
-            url: '/IndustryCustomer/ExportPay',
-            data: filters,
-            success: function (data) {
-                if (data) {
-                    window.location.href = "/UploadFile/车辆明细.xls";//数据的文件路径
-                    $('#loading').hide();
-                }
+    $('#loading').show();
+    layer.msg("正在导出.....");
+    $.ajax({
+        url: '/IndustryCustomer/ExportPay',
+        data: filters,
+        success: function (data) {
+            if (data) {
+                window.location.href = "/UploadFile/车辆明细.xls";//数据的文件路径
+                $('#loading').hide();
             }
-        });
+        }
+    });
 }
 
 function allCarPay() {
@@ -237,6 +237,7 @@ $(document).ready(function () {
         shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
         autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
         autoScroll: false,
+        rowNum : 4000,
         frozen: true,
         url: "/IndustryCustomer/GetBasicInformation?customerUnit=" + CustomerUnit,
         colNames: ['序号','车牌号', '自编号', '车载号', '下次缴费时间', '最后回款时间', '使用状态'],
@@ -266,42 +267,7 @@ $(document).ready(function () {
         gridComplete: function () {
         },
     };
-    var jqGrid = !config.id ? $("#table_list") : $("#" + config.id);
-    var defaultConfig = {
-        caption: config.title,
-        url: config.url,
-        mtype: "GET",
-        styleUI: 'Bootstrap',
-        datatype: "json",
-        colNames: config.colNames,
-        colModel: config.colModel,
-        viewrecords: true,
-        multiselect: true,
-        rownumbers: true,
-        autowidth: true,
-        height: "100%",
-        rowNum: 4000,
-        rownumWidth: 35,
-        rownumbers: false,
-        altRows: true,
-        altclass: 'someClass',
-        emptyrecords: "没有相关数据",
-        loadComplete: function (xhr) {
-            if (xhr && xhr.code === 401) {
-                alert(xhr.msg);
-            }
-        },
-        loadError: function (xhr, status, error) {
-            console.log(xhr);
-            console.log(status);
-            console.log(error);
-        },
-        subGrid: config.subGrid ? true : false,
-        subGridRowExpanded: config.subGridRowExpanded ? config.subGridRowExpanded : null,
-        gridComplete: config.gridComplete ? config.gridComplete : function () { }
-    };
-    $.extend(defaultConfig, config);
-    jqGrid.jqGrid(defaultConfig);
+    JucheapGrid.Load(config);
 
     $("#btnSearch").bind("click", searchData);
     $("#table_list").setGridHeight($(window).height() * 0.7);
