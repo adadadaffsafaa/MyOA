@@ -18,24 +18,6 @@ namespace JC.Core.Models
         [Display(Name = "车载号")]
         public string TerminalID { get; set; }
 
-        /// <summary>
-        /// 下次缴费时间
-        /// </summary>
-        [Display(Name = "下次缴费时间")]
-        public string NextTimePayDate { get; set; }
-
-        /// <summary>
-        /// 最后回款时间
-        /// </summary>
-        [Display(Name = "最后回款时间")]
-        public string LastPayDate { get; set; }
-
-        /// <summary>
-        /// 使用状态
-        /// </summary>
-        [Display(Name = "使用状态")]
-        public string UseState { get; set; }
-
 
         /// <summary>
         /// 车队名
@@ -56,13 +38,13 @@ namespace JC.Core.Models
         public DateTime? ServiceEndTime { get; set; }
 
         /// <summary>
-        /// 服务起始时间
+        /// 服务起始时间(yyyy-MM-dd)
         /// </summary>
         [Display(Name = "服务起始时间拓展")]
         public string ServiceBeginTimeEx { get; set; }
 
         /// <summary>
-        /// 服务截至时间
+        /// 服务截至时间(yyyy-MM-dd)
         /// </summary>
         [Display(Name = "服务截至时间拓展")]
         public string ServiceEndTimeEx { get; set; }
@@ -71,25 +53,25 @@ namespace JC.Core.Models
         /// 月份
         /// </summary>
         [Display(Name = "月份")]
-        public string Month { get; set; }
+        public int Month { get; set; }
 
         /// <summary>
         /// 服务费
         /// </summary>
         [Display (Name ="服务费/年")]
-        public string ServiceFee { get; set; }
+        public decimal? ServiceFee { get; set; }
 
         /// <summary>
         /// 设备费/套(安装费)
         /// </summary>
         [Display(Name = "设备费/套")]
-        public string InstallFee { get; set; }
+        public decimal? InstallFee { get; set; }
 
         /// <summary>
         /// 金额
         /// </summary>
         [Display(Name = "金额")]
-        public string Money { get; set; }
+        public decimal? Money { get; set; }
         
         /// <summary>
         /// 备注

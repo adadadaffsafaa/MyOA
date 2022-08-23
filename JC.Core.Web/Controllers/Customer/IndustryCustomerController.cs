@@ -24,14 +24,16 @@ namespace JC.Core.Web.Controllers.Customer
     {
         private readonly IIndustryCustomerService _industryCustomerService;
         private readonly IUserService _userService;
+        private readonly IRoleService _roleService; 
+        private readonly IUsersGroupRelationService _usersGroupRelationService;
 
-        public IndustryCustomerController(IIndustryCustomerService industryCustomerService, IUserService userService)
+        public IndustryCustomerController(IIndustryCustomerService industryCustomerService, IUserService userService, IRoleService roleService, IUsersGroupRelationService usersGroupRelationService)
         {
             _industryCustomerService = industryCustomerService;
             _userService = userService;
+            _roleService = roleService;
+            _usersGroupRelationService = usersGroupRelationService;
         }
-
-        IQueryable<IndustryCustomerEditDto> arrs;
 
         /// <summary>
         /// 列表页
@@ -45,6 +47,23 @@ namespace JC.Core.Web.Controllers.Customer
 
             @ViewBag.EditRight = editRight;
             return View();
+        }
+
+        /// <summary>
+        /// 生成付款申请
+        /// </summary>
+        /// <returns></returns>
+        [Description("行业客户信息-生成付款申请")]
+        public async Task<IActionResult> AddApply(IndustryCustomerEditFilters filters)
+        {
+            filters.Creator = User.Identity.GetLoginUserName();
+
+            var result = await _industryCustomerService.AddIndustryCustomerAccount(filters).ConfigureAwait(false);
+
+            if(result != null)
+            return View(result);
+
+            return View(filters);
         }
 
         /// <summary>
@@ -226,8 +245,8 @@ namespace JC.Core.Web.Controllers.Customer
         [IgnoreRightFilter]
         public IActionResult BatchSelectCar([FromBody] List<string> ids)
         {
-                var result = _industryCustomerService.BatchCar(ids);
-                return Json(result);
+            var result = _industryCustomerService.BatchCar(ids);
+            return Json(result);
         }
 
         /// <summary>
@@ -236,9 +255,9 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [Description("行业客户信息控制器--所选车辆支付明细")]
         [IgnoreRightFilter]
-        public IActionResult SelectCarPay()
+        public IActionResult SelectCarPay(string whether)
         {
-            var result = _industryCustomerService.BatchCarPay();
+            var result = _industryCustomerService.BatchCarPay(whether);
             result.BusinessContacts = User.Identity.GetLoginUserName();
             return View(result);
         }
@@ -290,10 +309,10 @@ namespace JC.Core.Web.Controllers.Customer
         /// <param name="customerUnit"></param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        public IActionResult ExportPay(IndustryCustomerEditFilters filters)
+        public IActionResult ExportPay()
         {
             var name = User.Identity.GetLoginUserName();
-            var data =  _industryCustomerService.ExportPayExcel(filters, name);
+            var data =  _industryCustomerService.ExportPayExcel(name);
 
             return Json(data);
         }

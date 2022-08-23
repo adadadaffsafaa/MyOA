@@ -157,18 +157,18 @@ function batchEdit() {
 $("#Back").click(function (e) {
     parent.layer.close(parent.layer.getFrameIndex(window.name));
     parent.layer.open({
-            title: "所选车辆生成付款申请",
-            offset: 'auto',
-            skin: 'demo-class',
-            type: 2,
-            content: ['/IndustryCustomer/SelectCarPay?ids=' + "x"],
-            shadeClose: true,
-            area: ['90%', '95%'],
-            closeBtn: 1,
-            end: function () {
-                $("#table_list").trigger("reloadGrid");
-            },
-        });
+        title: "所选车辆生成付款申请",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/IndustryCustomer/SelectCarPay?whether=' + "yes"],
+        shadeClose: true,
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        },
+    });
 });
 
 

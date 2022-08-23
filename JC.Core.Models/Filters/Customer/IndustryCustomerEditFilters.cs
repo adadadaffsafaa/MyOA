@@ -40,11 +40,6 @@ namespace JC.Core.Models.Filters
         public string CustomerUnit { get; set; }
 
         /// <summary>
-        /// 是否批量查询
-        /// </summary>
-        public string Batch { get; set; }
-
-        /// <summary>
         /// 字段
         /// </summary>
         public string Field { get; set; }
@@ -60,11 +55,6 @@ namespace JC.Core.Models.Filters
         public string Separator { get; set; }
 
         /// <summary>
-        /// 主键组
-        /// </summary>
-        public string Ids { get; set; }
-
-        /// <summary>
         /// 费用类型
         /// </summary>
         public string FeeType { get; set; }
@@ -72,7 +62,7 @@ namespace JC.Core.Models.Filters
         /// <summary>
         /// 应收金额
         /// </summary>
-        public int Money { get; set; }
+        public decimal? Money { get; set; }
 
         /// <summary>
         /// 车辆数
@@ -80,8 +70,13 @@ namespace JC.Core.Models.Filters
         public int CarCount { get; set; }
 
         /// <summary>
-        /// 存储编辑数据
+        /// 业务联系人
         /// </summary>
         public string BusinessContacts { get; set; }
+
+        /// <summary>
+        /// 创建人
+        /// </summary>
+        public String Creator { get; set; }
     }
 }

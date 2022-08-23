@@ -40,11 +40,6 @@ namespace JC.Core.Models
         public string FeeType { get; set; }
 
         /// <summary>
-        /// 应收金额
-        /// </summary>
-        public string AmountReceivable { get; set; }
-
-        /// <summary>
         /// 业务联系人
         /// </summary>
         public string BusinessContacts { get; set; }
@@ -62,7 +57,12 @@ namespace JC.Core.Models
         /// <summary>
         /// 金额
         /// </summary>
-        public int Money { get; set; }
+        public decimal? Money { get; set; }
+
+        /// <summary>
+        /// 应收金额
+        /// </summary>
+        public decimal? AmountReceivable { get; set; }
 
         /// <summary>
         /// 存储车辆编辑信息
@@ -72,7 +72,7 @@ namespace JC.Core.Models
         /// <summary>
         /// 总金额
         /// </summary>
-        public int AllMoney { get; set; }
+        public decimal? AllMoney { get; set; }
 
         /// <summary>
         /// 总金额大写
@@ -85,7 +85,7 @@ namespace JC.Core.Models
         public string NowTimeYear { get; set; }
 
         /// <summary>
-        /// 当前时间
+        /// 当前时间(yyyy-MM-dd)
         /// </summary>
         public string NowTime { get; set; }
 

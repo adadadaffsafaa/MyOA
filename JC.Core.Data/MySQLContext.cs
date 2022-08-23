@@ -658,6 +658,16 @@ namespace JC.Core.Data
         public DbSet<CustomerArchivesChangeContentEntity> CustomerArchivesChangeContent { get; set; }
 
         /// <summary>
+        /// 实体类——行业客户入账表
+        /// </summary>
+        public DbSet<IndustryCustomerAccountEntity> IndustryCustomerAccount { get; set; }
+
+        /// <summary>
+        /// 实体类——行业客户入账表
+        /// </summary>
+        public DbSet<IndustryCustomerAccountDetailsEntity> IndustryCustomerAccountDetails { get; set; }
+
+        /// <summary>
         /// 实体类--个人货车跟进记录表
         /// </summary>
         public DbSet<PrivateTruckChangeContentEntity> PrivateTruckChangeContent { get; set; }

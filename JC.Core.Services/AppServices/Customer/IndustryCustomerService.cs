@@ -34,8 +34,9 @@ namespace JC.Core.Services.AppServices
         }
 
         static IndustryCustomerEditDto[] arres = new IndustryCustomerEditDto[1];
-        static int allMoney;
+        static decimal? allMoney;
         static string customerUnits = "";
+        static string feeType = "";
 
         /// <summary>
         /// 分页搜索
@@ -69,7 +70,7 @@ namespace JC.Core.Services.AppServices
                 }
                 else
                 {
-                    industryCustomer.State = (industryCustomer.FirstExpireTime < DateTime.Now || industryCustomer.FirstExpireTime == null) ? "已过期" : industryCustomer.FirstExpireTime > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期";
+                    industryCustomer.State = (industryCustomer.FirstExpireTime < DateTime.Now || industryCustomer.FirstExpireTime == null) ? "已到期" : industryCustomer.FirstExpireTime > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期";
                 }
             }
 
@@ -121,6 +122,110 @@ namespace JC.Core.Services.AppServices
                 page = filters.page,
                 pagesize = filters.rows
             };
+        }
+
+        /// <summary>
+        /// 生成付款申请-入账
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public async Task<IndustryCustomerCarPayDto> AddIndustryCustomerAccount(IndustryCustomerEditFilters filters)
+        {
+            decimal? serviceFee = 0;
+            decimal? installFee = 0;
+            decimal? serviceFeeRemainder = 0;
+            decimal? installFeeRemainder = 0;
+            decimal? fee = 0;
+            List<IndustryCustomerAccountDetailsEntity> industryCustomerAccountDetailsEntities = new();
+
+            if (arres.Any(x => x == null) || !arres.Any(x => x.Money != 0) || !arres.Any(x => x.Money != null))
+            {
+                if (filters.FeeType == "服务费")
+                {
+                    serviceFee = filters.Money / filters.CarCount;
+                    serviceFee = Math.Floor((decimal)serviceFee);
+                    serviceFeeRemainder = serviceFee + (filters.Money % filters.CarCount);
+                }
+                else
+                {
+                    installFee = filters.Money / filters.CarCount;
+                    installFee = Math.Floor((decimal)installFee);
+                    installFeeRemainder = installFee + (filters.Money % filters.CarCount);
+                }
+
+                allMoney = filters.Money;
+                int i = 0;
+
+                for (i = 0; i < arres.Length; i++)
+                {
+
+                    arres[i].ServiceFee = serviceFee;
+                    arres[i].InstallFee = installFee;
+                    arres[i].Money = serviceFee + installFee;
+                    arres[i].Remarks = "";
+                }
+                arres[arres.Length - 1].ServiceFee = serviceFeeRemainder;
+                arres[arres.Length - 1].InstallFee = installFeeRemainder;
+                arres[arres.Length - 1].Money = serviceFeeRemainder + installFeeRemainder;
+            }
+            else if (filters.FeeType != feeType && feeType.IsNotBlank())
+            {
+                foreach (var vi in arres)
+                {
+                    fee = vi.ServiceFee;
+                    vi.ServiceFee = vi.InstallFee;
+                    vi.InstallFee = fee;
+                }
+            }
+            var entity = new IndustryCustomerCarPayDto
+            {
+                CustomerUnit = customerUnits
+            };
+            var query = _context.CustomerArchives.FirstOrDefault(x => !x.IsDeleted && x.CustomerUnit == customerUnits);
+            var entities = new IndustryCustomerAccountEntity
+            {
+                CustomerUnit = customerUnits,
+                MemberShipGroup = query.MemberShipGroup,
+                CustomerType = query.CustomerType,
+                FirstSignerId = query.FirstSignerId,
+                FirstSigner = query.FirstSigner,
+                CarCount = arres.Length,
+                Money = allMoney,
+                BelongingBusinessId = query.BelongingBusinessId,
+                BelongingBusiness = query.BelongingBusiness,
+                FirstSigningTime = query.FirstSigningTime,
+                FeeType = filters.FeeType,
+                Id = Guid.NewGuid().ToString("N"),
+                CreateDateTime = DateTime.Now,
+                Creator = filters.Creator,
+            };
+
+            foreach(var i in arres)
+            {
+                var industryCustomerAccount = new IndustryCustomerAccountDetailsEntity
+                {
+                    CarNum = i.CarNum,
+                    TerminalID = i.TerminalID,
+                    MotorCade = i.MotorCade,
+                    ServiceBeginTime = i.ServiceBeginTime,
+                    ServiceEndTime = i.ServiceEndTime,
+                    Month = i.Month,
+                    ServiceFee = i.ServiceFee,
+                    InstallFee = i.InstallFee,
+                    Money = i.Money,
+                    Remarks = i.Remarks,
+                    Id = Guid.NewGuid().ToString("N"),
+                    CreateDateTime = DateTime.Now,
+                    Creator = filters.Creator,
+                    IsDeleted = false,
+                    IndustryCustomerAccountId = entities.Id,
+                };
+                industryCustomerAccountDetailsEntities.Add(industryCustomerAccount);
+            }
+            _context.IndustryCustomerAccount.Add(entities);
+            await _context.IndustryCustomerAccountDetails.AddRangeAsync(industryCustomerAccountDetailsEntities);
+
+            return await _context.SaveChangesAsync() > 0 ? entity : null;
         }
 
         /// <summary>
@@ -211,8 +316,6 @@ namespace JC.Core.Services.AppServices
             var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == CustomerUnit);
             customerUnits = CustomerUnit;
             int i = 0;
-            var serviceFee = "";
-            var installFee = "";
             dto.CarCount = basicInformation.Count();
             foreach (BasicInformationEntity qe in basicInformation)
             {
@@ -229,10 +332,7 @@ namespace JC.Core.Services.AppServices
                     TerminalID = ve.TerminalID,
                     ServiceBeginTimeEx = Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd"),
                     ServiceEndTimeEx = Convert.ToDateTime(ve.NextTimePayDate).AddYears(1).ToString("yyyy-MM-dd"),
-                    Month = "12",
-                    ServiceFee = serviceFee,
-                    InstallFee = installFee,
-                    Money = (serviceFee == "" ? installFee : serviceFee),
+                    Month = 12,
                     Remarks = "",
                     Id = ve.Id,
                     Ids = dto.Ids,
@@ -255,10 +355,6 @@ namespace JC.Core.Services.AppServices
             var query = _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id));
             customerUnits = query.FirstOrDefault(x => !x.IsDeleted).CostomerUnit;
 
-            var serviceFee = "";
-
-            var installFee = "";
-
             arres = new IndustryCustomerEditDto[query.Count()];
             foreach (var ve in query)
             {
@@ -269,10 +365,7 @@ namespace JC.Core.Services.AppServices
                     TerminalID = ve.TerminalID,
                     ServiceBeginTimeEx = Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd"),
                     ServiceEndTimeEx = Convert.ToDateTime(ve.NextTimePayDate).AddYears(1).ToString("yyyy-MM-dd"),
-                    Month = "12",
-                    ServiceFee = serviceFee,
-                    InstallFee = installFee,
-                    Money = (serviceFee == "" ? installFee.ToString() : serviceFee.ToString()),
+                    Month = 12,
                     Remarks = "",
                     Id = ve.Id,
                     Ids = ids.ToString(),
@@ -287,20 +380,32 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="ids">主键ID集合</param>
         /// <returns></returns>
-        public IndustryCustomerCarPayDto BatchCarPay()
+        public IndustryCustomerCarPayDto BatchCarPay(string whether)
         {
             var ids = "";
-
-            foreach (var query in arres)
+            decimal? amountReceivable = 0;
+            if (whether == "yes")
             {
-                ids += query.Id + ",";
-            };
+                foreach (var query in arres)
+                {
+                    ids += query.Id + ",";
+                    amountReceivable += query.Money;
+                };
+            }
+            else
+            {
+                foreach (var query in arres)
+                {
+                    ids += query.Id + ",";
+                };
+            }
             ids = ids.Substring(0, ids.Length - 1);
             var entities = _context.BasicInformation.Where(item => ids.Contains(item.Id));
             var entity = entities.FirstOrDefault(x => !x.IsDeleted);
             var customerArchives = _context.CustomerArchives.FirstOrDefault(a => a.CustomerUnit == entity.CostomerUnit);
             var carCount = entities.Count();
             var carNums = String.Join(" , ", entities.Select(b => b.CarNum).ToArray());
+            var fee = feeType == "" ? "服务费" : feeType;
             IndustryCustomerCarPayDto dto = new IndustryCustomerCarPayDto
             {
                 Ids = ids,
@@ -310,6 +415,8 @@ namespace JC.Core.Services.AppServices
                 CustomerType = customerArchives.CustomerType,
                 MemberShipGroup = customerArchives.MemberShipGroup,
                 Money = allMoney,
+                AmountReceivable = amountReceivable,
+                FeeType = fee,
             };
             return dto;
         }
@@ -348,38 +455,52 @@ namespace JC.Core.Services.AppServices
         {
             var entity = new IndustryCustomerCarPayDto();
 
-            var serviceFee = "";
-            var installFee = "";
-            var serviceFeeRemainder = "";
-            var installFeeRemainder = "";
+            decimal? serviceFee = 0;
+            decimal? installFee = 0;
+            decimal? serviceFeeRemainder = 0;
+            decimal? installFeeRemainder = 0;
+            decimal? fee = 0;
 
-            if (filters.FeeType == "服务费")
+            if (arres.Any(x => x == null) || !arres.Any(x => x.Money != 0) || !arres.Any(x => x.Money != null))
             {
-                serviceFee = (filters.Money / filters.CarCount).ToString();
-                serviceFeeRemainder = ((filters.Money / filters.CarCount) + (filters.Money % filters.CarCount)).ToString();
-            }
-            else
-            {
-                installFee = (filters.Money / filters.CarCount).ToString();
-                installFeeRemainder = ((filters.Money / filters.CarCount) + (filters.Money % filters.CarCount)).ToString();
-            }
+                if (filters.FeeType == "服务费")
+                {
+                    serviceFee = filters.Money / filters.CarCount;
+                    serviceFee = Math.Floor((decimal)serviceFee);
+                    serviceFeeRemainder = serviceFee + (filters.Money % filters.CarCount);
+                }
+                else
+                {
+                    installFee = filters.Money / filters.CarCount;
+                    installFee = Math.Floor((decimal)installFee);
+                    installFeeRemainder = installFee + (filters.Money % filters.CarCount);
+                }
 
-            allMoney = filters.Money;
-            int i = 0;
+                allMoney = filters.Money;
+                int i = 0;
 
-            if (arres.Any(x => x == null) || !arres.Any(x => x.Money != ""))
-            {
                 for (i = 0; i < arres.Length; i++)
                 {
 
                     arres[i].ServiceFee = serviceFee;
                     arres[i].InstallFee = installFee;
-                    arres[i].Money = (serviceFee == "" ? installFee : serviceFee);
+                    arres[i].Money = serviceFee + installFee;
                     arres[i].Remarks = "";
                 }
-                arres[arres.Length -1].ServiceFee = serviceFeeRemainder;
-                arres[arres.Length -1].InstallFee = installFeeRemainder;
+                arres[arres.Length - 1].ServiceFee = serviceFeeRemainder;
+                arres[arres.Length - 1].InstallFee = installFeeRemainder;
+                arres[arres.Length - 1].Money = serviceFeeRemainder + installFeeRemainder;
             }
+            else if (filters.FeeType != feeType && feeType.IsNotBlank())
+            {
+                foreach (var vi in arres)
+                {
+                    fee = vi.ServiceFee;
+                    vi.ServiceFee = vi.InstallFee;
+                    vi.InstallFee = fee;
+                }
+            }
+            feeType = filters.FeeType;
             return entity;
         }
 
@@ -409,22 +530,22 @@ namespace JC.Core.Services.AppServices
                     item.MotorCade = dto.MotorCade;
                 }
 
-                if (!string.IsNullOrEmpty(dto.Month))
+                if (dto.Month != 0)
                 {
                     item.Month = dto.Month;
                 }
 
-                if (!string.IsNullOrEmpty(dto.ServiceFee))
+                if (dto.ServiceFee != null)
                 {
                     item.ServiceFee = dto.ServiceFee;
                 }
 
-                if (!string.IsNullOrEmpty(dto.InstallFee))
+                if (dto.InstallFee != null)
                 {
                     item.InstallFee = dto.InstallFee;
                 }
 
-                if (!string.IsNullOrEmpty(dto.Money))
+                if (dto.Money != null)
                 {
                     item.Money = dto.Money;
                 }
@@ -454,41 +575,55 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public IndustryCustomerCarPayDto FindPreview(IndustryCustomerEditFilters filters)
         {
-            var serviceFee = "";
+            decimal? serviceFee = 0;
+            decimal? installFee = 0;
+            decimal? serviceFeeRemainder = 0;
+            decimal? installFeeRemainder = 0;
+            decimal? fee = 0;
+            decimal previewAllMoney = 0;
 
-            var installFee = "";
-
-            var previewAllMoney = 0;
-
-            if (filters.FeeType == "服务费")
+            if (arres.Any(x => x == null) || !arres.Any(x => x.Money != 0) || !arres.Any(x => x.Money != null))
             {
-                serviceFee = (filters.Money / filters.CarCount).ToString();
-            }
-            else
-            {
-                installFee = (filters.Money / filters.CarCount).ToString();
-            }
+                if (filters.FeeType == "服务费")
+                {
+                    serviceFee = filters.Money / filters.CarCount;
+                    serviceFee = Math.Floor((decimal)serviceFee);
+                    serviceFeeRemainder = serviceFee + (filters.Money % filters.CarCount);
+                }
+                else
+                {
+                    installFee = filters.Money / filters.CarCount;
+                    installFee = Math.Floor((decimal)installFee);
+                    installFeeRemainder = installFee + (filters.Money % filters.CarCount);
+                }
 
-            allMoney = filters.Money;
-            int i = 0;
+                allMoney = filters.Money;
+                int i = 0;
 
-            if (arres.Any(x => x == null) || !arres.Any(x => x.Money != ""))
-            {
                 for (i = 0; i < arres.Length; i++)
                 {
+
                     arres[i].ServiceFee = serviceFee;
                     arres[i].InstallFee = installFee;
-                    arres[i].Money = (serviceFee == "" ? installFee : serviceFee);
+                    arres[i].Money = (filters.FeeType == "服务费" ? serviceFee : installFee);
                     arres[i].Remarks = "";
                 }
-                previewAllMoney = allMoney;
+                arres[arres.Length - 1].ServiceFee = serviceFeeRemainder;
+                arres[arres.Length - 1].InstallFee = installFeeRemainder;
+                arres[arres.Length - 1].Money = (filters.FeeType == "服务费" ? serviceFeeRemainder : installFeeRemainder);
             }
-            else
+            else if (filters.FeeType != feeType && feeType.IsNotBlank())
             {
-                foreach(var ve in arres)
+                foreach(var vi in arres)
                 {
-                    previewAllMoney += int.Parse(ve.Money);
+                    fee = vi.ServiceFee;
+                    vi.ServiceFee = vi.InstallFee;
+                    vi.InstallFee = fee;
                 }
+            }
+            foreach (var ve in arres)
+            {
+                previewAllMoney += (decimal)ve.Money;
             }
 
             var allMoneyChinese = NumtoChinese(previewAllMoney);
@@ -498,11 +633,12 @@ namespace JC.Core.Services.AppServices
                 CustomerUnit = customerUnits,
                 NowTime = DateTime.Now.ToString("yyyy-MM-dd"),
                 NowTimeYear = DateTime.Now.ToString("yyyy"),
-                AllMoney = previewAllMoney,
-                FeeType = arres[0].ServiceFee == "" ? "安装费" : "服务费",
+                AllMoney = Math.Round(previewAllMoney, 2),
+                FeeType = filters.FeeType == "服务费" ? "服务费" : "安装费",
                 BusinessContacts = filters.BusinessContacts,
                 AllMoneyChinese = allMoneyChinese,
             };
+            feeType = filters.FeeType;
 
             return entity;
         }
@@ -672,14 +808,9 @@ namespace JC.Core.Services.AppServices
         /// 导出付款申请excel
         /// </summary>
         /// <param name="filter">查询条件</param>
-        public bool ExportPayExcel(IndustryCustomerEditFilters filters, string name)
+        public bool ExportPayExcel(string name)
         {
-            var query = _context.BasicInformation.Where(item => filters.Ids.Contains(item.Id));
-
-            var customerUnit = _context.BasicInformation.FirstOrDefault(item => filters.Ids.Contains(item.Id)).CostomerUnit;
-
             var num = 1;
-
             decimal? total = 0;
 
             DataTable dt = new DataTable();
@@ -695,47 +826,33 @@ namespace JC.Core.Services.AppServices
             dt.Columns.Add("金额", typeof(string));
             dt.Columns.Add("备注", typeof(string));
 
-            foreach (BasicInformationEntity ve in query)
+            foreach (IndustryCustomerEditDto ve in arres)
             {
                 DataRow dataRow = dt.NewRow();
                 dataRow["序号"] = num;
                 dataRow["车队"] = ve.MotorCade;
                 dataRow["车牌"] = ve.CarNum;
                 dataRow["终端ID"] = ve.TerminalID;
-                dataRow["服务起始时间"] = Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
-                dataRow["服务截至时间"] = Convert.ToDateTime(ve.NextTimePayDate).AddYears(1).ToString("yyyy-MM-dd");
+                dataRow["服务起始时间"] = Convert.ToDateTime(ve.ServiceBeginTime).ToString("yyyy-MM-dd");
+                dataRow["服务截至时间"] = Convert.ToDateTime(ve.ServiceEndTime).ToString("yyyy-MM-dd");
                 dataRow["月份"] = "12";
-                dataRow["服务费/年"] = filters.FeeType == "服务费" ? (ve.ServiceFeeUnit == "月" ? ve.ServiceFee*12 : ve.ServiceFee) : "";
-                dataRow["设备费/套"] = filters.FeeType == "服务费" ? "" : ve.InstallFee;
-                dataRow["金额"] = filters.FeeType == "服务费" ? (ve.ServiceFeeUnit == "月" ? ve.ServiceFee*12 : ve.ServiceFee) : ve.InstallFee;
+                dataRow["服务费/年"] = ve.ServiceFee;
+                dataRow["设备费/套"] = ve.InstallFee;
+                dataRow["金额"] = ve.ServiceFee + ve.InstallFee;
                 dataRow["备注"] = arres[0].Remarks;
                 //dataRow["开始安装时间"] = Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd hh:mm:ss");
                 num++;
-                if (filters.FeeType == "服务费")
-                {
-                    if(ve.ServiceFeeUnit == "月")
-                    {
-                        total += ve.ServiceFee * 12;
-                    }
-                    else
-                    {
-                        total += ve.ServiceFee;
-                    }
-                }
-                else
-                {
-                    total += ve.InstallFee;
-                }
+                total += ve.Money;
                 dt.Rows.Add(dataRow);
             }
             //IO文件流
             var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "车辆明细.xls";
             //引用样式
             ExcelHelper eh = new ExcelHelper(path);
-            var sheetname = customerUnit;//title
+            var sheetname = customerUnits;//title
             //var columnnum = "A2: AI2"; | ｜ | | | |
             var chineseMoney = NumtoChinese((decimal)total);
-            int count = eh.DataTableToExcelCar(dt, sheetname, true, "A4:L4",total, customerUnit, chineseMoney, name);
+            int count = eh.DataTableToExcelCar(dt, sheetname, true, "A4:L4",total, chineseMoney, name);
 
             if (count == 0 || count == -1)
             {

@@ -23,21 +23,45 @@ $("#btnBack").bind("click", function () {
     parent.layer.closeAll();
 });
 
-function createPay() {
-    var filters = new Object();
-    filters.Ids = $("#Ids").val();
-    filters.FeeType = $("#FeeType").val();
-    $('#loading').show();
-    layer.msg("正在导出.....");
-    $.ajax({
-        url: '/IndustryCustomer/ExportPay',
-        data: filters,
-        success: function (data) {
-            if (data) {
-                window.location.href = "/UploadFile/车辆明细.xls";//数据的文件路径
-                $('#loading').hide();
+function createPayExcel() {
+        $('#loading').show();
+        layer.msg("正在导出.....");
+        $.ajax({
+            url: '/IndustryCustomer/ExportPay',
+            success: function (data) {
+                if (data) {
+                    window.location.href = "/UploadFile/车辆明细.xls";//数据的文件路径
+                    $('#loading').hide();
+                }
             }
-        }
+        });
+}
+
+function createPay() {
+    var feeType = $("#FeeType").val();
+    var carCount = $("#CarCount").val();
+    var money = $("#Money").val();
+    var businessContacts = $("#BusinessContacts").val();
+    if (money == 0) {
+        layer.msg("应收金额不能为0");
+        return false;
+    } else if (money < 0) {
+        layer.msg("应收金额不能小于0");
+        return false;
+    }
+    parent.layer.close(parent.layer.getFrameIndex(window.name));
+    parent.layer.open({
+        title: "生成付款申请",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/IndustryCustomer/AddApply?FeeType=' + feeType + '&CarCount=' + carCount + '&Money=' + money + '&BusinessContacts=' + businessContacts],
+        shadeClose: true,
+        area: ['45%', '55%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        },
     });
 }
 
@@ -63,13 +87,20 @@ function previews() {
     var carCount = $("#CarCount").val();
     var money = $("#Money").val();
     var businessContacts = $("#BusinessContacts").val();
+    if (money == 0) {
+        layer.msg("应收金额不能为0");
+        return false;
+    } else if (money < 0) {
+        layer.msg("应收金额不能小于0");
+        return false;
+    }
 
     parent.layer.open({
         title: "预览",
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/IndustryCustomer/Preview?FeeType=' + feeType + '&CarCount=' + carCount + '&Money=' + money + '&BusinessContacts' + businessContacts],
+        content: ['/IndustryCustomer/Preview?FeeType=' + feeType + '&CarCount=' + carCount + '&Money=' + money + '&BusinessContacts=' + businessContacts],
         area: ['75%', '95%'],
         closeBtn: 1,
         end: function () {
@@ -133,23 +164,23 @@ function selectCarPay() {
 }
 
 function editCar() {
-    var Money = $("#Money").val();
-    if (Money == 0) {
+    var feeType = $("#FeeType").val();
+    var carCount = $("#CarCount").val();
+    var money = $("#Money").val();
+    var BusinessContacts = $("#BusinessContacts").val();
+    
+    if (money == 0) {
         layer.msg("应收金额不能为0");
         return false;
-    } else if (Money < 0) {
+    } else if (money < 0) {
         layer.msg("应收金额不能小于0");
         return false;
     }
 
-    var BusinessContacts = $("#BusinessContacts").val();
     if (common.isEmpty(BusinessContacts)) {
         layer.msg("业务联系人不能为空");
         return false;
     }
-    var feeType = $("#FeeType").val();
-    var carCount = $("#CarCount").val();
-    var money = $("#Money").val();
     parent.layer.close(parent.layer.getFrameIndex(window.name));
 
     parent.layer.open({

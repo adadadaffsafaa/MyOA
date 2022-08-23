@@ -56,6 +56,12 @@ namespace JC.Core.Interfaces
         bool UpdateCarPayAsync(IndustryCustomerEditDto dto);
 
         /// <summary>
+        /// 生成付款申请-入账
+        /// </summary>
+        /// <returns></returns>
+        Task<IndustryCustomerCarPayDto> AddIndustryCustomerAccount(IndustryCustomerEditFilters filters);
+
+        /// <summary>
         /// 车辆支付明细-删除
         /// </summary>
         /// <param name="id"></param>
@@ -98,18 +104,11 @@ namespace JC.Core.Interfaces
         bool ExportExcel(IndustryCustomerEditFilters filters);
 
         /// <summary>
-        /// 生成入账支付明细
-        /// </summary>
-        /// <param name="dto">模型</param>
-        /// <returns></returns>
-        //Task<string> CreatePay(IndustryCustomerEditFilters filters);
-
-        /// <summary>
         /// 生成付款申请excel
         /// </summary>
         /// <param name="Ids"></param>
         /// <returns></returns>
-        bool ExportPayExcel(IndustryCustomerEditFilters filters, string name);
+        bool ExportPayExcel(string name);
 
         /// <summary>
         /// 查看所选车辆付款申请
@@ -123,6 +122,6 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="ids"></param>
         /// <returns></returns>
-        IndustryCustomerCarPayDto BatchCarPay();
+        IndustryCustomerCarPayDto BatchCarPay(string whether);
     }
 }
