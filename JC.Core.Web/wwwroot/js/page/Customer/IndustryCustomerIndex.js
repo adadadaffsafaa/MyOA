@@ -43,9 +43,18 @@ $('#EndFirstExpireTime').datetimepicker({
     forceParse: 0
 });
 
+$('#CustomerUnit').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_Customer',
+        dataType: 'json'
+    }
+});
+
 function searchData() {
     var json = {
-        CustomerUnit: $("#CustomerUnit").val(),
+        CustomerUnitId: $("#CustomerUnit").val(),
         State: $("#State").val(),
         StartFirstExpireTime: $("#StartFirstExpireTime").val(),
         EndFirstExpireTime: $("#EndFirstExpireTime").val()
@@ -65,7 +74,7 @@ $(document).ready(function () {
         colModel: [
             { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
-            { name: 'carNum', index: 'carNum', width: 180, hidden: common.fieldVisible('CarNum') },
+            { name: 'carCount', index: 'carCount', width: 180, hidden: common.fieldVisible('CarNum') },
             {
                 name: 'firstExpireTime',
                 index: 'firstExpireTime',

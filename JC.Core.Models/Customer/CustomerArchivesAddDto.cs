@@ -92,7 +92,7 @@ namespace JC.Core.Models
         public Boolean IsDeleted { get; set; } = false;
 
         /// <summary>
-        /// 创建时间
+        /// 创建人
         /// </summary>
         [Display(Name = "创建人")]
         public String Creator { get; set; }

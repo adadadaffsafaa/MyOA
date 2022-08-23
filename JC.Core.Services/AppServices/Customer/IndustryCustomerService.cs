@@ -793,9 +793,9 @@ namespace JC.Core.Services.AppServices
             var query = _context.CustomerArchives.Where(x => !x.IsDeleted);
             var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted).OrderBy(a => a.NextTimePayDate);
 
-            if (filters.CustomerUnit.IsNotBlank())
+            if (filters.CustomerUnitId.IsNotBlank())
             {
-                query = query.Where(x => x.CustomerUnit.Contains(filters.CustomerUnit));
+                query = query.Where(x => x.Id.Contains(filters.CustomerUnitId));
             }
             if (filters.State != null || filters.StartFirstExpireTime != null || filters.EndFirstExpireTime != null)
             {
