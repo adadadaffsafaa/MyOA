@@ -1852,14 +1852,6 @@ namespace JC.Core.Services.AppServices.Install
                 entity.CKRemarks = CKSIMInfoentity.CKPTRemarks;
             }
             var dto = _mapper.Map<InstallEntity, InstallDto>(entity);
-            if (dto.ServiceFee != null)
-            {
-                dto.ServiceFee = Math.Round((decimal)dto.ServiceFee, 2);
-            }
-            if (dto.ServiceFee != null)
-            {
-                dto.InstallFee = Math.Round((decimal)dto.InstallFee, 2);
-            }
             dto.PlannedInstallationTimeString = entity.PlannedInstallationTime != null ? Convert.ToDateTime(entity.PlannedInstallationTime).ToString("yyyy-MM-dd") : "";
 
 
