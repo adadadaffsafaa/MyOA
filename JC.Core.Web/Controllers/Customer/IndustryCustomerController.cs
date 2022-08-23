@@ -75,6 +75,8 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("行业客户信息-搜索页面")]
         public async Task<IActionResult> GetListWithPager(IndustryCustomerFilters filters)
         {
+            await InitFilters(filters).ConfigureAwait(false);
+
             var result = await _industryCustomerService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
@@ -335,6 +337,25 @@ namespace JC.Core.Web.Controllers.Customer
 
             filters.CarNumArray = batchQueryFilters.CarNumArray;
             filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+        }
+
+        /// <summary>
+        /// 初始化过滤条件
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        private async Task InitFilters(IndustryCustomerFilters filters)
+        {
+            string userId = User.Identity.GetLoginUserId();
+
+            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看行业客户信息所有").ConfigureAwait(false);
+
+            string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
+
+            BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = await FiltersClassAssignment.SetBelongingBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
+
+            if (null != belongingbusinessIdArrayFilters)
+                filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
         }
     }
 }

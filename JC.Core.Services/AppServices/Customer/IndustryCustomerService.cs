@@ -914,6 +914,10 @@ namespace JC.Core.Services.AppServices
             {
                 query = query.Where(x => x.Id.Contains(filters.CustomerUnitId));
             }
+            if (null != filters.BelongingBusinessIdArray && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => x.BelongingBusinessId != null && filters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            }
             if (filters.State != null || filters.StartFirstExpireTime != null || filters.EndFirstExpireTime != null)
             {
                 query = query.Where(x => basicInformation.FirstOrDefault(item => item.CostomerUnit == x.CustomerUnit) != null);
