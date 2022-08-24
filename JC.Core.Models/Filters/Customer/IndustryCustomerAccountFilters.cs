@@ -1,0 +1,20 @@
+﻿namespace JC.Core.Models.Filters
+{
+    public class IndustryCustomerAccountFilters : BaseFilter
+    {
+        /// <summary>
+        /// 客户单位Id
+        /// </summary>
+        public string CustomerUnitId { get; set; }
+
+        /// <summary>
+        /// 客户单位
+        /// </summary>
+        public string CustomerUnit { get; set; }
+
+        /// <summary>
+        /// 所属业务员数组
+        /// </summary>
+        public string[] BelongingBusinessIdArray { get; set; }
+    }
+}

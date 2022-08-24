@@ -347,6 +347,9 @@ namespace JC.Core.Web
             //行业客户信息
             services.AddScoped<IIndustryCustomerService, IndustryCustomerService>();
 
+            //行业客户入账
+            services.AddScoped<IIndustryCustomerAccountService, IndustryCustomerAccountService>();
+
             //入账记录查询
             services.AddScoped<IRecordEntryService, RecordEntryService>();
 

@@ -17,6 +17,7 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.IsDeleted).IsRequired();
             builder.Property(e => e.MemberShipGroup);
             builder.Property(e => e.CustomerUnit);
+            builder.Property(e => e.CustomerUnitId);
             builder.Property(e => e.CustomerType);
             builder.Property(e => e.FirstSigner);
             builder.Property(e => e.FirstSignerId);

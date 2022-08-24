@@ -185,6 +185,7 @@ namespace JC.Core.Services.AppServices
             var entities = new IndustryCustomerAccountEntity
             {
                 CustomerUnit = customerUnits,
+                CustomerUnitId = query.Id,
                 MemberShipGroup = query.MemberShipGroup,
                 CustomerType = query.CustomerType,
                 FirstSignerId = query.FirstSignerId,

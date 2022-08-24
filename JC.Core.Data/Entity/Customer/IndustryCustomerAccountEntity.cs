@@ -11,10 +11,17 @@ namespace JC.Core.Data.Entity
     public class IndustryCustomerAccountEntity : BaseEntity
     {
         /// <summary>
+        /// 客户单位Id
+        /// </summary>
+        [Description("客户单位")]
+        [MaxLength(36)]
+        public string CustomerUnitId { get; set; }
+
+        /// <summary>
         /// 客户单位
         /// </summary>
-        [MaxLength(60)]
         [Description("客户单位")]
+        [MaxLength(60)]
         public string CustomerUnit { get; set; }
 
         /// <summary>
@@ -49,19 +56,21 @@ namespace JC.Core.Data.Entity
         /// 车辆数
         /// </summary>
         [Description("第一签约时间")]
+        [MaxLength(10)]
         public int CarCount { get; set; }
 
         /// <summary>
         /// 费用类型
         /// </summary>
-        /// [Description("费用类型")]
+        [Description("费用类型")]
+        [MaxLength(10)]
         public string FeeType { get; set; }
 
         /// <summary>
         /// 应收金额
         /// </summary>
         [Description("应收金额")]
-        [MaxLength(20)]
+        [MaxLength(10)]
         public decimal? Money { get; set; }
 
         /// <summary>
