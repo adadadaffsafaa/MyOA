@@ -106,7 +106,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/PrivateTruck/GetListWithPager',
-        colNames: ['跟进', '查看历史', '跟进状态', '最后跟进时间', '客户全称', '客户类型', '车牌号', '车载号', '车主联系方式', '下次缴费时间', '最后开证明时间', '最后回款时间', '使用状态', '最近三次跟进状态','最近三次跟进状态缩写'],
+        colNames: ['跟进', '查看历史', '跟进状态', '最后跟进时间', '客户全称', '客户类型', '车牌号', '车载号', '车主联系方式', '下次缴费时间', '最后开证明时间', '最后回款时间', '使用状态', '最近三次跟进状态','最近三次跟进状态缩写','下次跟进时间'],
         colModel: [
             { name: 'Follow', index: 'Follow', width: 50, frozen: true, sortable: false },
             { name: 'History', index: 'History', width: 100, frozen: true, sortable: false },
@@ -150,7 +150,15 @@ $(document).ready(function () {
             },
             { name: 'useState', index: 'useState', width: 100, hidden: common.fieldVisible('UseState') },
             { name: 'followRecord', index: 'followRecord', width: 180, hidden: common.fieldVisible('FollowRecord') },
-            { name: 'followRecordExt', index: 'followRecordExt', width: 180, hidden: true}
+            { name: 'followRecordExt', index: 'followRecordExt', width: 180, hidden: true },
+            {
+                name: 'nextFollowTime',
+                index: 'nextFollowTime',
+                width: 120,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('NextFollowTime')
+            },
         ],
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');

@@ -58,9 +58,10 @@ namespace JC.Core.Services.AppServices
                         CarNum = x.CarNum,
                         TerminalID = x.TerminalID,
                         ContactMode = x.ContactMode,
-                        FollowState = x.UseState == "在网" ? ((x.EndFollowTime < DateTime.Parse(currentTime) || x.EndFollowTime == null) ? "超期" : "未超期") : x.UseState,
+                        FollowState = x.UseState == "在网" ? ((x.NextFollowTime < DateTime.Parse(currentTime) || x.NextFollowTime == null) ? "超期" : "未超期") : x.UseState,
                         EndCertifyTime = x.EndCertifyTime,
-                        EndFollowTime = x.EndFollowTime
+                        EndFollowTime = x.EndFollowTime,
+                        NextFollowTime = x.NextFollowTime,
                     }).PagingAsync(filters.page, filters.rows);
 
             foreach (var basicInformation in data.rows)
@@ -116,7 +117,7 @@ namespace JC.Core.Services.AppServices
             {
                 if (filters.Filter == "0")
                 {
-                    query = query.Where(x => (x.EndFollowTime < DateTime.Parse(currentTime) || x.EndFollowTime == null) && x.UseState == "在网");
+                    query = query.Where(x => (x.NextFollowTime < DateTime.Parse(currentTime) || x.NextFollowTime == null) && x.UseState == "在网");
                 }
                 else if (filters.Filter == "1")
                 {
@@ -149,11 +150,11 @@ namespace JC.Core.Services.AppServices
                 {
                     if (filters.FollowState == "超期")
                     {
-                        query = query.Where(x => (x.EndFollowTime < DateTime.Parse(currentTime) || x.EndFollowTime == null) && x.UseState == "在网");
+                        query = query.Where(x => (x.NextFollowTime < DateTime.Parse(currentTime) || x.NextFollowTime == null) && x.UseState == "在网");
                     }
                     else if (filters.FollowState == "未超期")
                     {
-                        query = query.Where(x => x.EndFollowTime >= DateTime.Parse(currentTime) && x.UseState == "在网");
+                        query = query.Where(x => x.NextFollowTime >= DateTime.Parse(currentTime) && x.UseState == "在网");
                     }
                 }
             }
@@ -238,7 +239,7 @@ namespace JC.Core.Services.AppServices
         {
             var allTruck = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人货车").ToListAsync(); //所有个人货车
             var allTruckCount = allTruck.Count;
-            var exceedCount = allTruck.Where(x => x.UseState == "在网" && (x.EndFollowTime < DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")) || x.EndFollowTime == null)).Count(); //超期未跟进数量
+            var exceedCount = allTruck.Where(x => x.UseState == "在网" && (x.NextFollowTime < DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")) || x.NextFollowTime == null)).Count(); //超期未跟进数量
             var willThreeMonthCount = allTruck.Where(x => x.UseState == "在网" && x.NextTimePayDate > DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")) && x.NextTimePayDate <= DateTime.Parse(DateTime.Now.AddMonths(3).ToString("yyyy-MM-dd"))).Count(); // 近三月到期数量
             var quitCount = allTruck.Where(x => x.UseState == "退网").Count(); //退网数量
 
