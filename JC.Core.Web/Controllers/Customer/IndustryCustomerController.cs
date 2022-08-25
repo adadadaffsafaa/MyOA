@@ -89,7 +89,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("车辆付款明细分页查询")]
-        public async Task<IActionResult> GetCarPayEdit(IndustryCustomerEditFilters filters, string store)
+        public async Task<IActionResult> GetCarPayEdit(IndustryCustomerEditFilters filters)
         {
             await BatchFilters(filters).ConfigureAwait(false);
 

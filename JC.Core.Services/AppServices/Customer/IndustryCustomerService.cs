@@ -244,6 +244,8 @@ namespace JC.Core.Services.AppServices
                 ent.Month = dto.Month;
                 ent.ServiceBeginTimeEx = Convert.ToDateTime(dto.ServiceBeginTime).ToString("yyyy-MM-dd");
                 ent.ServiceEndTimeEx = Convert.ToDateTime(dto.ServiceEndTime).ToString("yyyy-MM-dd");
+                ent.ServiceBeginTime = Convert.ToDateTime(dto.ServiceBeginTime);
+                ent.ServiceEndTime = Convert.ToDateTime(dto.ServiceEndTime);
                 ent.ServiceFee = dto.ServiceFee;
                 ent.InstallFee = dto.InstallFee;
                 ent.Money = dto.Money;
@@ -331,6 +333,8 @@ namespace JC.Core.Services.AppServices
                     MotorCade = ve.MotorCade,
                     CarNum = ve.CarNum,
                     TerminalID = ve.TerminalID,
+                    ServiceBeginTime = Convert.ToDateTime(ve.NextTimePayDate),
+                    ServiceEndTime = Convert.ToDateTime(ve.NextTimePayDate).AddYears(1),
                     ServiceBeginTimeEx = Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd"),
                     ServiceEndTimeEx = Convert.ToDateTime(ve.NextTimePayDate).AddYears(1).ToString("yyyy-MM-dd"),
                     Month = 12,
@@ -364,6 +368,8 @@ namespace JC.Core.Services.AppServices
                     MotorCade = ve.MotorCade,
                     CarNum = ve.CarNum,
                     TerminalID = ve.TerminalID,
+                    ServiceBeginTime = Convert.ToDateTime(ve.NextTimePayDate),
+                    ServiceEndTime = Convert.ToDateTime(ve.NextTimePayDate).AddYears(1),
                     ServiceBeginTimeEx = Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd"),
                     ServiceEndTimeEx = Convert.ToDateTime(ve.NextTimePayDate).AddYears(1).ToString("yyyy-MM-dd"),
                     Month = 12,
@@ -517,15 +523,6 @@ namespace JC.Core.Services.AppServices
 
             foreach (var item in entity)
             {
-                var MotorCade = item.MotorCade;
-                var Month = item.Month;
-                var ServiceBeginTimeEx = Convert.ToDateTime(item.ServiceBeginTime).ToString("yyyy-MM-dd");
-                var ServiceEndTimeEx = Convert.ToDateTime(item.ServiceEndTime).ToString("yyyy-MM-dd");
-                var ServiceFee = item.ServiceFee;
-                var InstallFee = item.InstallFee;
-                var Money = item.Money;
-                var Remarks = item.Remarks;
-
                 if (!string.IsNullOrEmpty(dto.MotorCade))
                 {
                     item.MotorCade = dto.MotorCade;
@@ -559,11 +556,13 @@ namespace JC.Core.Services.AppServices
                 if (null != dto.ServiceBeginTime)
                 {
                     item.ServiceBeginTimeEx = Convert.ToDateTime(dto.ServiceBeginTime).ToString("yyyy-MM-dd");
+                    item.ServiceBeginTime = Convert.ToDateTime(dto.ServiceBeginTime);
                 }
 
                 if (null != dto.ServiceEndTime)
                 {
                     item.ServiceEndTimeEx = Convert.ToDateTime(dto.ServiceEndTime).ToString("yyyy-MM-dd");
+                    item.ServiceEndTime = Convert.ToDateTime(dto.ServiceEndTime);
                 }
             }
             return true;
@@ -606,12 +605,12 @@ namespace JC.Core.Services.AppServices
 
                     arres[i].ServiceFee = serviceFee;
                     arres[i].InstallFee = installFee;
-                    arres[i].Money = (filters.FeeType == "服务费" ? serviceFee : installFee);
+                    arres[i].Money = serviceFee + installFee;
                     arres[i].Remarks = "";
                 }
                 arres[arres.Length - 1].ServiceFee = serviceFeeRemainder;
                 arres[arres.Length - 1].InstallFee = installFeeRemainder;
-                arres[arres.Length - 1].Money = (filters.FeeType == "服务费" ? serviceFeeRemainder : installFeeRemainder);
+                arres[arres.Length - 1].Money = serviceFeeRemainder + installFeeRemainder;
             }
             else if (filters.FeeType != feeType && feeType.IsNotBlank())
             {
@@ -627,7 +626,7 @@ namespace JC.Core.Services.AppServices
                 previewAllMoney += (decimal)ve.Money;
             }
 
-            var allMoneyChinese = NumtoChinese(previewAllMoney);
+            var allMoneyChinese = MoneyChinese(previewAllMoney);
 
             var entity = new IndustryCustomerCarPayDto
             {
@@ -635,7 +634,7 @@ namespace JC.Core.Services.AppServices
                 NowTime = DateTime.Now.ToString("yyyy-MM-dd"),
                 NowTimeYear = DateTime.Now.ToString("yyyy"),
                 AllMoney = Math.Round(previewAllMoney, 2),
-                FeeType = filters.FeeType == "服务费" ? "服务费" : "安装费",
+                FeeType = filters.FeeType,
                 BusinessContacts = filters.BusinessContacts,
                 AllMoneyChinese = allMoneyChinese,
             };
@@ -852,7 +851,7 @@ namespace JC.Core.Services.AppServices
             ExcelHelper eh = new ExcelHelper(path);
             var sheetname = customerUnits;//title
             //var columnnum = "A2: AI2"; | ｜ | | | |
-            var chineseMoney = NumtoChinese((decimal)total);
+            var chineseMoney = MoneyChinese((decimal)total);
             int count = eh.DataTableToExcelCar(dt, sheetname, true, "A4:L4",total, chineseMoney, name);
 
             if (count == 0 || count == -1)
@@ -871,7 +870,7 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="total"></param>
         /// <returns></returns>
-        public string NumtoChinese(decimal s)
+        public string MoneyChinese(decimal s)
         {
             s = Math.Round(s, 2);//四舍五入到两位小数，即分
             string[] n = { "零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖" };

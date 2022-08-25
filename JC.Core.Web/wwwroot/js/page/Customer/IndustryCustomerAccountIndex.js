@@ -46,7 +46,7 @@ $(document).ready(function () {
         url: '/IndustryCustomerAccount/GetListWithPager',
         colNames: ['查看付款申请', '客户全称', '车辆数', '应收金额(元)','所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人'],
         colModel: [
-            { name: 'Select', index: 'Select', width: 50, frozen: true, sortable: false },
+            { name: 'Select', index: 'Select', width: 130, frozen: true, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'carCount', index: 'carCount', width: 180, hidden: common.fieldVisible('CarNum') },
             { name: 'money', index: 'money', width: 180, hidden: common.fieldVisible('Money') },

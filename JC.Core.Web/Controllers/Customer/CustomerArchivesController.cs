@@ -82,7 +82,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// 查看
         /// </summary>
         /// <returns></returns>
-        [Description("基础资料控制器-查看")]
+        [Description("客户档案控制器-查看")]
         public async Task<IActionResult> Select(string id)
         {
             var dto = await _customerarchivesService.FindAsync(id).ConfigureAwait(false);
@@ -99,7 +99,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Description("数据档案--添加保存")]
+        [Description("客户档案--添加保存")]
         public async Task<IActionResult> Add(CustomerArchivesAddDto dto)
         {
             dto.Creator = User.Identity.GetLoginUserName();

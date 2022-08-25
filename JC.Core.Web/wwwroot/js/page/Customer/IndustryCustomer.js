@@ -38,6 +38,7 @@ function createPayExcel() {
 }
 
 function createPay() {
+    var amountReceivable = $("#AmountReceivable").val()
     var feeType = $("#FeeType").val();
     var carCount = $("#CarCount").val();
     var money = $("#Money").val();
@@ -47,6 +48,9 @@ function createPay() {
         return false;
     } else if (money < 0) {
         layer.msg("应收金额不能小于0");
+        return false;
+    } else if (amountReceivable != money && amountReceivable != 0) {
+        layer.msg("应收金额不等于车辆明细中的金额总和");
         return false;
     }
     parent.layer.close(parent.layer.getFrameIndex(window.name));
@@ -226,7 +230,7 @@ function searchData() {
     document.getElementById("Select").click();
 }
 
-function ExportExcal() {//导出
+function ExportExcel() {//导出
     var filters = new Object();
 
     filters.CarNum = $("#CarNum").val();
