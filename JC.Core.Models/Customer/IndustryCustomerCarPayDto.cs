@@ -90,8 +90,8 @@ namespace JC.Core.Models
         public string NowTime { get; set; }
 
         /// <summary>
-        /// 用户姓名
+        /// 入账表ID
         /// </summary>
-        public string RealName { get; set; }
+        public string IndustryCustomerAccountId { get; set; }
     }
 }

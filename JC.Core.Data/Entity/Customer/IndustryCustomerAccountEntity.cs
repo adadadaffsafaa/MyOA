@@ -56,7 +56,7 @@ namespace JC.Core.Data.Entity
         /// 车辆数
         /// </summary>
         [Description("第一签约时间")]
-        [MaxLength(10)]
+        [MaxLength(11)]
         public int CarCount { get; set; }
 
         /// <summary>

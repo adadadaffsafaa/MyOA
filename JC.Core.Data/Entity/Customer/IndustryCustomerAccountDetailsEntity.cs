@@ -48,7 +48,7 @@ namespace JC.Core.Data.Entity
         /// 月份
         /// </summary>
         [Description("月份")]
-        [MaxLength(4)]
+        [MaxLength(11)]
         public int Month { get; set; }
 
         /// <summary>

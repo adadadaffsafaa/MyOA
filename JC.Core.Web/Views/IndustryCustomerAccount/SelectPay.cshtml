@@ -1,0 +1,120 @@
+﻿@{
+    @model JC.Core.Models.IndustryCustomerCarPayDto
+    ViewBag.Title = "查看付款申请";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+
+    .p3 {
+        float: left;
+        left: 50%;
+    }
+
+    .a2 {
+        float: right;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            @using (Html.BeginForm("SelectPay", "IndustryCustomerAccount", FormMethod.Post, new { @class = "form-horizontal", id = "FromIndustryCustomerAccountSelectPay" }))
+            {
+                <div style="display: none;">
+                    <input style="width:200px;" id="IndustryCustomerAccountId" name=@Html.TextBoxFor(m => m.IndustryCustomerAccountId) />
+                </div>
+                <table border="1" cellpadding="2" cellspacing="0" style="width:100%;padding:0px;" class="myTable">
+                    <tr><td colspan="6" style="text-align:center"><h1>@Model.CustomerUnit</h1></td></tr>
+                    <tr><td style="text-align:center"><h5>@Model.NowTimeYear 年所有车辆GPS到期明细表</h5></td></tr>
+                    <tr><td style="text-align:left"><h3>@Model.CustomerUnit GPS系统 @Model.FeeType , @Model.FeeType 明细如下：</h3></td></tr>
+                </table>
+
+                <div class="mb15"></div>
+                <div class="jqGrid_wrapper">
+                    <table id="table_list"></table>
+                    <div id="pager_list"></div>
+                </div>
+                <table border="1" cellpadding="2" cellspacing="0" style="width:100%;padding:0px;" class="myTable">
+                    <tr><td></td><td style="text-align:center" colspan="3">Gps系统 @Model.FeeType<td style="text-align:center">小写：</td><td style="text-align:center">@Model.AllMoney</td></tr>
+                    <tr><td></td><td style="text-align:center" colspan="3">注：平台账号：　　　　　　　　　　　　　　；开票：专票</td><td style="text-align:center">大写：</td><td style="text-align:center">@Model.AllMoneyChinese</td></tr>
+                    <tr><td colspan="6">开户名称：海南佳创天狮科技有限公司</td></tr>
+                    <tr><td colspan="6">开户行：平安银行海口分行营业厅</td></tr>
+                    <tr><td colspan="6">账号：1100 9904 0326 01</td></tr>
+                    <tr><td colspan="6">业务联系人： @Model.BusinessContacts</td></tr>
+                    <tr><td colspan="6" style="text-align:right">海南佳创天狮科技有限公司</td></tr>
+                    <tr><td colspan="6" style="text-align:right"> @Model.NowTime</td></tr>
+                </table>
+            }
+            <div style="text-align: center">
+                <button class="btn btn-info mar" type="button" id="ExportExcal" style="margin-right: 20px" onclick="ExportExcal()">下载</button>
+                <button class="btn btn-info mar" type="button" style="margin-left: 20px" id="btnBack">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/IndustryCustomerAccount.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/IndustryCustomerAccount.min.js" asp-append-version="true"></script>
+    </environment>
+}

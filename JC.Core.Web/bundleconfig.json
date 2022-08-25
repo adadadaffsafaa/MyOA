@@ -292,6 +292,8 @@
   {
     "outputFileName": "wwwroot/js/page/Customer/IndustryCustomer.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/Customer/IndustryCustomer.js"
     ]
   },
@@ -305,6 +307,12 @@
     "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerAccountIndex.min.js",
     "inputFiles": [
       "wwwroot/js/page/Customer/IndustryCustomerAccountIndex.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerAccount.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/IndustryCustomerAccount.js"
     ]
   },
   {

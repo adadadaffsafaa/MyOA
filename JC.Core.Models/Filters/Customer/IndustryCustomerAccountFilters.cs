@@ -16,5 +16,10 @@
         /// 所属业务员数组
         /// </summary>
         public string[] BelongingBusinessIdArray { get; set; }
+
+        /// <summary>
+        /// 入账表ID
+        /// </summary>
+        public string IndustryCustomerAccountId { get; set; }
     }
 }

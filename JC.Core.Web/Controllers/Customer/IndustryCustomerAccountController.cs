@@ -34,9 +34,14 @@ namespace JC.Core.Web.Controllers.Customer
         /// 列表页
         /// </summary>
         /// <returns></returns>
-        [Description("个人货车-列表页")]
+        [Description("行业客户入账-列表页")]
         public IActionResult Index()
         {
+            var userid = User.Identity.GetLoginUserId();
+            var selectRight = _userService.HasRightAsync(userid, "/CustomerArchives/SelectPay").Result;
+
+            @ViewBag.SelectRight = selectRight;
+
             return View();
         }
 
@@ -46,7 +51,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("行业客户信息-搜索页面")]
+        [Description("行业客户入账-搜索页面")]
         public async Task<IActionResult> GetListWithPager(IndustryCustomerAccountFilters filters)
         {
             await InitFilters(filters).ConfigureAwait(false);
@@ -54,6 +59,49 @@ namespace JC.Core.Web.Controllers.Customer
             var result = await _industryCustomerAccountService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
+        }
+
+        /// <summary>
+        /// 查看付款申请
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public IActionResult SelectPay(string id)
+        {
+            var result = _industryCustomerAccountService.PreviewExcel(id);
+
+            result.BusinessContacts = User.Identity.GetLoginUserName();
+
+            return View(result);
+        }
+
+        /// <summary>
+        /// 查看付款申请表
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("查看付款申请表")]
+        public async Task<IActionResult> GetSelectPay(IndustryCustomerAccountFilters filters)
+        {
+            var result = await _industryCustomerAccountService.SelectPayApply(filters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 导出付款申请excal
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="customerUnit"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> SelectPayExport(IndustryCustomerAccountFilters filters)
+        {
+            var name = User.Identity.GetLoginUserName();
+            var data = await _industryCustomerAccountService.ExportPayExcel(name, filters);
+
+            return Json(data);
         }
 
         /// <summary>
