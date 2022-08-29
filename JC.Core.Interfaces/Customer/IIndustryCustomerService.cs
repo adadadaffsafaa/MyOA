@@ -53,7 +53,7 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        bool UpdateCarPayAsync(IndustryCustomerEditDto dto);
+        bool UpdateCarPay(IndustryCustomerEditDto dto);
 
         /// <summary>
         /// 生成付款申请-入账
@@ -80,7 +80,7 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="dto">模型</param>
         /// <returns></returns>
-        bool BatchUpdateAsync(IndustryCustomerEditDto dto);
+        bool BatchUpdate(IndustryCustomerEditDto dto);
 
         /// <summary>
         /// 根据客户全称查询基础资料表

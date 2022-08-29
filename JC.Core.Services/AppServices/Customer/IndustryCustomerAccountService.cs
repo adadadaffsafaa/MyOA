@@ -1,4 +1,5 @@
-﻿using JC.Core.Data;
+﻿using AutoMapper;
+using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
@@ -19,14 +20,16 @@ namespace JC.Core.Services.AppServices
     public class IndustryCustomerAccountService : IIndustryCustomerAccountService
     {
         private readonly MySQLContext _context;
+        private readonly IMapper _mapper;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public IndustryCustomerAccountService(MySQLContext context)
+        public IndustryCustomerAccountService(MySQLContext context, IMapper mapper)
         {
+            _mapper = mapper;
             _context = context;
         }
 
@@ -61,16 +64,57 @@ namespace JC.Core.Services.AppServices
             };
         }
 
+
+        /// <summary>
+        /// 车辆付款申请编辑列表
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        public PagedResult<IndustryCustomerEditDto> SearchCarDetails(IndustryCustomerAccountEditFilters filters)
+        {
+            IQueryable<IndustryCustomerAccountDetailsEntity> arr = QueryCarPay(filters);
+
+            var industryCustomer = arr.Select(x => new IndustryCustomerEditDto
+            {
+                MotorCade = x.MotorCade,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                ServiceBeginTimeEx = Convert.ToDateTime(x.ServiceBeginTime).ToString("yyyy-MM-dd"),
+                ServiceEndTimeEx = Convert.ToDateTime(x.ServiceEndTime).ToString("yyyy-MM-dd"),
+                Month = x.Month,
+                ServiceFee = x.ServiceFee,
+                InstallFee = x.InstallFee,
+                Money = x.Money,
+                Remarks = x.Remarks,
+                Id = x.Id,
+            }).Paging(filters.page, filters.rows);
+
+            return new PagedResult<IndustryCustomerEditDto>
+            {
+                rows = industryCustomer.rows,
+                records = arr.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
         /// <summary>
         /// 查看付款申请
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        public IndustryCustomerCarPayDto PreviewExcel(string id)
+        public IndustryCustomerCarPayDto PreviewExcel(IndustryCustomerCarPayDto dto)
         {
-            var industryCustomerAccount = _context.IndustryCustomerAccount.FirstOrDefault(x => !x.IsDeleted && x.Id == id);
+            var industryCustomerAccount = _context.IndustryCustomerAccount.FirstOrDefault(x => !x.IsDeleted && x.Id == dto.IndustryCustomerAccountId);
 
             var allMoneyChinese = MoneyChinese((decimal)industryCustomerAccount.Money);
+
+            if (dto.Money != null && dto.FeeType.IsNotBlank() && dto.BusinessContacts.IsNotBlank())
+            {
+                industryCustomerAccount.Money = dto.Money;
+                industryCustomerAccount.FeeType = dto.FeeType;
+                industryCustomerAccount.BusinessContacts = dto.BusinessContacts;
+            };
 
             var entity = new IndustryCustomerCarPayDto
             {
@@ -80,10 +124,33 @@ namespace JC.Core.Services.AppServices
                 AllMoney = industryCustomerAccount.Money,
                 FeeType = industryCustomerAccount.FeeType,
                 AllMoneyChinese = allMoneyChinese,
-                IndustryCustomerAccountId = id,
+                IndustryCustomerAccountId = dto.IndustryCustomerAccountId,
+                BusinessContacts = dto.BusinessContacts,
             };
 
             return entity;
+        }
+
+        /// <summary>
+        /// 编辑
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<IndustryCustomerCarPayDto> FindAsync(string id)
+        {
+            var entity = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+
+            var entities = _context.IndustryCustomerAccountDetails.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == id);
+            
+            var dto = _mapper.Map<IndustryCustomerAccountEntity, IndustryCustomerCarPayDto>(entity);
+
+            dto.IndustryCustomerAccountId = entity.Id;
+            
+            var carNums = String.Join(" , ", entities.Select(b => b.CarNum).ToArray());
+
+            dto.SelectCar = carNums;
+            
+            return dto;
         }
 
         /// <summary>
@@ -117,6 +184,205 @@ namespace JC.Core.Services.AppServices
                 page = filters.page,
                 pagesize = filters.rows
             };
+        }
+
+        /// <summary>
+        /// 逻辑删除
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<bool> DeleteAsync(string id, string updater)
+        {
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var entity = await _context.IndustryCustomerAccountDetails.Where(item => id == item.Id).ToListAsync();
+                entity.ForEach(item =>
+                {
+                    item.IsDeleted = true;
+                    item.Updater = updater;
+                    item.UpdateTime = DateTime.Now;
+                });
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 批量更新
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        public async Task<bool> BatchUpdate(IndustryCustomerEditDto dto)
+        {
+            decimal? alterMoney = 0;
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var entity = _context.IndustryCustomerAccountDetails.Where(u => dto.Ids.Contains(u.Id));
+
+                foreach (var item in entity)
+                {
+                    if (!string.IsNullOrEmpty(dto.MotorCade))
+                    {
+                        item.MotorCade = dto.MotorCade;
+                    }
+
+                    if (dto.Month != 0)
+                    {
+                        item.Month = dto.Month;
+                    }
+
+                    if (dto.ServiceFee != null)
+                    {
+                        item.ServiceFee = dto.ServiceFee;
+                    }
+
+                    if (dto.InstallFee != null)
+                    {
+                        item.InstallFee = dto.InstallFee;
+                    }
+
+                    if (dto.Money != null)
+                    {
+                        alterMoney += dto.Money - item.Money;
+                        item.Money = dto.Money;
+                    }
+
+                    if (null != dto.Remarks)
+                    {
+                        item.Remarks = dto.Remarks;
+                    }
+
+                    if (null != dto.ServiceBeginTime)
+                    {
+                        item.ServiceBeginTime = Convert.ToDateTime(dto.ServiceBeginTime);
+                    }
+
+                    if (null != dto.ServiceEndTime)
+                    {
+                        item.ServiceEndTime = Convert.ToDateTime(dto.ServiceEndTime);
+                    }
+                }
+                if(alterMoney != 0)
+                {
+                    var entities = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(u => entity.FirstOrDefault(x => !x.IsDeleted).IndustryCustomerAccountId == u.Id);
+                    entities.Money = entities.Money + alterMoney;
+                }
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 单个车辆付款申请编辑
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<IndustryCustomerEditDto> FindEditCarPay(string id)
+        {
+            var entity = await _context.IndustryCustomerAccountDetails.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+            var dto = _mapper.Map<IndustryCustomerAccountDetailsEntity,IndustryCustomerEditDto>(entity);
+            dto.ServiceBeginTimeEx = Convert.ToDateTime(dto.ServiceBeginTime).ToString("yyyy-MM-dd");
+            dto.ServiceEndTimeEx = Convert.ToDateTime(dto.ServiceEndTime).ToString("yyyy-MM-dd");
+            return dto;
+        }
+
+        /// <summary>
+        /// 编辑车辆付款申请保存
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public async Task<bool> UpdateCarPay(IndustryCustomerEditDto dto)
+        {
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var entity = await _context.IndustryCustomerAccountDetails.FirstOrDefaultAsync(x => x.Id == dto.Id);
+
+                var entities = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => x.Id == entity.IndustryCustomerAccountId);
+
+                entities.Money += dto.Money - entity.Money;
+                entity.MotorCade = dto.MotorCade;
+                entity.Month = dto.Month;
+                entity.ServiceBeginTime = Convert.ToDateTime(dto.ServiceBeginTime);
+                entity.ServiceEndTime = Convert.ToDateTime(dto.ServiceEndTime);
+                entity.ServiceFee = dto.ServiceFee;
+                entity.InstallFee = dto.InstallFee;
+                entity.Money = dto.Money;
+                entity.Remarks = dto.Remarks;
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 编辑车辆付款申请保存
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public async Task<IndustryCustomerCarPayDto> SaveIndustryCustomerAccount(IndustryCustomerAccountEditDto dto)
+        {
+            var industryCustomerCarPayDto = new IndustryCustomerCarPayDto();
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var entity = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => x.Id == dto.IndustryCustomerAccountId);
+
+                industryCustomerCarPayDto.CustomerUnit = entity.CustomerUnit;
+                industryCustomerCarPayDto.IndustryCustomerAccountId = dto.IndustryCustomerAccountId;
+
+                entity.FeeType = dto.FeeType;
+                entity.Money = dto.Money;
+                entity.BusinessContacts = dto.BusinessContacts;
+                entity.Updater = dto.Updater;
+                entity.UpdateTime = dto.UpdateTime;
+
+                await _context.SaveChangesAsync();
+                transaction.Commit();
+            }
+            return industryCustomerCarPayDto;
+        }
+
+        /// <summary>
+        /// 编辑车辆付款申请过滤
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        public IQueryable<IndustryCustomerAccountDetailsEntity> QueryCarPay(IndustryCustomerAccountEditFilters filters)
+        {
+            var arrs = _context.IndustryCustomerAccountDetails.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId);
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                arrs = arrs.Where(a => a.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                arrs = arrs.Where(a => a.TerminalID == filters.TerminalID);
+            }
+            if (filters.StartNextTimePayDate != null)
+            {
+                arrs = arrs.Where(a => a.ServiceBeginTime > filters.StartNextTimePayDate);
+            }
+            if (filters.EndNextTimePayDate != null)
+            {
+                arrs = arrs.Where(a => a.ServiceBeginTime < DateTime.Parse(filters.EndNextTimePayDate.ToString()).AddHours(23).AddMinutes(59).AddSeconds(59));
+            }
+            if (null != filters.CarNumArray)
+            {
+                arrs = arrs.Where(x => filters.CarNumArray.Contains(x.CarNum) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum)));
+            }
+            if (null != filters.TerminalIDArray)
+            {
+                arrs = arrs.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
+            }
+
+            return arrs.ToList().AsQueryable();
         }
 
         /// <summary>

@@ -1,4 +1,6 @@
-﻿function ExportExcal() {
+﻿var amountReceivable = 0;
+
+function ExportExcal() {
     var filters = new Object();
     filters.industryCustomerAccountId = $("#IndustryCustomerAccountId").val();
     $('#loading').show();
@@ -15,9 +17,114 @@
     });
 }
 
+function editCar() {
+    var industryCustomerAccountId = $("#IndustryCustomerAccountId").val();
+    var money = $("#Money").val();
+    var businessContacts = $("#BusinessContacts").val();
+
+    if (money == 0) {
+        layer.msg("应收金额不能为0");
+        return false;
+    } else if (money < 0) {
+        layer.msg("应收金额不能小于0");
+        return false;
+    } else if (common.isEmpty(businessContacts)) {
+        layer.msg("业务联系人不能为空");
+        return false;
+    }
+
+    parent.layer.open({
+        title: "查看付款申请",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/IndustryCustomerAccount/EditDetails?IndustryCustomerAccountId=' + industryCustomerAccountId],
+        area: ['75%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+            window.location.reload();
+        },
+    });
+}
+
+function previews(id) {
+    var industryCustomerAccountId = $("#IndustryCustomerAccountId").val();
+    var feeType = $("#FeeType").val();
+    var money = $("#Money").val();
+    var businessContacts = $("#BusinessContacts").val();
+    if (id != null) {
+        parent.layer.open({
+            title: "查看付款申请",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/IndustryCustomerAccount/SelectPay?IndustryCustomerAccountId=' + id],
+            area: ['75%', '95%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            },
+        });
+    } else if (industryCustomerAccountId != null) {
+        parent.layer.open({
+            title: "查看付款申请",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/IndustryCustomerAccount/SelectPay?IndustryCustomerAccountId=' + industryCustomerAccountId + '&FeeType=' + feeType + '&Money=' + money + '&BusinessContacts=' + businessContacts],
+            area: ['75%', '95%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            },
+        });
+    } else {
+        parent.layer.alert("请选择要查看的数据");
+    }
+}
+
+$("#btnSave").bind("click", function () {
+    var feeType = $("#FeeType").val();
+    var money = $("#Money").val();
+    var businessContacts = $("#BusinessContacts").val();
+    var industryCustomerAccountId = $("#IndustryCustomerAccountId").val();
+    var amountReceivable = $("#AmountReceivable").val();
+    if (money == 0) {
+        layer.msg("应收金额不能为0");
+        return false;
+    } else if (money < 0) {
+        layer.msg("应收金额不能小于0");
+        return false;
+    } else if (common.isEmpty(businessContacts)) {
+        layer.msg("业务联系人不能为空");
+        return false;
+    } else if (amountReceivable != money) {
+        layer.msg("应收金额不等于车辆明细金额总和")
+        return false;
+    }
+
+    parent.layer.open({
+        title: "生成付款申请",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/IndustryCustomerAccount/EditPayApply?FeeType=' + feeType + '&Money=' + money + '&BusinessContacts=' + businessContacts + '&IndustryCustomerAccountId=' + industryCustomerAccountId],
+        shadeClose: true,
+        area: ['45%', '55%'],
+        closeBtn: 1,
+        success: function (data) {
+            if (data == null) {
+                layer.msg("应收金额不等于车辆明细中的金额总和");
+                return false;
+            }
+        }
+    });
+})
+
 $("#btnBack").bind("click", function () {
     parent.layer.closeAll();
-});
+})
 
 $(document).ready(function () {
     var IndustryCustomerAccountId = $("#IndustryCustomerAccountId").val();

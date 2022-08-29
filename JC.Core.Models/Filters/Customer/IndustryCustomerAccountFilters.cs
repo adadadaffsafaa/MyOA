@@ -21,5 +21,20 @@
         /// 入账表ID
         /// </summary>
         public string IndustryCustomerAccountId { get; set; }
+
+        /// <summary>
+        /// 费用类型
+        /// </summary>
+        public string FeeType { get; set; }
+
+        /// <summary>
+        /// 金额
+        /// </summary>
+        public decimal? Money { get; set; }
+
+        /// <summary>
+        /// 业务联系人
+        /// </summary>
+        public string BusinessContacts { get; set; }
     }
 }

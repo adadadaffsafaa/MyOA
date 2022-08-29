@@ -81,6 +81,13 @@ namespace JC.Core.Data.Entity
         public string BelongingBusinessId { get; set; }
 
         /// <summary>
+        /// 业务负责人
+        /// </summary>
+        [Description("业务负责人")]
+        [MaxLength(20)]
+        public string BusinessContacts { get; set; }
+
+        /// <summary>
         /// 所属业务员
         /// </summary>
         [Description("所属业务员")]

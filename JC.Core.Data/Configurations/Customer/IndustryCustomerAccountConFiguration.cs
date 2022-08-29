@@ -27,6 +27,7 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.CarCount);
             builder.Property(e => e.Money);
             builder.Property(e => e.FeeType);
+            builder.Property(e => e.BusinessContacts);
 
         }
     }

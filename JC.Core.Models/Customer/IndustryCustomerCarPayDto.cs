@@ -32,7 +32,7 @@ namespace JC.Core.Models
         /// <summary>
         /// 车辆数
         /// </summary>
-        public decimal? CarCount { get; set; }
+        public int CarCount { get; set; }
 
         /// <summary>
         /// 费用类别

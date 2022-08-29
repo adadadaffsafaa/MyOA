@@ -145,7 +145,7 @@ namespace JC.Core.Web.Controllers.Customer
         {
             if (ModelState.IsValid)
             {
-                var result = _industryCustomerService.UpdateCarPayAsync(dto);
+                var result = _industryCustomerService.UpdateCarPay(dto);
                     return Json(result);
             }
             return View(dto);
@@ -162,7 +162,7 @@ namespace JC.Core.Web.Controllers.Customer
             if (ids.AnyOne())
             {
                 var result = new IndustryCustomerEditDto();
-                result.Ids = String.Join(",", ids);
+                result.Ids = string.Join(",", ids);
                 return Json(result);
             }
             return Json("参数有误");
@@ -192,7 +192,7 @@ namespace JC.Core.Web.Controllers.Customer
             if (ModelState.IsValid)
             {
                 var result = new JsonResultModel<bool>();
-                result.flag = _industryCustomerService.BatchUpdateAsync(dto);
+                result.flag = _industryCustomerService.BatchUpdate(dto);
                 
                     return Json(result.flag);
             }

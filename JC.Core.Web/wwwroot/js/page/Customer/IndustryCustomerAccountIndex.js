@@ -23,7 +23,26 @@ function selectModel(id) {
             offset: 'auto',
             skin: 'demo-class',
             type: 2,
-            content: ['/IndustryCustomerAccount/SelectPay?id=' + id],
+            content: ['/IndustryCustomerAccount/SelectPay?IndustryCustomerAccountId=' + id],
+            area: ['75%', '95%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            },
+        });
+    } else {
+        parent.layer.alert("请选择要查看的数据");
+    }
+}
+
+function editModel(id) {
+    if (id != null) {
+        parent.layer.open({
+            title: "查看付款申请",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/IndustryCustomerAccount/Edit?id=' + id],
             area: ['75%', '95%'],
             closeBtn: 1,
             end: function () {
@@ -44,9 +63,10 @@ $(document).ready(function () {
         rownumbers: true,
         frozen: true,
         url: '/IndustryCustomerAccount/GetListWithPager',
-        colNames: ['查看付款申请', '客户全称', '车辆数', '应收金额(元)','所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人'],
+        colNames: ['查看付款申请', '编辑', '客户全称', '车辆数', '应收金额(元)','所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人'],
         colModel: [
             { name: 'Select', index: 'Select', width: 130, frozen: true, sortable: false },
+            { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'carCount', index: 'carCount', width: 180, hidden: common.fieldVisible('CarNum') },
             { name: 'money', index: 'money', width: 180, hidden: common.fieldVisible('Money') },
@@ -69,6 +89,7 @@ $(document).ready(function () {
                 var ids = dataIDs[i];
                 var id = ids.split("|");
                 var select = "";
+                var edit = "";
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
                 //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
@@ -78,6 +99,8 @@ $(document).ready(function () {
                 } else {
                     $("#table_list").setGridParam().hideCol("Select");
                 }
+                edit = "<div class=\"btnPrice\" onclick=\"editModel('" + id[0] + "')\"></div>";
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Edit: edit });
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Select: select });
             }
         },

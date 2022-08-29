@@ -26,14 +26,14 @@ $("#btnSave").click(function () {
     });
 });
 
-$("#btnIndustryCustomerSave").click(function () {
+$("#btnBatchSave").click(function () {
 
     $.ajax({
         url: '/IndustryCustomer/SaveBatchEdit',
         dataType: "json",
         async: true,
         type: "POST",
-        data: $('#FromIndustryCustomer').serialize(),
+        data: $('#FromIndustryCustomerAddEditCarPay').serialize(),
         success: function (result) {
             if (result) {
                 parent.layer.msg('保存成功！');

@@ -234,7 +234,7 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        public bool UpdateCarPayAsync(IndustryCustomerEditDto dto)
+        public bool UpdateCarPay(IndustryCustomerEditDto dto)
         {
             using (var transaction = _context.Database.BeginTransaction())
             {
@@ -516,7 +516,7 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="dto">模型</param>
         /// <returns></returns>
-        public bool BatchUpdateAsync(IndustryCustomerEditDto dto)
+        public bool BatchUpdate(IndustryCustomerEditDto dto)
         {
             var BatchId = Guid.NewGuid().ToString("N");
             var entity = arres.Where(u => dto.Ids.Contains(u.Id));
@@ -716,7 +716,7 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
-        /// 编辑车辆付款申请过滤
+        /// 车辆付款申请过滤
         /// </summary>
         /// <param name="filters"></param>
         /// <returns></returns>
@@ -738,7 +738,7 @@ namespace JC.Core.Services.AppServices
             }
             if (filters.EndNextTimePayDate != null)
             {
-                arrs = arrs.Where(a => Convert.ToDateTime(a.ServiceEndTimeEx) < DateTime.Parse(filters.EndNextTimePayDate.ToString()).AddHours(23).AddMinutes(59).AddSeconds(59));
+                arrs = arrs.Where(a => Convert.ToDateTime(a.ServiceBeginTimeEx) < DateTime.Parse(filters.EndNextTimePayDate.ToString()).AddHours(23).AddMinutes(59).AddSeconds(59));
             }
             if (null != filters.CarNumArray)
             {

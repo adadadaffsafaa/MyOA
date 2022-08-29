@@ -22,7 +22,7 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="Id"></param>
         /// <returns></returns>
-        IndustryCustomerCarPayDto PreviewExcel(string id);
+        IndustryCustomerCarPayDto PreviewExcel(IndustryCustomerCarPayDto dto);
 
         /// <summary>
         /// 查看付款申请表
@@ -32,10 +32,58 @@ namespace JC.Core.Interfaces
         Task<PagedResult<IndustryCustomerEditDto>> SelectPayApply(IndustryCustomerAccountFilters filters);
 
         /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        Task<IndustryCustomerCarPayDto> FindAsync(string id);
+
+        /// <summary>
         /// 导出付款申请excel
         /// </summary>
         /// <param name="Ids"></param>
         /// <returns></returns>
         Task<bool> ExportPayExcel(string name, IndustryCustomerAccountFilters filters);
+
+        /// <summary>
+        /// 车辆付款申请编辑列表
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        PagedResult<IndustryCustomerEditDto> SearchCarDetails(IndustryCustomerAccountEditFilters filters);
+
+        /// <summary>
+        /// 逻辑删除
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        Task<bool> DeleteAsync(string id, string updater);
+
+        /// <summary>
+        /// 单个车辆付款申请编辑
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        Task<IndustryCustomerEditDto> FindEditCarPay(string id);
+
+        /// <summary>
+        /// 编辑保存车辆付款申请
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        Task<bool> UpdateCarPay(IndustryCustomerEditDto dto);
+
+        /// <summary>
+        /// 批量更新
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        Task<bool> BatchUpdate(IndustryCustomerEditDto dto);
+
+        /// <summary>
+        /// 编辑保存
+        /// </summary>
+        /// <returns></returns>
+        Task<IndustryCustomerCarPayDto> SaveIndustryCustomerAccount(IndustryCustomerAccountEditDto filters);
     }
 }

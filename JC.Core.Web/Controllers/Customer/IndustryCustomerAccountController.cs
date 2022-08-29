@@ -1,9 +1,14 @@
-﻿using JC.Core.Interfaces;
+﻿using JC.Core.Infrastructure.Extentions;
+using JC.Core.Interfaces;
+using JC.Core.Models;
 using JC.Core.Models.Filters;
 using JC.Core.Web.Filters;
+using JC.Core.Web.Models;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
 
@@ -62,13 +67,27 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
-        /// 查看付款申请
+        /// 预览
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        public IActionResult SelectPay(string id)
+        public IActionResult SelectPay(IndustryCustomerCarPayDto dto)
         {
-            var result = _industryCustomerAccountService.PreviewExcel(id);
+            var result = _industryCustomerAccountService.PreviewExcel(dto);
+
+            result.BusinessContacts = User.Identity.GetLoginUserName();
+
+            return View(result);
+        }
+
+        /// <summary>
+        /// 编辑
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<IActionResult> Edit(string id)
+        {
+            var result = await _industryCustomerAccountService.FindAsync(id).ConfigureAwait(false);
 
             result.BusinessContacts = User.Identity.GetLoginUserName();
 
@@ -87,6 +106,142 @@ namespace JC.Core.Web.Controllers.Customer
             var result = await _industryCustomerAccountService.SelectPayApply(filters);
 
             return Json(result);
+        }
+
+        /// <summary>
+        /// 生成编辑车辆支付明细
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("行业客户入账-编辑车辆付款申请页面")]
+        public IActionResult EditDetails(IndustryCustomerCarPayDto dto)
+        {
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 逻辑删除
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        [Description("车辆入账-删除")]
+        [IgnoreRightFilter]
+        public async Task<IActionResult> DeleteCarPay(string id)
+        {
+            var result = await _industryCustomerAccountService.DeleteAsync(id, User.Identity.Name);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 单个车辆付款申请编辑
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> EditCarPay(string id)
+        {
+            var entity = await _industryCustomerAccountService.FindEditCarPay(id);
+            return View(entity);
+        }
+
+        /// <summary>
+        /// 编辑保存车辆付款申请
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [IgnoreRightFilter]
+        [Description("车辆支付明细-编辑保存")]
+        public async Task<IActionResult> EditSaveCarPay(IndustryCustomerEditDto dto)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = await _industryCustomerAccountService.UpdateCarPay(dto);
+                return Json(result);
+            }
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 车辆付款明细分页查询
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("车辆付款明细分页查询")]
+        public async Task<IActionResult> GetCarPayEdit(IndustryCustomerAccountEditFilters filters)
+        {
+            await BatchFilters(filters).ConfigureAwait(false);
+
+            var result = _industryCustomerAccountService.SearchCarDetails(filters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 批量编辑
+        /// </summary>
+        /// <returns></returns>
+        [Description("行业客户入账控制器-批量编辑")]
+        [IgnoreRightFilter]
+        public IActionResult BatchEdit([FromBody] List<string> ids)
+        {
+            if (ids.AnyOne())
+            {
+                var result = new IndustryCustomerEditDto();
+                result.Ids = string.Join(",", ids);
+                return Json(result);
+            }
+            return Json("参数有误");
+        }
+
+        /// <summary>
+        /// 批量编辑车辆付款申请
+        /// </summary>
+        /// <returns></returns>
+        [Description("批量编辑车辆支付明细")]
+        [IgnoreRightFilter]
+        public IActionResult BatchEdits()
+        {
+            return View(new IndustryCustomerEditDto());
+        }
+
+        /// <summary>
+        /// 批量编辑保存
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [IgnoreRightFilter]
+        public async Task<IActionResult> SaveBatchEdit(IndustryCustomerEditDto dto)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = await _industryCustomerAccountService.BatchUpdate(dto);
+
+                return Json(result);
+            }
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 付款申请编辑保存
+        /// </summary>
+        /// <returns></returns>
+        [Description("行业客户入账-付款申请编辑保存")]
+        [IgnoreRightFilter]
+        public async Task<IActionResult> EditPayApply(IndustryCustomerAccountEditDto dto)
+        {
+            dto.Updater = User.Identity.Name;
+            dto.UpdateTime = DateTime.Now;
+
+            var result = await _industryCustomerAccountService.SaveIndustryCustomerAccount(dto).ConfigureAwait(false);
+
+            return View(result);
         }
 
         /// <summary>
@@ -121,6 +276,26 @@ namespace JC.Core.Web.Controllers.Customer
 
             if (null != belongingbusinessIdArrayFilters)
                 filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
+        }
+
+        /// <summary>
+        /// 过滤批量查询
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        private async Task BatchFilters(IndustryCustomerAccountEditFilters filters)
+        {
+            BatchQueryFilters batchQueryFilters = new()
+            {
+                Field = filters.Field,
+                Separator = filters.Separator,
+                Content = filters.Content
+            };
+
+            FiltersClassAssignment.BatchIndustryCustomerFilters(batchQueryFilters);
+
+            filters.CarNumArray = batchQueryFilters.CarNumArray;
+            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
         }
     }
 }
