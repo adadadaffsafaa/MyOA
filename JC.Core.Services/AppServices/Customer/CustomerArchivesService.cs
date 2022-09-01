@@ -154,6 +154,7 @@ namespace JC.Core.Services.AppServices
                 ent.PrincipalDuty = dto.PrincipalDuty;
                 ent.FirstSignerId = dto.FirstSignerId;
                 ent.FirstSigner = dto.FirstSignerExt;
+                ent.FirstSigningTime = dto.FirstSigningTime;
                 ent.BelongingBusinessId = dto.BelongingBusinessId;
                 ent.BelongingBusiness = dto.BelongingBusiness;
                 ent.Updater = dto.Updater;
@@ -263,6 +264,12 @@ namespace JC.Core.Services.AppServices
             if (dto.FirstSigner != entity.FirstSigner)
             {
                 modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“第一签约人” " + " ，由 “" + entity.FirstSigner + "” 变更为 “" + dto.FirstSigner + "”" + Environment.NewLine;
+                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
+            }
+
+            if (dto.FirstSigningTime != entity.FirstSigningTime)
+            {
+                modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“第一签约人” " + " ，由 “" + Convert.ToDateTime(entity.FirstSigningTime).ToString("yyyy-MM-dd") + "” 变更为 “" + Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd") + "”" + Environment.NewLine;
                 customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
             }
 
