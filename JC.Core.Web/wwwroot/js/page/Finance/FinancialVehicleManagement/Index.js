@@ -32,14 +32,14 @@ $(document).ready(function () {
         frozen: true,
         rowList: [10, 15, 20, 25, 30, 40, 50, 500],
         url: '/FinancialVehicleManagement/GetListWithPager',
-        colNames: ['编辑','客户单位名称', '客户类型', '车类型', '车载号', '车牌号', '第二车牌号', '自编号', '第一签约时间', '第一签约人', '所属业务员', '变更内容'],
+        colNames: ['主键', '客户单位名称', '客户类型', '车类型', '车载号', '车牌号', '第二车牌号', '自编号', '第一签约时间', '第一签约人', '所属业务员', '变更内容'],
         colModel: [
-            { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
-            { name: 'costomerUnit', index: 'costomerUnit', width: 180, frozen: true },
-            { name: 'costomerType', index: 'costomerType', width: 120, frozen: true },
-            { name: 'carType', index: 'carType', width: 80, frozen: true },
-            { name: 'terminalID', index: 'terminalID', width: 120, frozen: true },
-            { name: 'carNum', index: 'carNum', width: 120, frozen: true }, 
+            { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+            { name: 'costomerUnit', index: 'costomerUnit', width: 180 },
+            { name: 'costomerType', index: 'costomerType', width: 120 },
+            { name: 'carType', index: 'carType', width: 80 },
+            { name: 'terminalID', index: 'terminalID', width: 120 },
+            { name: 'carNum', index: 'carNum', width: 120 }, 
             { name: 'secondCarNum', index: 'secondCarNum', width: 120 },
             { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 120 },
             { name: 'firstSigningTime',index: 'firstSigningTime', width: 100, formatter: "date", formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }},
@@ -48,17 +48,17 @@ $(document).ready(function () {
             { name: 'modifiedContents', index: 'modifiedContents', width: 400 }
         ],
         gridComplete: function () {
-            var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
-            for (var i = 0; i < dataIDs.length; i++) {
-                var id = dataIDs[i].split("|");
-                var edit = "<div class=\"btnexit\" onclick=\"editModel('" + id[0] + "')\"></div>";
-                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Edit: edit });
-                //冻结列：setRowData（rowid,data, cssprop）
-                //更新行的值，rowid为行id。
-                //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
-                //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
-                jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
-            }
+            //var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
+            //for (var i = 0; i < dataIDs.length; i++) {
+            //    var id = dataIDs[i].split("|");
+            //    var edit = "<div class=\"btnexit\" onclick=\"editModel('" + id[0] + "')\"></div>";
+            //    jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Edit: edit });
+            //    //冻结列：setRowData（rowid,data, cssprop）
+            //    //更新行的值，rowid为行id。
+            //    //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
+            //    //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
+            //    jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
+            //}
         },
     };
 
@@ -184,18 +184,19 @@ function delData() {
     XPage.DelData("/BasicInformation/Delete");
 }
 
-function editModel(id) {
+function editModel() {
     if (editRight === "'False'") {
         layer.msg("没有编辑权限,需要请联系管理员！");
         return false;
     }
-    if (id != null) {
+    var row = JucheapGrid.GetData();
+    if (row != null) {
         parent.layer.open({
             title: "编辑",
             offset: 'auto',
             skin: 'demo-class',
             type: 2,
-            content: ['/FinancialVehicleManagement/Edit?id=' + id],
+            content: ['/FinancialVehicleManagement/Edit?id=' + row.id],
             area: ['70%', '75%'],
             closeBtn: 1,
             end: function () {
