@@ -783,6 +783,19 @@ namespace JC.Core.Services.AppServices
                     serviceFeeRecordsEntity.IsDeleted = true;
                     serviceFeeRecordsEntity.Updater = updater;
                     serviceFeeRecordsEntity.UpdateTime = basicInformationIdEntity.UpdateTime;
+
+                    var industryCustomerAccountDetails = await _context.IndustryCustomerAccountDetails.FirstOrDefaultAsync(x => x.Id == serviceFeeRecordsEntity.InstallId);
+                    if(industryCustomerAccountDetails != null)
+                    {
+                        var industryCustomerAccount = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == industryCustomerAccountDetails.IndustryCustomerAccountId);
+                        if (industryCustomerAccount != null)
+                        {
+                            industryCustomerAccountDetails.IsEntry = false;
+                            industryCustomerAccount.IsEntry = false;
+                            industryCustomerAccount.CarCount += 1;
+                            industryCustomerAccount.Money += industryCustomerAccountDetails.Money;
+                        }
+                    }
                 }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;

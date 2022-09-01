@@ -371,12 +371,33 @@ namespace JC.Core.Services.AppServices
                         {
                             installAccountEntity.PaymentState = "未回款";
                         }
+                        installPaymentEntity.Remarks = installPaymentEntity.Remarks + " 【在" + installAccountEntity.UpdateTime + "时刻，" + installAccountEntity.Updater + "操作了取消入账】";
+                        installPaymentEntity.IsDeleted = true;
+                        installPaymentEntity.Updater = updater;
+                        installPaymentEntity.UpdateTime = installAccountEntity.UpdateTime;
                     }
+                    else
+                    {
+                        var industryCustomerAccountDetails = await _context.IndustryCustomerAccountDetails.FirstOrDefaultAsync(item => !item.IsDeleted && installPaymentEntity.InstallAccountId == item.Id);
+                        if (null != industryCustomerAccountDetails)
+                        {
+                            var industryCustomerAccount = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == industryCustomerAccountDetails.IndustryCustomerAccountId);
+                            if (industryCustomerAccount != null) {
+                                industryCustomerAccountDetails.Updater = updater;
+                                industryCustomerAccountDetails.UpdateTime = DateTime.Now;
+                                industryCustomerAccountDetails.IsEntry = false;
 
-                    installPaymentEntity.Remarks = installPaymentEntity.Remarks + " 【在" + installAccountEntity.UpdateTime + "时刻，" + installAccountEntity.Updater + "操作了取消入账】";
-                    installPaymentEntity.IsDeleted = true;
-                    installPaymentEntity.Updater = updater;
-                    installPaymentEntity.UpdateTime = installAccountEntity.UpdateTime;
+                                industryCustomerAccount.IsEntry = false;
+                                industryCustomerAccount.CarCount += 1;
+                                industryCustomerAccount.Money += industryCustomerAccountDetails.Money;
+
+                                installPaymentEntity.Remarks = installPaymentEntity.Remarks + " 【在" + industryCustomerAccountDetails.UpdateTime + "时刻，" + industryCustomerAccountDetails.Updater + "操作了取消入账】";
+                                installPaymentEntity.IsDeleted = true;
+                                installPaymentEntity.Updater = updater;
+                                installPaymentEntity.UpdateTime = industryCustomerAccountDetails.UpdateTime;
+                            }
+                        }
+                    }
                 }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
@@ -803,10 +824,17 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         private IQueryable<InstallPaymentEntity> QueryFilterData(InstallPaymentFilters filters)
         {
-            var query = from i in _context.InstallPayment
+            var installAccount = from i in _context.InstallPayment
                         join b in _context.InstallAccount on i.InstallAccountId equals b.Id
                         where !i.IsDeleted && !b.IsDeleted
                         select i;
+
+            var industryCustomerAccountDetails = from i in _context.InstallPayment
+                        join b in _context.IndustryCustomerAccountDetails on i.InstallAccountId equals b.Id
+                        where !i.IsDeleted && !b.IsDeleted
+                        select i;
+
+            var query = installAccount.Union(industryCustomerAccountDetails);
 
             if (filters.CheckStatus.IsNotBlank())
             {
