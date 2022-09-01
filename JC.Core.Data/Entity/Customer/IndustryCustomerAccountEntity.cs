@@ -99,5 +99,11 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("第一签约时间")]
         public DateTime? FirstSigningTime { get; set; }
+
+        /// <summary>
+        /// 是否入账
+        /// </summary>
+        [Description("是否入账")]
+        public bool IsEntry { get; set; }
     }
 }

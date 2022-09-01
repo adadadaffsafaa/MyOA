@@ -84,5 +84,17 @@ namespace JC.Core.Data.Entity
         [Description("入账表ID")]
         [MaxLength(36)]
         public string IndustryCustomerAccountId { get; set; }
+
+        /// <summary>
+        /// 基础资料表ID
+        /// </summary>
+        [Description("入账表ID")]
+        [MaxLength(36)]
+        public string BasicInformationId { get; set; }
+
+        /// <summary>
+        /// 是否入账
+        /// </summary>
+        public bool IsEntry { get; set; }
     }
 }

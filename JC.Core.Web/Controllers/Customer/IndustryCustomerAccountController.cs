@@ -89,9 +89,53 @@ namespace JC.Core.Web.Controllers.Customer
         {
             var result = await _industryCustomerAccountService.FindAsync(id).ConfigureAwait(false);
 
-            result.BusinessContacts = User.Identity.GetLoginUserName();
+            if (result.FeeType != null)
+            {
+                if (result.FeeType == "服务费")
+                {
+                    ViewBag.ServiceFee = "selected";
+                }
+                else if (result.FeeType == "安装费")
+                {
+                    ViewBag.InstallFee = "selected";
+                }
+            }
 
             return View(result);
+        }
+
+        /// <summary>
+        /// 入账页面
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<IActionResult> Entry(string id)
+        {
+            var result = await _industryCustomerAccountService.FindEntry(id).ConfigureAwait(false);
+
+            result.EntryBusiness = User.Identity.GetLoginUserName();
+            result.EntryBusinessExt = result.EntryBusiness;
+            result.EntryBusinessId = User.Identity.GetLoginUserId();
+
+            return View(result);
+        }
+
+        /// <summary>
+        /// 行业客户入账确认
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> confirmEntry(IndustryCustomerCarPayDto dto)
+        {
+            var result = new JsonResultModel<bool>();
+            dto.Creator = User.Identity.Name;
+            dto.EntryBusinessId = dto.EntryBusinessId;
+            dto.EntryBusiness = dto.EntryBusinessExt;
+
+           result.flag = await _industryCustomerAccountService.EntryAsync(dto).ConfigureAwait(false);
+
+            return result.flag ? Json("ok") : Json("no");
         }
 
         /// <summary>

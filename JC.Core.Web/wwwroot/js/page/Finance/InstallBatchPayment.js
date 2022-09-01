@@ -92,7 +92,6 @@ $('#EntryBusiness').select2({
 });
 
 $("#EntryBusiness").on("change", function (e) {
-    debugger;
     var EntryBusinessId = $(this).val();
     if (!common.isEmpty(EntryBusinessId)) {
         $("#EntryBusinessId").val(EntryBusinessId);

@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace JC.Core.Services.AppServices
@@ -105,7 +106,7 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public IndustryCustomerCarPayDto PreviewExcel(IndustryCustomerCarPayDto dto)
         {
-            var industryCustomerAccount = _context.IndustryCustomerAccount.FirstOrDefault(x => !x.IsDeleted && x.Id == dto.IndustryCustomerAccountId);
+            var industryCustomerAccount = _context.IndustryCustomerAccount.FirstOrDefault(x => !x.IsDeleted && x.Id == dto.IndustryCustomerAccountId && !x.IsEntry);
 
             var allMoneyChinese = MoneyChinese((decimal)industryCustomerAccount.Money);
 
@@ -138,9 +139,9 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<IndustryCustomerCarPayDto> FindAsync(string id)
         {
-            var entity = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+            var entity = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => !x.IsDeleted && !x.IsEntry && x.Id == id);
 
-            var entities = _context.IndustryCustomerAccountDetails.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == id);
+            var entities = _context.IndustryCustomerAccountDetails.Where(x => !x.IsDeleted && !x.IsEntry && x.IndustryCustomerAccountId == id);
             
             var dto = _mapper.Map<IndustryCustomerAccountEntity, IndustryCustomerCarPayDto>(entity);
 
@@ -154,13 +155,31 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 入账页面
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<IndustryCustomerCarPayDto> FindEntry(string id)
+        {
+            var entity = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => !x.IsDeleted && !x.IsEntry && x.Id == id);
+
+            var dto = _mapper.Map<IndustryCustomerAccountEntity, IndustryCustomerCarPayDto>(entity);
+
+            dto.IndustryCustomerAccountId = entity.Id;
+            dto.EntryMoney = dto.Money;
+            dto.EntryTimeStr = DateTime.Now.ToString("yyyy-MM-dd");
+
+            return dto;
+        }
+
+        /// <summary>
         /// 车辆付款申请编辑列表
         /// </summary>
         /// <param name="filters"></param>
         /// <returns></returns>
         public async Task<PagedResult<IndustryCustomerEditDto>> SelectPayApply(IndustryCustomerAccountFilters filters)
         {
-            var industryCustomerAccountDetails = _context.IndustryCustomerAccountDetails.Where(x => x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId && !x.IsDeleted);
+            var industryCustomerAccountDetails = _context.IndustryCustomerAccountDetails.Where(x => x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId && !x.IsEntry && !x.IsDeleted);
 
             var industryCustomer = industryCustomerAccountDetails.Select(x => new IndustryCustomerEditDto
             {
@@ -196,13 +215,15 @@ namespace JC.Core.Services.AppServices
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
-                var entity = await _context.IndustryCustomerAccountDetails.Where(item => id == item.Id).ToListAsync();
-                entity.ForEach(item =>
-                {
-                    item.IsDeleted = true;
-                    item.Updater = updater;
-                    item.UpdateTime = DateTime.Now;
-                });
+                var entity = await _context.IndustryCustomerAccountDetails.FirstOrDefaultAsync(item => id == item.Id);
+                var industryCustomerAccount = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == entity.IndustryCustomerAccountId);
+
+                industryCustomerAccount.CarCount -= 1;
+                industryCustomerAccount.Money -= entity.Money;
+
+                entity.IsDeleted = true;
+                entity.Updater = updater;
+                entity.UpdateTime = DateTime.Now;
                 boolFlag = await _context.SaveChangesAsync() > 0;
                 transaction.Commit();
             }
@@ -319,6 +340,165 @@ namespace JC.Core.Services.AppServices
             }
             return boolFlag;
         }
+        
+         /// <summary>
+         /// 行业客户确认入账
+         /// </summary>
+         /// <param name="dto">模型</param>
+         /// <returns></returns>
+        public async Task<bool> EntryAsync(IndustryCustomerCarPayDto dto)
+        {
+            var boolFlag = false;
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var industryCustomerAccount = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => !x.IsDeleted && !x.IsEntry && x.Id == dto.IndustryCustomerAccountId);
+                var industryCustomerAccountDetails = await _context.IndustryCustomerAccountDetails.Where(item => !item.IsDeleted && !item.IsEntry && dto.IndustryCustomerAccountId == item.IndustryCustomerAccountId).ToListAsync();
+                if (industryCustomerAccountDetails.Count() > 0)
+                {
+                    var bifEntities = await _context.BasicInformation.Where(item => !item.IsDeleted && item.CostomerUnit == dto.CustomerUnit).ToListAsync();
+                    if (dto.FeeType == "安装费")
+                    {
+                        var entityId = await InstallAddAsync(dto);
+                        if (!string.IsNullOrEmpty(entityId))
+                        {
+                            foreach (var item in industryCustomerAccountDetails)
+                            {
+                                var installPaymentId = Guid.NewGuid().ToString("N");
+                                var basicInformationEntities = bifEntities.FirstOrDefault(a => a.Id == item.BasicInformationId);
+
+                                _context.InstallPayment.Add(new InstallPaymentEntity
+                                {
+                                    Id = installPaymentId,
+                                    CreateDateTime = DateTime.Now,
+                                    Creator = dto.Creator,
+                                    IsDeleted = false,
+                                    InstallAccountId = item.Id,
+                                    BasicInformationId = item.BasicInformationId,
+                                    //InstallId = item.InstallId,
+                                    BatchId = entityId,
+                                    CostomerUnit = dto.CustomerUnit,
+                                    MotorCade = item.MotorCade,
+                                    CarNum = item.CarNum,
+                                    CarNum_query = item.CarNum == null ? "" : Regex.Replace(item.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
+                                    SelfMadeNumber = basicInformationEntities.SelfMadeNumber,
+                                    TerminalID = item.TerminalID,
+                                    EquipmentName = basicInformationEntities.EquipmentName,
+                                    DepartmentId = basicInformationEntities.DepartmentId,
+                                    DepartmentName = basicInformationEntities.DepartmentName,
+                                    BusinessId = basicInformationEntities.BusinessId,
+                                    Business = basicInformationEntities.Business,
+                                    EntryBusinessId = dto.EntryBusinessId,
+                                    EntryBusiness = dto.EntryBusiness,
+                                    FirstSignerId = basicInformationEntities.FirstSignerId,
+                                    FirstSigner = basicInformationEntities.FirstSigner,
+                                    FirstSigningTime = basicInformationEntities.FirstSigningTime,
+                                    InstallDate = basicInformationEntities.InstallDate,
+                                    InstallFee = item.InstallFee,
+                                    NextTimePayDate = item.ServiceBeginTime,
+                                    EntryAmount = item.Money,
+                                    EntryDate = dto.EntryTime,
+                                    EntryType = dto.EntryType,
+                                    CostType = "安装费",
+                                    CheckStatus = "未审核",
+                                    MarketFee = 0,
+                                    Remarks = item.Remarks,
+                                    //Remarks = dto.Remarks + " 【" + dto.CarNums + "】",
+                                });
+                                item.IsEntry = true;
+                            }
+                        }
+                    } else if(dto.FeeType == "服务费")
+                    {
+                        var entityId = await ServiceAddAsync(dto);
+
+                        if (!string.IsNullOrEmpty(entityId))
+                        {
+                            foreach (var item in industryCustomerAccountDetails)
+                            {
+                                var serviceFeeRecordsId = Guid.NewGuid().ToString("N");
+                                var basicInformationEntities = bifEntities.FirstOrDefault(a => a.Id == item.BasicInformationId);
+
+                                _context.ServiceFeeRecords.Add(new ServiceFeeRecordsEntity
+                                {
+                                    Id = serviceFeeRecordsId,
+                                    CreateDateTime = DateTime.Now,
+                                    Creator = dto.Creator,
+                                    IsDeleted = false,
+                                    BasicInformationId = item.BasicInformationId,
+                                    InstallId = item.Id,
+                                    BatchId = entityId,
+                                    CostomerUnit = dto.CustomerUnit,
+                                    MotorCade = item.MotorCade,
+                                    CarNum = item.CarNum,
+                                    CarNum_query = item.CarNum == null ? "" : Regex.Replace(item.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
+                                    SelfMadeNumber = basicInformationEntities.SelfMadeNumber,
+                                    TerminalID = item.TerminalID,
+                                    EquipmentName = basicInformationEntities.EquipmentName,
+                                    DepartmentId = basicInformationEntities.DepartmentId,
+                                    DepartmentName = basicInformationEntities.DepartmentName,
+                                    BusinessId = basicInformationEntities.BusinessId,
+                                    Business = basicInformationEntities.Business,
+                                    FirstSignerId = basicInformationEntities.FirstSignerId,
+                                    FirstSigner = basicInformationEntities.FirstSigner,
+                                    FirstSigningTime = basicInformationEntities.FirstSigningTime,
+                                    InstallDate = basicInformationEntities.InstallDate,
+                                    ReceivableAmount = dto.Money,
+                                    EntryAmount = item.ServiceFee,
+                                    EntryDate = dto.EntryTime,
+                                    EntryType = dto.EntryType,
+                                    ThisTimePayDate = item.ServiceBeginTime,
+                                    NextTimePayDate = item.ServiceEndTime,
+                                    CostType = "服务费",
+                                    PreferentialAmount = 0,
+                                    PreferentialMonths = 0,
+                                    IsAbnormal = false,
+                                    Remarks = item.Remarks,
+                                    MarketFee = 0,
+                                    EntryBusinessId = dto.EntryBusinessId,
+                                    EntryBusiness = dto.EntryBusinessExt,
+                                });
+                                item.IsEntry = true;
+                            }
+                        }
+                    }
+                    industryCustomerAccount.IsEntry = true;
+                    industryCustomerAccount.CarCount = 0;
+                    industryCustomerAccount.Money = 0;
+                    boolFlag = await _context.SaveChangesAsync() > 0;
+                }
+
+                transaction.Commit();
+            }
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 新装入账添加
+        /// </summary>
+        /// <param name="InstallBatchPayment"></param>
+        /// <returns></returns>
+        public async Task<string> InstallAddAsync(IndustryCustomerCarPayDto industryCustomerCarPay)
+        {
+            var entity = _mapper.Map<IndustryCustomerCarPayDto, InstallBatchPaymentEntity>(industryCustomerCarPay);
+
+            _context.InstallBatchPayment.Add(entity);
+
+            return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
+        }
+
+        /// <summary>
+        /// 服务费入账添加
+        /// </summary>
+        /// <param name="ServiceFeeBatchPayment"></param>
+        /// <returns></returns>
+        public async Task<string> ServiceAddAsync(IndustryCustomerCarPayDto industryCustomerCarPay)
+        {
+            var entity = _mapper.Map<IndustryCustomerCarPayDto, ServiceFeeBatchPaymentEntity>(industryCustomerCarPay);
+            _context.ServiceFeeBatchPayment.Add(entity);
+
+            return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
+        }
 
         /// <summary>
         /// 编辑车辆付款申请保存
@@ -355,7 +535,7 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public IQueryable<IndustryCustomerAccountDetailsEntity> QueryCarPay(IndustryCustomerAccountEditFilters filters)
         {
-            var arrs = _context.IndustryCustomerAccountDetails.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId);
+            var arrs = _context.IndustryCustomerAccountDetails.Where(x => !x.IsDeleted && !x.IsEntry && x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId);
 
             if (filters.CarNum.IsNotBlank())
             {
@@ -394,8 +574,8 @@ namespace JC.Core.Services.AppServices
             var num = 1;
             decimal? total = 0;
 
-            var entity = _context.IndustryCustomerAccountDetails.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId);
-            var industryCustomerAccount = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.IndustryCustomerAccountId);
+            var entity = _context.IndustryCustomerAccountDetails.Where(x => !x.IsDeleted && !x.IsEntry && x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId);
+            var industryCustomerAccount = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => !x.IsDeleted && !x.IsEntry && x.Id == filters.IndustryCustomerAccountId);
 
             DataTable dt = new DataTable();
             dt.Columns.Add("序号", typeof(int));
@@ -491,7 +671,7 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         private IQueryable<IndustryCustomerAccountEntity> QueryCustomerArchives(IndustryCustomerAccountFilters filters)
         {
-            var query = _context.IndustryCustomerAccount.Where(x => !x.IsDeleted);
+            var query = _context.IndustryCustomerAccount.Where(x => !x.IsDeleted && !x.IsEntry && x.CarCount > 0);
 
             if (filters.CustomerUnitId.IsNotBlank())
             {

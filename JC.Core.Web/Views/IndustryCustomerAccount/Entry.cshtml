@@ -1,0 +1,135 @@
+﻿@model JC.Core.Models.IndustryCustomerCarPayDto
+
+@{
+    ViewBag.Title = "入账";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%; line-height:30px">
+            @using (Html.BeginForm("Entry", "IndustryCustomerAccount", FormMethod.Post, new { @class = "form-horizontal", id = "FromIndustryCustomerEntry" }))
+            {
+                @Html.HiddenFor(m => m.Ids)
+                @Html.HiddenFor(m => m.Id)
+                @Html.HiddenFor(m => m.CarCount)
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">公司全称<span class="red">*</span>:</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "公司全称" })
+                            @Html.ValidationMessageFor(m => m.CustomerUnit)
+                        </div>
+                        <label class="col-sm-2 control-label">所属集团:</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.MemberShipGroup, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "所属集团" })
+                            @Html.ValidationMessageFor(m => m.MemberShipGroup)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">车辆数 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CarCount, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车辆数" })
+                            @Html.ValidationMessageFor(m => m.CarCount)
+                        </div>
+                        <label class="col-sm-2 control-label">应收金额(元)<span class="red">*</span>:</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.Money, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "应收金额(元)" })
+                            @Html.ValidationMessageFor(m => m.Money)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">费用类型 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.FeeType, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "费用类型" })
+                            @Html.ValidationMessageFor(m => m.FeeType)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">入账金额(元)<span class="red">*</span>:</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.EntryMoney, new { @class = "form-control", placeholder = "入账金额(元)" })
+                            @Html.ValidationMessageFor(m => m.EntryMoney)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryTime)<span class="red">*</span>:</label>
+                        <div class="col-sm-4">
+                            <input id="EntryTime" name="EntryTime" class="form-control" value="@Model.EntryTimeStr" />
+                        </div>
+                    </div>
+                </div>
+                <div style="display: none;">
+                    @Html.TextBoxFor(m => m.IndustryCustomerAccountId)
+                    @Html.TextBoxFor(m => m.CustomerUnit)
+                    @Html.TextBoxFor(m => m.MemberShipGroup)
+                    @Html.TextBoxFor(m => m.Money)
+                    @Html.TextBoxFor(m => m.FeeType)
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryType)<span class="red">*</span></label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.EntryType, new { @class = "form-control", placeholder = "入账方式" })
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                            </div>
+                        </div>
+                        @Html.HiddenFor(m => m.EntryBusinessId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryBusiness)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <select id="EntryBusiness" name="EntryBusiness" class="form-control">
+                                @if (Model.EntryBusiness != null)
+                                {
+                                    <option value="@Model.EntryBusiness" selected="selected">@Model.EntryBusiness</option>
+                                }
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.EntryBusinessExt)
+                    </div>
+                </div>
+                <div style="margin-bottom:165px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnEntry">确 认</button>
+                    <button class="btn btn-info" type="button" id="btnBack">关 闭</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/Customer/IndustryCustomerEntry.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/IndustryCustomerEntry.min.js" asp-append-version="true"></script>
+    </environment>
+}

@@ -39,6 +39,20 @@ namespace JC.Core.Interfaces
         Task<IndustryCustomerCarPayDto> FindAsync(string id);
 
         /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        Task<IndustryCustomerCarPayDto> FindEntry(string id);
+
+        /// <summary>
+        /// 行业客户入账确认
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        Task<bool> EntryAsync(IndustryCustomerCarPayDto dto);
+
+        /// <summary>
         /// 导出付款申请excel
         /// </summary>
         /// <param name="Ids"></param>
