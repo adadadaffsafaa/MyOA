@@ -85,14 +85,14 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        Task<bool> UpdateCarPay(IndustryCustomerEditDto dto);
+        Task<bool> UpdateCarPay(IndustryCustomerEditDto dto, string updater);
 
         /// <summary>
         /// 批量更新
         /// </summary>
         /// <param name="dto">模型</param>
         /// <returns></returns>
-        Task<bool> BatchUpdate(IndustryCustomerEditDto dto);
+        Task<bool> BatchUpdate(IndustryCustomerEditDto dto, string updater);
 
         /// <summary>
         /// 编辑保存

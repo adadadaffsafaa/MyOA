@@ -220,6 +220,8 @@ namespace JC.Core.Services.AppServices
 
                 industryCustomerAccount.CarCount -= 1;
                 industryCustomerAccount.Money -= entity.Money;
+                industryCustomerAccount.Updater = updater;
+                industryCustomerAccount.UpdateTime = DateTime.Now;
 
                 entity.IsDeleted = true;
                 entity.Updater = updater;
@@ -235,7 +237,7 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="dto">模型</param>
         /// <returns></returns>
-        public async Task<bool> BatchUpdate(IndustryCustomerEditDto dto)
+        public async Task<bool> BatchUpdate(IndustryCustomerEditDto dto, string updater)
         {
             decimal? alterMoney = 0;
             var boolFlag = false;
@@ -289,7 +291,9 @@ namespace JC.Core.Services.AppServices
                 if(alterMoney != 0)
                 {
                     var entities = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(u => entity.FirstOrDefault(x => !x.IsDeleted).IndustryCustomerAccountId == u.Id);
-                    entities.Money = entities.Money + alterMoney;
+                    entities.Money += alterMoney;
+                    entities.UpdateTime = DateTime.Now;
+                    entities.Updater = updater;
                 }
                 boolFlag = await _context.SaveChangesAsync() > 0;
                 transaction.Commit();
@@ -316,7 +320,7 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        public async Task<bool> UpdateCarPay(IndustryCustomerEditDto dto)
+        public async Task<bool> UpdateCarPay(IndustryCustomerEditDto dto, string updater)
         {
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
@@ -325,7 +329,12 @@ namespace JC.Core.Services.AppServices
 
                 var entities = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => x.Id == entity.IndustryCustomerAccountId);
 
-                entities.Money += dto.Money - entity.Money;
+                if (dto.Money != entity.Money)
+                {
+                    entities.Money += dto.Money - entity.Money;
+                    entities.UpdateTime = DateTime.Now;
+                    entities.Updater = updater;
+                }
                 entity.MotorCade = dto.MotorCade;
                 entity.Month = dto.Month;
                 entity.ServiceBeginTime = Convert.ToDateTime(dto.ServiceBeginTime);
@@ -334,6 +343,8 @@ namespace JC.Core.Services.AppServices
                 entity.InstallFee = dto.InstallFee;
                 entity.Money = dto.Money;
                 entity.Remarks = dto.Remarks;
+                entity.Updater = updater;
+                entity.UpdateTime = DateTime.Now;
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
                 transaction.Commit();
@@ -406,6 +417,8 @@ namespace JC.Core.Services.AppServices
                                     //Remarks = dto.Remarks + " 【" + dto.CarNums + "】",
                                 });
                                 item.IsEntry = true;
+                                item.Updater = dto.Creator;
+                                item.UpdateTime = DateTime.Now;
                             }
                         }
                     } else if(dto.FeeType == "服务费")
@@ -459,12 +472,16 @@ namespace JC.Core.Services.AppServices
                                     EntryBusiness = dto.EntryBusinessExt,
                                 });
                                 item.IsEntry = true;
+                                item.Updater = dto.Creator;
+                                item.UpdateTime = DateTime.Now;
                             }
                         }
                     }
                     industryCustomerAccount.IsEntry = true;
                     industryCustomerAccount.CarCount = 0;
                     industryCustomerAccount.Money = 0;
+                    industryCustomerAccount.Updater = dto.Creator;
+                    industryCustomerAccount.UpdateTime = DateTime.Now;
                     boolFlag = await _context.SaveChangesAsync() > 0;
                 }
 

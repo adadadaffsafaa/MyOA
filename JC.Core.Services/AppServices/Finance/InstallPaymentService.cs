@@ -387,6 +387,8 @@ namespace JC.Core.Services.AppServices
                                 industryCustomerAccountDetails.UpdateTime = DateTime.Now;
                                 industryCustomerAccountDetails.IsEntry = false;
 
+                                industryCustomerAccount.Updater = updater;
+                                industryCustomerAccount.UpdateTime = DateTime.Now;
                                 industryCustomerAccount.IsEntry = false;
                                 industryCustomerAccount.CarCount += 1;
                                 industryCustomerAccount.Money += industryCustomerAccountDetails.Money;

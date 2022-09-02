@@ -187,6 +187,7 @@ namespace JC.Core.Web.Controllers.Customer
         public async Task<IActionResult> EditCarPay(string id)
         {
             var entity = await _industryCustomerAccountService.FindEditCarPay(id);
+
             return View(entity);
         }
 
@@ -203,7 +204,8 @@ namespace JC.Core.Web.Controllers.Customer
         {
             if (ModelState.IsValid)
             {
-                var result = await _industryCustomerAccountService.UpdateCarPay(dto);
+                var result = await _industryCustomerAccountService.UpdateCarPay(dto, User.Identity.Name);
+
                 return Json(result);
             }
             return View(dto);
@@ -265,7 +267,7 @@ namespace JC.Core.Web.Controllers.Customer
         {
             if (ModelState.IsValid)
             {
-                var result = await _industryCustomerAccountService.BatchUpdate(dto);
+                var result = await _industryCustomerAccountService.BatchUpdate(dto, User.Identity.Name);
 
                 return Json(result);
             }

@@ -791,9 +791,14 @@ namespace JC.Core.Services.AppServices
                         if (industryCustomerAccount != null)
                         {
                             industryCustomerAccountDetails.IsEntry = false;
+                            industryCustomerAccountDetails.Updater = updater;
+                            industryCustomerAccountDetails.UpdateTime = DateTime.Now;
+
                             industryCustomerAccount.IsEntry = false;
                             industryCustomerAccount.CarCount += 1;
                             industryCustomerAccount.Money += industryCustomerAccountDetails.Money;
+                            industryCustomerAccount.Updater = updater;
+                            industryCustomerAccount.UpdateTime = DateTime.Now;
                         }
                     }
                 }

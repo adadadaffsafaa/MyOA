@@ -74,23 +74,23 @@ $(document).ready(function () {
         colModel: [
             { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
-            { name: 'carCount', index: 'carCount', width: 180, hidden: common.fieldVisible('CarNum') },
+            { name: 'carCount', index: 'carCount', width: 100, hidden: common.fieldVisible('CarNum') },
             {
                 name: 'firstExpireTime',
                 index: 'firstExpireTime',
-                width: 100,
+                width: 120,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('FirstExpireTime')
             },
-            { name: 'state', index: 'state', width: 180, hidden: common.fieldVisible('State') },
+            { name: 'state', index: 'state', width: 100, hidden: common.fieldVisible('State') },
             { name: 'memberShipGroup', index: 'memberShipGroup', width: 180, hidden: common.fieldVisible('MemberShipGroup') },
-            { name: 'customerType', index: 'customerType', width: 180, hidden: common.fieldVisible('CustomerType') },
+            { name: 'customerType', index: 'customerType', width: 120, hidden: common.fieldVisible('CustomerType') },
             { name: 'firstSigner', index: 'firstSigner', width: 120, hidden: common.fieldVisible('FirstSigner') },
             {
                 name: 'firstSigningTime',
                 index: 'firstSigningTime',
-                width: 100,
+                width: 120,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('FirstSigningTime')

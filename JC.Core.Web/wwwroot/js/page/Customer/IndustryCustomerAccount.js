@@ -134,10 +134,14 @@ $("#btnSave").bind("click", function () {
         shadeClose: true,
         area: ['45%', '55%'],
         closeBtn: 1,
-        success: function (data) {
-            if (data == null) {
-                layer.msg("应收金额不等于车辆明细中的金额总和");
-                return false;
+        success: function (result) {
+            if (result) {
+                parent.layer.msg('保存成功！');
+                var index = parent.layer.getFrameIndex(window.name);
+                parent.layer.close(index);
+                $("#table_list").trigger("reloadGrid");
+            } else {
+                parent.layer.msg('保存失败！');
             }
         }
     });

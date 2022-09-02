@@ -122,6 +122,6 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="ids"></param>
         /// <returns></returns>
-        IndustryCustomerCarPayDto BatchCarPay(string whether);
+        Task<IndustryCustomerCarPayDto> BatchCarPay(string whether);
     }
 }
