@@ -17,6 +17,27 @@ function ExportExcal() {
     });
 }
 
+$('#EntryTime').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#EntryBusiness').select2({
+    placeholder: "入账业务员",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
+    }
+});
+
 function editCar() {
     var industryCustomerAccountId = $("#IndustryCustomerAccountId").val();
     var money = $("#Money").val();

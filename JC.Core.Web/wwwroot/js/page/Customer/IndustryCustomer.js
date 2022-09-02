@@ -213,23 +213,6 @@ $('#EndNextTimePayDate').datetimepicker({
     forceParse: 0
 });
 
-function searchData() {
-    var json = {
-        CarNum: $("#CarNum").val(),
-        TerminalID: $("#TerminalID").val(),
-        StartNextTimePayDate: $("#StartNextTimePayDate").val(),
-        EndNextTimePayDate: $("#EndNextTimePayDate").val(),
-        Field: "",
-        Content: "",
-        Separator: "",
-    };
-    $("#Field").val("");
-    $("#Separator").val("");
-    $("#Content").val("");
-    XPage.Search(json);
-    document.getElementById("Select").click();
-}
-
 function ExportExcel() {//导出
     var filters = new Object();
 
@@ -260,6 +243,23 @@ function ExportExcel() {//导出
     } else {
         alert("无数据，无法导出！");
     }
+}
+
+function searchData() {
+    var json = {
+        CarNum: $("#CarNum").val(),
+        TerminalID: $("#TerminalID").val(),
+        StartNextTimePayDate: $("#StartNextTimePayDate").val(),
+        EndNextTimePayDate: $("#EndNextTimePayDate").val(),
+        Field: "",
+        Content: "",
+        Separator: "",
+    };
+    $("#Field").val("");
+    $("#Separator").val("");
+    $("#Content").val("");
+    XPage.Search(json);
+    document.getElementById("Select").click();
 }
 
 $(document).ready(function () {

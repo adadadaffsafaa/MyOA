@@ -178,6 +178,9 @@ function searchData() {
         TerminalID: $("#TerminalID").val(),
         StartNextTimePayDate: $("#StartNextTimePayDate").val(),
         EndNextTimePayDate: $("#EndNextTimePayDate").val(),
+        Field: "",
+        Separator: "",
+        Content: ""
     };
     XPage.Search(json);
 };

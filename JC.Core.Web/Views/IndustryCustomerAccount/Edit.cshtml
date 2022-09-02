@@ -18,7 +18,7 @@
 
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
-        <div class="ibox-content" style="width:98%">
+        <div class="ibox-content" style="width:98% ;line-height:30px;">
             @using (Html.BeginForm("SelectCarPay", "IndustryCustomer", FormMethod.Post, new { @class = "form-horizontal", id = "FromIndustryCustomerSelectCarPay" }))
             {
                 @Html.HiddenFor(m => m.Ids)
@@ -68,8 +68,8 @@
                         <label class="col-sm-2 control-label">费用类型<span class="red">*</span>:</label>
                         <div class="col-sm-4">
                             <select id="FeeType" name="FeeType" class="form-control">
-                                <option value="服务费">服务费</option>
-                                <option value="安装费">安装费</option>
+                                <option selected="@ViewBag.ServiceFee" value="服务费">服务费</option>
+                                <option selected="@ViewBag.InstallFee" value="安装费">安装费</option>
                             </select>
                         </div>
                         <label class="col-sm-2 control-label">应收金额<span class="red">*</span>:</label>

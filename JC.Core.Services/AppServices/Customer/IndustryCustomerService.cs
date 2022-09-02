@@ -191,7 +191,7 @@ namespace JC.Core.Services.AppServices
                 FirstSignerId = query.FirstSignerId,
                 FirstSigner = query.FirstSigner,
                 CarCount = arres.Length,
-                Money = allMoney,
+                Money = filters.Money,
                 BelongingBusinessId = query.BelongingBusinessId,
                 BelongingBusiness = query.BelongingBusiness,
                 FirstSigningTime = query.FirstSigningTime,
@@ -199,6 +199,8 @@ namespace JC.Core.Services.AppServices
                 Id = Guid.NewGuid().ToString("N"),
                 CreateDateTime = DateTime.Now,
                 Creator = filters.Creator,
+                BusinessContacts = filters.BusinessContacts,
+                IsEntry = false,
             };
 
             foreach(var i in arres)
@@ -220,6 +222,8 @@ namespace JC.Core.Services.AppServices
                     Creator = filters.Creator,
                     IsDeleted = false,
                     IndustryCustomerAccountId = entities.Id,
+                    BasicInformationId = i.Id,
+                    IsEntry = false,
                 };
                 industryCustomerAccountDetailsEntities.Add(industryCustomerAccount);
             }
@@ -314,20 +318,31 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<IndustryCustomerCarPayDto> FindAllCar(string CustomerUnit)
         {
+            decimal? amountReceivable = 0;
+
             var entity = await _context.CustomerArchives.FirstOrDefaultAsync(x => !x.IsDeleted && x.CustomerUnit == CustomerUnit);
-            var dto = _mapper.Map<CustomerArchivesEntity, IndustryCustomerCarPayDto>(entity);
-            var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == CustomerUnit);
+            var basicInformation = await _context.BasicInformation.Where(item => !item.IsDeleted && item.CostomerUnit == entity.CustomerUnit).ToListAsync();
+            var customerArchives = _context.CustomerArchives.FirstOrDefault(a => a.CustomerUnit == entity.CustomerUnit);
+            var carCount = basicInformation.Count;
+            var carNums = String.Join(" , ", basicInformation.Select(b => b.CarNum).ToArray());
+            var fee = feeType == "" ? "服务费" : feeType;
+            IndustryCustomerCarPayDto dto = new IndustryCustomerCarPayDto
+            {
+                SelectCar = carNums,
+                CarCount = carCount,
+                CustomerUnit = customerArchives.CustomerUnit,
+                CustomerType = customerArchives.CustomerType,
+                MemberShipGroup = customerArchives.MemberShipGroup,
+                Money = allMoney,
+                AmountReceivable = amountReceivable,
+                FeeType = fee,
+            };
             customerUnits = CustomerUnit;
             int i = 0;
-            dto.CarCount = basicInformation.Count();
-            foreach (BasicInformationEntity qe in basicInformation)
-            {
-                dto.Ids += qe.Id + ",";
-            };
-            dto.Ids = dto.Ids[0..^1];
             arres = new IndustryCustomerEditDto[basicInformation.Count()];
             foreach (var ve in basicInformation)
             {
+                dto.Ids += ve.Id + ",";
                 arres[i] = new IndustryCustomerEditDto
                 {
                     MotorCade = ve.MotorCade,
@@ -344,6 +359,7 @@ namespace JC.Core.Services.AppServices
                 };
                 i++;
             }
+            dto.Ids = dto.Ids[0..^1];
             return dto;
 
         }
@@ -357,11 +373,11 @@ namespace JC.Core.Services.AppServices
         {
             int i = 0;
             allMoney = 0;
-            var query = _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id));
-            customerUnits = query.FirstOrDefault(x => !x.IsDeleted).CostomerUnit;
+            var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id));
+            customerUnits = basicInformation.FirstOrDefault(x => !x.IsDeleted).CostomerUnit;
 
-            arres = new IndustryCustomerEditDto[query.Count()];
-            foreach (var ve in query)
+            arres = new IndustryCustomerEditDto[basicInformation.Count()];
+            foreach (var ve in basicInformation)
             {
                 arres[i] = new IndustryCustomerEditDto
                 {
@@ -387,7 +403,7 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="ids">主键ID集合</param>
         /// <returns></returns>
-        public IndustryCustomerCarPayDto BatchCarPay(string whether)
+        public async Task<IndustryCustomerCarPayDto> BatchCarPay(string whether)
         {
             var ids = "";
             decimal? amountReceivable = 0;
@@ -407,11 +423,11 @@ namespace JC.Core.Services.AppServices
                 };
             }
             ids = ids.Substring(0, ids.Length - 1);
-            var entities = _context.BasicInformation.Where(item => ids.Contains(item.Id));
-            var entity = entities.FirstOrDefault(x => !x.IsDeleted);
-            var customerArchives = _context.CustomerArchives.FirstOrDefault(a => a.CustomerUnit == entity.CostomerUnit);
-            var carCount = entities.Count();
-            var carNums = String.Join(" , ", entities.Select(b => b.CarNum).ToArray());
+            var entity = await _context.BasicInformation.Where(item => !item.IsDeleted && item.CostomerUnit == customerUnits && ids.Contains(item.Id)).ToListAsync();
+            var costomerUnit = entity.FirstOrDefault(x => !x.IsDeleted).CostomerUnit;
+            var customerArchives = _context.CustomerArchives.FirstOrDefault(a => a.CustomerUnit == costomerUnit);
+            var carCount = entity.Count;
+            var carNums = String.Join(" , ", entity.Select(b => b.CarNum).ToArray());
             var fee = feeType == "" ? "服务费" : feeType;
             IndustryCustomerCarPayDto dto = new IndustryCustomerCarPayDto
             {

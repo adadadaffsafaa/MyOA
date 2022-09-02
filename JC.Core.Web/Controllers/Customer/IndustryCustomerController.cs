@@ -257,10 +257,20 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [Description("行业客户信息控制器--所选车辆支付明细")]
         [IgnoreRightFilter]
-        public IActionResult SelectCarPay(string whether)
+        public async Task<IActionResult> SelectCarPay(string whether)
         {
-            var result = _industryCustomerService.BatchCarPay(whether);
+            var result = await _industryCustomerService.BatchCarPay(whether);
             result.BusinessContacts = User.Identity.GetLoginUserName();
+            if (result.FeeType != null)
+            {
+                if (result.FeeType == "服务费")
+                {
+                    ViewBag.ServiceFee = "selected";
+                } else if (result.FeeType == "安装费")
+                {
+                    ViewBag.InstallFee = "selected";
+                }
+            }
             return View(result);
         }
 
