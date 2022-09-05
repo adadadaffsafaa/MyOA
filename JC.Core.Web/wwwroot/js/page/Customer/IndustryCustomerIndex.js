@@ -19,9 +19,11 @@ function editModel(ids) {
             });
         } else {
             parent.layer.alert("请选择你要查看的车辆");
+            $("#table_list").trigger("reloadGrid");
         }
     } else {
         parent.layer.alert("当前客户名下没有车辆");
+        $("#table_list").trigger("reloadGrid");
     }
 }
 
@@ -79,7 +81,7 @@ $(document).ready(function () {
         url: '/IndustryCustomer/GetListWithPager',
         colNames: ['查看车辆明细', '客户全称', '车辆数', '最早到期时间', '状态', '所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人'],
         colModel: [
-            { name: 'Edit', index: 'Edit', width: 180, frozen: true, sortable: false },
+            { name: 'Edit', index: 'Edit', width: 110, frozen: true, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'carCount', index: 'carCount', width: 100, hidden: common.fieldVisible('CarNum') },
             {
