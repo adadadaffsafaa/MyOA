@@ -358,12 +358,6 @@ namespace JC.Core.Models
         public string FollowRecordExt { get; set; }
 
         /// <summary>
-        /// 序号
-        /// </summary>
-        [Display(Name = "序号")]
-        public int SerialNumber { get; set; }
-
-        /// <summary>
         /// 车辆数
         /// </summary>
         [Display(Name = "车辆数")]

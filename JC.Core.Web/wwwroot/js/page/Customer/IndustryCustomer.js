@@ -284,12 +284,12 @@ $(document).ready(function () {
         shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
         autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
         autoScroll: false,
+        rownumbers: true,
         rowNum : 4000,
         frozen: true,
         url: "/IndustryCustomer/GetBasicInformation?customerUnit=" + CustomerUnit,
-        colNames: ['序号','车牌号', '自编号', '车载号', '下次缴费时间', '最后回款时间', '使用状态'],
+        colNames: ['车牌号', '自编号', '车载号', '下次缴费时间', '最后回款时间', '使用状态'],
         colModel: [
-            { name: 'serialNumber', index: 'serialNumber', width: 180, hidden: common.fieldVisible('SerialNumber') },
             { name: 'carNum', index: 'carNum', width: 180, hidden: common.fieldVisible('CarNum') },
             { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 180, hidden: common.fieldVisible('SelfMadeNumber') },
             { name: 'terminalID', index: 'terminalID', width: 180, hidden: common.fieldVisible('TerminalID') },

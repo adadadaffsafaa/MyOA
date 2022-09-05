@@ -93,8 +93,6 @@ namespace JC.Core.Services.AppServices
         {
             IQueryable<IndustryCustomerEditDto> arr = QueryCarPay(filters);
 
-            int num = 1;
-
                 var industryCustomer = arr.Select(x => new IndustryCustomerEditDto
                 {
                     MotorCade = x.MotorCade,
@@ -277,8 +275,6 @@ namespace JC.Core.Services.AppServices
         {
             var query = QueryBasicInformation(filters, customerUnit);
 
-            var num = 1;
-
             var querySelect = await query.Select(a => new BasicInformationDto
             {
                 CarNum = a.CarNum,
@@ -289,12 +285,6 @@ namespace JC.Core.Services.AppServices
                 UseState = a.UseState,
                 Id = a.Id,
             }).PagingAsync(filters.page, filters.rows);
-
-            foreach(var basicInformation in querySelect.rows)
-            {
-                basicInformation.SerialNumber = num + filters.rows * (filters.page -1);
-                num++;
-            }
 
             return new PagedResult<BasicInformationDto>
             {
