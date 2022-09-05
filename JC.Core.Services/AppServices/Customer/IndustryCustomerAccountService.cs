@@ -421,7 +421,8 @@ namespace JC.Core.Services.AppServices
                                 item.UpdateTime = DateTime.Now;
                             }
                         }
-                    } else if(dto.FeeType == "服务费")
+                    }
+                    else if(dto.FeeType == "服务费")
                     {
                         var entityId = await ServiceAddAsync(dto);
 
@@ -499,7 +500,19 @@ namespace JC.Core.Services.AppServices
         {
             var entity = _mapper.Map<IndustryCustomerCarPayDto, InstallBatchPaymentEntity>(industryCustomerCarPay);
 
-            _context.InstallBatchPayment.Add(entity);
+            var entities = await _context.InstallBatchPayment.FirstOrDefaultAsync(x => x.Id ==entity.Id);
+            if (entities == null)
+            {
+                _context.InstallBatchPayment.Add(entity);
+            }
+            else
+            {
+                entities.Updater = entity.Creator;
+                entities.UpdateTime = DateTime.Now;
+                entities.EntryBusiness = entity.EntryBusiness;
+                entities.EntryBusinessId = entity.EntryBusinessId;
+                entities.EntryType = entities.EntryType;
+            }
 
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
         }
@@ -512,7 +525,20 @@ namespace JC.Core.Services.AppServices
         public async Task<string> ServiceAddAsync(IndustryCustomerCarPayDto industryCustomerCarPay)
         {
             var entity = _mapper.Map<IndustryCustomerCarPayDto, ServiceFeeBatchPaymentEntity>(industryCustomerCarPay);
-            _context.ServiceFeeBatchPayment.Add(entity);
+
+            var entities = await _context.ServiceFeeBatchPayment.FirstOrDefaultAsync(x => x.Id == entity.Id);
+            if (entities == null)
+            {
+                _context.ServiceFeeBatchPayment.Add(entity);
+            }
+            else
+            {
+                entities.Updater = entity.Creator;
+                entities.UpdateTime = DateTime.Now;
+                entities.EntryBusiness = entity.EntryBusiness;
+                entities.EntryBusinessId = entity.EntryBusinessId;
+                entities.EntryType = entities.EntryType;
+            }
 
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
         }

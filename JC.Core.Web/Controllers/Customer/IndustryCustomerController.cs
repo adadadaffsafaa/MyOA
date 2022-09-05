@@ -247,7 +247,7 @@ namespace JC.Core.Web.Controllers.Customer
         [IgnoreRightFilter]
         public IActionResult BatchSelectCar([FromBody] List<string> ids)
         {
-            var result = _industryCustomerService.BatchCar(ids);
+            var result = _industryCustomerService.BatchCar(ids, User.Identity.GetLoginUserName());
             return Json(result);
         }
 
@@ -260,7 +260,6 @@ namespace JC.Core.Web.Controllers.Customer
         public async Task<IActionResult> SelectCarPay(string whether)
         {
             var result = await _industryCustomerService.BatchCarPay(whether);
-            result.BusinessContacts = User.Identity.GetLoginUserName();
             if (result.FeeType != null)
             {
                 if (result.FeeType == "服务费")

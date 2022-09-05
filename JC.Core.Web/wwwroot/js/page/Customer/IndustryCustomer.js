@@ -171,7 +171,7 @@ function editCar() {
     var feeType = $("#FeeType").val();
     var carCount = $("#CarCount").val();
     var money = $("#Money").val();
-    var BusinessContacts = $("#BusinessContacts").val();
+    var businessContacts = $("#BusinessContacts").val();
     
     if (money == 0) {
         layer.msg("应收金额不能为0");
@@ -181,22 +181,34 @@ function editCar() {
         return false;
     }
 
-    if (common.isEmpty(BusinessContacts)) {
+    if (common.isEmpty(businessContacts)) {
         layer.msg("业务联系人不能为空");
         return false;
     }
-    parent.layer.close(parent.layer.getFrameIndex(window.name));
 
     parent.layer.open({
         title: "查看付款申请",
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/IndustryCustomer/editCar?FeeType=' + feeType + '&CarCount=' + carCount + '&Money=' + money],
+        content: ['/IndustryCustomer/editCar?FeeType=' + feeType + '&CarCount=' + carCount + '&Money=' + money + '&BusinessContacts=' + businessContacts],
         area: ['75%', '95%'],
         closeBtn: 1,
         end: function () {
-            $("#table_list").trigger("reloadGrid");
+            parent.layer.close(parent.layer.getFrameIndex(window.name));
+            parent.layer.open({
+                title: "所选车辆生成付款申请",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/IndustryCustomer/SelectCarPay?whether=' + "yes"],
+                shadeClose: true,
+                area: ['90%', '95%'],
+                closeBtn: 1,
+                end: function () {
+                    $("#table_list").trigger("reloadGrid");
+                },
+            });
         },
     });
 }

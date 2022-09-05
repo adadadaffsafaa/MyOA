@@ -47,17 +47,18 @@ $("#btnBatchSave").click(function () {
     });
 });
 
-function editDelete(id) {
-    parent.layer.confirm("是否删除", {
+$("#Delete").click(function (e) {
+    var row = JucheapGrid.GetData();
+    parent.layer.confirm("是否删除  " + row.carNum, {
         btn: ['是', '否']
     }, function () {
-        if (id != null) {
+        if (row.id != null) {
             $.ajax({
                 url: '/IndustryCustomer/DeleteCarPay',
                 dataType: "json",
                 async: true,
                 type: "POST",
-                data: { id: id },
+                data: { id: row.id },
                 success: function (result) {
                     if (result) {
                         parent.layer.msg('删除成功！');
@@ -71,7 +72,11 @@ function editDelete(id) {
             parent.layer.alert("请选择你要删除的车辆");
         }
     })
-}
+});
+
+$("#Back").click(function (e) {
+    parent.layer.close(parent.layer.getFrameIndex(window.name));
+});
 
 $('#ServiceBeginTime').datetimepicker({
     format: 'yyyy-mm-dd',
@@ -154,24 +159,6 @@ function batchEdit() {
     }
 }
 
-$("#Back").click(function (e) {
-    parent.layer.close(parent.layer.getFrameIndex(window.name));
-    parent.layer.open({
-        title: "所选车辆生成付款申请",
-        offset: 'auto',
-        skin: 'demo-class',
-        type: 2,
-        content: ['/IndustryCustomer/SelectCarPay?whether=' + "yes"],
-        shadeClose: true,
-        area: ['90%', '95%'],
-        closeBtn: 1,
-        end: function () {
-            $("#table_list").trigger("reloadGrid");
-        },
-    });
-});
-
-
 function searchData() {
     var json = {
         CarNum: $("#CarNum").val(),
@@ -192,12 +179,12 @@ $(document).ready(function () {
                 autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
                 autoScroll: false,
                 frozen: true,
+                rownumbers: true,
                 url: "/IndustryCustomer/GetCarPayEdit",
-                colNames: ['序号', '编辑', '删除', '车队名','车牌号', '车载号', '服务起始时间', '服务截止时间', '月份', '服务费/年','设备费/年','金额','备注'],
+                colNames: ['主键', '编辑', '车队名','车牌号', '车载号', '服务起始时间', '服务截止时间', '月份', '服务费/年','设备费/年','金额','备注'],
                 colModel: [
-                    { name: 'serialNumber', index: 'serialNumber', width: 80, hidden: common.fieldVisible('SerialNumber') },
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
-                    { name: 'Deletes', index: 'Edit', width: 50, frozen: true, sortable: false },
                     { name: 'motorCade', index: 'motorCade', width: 120, hidden: common.fieldVisible('MotorCade') },
                     { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
                     { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },

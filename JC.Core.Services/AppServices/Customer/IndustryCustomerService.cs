@@ -37,6 +37,7 @@ namespace JC.Core.Services.AppServices
         static decimal? allMoney;
         static string customerUnits = "";
         static string feeType = "";
+        static string businessContactes = "";
 
         /// <summary>
         /// 分页搜索
@@ -109,12 +110,6 @@ namespace JC.Core.Services.AppServices
                     Id = x.Id,
                 }).Paging(filters.page, filters.rows);
 
-            foreach (var industry in industryCustomer.rows)
-            {
-                industry.SerialNumber = num + filters.rows * (filters.page - 1);
-                num++;
-            }
-
             return new PagedResult<IndustryCustomerEditDto>
             {
                 rows = industryCustomer.rows,
@@ -153,7 +148,6 @@ namespace JC.Core.Services.AppServices
                     installFeeRemainder = installFee + (filters.Money % filters.CarCount);
                 }
 
-                allMoney = filters.Money;
                 int i = 0;
 
                 for (i = 0; i < arres.Length; i++)
@@ -333,7 +327,7 @@ namespace JC.Core.Services.AppServices
                 CustomerUnit = customerArchives.CustomerUnit,
                 CustomerType = customerArchives.CustomerType,
                 MemberShipGroup = customerArchives.MemberShipGroup,
-                Money = allMoney,
+                Money = 0,
                 AmountReceivable = amountReceivable,
                 FeeType = fee,
             };
@@ -369,12 +363,14 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="ids">主键ID集合</param>
         /// <returns></returns>
-        public bool BatchCar(List<string> ids)
+        public bool BatchCar(List<string> ids, string businessContacts)
         {
             int i = 0;
             allMoney = 0;
+            businessContactes = "";
             var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id));
             customerUnits = basicInformation.FirstOrDefault(x => !x.IsDeleted).CostomerUnit;
+            businessContactes = businessContacts;
 
             arres = new IndustryCustomerEditDto[basicInformation.Count()];
             foreach (var ve in basicInformation)
@@ -440,6 +436,7 @@ namespace JC.Core.Services.AppServices
                 Money = allMoney,
                 AmountReceivable = amountReceivable,
                 FeeType = fee,
+                BusinessContacts = businessContactes,
             };
             return dto;
         }
@@ -499,7 +496,6 @@ namespace JC.Core.Services.AppServices
                     installFeeRemainder = installFee + (filters.Money % filters.CarCount);
                 }
 
-                allMoney = filters.Money;
                 int i = 0;
 
                 for (i = 0; i < arres.Length; i++)
@@ -523,6 +519,8 @@ namespace JC.Core.Services.AppServices
                     vi.InstallFee = fee;
                 }
             }
+            allMoney = filters.Money;
+            businessContactes = filters.BusinessContacts;
             feeType = filters.FeeType;
             return entity;
         }

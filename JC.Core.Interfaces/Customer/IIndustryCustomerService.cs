@@ -115,7 +115,7 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="ids">主键ID集合</param>
         /// <returns></returns>
-        bool BatchCar(List<string> ids);
+        bool BatchCar(List<string> ids, string businessContacts);
 
         /// <summary>
         /// 生成所选车辆明细
