@@ -1,21 +1,27 @@
 ﻿var editRight = $("#EditRight").val();
 
-function editModel(id) {
-    if (id != null) {
-        parent.layer.open({
-            title: "查看车辆明细",
-            offset: 'auto',
-            skin: 'demo-class',
-            type: 2,
-            content: ['/IndustryCustomer/Edit?id=' +id],
-            area: ['75%', '95%'],
-            closeBtn: 1,
-            end: function () {
-                $("#table_list").trigger("reloadGrid");
-            }
-        });
+function editModel(ids) {
+    var model = jQuery("#table_list").jqGrid('getRowData',ids)
+    var carCount = model.carCount;
+    if (carCount != 0) {
+        if (ids != null) {
+            parent.layer.open({
+                title: "查看车辆明细",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/IndustryCustomer/Edit?id=' + ids],
+                area: ['75%', '95%'],
+                closeBtn: 1,
+                end: function () {
+                    $("#table_list").trigger("reloadGrid");
+                }
+            });
+        } else {
+            parent.layer.alert("请选择你要查看的车辆");
+        }
     } else {
-        parent.layer.alert("请选择你要查看的车辆");
+        parent.layer.alert("当前客户名下没有车辆");
     }
 }
 
@@ -73,7 +79,7 @@ $(document).ready(function () {
         url: '/IndustryCustomer/GetListWithPager',
         colNames: ['查看车辆明细', '客户全称', '车辆数', '最早到期时间', '状态', '所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人'],
         colModel: [
-            { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
+            { name: 'Edit', index: 'Edit', width: 180, frozen: true, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'carCount', index: 'carCount', width: 100, hidden: common.fieldVisible('CarNum') },
             {
@@ -106,7 +112,7 @@ $(document).ready(function () {
                 var edit = "";
                 jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });//将行对齐
                 if (editRight == "'True'") {
-                    edit = "<div class=\"btnPrice\" onclick=\"editModel('" + id[0] + "')\"></div>";
+                    edit = "<div class=\"btnPrice\" onclick=\"editModel('" + ids + "')\"></div>";
                 } else {
                     $("#table_list").setGridParam().hideCol("Edit");
                 }

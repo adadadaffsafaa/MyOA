@@ -296,7 +296,7 @@ $(document).ready(function () {
             {
                 name: 'nextTimePayDate',
                 index: 'nextTimePayDate',
-                width: 100,
+                width: 155,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('NextTimePayDate')
@@ -304,7 +304,7 @@ $(document).ready(function () {
             {
                 name: 'lastPayDate',
                 index: 'lastPayDate',
-                width: 100,
+                width: 155,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('LastPayDate')
