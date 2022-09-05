@@ -49,7 +49,7 @@ function createPay() {
     } else if (money < 0) {
         layer.msg("应收金额不能小于0");
         return false;
-    } else if (amountReceivable != money && amountReceivable != 0) {
+    } else if (parseFloat(amountReceivable) != parseFloat(money) && amountReceivable != 0) {
         layer.msg("应收金额不等于车辆明细中的金额总和");
         return false;
     }

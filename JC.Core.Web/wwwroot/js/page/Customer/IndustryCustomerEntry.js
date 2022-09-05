@@ -34,7 +34,7 @@ $("#btnEntry").bind("click", function () {
     var entryMoney = $("#EntryMoney").val();
     var entryType = $("#EntryType").val();
     var entryBusiness = $("#EntryBusiness").val();
-    var id = $("#Id").val();
+    var money = $("#Money").val();
     if (entryTime == null && entryTime == "") {
         layer.msg("入账时间不能为空");
         return false;
@@ -46,6 +46,9 @@ $("#btnEntry").bind("click", function () {
         return false;
     } else if (entryBusiness == null && entryBusiness == "") {
         layer.msg("入账时间不能为空");
+        return false;
+    } else if (parseFloat(entryMoney) != parseFloat(money)) {
+        layer.msg("入账金额不等于应收金额");
         return false;
     }
 
