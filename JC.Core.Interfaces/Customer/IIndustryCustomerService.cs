@@ -108,7 +108,7 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="Ids"></param>
         /// <returns></returns>
-        bool ExportPayExcel(string name);
+        bool ExportPayExcel();
 
         /// <summary>
         /// 查看所选车辆付款申请

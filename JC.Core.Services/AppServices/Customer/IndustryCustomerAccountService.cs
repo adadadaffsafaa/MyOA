@@ -126,7 +126,7 @@ namespace JC.Core.Services.AppServices
                 FeeType = industryCustomerAccount.FeeType,
                 AllMoneyChinese = allMoneyChinese,
                 IndustryCustomerAccountId = dto.IndustryCustomerAccountId,
-                BusinessContacts = dto.BusinessContacts,
+                BusinessContacts = industryCustomerAccount.BusinessContacts,
             };
 
             return entity;
@@ -612,7 +612,7 @@ namespace JC.Core.Services.AppServices
         /// 导出付款申请excel
         /// </summary>
         /// <param name="filter">查询条件</param>
-        public async Task<bool> ExportPayExcel(string name, IndustryCustomerAccountFilters filters)
+        public async Task<bool> ExportPayExcel(IndustryCustomerAccountFilters filters)
         {
             var num = 1;
             decimal? total = 0;
@@ -653,13 +653,13 @@ namespace JC.Core.Services.AppServices
                 dt.Rows.Add(dataRow);
             }
             //IO文件流
-            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "车辆明细.xls";
+            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "车辆付款申请.xls";
             //引用样式
             ExcelHelper eh = new ExcelHelper(path);
             var sheetname = industryCustomerAccount.CustomerUnit;//title
             //var columnnum = "A2: AI2"; | ｜ | | | |
             var chineseMoney = MoneyChinese((decimal)total);
-            int count = eh.DataTableToExcelCar(dt, sheetname, true, "A4:L4", total, chineseMoney, name);
+            int count = eh.DataTableToExcelCar(dt, sheetname, true, "A4:L4", total, chineseMoney, industryCustomerAccount.BusinessContacts, industryCustomerAccount.FeeType);
 
             if (count == 0 || count == -1)
             {

@@ -68,6 +68,7 @@ $(document).ready(function () {
         shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
         autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
         autoScroll: false,
+        rownumbers: true,
         frozen: true,
         url: '/IndustryCustomer/GetListWithPager',
         colNames: ['查看车辆明细', '客户全称', '车辆数', '最早到期时间', '状态', '所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人'],

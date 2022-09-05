@@ -27,6 +27,19 @@ $("#btnSave").click(function () {
 });
 
 $("#btnBatchSave").click(function () {
+    var motorCade = $("#MotorCade").val(); //车队名
+    var month = $("#Month").val(); //月份
+    var serviceBeginTime = $("#ServiceBeginTime").val(); //服务起始时间
+    var serviceEndTime = $("#ServiceEndTime").val(); //服务截止时间
+    var serviceFee = $("#ServiceFee").val(); //服务费
+    var installFee = $("#InstallFee").val(); //设备费
+    var money = $("#Money").val(); //金额
+    var remarks = $("#Remarks").val(); //备注
+
+    if (common.isEmpty(motorCade) && month == 0 && common.isEmpty(serviceBeginTime) && common.isEmpty(serviceEndTime) && common.isEmpty(serviceFee) && common.isEmpty(installFee) && common.isEmpty(money) && common.isEmpty(remarks)) {
+        layer.msg("不能全部都为空");
+        return false;
+    }
 
     $.ajax({
         url: '/IndustryCustomer/SaveBatchEdit',
@@ -47,12 +60,12 @@ $("#btnBatchSave").click(function () {
     });
 });
 
-$("#Delete").click(function (e) {
+$("#Delete").click(function () {
     var row = JucheapGrid.GetData();
-    parent.layer.confirm("是否删除  " + row.carNum, {
-        btn: ['是', '否']
-    }, function () {
-        if (row.id != null) {
+    if (row != null) {
+        parent.layer.confirm("是否删除  " + row.carNum, {
+            btn: ['是', '否']
+        }, function () {
             $.ajax({
                 url: '/IndustryCustomer/DeleteCarPay',
                 dataType: "json",
@@ -68,10 +81,10 @@ $("#Delete").click(function (e) {
                     }
                 },
             });
-        } else {
-            parent.layer.alert("请选择你要删除的车辆");
-        }
-    })
+        })
+    } else {
+        parent.layer.alert("请选择你要删除的车辆");
+    }
 });
 
 $("#Back").click(function (e) {

@@ -14,6 +14,15 @@
 
 });
 
+$('#EntryBusiness').select2({
+    placeholder: "请选择入账业务员",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
+    }
+});
+
 $("#EntryBusiness").on("change", function (e) {
     var entryBusinessId = $(this).val();
     if (!common.isEmpty(entryBusinessId)) {

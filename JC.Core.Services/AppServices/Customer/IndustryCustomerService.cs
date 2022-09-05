@@ -173,6 +173,9 @@ namespace JC.Core.Services.AppServices
             {
                 CustomerUnit = customerUnits
             };
+
+            businessContactes = filters.BusinessContacts;
+            feeType = filters.FeeType;
             var query = _context.CustomerArchives.FirstOrDefault(x => !x.IsDeleted && x.CustomerUnit == customerUnits);
             var entities = new IndustryCustomerAccountEntity
             {
@@ -812,7 +815,7 @@ namespace JC.Core.Services.AppServices
         /// 导出付款申请excel
         /// </summary>
         /// <param name="filter">查询条件</param>
-        public bool ExportPayExcel(string name)
+        public bool ExportPayExcel()
         {
             var num = 1;
             decimal? total = 0;
@@ -843,7 +846,7 @@ namespace JC.Core.Services.AppServices
                 dataRow["服务费/年"] = ve.ServiceFee;
                 dataRow["设备费/套"] = ve.InstallFee;
                 dataRow["金额"] = ve.ServiceFee + ve.InstallFee;
-                dataRow["备注"] = arres[0].Remarks;
+                dataRow["备注"] = ve.Remarks;
                 //dataRow["开始安装时间"] = Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd hh:mm:ss");
                 num++;
                 total += ve.Money;
@@ -856,7 +859,7 @@ namespace JC.Core.Services.AppServices
             var sheetname = customerUnits;//title
             //var columnnum = "A2: AI2"; | ｜ | | | |
             var chineseMoney = MoneyChinese((decimal)total);
-            int count = eh.DataTableToExcelCar(dt, sheetname, true, "A4:L4",total, chineseMoney, name);
+            int count = eh.DataTableToExcelCar(dt, sheetname, true, "A4:L4",total, chineseMoney, businessContactes, feeType);
 
             if (count == 0 || count == -1)
             {

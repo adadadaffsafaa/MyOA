@@ -158,11 +158,23 @@ $("#btnSave").click(function () {
 });
 
 $("#btnBatchSave").click(function () {
+    var motorCade = $("#MotorCade").val(); //车队名
+    var month = $("#Month").val(); //月份
+    var serviceBeginTime = $("#ServiceBeginTime").val(); //服务起始时间
+    var serviceEndTime = $("#ServiceEndTime").val(); //服务截止时间
+    var serviceFee = $("#ServiceFee").val(); //服务费
+    var installFee = $("#InstallFee").val(); //设备费
+    var money = $("#Money").val(); //金额
+    var remarks = $("#Remarks").val(); //备注
+
+    if (common.isEmpty(motorCade) && month == 0 && common.isEmpty(serviceBeginTime) && common.isEmpty(serviceEndTime) && common.isEmpty(serviceFee) && common.isEmpty(installFee) && common.isEmpty(money) && common.isEmpty(remarks)) {
+        layer.msg("不能全部都为空");
+        return false;
+    }
 
     $.ajax({
         url: '/IndustryCustomerAccount/SaveBatchEdit',
         dataType: "json",
-        async: fal,
         type: "POST",
         data: $('#FromIndustryCustomerAccountAddEdit').serialize(),
         success: function (result) {
@@ -179,7 +191,7 @@ $("#btnBatchSave").click(function () {
 });
 
 $("#btnBack").bind("click", function () {
-    parent.layer.closeAll();
+    parent.layer.close(parent.layer.getFrameIndex(window.name));
 })
 
 function searchData() {

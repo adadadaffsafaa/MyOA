@@ -69,25 +69,12 @@ function editCar() {
     });
 }
 
-function previews(id) {
+function previews() {
     var industryCustomerAccountId = $("#IndustryCustomerAccountId").val();
     var feeType = $("#FeeType").val();
     var money = $("#Money").val();
     var businessContacts = $("#BusinessContacts").val();
-    if (id != null) {
-        parent.layer.open({
-            title: "查看付款申请",
-            offset: 'auto',
-            skin: 'demo-class',
-            type: 2,
-            content: ['/IndustryCustomerAccount/SelectPay?IndustryCustomerAccountId=' + id],
-            area: ['75%', '95%'],
-            closeBtn: 1,
-            end: function () {
-                $("#table_list").trigger("reloadGrid");
-            },
-        });
-    } else if (industryCustomerAccountId != null) {
+    if (industryCustomerAccountId != null) {
         parent.layer.open({
             title: "查看付款申请",
             offset: 'auto',

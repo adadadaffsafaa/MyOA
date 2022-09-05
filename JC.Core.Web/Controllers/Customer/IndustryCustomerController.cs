@@ -322,8 +322,7 @@ namespace JC.Core.Web.Controllers.Customer
         [IgnoreRightFilter]
         public IActionResult ExportPay()
         {
-            var name = User.Identity.GetLoginUserName();
-            var data =  _industryCustomerService.ExportPayExcel(name);
+            var data =  _industryCustomerService.ExportPayExcel();
 
             return Json(data);
         }

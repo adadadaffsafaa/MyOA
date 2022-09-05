@@ -75,8 +75,6 @@ namespace JC.Core.Web.Controllers.Customer
         {
             var result = _industryCustomerAccountService.PreviewExcel(dto);
 
-            result.BusinessContacts = User.Identity.GetLoginUserName();
-
             return View(result);
         }
 
@@ -299,8 +297,7 @@ namespace JC.Core.Web.Controllers.Customer
         [IgnoreRightFilter]
         public async Task<IActionResult> SelectPayExport(IndustryCustomerAccountFilters filters)
         {
-            var name = User.Identity.GetLoginUserName();
-            var data = await _industryCustomerAccountService.ExportPayExcel(name, filters);
+            var data = await _industryCustomerAccountService.ExportPayExcel(filters);
 
             return Json(data);
         }

@@ -57,7 +57,7 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="Ids"></param>
         /// <returns></returns>
-        Task<bool> ExportPayExcel(string name, IndustryCustomerAccountFilters filters);
+        Task<bool> ExportPayExcel(IndustryCustomerAccountFilters filters);
 
         /// <summary>
         /// 车辆付款申请编辑列表
