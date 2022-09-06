@@ -120,7 +120,7 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 生成付款申请-入账
         /// </summary>
-        /// <param name="dto"></param>
+        /// <param name="filters"></param>
         /// <returns></returns>
         public async Task<IndustryCustomerCarPayDto> AddIndustryCustomerAccount(IndustryCustomerEditFilters filters)
         {
@@ -259,8 +259,7 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 删除车辆支付编辑明细
         /// </summary>
-        /// <param name="ids">id数组</param>
-        /// <param name="updater">用户信息</param>
+        /// <param name="id"></param>
         /// <returns></returns>
         public bool DeleteAsync(string id)
         {
@@ -273,6 +272,7 @@ namespace JC.Core.Services.AppServices
         /// 根据客户单位分页搜索基础资料
         /// </summary>
         /// <param name="filters"></param>
+        /// <param name="customerUnit"></param>
         /// <returns></returns>
         public async Task<PagedResult<BasicInformationDto>> FindBasicInformation(IndustryCustomerEditFilters filters, string customerUnit)
         {
@@ -301,13 +301,13 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 全部车辆付款申请
         /// </summary>
-        /// <param name="CustomerUnit"></param>
+        /// <param name="customerUnit"></param>
         /// <returns></returns>
-        public async Task<IndustryCustomerCarPayDto> FindAllCar(string CustomerUnit)
+        public async Task<IndustryCustomerCarPayDto> FindAllCar(string customerUnit)
         {
             decimal? amountReceivable = 0;
 
-            var entity = await _context.CustomerArchives.FirstOrDefaultAsync(x => !x.IsDeleted && x.CustomerUnit == CustomerUnit);
+            var entity = await _context.CustomerArchives.FirstOrDefaultAsync(x => !x.IsDeleted && x.CustomerUnit == customerUnit);
             var basicInformation = await _context.BasicInformation.Where(item => !item.IsDeleted && item.CostomerUnit == entity.CustomerUnit).ToListAsync();
             var customerArchives = _context.CustomerArchives.FirstOrDefault(a => a.CustomerUnit == entity.CustomerUnit);
             var carCount = basicInformation.Count;
@@ -324,7 +324,7 @@ namespace JC.Core.Services.AppServices
                 AmountReceivable = amountReceivable,
                 FeeType = fee,
             };
-            customerUnits = CustomerUnit;
+            customerUnits = customerUnit;
             int i = 0;
             arres = new IndustryCustomerEditDto[basicInformation.Count()];
             foreach (var ve in basicInformation)
@@ -355,6 +355,7 @@ namespace JC.Core.Services.AppServices
         /// 所选车辆付款申请
         /// </summary>
         /// <param name="ids">主键ID集合</param>
+        /// <param name="businessContacts"></param>
         /// <returns></returns>
         public bool BatchCar(List<string> ids, string businessContacts)
         {
@@ -390,7 +391,7 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 所选车辆付款申请
         /// </summary>
-        /// <param name="ids">主键ID集合</param>
+        /// <param name="whether">是否生成过金额</param>
         /// <returns></returns>
         public async Task<IndustryCustomerCarPayDto> BatchCarPay(string whether)
         {
@@ -462,7 +463,7 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 生成车辆支付明细
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="filters"></param>
         /// <returns></returns>
         public IndustryCustomerCarPayDto FindCarPay(IndustryCustomerEditFilters filters)
         {
@@ -578,7 +579,7 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 预览
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="filters"></param>
         /// <returns></returns>
         public IndustryCustomerCarPayDto FindPreview(IndustryCustomerEditFilters filters)
         {
@@ -654,6 +655,7 @@ namespace JC.Core.Services.AppServices
         /// 车辆明细条件过滤
         /// </summary>
         /// <param name="filters"></param>
+        /// <param name="customerUnit"></param>
         /// <returns></returns>
         public IQueryable<BasicInformationEntity> QueryBasicInformation(IndustryCustomerEditFilters filters, string customerUnit)
         {
@@ -875,20 +877,20 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 数字金额转中文大写
         /// </summary>
-        /// <param name="total"></param>
+        /// <param name="money">数字金额</param>
         /// <returns></returns>
-        public string MoneyChinese(decimal s)
+        public string MoneyChinese(decimal money)
         {
-            s = Math.Round(s, 2);//四舍五入到两位小数，即分
+            money = Math.Round(money, 2);//四舍五入到两位小数，即分
             string[] n = { "零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖" };
             //数字转大写
             string[] d = { "", "分", "角", "元", "拾", "佰", "仟", "万", "拾", "佰", "仟", "亿" };
             //不同位置的数字要加单位
             List<string> needReplace = new List<string> { "零拾", "零佰", "零仟", "零万", "零亿", "亿万", "零元", "零零", "零角", "零分" };
             List<string> afterReplace = new List<string> { "零", "零", "零", "万", "亿", "亿", "元", "零", "", "" };//特殊情况用replace剔除
-            string e = s % 1 == 0 ? "整" : "";//金额是整数要加一个“整”结尾
+            string e = money % 1 == 0 ? "整" : "";//金额是整数要加一个“整”结尾
             string re = "";
-            Int64 a = (Int64)(s * 100);
+            Int64 a = (Int64)(money * 100);
             int k = 1;
             while (a != 0)
             {//初步转换为大写+单位

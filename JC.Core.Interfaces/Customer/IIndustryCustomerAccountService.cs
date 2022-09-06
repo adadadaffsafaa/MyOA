@@ -20,7 +20,7 @@ namespace JC.Core.Interfaces
         /// <summary>
         /// 查看付款申请
         /// </summary>
-        /// <param name="Id"></param>
+        /// <param name="dto"></param>
         /// <returns></returns>
         IndustryCustomerCarPayDto PreviewExcel(IndustryCustomerCarPayDto dto);
 
@@ -55,7 +55,7 @@ namespace JC.Core.Interfaces
         /// <summary>
         /// 导出付款申请excel
         /// </summary>
-        /// <param name="Ids"></param>
+        /// <param name="filters"></param>
         /// <returns></returns>
         Task<bool> ExportPayExcel(IndustryCustomerAccountFilters filters);
 
@@ -70,6 +70,7 @@ namespace JC.Core.Interfaces
         /// 逻辑删除
         /// </summary>
         /// <param name="id"></param>
+        /// <param name="updater">当前用户（更新人）</param>
         /// <returns></returns>
         Task<bool> DeleteAsync(string id, string updater);
 
@@ -84,6 +85,7 @@ namespace JC.Core.Interfaces
         /// 编辑保存车辆付款申请
         /// </summary>
         /// <param name="dto"></param>
+        /// <param name="updater">当前用户（更新人）</param>
         /// <returns></returns>
         Task<bool> UpdateCarPay(IndustryCustomerEditDto dto, string updater);
 
@@ -91,12 +93,14 @@ namespace JC.Core.Interfaces
         /// 批量更新
         /// </summary>
         /// <param name="dto">模型</param>
+        /// <param name="updater">当前用户（更新人）</param>
         /// <returns></returns>
         Task<bool> BatchUpdate(IndustryCustomerEditDto dto, string updater);
 
         /// <summary>
         /// 编辑保存
         /// </summary>
+        /// <param name="filters"></param>
         /// <returns></returns>
         Task<IndustryCustomerCarPayDto> SaveIndustryCustomerAccount(IndustryCustomerAccountEditDto filters);
     }

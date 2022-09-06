@@ -30,14 +30,14 @@ namespace JC.Core.Interfaces
         /// <summary>
         /// 根据客户全称查询基础资料表
         /// </summary>
-        /// <param name="CustomerUnit">客户全称</param>
+        /// <param name="id"></param>
         /// <returns></returns>
         Task<BasicInformationDto> FindAsync(string id);
 
         /// <summary>
         /// 编辑生成车辆支付
         /// </summary>
-        /// <param name="ids">主键组</param>
+        /// <param name="filters">过滤参数</param>
         /// <returns></returns>
         IndustryCustomerCarPayDto FindCarPay(IndustryCustomerEditFilters filters);
 
@@ -58,6 +58,7 @@ namespace JC.Core.Interfaces
         /// <summary>
         /// 生成付款申请-入账
         /// </summary>
+        /// <param name="filters"></param>
         /// <returns></returns>
         Task<IndustryCustomerCarPayDto> AddIndustryCustomerAccount(IndustryCustomerEditFilters filters);
 
@@ -71,7 +72,7 @@ namespace JC.Core.Interfaces
         /// <summary>
         /// 根据客户全称查询基础资料表
         /// </summary>
-        /// <param name="CustomerUnit">客户全称</param>
+        /// <param name="filters">过滤参数</param>
         /// <returns></returns>
         IndustryCustomerCarPayDto FindPreview(IndustryCustomerEditFilters filters);
 
@@ -85,14 +86,15 @@ namespace JC.Core.Interfaces
         /// <summary>
         /// 根据客户全称查询基础资料表
         /// </summary>
-        /// <param name="CustomerUnit">客户全称</param>
+        /// <param name="customerUnit">客户全称</param>
         /// <returns></returns>
         Task<IndustryCustomerCarPayDto> FindAllCar(string customerUnit);
 
         /// <summary>
         /// 根据客户全称查询基础资料表
         /// </summary>
-        /// <param name="CustomerUnit">客户全称</param>
+        /// <param name="filters">过滤参数</param>
+        /// <param name="customerUnit">客户全称</param>
         /// <returns></returns>
         Task<PagedResult<BasicInformationDto>> FindBasicInformation(IndustryCustomerEditFilters filters, string customerUnit);
 
@@ -106,7 +108,6 @@ namespace JC.Core.Interfaces
         /// <summary>
         /// 生成付款申请excel
         /// </summary>
-        /// <param name="Ids"></param>
         /// <returns></returns>
         bool ExportPayExcel();
 
@@ -114,13 +115,14 @@ namespace JC.Core.Interfaces
         /// 查看所选车辆付款申请
         /// </summary>
         /// <param name="ids">主键ID集合</param>
+        /// <param name="businessContacts"></param>
         /// <returns></returns>
         bool BatchCar(List<string> ids, string businessContacts);
 
         /// <summary>
         /// 生成所选车辆明细
         /// </summary>
-        /// <param name="ids"></param>
+        /// <param name="whether">是否生成过金额</param>
         /// <returns></returns>
         Task<IndustryCustomerCarPayDto> BatchCarPay(string whether);
     }

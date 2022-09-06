@@ -52,6 +52,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 生成付款申请
         /// </summary>
+        /// <param name="filters">查询参数</param>
         /// <returns></returns>
         [Description("行业客户信息-生成付款申请")]
         public async Task<IActionResult> AddApply(IndustryCustomerEditFilters filters)
@@ -112,7 +113,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 生成编辑车辆支付明细
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="filters"></param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("行业客户信息-编辑车辆付款申请页面")]
@@ -127,7 +128,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        public async Task<IActionResult> EditCarPay(string id)
+        public IActionResult EditCarPay(string id)
         {
             var entity = _industryCustomerService.FindEditCarPay(id);
             return View(entity);
@@ -154,6 +155,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 批量编辑
         /// </summary>
+        /// <param name="ids"></param>
         /// <returns></returns>
         [Description("新装回款记录控制器-批量编辑")]
         [IgnoreRightFilter]
@@ -202,7 +204,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 删除
         /// </summary>
-        /// <param name="ids"></param>
+        /// <param name="id"></param>
         /// <returns></returns>
         [Description("车辆支付明细编辑-删除")]
         [IgnoreRightFilter]
@@ -216,7 +218,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 查看预览
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="filters"></param>
         /// <returns></returns>
         [IgnoreRightFilter]
         public IActionResult Preview(IndustryCustomerEditFilters filters)
@@ -225,12 +227,12 @@ namespace JC.Core.Web.Controllers.Customer
             return View(result);
         }
 
-        
+
 
         /// <summary>
         /// 查看所有车辆付款申请
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="customerUnit"></param>
         /// <returns></returns>
         public async Task<IActionResult> AllCarPay(string customerUnit)
         {
@@ -242,6 +244,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 查看所选车辆付款申请
         /// </summary>
+        /// <param name="ids"></param>
         /// <returns></returns>
         [Description("行业客户车辆明细-查看所选车辆付款申请")]
         [IgnoreRightFilter]
@@ -254,6 +257,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 所选车辆支付明细
         /// </summary>
+        /// <param name="whether">是否生成过金额</param>
         /// <returns></returns>
         [Description("行业客户信息控制器--所选车辆支付明细")]
         [IgnoreRightFilter]
@@ -286,6 +290,8 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 基于单位名称查询基础资料
         /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="customerUnit"></param>
         /// <returns></returns>
         [IgnoreRightFilter]
         public async Task<IActionResult> GetBasicInformation(IndustryCustomerEditFilters filters, string customerUnit)
@@ -301,10 +307,9 @@ namespace JC.Core.Web.Controllers.Customer
         /// 导出excal
         /// </summary>
         /// <param name="filters"></param>
-        /// <param name="customerUnit"></param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        public async Task<IActionResult> Export(IndustryCustomerEditFilters filters, string customerUnit)
+        public async Task<IActionResult> Export(IndustryCustomerEditFilters filters)
         {
             await BatchFilters(filters).ConfigureAwait(false);
 
@@ -316,8 +321,6 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 导出车辆付款申请excal
         /// </summary>
-        /// <param name="filters"></param>
-        /// <param name="customerUnit"></param>
         /// <returns></returns>
         [IgnoreRightFilter]
         public IActionResult ExportPay()

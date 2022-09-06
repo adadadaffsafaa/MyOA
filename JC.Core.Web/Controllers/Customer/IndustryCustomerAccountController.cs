@@ -69,7 +69,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 预览
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id">表ID</param>
         /// <returns></returns>
         public IActionResult SelectPay(IndustryCustomerCarPayDto dto)
         {
@@ -81,7 +81,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 编辑
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id">入账表ID</param>
         /// <returns></returns>
         public async Task<IActionResult> Edit(string id)
         {
@@ -105,7 +105,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 入账页面
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id">表ID</param>
         /// <returns></returns>
         public async Task<IActionResult> Entry(string id)
         {
@@ -121,10 +121,10 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 行业客户入账确认
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="dto"></param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        public async Task<IActionResult> confirmEntry(IndustryCustomerCarPayDto dto)
+        public async Task<IActionResult> ConfirmEntry(IndustryCustomerCarPayDto dto)
         {
             var result = new JsonResultModel<bool>();
             dto.Creator = User.Identity.Name;
@@ -153,7 +153,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 生成编辑车辆支付明细
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="dto"></param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("行业客户入账-编辑车辆付款申请页面")]
@@ -165,7 +165,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 逻辑删除
         /// </summary>
-        /// <param name="ids"></param>
+        /// <param name="id">表ID</param>
         /// <returns></returns>
         [Description("车辆入账-删除")]
         [IgnoreRightFilter]
@@ -179,7 +179,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 单个车辆付款申请编辑
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id">表ID</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         public async Task<IActionResult> EditCarPay(string id)
@@ -228,6 +228,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 批量编辑
         /// </summary>
+        /// <param name="ids">表ID数组</param>
         /// <returns></returns>
         [Description("行业客户入账控制器-批量编辑")]
         [IgnoreRightFilter]
@@ -275,6 +276,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 付款申请编辑保存
         /// </summary>
+        /// <param name="dto"></param>
         /// <returns></returns>
         [Description("行业客户入账-付款申请编辑保存")]
         [IgnoreRightFilter]
@@ -292,7 +294,6 @@ namespace JC.Core.Web.Controllers.Customer
         /// 导出付款申请excal
         /// </summary>
         /// <param name="filters"></param>
-        /// <param name="customerUnit"></param>
         /// <returns></returns>
         [IgnoreRightFilter]
         public async Task<IActionResult> SelectPayExport(IndustryCustomerAccountFilters filters)
