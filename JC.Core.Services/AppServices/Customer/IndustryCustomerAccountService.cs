@@ -37,7 +37,7 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 分页搜索
         /// </summary>
-        /// <param name="filters"></param>
+        /// <param name="filters">查询参数</param>
         /// <returns></returns>
         public async Task<PagedResult<IndustryCustomerAccountDto>> SearchAsync(IndustryCustomerAccountFilters filters)
         {
@@ -69,7 +69,7 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 车辆付款申请编辑列表
         /// </summary>
-        /// <param name="filters"></param>
+        /// <param name="filters">查询参数</param>
         /// <returns></returns>
         public PagedResult<IndustryCustomerEditDto> SearchCarDetails(IndustryCustomerAccountEditFilters filters)
         {
@@ -102,7 +102,7 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 查看付款申请
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="dto"></param>
         /// <returns></returns>
         public IndustryCustomerCarPayDto PreviewExcel(IndustryCustomerCarPayDto dto)
         {
@@ -135,7 +135,7 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 编辑
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id">表ID</param>
         /// <returns></returns>
         public async Task<IndustryCustomerCarPayDto> FindAsync(string id)
         {
@@ -157,7 +157,7 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 入账页面
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id">表ID</param>
         /// <returns></returns>
         public async Task<IndustryCustomerCarPayDto> FindEntry(string id)
         {
@@ -175,7 +175,7 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 车辆付款申请编辑列表
         /// </summary>
-        /// <param name="filters"></param>
+        /// <param name="filters">过滤参数</param>
         /// <returns></returns>
         public async Task<PagedResult<IndustryCustomerEditDto>> SelectPayApply(IndustryCustomerAccountFilters filters)
         {
@@ -186,8 +186,8 @@ namespace JC.Core.Services.AppServices
                 MotorCade = x.MotorCade,
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
-                ServiceBeginTimeEx = x.ServiceBeginTime.ToString(),
-                ServiceEndTimeEx = x.ServiceEndTime.ToString(),
+                ServiceBeginTimeEx = Convert.ToDateTime(x.ServiceBeginTime).ToString("yyyy-MM-dd"),
+                ServiceEndTimeEx = Convert.ToDateTime(x.ServiceEndTime).ToString("yyyy-MM-dd"),
                 Month = x.Month,
                 ServiceFee = x.ServiceFee,
                 InstallFee = x.InstallFee,
@@ -209,6 +209,7 @@ namespace JC.Core.Services.AppServices
         /// 逻辑删除
         /// </summary>
         /// <param name="id"></param>
+        /// <param name="updater">当前用户名</param>
         /// <returns></returns>
         public async Task<bool> DeleteAsync(string id, string updater)
         {
@@ -236,6 +237,7 @@ namespace JC.Core.Services.AppServices
         /// 批量更新
         /// </summary>
         /// <param name="dto">模型</param>
+        /// <param name="updater">当前用户名</param>
         /// <returns></returns>
         public async Task<bool> BatchUpdate(IndustryCustomerEditDto dto, string updater)
         {
@@ -318,7 +320,8 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 编辑车辆付款申请保存
         /// </summary>
-        /// <param name="dto"></param>
+        /// <param name="dto">模型</param>
+        /// <param name="updater">当前用户名</param>
         /// <returns></returns>
         public async Task<bool> UpdateCarPay(IndustryCustomerEditDto dto, string updater)
         {
@@ -494,7 +497,7 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 新装入账添加
         /// </summary>
-        /// <param name="InstallBatchPayment"></param>
+        /// <param name="industryCustomerCarPay"></param>
         /// <returns></returns>
         public async Task<string> InstallAddAsync(IndustryCustomerCarPayDto industryCustomerCarPay)
         {
@@ -520,7 +523,7 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 服务费入账添加
         /// </summary>
-        /// <param name="ServiceFeeBatchPayment"></param>
+        /// <param name="industryCustomerCarPay"></param>
         /// <returns></returns>
         public async Task<string> ServiceAddAsync(IndustryCustomerCarPayDto industryCustomerCarPay)
         {
@@ -675,20 +678,20 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 数字金额转中文大写
         /// </summary>
-        /// <param name="total"></param>
+        /// <param name="money">金额</param>
         /// <returns></returns>
-        public string MoneyChinese(decimal s)
+        public string MoneyChinese(decimal money)
         {
-            s = Math.Round(s, 2);//四舍五入到两位小数，即分
+            money = Math.Round(money, 2);//四舍五入到两位小数，即分
             string[] n = { "零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖" };
             //数字转大写
             string[] d = { "", "分", "角", "元", "拾", "佰", "仟", "万", "拾", "佰", "仟", "亿" };
             //不同位置的数字要加单位
             List<string> needReplace = new List<string> { "零拾", "零佰", "零仟", "零万", "零亿", "亿万", "零元", "零零", "零角", "零分" };
             List<string> afterReplace = new List<string> { "零", "零", "零", "万", "亿", "亿", "元", "零", "", "" };//特殊情况用replace剔除
-            string e = s % 1 == 0 ? "整" : "";//金额是整数要加一个“整”结尾
+            string e = money % 1 == 0 ? "整" : "";//金额是整数要加一个“整”结尾
             string re = "";
-            Int64 a = (Int64)(s * 100);
+            Int64 a = (Int64)(money * 100);
             int k = 1;
             while (a != 0)
             {//初步转换为大写+单位

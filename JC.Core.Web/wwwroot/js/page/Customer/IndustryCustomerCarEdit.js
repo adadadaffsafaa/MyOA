@@ -118,7 +118,7 @@ $('#ServiceEndTime').datetimepicker({
 function editModel(id) {
     if (id != null) {
         parent.layer.open({
-            title: "查看车辆明细",
+            title: "编辑",
             offset: 'auto',
             skin: 'demo-class',
             type: 2,

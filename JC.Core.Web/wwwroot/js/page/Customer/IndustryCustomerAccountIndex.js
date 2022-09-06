@@ -38,7 +38,7 @@ function selectModel(id) {
 function editModel(id) {
     if (id != null) {
         parent.layer.open({
-            title: "查看付款申请",
+            title: "编辑",
             offset: 'auto',
             skin: 'demo-class',
             type: 2,
@@ -87,7 +87,7 @@ $(document).ready(function () {
             { name: 'Select', index: 'Select', width: 110, frozen: true, sortable: false },
             { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
             { name: 'Entry', index: 'Entry', width: 50, sortable: false, frozen: true },
-            { name: 'customerUnit', index: 'customerUnit', width: 120, hidden: common.fieldVisible('CustomerUnit') },
+            { name: 'customerUnit', index: 'customerUnit', width: 190, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'carCount', index: 'carCount', width: 120, hidden: common.fieldVisible('CarNum') },
             { name: 'money', index: 'money', width: 120, hidden: common.fieldVisible('Money') },
             { name: 'memberShipGroup', index: 'memberShipGroup', width: 120, hidden: common.fieldVisible('MemberShipGroup') },
