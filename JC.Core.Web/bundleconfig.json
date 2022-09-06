@@ -324,6 +324,14 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerEntry.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/Customer/IndustryCustomerEntry.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Customer/RecordEntryIndex.min.js",
     "inputFiles": [
       "wwwroot/js/page/Customer/RecordEntryIndex.js"
