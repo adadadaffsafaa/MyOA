@@ -290,6 +290,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerPreview.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/IndustryCustomerPreview.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Customer/IndustryCustomer.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
@@ -300,6 +306,8 @@
   {
     "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerCarEdit.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/Customer/IndustryCustomerCarEdit.js"
     ]
   },
