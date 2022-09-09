@@ -14,6 +14,11 @@ namespace JC.Core.Interfaces
     public interface IIndustryCustomerService
     {
         /// <summary>
+        /// 读取基础资料数据
+        /// </summary>
+        void BasicInformationLoad();
+
+        /// <summary>
         /// 分页搜索
         /// </summary>
         /// <param name="filters">查询过滤参数</param>

@@ -38,6 +38,16 @@ namespace JC.Core.Services.AppServices
         static string customerUnits = "";
         static string feeType = "";
         static string businessContactes = "";
+        static List<BasicInformationEntity> basicInformationEntities = null;
+
+        /// <summary>
+        /// 读取基础资料数据
+        /// </summary>
+        public void BasicInformationLoad()
+        {
+            var basicInformation = _context.BasicInformation.Where(a => !a.IsDeleted && a.CarType == "行业车").OrderBy(b => b.NextTimePayDate);
+            basicInformationEntities = basicInformation.ToList();
+        }
 
         /// <summary>
         /// 分页搜索
@@ -46,68 +56,59 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<PagedResult<IndustryCustomerDto>> SearchAsync(IndustryCustomerFilters filters)
         {
-            IQueryable<CustomerArchivesEntity> query = QueryCustomerArchives(filters);
+            List<BasicInformationEntity> query = QueryCustomerArchives(filters);
 
-            var basicInformation = await _context.BasicInformation.Where(x => !x.IsDeleted).OrderBy(x => x.NextTimePayDate).ToListAsync();
+            var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted).OrderBy(a => a.NextTimePayDate);
 
-            var industryCustomer = query.Select(x => new IndustryCustomerDto
+            var customerArchies = _context.CustomerArchives.Where(x => !x.IsDeleted).ToList();
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queries = from a in query
+                          join r in customerArchies on a.CostomerUnit equals r.CustomerUnit
+                          select new
+                          {
+                              r.Id,
+                              r.CustomerUnit,
+                              r.CustomerType,
+                              r.MemberShipGroup,
+                              r.FirstSigner,
+                              r.FirstSigningTime,
+                              r.BelongingBusiness,
+                              a.NextTimePayDate,
+                          };
+
+            var querySelect = queries.Select(x => new IndustryCustomerDto
             {
                 CustomerUnit = x.CustomerUnit,
                 CustomerType = x.CustomerType,
+                CarCount = basicInformationEntities.Where(item => item.CostomerUnit == x.CustomerUnit).Count(),
+                FirstExpireTime = x.NextTimePayDate,
                 MemberShipGroup = x.MemberShipGroup,
                 FirstSigner = x.FirstSigner,
                 FirstSigningTime = x.FirstSigningTime,
                 BelongingBusiness = x.BelongingBusiness,
                 Id = x.Id,
-            }).ToList();
+            }).Skip(skip).Take(filters.rows);
 
-            foreach (var industryCustomerDto in industryCustomer)
+            var queryList = querySelect.ToList();
+
+            foreach (var industryCustomer in queryList)
             {
-                industryCustomerDto.CarCount = basicInformation.Where(x => x.CostomerUnit == industryCustomerDto.CustomerUnit).Count();
-                industryCustomerDto.FirstExpireTime = basicInformation.FirstOrDefault(item => item.CostomerUnit == industryCustomerDto.CustomerUnit && item.NextTimePayDate != null) == null ? null : basicInformation.FirstOrDefault(item => item.CostomerUnit == industryCustomerDto.CustomerUnit && item.NextTimePayDate != null).NextTimePayDate;
-                if (industryCustomerDto.CarCount == 0)
+                if (industryCustomer.CarCount == 0)
                 {
-                    industryCustomerDto.State = "";
+                    industryCustomer.State = "";
                 }
                 else
                 {
-                    industryCustomerDto.State = (industryCustomerDto.FirstExpireTime < DateTime.Now || industryCustomerDto.FirstExpireTime == null) ? "已到期" : industryCustomerDto.FirstExpireTime > DateTime.Now.AddMonths(3) ? "未到期" : "近三个月到期";
+                    industryCustomer.State = (industryCustomer.FirstExpireTime < DateTime.Now || industryCustomer.FirstExpireTime == null) ? "已到期" : industryCustomer.FirstExpireTime > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期";
                 }
             }
-
-            var industryCustomerQuery = industryCustomer.AsQueryable();
-
-            if (filters.StartFirstExpireTime != null)
-            {
-                industryCustomerQuery = industryCustomerQuery.Where(x => x.FirstExpireTime > filters.StartFirstExpireTime);
-            }
-
-            if (filters.EndFirstExpireTime != null)
-            {
-                industryCustomerQuery = industryCustomerQuery.Where(x => x.FirstExpireTime < filters.EndFirstExpireTime);
-            }
-
-            if (filters.State != null)
-            {
-                if (filters.State == "已到期")
-                {
-                    industryCustomerQuery = industryCustomerQuery.Where(x => x.FirstExpireTime < DateTime.Now || x.FirstExpireTime == null);
-                }
-                else if (filters.State == "近三个月到期")
-                {
-                    industryCustomerQuery = industryCustomerQuery.Where(x => x.FirstExpireTime > DateTime.Now && x.FirstExpireTime < DateTime.Now.AddMonths(3));
-                }
-                else if (filters.State == "未到期")
-                {
-                    industryCustomerQuery = industryCustomerQuery.Where(x => x.FirstExpireTime > DateTime.Now.AddMonths(3));
-                }
-            }
-                var querySelect = industryCustomerQuery.Paging(filters.page, filters.rows);
 
             return new PagedResult<IndustryCustomerDto>
             {
-                rows = querySelect.rows,
-                records = industryCustomerQuery.Count(),
+                rows = queryList,
+                records = queries.Count(),
                 page = filters.page,
                 pagesize = filters.rows
             };
@@ -122,20 +123,20 @@ namespace JC.Core.Services.AppServices
         {
             IQueryable<IndustryCustomerEditDto> arr = QueryCarPay(filters);
 
-                var industryCustomer = arr.Select(x => new IndustryCustomerEditDto
-                {
-                    MotorCade = x.MotorCade,
-                    CarNum = x.CarNum,
-                    TerminalID = x.TerminalID,
-                    ServiceBeginTimeEx = x.ServiceBeginTimeEx,
-                    ServiceEndTimeEx = x.ServiceEndTimeEx,
-                    Month = x.Month,
-                    ServiceFee = x.ServiceFee,
-                    InstallFee = x.InstallFee,
-                    Money = x.Money,
-                    Remarks = x.Remarks,
-                    Id = x.Id,
-                }).Paging(filters.page, filters.rows);
+            var industryCustomer = arr.Select(x => new IndustryCustomerEditDto
+            {
+                MotorCade = x.MotorCade,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                ServiceBeginTimeEx = x.ServiceBeginTimeEx,
+                ServiceEndTimeEx = x.ServiceEndTimeEx,
+                Month = x.Month,
+                ServiceFee = x.ServiceFee,
+                InstallFee = x.InstallFee,
+                Money = x.Money,
+                Remarks = x.Remarks,
+                Id = x.Id,
+            }).Paging(filters.page, filters.rows);
 
             return new PagedResult<IndustryCustomerEditDto>
             {
@@ -227,7 +228,7 @@ namespace JC.Core.Services.AppServices
                 IsEntry = false,
             };
 
-            foreach(var i in arres)
+            foreach (var i in arres)
             {
                 var industryCustomerAccount = new IndustryCustomerAccountDetailsEntity
                 {
@@ -472,7 +473,7 @@ namespace JC.Core.Services.AppServices
         public async Task<BasicInformationDto> FindAsync(string id)
         {
             var entity = await _context.BasicInformation.FirstOrDefaultAsync(x => _context.CustomerArchives.FirstOrDefault(a => a.Id == id).CustomerUnit == x.CostomerUnit);
-            var dto = _mapper.Map<BasicInformationEntity,BasicInformationDto>(entity);
+            var dto = _mapper.Map<BasicInformationEntity, BasicInformationDto>(entity);
             dto.CarCount = _context.BasicInformation.Where(item => item.CostomerUnit == dto.CostomerUnit).Count().ToString();
             return dto;
         }
@@ -651,7 +652,7 @@ namespace JC.Core.Services.AppServices
             }
             else if (filters.FeeType != feeType && feeType.IsNotBlank())
             {
-                foreach(var vi in arres)
+                foreach (var vi in arres)
                 {
                     fee = vi.ServiceFee;
                     vi.ServiceFee = vi.InstallFee;
@@ -712,7 +713,7 @@ namespace JC.Core.Services.AppServices
             }
             if (null != filters.TerminalIDArray)
             {
-                query = query.Where(x =>x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
+                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
             }
             return query;
         }
@@ -799,7 +800,7 @@ namespace JC.Core.Services.AppServices
             var query = QueryBasicInformation(filters, filters.CustomerUnit);
 
             var num = 1;
-            
+
             DataTable dt = new DataTable();
             dt.Columns.Add("序号", typeof(int));
             dt.Columns.Add("车牌号", typeof(string));
@@ -890,7 +891,7 @@ namespace JC.Core.Services.AppServices
             var sheetname = customerUnits;//title
             //var columnnum = "A2: AI2"; | ｜ | | | |
             var chineseMoney = MoneyChinese((decimal)total);
-            int count = eh.DataTableToExcelCar(dt, sheetname, true, "A4:L4",total, chineseMoney, businessContactes, feeType);
+            int count = eh.DataTableToExcelCar(dt, sheetname, true, "A4:L4", total, chineseMoney, businessContactes, feeType);
 
             if (count == 0 || count == -1)
             {
@@ -943,20 +944,56 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="filters"></param>
         /// <returns></returns>
-        private IQueryable<CustomerArchivesEntity> QueryCustomerArchives(IndustryCustomerFilters filters)
+        private List<BasicInformationEntity> QueryCustomerArchives(IndustryCustomerFilters filters)
         {
-            var query = _context.CustomerArchives.Where(x => !x.IsDeleted);
+            var query = basicInformationEntities.GroupBy(x => x.CostomerUnit).Select(g =>g.First());
+
+            foreach(var item in query)
+            {
+                if(item.NextTimePayDate == null)
+                {
+                    item.NextTimePayDate = basicInformationEntities.FirstOrDefault(x => x.CostomerUnit == item.CostomerUnit && x.NextTimePayDate != null)?.NextTimePayDate;
+                }
+            }
 
             if (filters.CustomerUnitId.IsNotBlank())
             {
-                query = query.Where(x => x.Id.Contains(filters.CustomerUnitId));
+                var CustomerUnit = _context.CustomerArchives.FirstOrDefault(x => !x.IsDeleted && x.Id == filters.CustomerUnitId).CustomerUnit;
+                query = query.Where(x => x.CostomerUnit == CustomerUnit);
             }
             if (null != filters.BelongingBusinessIdArray && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 query = query.Where(x => x.BelongingBusinessId != null && filters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
             }
 
-            return query;
+            if (filters.StartFirstExpireTime != null)
+            {
+                query = query.Where(x => x.NextTimePayDate > filters.StartFirstExpireTime);
+            }
+
+            if (filters.EndFirstExpireTime != null)
+            {
+                query = query.Where(x => x.NextTimePayDate < filters.EndFirstExpireTime);
+            }
+
+            if (filters.State != null)
+            {
+                if (filters.State == "已到期")
+                {
+                    query = query.Where(x => x.NextTimePayDate < DateTime.Now || x.NextTimePayDate == null);
+                }
+                else if (filters.State == "近三个月到期")
+                {
+                    query = query.Where(x => x.NextTimePayDate > DateTime.Now && x.NextTimePayDate < DateTime.Now.AddMonths(3));
+                }
+                else if (filters.State == "未到期")
+                {
+                    query = query.Where(x => x.NextTimePayDate > DateTime.Now.AddMonths(3));
+                }
+            }
+            var queryList = query.ToList();
+
+            return queryList;
         }
     }
 }
