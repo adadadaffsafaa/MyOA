@@ -58,8 +58,6 @@ namespace JC.Core.Services.AppServices
         {
             List<BasicInformationEntity> query = QueryCustomerArchives(filters);
 
-            var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted).OrderBy(a => a.NextTimePayDate);
-
             var customerArchies = _context.CustomerArchives.Where(x => !x.IsDeleted).ToList();
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
