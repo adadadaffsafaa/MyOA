@@ -60,6 +60,8 @@ using JC.Core.Interfaces.Finance.FinancialVehicleManagement;
 using JC.Core.Services.AppServices.Finance.FinancialVehicleManagement;
 using JC.Core.Interfaces.Customer;
 using JC.Core.Services.AppServices.Customer;
+using JC.Core.Interfaces.Api.DingTalk;
+using JC.Core.Services.AppServices.Api.DingTalk;
 
 namespace JC.Core.Web
 {
@@ -369,6 +371,12 @@ namespace JC.Core.Web
 
             //系统服务类
             services.AddScoped<ISysService, SysService>();
+
+            var basePath = AppContext.BaseDirectory;
+            services.AddSingleton(new Appsettings(basePath));
+
+            //钉钉服务类
+            services.AddScoped<IDingTalkService, DingTalkService>();
 
             //代码生成器
             services.AddScoped<ICodeGenertor, CodeGenerator>();

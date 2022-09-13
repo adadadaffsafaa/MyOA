@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.30517.126
+# Visual Studio Version 17
+VisualStudioVersion = 17.3.32825.248
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "JC.Core.Infrastructure", "JC.Core.Infrastructure\JC.Core.Infrastructure.csproj", "{BACBEFBA-3B64-478F-A32A-3DC80882DE21}"
 EndProject
@@ -56,6 +56,10 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senparc.Weixin.Cache.Memcached.vs2017", "Jcts.Core.WXLibraires\Senparc.Weixin.Cache\Senparc.Weixin.Cache.Memcached\Senparc.Weixin.Cache.Memcached.vs2017.csproj", "{0355F50A-9CB3-4FA2-9D14-A00035AFFFE5}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senparc.Weixin.Open.vs2017", "Jcts.Core.WXLibraires\Senparc.Weixin.Open\Senparc.Weixin.Open\Senparc.Weixin.Open.vs2017.csproj", "{02A63DB8-422C-4521-A879-D937829B3D85}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "07_DD_Libraires", "07_DD_Libraires", "{8F7ADD3A-A2B3-4E9A-B1F1-C0F0CA1A9491}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "topsdk-netcore", "JC.Core.DDLibraires\topsdk-netcore.csproj", "{EC914273-6F42-4742-B7A4-38F98ECD212B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -481,6 +485,30 @@ Global
 		{02A63DB8-422C-4521-A879-D937829B3D85}.Test|x64.Build.0 = Debug|Any CPU
 		{02A63DB8-422C-4521-A879-D937829B3D85}.Test|x86.ActiveCfg = Debug|Any CPU
 		{02A63DB8-422C-4521-A879-D937829B3D85}.Test|x86.Build.0 = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Debug|ARM.ActiveCfg = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Debug|ARM.Build.0 = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Debug|x64.Build.0 = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Debug|x86.Build.0 = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Release|ARM.ActiveCfg = Release|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Release|ARM.Build.0 = Release|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Release|x64.ActiveCfg = Release|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Release|x64.Build.0 = Release|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Release|x86.ActiveCfg = Release|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Release|x86.Build.0 = Release|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Test|Any CPU.ActiveCfg = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Test|Any CPU.Build.0 = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Test|ARM.ActiveCfg = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Test|ARM.Build.0 = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Test|x64.ActiveCfg = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Test|x64.Build.0 = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Test|x86.ActiveCfg = Debug|Any CPU
+		{EC914273-6F42-4742-B7A4-38F98ECD212B}.Test|x86.Build.0 = Debug|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -504,6 +532,7 @@ Global
 		{5264D8BA-7D30-401D-8905-72EE000D7C03} = {E7BA1C64-262B-4A11-8538-87EF2CE62088}
 		{0355F50A-9CB3-4FA2-9D14-A00035AFFFE5} = {E7BA1C64-262B-4A11-8538-87EF2CE62088}
 		{02A63DB8-422C-4521-A879-D937829B3D85} = {AE91EB36-CDF2-430E-AAEF-D51789A7B2FA}
+		{EC914273-6F42-4742-B7A4-38F98ECD212B} = {8F7ADD3A-A2B3-4E9A-B1F1-C0F0CA1A9491}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {F8A11720-C691-42D2-B327-53E64C519166}
