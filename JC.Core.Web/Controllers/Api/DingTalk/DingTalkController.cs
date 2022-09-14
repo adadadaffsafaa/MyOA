@@ -2,8 +2,9 @@
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 
-namespace JC.Core.Web.Controllers.Api
+namespace JC.Core.Web.Controllers.Api.DingTalk
 {
     [IgnoreRightFilter]
     public class DingTalkController : Controller
@@ -18,17 +19,23 @@ namespace JC.Core.Web.Controllers.Api
         }
 
         /// <summary>
-        /// 个人中心
+        /// 根据免登授权码读取用户表的Id
         /// </summary>
         /// <returns></returns>
         [HttpPost]
-        public IActionResult GetUserInfo(string code)
+        public async Task<IActionResult> GetUserInfo(string code)
         {
+            var userId = "";
+
             var accessToken = _dingTalkService.GetDingTalkAccessToken();
 
-            var userId = _dingTalkService.GetDingTalkUserId(code, accessToken);
+            var dUserId = _dingTalkService.GetDingTalkUserId(code, accessToken);
 
-            return Json(userId + "|" + code);
+            var user = await _userService.FindByDUserIdAsync(dUserId);
+            if (null != user)
+                userId = user.Id;
+
+            return Json(code + "|" + dUserId + "|" + userId);
         }
     }
 }
