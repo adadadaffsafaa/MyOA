@@ -70,5 +70,10 @@ namespace JC.Core.Models
         /// </summary>
         public bool IsAuthorizer { get; set; }
 
+        /// <summary>
+        /// 钉钉上的用户Id
+        /// </summary>
+        public string DUserId { get; set; }
+
     }
 }

@@ -119,6 +119,28 @@ namespace JC.CoreServices.AppServices
         }
 
         /// <summary>
+        /// 根据钉钉上的用户Id查询模型
+        /// </summary>
+        /// <param name="DUserId">主键</param>
+        /// <returns></returns>
+        public async Task<UserDto> FindByDUserIdAsync(string DUserId)
+        {
+            UserDto dto = null;
+            var entity = await _context.Users.FirstOrDefaultAsync(u => u.DUserId == DUserId);
+            if (null != entity)
+            {
+                var Department = await _context.Departments.FirstOrDefaultAsync(u => u.Id == entity.DepartmentId);
+                dto = _mapper.Map<UserEntity, UserDto>(entity);
+                if (Department != null)
+                {
+                    dto.DepartmentName = Department.FullName;
+                }
+            }
+
+            return dto;
+        }
+
+        /// <summary>
         /// 批量逻辑删除
         /// </summary>
         /// <param name="ids">主键ID集合</param>

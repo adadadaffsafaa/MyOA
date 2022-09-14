@@ -43,6 +43,13 @@ namespace JC.CoreInterfaces
         Task<UserDto> FindAsync(string id);
 
         /// <summary>
+        /// 根据钉钉上的用户Id查询模型
+        /// </summary>
+        /// <param name="DUserId">主键</param>
+        /// <returns></returns>
+        Task<UserDto> FindByDUserIdAsync(string DUserId);
+
+        /// <summary>
         /// 登陆
         /// </summary>
         /// <param name="dto">登录信息</param>
