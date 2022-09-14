@@ -93,6 +93,11 @@ namespace JC.Core.Data.Entity
         /// </summary>
         public bool IsAuthorizer { get; set; }
 
+        /// <summary>
+        /// 钉钉上的用户Id
+        /// </summary>
+        public string DUserId { get; set; }
+
         ///_____________关联的表________________________
         /// <summary>
         /// 关联技术心得表：一对多双向关联：子
