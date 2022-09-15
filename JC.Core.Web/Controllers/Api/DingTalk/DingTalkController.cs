@@ -26,7 +26,7 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         /// 根据免登授权码读取用户表的Id
         /// </summary>
         /// <returns></returns>
-        [HttpGet]
+        [HttpPost]
         public async Task<IActionResult> GetUserInfo(string code)
         {
             var userId = "";
