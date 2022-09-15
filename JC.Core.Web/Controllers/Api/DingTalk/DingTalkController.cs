@@ -3,18 +3,17 @@ using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
-using JC.Core.Infrastructure.Utilities;
-using log4net;
 
 namespace JC.Core.Web.Controllers.Api.DingTalk
 {
+    /// <summary>
+    /// 钉钉接口管理
+    /// </summary>
     [IgnoreRightFilter]
     public class DingTalkController : Controller
     {
         private readonly IUserService _userService;
         private readonly IDingTalkService _dingTalkService;
-        private readonly ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
-
 
         public DingTalkController(IUserService userSvc, IDingTalkService dingTalkService)
         {
@@ -38,8 +37,6 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
             var user = await _userService.FindByDUserIdAsync(dUserId);
             if (null != user)
                 userId = user.Id;
-
-            log.Info("userId:" + userId);
 
             return Json(userId);
         }
