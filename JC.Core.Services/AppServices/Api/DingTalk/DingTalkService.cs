@@ -60,7 +60,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
             //钉钉用户id
             string userId = "";
             OapiUserGetuserinfoResponse userInfo = DingDingHelper.GetUserInfo(code, token);
-            if (!string.IsNullOrEmpty(userInfo.Userid))
+            if (null != userInfo && !string.IsNullOrEmpty(userInfo.Userid))
             {
                 userId = userInfo.Userid;
             }

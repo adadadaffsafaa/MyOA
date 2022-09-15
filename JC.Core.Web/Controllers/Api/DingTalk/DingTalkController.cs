@@ -3,6 +3,8 @@ using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
+using JC.Core.Infrastructure.Utilities;
+using log4net;
 
 namespace JC.Core.Web.Controllers.Api.DingTalk
 {
@@ -11,6 +13,8 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
     {
         private readonly IUserService _userService;
         private readonly IDingTalkService _dingTalkService;
+        private readonly ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
+
 
         public DingTalkController(IUserService userSvc, IDingTalkService dingTalkService)
         {
@@ -22,7 +26,7 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         /// 根据免登授权码读取用户表的Id
         /// </summary>
         /// <returns></returns>
-        [HttpPost]
+        [HttpGet]
         public async Task<IActionResult> GetUserInfo(string code)
         {
             var userId = "";
@@ -35,7 +39,9 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
             if (null != user)
                 userId = user.Id;
 
-            return Json(code + "|" + dUserId + "|" + userId);
+            log.Info("userId:" + userId);
+
+            return Json(userId);
         }
     }
 }
