@@ -105,6 +105,7 @@ namespace JC.Core.Web
                     //o.DataProtectionProvider = null;//如果需要做负载均衡，就需要提供一个Key
                 });
 
+            services.AddSingleton(new Appsettings(AppContext.BaseDirectory));
 
             //在ConfigureServices 中配置跨域
             services.AddCors(options =>
@@ -112,7 +113,7 @@ namespace JC.Core.Web
                 options.AddPolicy("any", builder =>
                 {
                     builder.AllowAnyOrigin(); //允许任何来源的主机访问
-                    //builder.WithOrigins("http://localhost:8080") ////允许http://localhost:8080的主机访问
+                    //builder.WithOrigins(Appsettings.app(new string[] { "Startup", "Cors", "IPs" }).Split(',')) //允许http://localhost:8080的主机访问
                     //AllowAnyMethod()
                     //.AllowAnyHeader()
                     //.AllowCredentials();//指定处理cookie
@@ -371,9 +372,6 @@ namespace JC.Core.Web
 
             //系统服务类
             services.AddScoped<ISysService, SysService>();
-
-            var basePath = AppContext.BaseDirectory;
-            services.AddSingleton(new Appsettings(basePath));
 
             //钉钉服务类
             services.AddScoped<IDingTalkService, DingTalkService>();
