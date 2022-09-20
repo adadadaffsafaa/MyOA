@@ -340,6 +340,10 @@ namespace JC.CoreServices
             //入账记录查询基础表
             config.CreateMap<RecordEntryFoundationEntity, RecordEntryFoundationDto>().ReverseMap();
 
+            //行业客户信息
+            config.CreateMap<BasicInformationEntity, IndustryCustomerMessageIndexDto>().ReverseMap();
+            config.CreateMap<IndustryCustomerMessageEntity, IndustryCustomerMessageDto>().ReverseMap();
+
         }
     }
 }

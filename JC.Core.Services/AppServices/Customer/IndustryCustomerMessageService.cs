@@ -1,0 +1,810 @@
+﻿using AutoMapper;
+using JC.Core.Data;
+using JC.Core.Data.Entity;
+using JC.Core.Data.Entity.Customer;
+using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
+using JC.Core.Interfaces.Customer;
+using JC.Core.Models;
+using JC.Core.Models.Customer;
+using JC.Core.Models.Filters;
+using JC.Core.Models.Filters.Customer;
+using log4net;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+
+namespace JC.Core.Services.AppServices.Customer
+{
+
+    public class IndustryCustomerMessageService : IIndustryCustomerMessageService
+    {
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
+        private readonly MySQLContext _context;
+
+        /// <summary>
+        /// ctor
+        /// </summary>
+        /// <param name="context"></param>
+        /// <param name="mapper"></param>   
+        public IndustryCustomerMessageService(MySQLContext context)
+        {
+            _context = context;
+        }
+
+        /// <summary>
+        /// 行业客户信息分页搜索
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<IndustryCustomerMessageIndexDto>> SearchAsync(IndustryCustomerMessageFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<IndustryCustomerMessageIndexDto>(1, 0);
+
+            IQueryable<BasicInformationEntity> queryBasicInformation;
+            IQueryable<CustomerArchivesEntity> queryCustomerArchives;
+
+            //判断所属业务员id数组是否为空（为空说明没有分组）
+            if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
+            {
+                //查询基础资料数据
+                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "行业车");
+
+                //查询客户档案数据
+                queryCustomerArchives = _context.CustomerArchives.Where(item => !item.IsDeleted);
+
+            }
+            //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
+            else
+            {
+                //查询基础资料数据
+                queryBasicInformation = _context.BasicInformation.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.CarType == "行业车" && !item.IsDeleted);
+                //查询客户档案数据
+                queryCustomerArchives = _context.CustomerArchives.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && !item.IsDeleted);
+            }
+            //对基础资料数据进行过滤
+            if (filters.CustomerUnit.IsNotBlank())
+            {
+                queryBasicInformation = queryBasicInformation.Where(x => x.CostomerUnit.Contains(filters.CustomerUnit));
+                /*query_CarCount = query_CarCount.Where(x => x.CostomerUnit.Contains(filters.CustomerUnit));*/
+                queryCustomerArchives = queryCustomerArchives.Where(x => x.CustomerUnit.Contains(filters.CustomerUnit));
+            }
+
+            //对基础资料数据根据客户分组，得到每个客户下的车辆总数
+            var query_CarCount = from b in queryBasicInformation
+                                 group b by new { b.CostomerUnit } into grp
+                                 select new
+                                 {
+                                     grp.Key.CostomerUnit,
+                                     CarCount = grp.Count(),
+                                 };
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryBasicInformationList = queryBasicInformation.ToList();
+
+            //对基础资料数据按最早到期时间排序，然后根据客户分组只取第一条，达到去重的效果(查询出分组后去重的客户组)
+            var queryGroup = queryBasicInformationList.OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
+            var queryGroupList = queryGroup.ToList();
+
+            //循环遍历找出客户信息中最早的下次缴费时间里有空的数据
+            foreach (var item in queryGroupList)
+            {
+                if (item.NextTimePayDate == null)
+                {
+                    //当最早到期时间为空时，取去除空值后最早的下次缴费时间
+                    var queryFirstExpireTime = queryBasicInformationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
+                    //将去除空值后最早的下次缴费时间赋值给下次缴费时间
+                    item.NextTimePayDate = queryFirstExpireTime.Select(x => x.NextTimePayDate).FirstOrDefault();
+                }
+            }
+
+            //基础资料表与分组数据联查，给基础资料数据赋值上车辆数
+            var query = (from b in queryGroupList
+                         join a in queryCustomerArchives on b.CostomerUnit equals a.CustomerUnit
+                         join c in query_CarCount on b.CostomerUnit equals c.CostomerUnit
+                         select new IndustryCustomerMessageIndexDto
+                         {
+                             Id = b.Id,
+                             CustomerUnit = c.CostomerUnit,
+                             MemberShipGroup = a.MemberShipGroup,
+                             CustomerType = a.CustomerType,
+                             FirstSigner = a.FirstSigner,
+                             FirstSigningTime = a.FirstSigningTime,
+                             BelongingBusiness = a.BelongingBusiness,
+                             FirstExpireTime = b.NextTimePayDate,
+                             CarCount = c.CarCount,
+                         });
+
+            //对客户组query_Group进行条件过滤
+            if (filters.StartFirstExpireTime != null)
+            {
+                query = query.Where(x => x.FirstExpireTime >= filters.StartFirstExpireTime);
+            }
+            if (filters.EndFirstExpireTime != null)
+            {
+                query = query.Where(x => x.FirstExpireTime <= filters.EndFirstExpireTime);
+            }
+
+            if (filters.State.IsNotBlank())
+            {
+                if (filters.State == "已到期")
+                {
+                    query = query.Where(x => x.FirstExpireTime < DateTime.Now || x.FirstExpireTime == null);
+                }
+                else if (filters.State == "近三个月到期")
+                {
+                    query = query.Where(x => x.FirstExpireTime < DateTime.Now.AddMonths(3) && x.FirstExpireTime >= DateTime.Now);
+                }
+                else if (filters.State == "未到期")
+                {
+                    query = query.Where(x => x.FirstExpireTime >= DateTime.Now.AddMonths(3));
+                }
+            }
+
+            var queryList = query.Select(x => new IndustryCustomerMessageIndexDto
+            {
+                Id = x.Id,
+                CustomerUnit = x.CustomerUnit,
+                MemberShipGroup = x.MemberShipGroup,
+                CustomerType = x.CustomerType,
+                FirstSigner = x.FirstSigner,
+                FirstSigningTime = x.FirstSigningTime,
+                BelongingBusiness = x.BelongingBusiness,
+                FirstExpireTime = x.FirstExpireTime,
+                CarCount = x.CarCount,
+                State = (x.FirstExpireTime < DateTime.Now || x.FirstExpireTime == null) ? "已过期" : x.FirstExpireTime > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期",
+            }).Skip(skip).Take(filters.rows).ToList();
+
+            return new PagedResult<IndustryCustomerMessageIndexDto>
+            {
+                rows = queryList.ToList(),
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
+        /// 行业客户信息查看车辆明细
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public  List<BasicInformationDto> FindAsync(IndustryCustomerMessageEditFilters filters)
+        {
+            var query = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(filters.CostomerUnit) && x.CarType == "行业车" && !x.IsDeleted);
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
+            }
+            if (filters.StartNextTimePayDate != null)
+            {
+                query = query.Where(x => x.NextTimePayDate >= filters.StartNextTimePayDate);
+            }
+            if (filters.EndNextTimePayDate != null)
+            {
+                query = query.Where(x => x.NextTimePayDate <= filters.EndNextTimePayDate);
+            }
+            if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum)));
+            }
+            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
+            }
+            //判断当前客户下的车辆是安装费还是服务费
+            if (filters.FeeType == "安装费")
+            {
+                query = from b in query
+                        join a in _context.InstallAccount on b.Id equals a.BasicInformationId
+                        where !a.IsDeleted  && a.CostomerUnit.Equals(filters.CostomerUnit)
+                        select b;
+            }
+            var queryList = query.Select(x => new BasicInformationDto
+            {
+                CarNum = x.CarNum,
+                SelfMadeNumber = x.SelfMadeNumber,
+                TerminalID = x.TerminalID,
+                NextTimePayDate = x.NextTimePayDate,
+                LastPayDate = x.LastPayDate,
+                UseState = x.UseState,
+                Id = x.Id,
+            }).ToList();
+            return queryList;
+
+        }
+
+        /// <summary>
+        /// 查看ID对应的客户名称
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public IndustryCustomerMessageEditDto getCostomerUnit(IndustryCustomerMessageEditFilters filters)
+        {
+            
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车");
+            
+            //查询行业客户信息首页传过来的Id的客户名称
+            var CostomerUnit = queryBasicInformation.Where(x => x.Id == filters.Id).Select(x=>x.CostomerUnit).FirstOrDefault();
+
+            //判断当前客户下的车辆是安装费还是服务费
+            if (filters.FeeType == "安装费")
+            {
+                //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
+                queryBasicInformation = from b in queryBasicInformation
+                                        join a in _context.InstallAccount on b.Id equals a.BasicInformationId
+                                        where !a.IsDeleted && b.CostomerUnit.Equals(CostomerUnit) && a.CostomerUnit.Equals(CostomerUnit)
+                                        select b;
+            }
+            var CarCount = queryBasicInformation.Where(x => x.CostomerUnit.Equals(CostomerUnit)).Count();
+
+            IndustryCustomerMessageEditDto dto = new();
+            dto.CostomerUnit = CostomerUnit;
+            dto.CarCount = CarCount;
+            dto.FeeType = filters.FeeType;
+
+            return dto;
+
+
+        }
+
+        /// <summary>
+        /// 查询全部车辆付款申请信息
+        /// </summary>
+        /// <param name="costomerUnit">客户全称</param>
+        /// <param name="feeType">回款类型</param>
+        /// <returns></returns>
+        public async Task<IndustryCustomerMessageAllCarFiledDto> FindAllCar(string costomerUnit, string feeType)
+        {
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit == costomerUnit && x.CarType == "行业车" && !x.IsDeleted);
+            var queryCustomerArchives = _context.CustomerArchives.Where(x => !x.IsDeleted);
+
+            //判断当前客户下的车辆是安装费还是服务费
+            if (feeType == "安装费")
+            {
+                //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
+                queryBasicInformation = from b in queryBasicInformation
+                        join a in _context.InstallAccount on b.Id equals a.BasicInformationId
+                        where !a.IsDeleted && a.CostomerUnit.Equals(costomerUnit)
+                        select b;
+            }
+
+            //查询每个客户下的车辆数
+            var queryCarCount = from b in queryBasicInformation
+                                group b by new { b.CostomerUnit } into grp
+                                select new
+                                {
+                                    grp.Key.CostomerUnit,
+                                    CarCount = grp.Count()
+                                };
+
+            var query = await (from b in queryBasicInformation
+                               join c in queryCarCount on b.CostomerUnit equals c.CostomerUnit
+                               join a in queryCustomerArchives on b.CostomerUnit equals a.CustomerUnit
+                               select new
+                               {
+                                   b.Id,
+                                   b.CostomerUnit,
+                                   a.CustomerType,
+                                   a.MemberShipGroup,
+                                   c.CarCount,
+                               }).ToListAsync();
+            var queryList = query.GroupBy(x => x.CostomerUnit.Trim()).Select(x => x.First());
+
+            IndustryCustomerMessageAllCarFiledDto Icma = new();
+            Icma.Id = queryList.Select(x => x.Id).FirstOrDefault();
+            Icma.CostomerUnit = queryList.Select(x => x.CostomerUnit).FirstOrDefault();
+            Icma.CostomerType = queryList.Select(x => x.CustomerType).FirstOrDefault();
+            Icma.MemberShipGroup = queryList.Select(x => x.MemberShipGroup).FirstOrDefault();
+            Icma.CarCount = Convert.ToInt32(queryList.Select(x => x.CarCount).FirstOrDefault());
+            return Icma;
+        }
+
+        /// <summary>
+        /// 查询所选车辆付款申请信息
+        /// </summary>
+        /// <param name="ids">前端数组</param>
+        /// <param name="costomerUnit">客户全称</param>
+        /// <param name="feeType">回款类型</param>
+        /// <returns></returns>
+        public async Task<IndustryCustomerMessageAllCarFiledDto> FindSelectedCar(string ids, string costomerUnit, string feeType)
+        {
+            //将json字符串转化成数组
+            var IdArray = JsonConvert.DeserializeObject<List<String>>(ids);
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(costomerUnit) && IdArray.Contains(x.Id) && x.CarType == "行业车" && !x.IsDeleted);
+            var queryCustomerArchives = _context.CustomerArchives.Where(x => !x.IsDeleted);
+
+            //查询每个客户下的车辆数
+            var queryCarCount = from b in queryBasicInformation
+                                group b by new { b.CostomerUnit } into grp
+                                select new
+                                {
+                                    grp.Key.CostomerUnit,
+                                    CarCount = grp.Count()
+                                };
+
+            var query = await (from b in queryBasicInformation
+                               join c in queryCarCount on b.CostomerUnit equals c.CostomerUnit
+                               join a in queryCustomerArchives on b.CostomerUnit equals a.CustomerUnit
+                               select new
+                               {
+                                   b.Id,
+                                   b.CostomerUnit,
+                                   a.CustomerType,
+                                   a.MemberShipGroup,
+                                   b.CarNum,
+                                   c.CarCount,
+                               }).ToListAsync();
+
+            //所选车辆的车牌号字符串
+            var CarNum = "";
+            foreach (var item in query)
+            {
+                CarNum = item.CarNum + "," + CarNum;
+            }
+            
+            //去掉空格后合并去重
+            var queryList = query.GroupBy(x => x.CostomerUnit.Trim()).Select(x => x.First());
+
+            IndustryCustomerMessageAllCarFiledDto Icma = new();
+            Icma.Id = queryList.Select(x => x.Id).FirstOrDefault();
+            Icma.CostomerUnit = queryList.Select(x => x.CostomerUnit).FirstOrDefault();
+            Icma.CostomerType = queryList.Select(x => x.CustomerType).FirstOrDefault();
+            Icma.SelectedCarMessage = CarNum;
+            Icma.SelectedIdArray = ids;
+            Icma.MemberShipGroup = queryList.Select(x => x.MemberShipGroup).FirstOrDefault();
+            Icma.CarCount = Convert.ToInt32(queryList.Select(x => x.CarCount).FirstOrDefault());
+            Icma.FeeType = feeType;
+            return Icma;
+        }
+
+        /// <summary>
+        /// 查询付款申请车辆信息
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<List<IndustryCustomerMessageEditDto>> FindFiledCar(IndustryCustomerMessageEditFilters filters)
+        {
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit == filters.CostomerUnit && !x.IsDeleted && x.CarType == "行业车");
+
+            //判断当前客户下的车辆是安装费还是服务费
+            if (filters.FeeType == "安装费")
+            {
+                //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
+                queryBasicInformation = from b in queryBasicInformation
+                        join a in _context.InstallAccount on b.Id equals a.BasicInformationId
+                        where !a.IsDeleted && a.CostomerUnit.Equals(filters.CostomerUnit)
+                        select new BasicInformationEntity
+                        {
+                             Id=b.Id,
+                             MotorCade= b.MotorCade,
+                             CarNum = b.CarNum,
+                             TerminalID= b.TerminalID,
+                             NextTimePayDate = b.NextTimePayDate,
+                             CostomerUnit= b.CostomerUnit,
+                             SelfMadeNumber = b.SelfMadeNumber,
+                             UseState = b.UseState,
+                             InstallId=a.Id,
+                        };
+            }
+
+            var queryCustomerArchives = _context.CustomerArchives.Where(x => x.CustomerUnit == filters.CostomerUnit && !x.IsDeleted);
+            if (filters.SelectedIdArray != null)
+            {
+                //将json字符串转化成数组
+                var SelectedIdArray = JsonConvert.DeserializeObject<List<String>>(filters.SelectedIdArray);
+                queryBasicInformation = queryBasicInformation.Where(x => SelectedIdArray.Contains(x.Id));
+            }
+            //基础资料表与分组数据联查，给基础资料数据赋值上车辆数
+            var query = (from b in queryBasicInformation
+                         join c in queryCustomerArchives on b.CostomerUnit equals c.CustomerUnit
+                         select new
+                         {
+                             b.Id,
+                             b.MotorCade,
+                             b.CarNum,
+                             b.TerminalID,
+                             b.NextTimePayDate,
+                             b.CostomerUnit,
+                             c.CustomerType,
+                             c.FirstSigner,
+                             c.FirstSigningTime,
+                             c.BelongingBusiness,
+                             b.SelfMadeNumber,
+                             b.UseState,
+                             c.BelongingBusinessId,
+                             c.MemberShipGroup,
+                             b.InstallId,
+                             c.FirstSignerId,
+                         });
+
+            var queryList = await query.Select(x => new IndustryCustomerMessageEditDto
+            {
+                Id = x.Id,
+                MotorCade = x.MotorCade,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                ServiceBeginTime = x.NextTimePayDate,
+                ServiceEndTime = x.NextTimePayDate.Value.AddYears(1),
+                Month = "12",
+                Money = 0,
+                InstallFee = 0,
+                ServiceFee = 0,
+                CostomerUnit = x.CostomerUnit,
+                State = (x.NextTimePayDate < DateTime.Now || x.NextTimePayDate == null) ? "已过期" : x.NextTimePayDate > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期",
+                MemberShipGroup = x.MemberShipGroup,
+                CostomerType = x.CustomerType,
+                FirstSigner = x.FirstSigner,
+                FirstSigningTime = x.FirstSigningTime,
+                BelongingBusiness = x.BelongingBusiness,
+                SelfMadeNumber = x.SelfMadeNumber,
+                BelongingBusinessId = x.BelongingBusinessId,
+                InstallAccountId=x.InstallId,
+                UseState = x.UseState,
+                FirstSignerId=x.FirstSignerId,
+
+            }).ToListAsync();
+
+            //得到要申请的总车辆数
+            var queryCount = queryList.Count;
+            
+            //应收金额除于总车辆得到平均每辆车的金额
+            var averageMoeny = filters.Money / Convert.ToDecimal(queryCount);
+
+            //当应收金额是车辆数的刚好倍数时，没有小数点，就给平均金额加上小数点
+           /* if (!averageMoeny.ToString().Contains("."))
+            {
+                averageMoeny = Convert.ToDecimal(averageMoeny + ".0");
+            }*/
+            averageMoeny = averageMoeny < 0 ? 0 : averageMoeny;
+            averageMoeny = Math.Round(Convert.ToDecimal(averageMoeny), 2, MidpointRounding.AwayFromZero);
+
+            //初始化安装费跟服务费
+            decimal? serviceFee = 0.00m;
+            decimal? installFee = 0.00m;
+
+            //判断当前客户下的车辆是安装费还是服务费
+            if (filters.FeeType == "服务费")
+            {
+                serviceFee = averageMoeny;
+            }
+            else
+            {
+                installFee = averageMoeny;
+            }
+
+            //循环给金额赋值
+            foreach(var item in queryList)
+            {
+                item.Money = averageMoeny;
+                item.ServiceFee = serviceFee;
+                item.InstallFee = installFee;
+            }
+
+
+            //求出平均每辆车的金额后剩下的余数
+            var balanceMoeny = Convert.ToDecimal(filters.Money) - (queryCount * averageMoeny);
+
+            //当余数不为零时，需要将余数赋值给最后一辆车上
+            if (balanceMoeny > 0)
+            {
+                //取到集合的最后一个元素
+                var lastInt = queryList.Last();
+
+                //给最后一个元素重新赋值
+                lastInt.Money = averageMoeny + balanceMoeny;
+                if (filters.FeeType == "服务费")
+                {
+                    lastInt.ServiceFee = serviceFee + balanceMoeny;
+                }
+                else
+                {
+                    lastInt.InstallFee = installFee + balanceMoeny;
+                }
+               
+                //将原来的最后一个元素删除
+                queryList.RemoveAt(queryList.Count - 1);
+
+                //将重新赋值的最后一个元素添加到集合里
+                queryList.Add(lastInt);
+            }
+            return queryList;
+
+        }
+
+        /// <summary>
+        /// 查询编辑车辆信息
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public IndustryCustomerMessageEditDto FindEditCar(IndustryCustomerMessageEditFilters filters)
+        {
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit == filters.CostomerUnit && !x.IsDeleted);
+            if (filters.SelectedIdArray != null)
+            {
+                //将json字符串转化成数组
+                var SelectedIdArray = JsonConvert.DeserializeObject<List<String>>(filters.SelectedIdArray);
+                queryBasicInformation = queryBasicInformation.Where(x => SelectedIdArray.Contains(x.Id));
+            }
+            var query = queryBasicInformation.Select(x => new IndustryCustomerMessageEditDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+            }).ToList();
+
+            var queryGroupBy = query.GroupBy(x => x.CostomerUnit).Select(x => x.First());
+
+            IndustryCustomerMessageEditDto Icme = new();
+            Icme.Id = queryGroupBy.Select(x => x.Id).FirstOrDefault();
+            Icme.Money = filters.Money;
+            Icme.CarCount = filters.CarCount;
+            Icme.FeeType = filters.FeeType;
+            Icme.SelectedIdArray = filters.SelectedIdArray;
+            Icme.CostomerUnit = queryGroupBy.Select(x => x.CostomerUnit).FirstOrDefault();
+
+            return Icme;
+        }
+
+        /// <summary>
+        /// 向数据库存储客户信息数组
+        /// </summary>
+        /// <param name="customerArray">前端数组</param>
+        /// <returns></returns>
+        public async Task<bool> StorageCustomerArray(List<IndustryCustomerMessageEntity> customerArray)
+        {
+            _context.IndustryCustomerMessage.AddRange(customerArray);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 下载付款申请单
+        /// </summary>
+        /// <param name="allArray">前端数组</param>
+        /// <param name="costomerUnit">客户全称</param>
+        /// <param name="fileName">导出表格名称</param>
+        ///  <param name="industryCustomerAccountId">入账id</param>
+        /// <returns></returns>
+        public bool DownloadApplicationForm(List<IndustryCustomerMessageEntity> allArray, string costomerUnit, string fileName,string industryCustomerAccountId)
+        {
+            bool flag = false;
+            try
+            {
+
+                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.CostomerUnit.Equals(costomerUnit) && !x.IsDeleted && x.IndustryCustomerAccountId == industryCustomerAccountId);
+                if (allArray != null)
+                {
+                    //前端数组的id数组
+                    string[] idArray = new string[allArray.Count()];
+                    int i = 0;
+                    foreach (var item in allArray)
+                    {
+                        item.CreateDateTime = DateTime.Now;
+                        idArray[i] = item.Id;
+                        i += 1;
+                    }
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => idArray.Contains(x.BasicinformationId) );
+                }
+
+                var query = queryIndustryCustomerMessage.Select(x => new IndustryCustomerMessageDto
+                {
+                    CostomerUnit = x.CostomerUnit,
+                    FeeType = x.FeeType,
+                    Id = x.Id,
+                    MotorCade = x.MotorCade,
+                    CarNum = x.CarNum,
+                    TerminalID = x.TerminalID,
+                    ServiceBeginTime = x.ServiceBeginTime,
+                    ServiceEndTime = x.ServiceEndTime,
+                    Month = x.Month,
+                    ServiceFee = x.ServiceFee,
+                    InstallFee = x.InstallFee,
+                    Money = x.Money,
+                    Remarks = x.Remarks,
+                    ReceivablesMoney = x.ReceivablesMoney,
+                    BusinessContacts = x.BusinessContacts,
+                });
+
+                //添加Excel列头
+                DataTable dt = new();
+                dt.Columns.Add("序号", typeof(int));
+                dt.Columns.Add("车队", typeof(string));
+                dt.Columns.Add("车牌号", typeof(string));
+                dt.Columns.Add("终端Id", typeof(string));
+                dt.Columns.Add("车载号", typeof(string));
+                dt.Columns.Add("服务起始时间", typeof(string));
+                dt.Columns.Add("服务截止时间", typeof(string));
+                dt.Columns.Add("月份", typeof(string));
+                dt.Columns.Add("服务费/年", typeof(string));
+                dt.Columns.Add("设备费/年", typeof(string));
+                dt.Columns.Add("金额", typeof(string));
+                dt.Columns.Add("备注", typeof(string));
+
+                int num = 1;
+                foreach (IndustryCustomerMessageDto ve in query)
+                {
+                    DataRow row = dt.NewRow();
+                    row["序号"] = num;
+                    row["车队"] = ve.MotorCade;
+                    row["车牌号"] = ve.CarNum;
+                    row["终端Id"] = ve.MotorCade;
+                    row["车载号"] = ve.TerminalID;
+                    row["服务起始时间"] = ve.ServiceBeginTime == null ? "" : Convert.ToDateTime(ve.ServiceBeginTime).ToString("yyyy-MM-dd");
+                    row["服务截止时间"] = ve.ServiceEndTime == null ? "" : Convert.ToDateTime(ve.ServiceEndTime).ToString("yyyy-MM-dd");
+                    row["月份"] = ve.Month;
+                    row["服务费/年"] = String.Format("{0:N2}", ve.ServiceFee); ;
+                    row["设备费/年"] = String.Format("{0:N2}", ve.InstallFee); ;
+                    row["金额"] = String.Format("{0:N2}", ve.Money); ;
+                    row["备注"] = ve.Remarks;
+                    dt.Rows.Add(row);
+                    num += 1;
+                }
+                //IO文件流
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName;
+
+                var customerUnit = query.ToList()[0].CostomerUnit.ToString();
+                var feeType = query.ToList()[0].FeeType.ToString();
+                var smallMoney = query.ToList()[0].ReceivablesMoney;
+                var bigMoney = ConvertToChinese(smallMoney);
+                var businessContacts = query.ToList()[0].BusinessContacts.ToString();
+
+
+                var sheetName = "";
+
+                FileInfo file = new(path);
+                if (file.Exists)
+                {
+                    file.Delete();
+                    file = new FileInfo(path);
+                }
+
+                flag = EPPlusExcelExportHelper.ExportPaymentExcel(dt, file, customerUnit, feeType, smallMoney, bigMoney, businessContacts, "", sheetName, false, null);
+            }
+            catch (Exception ex)
+            {
+                flag = false;
+                log.Error("【付款申请单导出】" + ex.ToString());
+            }
+            return flag;
+        }
+
+        /// <summary>
+        /// 导出车辆明细
+        /// </summary>
+        /// <param name="costomerUnit">客户全称</param>
+        /// <param name="fileName">导出表格名称</param>
+        /// <returns></returns>
+        public bool ExportCarExcal(string costomerUnit, string fileName)
+        {
+            bool flag = false;
+            try
+            {
+                var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(costomerUnit) && x.CarType == "行业车" && !x.IsDeleted);
+                var query = queryBasicInformation.Select(x => new BasicInformationDto
+                {
+                    CarNum = x.CarNum,
+                    SelfMadeNumber = x.SelfMadeNumber,
+                    TerminalID = x.TerminalID,
+                    NextTimePayDate = x.NextTimePayDate,
+                    LastPayDate = x.LastPayDate,
+                    UseState = x.UseState,
+                    Id = x.Id,
+                    CostomerUnit = x.CostomerUnit,
+                });
+
+                //标题名称
+                string CostomerUnit = query.ToList()[0].CostomerUnit.ToString();
+                string heading = "客户名称：" + CostomerUnit + "，车辆数：" + queryBasicInformation.Count();
+
+                //添加Excel列头
+                DataTable dt = new();
+                dt.Columns.Add("序号", typeof(int));
+                dt.Columns.Add("车牌号", typeof(string));
+                dt.Columns.Add("自编号", typeof(string));
+                dt.Columns.Add("车载号", typeof(string));
+                dt.Columns.Add("下次缴费时间", typeof(string));
+                dt.Columns.Add("最后回款时间", typeof(string));
+                dt.Columns.Add("使用状态", typeof(string));
+
+                int num = 1;
+                foreach (BasicInformationDto ve in query)
+                {
+                    DataRow row = dt.NewRow();
+                    row["序号"] = num;
+                    row["车牌号"] = ve.CarNum;
+                    row["自编号"] = ve.SelfMadeNumber;
+                    row["车载号"] = ve.TerminalID;
+                    row["下次缴费时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
+                    row["最后回款时间"] = ve.LastPayDate == null ? "" : Convert.ToDateTime(ve.LastPayDate).ToString("yyyy-MM-dd");
+                    row["使用状态"] = ve.UseState;
+                    dt.Rows.Add(row);
+                    num += 1;
+                }
+                //IO文件流
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName;
+
+                var sheetName = "车辆明细";
+
+                FileInfo file = new(path);
+                if (file.Exists)
+                {
+                    file.Delete();
+                    file = new FileInfo(path);
+                }
+
+                flag = EPPlusExcelExportHelper.ExportExcel(dt, file, heading, sheetName, false, null);
+            }
+            catch (Exception ex)
+            {
+                flag = false;
+                log.Error("【车辆明细】" + ex.ToString());
+            }
+            return flag;
+
+        }
+
+        /// <summary>
+        /// 查询该客户下是否已经存在申请单
+        /// </summary>
+        /// <param name="costomerUnit"></param>
+        /// <returns></returns>
+        public bool GetExistRequestList(string costomerUnit)
+        {
+            var query = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.CostomerUnit == costomerUnit && x.AuditState != "已审核").ToList();
+
+            return query.Count() > 0 ? false : true;
+        }
+
+        /// <summary>
+        /// 将金额转化为大写
+        /// </summary>
+        /// <param name="money">金额小写</param>
+        /// <returns></returns>
+        public string ConvertToChinese(decimal money)
+        {
+            money = Math.Round(money, 2);//四舍五入到两位小数，即分
+            string[] n = { "零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖" };
+            //数字转大写
+            string[] d = { "", "分", "角", "元", "拾", "佰", "仟", "万", "拾", "佰", "仟", "亿" };
+            //不同位置的数字要加单位
+            List<string> needReplace = new List<string> { "零拾", "零佰", "零仟", "零万", "零亿", "亿万", "零元", "零零", "零角", "零分" };
+            List<string> afterReplace = new List<string> { "零", "零", "零", "万", "亿", "亿", "元", "零", "", "" };//特殊情况用replace剔除
+            string e = money % 1 == 0 ? "整" : "";//金额是整数要加一个“整”结尾
+            string re = "";
+            Int64 a = (Int64)(money * 100);
+            int k = 1;
+            while (a != 0)
+            {//初步转换为大写+单位
+                re = n[a % 10] + d[k] + re;
+                a = a / 10;
+                k = k < 11 ? k + 1 : 4;
+            }
+            string need = needReplace.Where(tb => re.Contains(tb)).FirstOrDefault<string>();
+            while (need != null)
+            {
+                int i = needReplace.IndexOf(need);
+                re = re.Replace(needReplace[i], afterReplace[i]);
+                need = needReplace.Where(tb => re.Contains(tb)).FirstOrDefault<string>();
+            }//循环排除特殊情况
+            re = re == "" ? "" : re + e;
+            return re;
+        }
+
+        
+    }
+}
+

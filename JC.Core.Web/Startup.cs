@@ -356,6 +356,17 @@ namespace JC.Core.Web
             //入账记录查询
             services.AddScoped<IRecordEntryService, RecordEntryService>();
 
+            //行业客户信息
+            services.AddScoped<IIndustryCustomerMessageService, IndustryCustomerMessageService>();
+
+            //行业客户入账
+            services.AddScoped<IIndustryCustomerRecordedService, IndustryCustomerRecordedService>();
+
+            //行业客户入账审核
+            services.AddScoped<IIndustryCustomerRecordedAuditService, IndustryCustomerRecordedAuditService>();
+
+
+
             //ElasticSearch
             services.Configure<EsConfig>(options =>
             {
