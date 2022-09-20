@@ -1,0 +1,108 @@
+﻿@{
+    ViewBag.Title = "车辆明细付款申请编辑";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@model JC.Core.Models.Customer.IndustryCustomerRecordedEditFiledDto
+
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                <button id="BatchSelect" type="button" class="btn btn-info" onclick="com.batchIndustryCustomerMessageQuery()"><img src="~/images/icon_cakan.png">&nbsp;批量查询</button>
+                <button id="btnExport" type="button" class="btn btn-info" onclick="com.AllEditIndustryCustomerMessageQuery()"><i class="fa fa-upload"></i> 批量编辑</button>
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right">
+                            车牌号
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            车载号
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="TerminalID" name="TerminalID" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td>
+                            下次缴费时间从
+                        </td>
+                        <td>
+                            <input id="StartNextTimePayDate" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndNextTimePayDate" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td style="display: none;">
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i>搜 索</button>
+                        </td>
+                        <td style="display: none;">
+                            <input style="width:200px;" id="CostomerUnit" name=@Html.TextBoxFor(m => m.CostomerUnit) />
+                            <input style="width:200px;" id="FeeType" name=@Html.TextBoxFor(m => m.FeeType) />
+                            <input style="width:200px;" id="CarCount" name=@Html.TextBoxFor(m => m.CarCount) />
+                            <input style="width:200px;" id="Money" name=@Html.TextBoxFor(m => m.Money) />
+                            <input style="width:200px;" id="IndustryCustomerAccountId" name=@Html.TextBoxFor(m => m.IndustryCustomerAccountId) />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <table id="J_Table" style="border-right: 1px solid #e5e5e5; border-bottom: 1px solid #e5e5e5">
+                <thead>
+                    <tr>
+                        <td style="width: 40px; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5 "><input id="all" type="checkbox" style="margin-left:14px"></td>
+                        <td style="width: 70px;  height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">序号</td>
+                        <td style="width: 120px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">操作</td>
+                        <td style="width: 120px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5 ">车队名</td>
+                        <td style="width: 120px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">车牌号</td>
+                        <td style="width: 140px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">车载号</td>
+                        <td style="width: 140px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">服务起始时间</td>
+                        <td style="width: 140px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">服务截止时间</td>
+                        <td style="width: 60px;  height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">月份</td>
+                        <td style="width: 130px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">服务费/年</td>
+                        <td style="width: 130px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">设备费/年</td>
+                        <td style="width: 70px;  height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">金额</td>
+                        <td style="width: 140px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">备注</td>
+                    </tr>
+                </thead>
+                <tbody id="J_TbData">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/IndustryCustomerRecordedEditFiled.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/IndustryCustomerRecordedEditFiled.min.js" asp-append-version="true"></script>
+    </environment>
+}

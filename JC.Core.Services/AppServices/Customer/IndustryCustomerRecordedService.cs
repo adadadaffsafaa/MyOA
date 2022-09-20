@@ -1,0 +1,798 @@
+﻿using JC.Core.Data;
+using JC.Core.Data.Entity;
+using JC.Core.Data.Entity.Customer;
+using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
+using JC.Core.Interfaces.Customer;
+using JC.Core.Models.Customer;
+using JC.Core.Models.Filters.Customer;
+using log4net;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+
+namespace JC.Core.Services.AppServices.Customer
+{
+
+    public class IndustryCustomerRecordedService : IIndustryCustomerRecordedService
+    {
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
+        private readonly MySQLContext _context;
+
+        /// <summary>
+        /// ctor
+        /// </summary>
+        /// <param name="context"></param>
+        /// <param name="mapper"></param>   
+        public IndustryCustomerRecordedService(MySQLContext context)
+        {
+            _context = context;
+        }
+
+        /// <summary>
+        /// 行业客户入账分页搜索
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<IndustryCustomerMessageDto>> SearchAsync(IndustryCustomerRecordedFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<IndustryCustomerMessageDto>(1, 0);
+
+            IQueryable<IndustryCustomerMessageEntity> queryIndustryCustomerMessage;
+
+            //判断所属业务员id数组是否为空（为空说明没有分组）
+            if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
+            {
+                //查询行业客户信息数据
+                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => !item.IsDeleted && item.AuditState!="已审核");
+
+            }
+            //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
+            else
+            {
+                //查询行业客户信息数据
+                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && !item.IsDeleted && item.AuditState != "已审核");
+            }
+
+            //对行业客户信息数据进行过滤
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.AuditState.IsNotBlank()&& filters.AuditState!="全部")
+            {
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.AuditState.Equals(filters.AuditState));
+            }
+
+            //统计出该客户的此付款单下的车辆总和以及应收金额
+            var queryCarCount = from b in queryIndustryCustomerMessage
+                                group b by new { b.IndustryCustomerAccountId } into grp
+                                select new
+                                {
+                                   ReceivablesMoney = grp.Sum(x => x.Money),
+                                   grp.Key.IndustryCustomerAccountId,
+                                   CarCount = grp.Count(),
+                               };
+
+            var query =await (from m in queryIndustryCustomerMessage.OrderBy(x=>x.FirstSigningTime)
+                        join c in queryCarCount on m.IndustryCustomerAccountId equals c.IndustryCustomerAccountId
+                        select new
+                        {
+                            m.Id,
+                            m.CostomerUnit,
+                            c.ReceivablesMoney,
+                            m.MemberShipGroup, 
+                            m.CostomerType,
+                            m.FirstSigningTime,
+                            m.FirstSigner ,
+                            m.BelongingBusiness,
+                            m.AuditState,
+                            m.AuditStateRemarks,
+                            m.IndustryCustomerAccountId,
+                            c.CarCount, 
+                        }).ToListAsync();
+            //按照入账id分组只取第一条达到去重的效果
+            var queryGroup = query.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList = queryGroup.Select(x => new IndustryCustomerMessageDto
+            {
+                Id = x.Id,
+                IndustryCustomerAccountId =x.IndustryCustomerAccountId,
+                CostomerUnit = x.CostomerUnit,
+                ReceivablesMoney = x.ReceivablesMoney,
+                MemberShipGroup = x.MemberShipGroup,
+                CostomerType = x.CostomerType,
+                FirstSigningTime = x.FirstSigningTime,
+                FirstSigner = x.FirstSigner,
+                BelongingBusiness = x.BelongingBusiness,
+                AuditState=x.AuditState,
+                AuditStateRemarks=x.AuditStateRemarks,
+                CarCount = x.CarCount,
+            }).Skip(skip).Take(filters.rows).ToList();
+
+            return new PagedResult<IndustryCustomerMessageDto>
+            {
+                rows = queryList.ToList(),
+                records = queryGroup.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+
+        /// <summary>
+        /// 行业客户入账查看付款申请
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        public IndustryCustomerRecordedSelectDto SearchPaymentFiled(string id)
+        {
+            //查询行业客户信息表里面对应母表传过来的Id的客户名称
+            var queryCostomerUnit = (from s in _context.IndustryCustomerMessage
+                                     where s.Id == id && !s.IsDeleted
+                                     select new { 
+                                         s.CostomerUnit,
+                                         s.FeeType,
+                                         s.BusinessContacts,
+                                         s.ReceivablesMoney,
+                                         s.IndustryCustomerAccountId,
+                                     }).ToList();
+
+            var queryCarCount = from b in _context.IndustryCustomerMessage
+                                where b.IndustryCustomerAccountId == queryCostomerUnit.Select(x=>x.IndustryCustomerAccountId).FirstOrDefault()
+                                group b by new { b.IndustryCustomerAccountId } into grp
+                                select new
+                                {
+                                    grp.Key.IndustryCustomerAccountId,
+                                };
+            var money= queryCostomerUnit.Select(x => x.ReceivablesMoney).FirstOrDefault();
+            var industryCustomerAccountId = queryCarCount.Select(x => x.IndustryCustomerAccountId).FirstOrDefault();
+
+            IndustryCustomerRecordedSelectDto icrs = new();
+            
+            icrs.CostomerUnit= queryCostomerUnit[0].CostomerUnit.ToString();
+            icrs.FeeType = queryCostomerUnit[0].FeeType.ToString();
+            icrs.BusinessContacts = queryCostomerUnit[0].BusinessContacts.ToString();
+            icrs.NowTime = DateTime.Now.ToString("yyyy年MM月dd日");
+            icrs.NowTimeYear = DateTime.Now.Year.ToString();
+            icrs.AllMoney = money;
+            icrs.AllMoneyChinese = ConvertToChinese(money);
+            icrs.IndustryCustomerAccountId = industryCustomerAccountId;
+            return icrs;
+        }
+
+
+        /// <summary>
+        /// 行业客户入账查看付款申请车辆信息
+        /// </summary>
+        /// <param name="industryCustomerAccountId">入账id</param>
+        /// <returns></returns>
+        public List<IndustryCustomerMessageDto> GetPaymentFiledList(string industryCustomerAccountId)
+        {
+
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) && !x.IsDeleted);
+
+            var queryList = queryIndustryCustomerMessage.Select(x => new IndustryCustomerMessageDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                MotorCade=x.MotorCade,
+                CarNum=x.CarNum,
+                TerminalID=x.TerminalID,
+                ServiceBeginTime=x.ServiceBeginTime,
+                ServiceEndTime=x.ServiceEndTime,
+                Month=x.Month,
+                InstallFee=x.InstallFee,
+                ServiceFee=x.ServiceFee,
+                Money=x.Money,
+                Remarks=x.Remarks,
+                
+            }).ToList();
+
+            return queryList;
+            
+        }
+
+        /// <summary>
+        /// 行业客户入账查看入账
+        /// <param name="id">id</param>
+        /// </summary>
+        public IndustryCustomerRecordedEntryDto SearchRecorded(string id)
+        {
+            //查出当前的入账id
+            var queryIndustryCustomerAccountId = (from s in _context.IndustryCustomerMessage
+                                     where s.Id == id
+                                     select new { s.IndustryCustomerAccountId }).ToList();
+
+            var industryCustomerAccountId = queryIndustryCustomerAccountId[0].IndustryCustomerAccountId.ToString();
+
+            //根据入账id查询客户车辆的信息
+            var queryIndustryCustomerMessage = (from s in _context.IndustryCustomerMessage
+                                     where s.IndustryCustomerAccountId == industryCustomerAccountId && !s.IsDeleted
+                                     select new
+                                     {
+                                         s.CostomerUnit,
+                                         s.FeeType,
+                                         s.MemberShipGroup,
+                                         s.Money,
+                                         s.FirstSigningTime,
+                                         s.Id,
+                                         s.ReceivablesMoney,
+                                         s.IndustryCustomerAccountId,
+                                     }).ToList();
+
+            //统计车辆数
+            var queryCarCount = (from b in queryIndustryCustomerMessage
+                                group b by new { b.IndustryCustomerAccountId } into grp
+                                select new
+                                {
+                                    grp.Key.IndustryCustomerAccountId,
+                                    CarCount = grp.Count(),
+                                }).ToList();
+            var query =(from m in queryIndustryCustomerMessage.OrderBy(x => x.FirstSigningTime)
+                        join c in queryCarCount on m.IndustryCustomerAccountId equals c.IndustryCustomerAccountId
+                        select new
+                              {
+                                  m.Id,
+                                  m.CostomerUnit,
+                                  m.ReceivablesMoney,
+                                  m.MemberShipGroup,
+                                  m.FeeType,
+                                  c.CarCount,
+                                  m.IndustryCustomerAccountId,
+                              }).ToList();
+
+            //根据入账id分组只取第一条达到去重的效果
+            var queryGroup = query.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
+
+            IndustryCustomerRecordedEntryDto icre = new();
+            icre.CostomerUnit = queryGroup.Select(x=>x.CostomerUnit).FirstOrDefault();
+            icre.FeeType = queryGroup.Select(x => x.FeeType).FirstOrDefault();
+            icre.ReceivablesMoney = queryGroup.Select(x => x.ReceivablesMoney).FirstOrDefault();
+            icre.MemberShipGroup = queryGroup.Select(x => x.MemberShipGroup).FirstOrDefault();
+            icre.FeeType = queryGroup.Select(x => x.FeeType).FirstOrDefault();
+            icre.IndustryCustomerAccountId = queryGroup.Select(x => x.IndustryCustomerAccountId).FirstOrDefault();
+            icre.CarCount = queryGroup.Select(x => x.CarCount).FirstOrDefault();
+            icre.EntryMoney = queryGroup.Select(x => x.ReceivablesMoney).FirstOrDefault();
+            return icre;
+        }
+
+        /// <summary>
+        /// 行业客户入账编辑付款申请
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        public IndustryCustomerRecordedEditFiledDto SearchEditFiled(string id)
+        {
+            //查出当前的入账id
+            var queryIndustryCustomerAccountId = (from s in _context.IndustryCustomerMessage
+                                     where s.Id == id
+                                     select new { s.IndustryCustomerAccountId }).ToList();
+
+            var IndustryCustomerAccountId = queryIndustryCustomerAccountId[0].IndustryCustomerAccountId.ToString();
+
+            //根据入账id查询客户车辆的信息
+            var queryIndustryCustomerMessage = (from s in _context.IndustryCustomerMessage
+                                                where s.IndustryCustomerAccountId == IndustryCustomerAccountId && !s.IsDeleted
+                                                select new
+                                                {
+                                                    s.IndustryCustomerAccountId,
+                                                    s.CostomerUnit,
+                                                    s.MemberShipGroup,
+                                                    s.CostomerType,
+                                                    s.CarNum,
+                                                    s.Id,
+                                                    s.ReceivablesMoney,
+                                                    s.FeeType,
+                                                }).ToList();
+
+            var queryCarCount = from b in queryIndustryCustomerMessage
+                                group b by new { b.IndustryCustomerAccountId } into grp
+                                select new
+                                {
+                                    grp.Key.IndustryCustomerAccountId,
+                                    CarCount = grp.Count(),
+                                };
+            var query =(from b in queryIndustryCustomerMessage
+                        join c in queryCarCount on b.IndustryCustomerAccountId equals c.IndustryCustomerAccountId
+                        select new
+                          {
+                              b.ReceivablesMoney,
+                              b.IndustryCustomerAccountId,
+                              b.Id,
+                              b.CostomerUnit,
+                              b.MemberShipGroup,
+                              b.CostomerType,
+                              b.CarNum,
+                              b.FeeType,
+                              c.CarCount,
+                              
+                          }).ToList();
+
+            //给车牌号信息字符串赋值
+            var CarNum = "";
+            foreach (var item in queryIndustryCustomerMessage)
+            {
+                CarNum = item.CarNum + "," + CarNum;
+            }
+            var queryGroup = query.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
+
+            IndustryCustomerRecordedEditFiledDto icrefd = new();
+            icrefd.Id= queryGroup.Select(x=>x.Id).FirstOrDefault();
+            icrefd.CostomerUnit = queryGroup.Select(x => x.CostomerUnit).FirstOrDefault();
+            icrefd.MemberShipGroup = queryGroup.Select(x => x.MemberShipGroup).FirstOrDefault();
+            icrefd.CostomerType = queryGroup.Select(x => x.CostomerType).FirstOrDefault();
+            icrefd.IndustryCustomerAccountId = queryGroup.Select(x => x.IndustryCustomerAccountId).FirstOrDefault();
+            icrefd.SelectedCarMessage = CarNum;
+            icrefd.CarCount = queryGroup.Select(x => x.CarCount).FirstOrDefault();
+            icrefd.Money = queryGroup.Select(x => x.ReceivablesMoney).FirstOrDefault();
+            icrefd.FeeType= queryGroup.Select(x => x.FeeType).FirstOrDefault();
+            return icrefd;
+        }
+
+        /// <summary>
+        /// 查看付款申请车辆信息
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public List<IndustryCustomerMessageDto> FindFiledCar(IndustryCustomerMessageEditFilters filters)
+        {
+            
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(filters.IndustryCustomerAccountId) && !x.IsDeleted);
+            var querySum=from i in queryIndustryCustomerMessage
+                         group i by new { i.IndustryCustomerAccountId } into grp
+                         select new
+                         {
+                             ReceivablesMoney = grp.Sum(x => x.Money),
+                             grp.Key.IndustryCustomerAccountId,
+                         };
+            var averageMoeny = 0.00m;
+            //初始化安装费跟服务费
+            decimal? serviceFee = 0.00m;
+            decimal? installFee = 0.00m;
+            var moner = querySum.Select(x => x.ReceivablesMoney).FirstOrDefault();
+            //判断输入的金额跟数据库里的金额总和是否相等
+            if (filters.Money != moner)
+            {
+                
+                if (filters.Money != 0 && filters.CarCount != 0)
+                {
+                    //应收金额除于总车辆得到平均每辆车的金额
+                    averageMoeny = filters.Money / filters.CarCount;
+                }
+
+
+                //当应收金额是车辆数的刚好倍数时，没有小数点，就给平均金额加上小数点
+                if (!averageMoeny.ToString().Contains("."))
+                {
+                    averageMoeny = Convert.ToDecimal(averageMoeny + ".0");
+                }
+                averageMoeny = averageMoeny < 0 ? 0 : averageMoeny;
+                averageMoeny = Math.Round(Convert.ToDecimal(averageMoeny), 2, MidpointRounding.AwayFromZero);
+
+                //判断当前客户下的车辆是安装费还是服务费
+                if (filters.FeeType == "服务费")
+                {
+                    serviceFee = averageMoeny;
+                }
+                else
+                {
+                    installFee = averageMoeny;
+                }
+            }
+            var queryList = queryIndustryCustomerMessage.Select(x => new IndustryCustomerMessageDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                State = x.State,
+                CostomerType = x.CostomerType,
+                MemberShipGroup = x.MemberShipGroup,
+                FirstSigningTime = x.FirstSigningTime,
+                FirstSigner = x.FirstSigner,
+                BelongingBusiness = x.BelongingBusiness,
+                CarNum = x.CarNum,
+                SelfMadeNumber = x.SelfMadeNumber,
+                TerminalID = x.TerminalID,
+                UseState = x.UseState,
+                MotorCade = x.MotorCade,
+                ServiceBeginTime = x.ServiceBeginTime,
+                ServiceEndTime = x.ServiceEndTime,
+                Month = x.Month,
+                InstallFee = installFee == 0 ? x.InstallFee: installFee,
+                ServiceFee = serviceFee == 0 ? x.ServiceFee : serviceFee,
+                Money = averageMoeny == 0 ? x.Money : averageMoeny,
+                Remarks = x.Remarks,
+                FeeType = x.FeeType,
+                /*ReceivablesMoney = filters.Money,*/
+                /* BusinessContacts = x.BusinessContacts,*/
+                BelongingBusinessId = x.BelongingBusinessId,
+                Creator = x.Creator,
+                CreateDateTime = x.CreateDateTime,
+                Updater = x.Updater,
+                UpdateTime = x.UpdateTime,
+                IsDeleted = x.IsDeleted,
+                BasicinformationId = x.BasicinformationId,
+                EntryBusiness = x.EntryBusiness,
+                EntryMoney = x.EntryMoney,
+                EntryTime = x.EntryTime,
+                EntryType = x.EntryType,
+                AuditState = x.AuditState,
+                AuditStateRemarks = x.AuditStateRemarks,
+                InstallAccountId = x.InstallAccountId,
+                EntryBusinessId = x.EntryBusinessId,
+                FirstSignerId = x.FirstSignerId,
+            }).ToList();
+
+            //求出平均每辆车的金额后剩下的余数
+            var balanceMoeny = Convert.ToDecimal(filters.Money) - ((queryIndustryCustomerMessage.Count()) * averageMoeny);
+
+            //当余数不为零并且输入的金额跟数据库里的金额总和不相等时
+            if (balanceMoeny > 0 && filters.Money != moner)
+            {
+                //取到集合的最后一个元素
+                var lastInt = queryList.Last();
+
+                //给最后一个元素重新赋值
+                lastInt.Money = averageMoeny + balanceMoeny;
+                if (filters.FeeType == "服务费")
+                {
+                    lastInt.ServiceFee = serviceFee + balanceMoeny;
+                }
+                else
+                {
+                    lastInt.InstallFee = installFee + balanceMoeny;
+                }
+
+                //将原来的最后一个元素删除
+                queryList.RemoveAt(queryList.Count - 1);
+
+                //将重新赋值的最后一个元素添加到集合里
+                queryList.Add(lastInt);
+            }
+            return queryList;
+        }
+
+        /// <summary>
+        /// 向数据库存储客户信息数组
+        /// </summary>
+        /// <param name="customerArray">前端数组</param>
+        /// <param name="industryCustomerAccountId">入账id</param>
+        /// <returns></returns>
+        public async Task<bool> StorageCustomerArray(List<IndustryCustomerMessageEntity> customerArray, string industryCustomerAccountId)
+        {
+            //前端数组的id数组
+            string[] idArray = new string[customerArray.Count];
+            //行业客户信息表的id数组
+            int i = 0;
+            decimal receivablesMoney = 0;
+            foreach (var item in customerArray)
+            {
+                receivablesMoney += item.Money;
+                item.CreateDateTime = DateTime.Now;
+                idArray[i] = item.Id;
+                i += 1;
+            }
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x =>x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) && !x.IsDeleted).ToList();
+                foreach (var ent in queryIndustryCustomerMessage)
+                {
+                    if (idArray.Contains(ent.Id)) { 
+                        foreach (var item in customerArray)
+                        {
+                            //将数据库里已经存在的车辆信息进行更改
+                            if (item.Id.Equals(ent.Id))
+                            {
+                                ent.Id = item.Id;
+                                ent.CostomerUnit = item.CostomerUnit;
+                                ent.State = item.State;
+                                ent.MemberShipGroup = item.MemberShipGroup;
+                                ent.CostomerType = item.CostomerType;
+                                ent.FirstSigner = item.FirstSigner;
+                                ent.FirstSigningTime = item.FirstSigningTime;
+                                ent.BelongingBusiness = item.BelongingBusiness;
+                                ent.CarNum = item.CarNum;
+                                ent.SelfMadeNumber = item.SelfMadeNumber;
+                                ent.TerminalID = item.TerminalID;
+                                ent.UseState = item.UseState;
+                                ent.MotorCade = item.MotorCade;
+                                ent.ServiceBeginTime = item.ServiceBeginTime;
+                                ent.ServiceEndTime = item.ServiceEndTime;
+                                ent.Month = item.Month;
+                                ent.InstallFee = item.InstallFee;
+                                ent.ServiceFee = item.ServiceFee;
+                                ent.Money = item.Money;
+                                ent.Remarks = item.Remarks;
+                                ent.FeeType = item.FeeType;
+                                ent.ServiceBeginTime = item.ServiceBeginTime;
+                                ent.ReceivablesMoney = receivablesMoney;
+                                ent.BusinessContacts = item.BusinessContacts;
+                                ent.BelongingBusinessId = item.BelongingBusinessId;
+                                ent.BasicinformationId = item.BasicinformationId;
+                                ent.EntryType = item.EntryType;
+                                ent.EntryTime = item.EntryTime;
+                                ent.EntryMoney = item.EntryMoney;
+                                ent.EntryBusiness = item.EntryBusiness;
+                                ent.AuditState = item.AuditState;
+                                ent.AuditStateRemarks = item.AuditStateRemarks;
+                                ent.IndustryCustomerAccountId = industryCustomerAccountId;
+                                ent.InstallAccountId = item.InstallAccountId;
+                                ent.FirstSignerId = item.FirstSignerId;
+                                ent.EntryBusinessId = item.EntryBusinessId;
+                                ent.CreateDateTime = item.CreateDateTime;
+                                ent.Creator = item.Creator;
+                                //当前修改人跟创建人为同一个
+                                ent.Updater = item.Creator;
+                                ent.UpdateTime = item.CreateDateTime;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        //将前端操作删除的对数据库的数据进行逻辑删除
+                        ent.IsDeleted = true;
+                        ent.Updater = customerArray[0].Creator.ToString();
+                        ent.UpdateTime = customerArray[0].CreateDateTime;
+                       
+                    }
+                }
+                _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
+                transaction.Commit();
+            }
+
+            var a = await _context.SaveChangesAsync() > 0;
+            return a;
+        }
+
+        /// <summary>
+        /// 查询点击修改的车辆信息
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<IndustryCustomerRecordedEditFiledDto> FindReviseCar(IndustryCustomerMessageEditFilters filters)
+        {
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.Id == filters.Id && !x.IsDeleted);
+
+            var query = await (from b in queryIndustryCustomerMessage
+                               select new
+                               {
+                                   b.Id,
+                                   b.CarNum,
+                                   b.TerminalID,
+                               }).ToListAsync();
+
+            IndustryCustomerRecordedEditFiledDto Icmed = new();
+            Icmed.Id = query.Select(x => x.Id).FirstOrDefault();
+            Icmed.CarNum = query.Select(x => x.CarNum).FirstOrDefault();
+            Icmed.TerminalID = query.Select(x => x.TerminalID).FirstOrDefault();
+            Icmed.MotorCade = filters.MotorCade;
+            Icmed.Month = filters.Month;
+            Icmed.ServiceBeginTime = filters.ServiceBeginTime;
+            Icmed.ServiceEndTime = filters.ServiceEndTime;
+            Icmed.ServiceFee = filters.ServiceFee;
+            Icmed.InstallFee = filters.InstallFee;
+            Icmed.Money = filters.Money;
+            Icmed.Remarks = filters.Remarks;
+            return Icmed;
+        }
+
+        /// <summary>
+        /// 下载付款申请单
+        /// </summary>
+        /// <param name="customerArray">前端数组</param>
+        /// <param name="industryCustomerAccountId">入账id</param>
+        /// <param name="fileName">导出表格名称</param>
+        /// <returns></returns>
+        public bool DownloadApplicationForm(List<IndustryCustomerMessageEntity> customerArray, string industryCustomerAccountId, string fileName)
+        {
+            bool flag = false;
+            try
+            {
+                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(industryCustomerAccountId));
+
+                if (customerArray != null)
+                {
+                    //前端数组的id数组
+                    string[] idArray = new string[customerArray.Count()];
+                    int i = 0;
+                    foreach (var item in customerArray)
+                    {
+                        item.CreateDateTime = DateTime.Now;
+                        idArray[i] = item.Id;
+                        i += 1;
+                    }
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => idArray.Contains(x.Id));
+                }
+
+                var query = queryIndustryCustomerMessage.Select(x => new IndustryCustomerMessageDto
+                {
+                    CostomerUnit = x.CostomerUnit,
+                    FeeType = x.FeeType,
+                    Id = x.Id,
+                    MotorCade = x.MotorCade=="null"?"":x.MotorCade,
+                    CarNum = x.CarNum,
+                    TerminalID = x.TerminalID == "null" ? "" : x.TerminalID,
+                    ServiceBeginTime = x.ServiceBeginTime,
+                    ServiceEndTime = x.ServiceEndTime,
+                    Month = x.Month,
+                    ServiceFee = x.ServiceFee,
+                    InstallFee = x.InstallFee,
+                    Money = x.Money,
+                    Remarks = x.Remarks == "null" ? "" : x.Remarks,
+                    ReceivablesMoney = x.ReceivablesMoney,
+                    BusinessContacts = x.BusinessContacts == "null" ? "" : x.BusinessContacts,
+                });
+
+                //添加Excel列头
+                DataTable dt = new();
+                dt.Columns.Add("序号", typeof(int));
+                dt.Columns.Add("车队", typeof(string));
+                dt.Columns.Add("车牌号", typeof(string));
+                dt.Columns.Add("终端Id", typeof(string));
+                dt.Columns.Add("车载号", typeof(string));
+                dt.Columns.Add("服务起始时间", typeof(string));
+                dt.Columns.Add("服务截止时间", typeof(string));
+                dt.Columns.Add("月份", typeof(string));
+                dt.Columns.Add("服务费/年", typeof(string));
+                dt.Columns.Add("设备费/年", typeof(string));
+                dt.Columns.Add("金额", typeof(string));
+                dt.Columns.Add("备注", typeof(string));
+
+                int num = 1;
+                //给表单依次赋值
+                foreach (IndustryCustomerMessageDto ve in query)
+                {
+                    DataRow row = dt.NewRow();
+                    row["序号"] = num;
+                    row["车队"] = ve.MotorCade;
+                    row["车牌号"] = ve.CarNum;
+                    row["终端Id"] = ve.MotorCade;
+                    row["车载号"] = ve.TerminalID;
+                    row["服务起始时间"] = ve.ServiceBeginTime == null ? "" : Convert.ToDateTime(ve.ServiceBeginTime).ToString("yyyy-MM-dd");
+                    row["服务截止时间"] = ve.ServiceEndTime == null ? "" : Convert.ToDateTime(ve.ServiceEndTime).ToString("yyyy-MM-dd");
+                    row["月份"] = ve.Month;
+                    row["服务费/年"] = String.Format("{0:N2}", ve.ServiceFee); ;
+                    row["设备费/年"] = String.Format("{0:N2}", ve.InstallFee); ;
+                    row["金额"] = String.Format("{0:N2}", ve.Money); ;
+                    row["备注"] = ve.Remarks;
+                    dt.Rows.Add(row);
+                    num += 1;
+                }
+                //IO文件流
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName;
+
+                var CostomerUnit = query.ToList()[0].CostomerUnit.ToString();
+                var FeeType = query.ToList()[0].FeeType.ToString();
+                var smallMoney = query.ToList()[0].ReceivablesMoney;
+                var bigMoney = ConvertToChinese(smallMoney);
+                var BusinessContacts = query.ToList()[0].BusinessContacts.ToString();
+
+
+                var sheetName = "";
+
+                FileInfo file = new(path);
+                if (file.Exists)
+                {
+                    file.Delete();
+                    file = new FileInfo(path);
+                }
+
+                flag = EPPlusExcelExportHelper.ExportPaymentExcel(dt, file, CostomerUnit, FeeType, smallMoney, bigMoney, BusinessContacts, "", sheetName, false, null);
+            }
+            catch (Exception ex)
+            {
+                flag = false;
+                log.Error("【付款申请单导出】" + ex.ToString());
+            }
+            return flag;
+        }
+
+
+        /// <summary>
+        /// 存储客户入账信息
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<bool> StorageCustomerEntryMessage(IndustryCustomerRecordedFilters filters)
+        {
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(filters.IndustryCustomerAccountId) && !x.IsDeleted).ToList();
+                foreach (var ent in queryIndustryCustomerMessage)
+                {
+                    ent.CostomerUnit = filters.CostomerUnit;
+                    ent.EntryBusiness = filters.EntryBusiness;
+                    ent.EntryMoney = filters.EntryMoney;
+                    ent.EntryTime = filters.EntryTime;
+                    ent.EntryType = filters.EntryType;
+                    ent.AuditState = "已入账,未审核";
+                    //当前修改人跟创建人为同一个
+                    ent.Updater = filters.Updater ;
+                    ent.UpdateTime = DateTime.Now;
+                    ent.AuditStateRemarks = " ";
+                    ent.EntryBusinessId = filters.EntryBusinessId;
+                }
+                _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
+                transaction.Commit();
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+           
+        }
+        /// <summary>
+        /// 取消入账操作
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="updater"> 修改人名称</param>
+        /// <returns></returns>
+        public async Task<bool> CancelEntry(string id,string updater)
+        {
+            //查出当前的客户名称
+            var queryIndustryCustomerAccountId = (from s in _context.IndustryCustomerMessage
+                                     where s.Id == id
+                                     select new { s.IndustryCustomerAccountId }).ToList();
+
+            var industryCustomerAccountId = queryIndustryCustomerAccountId[0].IndustryCustomerAccountId.ToString();
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) && !x.IsDeleted).ToList();
+                
+                //修改数据库数据状态
+                foreach (var ent in queryIndustryCustomerMessage)
+                {
+                    ent.AuditState = "未入账";
+                    //当前修改人跟创建人为同一个
+                    ent.Updater = updater;
+                    ent.UpdateTime = DateTime.Now;
+                }
+                _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
+                transaction.Commit();
+            }
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 将金额转化为大写
+        /// </summary>
+        /// <param name="s">金额小写</param>
+        /// <returns></returns>
+        public string ConvertToChinese(decimal s)
+        {
+            s = Math.Round(s, 2);//四舍五入到两位小数，即分
+            string[] n = { "零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖" };
+            //数字转大写
+            string[] d = { "", "分", "角", "元", "拾", "佰", "仟", "万", "拾", "佰", "仟", "亿" };
+            //不同位置的数字要加单位
+            List<string> needReplace = new List<string> { "零拾", "零佰", "零仟", "零万", "零亿", "亿万", "零元", "零零", "零角", "零分" };
+            List<string> afterReplace = new List<string> { "零", "零", "零", "万", "亿", "亿", "元", "零", "", "" };//特殊情况用replace剔除
+            string e = s % 1 == 0 ? "整" : "";//金额是整数要加一个“整”结尾
+            string re = "";
+            Int64 a = (Int64)(s * 100);
+            int k = 1;
+            while (a != 0)
+            {//初步转换为大写+单位
+                re = n[a % 10] + d[k] + re;
+                a = a / 10;
+                k = k < 11 ? k + 1 : 4;
+            }
+            string need = needReplace.Where(tb => re.Contains(tb)).FirstOrDefault<string>();
+            while (need != null)
+            {
+                int i = needReplace.IndexOf(need);
+                re = re.Replace(needReplace[i], afterReplace[i]);
+                need = needReplace.Where(tb => re.Contains(tb)).FirstOrDefault<string>();
+            }//循环排除特殊情况
+            re = re == "" ? "" : re + e;
+            return re;
+        }
+    }
+}
