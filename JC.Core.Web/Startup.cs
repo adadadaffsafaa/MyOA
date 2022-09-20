@@ -376,6 +376,8 @@ namespace JC.Core.Web
             //钉钉服务类
             services.AddScoped<IDingTalkService, DingTalkService>();
 
+            services.AddScoped<ICostService, CostService>();
+
             //代码生成器
             services.AddScoped<ICodeGenertor, CodeGenerator>();
             services.AddApplicationInsightsTelemetry();
