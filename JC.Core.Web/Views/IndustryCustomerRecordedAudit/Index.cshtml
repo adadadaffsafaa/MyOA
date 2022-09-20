@@ -1,0 +1,119 @@
+﻿@{
+    ViewBag.Title = "行业客户入账审核列表首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+<environment names="Development">
+    <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+</environment>
+<environment names="Staging,Production">
+    <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+</environment>
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div id="SelectDiv" class="text">
+                <table>
+                    <tr>
+                        <td align="right">
+                            客户全称
+                        </td>
+                        <td>
+                            <select id="CostomerUnit" style="width:300px" name="CustomerUnit" class="form-control"></select>
+                            <input id="CostomerUnitName" name="CostomerUnitName" type="hidden" value="">
+                        </td>
+                        <td align="right">客户类型</td>
+                        <td>
+                            <select id="CostomerType" style="width:200px" name="CostomerType" class="form-control" placeholder=""></select>
+                            <input id="CostomerTypeName" name="CostomerTypeName" type="hidden" value="">
+                        </td>
+                        <td align="right">
+                            审核状态
+                        </td>
+                        <td>
+                            <select id="AuditState" name="AuditState" class="form-control">
+                                <option value="全部">全部</option>
+                                <option value="已审核">已审核</option>
+                                <option value="已入账,未审核">已入账,未审核</option>
+                            </select>
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                        <td style="display: none;">
+                            <input id="AuditRight" name="AuditRight" hidden="hidden" value="'@ViewBag.AuditRight'" />
+                            <input id="CancelAuditRight" name="CancelAuditRight" hidden="hidden" value="'@ViewBag.CancelAuditRight'" />
+                            <input id="BouncedRight" name="BouncedRight" hidden="hidden" value="'@ViewBag.BouncedRight'" />
+
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts
+{
+<environment names="Development">
+    <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+    <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+    <script src="~/js/jqgrid-list.js"></script>
+    <script src="~/js/json2.js"></script>
+    <script src="~/js/base.js" asp-append-version="true"></script>
+    <script src="~/js/page/Finance/IndustryCustomerRecordedAuditIndex.js" asp-append-version="true"></script>
+</environment>
+<environment names="Staging,Production">
+    <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    <script src="~/js/base.min.js" asp-append-version="true"></script>
+    <script src="~/js/page/Finance/IndustryCustomerRecordedAuditIndex.min.js" asp-append-version="true"></script>
+</environment>
+}

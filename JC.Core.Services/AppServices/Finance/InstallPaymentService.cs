@@ -702,6 +702,7 @@ namespace JC.Core.Services.AppServices
                 EntryType = x.EntryType,
                 CostType = x.CostType,
                 PreferentialAmount = x.PreferentialAmount,
+                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
                 IsAbnormal = x.IsAbnormal,
                 MarketFee = x.MarketFee,
                 CheckStatus = x.CheckStatus,
@@ -826,17 +827,10 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         private IQueryable<InstallPaymentEntity> QueryFilterData(InstallPaymentFilters filters)
         {
-            var installAccount = from i in _context.InstallPayment
+            var query = from i in _context.InstallPayment
                         join b in _context.InstallAccount on i.InstallAccountId equals b.Id
                         where !i.IsDeleted && !b.IsDeleted
                         select i;
-
-            var industryCustomerAccountDetails = from i in _context.InstallPayment
-                        join b in _context.IndustryCustomerAccountDetails on i.InstallAccountId equals b.Id
-                        where !i.IsDeleted && !b.IsDeleted
-                        select i;
-
-            var query = installAccount.Union(industryCustomerAccountDetails);
 
             if (filters.CheckStatus.IsNotBlank())
             {

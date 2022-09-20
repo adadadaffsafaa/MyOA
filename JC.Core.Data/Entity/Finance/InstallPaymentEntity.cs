@@ -224,5 +224,11 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("审核状态")]
         public string CheckStatus { get; set; } = "未审核";
+
+        /// <summary>
+        /// 入账id
+        /// </summary>
+        [Description("入账id")]
+        public string IndustryCustomerAccountId { get; set; }
     }
 }

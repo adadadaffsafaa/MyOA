@@ -224,6 +224,12 @@ namespace JC.Core.Data.Entity
         [Description("市场费")]
         public decimal? MarketFee { get; set; }
 
+        // <summary>
+        /// 入账id
+        /// </summary>
+        [Description("入账id")]
+        public string IndustryCustomerAccountId { get; set; }
+
         /// <summary>
         /// 审核状态
         /// </summary>
