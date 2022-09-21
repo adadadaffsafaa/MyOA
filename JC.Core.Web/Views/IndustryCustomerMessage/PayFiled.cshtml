@@ -1,0 +1,44 @@
+﻿
+@{
+    ViewBag.Title = "生成付款申请";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div style="margin-top: 40px; ">
+                <label style="margin-left: 200px; text-decoration: none; color: #000000; font-size: 20px ">客户全称 付款申请已生成成功！</label>
+            </div>
+            <div style="margin-top: 50px;">
+                <label id="Download" style="margin-left: 200px; text-decoration: underline; color: #2300ff; font-size: 15px ">下载 “付款申请单” 请点击此处！</label>
+            </div>
+            <div style="margin-top: 70px;">
+                <button class="btn btn-info" type="button" id="btnBack" style="margin-left:400px" onclick="btnBack()">关 闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/IndustryCustomerMessageEdit.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/IndustryCustomerMessageEdit.min.js" asp-append-version="true"></script>
+    </environment>
+}

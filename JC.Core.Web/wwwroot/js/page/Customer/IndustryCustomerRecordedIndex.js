@@ -1,0 +1,215 @@
+﻿var selectRight = $("#SelectRight").val();
+var entryRight = $("#EntryRight").val();
+var cancelEntryRight = $("#CancelEntryRight").val();
+var editFiledRight = $("#EditFiledRight").val();
+
+$('#CostomerUnit').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_Customer',
+        dataType: 'json'
+    }
+});
+
+$("#CostomerUnit").on("change", function (e) {
+    var customerUnit = $(this).val();
+    if (customerUnit != "" && customerUnit != null) {
+        $("#CostomerUnitName").val($("#CostomerUnit").select2("data")[0].text);
+    } else {
+        $("#CostomerUnitName").val("");
+    }
+});
+
+function searchData() {
+    var json = filterJson();
+    XPage.Search(json);
+}
+
+function filterJson() {
+    return {
+        CostomerUnit: $("#CostomerUnitName").val(),
+        AuditState: $("#AuditState").val(),
+    };
+}
+
+
+
+//查看操作
+function selectModel(id) {
+    if (id != null) {
+        parent.layer.open({
+            title: "查看付款申请",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/IndustryCustomerRecorded/Select?id=' + id],
+            area: ['75%', '95%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            },
+        });
+    } else {
+        parent.layer.alert("请选择要查看的数据");
+    }
+}
+
+//编辑操作
+function editFiledModel(id) {
+    if (id != null) {
+        parent.layer.open({
+            title: "编辑付款申请",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/IndustryCustomerRecorded/EditFiled?id=' + id],
+            area: ['90%', '95%'],
+            closeBtn: 1,
+            success: function (data) {
+                localStorage.removeItem("arrayIndustryCarRecorded");
+            },
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            },
+        });
+    } else {
+        parent.layer.alert("请选择要查看的数据");
+    }
+}
+
+//入账操作
+function entryModel(id) {
+    if (id != null) {
+        parent.layer.open({
+            title: "入账",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/IndustryCustomerRecorded/Entry?id=' + id],
+            area: ['75%', '85%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            },
+        });
+    } else {
+        parent.layer.alert("请选择要查看的数据");
+    }
+}
+
+//取消入账操作
+function cancelEntryModel(id, costomerUnit) {
+    var deleteId = id;
+    if (cancelEntryRight == "'True'") {
+        parent.layer.confirm("是否取消入账客户名称为" + costomerUnit + "的数据", {
+            title: ['取消入账操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+            area: ['400px', '200px'],
+            btn: ['确认', '取消']
+        }, function (index) {
+            parent.layer.close(index);
+            $.ajax({
+                type: 'POST',
+                traditional: true,
+                url: '/IndustryCustomerRecorded/CancelEntry',	//这是后端接口的url
+                data: { Id: deleteId },
+                success: function (data) {
+                    if (data) {
+                        layer.msg("取消入账完成");
+                        $("#table_list").trigger("reloadGrid");
+                    }
+                },
+            });
+        }
+        )
+    } else {
+        parent.layer.alert("没有操作权限");
+    }
+    
+}
+$(document).ready(function () {
+    var config = {
+        title: '列表',
+        shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
+        autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
+        autoScroll: false,
+        frozen: true,
+        rownumbers: true,//显示序列号
+        rownumWidth: 60,　　//序号列宽
+        url: '/IndustryCustomerRecorded/GetListWithPager',
+        colNames: ['操作', '审核状态','客户全称', '车辆数', '应收金额（元）', '所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人',"审核状态备注"],
+        colModel: [
+            { name: 'All', index: 'All', width: 250, frozen: false, sortable: false },
+            { name: 'auditState', index: 'auditState', width: 130, hidden: common.fieldVisible('AuditState') },
+            { name: 'costomerUnit', index: 'costomerUnit', width: 300, hidden: common.fieldVisible('CostomerUnit') },
+            { name: 'carCount', index: 'carCount', width: 60, hidden: common.fieldVisible('CarCount') },
+            { name: 'receivablesMoney', index: 'receivablesMoney', width: 110, hidden: common.fieldVisible('ReceivablesMoney') },
+            { name: 'memberShipGroup', index: 'memberShipGroup', width: 130, hidden: common.fieldVisible('MemberShipGroup') },
+            { name: 'costomerType', index: 'costomerType', width: 130, hidden: common.fieldVisible('CostomerType') },
+            { name: 'firstSigner', index: 'firstSigner', width: 130, hidden: common.fieldVisible('FirstSigner') },
+            {
+                name: 'firstSigningTime',
+                index: 'firstSigningTime',
+                width: 130,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('FirstSigningTime')
+            },
+            { name: 'belongingBusiness', index: 'belongingBusiness', width: 110, hidden: common.fieldVisible('BelongingBusiness') },
+           
+            { name: 'auditStateRemarks', index: 'auditStateRemarks', width: 350, hidden: common.fieldVisible('AuditStateRemarks') },
+        ], gridComplete: function () {
+            var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
+            var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
+            for (var i = 0; i < dataIDs.length; i++) {
+                var ids = dataIDs[i];
+                var id = ids.split("|");
+                var auditState = allRowsInGrid[i].auditState;
+                var costomerUnit = allRowsInGrid[i].costomerUnit;
+                var all = "";
+                //更新行的值，rowid为行id。
+                //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
+                //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
+                jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
+               
+                all += "<div style='text-align: center;'>"
+                
+                all += "<a onclick=\"selectModel('" + id + "')\" style='color:#337ab7;'>查看付款申请</a>";
+                
+                if (auditState == "已入账,未审核") {
+                    
+                    all += "<a onclick=\"cancelEntryModel('" + id + "','" + costomerUnit +  "')\" style='color:#ed5565; margin-left:25px'>取消入账</a>";
+
+                }
+                else {
+                   
+                    all += "<a onclick=\"entryModel('" + id + "')\" style='color:#337ab7;margin-left:15px'>入账</a>";
+                    
+                }
+               /* if (auditState == "已入账,未审核") {
+                    if (selectRight == "'True'") {
+                        all += "<a onclick=\"editFiledModel('" + id + "')\" style='color:#337ab7;margin-left:15px;display: none;'>编辑</a>";
+                    } else {
+                        $("#table_list").setGridParam().hideCol("Select");
+                    }
+                }*/
+                if (auditState != "已入账,未审核"){
+                    
+                     all += "<a onclick=\"editFiledModel('" + id + "')\" style='color:#337ab7;margin-left:15px'>编辑</a>";
+                    
+                }
+                all += "</div>"
+
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { All: all });
+            }
+        },
+    };
+    JucheapGrid.Load(config);
+
+    $("#btnSearch").bind("click", searchData);
+    $("#table_list").setGridHeight($(window).height() * 0.7);
+    //冻结列
+    $("#table_list").jqGrid('setFrozenColumns');
+    $(".frozen-div").css("top", "0px");
+    $(".frozen-bdiv").css("top", "38.5px");
+});

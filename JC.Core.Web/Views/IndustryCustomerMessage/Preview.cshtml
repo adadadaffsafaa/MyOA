@@ -1,0 +1,73 @@
+﻿@model JC.Core.Models.Filters.Customer.IndustryCustomerMessageEditFilters
+
+@{
+    ViewBag.Title = "预览";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <table id="header" @*border="1" cellpadding="2" cellspacing="0"*@ style="width: 100%; padding: 0px; border: 1px solid #dedede; border-collapse: collapse;" class="myTable">
+                <tr><td colspan="6" style="text-align: center; border: 1px solid #dedede;"><h1>@Model.CostomerUnit</h1></td></tr>
+                <tr><td style="text-align: center; border: 1px solid #dedede;"><h5>@Model.NowTimeYear 年所有车辆GPS到期明细表</h5></td></tr>
+                <tr><td style="text-align: left; border: 1px solid #dedede;"><h2>@Model.CostomerUnit GPS系统 @Model.FeeType , @Model.FeeType 明细如下：</h2></td></tr>
+            </table>
+
+            <table id="J_Table"  style="border: 1px solid #dedede; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <td style="width: 70px; height: 35px; background-color: #ffffff; text-align: center; border:1px solid #dedede; ">序号</td>
+                        <td style="width: 120px; height: 35px; background-color: #ffffff; text-align: center; border:1px solid #dedede;  ">车队</td>
+                        <td style="width: 120px; height: 35px; background-color: #ffffff; text-align: center;border:1px solid #dedede; ">车牌</td>
+                        <td style="width: 140px; height: 35px; background-color: #ffffff; text-align: center;border:1px solid #dedede; ">终端id</td>
+                        <td style="width: 170px; height: 35px; background-color: #ffffff; text-align: center;border:1px solid #dedede; ">服务起始时间</td>
+                        <td style="width: 170px; height: 35px; background-color: #ffffff; text-align: center;border:1px solid #dedede; ">服务截止时间</td>
+                        <td style="width: 60px;  height: 35px; background-color: #ffffff; text-align: center; border:1px solid #dedede; ">月份</td>
+                        <td style="width: 90px; height: 35px; background-color: #ffffff; text-align: center;border:1px solid #dedede; ">服务费/年</td>
+                        <td style="width: 90px; height: 35px; background-color: #ffffff; text-align: center;border:1px solid #dedede; ">设备费/年</td>
+                        <td style="width: 70px;  height: 35px; background-color: #ffffff; text-align: center; border:1px solid #dedede; ">金额</td>
+                        <td style="width: 140px; height: 35px; background-color: #ffffff; text-align: center; border:1px solid #dedede; ">备注</td>
+                    </tr>
+                </thead>
+                <tbody id="J_TbData">
+
+                </tbody>
+            </table>
+
+            <table id="Footer" style="width: 100%; padding: 0px; border: 1px solid #dedede; border-collapse: collapse;" class="myTable">
+                <tr><td></td><td style="text-align: center; border: 1px solid #dedede;" colspan="3">Gps系统 @Model.FeeType<td style="text-align:center;border: 1px solid #dedede; ">小写：</td><td style="text-align: center; border: 1px solid #dedede;">@Model.AllMoney</td></tr>
+                <tr><td></td><td style="text-align: center; border: 1px solid #dedede;" colspan="3">注：1、平台账号：　　　　　　　　　　　　　　；开票：专票</td><td style="text-align: center; border: 1px solid #dedede;">大写：</td><td style="text-align: center; border: 1px solid #dedede;">@Model.AllMoneyChinese</td></tr>
+                <tr><td style="border: 1px solid #dedede;" colspan="6">开户名称：海南佳创天狮科技有限公司</td></tr>
+                <tr><td style="border: 1px solid #dedede;"colspan="6">开户行：平安银行海口分行营业厅</td></tr>
+                <tr><td style="border: 1px solid #dedede;"colspan="6">账号：1100 9904 0326 01</td></tr>
+                <tr><td style="border: 1px solid #dedede;"colspan="6">业务联系人： @Model.BusinessContacts</td></tr>
+                <tr><td style="border: 1px solid #dedede; text-align: right"colspan="6" >海南佳创天狮科技有限公司</td></tr>
+                <tr><td style="border: 1px solid #dedede; text-align: right"colspan="6" > @Model.NowTime</td></tr>
+            </table>
+        </div>
+    </div>
+</div>
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+         <script src="~/js/page/Customer/IndustryCustomerMessageEdit.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/IndustryCustomerMessageEdit.min.js" asp-append-version="true"></script>
+    </environment>
+}

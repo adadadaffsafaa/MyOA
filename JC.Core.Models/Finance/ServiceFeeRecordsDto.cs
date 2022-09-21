@@ -217,6 +217,12 @@ namespace JC.Core.Models
         public String Id { get; set; }
 
         /// <summary>
+        /// 入账id
+        /// </summary>
+        [Display(Name = "入账id")]
+        public String IndustryCustomerAccountId { get; set; }
+
+        /// <summary>
         /// 创建日期
         /// </summary>
         [Display(Name = "创建日期")]

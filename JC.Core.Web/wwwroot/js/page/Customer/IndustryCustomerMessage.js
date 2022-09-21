@@ -1,0 +1,281 @@
+﻿$("#Select").click(function (e) {
+    if ($("#SelectDiv").attr("style") == "display: none;") {
+        $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
+    } else {
+        $("#table_list").setGridHeight($(window).height() * 0.7);
+    }
+    $("#SelectDiv").toggle();
+});
+
+$('#StartNextTimePayDate').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#EndNextTimePayDate').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+function allCarFiled() {
+    var costomerUnit = $("#CostomerUnit").val();
+    var feeType = $("#FeeType").val();
+    $.ajax({
+        type: 'POST',
+        url: '/IndustryCustomerMessage/ExistRequestList',	//查询该客户下是否已经存在付款申请单
+        traditional: true,
+        data: { costomerUnit: costomerUnit },
+        dataType: 'json',
+        success: function (res) {
+            if (res) {
+                parent.layer.open({
+                    title: "全部车辆生成付款申请",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/IndustryCustomerMessage/AllCarFiled?costomerUnit=' + costomerUnit + "&feeType=" + feeType],
+                    area: ['90%', '95%'],
+                    closeBtn: 1,
+                    shadeClose: true,
+                    success: function (data) {
+                        //将旧的本地数组清除
+                        localStorage.removeItem("arrayIndustryCarMessage");
+                    },
+                    end: function () {
+                        $("#table_list").trigger("reloadGrid");
+                    },
+                });
+            } else {
+                //弹窗提示信息框
+                parent.layer.confirm("该客户已经存在付款申请单，你是否要继续生成付款申请单", {
+                    title: ['生成付款申请', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+                    area: ['420px', '200px'],
+                    btn: ['确认', '取消']
+                }, function (index) {
+                    parent.layer.close(index); {
+                        parent.layer.open({
+                            title: "全部车辆生成付款申请",
+                            offset: 'auto',
+                            skin: 'demo-class',
+                            type: 2,
+                            content: ['/IndustryCustomerMessage/AllCarFiled?costomerUnit=' + costomerUnit + "&feeType=" + feeType],
+                            area: ['90%', '95%'],
+                            closeBtn: 1,
+                            shadeClose: true,
+                            success: function (data) {
+                                //将旧的本地数组清除
+                                localStorage.removeItem("arrayIndustryCarMessage");
+                            },
+                            end: function () {
+                                $("#table_list").trigger("reloadGrid");
+                            },
+                        });
+                    }
+                });
+            }
+        }
+    });
+}
+
+function selectedCarFiled() {
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    var costomerUnit = $("#CostomerUnit").val();
+    var idsArray = JSON.stringify(batchEditDatas.Data);
+    var feeType = $("#FeeType").val();
+    if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+        $.ajax({
+            type: 'POST',
+            url: '/IndustryCustomerMessage/ExistRequestList',	//查询该客户下是否已经存在付款申请单
+            traditional: true,
+            data: { costomerUnit: costomerUnit },
+            dataType: 'json',
+            success: function (res) {
+                if (res) {
+                    $.ajax({
+                        type: 'POST',
+                        url: '/IndustryCustomerMessage/GetSelectedCarFiled',	//这是后端接口的url
+                        traditional: true,
+                        data: { ids: idsArray, costomerUnit: costomerUnit , feeType : feeType},
+                        dataType: 'json',
+                        success: function (res) {
+                            parent.layer.open({
+                                title: "所选车辆生成付款申请",
+                                offset: 'auto',
+                                skin: 'demo-class',
+                                type: 2,
+                                content: ['/IndustryCustomerMessage/SelectedCarFiled'],
+                                closeBtn: 1,
+                                area: ['90%', '95%'],
+                                success: function (dom) {
+                                    var a = $(dom[0]).find("iframe").eq(0).contents();
+                                    a.find("#CostomerUnit").val(res.costomerUnit);
+                                    a.find("#MemberShipGroup").val(res.memberShipGroup);
+                                    a.find("#CostomerType").val(res.costomerType);
+                                    a.find("#CarCount").val(res.carCount);
+                                    a.find("#SelectedCarMessage").val(res.selectedCarMessage);
+                                    a.find("#SelectedIdArray").val(res.selectedIdArray);
+                                    a.find("#BusinessContacts").val(res.businessContacts);
+                                    a.find("#IndustryCustomerAccountId").val(res.industryCustomerAccountId);
+                                    a.find("#FeeType").val(res.feeType);
+                                    //将旧的本地数组清除
+                                    localStorage.removeItem("arrayIndustryCarMessage");
+                                },
+                                end: function () {
+                                    $("#table_list").trigger("reloadGrid");
+                                },
+                            });
+                        }
+                    });
+                } else {
+                    parent.layer.confirm("该客户已经存在付款申请单，你是否要继续生成付款申请单", {
+                        title: ['生成付款申请', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+                        area: ['420px', '200px'],
+                        btn: ['确认', '取消']
+                    }, function (index) {
+                          parent.layer.close(index); 
+                          $.ajax({
+                            type: 'POST',
+                            url: '/IndustryCustomerMessage/GetSelectedCarFiled',	//这是后端接口的url
+                            traditional: true,
+                            data: { ids: idsArray, costomerUnit: costomerUnit, feeType: feeType},
+                            dataType: 'json',
+                            success: function (res) {
+                                parent.layer.open({
+                                    title: "所选车辆生成付款申请",
+                                    offset: 'auto',
+                                    skin: 'demo-class',
+                                    type: 2,
+                                    content: ['/IndustryCustomerMessage/SelectedCarFiled'],
+                                    closeBtn: 1,
+                                    area: ['90%', '95%'],
+                                    success: function (dom) {
+                                        var a = $(dom[0]).find("iframe").eq(0).contents();
+                                        a.find("#CostomerUnit").val(res.costomerUnit);
+                                        a.find("#MemberShipGroup").val(res.memberShipGroup);
+                                        a.find("#CostomerType").val(res.costomerType);
+                                        a.find("#CarCount").val(res.carCount);
+                                        a.find("#SelectedCarMessage").val(res.selectedCarMessage);
+                                        a.find("#SelectedIdArray").val(res.selectedIdArray);
+                                        a.find("#BusinessContacts").val(res.businessContacts);
+                                        a.find("#IndustryCustomerAccountId").val(res.industryCustomerAccountId);
+                                        a.find("#FeeType").val(res.feeType);
+                                        //将旧的本地数组清除
+                                        localStorage.removeItem("arrayIndustryCarMessage");
+                                    },
+                                    end: function () {
+                                        $("#table_list").trigger("reloadGrid");
+                                    },
+                                });
+                            }
+                        });
+                       }
+                    )
+                }
+            }
+        });
+    } else {
+        parent.layer.alert("请选择要操作的数据！");
+    }
+}
+
+
+function exportExcal() {
+    var costomerUnit = $("#CostomerUnit").val();
+    layer.msg("正在导出...")
+    $.ajax({
+        type: 'POST',
+        traditional: true,
+        url: '/IndustryCustomerMessage/ExportExcal',	//这是后端接口的url
+        data: { costomerUnit: costomerUnit },
+        success: function (data) {
+            if (data) {
+                window.location.href = "/UploadFile/" + data;//数据的文件路径
+                layer.msg("导出完毕")
+            }
+        }
+    });
+}
+
+function searchData() {
+    var json = filterJson();
+    XPage.Search(json);
+    document.getElementById("Select").click();
+}
+
+function filterJson() {
+    return {
+        CarNum: $("#CarNum").val(),
+        TerminalID: $("#TerminalID").val(),
+        StartNextTimePayDate: $("#StartNextTimePayDate").val(),
+        EndNextTimePayDate: $("#EndNextTimePayDate").val(),
+        Field: "",
+        Content:"",
+        Separator:"",
+    };
+}
+
+$(document).ready(function () {
+
+    var CostomerUnit = $("#CostomerUnit").val();//客户名称
+    var CarCount = $("#CarCount").val(); //车辆数
+    var feeType = $("#FeeType").val(); //服务类型
+    $("#fontCustomerUnit").text($("#CostomerUnit").val());
+    $("#fontCarCount").text($("#CarCount").val());
+    var config = {
+        title: '列表',
+        shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
+        autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
+        autoScroll: false,
+        frozen: true,
+        rowNum: CarCount,//设置页面展示的数量，车辆数是多少就一页展示多少条
+        rownumbers: true,//显示序列号
+        rownumWidth: 60,　　//序号列宽
+        url: "/IndustryCustomerMessage/GetBasicInformation?CostomerUnit=" + CostomerUnit + "&FeeType=" + feeType,
+        colNames: ['车牌号', '自编号', '车载号', '下次缴费时间', '最后回款时间', '使用状态'],
+        colModel: [
+            { name: 'carNum', index: 'carNum', width: 205, hidden: common.fieldVisible('CarNum') },
+            { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 205, hidden: common.fieldVisible('SelfMadeNumber') },
+            { name: 'terminalID', index: 'terminalID', width: 205, hidden: common.fieldVisible('TerminalID') },
+            {
+                name: 'nextTimePayDate',
+                index: 'nextTimePayDate',
+                width: 205,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('NextTimePayDate')
+            },
+            {
+                name: 'lastPayDate',
+                index: 'lastPayDate',
+                width: 205,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('LastPayDate')
+            },
+            { name: 'useState', index: 'useState', width: 205, hidden: common.fieldVisible('UseState') },
+        ],
+    };
+
+    JucheapGrid.Load(config);
+
+    $("#btnSearch").bind("click", searchData);
+    $("#table_list").setGridHeight($(window).height() * 0.7);
+    //冻结列
+    $("#table_list").jqGrid('setFrozenColumns');
+    $(".frozen-div").css("top", "0px");
+    $(".frozen-bdiv").css("top", "38.5px");
+});

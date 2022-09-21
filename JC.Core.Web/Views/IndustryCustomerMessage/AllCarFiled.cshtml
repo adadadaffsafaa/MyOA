@@ -1,0 +1,113 @@
+﻿@model JC.Core.Models.Customer.IndustryCustomerMessageAllCarFiledDto
+@{
+    ViewBag.Title = "全部车辆生成付款申请";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            <div class="row">
+                <div class="form-group" style="margin-left: 100px">
+                    <label class="col-sm-1 control-label">客户全称<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.CostomerUnit, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "客户全称" })
+                        @Html.ValidationMessageFor(m => m.CostomerUnit)
+                    </div>
+                    <label class="col-sm-1 control-label">所属集团<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.MemberShipGroup, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "所属集团" })
+                        @Html.ValidationMessageFor(m => m.MemberShipGroup)
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" style="margin-top: 30px">
+                <div class="form-group" style="margin-left: 100px">
+                    <label class="col-sm-1 control-label">客户类型<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.CostomerType, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "客户类型" })
+                        @Html.ValidationMessageFor(m => m.CostomerType)
+                    </div>
+                    <label class="col-sm-1 control-label">车辆数<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.CarCount, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车辆数" })
+                        @Html.ValidationMessageFor(m => m.CarCount)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 30px">
+                <div class="form-group" style="margin-left: 100px">
+                    <label class="col-sm-1 control-label">费用类型<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.FeeType, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "费用类型" })
+                        @Html.ValidationMessageFor(m => m.FeeType)
+                    </div>
+                    <label class="col-sm-1 control-label">应收金额<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.Money, new { @class = "form-control", placeholder = "请输入小数点，例如1.0或者1.00" })
+                        @Html.ValidationMessageFor(m => m.Money)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 30px">
+                <div class="form-group" style="margin-left: 100px">
+                    <label class="col-sm-1 control-label">业务联系人<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.BusinessContacts, new { @class = "form-control", placeholder = "业务联系人" })
+                        @Html.ValidationMessageFor(m => m.BusinessContacts)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 30px; display: none;">
+                <div class="form-group" style="margin-left: 100px">
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.IndustryCustomerAccountId, new { @class = "form-control", placeholder = "入账id" })
+                        @Html.ValidationMessageFor(m => m.IndustryCustomerAccountId)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 30px">
+                <div class="form-group" style="margin-left: 100px">
+                    <label class="col-sm-3 control-label" style="text-decoration: underline; color: #2300ff;" onclick="edit()">点击编辑具体车辆付款申请信息</label>
+                </div>
+            </div>
+            <div style="margin-bottom:165px;"></div>
+            <div class="form-group" style="margin-top:50px;margin-left:500px">
+                <button class="btn btn-info" type="button" id="btnPreview" onclick="previews()">预 览</button>
+                <button class="btn btn-info" type="button" id="btnCreatePay" style="margin-left:30px" onclick="payFiled()">生成付款申请</button>
+                <button class="btn btn-info" type="button" id="btnBack" style="margin-left:30px" onclick="btnBack()">关 闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/IndustryCustomerMessageEdit.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/IndustryCustomerMessageEdit.min.js" asp-append-version="true"></script>
+    </environment>
+}

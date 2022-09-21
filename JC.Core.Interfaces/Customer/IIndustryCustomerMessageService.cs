@@ -1,0 +1,106 @@
+﻿using JC.Core.Data.Entity.Customer;
+using JC.Core.Infrastructure;
+using JC.Core.Models;
+using JC.Core.Models.Customer;
+using JC.Core.Models.Filters;
+using JC.Core.Models.Filters.Customer;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JC.Core.Interfaces.Customer
+{
+    //行业客户信息接口
+    public interface IIndustryCustomerMessageService
+    {
+
+        /// <summary>
+        /// 行业客户信息分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<PagedResult<IndustryCustomerMessageIndexDto>> SearchAsync(IndustryCustomerMessageFilters filters);
+
+        /// <summary>
+        /// 根据客户全称查询客户信息
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        List<BasicInformationDto> FindAsync(IndustryCustomerMessageEditFilters filters);
+
+        /// <summary>
+        /// 根据客户全称查询全部付款信息数据
+        /// </summary>
+        /// <param name="costomerUnit">客户全称</param>
+        /// <param name="feeType">回款类型</param>
+        /// <returns></returns>
+        Task<IndustryCustomerMessageAllCarFiledDto> FindAllCar(string costomerUnit, string feeType);
+
+        /// <summary>
+        /// 根据客户全称以及车辆id查询所选车辆付款信息数据
+        /// </summary>
+        /// <param name="ids">所选车辆的id数组</param>
+        /// <param name="costomerUnit">客户全称</param>
+        /// <param name="feeType">回款类型</param>
+        /// <returns></returns>
+        Task<IndustryCustomerMessageAllCarFiledDto> FindSelectedCar(string ids, string costomerUnit, string feeType);
+
+        /// <summary>
+        /// 查看编辑车辆信息
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        IndustryCustomerMessageEditDto FindEditCar(IndustryCustomerMessageEditFilters filters);
+
+
+        /// <summary>
+        /// 查看付款申请车辆信息
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<List<IndustryCustomerMessageEditDto>> FindFiledCar(IndustryCustomerMessageEditFilters filters);
+
+
+        /// <summary>
+        /// 向数据库存储客户信息数组
+        /// </summary>
+        /// <param name="customerArray">前端车辆信息集合</param>
+        /// <returns></returns>
+        Task<bool> StorageCustomerArray(List<IndustryCustomerMessageEntity> customerArray);
+
+        /// <summary>
+        /// 下载付款申请单
+        /// </summary>
+        /// <param name="allArray">前端车辆信息数组</param>
+        /// <param name="costomerUnit">客户名称</param>
+        /// <param name="fileName">导出表格名称</param>
+        /// <param name="industryCustomerAccountId">入账id</param>
+        /// <returns></returns>
+        bool DownloadApplicationForm(List<IndustryCustomerMessageEntity> allArray, string costomerUnit, string fileName, string industryCustomerAccountId);
+
+        /// <summary>
+        /// 导出车辆明细
+        /// </summary>
+        /// <param name="costomerUnit">客户名称</param>
+        /// <param name="fileName">导出表格名称</param>
+        /// <returns></returns>
+        bool ExportCarExcal(string costomerUnit, string fileName);
+
+        /// <summary>
+        /// 查询该客户是否存在申请单
+        /// </summary>
+        /// <param name="costomerUnit">客户名称</param>
+        /// <returns></returns>
+        bool GetExistRequestList(string costomerUnit);
+
+        /// <summary>
+        /// 查看ID对应的客户名称
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        IndustryCustomerMessageEditDto getCostomerUnit(IndustryCustomerMessageEditFilters filters);
+
+    }
+}

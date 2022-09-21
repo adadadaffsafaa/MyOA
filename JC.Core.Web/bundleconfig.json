@@ -346,6 +346,66 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerMessageIndex.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/IndustryCustomerMessageIndex.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerMessage.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/IndustryCustomerMessage.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerMessageEdit.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/IndustryCustomerMessageEdit.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerMessageSelectType.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/IndustryCustomerMessageSelectType.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerRecordedIndex.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/IndustryCustomerRecordedIndex.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerRecordedSelect.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/IndustryCustomerRecordedSelect.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerRecordedEntry.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/IndustryCustomerRecordedEntry.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerRecordedEditFiled.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/IndustryCustomerRecordedEditFiled.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Finance/IndustryCustomerRecordedAuditIndex.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Finance/IndustryCustomerRecordedAuditIndex.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Finance/IndustryCustomerRecordedAuditBounced.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Finance/IndustryCustomerRecordedAuditBounced.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",

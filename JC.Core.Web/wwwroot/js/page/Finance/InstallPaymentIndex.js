@@ -515,7 +515,7 @@ $(document).ready(function () {
         frozen: true,
         url: '/InstallPayment/GetListWithPager',
         //排序如下：单位、车牌、车载号、安装日期、入账业务员、费用类型、入账金额、入账时间、入账方式、下次缴费时间
-        colNames: ['查看', '取消入账', '审核', '审核状态', '单位名称', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '下次缴费时间', '安装费', '隶属车队', '主键', '新装挂账表Id', '基础资料表Id', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '优惠金额', '市场费', '备注'],
+        colNames: ['查看', '取消入账', '审核', '审核状态', '单位名称', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '下次缴费时间', '安装费', '隶属车队', '主键', '新装挂账表Id', '基础资料表Id', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '优惠金额', '市场费', '备注', '入账id'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, frozen: true, sortable: false },
             { name: 'CancelEntry', index: 'CancelEntry', width: 80, frozen: true, sortable: false },
@@ -576,13 +576,15 @@ $(document).ready(function () {
             },
             { name: 'preferentialAmount', index: 'preferentialAmount', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('PreferentialAmount') },
             { name: 'marketFee', index: 'marketFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('MarketFee') },
-            { name: 'remarks', index: 'remarks', width: 300, hidden: common.fieldVisible('Remarks') }
+            { name: 'remarks', index: 'remarks', width: 300, hidden: common.fieldVisible('Remarks') },
+            { name: 'industryCustomerAccountId', index: 'industryCustomerAccountId', width: 100, hidden: true }
         ],
         gridComplete: function () {
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
             for (i = 0; i < allRowsInGrid.length; i++) {
                 var id = allRowsInGrid[i].id;
                 var checkStatus = allRowsInGrid[i].checkStatus;
+                var industryCustomerAccountId = allRowsInGrid[i].industryCustomerAccountId;
                 var select = "";
                 var check = "";
                 var cancelEntry = "";
@@ -599,7 +601,7 @@ $(document).ready(function () {
                 } else {
                     $("#table_list").setGridParam().hideCol("checkStatus");
                 }
-                if (checkStatus != "已审核") {
+                if (checkStatus != "已审核" && industryCustomerAccountId == "") {
                     cancelEntry = "<div style='text-align: center;'><a onclick=\"cancelEntry('" + id + "')\" style='color:#337ab7;'>取消入账</a></div>";
                 }
                 jQuery("#table_list").jqGrid('setRowData', id, { Select: select });
