@@ -896,6 +896,10 @@ namespace JC.Core.Services.AppServices
             {
                 query = query.Where(x => x.EntryType == filters.EntryType);
             }
+            if (filters.IndustryCustomerAccountId.IsNotBlank() && filters.IndustryCustomerAccountId != "undefined")
+            {
+                query = query.Where(x => x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId);
+            }
             if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 query = query.Where(x => x.EntryBusinessId != null && filters.BusinessIdArray.Contains(x.EntryBusinessId));

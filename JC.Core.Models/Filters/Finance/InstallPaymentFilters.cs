@@ -113,5 +113,10 @@ namespace JC.Core.Models.Filters
         /// 车载号数组
         /// </summary>
         public string[] TerminalIDArray { get; set; }
+
+        /// <summary>
+        /// 行业入账ID
+        /// </summary>
+        public string IndustryCustomerAccountId { get; set; }
     }
 }
