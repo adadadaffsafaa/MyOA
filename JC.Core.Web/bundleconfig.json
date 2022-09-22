@@ -364,9 +364,9 @@
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerMessageSelectType.min.js",
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerMessageTypeSelect.min.js",
     "inputFiles": [
-      "wwwroot/js/page/Customer/IndustryCustomerMessageSelectType.js"
+      "wwwroot/js/page/Customer/IndustryCustomerMessageTypeSelect.js"
     ]
   },
   {
