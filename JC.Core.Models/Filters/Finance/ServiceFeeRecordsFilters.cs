@@ -113,5 +113,10 @@ namespace JC.Core.Models.Filters
         ///…Û∫À◊¥Ã¨°æ“—…Û∫À°¢Œ¥…Û∫À°ø
         /// </summary>
         public string CheckStatus { get; set; }
+
+        /// <summary>
+        /// ––“µ»Î’ÀID
+        /// </summary>
+        public string IndustryCustomerAccountId { get; set; }
     }
 }

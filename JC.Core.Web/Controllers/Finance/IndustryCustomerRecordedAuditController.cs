@@ -1,5 +1,6 @@
 ﻿using JC.Core.Interfaces;
 using JC.Core.Interfaces.Finance;
+using JC.Core.Models.Customer;
 using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Customer;
 using JC.Core.Web.Filters;
@@ -50,6 +51,68 @@ namespace JC.Core.Web.Controllers.Finance
             @ViewBag.CancelAuditRight = cancelAuditRight;
             @ViewBag.BouncedRight = bouncedRight;
             return View();
+        }
+
+        /// <summary>
+        /// 新装列表页
+        /// </summary>
+        /// <returns></returns>
+        [Description("新装回款控制器--列表页")]
+        public IActionResult InstallPaymentPage(RecordEntryDto dto)
+        {
+            var userid = User.Identity.GetLoginUserId();
+            var Entry = _userService.HasRightAsync(userid, "/InstallPayment/Entry").Result;
+            @ViewBag.Entry = Entry;
+            var selectRight = _userService.HasRightAsync(userid, "/InstallPayment/Select").Result;
+            var editRight = _userService.HasRightAsync(userid, "/InstallPayment/Edit").Result;
+            var checkRight = _userService.HasRightAsync(userid, "/InstallPayment/Check").Result;
+            var cancelCheckRight = _userService.HasRightAsync(userid, "/InstallPayment/CancelCheck").Result;
+            var batchCheckRight = _userService.HasRightAsync(userid, "/InstallPayment/BatchCheck").Result;
+            var ImportExcel = _userService.HasRightAsync(userid, "/InstallPayment/ImportExcel").Result;
+            var batchCancelCheck = _userService.HasRightAsync(userid, "/InstallPayment/BatchCancelCheck").Result;
+            var deleteRight = _userService.HasRightAsync(userid, "/InstallPayment/Delete").Result;
+            var batchEdit = _userService.HasRightAsync(userid, "/InstallPayment/BatchEdit").Result;
+            var batchMarketFee = _userService.HasRightAsync(userid, "/InstallPayment/BatchMarketFee").Result;
+            @ViewBag.SelectRight = selectRight;
+            @ViewBag.EditRight = editRight;
+            @ViewBag.CheckRight = checkRight;
+            @ViewBag.CancelCheckRight = cancelCheckRight;
+            @ViewBag.BatchCheckRight = batchCheckRight;
+            @ViewBag.ImportExcel = ImportExcel;
+            @ViewBag.BatchCancelCheck = batchCancelCheck;
+            @ViewBag.DeleteRight = deleteRight;
+            @ViewBag.BatchEdit = batchEdit;
+            @ViewBag.BatchMarketFee = batchMarketFee;
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 服务费列表页
+        /// </summary>
+        /// <returns></returns>
+        [Description("服务费收款记录控制器--列表页")]
+        public IActionResult ServiceFeeRecordsPage(RecordEntryDto dto)
+        {
+            var userid = User.Identity.GetLoginUserId();
+            var selectRight = _userService.HasRightAsync(userid, "/ServiceFeeRecords/Select").Result;
+            var batchRight = _userService.HasRightAsync(userid, "/BatchMarketFee/Batch").Result;
+            var checkRight = _userService.HasRightAsync(userid, "/ServiceFeeRecords/Check").Result;
+            var cancelCheckRight = _userService.HasRightAsync(userid, "/ServiceFeeRecords/CancelCheck").Result;
+            var batchCheckRight = _userService.HasRightAsync(userid, "/ServiceFeeRecords/BatchCheck").Result;
+            var ImportExcel = _userService.HasRightAsync(userid, "/ServiceFeeRecords/ImportExcel").Result;
+            var cancelEntry = _userService.HasRightAsync(userid, "/ServiceFeeRecords/CancelEntry").Result;
+            var batchCancelCheck = _userService.HasRightAsync(userid, "/ServiceFeeRecords/BatchCancelCheck").Result;
+            var batchEdit = _userService.HasRightAsync(userid, "/ServiceFeeRecords/BatchEdit").Result;
+            @ViewBag.CancelEntry = cancelEntry;
+            @ViewBag.SelectRight = selectRight;
+            @ViewBag.BatchRight = batchRight;
+            @ViewBag.CheckRight = checkRight;
+            @ViewBag.CancelCheckRight = cancelCheckRight;
+            @ViewBag.BatchCheckRight = batchCheckRight;
+            @ViewBag.ImportExcel = ImportExcel;
+            @ViewBag.BatchCancelCheck = batchCancelCheck;
+            @ViewBag.BatchEdit = batchEdit;
+            return View(dto);
         }
 
         /// <summary>

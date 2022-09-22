@@ -1115,6 +1115,10 @@ namespace JC.Core.Services.AppServices
             {
                 query = query.Where(x => x.EntryDate.Value <= filters.EndEntryDate);
             }
+            if (filters.IndustryCustomerAccountId.IsNotBlank() && filters.IndustryCustomerAccountId != "undefined")
+            {
+                query = query.Where(x => x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId);
+            }
             if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));

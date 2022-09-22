@@ -97,6 +97,50 @@ function auditModel(id, costomerUnit) {
     }
 }
 
+//回款查询
+function selectModel(id) {
+    var model = jQuery("#table_list").jqGrid('getRowData', id);
+    var feeType = model.feeType;
+    var costomerUnit = model.costomerUnit;
+    var carCount = model.carCount;
+    var industryCustomerAccountId = model.industryCustomerAccountId;
+        if (feeType != "服务费") {
+            if (id != null) {
+                parent.layer.open({
+                    title: "回款查询",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/IndustryCustomerRecordedAudit/InstallPaymentPage?Id=' + industryCustomerAccountId + '&carSum=' + carCount + '&costomerUnit=' + costomerUnit],
+                    area: ['90%', '95%'],
+                    closeBtn: 1,
+                    end: function () {
+                        $("#table_list").trigger("reloadGrid");
+                    },
+                });
+            } else {
+                parent.layer.alert("请选择要查看的数据");
+            }
+        } else {
+            if (id != null) {
+                parent.layer.open({
+                    title: "回款查询",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/IndustryCustomerRecordedAudit/ServiceFeeRecordsPage?Id=' + industryCustomerAccountId + '&carSum=' + carCount + '&costomerUnit=' + costomerUnit],
+                    area: ['90%', '95%'],
+                    closeBtn: 1,
+                    end: function () {
+                        $("#table_list").trigger("reloadGrid");
+                    },
+                });
+            } else {
+                parent.layer.alert("请选择要查看的数据");
+            }
+        }
+}
+
 //取消审核操作
 function cancelAuditModel(id,costomerUnit) {
     var cancelAuditId = id;
@@ -138,9 +182,9 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/IndustryCustomerRecordedAudit/GetListWithPager',
-        colNames: ['操作', '审核状态', '客户全称', '客户类型','回款类型', '入账车辆总数', '入账总金额（元）', '入账业务员','入账时间','入账方式', "审核状态备注"],
+        colNames: ['操作', '审核状态', '客户全称', '客户类型','回款类型', '入账车辆总数', '入账总金额（元）', '入账业务员','入账时间','入账方式', "审核状态备注", '行业入账ID'],
         colModel: [
-            { name: 'All', index: 'All', width: 120, frozen: false, sortable: false },
+            { name: 'All', index: 'All', width: 200, frozen: false, sortable: false },
             { name: 'auditState', index: 'auditState', width: 130, hidden: common.fieldVisible('AuditState') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 300, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'costomerType', index: 'costomerType', width: 300, hidden: common.fieldVisible('CostomerType') },
@@ -158,6 +202,7 @@ $(document).ready(function () {
             },
             { name: 'entryType', index: 'entryType', width: 100, hidden: common.fieldVisible('EntryType') },
             { name: 'auditStateRemarks', index: 'auditStateRemarks', width: 300, hidden: common.fieldVisible('AuditStateRemarks') },
+            { name: 'industryCustomerAccountId', index: 'industryCustomerAccountId', width: 180, hidden: true },
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
@@ -178,6 +223,7 @@ $(document).ready(function () {
                     all += "<a onclick=\"auditModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7; margin-left:7px'>审核</a>";
                 }
                 else {
+                    all += "<a onclick=\"selectModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7;margin-left:15px'>回款查询</a>";
                     all += "<a onclick=\"cancelAuditModel('" + id + "','" + costomerUnit + "')\" style='color:#ed5565;margin-left:15px'>取消审核</a>";
                 }
                 if (auditState == "已入账,未审核") {
