@@ -104,5 +104,11 @@ namespace JC.Core.Data.Entity.Customer
         /// </summary>
         [Description("所属业务员id")]
         public string BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 行业入账ID
+        /// </summary>
+        [Description("行业入账Id")]
+        public string IndustryCustomerAccountId { get; set; }
     }
 }

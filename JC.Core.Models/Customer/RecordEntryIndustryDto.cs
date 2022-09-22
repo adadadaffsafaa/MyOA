@@ -69,5 +69,16 @@ namespace JC.Core.Models.Customer
         [Display(Name = "所属业务员id")]
         public String BelongingBusinessId { get; set; }
 
+        /// <summary>c
+        /// 行业入账ID
+        /// </summary>
+        [Display(Name = "行业入账id")]
+        public string IndustryCustomerAccountId { get; set; }
+
+        /// <summary>
+        /// 入账时间
+        /// </summary>
+        [Display(Name = "入账时间")]
+        public DateTime? EntryDate { get; set; }
     }
 }

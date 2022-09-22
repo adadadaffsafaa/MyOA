@@ -96,7 +96,7 @@ $("#Iselect").click(function () {
 });
 
 $("#Pselect").click(function () {
-    $("#CarType").val("个人货车");
+    $("#CarType").val("个人车辆");
     let carType = $("#CarType").val();
     $("#demo").hide();
     $('.text input').val('');//清空输入框的值
@@ -188,7 +188,7 @@ function filter(url, Iselectbol, Pselectbol) {
             autoScroll: false,
             frozen: true,
             url: url,
-            colNames: ['客户全称', '客户类型', '回款类型', '车辆总数', '入账车辆总数', '入账总金额', '入账业务员', '入账金额', '车牌号', '车载号', '入账时间', '入账方式'],
+            colNames: ['客户全称', '客户类型', '回款类型', '车辆总数', '入账车辆总数', '入账总金额', '入账时间','入账业务员', '入账金额', '车牌号', '车载号', '入账时间', '入账方式'],
             colModel: [
                 { name: 'costomerUnit', index: 'costomerUnit', width: 310, hidden: common.fieldVisible('CostomerUnit') },
                 { name: 'customerType', index: 'customerType', width: 180, hidden: common.fieldVisible('CustomerType') },
@@ -196,11 +196,28 @@ function filter(url, Iselectbol, Pselectbol) {
                 { name: 'carSum', index: 'carSum', width: 180, hidden: common.fieldVisible('CarSum'), hidden: Iselectbol },
                 { name: 'entryCarNum', index: 'entryCarNum', width: 180, hidden: common.fieldVisible('EntryCarNum'), hidden: Iselectbol },
                 { name: 'entryAmounts', index: 'entryAmounts', width: 180, hidden: common.fieldVisible('EntryAmounts'), hidden: Iselectbol },
+                {
+                    name: 'entryDate',
+                    index: 'entryDate',
+                    width: 100,
+                    formatter: "date",
+                    formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                    hidden: common.fieldVisible('EntryDate'),
+                    hidden: Iselectbol
+                },
                 { name: 'entryBusiness', index: 'entryBusiness', width: 180, hidden: common.fieldVisible('EntryBusiness') },
                 { name: 'entryAmount', index: 'entryAmount', width: 180, hidden: common.fieldVisible('EntryAmount'), hidden: Pselectbol },
                 { name: 'carNum', index: 'carNum', width: 180, hidden: common.fieldVisible('CarNum'), hidden: Pselectbol },
                 { name: 'terminalID', index: 'terminalID', width: 180, hidden: common.fieldVisible('TerminalID'), hidden: Pselectbol },
-                { name: 'entryDate', index: 'entryDate', width: 180, hidden: common.fieldVisible('EntryDate'), hidden: Pselectbol },
+                {
+                    name: 'entryDate',
+                    index: 'entryDate',
+                    width: 100,
+                    formatter: "date",
+                    formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                    hidden: common.fieldVisible('EntryDate'),
+                    hidden: Pselectbol
+                },
                 { name: 'entryType', index: 'entryType', width: 180, hidden: common.fieldVisible('EntryType'), hidden: Pselectbol },
             ],
             subGrid: Pselectbol, // (1)开启子表格支持
@@ -230,9 +247,30 @@ function filter(url, Iselectbol, Pselectbol) {
                         { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
                         { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 80, hidden: common.fieldVisible('SelfMadeNumber') },
                         { name: 'terminalID', index: 'terminalID', width: 170, hidden: common.fieldVisible('TerminalID') },
-                        { name: 'receivablesTime', index: 'receivablesTime', width: 150, hidden: common.fieldVisible('ReceivablesTime') },
-                        { name: 'entryDate', index: 'entryDate', width: 150, hidden: common.fieldVisible('EntryDate') },
-                        { name: 'nextTimePayDate', index: 'nextTimePayDate', width: 150, hidden: common.fieldVisible('NextTimePayDate') },
+                        {
+                            name: 'receivablesTime',
+                            index: 'receivablesTime',
+                            width: 100,
+                            formatter: "date",
+                            formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                            hidden: common.fieldVisible('ReceivablesTime')
+                        },
+                        {
+                            name: 'entryDate',
+                            index: 'entryDate',
+                            width: 100,
+                            formatter: "date",
+                            formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                            hidden: common.fieldVisible('EntryDate')
+                        },
+                        {
+                            name: 'nextTimePayDate',
+                            index: 'nextTimePayDate',
+                            width: 100,
+                            formatter: "date",
+                            formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                            hidden: common.fieldVisible('NextTimePayDate')
+                        },
                         { name: 'entryBusiness', index: 'entryBusiness', width: 100, hidden: common.fieldVisible('EntryBusiness') },
                         { name: 'entryType', index: 'entryType', width: 100, hidden: common.fieldVisible('EntryType') },
                         { name: 'entryAmount', index: 'entryAmount', width: 100, hidden: common.fieldVisible('EntryAmount') },

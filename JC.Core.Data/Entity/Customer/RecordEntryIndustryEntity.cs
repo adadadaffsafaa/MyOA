@@ -22,6 +22,12 @@ namespace JC.Core.Data.Entity.Customer
         public DateTime CreateDateTime { get; set; } = DateTime.Now;
 
         /// <summary>
+        /// 更新日期
+        /// </summary>
+        [Description("更新日期")]
+        public DateTime? UpdateTime { get; set; }
+
+        /// <summary>
         /// 客户全称
         /// </summary>
         [Description("客户全称")]
@@ -68,5 +74,17 @@ namespace JC.Core.Data.Entity.Customer
         /// </summary>
         [Description("所属业务员id")]
         public string BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 行业入账id
+        /// </summary>
+        [Description("行业入账id")]
+        public string IndustryCustomerAccountId { get; set; }
+
+        /// <summary>
+        /// 入账时间
+        /// </summary>
+        [Description("入账时间")]
+        public DateTime? EntryDate { get; set; }
     }
 }
