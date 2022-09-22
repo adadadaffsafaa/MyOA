@@ -48,6 +48,9 @@ function edit() {
     } else if (money < 0) {
         layer.msg("应收金额不能小于0");
         return false;
+    } else if ((money.toString()).indexOf(".") != -1 && money.toString().split('.')[1].length > 2) { //判断金额里是否有小数部分，如果有就判断小数部门是否超过三位
+        layer.msg("应收金额不能为三位小数");
+        return false;
     }
 
     var BusinessContacts = $("#BusinessContacts").val();
@@ -494,6 +497,9 @@ function previews() {
     } else if (allMoney < 0) {
         layer.msg("应收金额不能小于0");
         return false;
+    } else if ((allMoney.toString()).indexOf(".") != -1 && allMoney.toString().split('.')[1].length > 2) { //判断金额里是否有小数部分，如果有就判断小数部门是否超过三位
+        layer.msg("应收金额不能为三位小数");
+        return false;
     } else {
         //当数组为空时,调用后端接口将所选车辆的信息查出
         if (arrayIndustryCarRecorded==null) {
@@ -573,6 +579,9 @@ function payFiled() {
         return false;
     } else if (allMoney < 0) {
         layer.msg("应收金额不能小于0");
+        return false;
+    } else if ((allMoney.toString()).indexOf(".") != -1 && allMoney.toString().split('.')[1].length > 2) { //判断金额里是否有小数部分，如果有就判断小数部门是否超过三位
+        layer.msg("应收金额不能为三位小数");
         return false;
     } else {
         //当数组为空时,调用后端接口将所选车辆的信息查出

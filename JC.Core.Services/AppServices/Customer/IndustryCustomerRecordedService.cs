@@ -367,7 +367,7 @@ namespace JC.Core.Services.AppServices.Customer
                 if (filters.Money != 0 && filters.CarCount != 0)
                 {
                     //应收金额除于总车辆得到平均每辆车的金额
-                    averageMoeny = filters.Money / filters.CarCount;
+                    averageMoeny = filters.Money / Convert.ToDecimal(filters.CarCount);
                 }
 
 
@@ -377,7 +377,16 @@ namespace JC.Core.Services.AppServices.Customer
                     averageMoeny = Convert.ToDecimal(averageMoeny + ".0");
                 }
                 averageMoeny = averageMoeny < 0 ? 0 : averageMoeny;
-                averageMoeny = Math.Round(Convert.ToDecimal(averageMoeny), 2, MidpointRounding.AwayFromZero);
+                /*averageMoeny = Math.Round(Convert.ToDecimal(averageMoeny), 2, MidpointRounding.AwayFromZero);*//*
+                //将平均后的金额*100，再转为字符串为了保留两包小数不四舍五入
+                var averageMoenyString = (averageMoeny * 100).ToString();
+
+                //将小数点后面的字符去掉，这样就可以去掉两位小数后面的数字
+                averageMoenyString = averageMoenyString.Substring(0, averageMoenyString.LastIndexOf("."));
+
+                //再将字符串转为为Decimal类型并除于100得到我们最终想要的保留两位小数
+                averageMoeny = Convert.ToDecimal(averageMoenyString) / 100;*/
+                averageMoeny = Math.Floor(averageMoeny);
 
                 //判断当前客户下的车辆是安装费还是服务费
                 if (filters.FeeType == "服务费")
@@ -407,9 +416,9 @@ namespace JC.Core.Services.AppServices.Customer
                 ServiceBeginTime = x.ServiceBeginTime,
                 ServiceEndTime = x.ServiceEndTime,
                 Month = x.Month,
-                InstallFee = installFee == 0 ? x.InstallFee: installFee,
-                ServiceFee = serviceFee == 0 ? x.ServiceFee : serviceFee,
-                Money = averageMoeny == 0 ? x.Money : averageMoeny,
+                InstallFee = x.InstallFee,
+                ServiceFee =  x.ServiceFee,
+                Money = x.Money,
                 Remarks = x.Remarks,
                 FeeType = x.FeeType,
                 /*ReceivablesMoney = filters.Money,*/
@@ -432,10 +441,33 @@ namespace JC.Core.Services.AppServices.Customer
                 FirstSignerId = x.FirstSignerId,
             }).ToList();
 
+            //统计数量，用来判断当前是否为最后一个集合
+            int num = 0;
             //求出平均每辆车的金额后剩下的余数
             var balanceMoeny = Convert.ToDecimal(filters.Money) - ((queryIndustryCustomerMessage.Count()) * averageMoeny);
 
-            //当余数不为零并且输入的金额跟数据库里的金额总和不相等时
+            //循环给金额赋值
+            foreach (var item in queryList)
+            {
+                num++;
+                //当余数不为零并且是最后一个集合是将余数加到金额上
+                if (num== queryList.Count && balanceMoeny > 0)
+                {
+                    item.Money = averageMoeny == 0 ? item.Money : averageMoeny + balanceMoeny;
+                    item.ServiceFee = serviceFee == 0 ? item.ServiceFee : serviceFee + balanceMoeny;
+                    item.InstallFee = installFee == 0 ? item.InstallFee : installFee + balanceMoeny;
+                }
+                else
+                {
+                    item.Money = averageMoeny == 0 ? item.Money : averageMoeny;
+                    item.ServiceFee = serviceFee == 0 ? item.ServiceFee : serviceFee;
+                    item.InstallFee = installFee == 0 ? item.InstallFee : installFee;
+                }
+
+                
+            }
+
+            /*//当余数不为零并且输入的金额跟数据库里的金额总和不相等时
             if (balanceMoeny > 0 && filters.Money != moner)
             {
                 //取到集合的最后一个元素
@@ -457,7 +489,7 @@ namespace JC.Core.Services.AppServices.Customer
 
                 //将重新赋值的最后一个元素添加到集合里
                 queryList.Add(lastInt);
-            }
+            }*/
             return queryList;
         }
 
