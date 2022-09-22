@@ -340,6 +340,22 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryServiceFee.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/Customer/IndustryServiceFee.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryInstallFee.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/Customer/IndustryInstallFee.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Customer/RecordEntryIndex.min.js",
     "inputFiles": [
       "wwwroot/js/page/Customer/RecordEntryIndex.js"
