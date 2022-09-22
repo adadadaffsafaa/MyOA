@@ -472,7 +472,18 @@ namespace JC.Core.Services.AppServices.Customer
                 averageMoeny = Convert.ToDecimal(averageMoeny + ".0");
             }*/
             averageMoeny = averageMoeny < 0 ? 0 : averageMoeny;
-            averageMoeny = Math.Round(Convert.ToDecimal(averageMoeny), 2, MidpointRounding.AwayFromZero);
+            /*averageMoeny = Math.Round(Convert.ToDecimal(averageMoeny), 2, MidpointRounding.AwayFromZero);*/
+
+            /*//将平均后的金额*100，再转为字符串为了保留两包小数不四舍五入
+            var averageMoenyString = (averageMoeny * 100).ToString();
+            //将小数点后面的字符去掉，这样就可以去掉两位小数后面的数字
+            if (averageMoenyString.IndexOf(".") != -1) {
+                averageMoenyString = averageMoenyString.Substring(0, averageMoenyString.LastIndexOf("."));
+            }
+            //再将字符串转为为Decimal类型并除于100得到我们最终想要的保留两位小数
+            averageMoeny = Convert.ToDecimal(averageMoenyString) / 100;*/
+
+            averageMoeny = Math.Floor(averageMoeny);
 
             //初始化安装费跟服务费
             decimal? serviceFee = 0.00m;

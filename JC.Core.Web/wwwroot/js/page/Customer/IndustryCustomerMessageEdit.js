@@ -47,6 +47,9 @@ function edit() {
     } else if (money < 0) {
         layer.msg("应收金额不能小于0");
         return false;
+    } else if ((money.toString()).indexOf(".")!=-1 && money.toString().split('.')[1].length>2) { //判断金额里是否有小数部分，如果有就判断小数部门是否超过三位
+        layer.msg("应收金额不能为三位小数");
+        return false;
     }
 
     var BusinessContacts = $("#BusinessContacts").val();
@@ -97,19 +100,59 @@ function edit() {
                         //数组里的金额总和与输入的金额不匹配时这时候需要对数组里的金额进行修改
                         if (Money != money) {
                             //对金额保留两位小数（不进行四舍五入）
-                            var allMoney = ((money / carCount) * 100) / 100;
+                            var averageMoeny = parseInt(money / carCount);
+                           
                             arrayIndustryCarMessage.forEach(function (a) {
-                                a.Money = allMoney;
+                                a.Money = averageMoeny;
                                 //判断当前的回款的类型来分别赋值
                                 if (feeType == "服务费") {
-                                    a.ServiceFee = allMoney;
+                                    a.ServiceFee = averageMoeny;
                                     a.InstallFee = 0;
                                 } else {
                                     a.ServiceFee = 0;
-                                    a.InstallFee = allMoney;
+                                    a.InstallFee = averageMoeny;
                                 }
                                 a.ReceivablesMoney = money;
                             });
+
+                            //车辆数
+                            var sum = arrayIndustryCarMessage.length;
+
+                            //求出平均每辆车的金额后剩下的余数(这里toFixed转为字符串保留小数，再转为Number是为了防止js计算精度丢失的问题)
+                            /*var balanceMoeny = Number((money - (sum * averageMoeny)).toFixed(3));*/
+
+                            //求出整数部分的余数
+                            var balanceMoeny = parseInt(money % carCount);
+
+                            //初始化小数部分的余数
+                            var decimalMoeny = 0.00;
+
+                            //将金额转为字符串，为了将小数部分分割出来
+                            var moenyString = money.toString();
+
+                            //金额里面存在小数部门时才进行分割获取小数部分
+                            if(moenyString.indexOf(".")!=-1){
+                                //获取小数点在字符串中的位置
+                                var index = money.toString().indexOf(".");
+
+                                //拿到小数点后面的字符串
+                                var result = moenyString.substr(index + 1, moenyString.length);
+
+                                //在字符串前面加上0.，再转化为小数，最后赋值给小数部分的余数变量
+                                decimalMoeny = Number("0." + result);
+                            }
+
+                            if (balanceMoeny > 0 || decimalMoeny>0) {
+                                //余数不为零时给数组最后一条数据的金额重新赋值
+                                if (arrayIndustryCarMessage[sum - 1].FeeType = "服务费") {
+                                    arrayIndustryCarMessage[sum - 1].ServiceFee = averageMoeny + balanceMoeny + decimalMoeny;
+                                } else {
+                                    arrayIndustryCarMessage[sum - 1].InstallFee = averageMoeny + balanceMoeny + decimalMoeny;
+                                }
+
+
+                                arrayIndustryCarMessage[sum - 1].Money = averageMoeny + balanceMoeny + decimalMoeny;
+                            }
                         }
                     }
                     //只有第一次进入生成付款单页面时才去生成新的数组
@@ -134,7 +177,9 @@ function edit() {
                     arrayIndustryCarMessage.forEach(function (a) {
                          Money = Money + parseFloat(a.Money);
                          carNum = a.CarNum + "," + carNum;
-                     });
+                    });
+                    //将金额只保留两位小数
+                    Money = Number((parseInt(Money * 100) / 100).toFixed(2));
                     $("#Money").val(Money);
                     $("#CarCount").val(arrayIndustryCarMessage.length);
                     $("#SelectedCarMessage").val(carNum);
@@ -526,7 +571,10 @@ function previews() {
     } else if (allMoney < 0) {
         layer.msg("应收金额不能小于0");
         return false;
-    } else {
+    } else if ((allMoney.toString()).indexOf(".") != -1 && allMoney.toString().split('.')[1].length > 2) { //判断金额里是否有小数部分，如果有就判断小数部门是否超过三位
+        layer.msg("应收金额不能为三位小数");
+        return false;
+    }else {
         //当数组为空时,调用后端接口将所选车辆的信息查出
         if (arrayIndustryCarMessage==null) {
             arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray);
@@ -622,7 +670,10 @@ function payFiled() {
     } else if (allMoney < 0) {
         layer.msg("应收金额不能小于0");
         return false;
-    } else {
+    } else if ((allMoney.toString()).indexOf(".") != -1 && allMoney.toString().split('.')[1].length > 2) { //判断金额里是否有小数部分，如果有就判断小数部门是否超过三位
+        layer.msg("应收金额不能为三位小数");
+        return false;
+    }else {
         //当数组为空时,调用后端接口将所选车辆的信息查出
         if (arrayIndustryCarMessage == null) {
             arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray);
