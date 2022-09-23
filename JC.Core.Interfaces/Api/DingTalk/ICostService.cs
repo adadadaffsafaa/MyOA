@@ -4,6 +4,6 @@ namespace JC.Core.Interfaces.Api.DingTalk
 {
     public interface ICostService
     {
-        Task<string> GetEntryBusinessArrears(string entryBusinessId);
+        Task<string> GetEntryBusinessArrears(string entryBusinessId, string[] entryBusinessIdArray);
     }
 }
