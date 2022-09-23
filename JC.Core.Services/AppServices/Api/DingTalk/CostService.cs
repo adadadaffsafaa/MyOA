@@ -58,17 +58,38 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
             //从新装挂账表找中获取入账业务员为本人或本组且未回款的数据。
             var query = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState == "未回款").ToListAsync();
 
+            //获取基础资料内的行业车
+            var queryIndustry = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车").ToListAsync();
+
             if (entryBusinessIdArray != null && !entryBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 query = query.Where(x => x.EntryBusinessId != null && entryBusinessIdArray.Contains(x.EntryBusinessId)).ToList();
+                queryIndustry = queryIndustry.Where(x => x.EntryBusinessId != null && entryBusinessIdArray.Contains(x.EntryBusinessId)).ToList();
             }
             else if (entryBusinessId != null)
             {
                 query = query.Where(x => !x.IsDeleted && x.EntryBusinessId == entryBusinessId && x.PaymentState == "未回款").ToList();
+                queryIndustry = queryIndustry.Where(x => x.EntryBusinessId == entryBusinessId).ToList();
             }
             else
             {
                 query = null;
+                queryIndustry = null;
+                JObject objec = new JObject();
+                objec["carNumberWithinThreeMonths"] = Convert.ToInt32(carNumberWithinThreeMonths);
+                objec["carNumberThreeMonthsAgo"] = Convert.ToInt32(carNumberThreeMonthsAgo);
+                objec["customerNumberThisMonth"] = Convert.ToInt32(customerNumberThisMonth);
+                objec["customerNumberAfterThreeMonths"] = Convert.ToInt32(customerNumberAfterThreeMonths);
+                objec["expireCustomerNumber"] = Convert.ToInt32(expireCustomerNumber);
+                objec["totalInsatllFeeWithinThreeMonths"] = Convert.ToString(totalInsatllFeeWithinThreeMonths);
+                objec["totalInsatllFeeThreeMonthsAgo"] = Convert.ToString(totalInsatllFeeThreeMonthsAgo);
+                objec["totalServiceFreeCurrentMoths"] = Convert.ToString(totalServiceFreeCurrentMoths);
+                objec["totalServiceFreeAfterThreeMonths"] = Convert.ToString(totalServiceFreeAfterThreeMonths);
+                objec["totalServiceFreeExpire"] = Convert.ToString(totalServiceFreeExpire);
+                objec["totalExpireCost"] = Convert.ToString(totalExpireCost);
+                objec["paymentCollectedThreeMonths"] = Convert.ToString(paymentCollectedThreeMonths);
+
+                return objec.ToString();
             }
 
             //获取需要的时间，从上到下分别是，当前时间，当前时间减少三个月，当前时间当前月份的第一天，当前月份的最后一填，当前时间的后第三个月
@@ -83,22 +104,6 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
             carNumberThreeMonthsAgo = query.Where(x => Convert.ToDateTime(x.InstallDate) <= Convert.ToDateTime(endDate)).Count();
             totalInsatllFeeWithinThreeMonths = query.Where(x => Convert.ToDateTime(x.InstallDate) <= Convert.ToDateTime(startDate) && Convert.ToDateTime(x.InstallDate) >= Convert.ToDateTime(endDate)).Sum(x => x.InstallFee);
             totalInsatllFeeThreeMonthsAgo = query.Where(x => Convert.ToDateTime(x.InstallDate) <= Convert.ToDateTime(endDate)).Sum(x => x.InstallFee);
-
-            //获取基础资料内的行业车
-            var queryIndustry = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车").ToListAsync();
-
-            if (entryBusinessIdArray != null && !entryBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                queryIndustry = queryIndustry.Where(x => x.EntryBusinessId != null && entryBusinessIdArray.Contains(x.EntryBusinessId)).ToList();
-            }
-            else if (entryBusinessId != null)
-            {
-                queryIndustry = queryIndustry.Where(x => x.EntryBusinessId == entryBusinessId ).ToList();
-            }
-            else
-            {
-                queryIndustry = null;
-            }
 
             customerNumberThisMonth = queryIndustry.Where(x => Convert.ToDateTime(x.NextTimePayDate) <= Convert.ToDateTime(currentMonthEndDate) && Convert.ToDateTime(x.NextTimePayDate) >= Convert.ToDateTime(currentMonthStartDate)).GroupBy(x => x.CostomerUnit).Count();
             customerNumberAfterThreeMonths = queryIndustry.Where(x => Convert.ToDateTime(x.NextTimePayDate) <= Convert.ToDateTime(afterThreeMonthsDate) && Convert.ToDateTime(x.NextTimePayDate) >= Convert.ToDateTime(startDate)).GroupBy(x => x.CostomerUnit).Count();
