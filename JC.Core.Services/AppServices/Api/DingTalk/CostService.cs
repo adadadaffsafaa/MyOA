@@ -30,7 +30,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
             _serviceFeeBatchPaymentService = serviceFeeBatchPaymentService;
         }
 
-        public async Task<string> GetEntryBusinessArrears(string entryBusinessId)
+        /// <summary>
+        /// 获取当前入账业务员未回的所有款
+        /// </summary>
+        /// <param name="entryBusinessId"></param>
+        /// <param name="entryBusinessIdArray"></param>
+        /// <returns></returns>
+        public async Task<string> GetEntryBusinessArrears(string entryBusinessId, string[] entryBusinessIdArray)
         {
             decimal? totalExpireCost = 0; //总欠款
             int carNumberWithinThreeMonths = 0; //近三月未回安装费的车辆数
@@ -49,20 +55,50 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
 
             decimal paymentCollectedThreeMonths = 0; //当月已回款金额
 
-            var query = await _context.InstallAccount.Where(x => !x.IsDeleted && x.EntryBusinessId == entryBusinessId && x.PaymentState == "未回款").ToListAsync();
+            //从新装挂账表找中获取入账业务员为本人或本组且未回款的数据。
+            var query = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState == "未回款").ToListAsync();
 
+            if (entryBusinessIdArray != null && !entryBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => x.EntryBusinessId != null && entryBusinessIdArray.Contains(x.EntryBusinessId)).ToList();
+            }
+            else if (entryBusinessId != null)
+            {
+                query = query.Where(x => !x.IsDeleted && x.EntryBusinessId == entryBusinessId && x.PaymentState == "未回款").ToList();
+            }
+            else
+            {
+                query = null;
+            }
+
+            //获取需要的时间，从上到下分别是，当前时间，当前时间减少三个月，当前时间当前月份的第一天，当前月份的最后一填，当前时间的后第三个月
             var startDate = DateTime.Now.ToString("yyyy-MM-dd");
             var endDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")).AddMonths(-3).ToShortDateString();
             var currentMonthStartDate = DateTime.Now.ToString("yyyy-MM-01");
             var currentMonthEndDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-01")).AddMonths(1).AddDays(-1).ToShortDateString();
             var afterThreeMonthsDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")).AddMonths(3).ToShortDateString();
 
+            //安装时间小于当前时间，且大于当前时间减少三个月并且未回款的车。
             carNumberWithinThreeMonths = query.Where(x => Convert.ToDateTime(x.InstallDate) <= Convert.ToDateTime(startDate) && Convert.ToDateTime(x.InstallDate) >= Convert.ToDateTime(endDate)).Count();
             carNumberThreeMonthsAgo = query.Where(x => Convert.ToDateTime(x.InstallDate) <= Convert.ToDateTime(endDate)).Count();
             totalInsatllFeeWithinThreeMonths = query.Where(x => Convert.ToDateTime(x.InstallDate) <= Convert.ToDateTime(startDate) && Convert.ToDateTime(x.InstallDate) >= Convert.ToDateTime(endDate)).Sum(x => x.InstallFee);
             totalInsatllFeeThreeMonthsAgo = query.Where(x => Convert.ToDateTime(x.InstallDate) <= Convert.ToDateTime(endDate)).Sum(x => x.InstallFee);
 
-            var queryIndustry = await _context.BasicInformation.Where(x => !x.IsDeleted && x.EntryBusinessId == entryBusinessId && x.CarType == "行业车").ToListAsync();
+            //获取基础资料内的行业车
+            var queryIndustry = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车").ToListAsync();
+
+            if (entryBusinessIdArray != null && !entryBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                queryIndustry = queryIndustry.Where(x => x.EntryBusinessId != null && entryBusinessIdArray.Contains(x.EntryBusinessId)).ToList();
+            }
+            else if (entryBusinessId != null)
+            {
+                queryIndustry = queryIndustry.Where(x => x.EntryBusinessId == entryBusinessId ).ToList();
+            }
+            else
+            {
+                queryIndustry = null;
+            }
 
             customerNumberThisMonth = queryIndustry.Where(x => Convert.ToDateTime(x.NextTimePayDate) <= Convert.ToDateTime(currentMonthEndDate) && Convert.ToDateTime(x.NextTimePayDate) >= Convert.ToDateTime(currentMonthStartDate)).GroupBy(x => x.CostomerUnit).Count();
             customerNumberAfterThreeMonths = queryIndustry.Where(x => Convert.ToDateTime(x.NextTimePayDate) <= Convert.ToDateTime(afterThreeMonthsDate) && Convert.ToDateTime(x.NextTimePayDate) >= Convert.ToDateTime(startDate)).GroupBy(x => x.CostomerUnit).Count();
@@ -92,7 +128,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
             return obj.ToString();
         }
 
-
+        /// <summary>
+        /// 获取名下当月客户回款金额
+        /// </summary>
+        /// <param name="entryBusinessId"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <returns></returns>
         private async Task<decimal> GetPaymentCollected(string entryBusinessId , string startDate , string endDate) {
 
             var query_InstallPayment = from i in _context.InstallPayment
