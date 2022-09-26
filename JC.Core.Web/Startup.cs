@@ -112,10 +112,10 @@ namespace JC.Core.Web
             {
                 options.AddPolicy("any", builder =>
                 {
-                    builder.AllowAnyOrigin(); //允许任何来源的主机访问
+                    builder.AllowAnyOrigin() //允许任何来源的主机访问
                     //builder.WithOrigins(Appsettings.app(new string[] { "Startup", "Cors", "IPs" }).Split(',')) //允许http://localhost:8080的主机访问
-                    //AllowAnyMethod()
-                    //.AllowAnyHeader()
+                    //.AllowAnyMethod()
+                    .AllowAnyHeader(); //允许任何来源的header访问
                     //.AllowCredentials();//指定处理cookie
                 });
             });
