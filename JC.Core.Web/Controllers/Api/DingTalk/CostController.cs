@@ -3,13 +3,9 @@ using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
-using JC.Core.Infrastructure.Utilities;
-using log4net;
-using JC.Core.Data;
 using JC.Core.Interfaces;
-using Microsoft.AspNetCore.Authorization;
-using System.ComponentModel;
 using JC.Core.Models.Filters;
+using JC.Core.Models.Filters.DingTalk;
 
 namespace JC.Core.Web.Controllers.Api.DingTalk
 {
@@ -18,43 +14,37 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
     {
         private readonly IUserService _userService;
         private readonly ICostService _costService;
-        private readonly IServiceFeeBatchPaymentService _serviceFeeBatchPaymentService;
-        private readonly MySQLContext _context;
         private readonly IUsersGroupRelationService _usersGroupRelationService;
-        private readonly ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
 
-        public CostController(IUserService userSvc, MySQLContext context, IServiceFeeBatchPaymentService serviceFeeBatchPaymentService,ICostService costService, IUsersGroupRelationService usersGroupRelationService)
+        public CostController(IUserService userSvc, ICostService costService, IUsersGroupRelationService usersGroupRelationService)
         {
             _userService = userSvc;
             _costService = costService;
-            _context = context;
-            _serviceFeeBatchPaymentService = serviceFeeBatchPaymentService;
             _usersGroupRelationService = usersGroupRelationService;
         }
 
         /// <summary>
         /// DingH5-获取当前入账业务员未回的所有款
         /// </summary>
-        /// <param name="entryBusinessId">入账业务员Id</param>
+        /// <param name="ddApiFilters">钉钉H5页面的参数集</param>
         /// <returns></returns>
         [HttpPost]
-        [IgnoreRightFilter]
-        public async Task<IActionResult> GetEntryBusinessArrears(string entryBusinessId)
+        public async Task<IActionResult> GetEntryBusinessArrears([FromBody] DDApiFilters ddApiFilters)
         {
-            var entryBusinessIdArray = await InitFilters(entryBusinessId);
+            var groupEntryBusinessIdArray = await GetGroupEntryBusinessIdArray(ddApiFilters.EntryBusinessId);
 
-            string str = await _costService.GetEntryBusinessArrears(entryBusinessId, entryBusinessIdArray).ConfigureAwait(false);
+            string str = await _costService.GetEntryBusinessArrears(ddApiFilters.EntryBusinessId, groupEntryBusinessIdArray).ConfigureAwait(false);
 
             return Json(str);
         }
 
         /// <summary>
-        /// 初始化过滤条件
+        /// 获取小组业务员Id集
         /// </summary>
-        /// <param name="entryBusinessId"></param>
+        /// <param name="entryBusinessId">入账业务员Id</param>
         /// <returns></returns>
-        private async Task<string[]> InitFilters(string entryBusinessId)
+        private async Task<string[]> GetGroupEntryBusinessIdArray(string entryBusinessId)
         {
             string[] entryBusinessIdArray = null;
 
