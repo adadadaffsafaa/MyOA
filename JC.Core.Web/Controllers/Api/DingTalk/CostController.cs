@@ -32,11 +32,12 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         [HttpPost]
         public async Task<IActionResult> GetEntryBusinessArrears([FromBody] DDApiFilters ddApiFilters)
         {
-            var groupEntryBusinessIdArray = await GetGroupEntryBusinessIdArray(ddApiFilters.EntryBusinessId);
+            //var groupEntryBusinessIdArray = await GetGroupEntryBusinessIdArray(ddApiFilters.EntryBusinessId);
 
-            string str = await _costService.GetEntryBusinessArrears(ddApiFilters.EntryBusinessId, groupEntryBusinessIdArray).ConfigureAwait(false);
+            //string str = await _costService.GetEntryBusinessArrears(ddApiFilters.EntryBusinessId, groupEntryBusinessIdArray).ConfigureAwait(false);
 
-            return Json(str);
+            //return Json(str);
+            return Json(ddApiFilters.EntryBusinessId);
         }
 
         /// <summary>
