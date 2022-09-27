@@ -336,13 +336,17 @@ namespace JC.Core.Services.AppServices.Finance
                 {
                     if (queryServiceFeeRecords.Any(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId))
                     {
-                        if (queryServiceFeeRecords.Any(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CheckStatus != "已审核"))
+                        if (queryServiceFeeRecords.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CheckStatus == "已审核").Count() == 0)
                         {
-                            item.AuditState = "明细未审核";
+                            item.AuditState = "未审核";
+                        }
+                        else if (queryServiceFeeRecords.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CheckStatus != "已审核").Count() == 0)
+                        {
+                            item.AuditState = "已审核";
                         }
                         else
                         {
-                            item.AuditState = "已审核";
+                            item.AuditState = "部分未审核";
                         }
                     }
                     else
@@ -354,18 +358,22 @@ namespace JC.Core.Services.AppServices.Finance
                 {
                     if (queryInstallPayment.Any(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId))
                     {
-                        if (queryInstallPayment.Any(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CheckStatus != "已审核"))
+                        if (queryInstallPayment.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CheckStatus == "已审核").Count() == 0)
                         {
-                            item.AuditState = "明细未审核";
+                            item.AuditState = "未审核";
+                        }
+                        else if (queryInstallPayment.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CheckStatus != "已审核").Count() == 0)
+                        {
+                            item.AuditState = "已审核";
                         }
                         else
                         {
-                            item.AuditState = "已审核";
+                            item.AuditState = "部分未审核";
                         }
                     }
                     else
                     {
-                        item.AuditState = "金额未审核";//.AsQueryable()
+                        item.AuditState = "金额未审核";
                     }
                 }
             }
