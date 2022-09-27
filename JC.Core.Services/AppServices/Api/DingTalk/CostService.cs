@@ -33,10 +33,10 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
         /// <summary>
         /// 获取当前入账业务员未回的所有款
         /// </summary>
-        /// <param name="entryBusinessId"></param>
-        /// <param name="entryBusinessIdArray"></param>
+        /// <param name="belongingBusinessId"></param>
+        /// <param name="belongingBusinessIdArray"></param>
         /// <returns></returns>
-        public async Task<string> GetEntryBusinessArrears(string entryBusinessId, string[] entryBusinessIdArray)
+        public async Task<string> GetEntryBusinessArrears(string belongingBusinessId, string[] belongingBusinessIdArray)
         {
             decimal? totalExpireCost = 0; //总欠款
             int carNumberWithinThreeMonths = 0; //近三月未回安装费的车辆数
@@ -61,15 +61,15 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
             //获取基础资料内的行业车
             var queryIndustry = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车").ToListAsync();
 
-            if (entryBusinessIdArray != null && !entryBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                query = query.Where(x => x.EntryBusinessId != null && entryBusinessIdArray.Contains(x.EntryBusinessId)).ToList();
-                queryIndustry = queryIndustry.Where(x => x.EntryBusinessId != null && entryBusinessIdArray.Contains(x.EntryBusinessId)).ToList();
+                query = query.Where(x => x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToList();
+                queryIndustry = queryIndustry.Where(x => x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToList();
             }
-            else if (entryBusinessId != null)
+            else if (belongingBusinessId != null)
             {
-                query = query.Where(x => !x.IsDeleted && x.EntryBusinessId == entryBusinessId && x.PaymentState == "未回款").ToList();
-                queryIndustry = queryIndustry.Where(x => x.EntryBusinessId == entryBusinessId).ToList();
+                query = query.Where(x => x.BelongingBusinessId == belongingBusinessId).ToList();
+                queryIndustry = queryIndustry.Where(x => x.BelongingBusinessId == belongingBusinessId).ToList();
             }
             else
             {
@@ -114,7 +114,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
             totalServiceFreeExpire = queryIndustry.Where(x => Convert.ToDateTime(x.NextTimePayDate) <= Convert.ToDateTime(startDate)).Sum(x => x.ServiceFee);
 
             totalExpireCost = totalInsatllFeeWithinThreeMonths + totalInsatllFeeThreeMonthsAgo + totalServiceFreeExpire;
-            paymentCollectedThreeMonths = await GetPaymentCollected(entryBusinessId, currentMonthStartDate, currentMonthEndDate);
+            paymentCollectedThreeMonths = await GetPaymentCollected(belongingBusinessId, currentMonthStartDate, currentMonthEndDate);
 
             JObject obj = new JObject();
             obj["carNumberWithinThreeMonths"] = Convert.ToInt32(carNumberWithinThreeMonths);
@@ -140,7 +140,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <returns></returns>
-        private async Task<decimal> GetPaymentCollected(string entryBusinessId , string startDate , string endDate) {
+        private async Task<decimal> GetPaymentCollected(string belongingBusinessId, string startDate , string endDate) {
 
             var query_InstallPayment = from i in _context.InstallPayment
                                        join b in _context.InstallAccount on i.InstallAccountId equals b.Id
@@ -165,6 +165,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
                           from x in gj.DefaultIfEmpty()
                           select new SelectEntryDto()
                           {
+                              BelongingBusiness = i.
                               BasicInformationId = i.BasicInformationId,
                               InstallId = i.InstallId,
                               BatchId = i.BatchId,
@@ -255,11 +256,20 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
                               SurplusCommissionAmount = x?.SurplusCommissionAmount
                           };
 
+            var basicInformation = _context.BasicInformation.Where(x => x.IsDeleted);
+
             //将俩变数据整合到一起
             var query = query_A.Concat(query_B);
+            foreach(var s in query)
+            {
+                if (s.BasicInformationId != null)
+                {
+                    s.BelongingBusinessId = basicInformation.FirstOrDefault(a => a.Id == s.BasicInformationId).BelongingBusinessId;
+                }
+            }
 
             decimal? PaymentCollectedThreeMonths = 0;
-            PaymentCollectedThreeMonths = query.Where(x => x.EntryBusinessId == entryBusinessId && Convert.ToDateTime(x.EntryDate) >= Convert.ToDateTime(startDate) && Convert.ToDateTime(x.EntryDate) <= Convert.ToDateTime(endDate)).Sum(x => x.EntryAmount);
+            PaymentCollectedThreeMonths = query.Where(x => x.BelongingBusinessId == belongingBusinessId && Convert.ToDateTime(x.EntryDate) >= Convert.ToDateTime(startDate) && Convert.ToDateTime(x.EntryDate) <= Convert.ToDateTime(endDate)).Sum(x => x.EntryAmount);
 
             return (decimal)PaymentCollectedThreeMonths;
         }

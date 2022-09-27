@@ -296,6 +296,18 @@ namespace JC.Core.Models.Finance
         [Display(Name = "剩余提成金额")]
         public decimal? SurplusCommissionAmount { get; set; }
 
+        /// <summary>
+        /// 所属业务员ID
+        /// </summary>
+        [Display(Name = "所属业务员ID")]
+        public String BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 所属业务员
+        /// </summary>
+        [Display(Name = "所属业务员")]
+        public String BelongingBusiness { get; set; }
+
 
     }
 }
