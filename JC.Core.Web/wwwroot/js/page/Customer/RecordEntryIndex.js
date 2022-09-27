@@ -71,6 +71,8 @@ function filterJson() {
         EndEntryDate: $("#EndEntryDate").val(),
         CarType: $("#CarType").val(),
         Filter: $("#Filter").val(),
+        CarNum : $("#CarNum").val(),
+        TerminalID : $("#TerminalID").val(),
     };
 }
 
@@ -85,6 +87,8 @@ $("#Iselect").click(function () {
     $("#demo").show();//控制单选框的显示与隐藏
     $("#Customer").prop("checked", true);//切换单选框的状态
     $("#Vehicle").prop("checked", false);
+    $("#table_list").setGridHeight($(window).height() * 0.7);
+    $("#SelectsDiv").hide();
     $('.text input').val('');//清空输入框的值
     $('.text select').val(null).trigger("change");//清除下拉框选中的值
     document.getElementById('Iselect').style.backgroundColor = '#3aa0ff'; //修改按钮颜色
@@ -99,6 +103,8 @@ $("#Pselect").click(function () {
     $("#CarType").val("个人车辆");
     let carType = $("#CarType").val();
     $("#demo").hide();
+    $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
+    $("#SelectsDiv").show();
     $('.text input').val('');//清空输入框的值
     $('.text select').val(null).trigger("change");//清除下拉框选中的值
     document.getElementById('Pselect').style.backgroundColor = '#3aa0ff'; //修改按钮颜色
@@ -112,6 +118,8 @@ $("#Pselect").click(function () {
 $("#Customer").click(function () {
     $('.text input').val('');//清空输入框的值
     $('.text select').val(null).trigger("change");//清除下拉框选中的值
+    $("#table_list").setGridHeight($(window).height() * 0.7);
+    $("#SelectsDiv").hide();
     url = '/RecordEntry/GetListWithPager';
     Iselectbol = false;
     Pselectbol = true;
@@ -123,6 +131,8 @@ $("#Vehicle").click(function () {
     let carType = $("#CarType").val();
     $('.text input').val('');//清空输入框的值
     $('.text select').val(null).trigger("change");//清除下拉框选中的值
+    $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
+    $("#SelectsDiv").show();
     url = '/RecordEntry/GetListVehicle?CarType=' + carType;
     Iselectbol = true;
     Pselectbol = false;

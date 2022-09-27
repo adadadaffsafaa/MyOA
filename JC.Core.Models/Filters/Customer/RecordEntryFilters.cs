@@ -21,6 +21,16 @@ namespace JC.Core.Models.Filters.Customer
         public string CarType { get; set; }
 
         /// <summary>
+        /// 车牌号
+        /// </summary>
+        public string CarNum { get; set; }
+
+        /// <summary>
+        /// 车载号
+        /// </summary>
+        public string TerminalID { get; set; }
+
+        /// <summary>
         /// 入账日期
         /// </summary>
         public DateTime? StartEntryDate { get; set; }

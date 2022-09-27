@@ -200,6 +200,14 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.CustomerType.Contains(filters.CustomerType));
             }
+            if (filters.CarNum.IsNotBlank())
+            {
+                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.CarNum == filters.CarNum);
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.TerminalID == filters.TerminalID);
+            }
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
