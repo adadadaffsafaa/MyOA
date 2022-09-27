@@ -44,6 +44,7 @@ namespace JC.Core.Web.Controllers.Customer
         {
             var userId = User.Identity.GetLoginUserId();
             var editRight = _userService.HasRightAsync(userId, "/IndustryCustomer/Edit").Result;
+            _industryCustomerService.BasicInformationLoad();
 
             @ViewBag.EditRight = editRight;
             return View();

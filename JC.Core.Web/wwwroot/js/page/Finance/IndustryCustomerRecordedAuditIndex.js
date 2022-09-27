@@ -182,7 +182,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/IndustryCustomerRecordedAudit/GetListWithPager',
-        colNames: ['操作', '审核状态', '客户全称', '客户类型','回款类型', '入账车辆总数', '入账总金额（元）', '入账业务员','入账时间','入账方式', "审核状态备注", '行业入账ID'],
+        colNames: ['金额审核', '明细审核', '客户全称', '客户类型','回款类型', '入账车辆总数', '入账总金额（元）', '入账业务员','入账时间','入账方式', "审核状态备注", '行业入账ID'],
         colModel: [
             { name: 'All', index: 'All', width: 200, frozen: false, sortable: false },
             { name: 'auditState', index: 'auditState', width: 130, hidden: common.fieldVisible('AuditState') },
@@ -212,27 +212,35 @@ $(document).ready(function () {
                 var auditState = allRowsInGrid[i].auditState;
                 var costomerUnit = allRowsInGrid[i].costomerUnit;
                 var all = "";
+                var auditStates = "";
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
                 //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
                 jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
 
                 all += "<div style='text-align: center;'>"
+                auditStates += "<div style='text-align: center;'>"
 
-                if (auditState == "已入账,未审核") {
+                if (auditState == "金额未审核") {
                     all += "<a onclick=\"auditModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7; margin-left:7px'>审核</a>";
+                    all += "<a onclick=\"bouncedModel('" + id + "')\" style='color:#ed5565;margin-left:15px'>退回</a>";
                 }
                 else {
-                    all += "<a onclick=\"selectModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7;margin-left:15px'>回款查询</a>";
                     all += "<a onclick=\"cancelAuditModel('" + id + "','" + costomerUnit + "')\" style='color:#ed5565;margin-left:15px'>取消审核</a>";
                 }
-                if (auditState == "已入账,未审核") {
-                    all += "<a onclick=\"bouncedModel('" + id + "')\" style='color:#ed5565;margin-left:15px'>退回</a>";
+                if (auditState == "已审核") {
+                    auditStates += "<a onclick=\"selectModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7;margin-left:15px'>已审核</a>";
+                } else if(auditState == "明细未审核") {
+                    auditStates += "<a onclick=\"selectModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7;margin-left:15px'>明细未审核</a>";
+                } else {
+                    auditStates += auditState;
                 }
                 
                 all += "</div>"
+                auditStates += "</div>"
 
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { All: all });
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { auditState: auditStates });
             }
         },
     };
