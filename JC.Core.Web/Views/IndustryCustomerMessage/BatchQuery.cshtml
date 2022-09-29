@@ -12,12 +12,11 @@
                     <label class="col-sm-1 control-label">类型</label>
                     <div class="col-sm-2">
                         <select id="Field" name="Field" class="form-control">
-                            <option value="车牌号">车牌号</option>
-                            <option value="车载号">车载号</option>
+                            <option value="车牌">车牌</option>
+                            <option value="车载">车载</option>
                         </select>
                     </div>
                     <label class="col-sm-1 control-label">分隔符</label>
-                    <label class="col-sm-1 control-label" style="float: right; font-size: 6px; color: #808080;">注：分隔符最好使用符号，防止与查询内容重复</label>
                     <div class="col-sm-2">
                         @Html.TextBoxFor(m => m.Separator, new { @class = "form-control" })
                         @Html.ValidationMessageFor(m => m.Separator)
