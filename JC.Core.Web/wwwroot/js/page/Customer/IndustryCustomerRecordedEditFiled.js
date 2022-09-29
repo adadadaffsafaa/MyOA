@@ -347,13 +347,27 @@ var com = {
                                 //去掉字符串后面的空格
                                 var id = idArray[i].replace(/(\s*$)/g, "");
                                 if (item.Id != null && id == item.Id) {
-                                    item.MotorCade = obj.MotorCade;
-                                    item.ServiceBeginTime = obj.ServiceBeginTime;
-                                    item.ServiceEndTime = obj.ServiceEndTime;
-                                    item.Month = obj.Month;
-                                    item.ServiceFee = obj.ServiceFee;
-                                    item.InstallFee = obj.InstallFee;
-                                    item.Money = obj.Money;
+                                    if (obj.MotorCade != "") {
+                                        item.MotorCade = obj.MotorCade;
+                                    }
+                                    if (obj.ServiceBeginTime != "") {
+                                        item.ServiceBeginTime = obj.ServiceBeginTime;
+                                    }
+                                    if (obj.ServiceEndTime != "") {
+                                        item.ServiceEndTime = obj.ServiceEndTime;
+                                    }
+                                    if (obj.Month != "") {
+                                        item.Month = obj.Month;
+                                    }
+                                    if (obj.ServiceFee != "") {
+                                        item.ServiceFee = obj.ServiceFee;
+                                    }
+                                    if (obj.InstallFee != "") {
+                                        item.InstallFee = obj.InstallFee;
+                                    }
+                                    if (obj.Money != 0) {
+                                        item.Money = obj.Money;
+                                    }
                                 }
                             }
                         })

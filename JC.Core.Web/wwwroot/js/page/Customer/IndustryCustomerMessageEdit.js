@@ -59,7 +59,7 @@ function edit() {
     }
     var feeType = $("#FeeType").val();
     if (common.isEmpty(feeType)) {
-        layer.msg("不能为空");
+        layer.msg("费用类型不能为空");
         return false;
     }
     var selectedIdArray = $("#SelectedIdArray").val();
@@ -477,14 +477,28 @@ var com = {
                             if (idArray.length > 0) {
                                 //去掉字符串后面的空格
                                 var id = idArray[i].replace(/(\s*$)/g, "");
-                                if (item.Id != null && id== item.Id) {
-                                         item.MotorCade = obj.MotorCade;
-                                         item.ServiceBeginTime = obj.ServiceBeginTime;
-                                         item.ServiceEndTime = obj.ServiceEndTime;
-                                         item.Month = obj.Month;
-                                         item.ServiceFee = obj.ServiceFee;
-                                         item.InstallFee = obj.InstallFee;
-                                         item.Money = obj.Money;
+                                if (item.Id != null && id == item.Id) {
+                                    if (obj.MotorCade != "") {
+                                        item.MotorCade = obj.MotorCade;
+                                    }
+                                    if (obj.ServiceBeginTime != "") {
+                                        item.ServiceBeginTime = obj.ServiceBeginTime;
+                                    }
+                                    if (obj.ServiceEndTime != "") {
+                                        item.ServiceEndTime = obj.ServiceEndTime;
+                                    }
+                                    if (obj.Month != 0) {
+                                        item.Month = obj.Month;
+                                    }
+                                    if (obj.ServiceFee != "") {
+                                        item.ServiceFee = obj.ServiceFee;
+                                    }
+                                    if (obj.InstallFee != "") {
+                                        item.InstallFee = obj.InstallFee;
+                                    }
+                                    if (obj.Money != "") {
+                                        item.Money = obj.Money;
+                                    }
                                 }
                             }
                         })
