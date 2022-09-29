@@ -139,6 +139,18 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
+        /// 删除
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        [Description("行业客户入账-删除")]
+        public async Task<IActionResult> Delete(string id)
+        {
+            var result = await _industryCustomerRecordedService.DeleteEntry(id, User.Identity.Name);
+            return Json(result);
+        }
+
+        /// <summary>
         /// 入账
         /// </summary>
         /// <param name="id">id</param>

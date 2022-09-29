@@ -78,6 +78,33 @@ function editFiledModel(id) {
     }
 }
 
+//删除操作
+function deleteModel(id) {
+    parent.layer.confirm("是否删除", {
+        btn: ['是', '否']
+    }, function () {
+        if (id != null) {
+            $.ajax({
+                url: '/IndustryCustomerRecorded/Delete',
+                dataType: "json",
+                async: true,
+                type: "POST",
+                data: { id: id },
+                success: function (result) {
+                    if (result) {
+                        parent.layer.msg('删除成功！');
+                        searchData();
+                    } else {
+                        parent.layer.msg('保存失败！');
+                    }
+                },
+            });
+        } else {
+            parent.layer.alert("请选择你要删除的车辆");
+        }
+    })
+}
+
 //入账操作
 function entryModel(id) {
     if (id != null) {
@@ -195,7 +222,8 @@ $(document).ready(function () {
                 }*/
                 if (auditState != "已入账,未审核"){
                     
-                     all += "<a onclick=\"editFiledModel('" + id + "')\" style='color:#337ab7;margin-left:15px'>编辑</a>";
+                    all += "<a onclick=\"editFiledModel('" + id + "')\" style='color:#337ab7;margin-left:15px'>编辑</a>";
+                    all += "<a onclick=\"deleteModel('" + id + "')\" style='color:#337ab7;margin-left:15px'>删除</a>";
                     
                 }
                 all += "</div>"

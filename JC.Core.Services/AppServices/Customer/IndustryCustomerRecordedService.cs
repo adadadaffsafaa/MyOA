@@ -758,8 +758,31 @@ namespace JC.Core.Services.AppServices.Customer
             }
 
             return await _context.SaveChangesAsync() > 0;
-           
         }
+
+        /// <summary>
+        /// 行业信息入账-删除
+        /// </summary>
+        /// <param name=""></param>
+        /// <returns></returns>
+        public async Task<bool> DeleteEntry(string id, string updater)
+        {
+            var boolFlag = false;
+
+            var IndustryCustomerAccountId = _context.IndustryCustomerMessage.FirstOrDefault(x => id == x.Id).IndustryCustomerAccountId;
+
+            var entity = _context.IndustryCustomerMessage.Where(item => IndustryCustomerAccountId == item.IndustryCustomerAccountId && !item.IsDeleted).ToList();
+            foreach (var a in entity)
+            {
+                a.IsDeleted = true;
+                a.Updater = updater;
+                a.UpdateTime = DateTime.Now;
+            }
+            boolFlag = await _context.SaveChangesAsync() > 0;
+
+            return boolFlag;
+        }
+
         /// <summary>
         /// 取消入账操作
         /// </summary>

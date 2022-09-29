@@ -42,6 +42,14 @@ namespace JC.Core.Interfaces.Customer
         IndustryCustomerRecordedEntryDto SearchRecorded(string id);
 
         /// <summary>
+        /// 行业客户入账删除
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="updater">更新人</param>
+        /// <returns></returns>
+        Task<bool> DeleteEntry(string id ,string updater);
+
+        /// <summary>
         /// 行业客户入账取消入账
         /// </summary>
         /// <param name="id">id</param>
