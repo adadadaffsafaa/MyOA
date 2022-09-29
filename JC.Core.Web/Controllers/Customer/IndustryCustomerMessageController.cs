@@ -120,9 +120,9 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("行业客户信息-生成付款申请")]
-        public IActionResult PayFiled()
+        public IActionResult PayFiled(IndustryCustomerMessageDto Dto)
         {
-            return View();
+            return View(Dto);
         }
 
         /// <summary>

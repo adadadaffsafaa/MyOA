@@ -1,4 +1,4 @@
-﻿
+﻿@model JC.Core.Models.Customer.IndustryCustomerMessageDto
 @{
     ViewBag.Title = "生成付款申请";
     Layout = "~/Views/Shared/_Layout_Content.cshtml";
@@ -16,7 +16,7 @@
     <div class="ibox float-e-margins">
         <div class="ibox-content">
             <div style="margin-top: 40px; ">
-                <label style="margin-left: 200px; text-decoration: none; color: #000000; font-size: 20px ">客户全称 付款申请已生成成功！</label>
+                <label style="margin-left: 200px; text-decoration: none; color: #000000; font-size: 20px ">@Model.CostomerUnit 付款申请已生成成功！</label>
             </div>
             <div style="margin-top: 50px;">
                 <label id="Download" style="margin-left: 200px; text-decoration: underline; color: #2300ff; font-size: 15px ">下载 “付款申请单” 请点击此处！</label>
