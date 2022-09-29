@@ -309,11 +309,6 @@ var com = {
                 var field = res["Field"];
                 var separator = res["Separator"];
                 var content = res["Content"];
-                //去掉空格
-                content = content.replace(/\ +/g, "");
-                //去掉回车换行        
-                content = content.replace(/[\r\n]/g, "");
-                var contentArray = content.split(separator);
 
                 //最后关闭弹出层
                 layer.close(index);
@@ -322,29 +317,62 @@ var com = {
                 $("#J_TbData").remove();
                 $("#J_Table").append('<tbody  id="J_TbData"></tbody >');
 
-                //过滤掉批量查询条件后的车辆信息数组
-                var allSelectArray = [];
+                if (field == "车牌") {
+                    content = content.replace(/\ +/g, "");
+                    //去掉回车换行        
+                    content = content.replace(/[\r\n]/g, "");
+                    var contentArray = content.split(separator);
 
-                //对车牌号码跟车载号进行过滤
-                for (var i = 0; i < contentArray.length;i++) {
-                    arrayIndustryCarMessage.forEach(function (a) {
-                        if (contentArray.length > 0) {
-                            if (field=="车牌号") {
-                               if (a.CarNum != null&&a.CarNum == contentArray[i]) {
-                                   allSelectArray.push(a);
-                               }
-                            }else if (field == "车载号") {
-                               if (a.TerminalID != null&&a.TerminalID==contentArray[i]) {
-                                   allSelectArray.push(a);
-                               }
+                    //过滤掉批量查询条件后的车辆信息数组
+                    var allSelectArray = [];
+
+                    //对车牌号码跟车载号进行过滤
+                    for (var i = 1; i < contentArray.length; i++) {
+                        contentArray[i] = separator + contentArray[i];
+                        arrayIndustryCarMessage.forEach(function (a) {
+                            if (contentArray.length > 0) {
+                                if (a.CarNum != null && a.CarNum == contentArray[i]) {
+                                    allSelectArray.push(a);
+                                }
                             }
+                        })
+                    }
+                    //调用生成表单的方法，参数为车辆信息数组
+                    var str = GetStr(allSelectArray);
+                    //将创建好的内容放入tbody标签内
+                    $("#J_TbData").html(str);
+                } else if (field == "车载") {
+                    content = content.replace(/\ +/g, "");
+                    //去掉回车换行        
+                    content = content.replace(/[\r\n]/g, "");
+                    if (separator > 0)
+                        var arrlist = [];
+                    for (var i = 0; i < content.length; i += separator) {
+                        if ((content.length - i) > separator)//如果是，就截取
+                        {
+                            arrlist.push(content.substr(i, separator));
                         }
-                    })
+                        else {
+                            arrlist.push(content.substr(i));//如果不是，就截取最后剩下的那部分
+                        }
+                    }
+
+                    var allSelectArray = [];
+
+                    for (var i = 0; i < arrlist.length; i++) {
+                        arrayIndustryCarMessage.forEach(function (a) {
+                            if (arrlist.length > 0) {
+                                if (a.TerminalID != null && a.TerminalID == arrlist[i]) {
+                                    allSelectArray.push(a);
+                                }
+                            }
+                        })
+                    }
+                    //调用生成表单的方法，参数为车辆信息数组
+                    var str = GetStr(allSelectArray);
+                    //将创建好的内容放入tbody标签内
+                    $("#J_TbData").html(str);
                 }
-                //调用生成表单的方法，参数为车辆信息数组
-                var str = GetStr(allSelectArray);
-                //将创建好的内容放入tbody标签内
-                $("#J_TbData").html(str);
             }
         });
     },
@@ -487,7 +515,7 @@ var com = {
                                     if (obj.ServiceEndTime != "") {
                                         item.ServiceEndTime = obj.ServiceEndTime;
                                     }
-                                    if (obj.Month != 0) {
+                                    if (obj.Month != "" && obj.Month != 0) {
                                         item.Month = obj.Month;
                                     }
                                     if (obj.ServiceFee != "") {
@@ -496,7 +524,7 @@ var com = {
                                     if (obj.InstallFee != "") {
                                         item.InstallFee = obj.InstallFee;
                                     }
-                                    if (obj.Money != "") {
+                                    if (obj.Money != 0 && obj.Money != "") {
                                         item.Money = obj.Money;
                                     }
                                 }
@@ -732,7 +760,7 @@ function payFiled() {
                             offset: 'auto',
                             skin: 'demo-class',
                             type: 2,
-                            content: ['/IndustryCustomerMessage/PayFiled'],
+                            content: ['/IndustryCustomerMessage/PayFiled?CostomerUnit=' + costomerUnit],
                             area: ['60%', '60%'],
                             closeBtn: 1,
                             shadeClose: true,
@@ -759,6 +787,7 @@ function payFiled() {
                             },
                             end: function () {
                                 $("#table_list").trigger("reloadGrid");
+                                parent.layer.closeAll();
                             },
                         });
                     }
@@ -769,6 +798,35 @@ function payFiled() {
         }
     }
 }
+
+function editKey(id, number) {
+    var nowKey = $("#" + number).text();
+    arrayIndustryCarMessage = JSON.parse(localStorage.getItem("arrayIndustryCarMessage"));
+    arrayIndustryCarMessage.forEach(function (item) {
+        if (id != "") {
+            if (item.Id != null && item.Id == id) {
+                var i = number % 10
+                if (i == 3) {
+                    item.ServiceBeginTime = nowKey;
+                }
+                if (i == 4) {
+                    item.ServiceEndTime = nowKey;
+                }
+                if (i == 5) {
+                    item.Month = nowKey;
+                }
+            }
+        }
+    })
+    //将旧的本地数组清除
+    localStorage.removeItem("arrayIndustryCarMessage");
+    //重新将数组存储到本地
+    localStorage.setItem("arrayIndustryCarMessage", JSON.stringify(arrayIndustryCarMessage));
+    //调用生成表单的方法，参数为车辆信息数组
+    var str = GetStr(arrayIndustryCarMessage);
+    //将创建好的内容放入tbody标签内
+    $("#J_TbData").html(str);
+};
 
 //返回查询的车辆信息数组
 function GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray) {
@@ -830,6 +888,7 @@ function GetStr(arrayIndustryCarMessage) {
     //动态生成表单
     var str = ""
     var sum = 1;
+    var number = 0;
     arrayIndustryCarMessage.forEach(function (a) {
         str += "<tr >";
         str += " <td style=' width: 40px; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '><input name='ic'  type='checkbox' style='margin-left:14px' value='" + a.Id + " '></td>";
@@ -839,7 +898,12 @@ function GetStr(arrayIndustryCarMessage) {
             //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
             a[key] = (a[key] == "null" ||a[key] == null) ? "" : a[key];
             if (key == "MotorCade" || key == "CarNum" || key == "TerminalID" || key == "ServiceBeginTime" || key == "ServiceEndTime" || key == "Month" || key == "InstallFee" || key == "ServiceFee" || key == "Money" || key == "Remarks") {
-                str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
+                if (number % 10 == 3 || number % 10 == 4 || number % 10 == 5) {
+                    str += "<td id='" + number + "' ;style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 'contentEditable='true' onblur=editKey('" + a.Id + "','" + number + "')>" + a[key] + "</td>";
+                } else {
+                    str += "<td id='" + number + "' ;style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
+                }
+                number++;
             }
         }
         str += "</tr>";
