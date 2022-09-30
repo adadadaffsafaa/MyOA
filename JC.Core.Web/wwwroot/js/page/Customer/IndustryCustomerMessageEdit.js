@@ -35,11 +35,8 @@ $('#EndNextTimePayDate').datetimepicker({
 function edit() {
     var money = $("#Money").val();
 
-    //用于判断输入的是否是数字
-    var re = /^[0-9]+.?[0-9]*$/;
-
-    if (!re.test(money)) {
-        layer.msg("请输入数子");
+    if (isNaN(money)) {
+        layer.msg("请输入数字");
         return false;
     } else if (money == 0) {
         layer.msg("应收金额不能为0");
@@ -828,6 +825,65 @@ function editKey(id, number) {
     $("#J_TbData").html(str);
 };
 
+function editTime(id, number) {
+    var nowKey = $("#" + number).text();
+    //判断数字
+
+    var nowKeyArray = nowKey.split('-');
+
+    if (nowKeyArray.length != 3) {
+        layer.msg("格式输入不正确，正确格式样例：2022-09-30");
+        return false;
+    }
+    if (isNaN(nowKeyArray[0])) {
+        layer.msg("格式输入不正确，正确格式样例：2022-09-30");
+        return false;
+    } else if (nowKeyArray[0].length != 4) {
+        layer.msg("格式输入不正确，正确格式样例：2022-09-30");
+        return false;
+    }
+    if (isNaN(nowKeyArray[1])) {
+        layer.msg("格式输入不正确，正确格式样例：2022-09-30");
+        return false;
+    } else if (nowKeyArray[1].length != 2) {
+        layer.msg("格式输入不正确，正确格式样例：2022-09-30");
+        return false;
+    }
+    if (isNaN(nowKeyArray[2])) {
+        layer.msg("格式输入不正确，正确格式样例：2022-09-30");
+        return false;
+    } else if (nowKeyArray[2].length != 2) {
+        layer.msg("格式输入不正确，正确格式样例：2022-09-30");
+        return false;
+    }
+
+    arrayIndustryCarMessage = JSON.parse(localStorage.getItem("arrayIndustryCarMessage"));
+    arrayIndustryCarMessage.forEach(function (item) {
+        if (id != "") {
+            if (item.Id != null && item.Id == id) {
+                var i = number % 10
+                if (i == 3) {
+                    item.ServiceBeginTime = nowKey;
+                }
+                if (i == 4) {
+                    item.ServiceEndTime = nowKey;
+                }
+                if (i == 5) {
+                    item.Month = nowKey;
+                }
+            }
+        }
+    })
+    //将旧的本地数组清除
+    localStorage.removeItem("arrayIndustryCarMessage");
+    //重新将数组存储到本地
+    localStorage.setItem("arrayIndustryCarMessage", JSON.stringify(arrayIndustryCarMessage));
+    //调用生成表单的方法，参数为车辆信息数组
+    var str = GetStr(arrayIndustryCarMessage);
+    //将创建好的内容放入tbody标签内
+    $("#J_TbData").html(str);
+};
+
 //返回查询的车辆信息数组
 function GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray) {
     var arrayIndustryCarMessage = [];
@@ -898,10 +954,13 @@ function GetStr(arrayIndustryCarMessage) {
             //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
             a[key] = (a[key] == "null" ||a[key] == null) ? "" : a[key];
             if (key == "MotorCade" || key == "CarNum" || key == "TerminalID" || key == "ServiceBeginTime" || key == "ServiceEndTime" || key == "Month" || key == "InstallFee" || key == "ServiceFee" || key == "Money" || key == "Remarks") {
-                if (number % 10 == 3 || number % 10 == 4 || number % 10 == 5) {
-                    str += "<td id='" + number + "' ;style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 'contentEditable='true' onblur=editKey('" + a.Id + "','" + number + "')>" + a[key] + "</td>";
+                if (number % 10 == 3 || number % 10 == 4) {
+                    str += "<td id='" + number + "' style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 'contentEditable='true' onblur=editTime('" + a.Id + "','" + number + "')>" + a[key] + "</td>";
+                } else if (number % 10 == 5)
+                {
+                    str += "<td id='" + number + "' style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 'contentEditable='true' onblur=editKey('" + a.Id + "','" + number + "')>" + a[key] + "</td>";
                 } else {
-                    str += "<td id='" + number + "' ;style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
+                    str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
                 }
                 number++;
             }
