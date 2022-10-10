@@ -230,10 +230,12 @@ $(document).ready(function () {
                 }
                 if (auditState == "已审核") {
                     auditStates += "<a onclick=\"selectModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7;margin-left:15px'>已审核</a>";
-                } else if(auditState == "部分未审核") {
+                } else if (auditState == "部分未审核") {
                     auditStates += "<a onclick=\"selectModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7;margin-left:15px'>部分未审核</a>";
-                } else if (auditState == "未审核"){
+                } else if (auditState == "未审核") {
                     auditStates += "<a onclick=\"selectModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7;margin-left:15px'>未审核</a>";
+                } else if (auditState == "金额未审核") {
+                    auditStates += "<div style='margin-left:15px'>金额未审核</div>";
                 }
                 
                 all += "</div>"
