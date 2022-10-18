@@ -102,6 +102,13 @@ namespace JC.Core.Interfaces
         Task DelCommissionOnInstallPayment(InstallPaymentEntity entity);
 
         /// <summary>
+        /// 入账查询取消审核后，逻辑删除提成数据
+        /// </summary>
+        /// <param name="entity">入账查询表实体</param>
+        /// <returns></returns>
+        Task DelCommissionOnPayment(PaymentEntity entity);
+
+        /// <summary>
         /// 服务费回款审核后，生成提成数据
         /// </summary>
         /// <param name="entity">服务费收款记录表实体</param>
@@ -113,6 +120,13 @@ namespace JC.Core.Interfaces
         /// <param name="entity">服务费收款记录表实体</param>
         /// <returns></returns>
         Task DelCommissionOnServiceFeeRecords(ServiceFeeRecordsEntity entity);
+
+        /// <summary>
+        /// 服务费回款取消审核后，根据入账查询表关联,逻辑删除提成数据
+        /// </summary>
+        /// <param name="entity">服务费收款记录表实体</param>
+        /// <returns></returns>
+        Task DelCommissionPayment(PaymentEntity entity);
 
         /// <summary>
         /// 新装入账计算提成点数

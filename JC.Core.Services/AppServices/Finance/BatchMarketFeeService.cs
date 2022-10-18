@@ -153,12 +153,33 @@ namespace JC.Core.Services.AppServices
                         //DateTime? thisTimePayDate = item.ThisTimePayDate == null ? item.NextTimePayDate : item.ThisTimePayDate; 
                         item.ThisTimePayDate = item.ThisTimePayDate == null ? _serviceFeeBatchPaymentService.GetLastTimePayDate(item.BatchId, item.NextTimePayDate) : item.ThisTimePayDate;
                     });
+                    //同步更新入账查询
+                    BatchMarketFeePayment(dto, singleMarketFee);
 
                     boolFlag = await _context.SaveChangesAsync() > 0;
                 }
                 transaction.Commit();
             }
             return boolFlag;
+        }
+
+        /// <summary>
+        /// 更新服务费回款表时，同步更新入账查询内的数据
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <param name="singleMarketFee"></param>
+        public void BatchMarketFeePayment(BatchMarketFeeAddDto dto, decimal? singleMarketFee)
+        {
+            var entities = _context.ServiceFeeRecords.Where(item => dto.ServiceFeeRecordsIds.Contains(item.Id));
+            entities.ToList().ForEach(item =>
+            {
+                item.MarketFee = singleMarketFee;
+                item.Updater = dto.Creator;
+                item.UpdateTime = DateTime.Now;
+                //获取本次应缴费时间，之所以这么写，是因为之前没有这个字段（ThisTimePayDate）
+                //DateTime? thisTimePayDate = item.ThisTimePayDate == null ? item.NextTimePayDate : item.ThisTimePayDate; 
+                item.ThisTimePayDate = item.ThisTimePayDate == null ? _serviceFeeBatchPaymentService.GetLastTimePayDate(item.BatchId, item.NextTimePayDate) : item.ThisTimePayDate;
+            });
         }
 
         /// <summary>
@@ -186,11 +207,30 @@ namespace JC.Core.Services.AppServices
                         item.UpdateTime = DateTime.Now;
                     });
 
+                    //同步修改入账查询表
+                    PaymentMarketFee(singleMarketFee,dto);
+
                     boolFlag = await _context.SaveChangesAsync() > 0;
                 }
                 transaction.Commit();
             }
             return boolFlag;
+        }
+
+        /// <summary>
+        /// 录入市场份时，同步修改入账查询表
+        /// </summary>
+        /// <param name="singleMarketFee"></param>
+        /// <param name="dto"></param>
+        public void PaymentMarketFee(decimal? singleMarketFee, BatchMarketFeeAddDto dto)
+        {
+            var entities = _context.Payment.Where(item => dto.InstallPaymentIds.Contains(item.OldId));
+            entities.ToList().ForEach(item =>
+            {
+                item.MarketFee = singleMarketFee;
+                item.Updater = dto.Creator;
+                item.UpdateTime = DateTime.Now;
+            });
         }
 
         /// <summary>

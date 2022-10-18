@@ -388,6 +388,9 @@ namespace JC.Core.Services.AppServices
                                 EntryBusinessId = dto.EntryBusinessId,
                                 EntryBusiness = dto.EntryBusinessExt,
                             });
+                            //同步添加数据进入入账查询表
+                            AddPayment(dto, creator, serviceFeeRecordsId, item, entityId, singleReceivableAmount, realityEntryAmount, isAbnormal, singleMarketFee, str);
+
                         }
 
                         boolFlag = await _context.SaveChangesAsync() > 0;
@@ -397,6 +400,67 @@ namespace JC.Core.Services.AppServices
                 transaction.Commit();
             }
             return boolFlag;
+        }
+
+        /// <summary>
+        /// 同步添加数据进入入账查询表
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <param name="creator"></param>
+        /// <param name="serviceFeeRecordsId"></param>
+        /// <param name="item"></param>
+        /// <param name="entityId"></param>
+        /// <param name="singleReceivableAmount"></param>
+        /// <param name="realityEntryAmount"></param>
+        /// <param name="isAbnormal"></param>
+        /// <param name="singleMarketFee"></param>
+        /// <param name="str"></param>
+        public void AddPayment(ServiceFeeBatchPaymentAddDto dto, string creator, string serviceFeeRecordsId, BasicInformationEntity item, string entityId, decimal? singleReceivableAmount, decimal? realityEntryAmount, bool isAbnormal, decimal? singleMarketFee, string str)
+        {
+            var id = Guid.NewGuid().ToString("N");
+            _context.Payment.Add(new PaymentEntity
+            {
+                Id = id,
+                OldId = serviceFeeRecordsId,
+                CreateDateTime = DateTime.Now,
+                Creator = creator,
+                IsDeleted = false,
+                BasicInformationId = item.Id,
+                InstallId = item.InstallId,
+                BatchId = entityId,
+                CostomerUnit = item.CostomerUnit,
+                MotorCade = item.MotorCade,
+                CarNum = item.CarNum,
+                CarNum_query = item.CarNum_query,
+                SelfMadeNumber = item.SelfMadeNumber,
+                TerminalID = item.TerminalID,
+                EquipmentName = item.EquipmentName,
+                DepartmentId = item.DepartmentId,
+                DepartmentName = item.DepartmentName,
+                BusinessId = item.BusinessId,
+                Business = item.Business,
+                FirstSignerId = item.FirstSignerId,
+                FirstSigner = item.FirstSigner,
+                FirstSigningTime = item.FirstSigningTime,
+                InstallDate = item.InstallDate,
+                ReceivableAmount = singleReceivableAmount + dto.PreferentialAmount,
+                EntryAmount = realityEntryAmount,
+                EntryDate = dto.EntryDate,
+                EntryType = dto.EntryType,
+                ThisTimePayDate = dto.LastTimePayDate,
+                NextTimePayDate = dto.NextTimePayDate,
+                CostType = "服务费",
+                PreferentialAmount = dto.PreferentialAmount,
+                PreferentialMonths = dto.PreferentialMonths,
+                IsAbnormal = isAbnormal,
+                Remarks = dto.Remarks + str + " 【" + dto.CarNums + "】",
+                MarketFee = singleMarketFee,
+                EntryBusinessId = dto.EntryBusinessId,
+                EntryBusiness = dto.EntryBusinessExt,
+                BelongingBusinessId = item.BelongingBusinessId,
+                CarType = item.CarType,
+                CustomerType = item.CostomerType,
+            });
         }
 
         /// <summary>

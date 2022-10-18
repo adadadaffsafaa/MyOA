@@ -114,7 +114,12 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
             totalServiceFreeExpire = queryIndustry.Where(x => Convert.ToDateTime(x.NextTimePayDate) <= Convert.ToDateTime(startDate)).Sum(x => x.ServiceFee);
 
             totalExpireCost = totalInsatllFeeWithinThreeMonths + totalInsatllFeeThreeMonthsAgo + totalServiceFreeExpire;
-            paymentCollectedThreeMonths = await GetPaymentCollected(belongingBusinessId, currentMonthStartDate, currentMonthEndDate);
+
+            //使用新装回款表对数据进行查询
+            //paymentCollectedThreeMonths = await GetPaymentCollected(belongingBusinessId, currentMonthStartDate, currentMonthEndDate);
+
+            //使用入账查询表进行查询数据
+            paymentCollectedThreeMonths = await GetPayment(belongingBusinessId, currentMonthStartDate, currentMonthEndDate);
 
             JObject obj = new JObject();
             obj["carNumberWithinThreeMonths"] = Convert.ToInt32(carNumberWithinThreeMonths);
@@ -261,6 +266,148 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
             //将俩变数据整合到一起
             var query = query_A.Concat(query_B);
             foreach(var s in query)
+            {
+                if (s.BasicInformationId != null)
+                {
+                    s.BelongingBusinessId = basicInformation.FirstOrDefault(a => a.Id == s.BasicInformationId).BelongingBusinessId;
+                }
+            }
+
+            decimal? PaymentCollectedThreeMonths = 0;
+            PaymentCollectedThreeMonths = query.Where(x => x.BelongingBusinessId == belongingBusinessId && Convert.ToDateTime(x.EntryDate) >= Convert.ToDateTime(startDate) && Convert.ToDateTime(x.EntryDate) <= Convert.ToDateTime(endDate)).Sum(x => x.EntryAmount);
+
+            return (decimal)PaymentCollectedThreeMonths;
+        }
+
+        /// <summary>
+        /// 获取名下当月客户回款金额
+        /// </summary>
+        /// <param name="entryBusinessId"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <returns></returns>
+        private async Task<decimal> GetPayment(string belongingBusinessId, string startDate, string endDate)
+        {
+
+            var query_InstallPayment = from i in _context.Payment
+                                       join b in _context.InstallAccount on i.InstallAccountId equals b.Id
+                                       where !i.IsDeleted && !b.IsDeleted && i.CostType == "安装费"
+                                       select i;
+
+            var query_ServiceFeeRecords = from s in _context.Payment
+                                          join b in _context.BasicInformation on s.BasicInformationId equals b.Id
+                                          where !s.IsDeleted && !b.IsDeleted && s.CostType == "服务费"
+                                          select s;
+
+            var query_InstallPaymentList = await query_InstallPayment.ToListAsync();
+            var query_ServiceFeeRecordsList = await query_ServiceFeeRecords.ToListAsync();
+
+            var commissionList = await _context.Commission.Where(x => !x.IsDeleted).ToListAsync();
+
+            //先按创建时间降序排序，然后根据外键分组，相同的组，只取第一条数据，这样就起到了，按外键去重的效果
+            var commission = commissionList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.ForeignKeysId).Select(g => g.First());
+
+            var query_A = from i in query_InstallPaymentList
+                          join c in commission on i.Id equals c.ForeignKeysId into gj
+                          from x in gj.DefaultIfEmpty()
+                          select new SelectEntryDto()
+                          {
+                              BelongingBusiness = i.
+                              BasicInformationId = i.BasicInformationId,
+                              InstallId = i.InstallId,
+                              BatchId = i.BatchId,
+                              CostomerUnit = i.CostomerUnit,
+                              MotorCade = i.MotorCade,
+                              CarNum = i.CarNum,
+                              SelfMadeNumber = i.SelfMadeNumber,
+                              TerminalID = i.TerminalID,
+                              EquipmentName = i.EquipmentName,
+                              DepartmentId = i.DepartmentId,
+                              DepartmentName = i.DepartmentName,
+                              BusinessId = i.BusinessId,
+                              Business = i.Business,
+                              EntryBusinessId = i.EntryBusinessId,
+                              EntryBusiness = i.EntryBusiness,
+                              FirstSignerId = i.FirstSignerId,
+                              FirstSigner = i.FirstSigner,
+                              FirstSigningTime = i.FirstSigningTime,
+                              InstallDate = i.InstallDate,
+                              InstallFee = i.InstallFee,
+                              Remarks = i.Remarks,
+                              EntryDate = i.EntryDate,
+                              MarketFee = i.MarketFee,
+                              Id = i.Id,
+                              CreateDateTime = i.CreateDateTime,
+                              Creator = i.Creator,
+                              Updater = i.Updater,
+                              UpdateTime = i.UpdateTime,
+                              IsDeleted = i.IsDeleted,
+                              NextTimePayDate = i.NextTimePayDate,
+                              EntryAmount = i.EntryAmount,
+                              EntryType = i.EntryType,
+                              CostType = i.CostType,
+                              CheckStatus = i.CheckStatus,
+                              ReceivablesTime = x?.ReceivablesTime,
+                              CollectionDate = x?.CollectionDate,
+                              CommissionAmount = x?.CommissionAmount,
+                              DeductionAmount = x?.DeductionAmount,
+                              DepartmentFee = x?.DepartmentFee,
+                              CommissionPoint = x?.CommissionPoint,
+                              SurplusCommissionAmount = x?.SurplusCommissionAmount
+                          };
+
+            var query_B = from s in query_ServiceFeeRecordsList
+                          join c in commission on s.Id equals c.ForeignKeysId into gj
+                          from x in gj.DefaultIfEmpty()
+                          select new SelectEntryDto()
+                          {
+                              BasicInformationId = s.BasicInformationId,
+                              InstallId = s.InstallId,
+                              BatchId = s.BatchId,
+                              CostomerUnit = s.CostomerUnit,
+                              MotorCade = s.MotorCade,
+                              CarNum = s.CarNum,
+                              SelfMadeNumber = s.SelfMadeNumber,
+                              TerminalID = s.TerminalID,
+                              EquipmentName = s.EquipmentName,
+                              DepartmentId = s.DepartmentId,
+                              DepartmentName = s.DepartmentName,
+                              BusinessId = s.BusinessId,
+                              Business = s.Business,
+                              EntryDate = s.EntryDate,
+                              EntryBusinessId = s.EntryBusinessId,
+                              EntryBusiness = s.EntryBusiness,
+                              FirstSignerId = s.FirstSignerId,
+                              FirstSigner = s.FirstSigner,
+                              FirstSigningTime = s.FirstSigningTime,
+                              InstallDate = s.InstallDate,
+                              Remarks = s.Remarks,
+                              MarketFee = s.MarketFee,
+                              Id = s.Id,
+                              CreateDateTime = s.CreateDateTime,
+                              Creator = s.Creator,
+                              Updater = s.Updater,
+                              UpdateTime = s.UpdateTime,
+                              IsDeleted = s.IsDeleted,
+                              NextTimePayDate = s.NextTimePayDate,
+                              EntryAmount = s.EntryAmount,
+                              EntryType = s.EntryType,
+                              CostType = s.CostType,
+                              CheckStatus = s.CheckStatus,
+                              ReceivablesTime = x?.ReceivablesTime,
+                              CollectionDate = x?.CollectionDate,
+                              CommissionAmount = x?.CommissionAmount,
+                              DeductionAmount = x?.DeductionAmount,
+                              DepartmentFee = x?.DepartmentFee,
+                              CommissionPoint = x?.CommissionPoint,
+                              SurplusCommissionAmount = x?.SurplusCommissionAmount
+                          };
+
+            var basicInformation = _context.BasicInformation.Where(x => x.IsDeleted);
+
+            //将俩变数据整合到一起
+            var query = query_A.Concat(query_B);
+            foreach (var s in query)
             {
                 if (s.BasicInformationId != null)
                 {
