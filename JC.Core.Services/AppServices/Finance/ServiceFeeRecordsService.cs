@@ -868,8 +868,8 @@ namespace JC.Core.Services.AppServices
                         //根据服务费回款表进行关联
                         //await _commissionService.DelCommissionOnServiceFeeRecords(entity);
 
-                        //根据入账查询表进行关联
-                        await _commissionService.DelCommissionPayment(entity);
+                        //根据入账查询表进行关联(最新会使用的方法，)
+                        //await _commissionService.DelCommissionPayment(entity);
                     }
                 }
 
@@ -1039,8 +1039,8 @@ namespace JC.Core.Services.AppServices
                     //关联服务费回款表逻辑删除提成数据
                     //await _commissionService.DelCommissionOnServiceFeeRecords(entity);
 
-                    //关联入账查询表逻辑删除提成数据
-                    await _commissionService.DelCommissionPayment(entity);
+                    //关联入账查询表逻辑删除提成数据(使用了新的方法，暂未上传)
+                    //await _commissionService.DelCommissionPayment(entity);
                 }
                 
                 boolFlag = await _context.SaveChangesAsync() > 0;
@@ -1887,8 +1887,8 @@ namespace JC.Core.Services.AppServices
                     //服务费回款取消审核后，逻辑删除提成数据
                     //await _commissionService.DelCommissionOnServiceFeeRecords(entity);
 
-                    //服务费回款取消审核后，根据入账查询表关联,逻辑删除提成数据
-                    await _commissionService.DelCommissionPayment(entity);
+                    //服务费回款取消审核后，根据入账查询表关联,逻辑删除提成数据(使用了新的方法，暂未上传新的方法)
+                    //await _commissionService.DelCommissionPayment(entity);
                 }
 
                 BackCheckPayment(dto.Id, updater);
