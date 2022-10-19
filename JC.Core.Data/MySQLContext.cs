@@ -668,6 +668,11 @@ namespace JC.Core.Data
         public DbSet<IndustryCustomerAccountDetailsEntity> IndustryCustomerAccountDetails { get; set; }
 
         /// <summary>
+        /// 实体类——总回款表
+        /// </summary>
+        public DbSet<PaymentEntity> Payment { get; set; }
+
+        /// <summary>
         /// 实体类--个人货车跟进记录表
         /// </summary>
         public DbSet<PrivateTruckChangeContentEntity> PrivateTruckChangeContent { get; set; }

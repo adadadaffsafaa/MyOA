@@ -52,7 +52,7 @@ namespace JC.CoreServices
                 .ReverseMap();
             config.CreateMap<LoginLogEntity, LoginLogDto>().ReverseMap();
             config.CreateMap<MenuEntity, MenuDto>()
-                .ForMember(m => m.Type, e => e.MapFrom(item => (MenuType) item.Type))
+                .ForMember(m => m.Type, e => e.MapFrom(item => (MenuType)item.Type))
                 .ReverseMap();
             config.CreateMap<MenuEntity, TreeDto>()
                 .ForMember(m => m.id, e => e.MapFrom(item => item.Id))
@@ -262,6 +262,7 @@ namespace JC.CoreServices
 
             //入账查询
             config.CreateMap<InstallPaymentEntity, SelectEntryDto>().ReverseMap();
+            config.CreateMap<PaymentEntity, InstallPaymentAddDto>().ReverseMap();
 
             //财务导出记录
             config.CreateMap<FinanceExportRecordEntity, FinanceExportRecordDto>().ReverseMap();
@@ -333,7 +334,13 @@ namespace JC.CoreServices
             //入账记录查询
             config.CreateMap<InstallPaymentEntity, RecordEntryDto>().ReverseMap();
             config.CreateMap<InstallPaymentEntity, RecordEntryDetailedDto>().ReverseMap();
-            
+            config.CreateMap<PaymentEntity, RecordEntryDetailedDto>().ReverseMap();
+            config.CreateMap<InstallPaymentDto, PaymentEntity>().ReverseMap();
+            config.CreateMap<PaymentEntity, InstallPaymentUpdateDto>().ReverseMap();
+            config.CreateMap<ServiceFeeRecordsAddDto, PaymentEntity>().ReverseMap();
+            config.CreateMap<PaymentEntity, ServiceFeeRecordsDto>().ReverseMap();
+            config.CreateMap<PaymentEntity, ServiceFeeRecordsUpdateDto>().ReverseMap();
+
             //入账记录查询行业表
             config.CreateMap<RecordEntryIndustryEntity, RecordEntryIndustryDto>().ReverseMap();
 
