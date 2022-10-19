@@ -277,11 +277,10 @@ namespace JC.Core.Services.AppServices
                             item.Updater = updater;
                             item.IsDeleted = true;
                             item.UpdateTime = DateTime.Now;
+
+                            await _commissionService.DelCommissionOnInstallPayment(item);
                         }
                     }
-
-                    //同步修改入账查询表的数据
-                    SetInstallPayment(ids, updater, installAccountIdArray);
                 }
 
                 //单条或批量逻辑删除服务费收款记录和相应提成表数据
@@ -294,73 +293,15 @@ namespace JC.Core.Services.AppServices
                         item.IsDeleted = true;
                         item.UpdateTime = DateTime.Now;
 
-                        //根据服务费回款表来删除相应提成数据
-                        //await _commissionService.DelCommissionOnServiceFeeRecords(item);
+                        await _commissionService.DelCommissionOnServiceFeeRecords(item);
                     }
                 }
-
-                //单条或批量逻辑删除入账查询记录和相应提成表数据
-                DeletePaymentAsync(ids, updater);
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
                 transaction.Commit();
             }
 
             return boolFlag;
-        }
-
-        /// <summary>
-        /// 单条或批量逻辑删除入账查询记录和相应提成表数据
-        /// </summary>
-        /// <param name="ids"></param>
-        /// <param name="updater"></param>
-        public async void DeletePaymentAsync(IEnumerable<string> ids, string updater)
-        {
-            var payment = await _context.Payment.Where(item => !item.IsDeleted && ids.Contains(item.BasicInformationId) && item.CostType == "服务费").ToListAsync();
-            var commissionEntitys = _context.Commission.Where(x => !x.IsDeleted);
-
-            if (null != payment && payment.Count > 0)
-            {
-                foreach (var item in payment)
-                {
-                    item.Updater = updater;
-                    item.IsDeleted = true;
-                    item.UpdateTime = DateTime.Now;
-
-                    var commissionEntity = await commissionEntitys.Where(x => x.ForeignKeysId == item.Id).ToListAsync(); //使用list是为了删掉脏数据（如果存在）
-
-                    if (null != commissionEntity && commissionEntity.Count > 0)
-                    {
-                        foreach (var test in commissionEntity)
-                        {
-                            test.IsDeleted = true;
-                            test.Updater = test.Updater;
-                            test.UpdateTime = DateTime.Now;
-                        }
-                    }
-                }
-            }
-        }
-
-        /// <summary>
-        /// 单条或批量逻辑删除新装挂账、装挂回款和相应提成表数据--关联入账查询表
-        /// </summary>
-        /// <param name="ids"></param>
-        /// <param name="updater"></param>
-        public async void SetInstallPayment(IEnumerable<string> ids, string updater, string[] installAccountIdArray)
-        {
-            var installPaymentEntities = await _context.Payment.Where(item => !item.IsDeleted && installAccountIdArray.Contains(item.InstallAccountId) && item.CostType == "安装费").ToListAsync();
-            if (null != installPaymentEntities && installPaymentEntities.Count > 0)
-            {
-                foreach (var item in installPaymentEntities)
-                {
-                    item.Updater = updater;
-                    item.IsDeleted = true;
-                    item.UpdateTime = DateTime.Now;
-
-                    await _commissionService.DelCommissionOnPayment(item);
-                }
-            }
         }
 
         /// <summary>
@@ -652,18 +593,8 @@ namespace JC.Core.Services.AppServices
                 return new PagedResult<AbnormalPaymentDto>(1, 1);
 
             var installAccount = _context.InstallAccount.Where(item => !item.IsDeleted && item.ReceivableAmount != item.ReceivedAmount); //挂账异常数据（应收不等于已收） 
-            //根据新装回款表筛选异常数据
-            //var installPayment = _context.InstallPayment.Where(item => !item.IsDeleted && item.PreferentialAmount > 0); //新装回款异常数据（有优惠金额）
-
-            //根据入账查询表筛选其中的异常数据
-            var installPayment = _context.Payment.Where(item => !item.IsDeleted && item.PreferentialAmount > 0 && item.CostType == "安装费"); //安装费回款异常数据（有优惠金额）
-
-            //根据服务费回款表筛选异常数据
-            //var serviceFeeRecords = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && (item.IsAbnormal || item.PreferentialAmount > 0 || item.PreferentialMonths > 0 || (item.ReceivableAmount != item.EntryAmount))); //服务费收款异常数据（手动修改下次缴费时间时为“服务时间异常”或是有优惠金额、月数或是应收不等于入账）
-
-            //根据入账查询表筛选其中的异常数据
-            var serviceFeeRecords = _context.Payment.Where(item => item.CostType == "服务费" && !item.IsDeleted && (item.IsAbnormal || item.PreferentialAmount > 0 || item.PreferentialMonths > 0 || (item.ReceivableAmount != item.EntryAmount))); //服务费收款异常数据（手动修改下次缴费时间时为“服务时间异常”或是有优惠金额、月数或是应收不等于入账）
-            
+            var installPayment = _context.InstallPayment.Where(item => !item.IsDeleted && item.PreferentialAmount > 0); //新装回款异常数据（有优惠金额）
+            var serviceFeeRecords = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && (item.IsAbnormal || item.PreferentialAmount > 0 || item.PreferentialMonths > 0 || (item.ReceivableAmount != item.EntryAmount))); //服务费收款异常数据（手动修改下次缴费时间时为“服务时间异常”或是有优惠金额、月数或是应收不等于入账）
             var commission = _context.Commission.Where(item => !item.IsDeleted && item.IsAbnormal);
 
             if (filters.CarNum.IsNotBlank())
@@ -1109,18 +1040,8 @@ namespace JC.Core.Services.AppServices
         public async Task<bool> ImportExcel_Abnormal(AbnormalFilters filters)
         {
             var installAccount = _context.InstallAccount.Where(item => !item.IsDeleted && item.ReceivableAmount != item.ReceivedAmount); //挂账异常数据（应收不等于已收） 
-            //根据新装回款表导出其中的异常数据
-            //var installPayment = _context.InstallPayment.Where(item => !item.IsDeleted && item.PreferentialAmount > 0); //新装回款异常数据（有优惠金额）
-
-            //根据入账查询表导出其中的异常数据
-            var installPayment = _context.Payment.Where(item => !item.IsDeleted && item.PreferentialAmount > 0 && item.CostType == "安装费"); //新装回款异常数据（有优惠金额）
-
-            //根据服务费回款表筛选异常数据
-            //var serviceFeeRecords = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && (item.IsAbnormal || item.PreferentialAmount > 0 || item.PreferentialMonths > 0 || (item.ReceivableAmount != item.EntryAmount))); //服务费收款异常数据（手动修改下次缴费时间时为“服务时间异常”或是有优惠金额、月数或是应收不等于入账）
-
-            //根据入账查询表筛选其中的异常数据
-            var serviceFeeRecords = _context.Payment.Where(item => item.CostType == "服务费" && !item.IsDeleted && (item.IsAbnormal || item.PreferentialAmount > 0 || item.PreferentialMonths > 0 || (item.ReceivableAmount != item.EntryAmount))); //服务费收款异常数据（手动修改下次缴费时间时为“服务时间异常”或是有优惠金额、月数或是应收不等于入账）
-            
+            var installPayment = _context.InstallPayment.Where(item => !item.IsDeleted && item.PreferentialAmount > 0); //新装回款异常数据（有优惠金额）
+            var serviceFeeRecords = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && (item.IsAbnormal || item.PreferentialAmount > 0 || item.PreferentialMonths > 0 || (item.ReceivableAmount != item.EntryAmount))); //服务费收款异常数据（手动修改下次缴费时间时为“服务时间异常”或是有优惠金额、月数或是应收不等于入账）
             var commission = _context.Commission.Where(item => !item.IsDeleted && item.IsAbnormal);
 
             if (filters.CarNum.IsNotBlank())

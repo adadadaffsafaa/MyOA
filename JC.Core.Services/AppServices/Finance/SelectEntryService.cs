@@ -43,19 +43,14 @@ namespace JC.Core.Services.AppServices
             if (filters == null)
                 return new PagedResult<SelectEntryDto>(1, 0);
 
-                                       //根据入账查询表进行显示
-            var query_InstallPayment = from i in _context.Payment
-                                       //根据新装回款表进行显示
-                                       //from i in _context.InstallPayment
+            var query_InstallPayment = from i in _context.InstallPayment
                                        join b in _context.InstallAccount on i.InstallAccountId equals b.Id
-                                       where !i.IsDeleted && !b.IsDeleted && i.CostType == "安装费"
+                                       where !i.IsDeleted && !b.IsDeleted
                                        select i;
-                                          //根据入账查询表进行显示
-            var query_ServiceFeeRecords = from s in _context.Payment
-                                          //根据服务费回款表进行显示
-                                          //from s in _context.ServiceFeeRecords
+
+            var query_ServiceFeeRecords = from s in _context.ServiceFeeRecords
                                           join b in _context.BasicInformation on s.BasicInformationId equals b.Id
-                                          where !s.IsDeleted && !b.IsDeleted && s.CostType == "服务费"
+                                          where !s.IsDeleted && !b.IsDeleted
                                           select s;
 
             if (filters.CarNum.IsNotBlank())
@@ -306,20 +301,15 @@ namespace JC.Core.Services.AppServices
             bool flag = false;
             try
             {
-                                           //根据入账查询表进行显示
-                var query_InstallPayment = from i in _context.Payment
-                                           //根据新装回款表进行显示
-                                           //from i in _context.InstallPayment
+                var query_InstallPayment = from i in _context.InstallPayment
                                            join b in _context.InstallAccount on i.InstallAccountId equals b.Id
-                                           where !i.IsDeleted && !b.IsDeleted && i.CostType == "安装费"
+                                           where !i.IsDeleted && !b.IsDeleted
                                            select i;
-                                          //根据入账查询表进行显示
-            var query_ServiceFeeRecords = from s in _context.Payment
-                                          //根据服务费回款表进行显示
-                                          //from s in _context.ServiceFeeRecords
-                                          join b in _context.BasicInformation on s.BasicInformationId equals b.Id
-                                          where !s.IsDeleted && !b.IsDeleted && s.CostType == "服务费"
-                                          select s;
+
+                var query_ServiceFeeRecords = from s in _context.ServiceFeeRecords
+                                              join b in _context.BasicInformation on s.BasicInformationId equals b.Id
+                                              where !s.IsDeleted && !b.IsDeleted
+                                              select s;
 
                 if (filters.CarNum.IsNotBlank())
                 {
