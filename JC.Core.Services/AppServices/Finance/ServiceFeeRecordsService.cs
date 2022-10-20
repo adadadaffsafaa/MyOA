@@ -141,83 +141,92 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<bool> BatchEditAsync(ServiceFeeRecordsUpdateDto dto)
         {
-            var BatchId = Guid.NewGuid().ToString("N");
-            //根据服务费回款表对数据进行查询
-            //var entity = _context.ServiceFeeRecords.Where(u => !u.IsDeleted && dto.ids.Contains(u.Id));
+            var boolFlag = false;
 
-            //根据入账查询表进行查询
-            var entity = SetPaymentStringIds(dto.Ids);
-
-            foreach (var item in entity)
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                var oldFirstSigningTime = item.FirstSigningTime; //旧第一签约时间
-                var oldNextTimePayDate = item.NextTimePayDate; //旧下次缴费时间
-                var oldEntryAmount = item.EntryAmount; //旧入账金额
-                var oldEntryType = item.EntryType; //旧入账方式
-                var oldEntryDate = item.EntryDate; //旧入账时间
-                var oldEntryBusiness = item.EntryBusiness; //旧入账业务员
-                var oldPreferentialAmount = item.PreferentialAmount; //旧优惠金额
+                var BatchId = Guid.NewGuid().ToString("N");
+                //根据服务费回款表对数据进行查询
+                //var entity = _context.ServiceFeeRecords.Where(u => !u.IsDeleted && dto.ids.Contains(u.Id));
 
-                if (null == item.ThisTimePayDate) //如果本次应缴费时间为空，则根据批量Id从服务费批量收款记录表中查询数据
+                //根据入账查询表进行查询
+                var entity = SetPaymentStringIds(dto.Ids);
+
+                foreach (var item in entity)
                 {
-                    item.ThisTimePayDate = _serviceFeeBatchPaymentService.GetLastTimePayDate(item.BatchId, item.NextTimePayDate);
+                    var oldFirstSigningTime = item.FirstSigningTime; //旧第一签约时间
+                    var oldNextTimePayDate = item.NextTimePayDate; //旧下次缴费时间
+                    var oldEntryAmount = item.EntryAmount; //旧入账金额
+                    var oldEntryType = item.EntryType; //旧入账方式
+                    var oldEntryDate = item.EntryDate; //旧入账时间
+                    var oldEntryBusiness = item.EntryBusiness; //旧入账业务员
+                    var oldPreferentialAmount = item.PreferentialAmount; //旧优惠金额
+
+                    if (null == item.ThisTimePayDate) //如果本次应缴费时间为空，则根据批量Id从服务费批量收款记录表中查询数据
+                    {
+                        item.ThisTimePayDate = _serviceFeeBatchPaymentService.GetLastTimePayDate(item.BatchId, item.NextTimePayDate);
+                    }
+
+                    var remarks = " 【本次批量操作号为：" + BatchId + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据，";
+
+                    if (null != dto.FirstSigningTime)
+                    {
+                        item.FirstSigningTime = dto.FirstSigningTime;
+                        remarks += "第一签约时间：由" + oldFirstSigningTime + "变更为" + item.FirstSigningTime + "；";
+                    }
+
+                    if (null != dto.NextTimePayDate)
+                    {
+                        item.NextTimePayDate = dto.NextTimePayDate;
+                        remarks += "下次缴费时间：由" + oldNextTimePayDate + "变更为" + item.NextTimePayDate + "；";
+                    }
+
+                    if (null != dto.EntryAmount)
+                    {
+                        item.EntryAmount = dto.EntryAmount;
+                        remarks += "入账金额：由" + oldEntryAmount + "变更为" + item.EntryAmount + "；";
+                    }
+
+                    if (!string.IsNullOrEmpty(dto.EntryType))
+                    {
+                        item.EntryType = dto.EntryType;
+                        remarks += "入账方式：由" + oldEntryType + "变更为" + item.EntryType + "；";
+                    }
+
+                    if (null != dto.EntryDate)
+                    {
+                        item.EntryDate = dto.EntryDate;
+                        remarks += "入账时间：由" + oldEntryDate + "变更为" + item.EntryDate + "；";
+                    }
+
+                    if (!string.IsNullOrEmpty(dto.EntryBusiness))
+                    {
+                        item.EntryBusiness = dto.EntryBusiness;
+                        remarks += "入账业务员：由" + oldEntryBusiness + "变更为" + item.EntryBusiness + "；";
+                    }
+
+                    if (null != dto.PreferentialAmount)
+                    {
+                        item.PreferentialAmount = dto.PreferentialAmount;
+                        remarks += "优惠金额：由" + oldPreferentialAmount + "变更为" + item.PreferentialAmount + "；";
+                    }
+
+                    item.Updater = dto.Updater;
+                    item.UpdateTime = dto.UpdateTime;
+
+                    remarks += "】";
+                    item.Remarks += remarks;
                 }
 
-                var remarks = " 【本次批量操作号为：" + BatchId + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据，";
+                //同步批量更新入账查询数据
+                BatchEditPayment(dto, BatchId);
 
-                if (null != dto.FirstSigningTime)
-                {
-                    item.FirstSigningTime = dto.FirstSigningTime;
-                    remarks += "第一签约时间：由" + oldFirstSigningTime + "变更为" + item.FirstSigningTime + "；";
-                }
+                boolFlag = await _context.SaveChangesAsync() > 0;
 
-                if (null != dto.NextTimePayDate)
-                {
-                    item.NextTimePayDate = dto.NextTimePayDate;
-                    remarks += "下次缴费时间：由" + oldNextTimePayDate + "变更为" + item.NextTimePayDate + "；";
-                }
-
-                if (null != dto.EntryAmount)
-                {
-                    item.EntryAmount = dto.EntryAmount;
-                    remarks += "入账金额：由" + oldEntryAmount + "变更为" + item.EntryAmount + "；";
-                }
-
-                if (!string.IsNullOrEmpty(dto.EntryType))
-                {
-                    item.EntryType = dto.EntryType;
-                    remarks += "入账方式：由" + oldEntryType + "变更为" + item.EntryType + "；";
-                }
-
-                if (null != dto.EntryDate)
-                {
-                    item.EntryDate = dto.EntryDate;
-                    remarks += "入账时间：由" + oldEntryDate + "变更为" + item.EntryDate + "；";
-                }
-
-                if (!string.IsNullOrEmpty(dto.EntryBusiness))
-                {
-                    item.EntryBusiness = dto.EntryBusiness;
-                    remarks += "入账业务员：由" + oldEntryBusiness + "变更为" + item.EntryBusiness + "；";
-                }
-
-                if (null != dto.PreferentialAmount)
-                {
-                    item.PreferentialAmount = dto.PreferentialAmount;
-                    remarks += "优惠金额：由" + oldPreferentialAmount + "变更为" + item.PreferentialAmount + "；";
-                }
-
-                item.Updater = dto.Updater;
-                item.UpdateTime = dto.UpdateTime;
-
-                remarks += "】";
-                item.Remarks += remarks;
+                transaction.Commit();
             }
 
-            //同步批量更新入账查询数据
-            BatchEditPayment(dto, BatchId);
-
-            return await _context.SaveChangesAsync() > 0;
+            return boolFlag;
         }
 
         /// <summary>
@@ -302,59 +311,68 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<bool> UpdateAsync(ServiceFeeRecordsUpdateDto dto)
         {
-            //根据服务费回款表ID进行查询
-            //var entity = _context.ServiceFeeRecords.FirstOrDefault(u => u.Id == dto.Id);
+            var boolFlag = false;
 
-            //根据入账查询表ID进行查询
-            var payment = _context.Payment.FirstOrDefault(u => u.OldId == dto.Id);
-            var entity = _context.ServiceFeeRecords.FirstOrDefault(u => u.Id == payment.Id);
-
-            entity.BasicInformationId = dto.BasicInformationId;
-            entity.InstallId = dto.InstallId;
-            entity.BatchId = dto.BatchId;
-            entity.CostomerUnit = dto.CostomerUnit;
-            entity.MotorCade = dto.MotorCade;
-            entity.CarNum = dto.CarNum;
-            entity.CarNum_query = dto.CarNum_query;
-            entity.SelfMadeNumber = dto.SelfMadeNumber;
-            entity.TerminalID = dto.TerminalID;
-            entity.EquipmentName = dto.EquipmentName;
-            entity.DepartmentId = dto.DepartmentId;
-            entity.DepartmentName = dto.DepartmentName;
-            entity.BusinessId = dto.BusinessId;
-            entity.Business = dto.Business;
-            entity.EntryBusinessId = dto.EntryBusinessId;
-            entity.EntryBusiness = dto.EntryBusiness;
-            entity.FirstSignerId = dto.FirstSignerId;
-            entity.FirstSigner = dto.FirstSigner;
-            entity.FirstSigningTime = dto.FirstSigningTime;
-            entity.InstallDate = dto.InstallDate;
-            entity.ReceivableAmount = dto.ReceivableAmount;
-            entity.EntryAmount = dto.EntryAmount;
-            entity.EntryDate = dto.EntryDate;
-            entity.EntryType = dto.EntryType;
-            entity.CostType = dto.CostType;
-            if (null == dto.ThisTimePayDate) //如果本次应缴费时间为空，则根据批量Id从服务费批量收款记录表中查询数据
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                entity.ThisTimePayDate = _serviceFeeBatchPaymentService.GetLastTimePayDate(dto.BatchId, dto.NextTimePayDate);
+                //根据服务费回款表ID进行查询
+                //var entity = _context.ServiceFeeRecords.FirstOrDefault(u => u.Id == dto.Id);
+
+                //根据入账查询表ID进行查询
+                var payment = _context.Payment.FirstOrDefault(u => u.Id == dto.Id);
+                var entity = _context.ServiceFeeRecords.FirstOrDefault(u => u.Id == payment.OldId);
+
+                entity.BasicInformationId = dto.BasicInformationId;
+                entity.InstallId = dto.InstallId;
+                entity.BatchId = dto.BatchId;
+                entity.CostomerUnit = dto.CostomerUnit;
+                entity.MotorCade = dto.MotorCade;
+                entity.CarNum = dto.CarNum;
+                entity.CarNum_query = dto.CarNum_query;
+                entity.SelfMadeNumber = dto.SelfMadeNumber;
+                entity.TerminalID = dto.TerminalID;
+                entity.EquipmentName = dto.EquipmentName;
+                entity.DepartmentId = dto.DepartmentId;
+                entity.DepartmentName = dto.DepartmentName;
+                entity.BusinessId = dto.BusinessId;
+                entity.Business = dto.Business;
+                entity.EntryBusinessId = dto.EntryBusinessId;
+                entity.EntryBusiness = dto.EntryBusiness;
+                entity.FirstSignerId = dto.FirstSignerId;
+                entity.FirstSigner = dto.FirstSigner;
+                entity.FirstSigningTime = dto.FirstSigningTime;
+                entity.InstallDate = dto.InstallDate;
+                entity.ReceivableAmount = dto.ReceivableAmount;
+                entity.EntryAmount = dto.EntryAmount;
+                entity.EntryDate = dto.EntryDate;
+                entity.EntryType = dto.EntryType;
+                entity.CostType = dto.CostType;
+                if (null == dto.ThisTimePayDate) //如果本次应缴费时间为空，则根据批量Id从服务费批量收款记录表中查询数据
+                {
+                    entity.ThisTimePayDate = _serviceFeeBatchPaymentService.GetLastTimePayDate(dto.BatchId, dto.NextTimePayDate);
+                }
+                entity.NextTimePayDate = dto.NextTimePayDate;
+                entity.PreferentialAmount = dto.PreferentialAmount;
+                entity.PreferentialMonths = dto.PreferentialMonths;
+                entity.IsAbnormal = dto.IsAbnormal;
+                entity.Remarks = dto.Remarks;
+                entity.MarketFee = dto.MarketFee;
+                entity.CheckStatus = dto.CheckStatus;
+                entity.CreateDateTime = dto.CreateDateTime;
+                entity.Creator = dto.Creator;
+                entity.Updater = dto.Updater;
+                entity.UpdateTime = dto.UpdateTime;
+                entity.IsDeleted = dto.IsDeleted;
+
+                //同步更新数据入账查询表
+                UpdatePayment(dto);
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
             }
-            entity.NextTimePayDate = dto.NextTimePayDate;
-            entity.PreferentialAmount = dto.PreferentialAmount;
-            entity.PreferentialMonths = dto.PreferentialMonths;
-            entity.IsAbnormal = dto.IsAbnormal;
-            entity.Remarks = dto.Remarks;
-            entity.MarketFee = dto.MarketFee;
-            entity.CheckStatus = dto.CheckStatus;
-            entity.CreateDateTime = dto.CreateDateTime;
-            entity.Creator = dto.Creator;
-            entity.Updater = dto.Updater;
-            entity.UpdateTime = dto.UpdateTime;
-            entity.IsDeleted = dto.IsDeleted;
 
-            //同步更新数据入账查询表
-            UpdatePayment(dto);
-
-            return await _context.SaveChangesAsync() > 0;
+            return boolFlag;
         }
 
         /// <summary>
@@ -414,27 +432,35 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<bool> UpdateMarketFee(ServiceFeeRecordsUpdateDto dto)
         {
-            //根据服务费回款表进行查询
-            //var serviceFeeRecordsEntity = _context.ServiceFeeRecords.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
+            var boolFlag = false;
 
-            //根据入账查询表进行查询
-            var payment = _context.Payment.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
-            var serviceFeeRecordsEntity = _context.Payment.FirstOrDefault(u => !u.IsDeleted && u.Id == payment.OldId);
-
-            if (null != serviceFeeRecordsEntity)
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                serviceFeeRecordsEntity.MarketFee = dto.MarketFee;
+                //根据服务费回款表进行查询
+                //var serviceFeeRecordsEntity = _context.ServiceFeeRecords.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
 
-                if (null == serviceFeeRecordsEntity.ThisTimePayDate) //如果本次应缴费时间为空，则根据批量Id从服务费批量收款记录表中查询数据
+                //根据入账查询表进行查询
+                var payment = _context.Payment.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
+                var serviceFeeRecordsEntity = _context.Payment.FirstOrDefault(u => !u.IsDeleted && u.Id == payment.OldId);
+
+                if (null != serviceFeeRecordsEntity)
                 {
-                    serviceFeeRecordsEntity.ThisTimePayDate = _serviceFeeBatchPaymentService.GetLastTimePayDate(serviceFeeRecordsEntity.BatchId, serviceFeeRecordsEntity.NextTimePayDate);
+                    serviceFeeRecordsEntity.MarketFee = dto.MarketFee;
+
+                    if (null == serviceFeeRecordsEntity.ThisTimePayDate) //如果本次应缴费时间为空，则根据批量Id从服务费批量收款记录表中查询数据
+                    {
+                        serviceFeeRecordsEntity.ThisTimePayDate = _serviceFeeBatchPaymentService.GetLastTimePayDate(serviceFeeRecordsEntity.BatchId, serviceFeeRecordsEntity.NextTimePayDate);
+                    }
                 }
+
+                //同步修改入账查询内的市场费
+                UpdatePaymentMarketFee(dto);
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
             }
-
-            //同步修改入账查询内的市场费
-            UpdatePaymentMarketFee(dto);
-
-            return await _context.SaveChangesAsync() > 0;
+            return boolFlag;
         }
 
         /// <summary>
@@ -481,17 +507,25 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<bool> DeleteAsync(IEnumerable<string> ids)
         {
-            //根据服务费回款表查询模型
-            //var entities = _context.ServiceFeeRecords.Where(item => ids.Contains(item.Id));
+            var boolFlag = false;
 
-            //根据入账查询表查询模型
-            var entities = SetPaymentIds(ids);
-            var payment = _context.Payment.Where(item => ids.Contains(item.Id));
-            payment.ForEach(item => item.IsDeleted = true);
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                //根据服务费回款表查询模型
+                //var entities = _context.ServiceFeeRecords.Where(item => ids.Contains(item.Id));
 
-            entities.ForEach(item => item.IsDeleted = true);
+                //根据入账查询表查询模型
+                var entities = SetPaymentIds(ids);
+                var payment = _context.Payment.Where(item => ids.Contains(item.Id));
+                payment.ForEach(item => item.IsDeleted = true);
 
-            return await _context.SaveChangesAsync() > 0;
+                //逻辑删除服务费回款表数据
+                entities.ForEach(item => item.IsDeleted = true);
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+            return boolFlag;
         }
 
         /// <summary>
@@ -1247,24 +1281,31 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<bool> BatchMarketFee(IEnumerable<string> ids, decimal marketFee, string updater)
         {
-            var count = ids.Count();
-            var singleMarketFee = marketFee / count;
-            //根据服务费回款表Id组进行查询
-            //var entities = _context.ServiceFeeRecords.Where(item => ids.Contains(item.Id));
+            var boolFlag = false;
 
-            //根据入账查询表ID组进行查询
-            var entities = SetPaymentIds(ids);
-
-            entities.ToList().ForEach(item =>
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                item.MarketFee = singleMarketFee;
-                item.Updater = updater;
-                item.UpdateTime = DateTime.Now;
-            });
+                var count = ids.Count();
+                var singleMarketFee = marketFee / count;
+                //根据服务费回款表Id组进行查询
+                //var entities = _context.ServiceFeeRecords.Where(item => ids.Contains(item.Id));
 
-            BatchPaymentMarketFee(ids, updater, singleMarketFee);
+                //根据入账查询表ID组进行查询
+                var entities = SetPaymentIds(ids);
 
-            return await _context.SaveChangesAsync() > 0;
+                entities.ToList().ForEach(item =>
+                {
+                    item.MarketFee = singleMarketFee;
+                    item.Updater = updater;
+                    item.UpdateTime = DateTime.Now;
+                });
+
+                BatchPaymentMarketFee(ids, updater, singleMarketFee);
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+            return boolFlag;
         }
 
         /// <summary>
