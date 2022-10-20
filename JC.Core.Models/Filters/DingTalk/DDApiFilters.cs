@@ -11,8 +11,8 @@
         public string Code { get; set; }
 
         /// <summary>
-        /// 入账业务员Id
+        /// 所属业务员Ids
         /// </summary>
-        public string EntryBusinessId { get; set; }
+        public string[] BelongingBusinessIdArray { get; set; }
     }
 }

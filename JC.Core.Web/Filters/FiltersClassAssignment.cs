@@ -104,7 +104,7 @@ namespace JC.Core.Web.Filters
         /// <returns></returns>
         public static async Task<BelongingBusinessIdArrayFilters> SetBelongingBusinessIdArray(IUserService userService, string userId, bool flag, string[] groupId)
         {
-            BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = new BelongingBusinessIdArrayFilters();
+            BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = new();
             if (!flag)
             {
                 if (groupId == null)
