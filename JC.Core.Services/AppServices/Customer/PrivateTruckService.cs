@@ -46,25 +46,42 @@ namespace JC.Core.Services.AppServices
 
             var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
 
-            var data = await query.OrderByDescending(x => x.CreateDateTime)
-                    .Select(x => new BasicInformationDto
-                    {
-                        Id = x.Id,
-                        UseState = x.UseState,
-                        LastPayDate = x.LastPayDate,
-                        NextTimePayDate = x.NextTimePayDate,
-                        CostomerType = x.CostomerType,
-                        CostomerUnit = x.CostomerUnit,
-                        CarNum = x.CarNum,
-                        TerminalID = x.TerminalID,
-                        ContactMode = x.ContactMode,
-                        FollowState = x.UseState == "在网" ? ((x.NextFollowTime < DateTime.Parse(currentTime) || x.NextFollowTime == null) ? "超期" : "未超期") : x.UseState,
-                        EndCertifyTime = x.EndCertifyTime,
-                        EndFollowTime = x.EndFollowTime,
-                        NextFollowTime = x.NextFollowTime,
-                    }).PagingAsync(filters.page, filters.rows);
+            var queryList = query.ToList();
 
-            foreach (var basicInformation in data.rows)
+            if (filters.sidx == "nextTimePayDate")
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    queryList = queryList.OrderBy(x => x.NextTimePayDate).ToList();
+                }
+                else
+                {
+                    queryList = queryList.OrderByDescending(x => x.NextTimePayDate).ToList();
+                }
+            }
+            else
+            {
+                queryList = queryList.OrderByDescending(x => x.CreateDateTime).ToList();
+            }
+
+            var data = queryList.Select(x => new BasicInformationDto
+            {
+                Id = x.Id,
+                UseState = x.UseState,
+                LastPayDate = x.LastPayDate,
+                NextTimePayDate = x.NextTimePayDate,
+                CostomerType = x.CostomerType,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                ContactMode = x.ContactMode,
+                FollowState = x.UseState == "在网" ? ((x.NextFollowTime < DateTime.Parse(currentTime) || x.NextFollowTime == null) ? "超期" : "未超期") : x.UseState,
+                EndCertifyTime = x.EndCertifyTime,
+                EndFollowTime = x.EndFollowTime,
+                NextFollowTime = x.NextFollowTime,
+            }).Skip((filters.page - 1) * filters.rows).Take(filters.rows).ToList();
+
+            foreach (var basicInformation in data)
             {
                 basicInformation.FollowRecord = privateTruckChangeContent.Where(x => x.BasicInformationId == basicInformation.Id).OrderByDescending(c => c.CreateDateTime).Select(x => x.ModifiedContent).Skip(0).Take(3).Join("") ?? "";
                 basicInformation.FollowRecordExt = basicInformation.FollowRecord.Length > 10 ? basicInformation.FollowRecord[..10] + "..." : basicInformation.FollowRecord;
@@ -72,8 +89,8 @@ namespace JC.Core.Services.AppServices
 
             return new PagedResult<BasicInformationDto>
             {
-                rows = data.rows,
-                records = query.Count(),
+                rows = data,
+                records = queryList.Count(),
                 page = filters.page,
                 pagesize = filters.rows
             };
