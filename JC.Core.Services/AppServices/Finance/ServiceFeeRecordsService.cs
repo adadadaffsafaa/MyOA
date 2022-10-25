@@ -15,7 +15,6 @@ using System.Threading.Tasks;
 using System.Data;
 using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
-using JC.Core.Data.Entity.Finance;
 
 namespace JC.Core.Services.AppServices
 {
@@ -49,27 +48,7 @@ namespace JC.Core.Services.AppServices
             var entity = _mapper.Map<ServiceFeeRecordsAddDto, ServiceFeeRecordsEntity>(servicefeerecords);
             _context.ServiceFeeRecords.Add(entity);
 
-            //同步添加入账查询表
-            AddCollection(servicefeerecords, entity.Id);
-
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
-        }
-
-        /// <summary>
-        /// 将服务费收款记录添加到回款表
-        /// </summary>
-        /// <param name="servicefeerecords"></param>
-        /// <param name="id"></param>
-        public void AddCollection(ServiceFeeRecordsAddDto servicefeerecords, string id)
-        {
-            var entity = _mapper.Map<ServiceFeeRecordsAddDto, CollectionEntity>(servicefeerecords);
-
-            var basicInformation = _context.BasicInformation.FirstOrDefault(x => !x.IsDeleted && x.Id == entity.BasicInformationId);
-
-            entity.OldId = id;
-            entity.Id = Guid.NewGuid().ToString("N");
-
-            _context.Collection.Add(entity);
         }
 
         /// <summary>
@@ -79,38 +58,7 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<List<ServiceFeeRecordsEntity>> ServiceFeeRecordsList(IEnumerable<string> ids)
         {
-            //根据服务费回款表获取数据
-            //var query = _context.ServiceFeeRecords.Where(u => !u.IsDeleted && ids.Contains(u.Id));
-
-            //根据入账查询表获取数据
-            var queries = _context.Collection.Where(u => !u.IsDeleted && ids.Contains(u.Id) && u.CostType == "服务费");
-            var query = queries.Select(x => new ServiceFeeRecordsEntity
-            {
-                CostomerUnit = x.CostomerUnit,
-                MotorCade = x.MotorCade,
-                CarNum = x.CarNum,
-                SelfMadeNumber = x.SelfMadeNumber,
-                TerminalID = x.TerminalID,
-                EquipmentName = x.EquipmentName,
-                DepartmentName = x.DepartmentName,
-                Business = x.Business,
-                EntryBusiness = x.EntryBusiness,
-                FirstSigner = x.FirstSigner,
-                FirstSigningTime = x.FirstSigningTime,
-                InstallDate = x.InstallDate,
-                NextTimePayDate = x.NextTimePayDate,
-                EntryAmount = x.EntryAmount,
-                EntryDate = x.EntryDate,
-                EntryType = x.EntryType,
-                CostType = x.CostType,
-                PreferentialAmount = x.PreferentialAmount,
-                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
-                IsAbnormal = x.IsAbnormal,
-                MarketFee = x.MarketFee,
-                CheckStatus = x.CheckStatus,
-                Remarks = x.Remarks,
-                Id = x.Id,
-            });
+            var query = _context.ServiceFeeRecords.Where(u => !u.IsDeleted && ids.Contains(u.Id));
             return await query.ToListAsync();
         }
 
@@ -121,12 +69,7 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public ServiceFeeRecordsUpdateDto BatchEdit(IEnumerable<string> ids)
         {
-            //根据服务费回款表获取数据
-            //var entities = _context.ServiceFeeRecords.Where(item => ids.Contains(item.Id));
-
-            //根据入账查询表获取数据
-            var entities = _context.Collection.Where(item => ids.Contains(item.Id) && item.CostType == "服务费");
-
+            var entities = _context.ServiceFeeRecords.Where(item => ids.Contains(item.Id));
             var carNums = String.Join(",", entities.Select(b => b.CarNum).ToArray());
             ServiceFeeRecordsUpdateDto dto = new ServiceFeeRecordsUpdateDto
             {
@@ -143,102 +86,8 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<bool> BatchEditAsync(ServiceFeeRecordsUpdateDto dto)
         {
-            var boolFlag = false;
-
-            using (var transaction = _context.Database.BeginTransaction())
-            {
-                var BatchId = Guid.NewGuid().ToString("N");
-                //根据服务费回款表对数据进行查询
-                //var entity = _context.ServiceFeeRecords.Where(u => !u.IsDeleted && dto.ids.Contains(u.Id));
-
-                //根据入账查询表进行查询
-                var entity = SetPaymentStringIds(dto.Ids);
-
-                foreach (var item in entity)
-                {
-                    var oldFirstSigningTime = item.FirstSigningTime; //旧第一签约时间
-                    var oldNextTimePayDate = item.NextTimePayDate; //旧下次缴费时间
-                    var oldEntryAmount = item.EntryAmount; //旧入账金额
-                    var oldEntryType = item.EntryType; //旧入账方式
-                    var oldEntryDate = item.EntryDate; //旧入账时间
-                    var oldEntryBusiness = item.EntryBusiness; //旧入账业务员
-                    var oldPreferentialAmount = item.PreferentialAmount; //旧优惠金额
-
-                    if (null == item.ThisTimePayDate) //如果本次应缴费时间为空，则根据批量Id从服务费批量收款记录表中查询数据
-                    {
-                        item.ThisTimePayDate = _serviceFeeBatchPaymentService.GetLastTimePayDate(item.BatchId, item.NextTimePayDate);
-                    }
-
-                    var remarks = " 【本次批量操作号为：" + BatchId + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据，";
-
-                    if (null != dto.FirstSigningTime)
-                    {
-                        item.FirstSigningTime = dto.FirstSigningTime;
-                        remarks += "第一签约时间：由" + oldFirstSigningTime + "变更为" + item.FirstSigningTime + "；";
-                    }
-
-                    if (null != dto.NextTimePayDate)
-                    {
-                        item.NextTimePayDate = dto.NextTimePayDate;
-                        remarks += "下次缴费时间：由" + oldNextTimePayDate + "变更为" + item.NextTimePayDate + "；";
-                    }
-
-                    if (null != dto.EntryAmount)
-                    {
-                        item.EntryAmount = dto.EntryAmount;
-                        remarks += "入账金额：由" + oldEntryAmount + "变更为" + item.EntryAmount + "；";
-                    }
-
-                    if (!string.IsNullOrEmpty(dto.EntryType))
-                    {
-                        item.EntryType = dto.EntryType;
-                        remarks += "入账方式：由" + oldEntryType + "变更为" + item.EntryType + "；";
-                    }
-
-                    if (null != dto.EntryDate)
-                    {
-                        item.EntryDate = dto.EntryDate;
-                        remarks += "入账时间：由" + oldEntryDate + "变更为" + item.EntryDate + "；";
-                    }
-
-                    if (!string.IsNullOrEmpty(dto.EntryBusiness))
-                    {
-                        item.EntryBusiness = dto.EntryBusiness;
-                        remarks += "入账业务员：由" + oldEntryBusiness + "变更为" + item.EntryBusiness + "；";
-                    }
-
-                    if (null != dto.PreferentialAmount)
-                    {
-                        item.PreferentialAmount = dto.PreferentialAmount;
-                        remarks += "优惠金额：由" + oldPreferentialAmount + "变更为" + item.PreferentialAmount + "；";
-                    }
-
-                    item.Updater = dto.Updater;
-                    item.UpdateTime = dto.UpdateTime;
-
-                    remarks += "】";
-                    item.Remarks += remarks;
-                }
-
-                //同步批量更新入账查询数据
-                BatchEditPayment(dto, BatchId);
-
-                boolFlag = await _context.SaveChangesAsync() > 0;
-
-                transaction.Commit();
-            }
-
-            return boolFlag;
-        }
-
-        /// <summary>
-        /// 同步批量更新入账查询数据
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <param name="BatchId"></param>
-        public void BatchEditPayment(ServiceFeeRecordsUpdateDto dto, string BatchId)
-        {
-            var entity = _context.Collection.Where(u => !u.IsDeleted && dto.Ids.Contains(u.Id));
+            var BatchId = Guid.NewGuid().ToString("N");
+            var entity = _context.ServiceFeeRecords.Where(u => !u.IsDeleted && dto.Ids.Contains(u.Id));
             foreach (var item in entity)
             {
                 var oldFirstSigningTime = item.FirstSigningTime; //旧第一签约时间
@@ -304,6 +153,8 @@ namespace JC.Core.Services.AppServices
                 remarks += "】";
                 item.Remarks += remarks;
             }
+
+            return await _context.SaveChangesAsync() > 0;
         }
 
         /// <summary>
@@ -313,77 +164,7 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<bool> UpdateAsync(ServiceFeeRecordsUpdateDto dto)
         {
-            var boolFlag = false;
-
-            using (var transaction = _context.Database.BeginTransaction())
-            {
-                //根据服务费回款表ID进行查询
-                //var entity = _context.ServiceFeeRecords.FirstOrDefault(u => u.Id == dto.Id);
-
-                //根据入账查询表ID进行查询
-                var payment = _context.Collection.FirstOrDefault(u => u.Id == dto.Id);
-                var entity = _context.ServiceFeeRecords.FirstOrDefault(u => u.Id == payment.OldId);
-
-                entity.BasicInformationId = dto.BasicInformationId;
-                entity.InstallId = dto.InstallId;
-                entity.BatchId = dto.BatchId;
-                entity.CostomerUnit = dto.CostomerUnit;
-                entity.MotorCade = dto.MotorCade;
-                entity.CarNum = dto.CarNum;
-                entity.CarNum_query = dto.CarNum_query;
-                entity.SelfMadeNumber = dto.SelfMadeNumber;
-                entity.TerminalID = dto.TerminalID;
-                entity.EquipmentName = dto.EquipmentName;
-                entity.DepartmentId = dto.DepartmentId;
-                entity.DepartmentName = dto.DepartmentName;
-                entity.BusinessId = dto.BusinessId;
-                entity.Business = dto.Business;
-                entity.EntryBusinessId = dto.EntryBusinessId;
-                entity.EntryBusiness = dto.EntryBusiness;
-                entity.FirstSignerId = dto.FirstSignerId;
-                entity.FirstSigner = dto.FirstSigner;
-                entity.FirstSigningTime = dto.FirstSigningTime;
-                entity.InstallDate = dto.InstallDate;
-                entity.ReceivableAmount = dto.ReceivableAmount;
-                entity.EntryAmount = dto.EntryAmount;
-                entity.EntryDate = dto.EntryDate;
-                entity.EntryType = dto.EntryType;
-                entity.CostType = dto.CostType;
-                if (null == dto.ThisTimePayDate) //如果本次应缴费时间为空，则根据批量Id从服务费批量收款记录表中查询数据
-                {
-                    entity.ThisTimePayDate = _serviceFeeBatchPaymentService.GetLastTimePayDate(dto.BatchId, dto.NextTimePayDate);
-                }
-                entity.NextTimePayDate = dto.NextTimePayDate;
-                entity.PreferentialAmount = dto.PreferentialAmount;
-                entity.PreferentialMonths = dto.PreferentialMonths;
-                entity.IsAbnormal = dto.IsAbnormal;
-                entity.Remarks = dto.Remarks;
-                entity.MarketFee = dto.MarketFee;
-                entity.CheckStatus = dto.CheckStatus;
-                entity.CreateDateTime = dto.CreateDateTime;
-                entity.Creator = dto.Creator;
-                entity.Updater = dto.Updater;
-                entity.UpdateTime = dto.UpdateTime;
-                entity.IsDeleted = dto.IsDeleted;
-
-                //同步更新数据入账查询表
-                UpdatePayment(dto);
-
-                boolFlag = await _context.SaveChangesAsync() > 0;
-
-                transaction.Commit();
-            }
-
-            return boolFlag;
-        }
-
-        /// <summary>
-        /// 同步更新数据到入账查询表
-        /// </summary>
-        /// <param name="dto"></param>
-        public void UpdatePayment(ServiceFeeRecordsUpdateDto dto)
-        {
-            var entity = _context.Collection.FirstOrDefault(u => u.Id == dto.Id);
+            var entity = _context.ServiceFeeRecords.FirstOrDefault(u => u.Id == dto.Id);
             entity.BasicInformationId = dto.BasicInformationId;
             entity.InstallId = dto.InstallId;
             entity.BatchId = dto.BatchId;
@@ -425,6 +206,8 @@ namespace JC.Core.Services.AppServices
             entity.Updater = dto.Updater;
             entity.UpdateTime = dto.UpdateTime;
             entity.IsDeleted = dto.IsDeleted;
+
+            return await _context.SaveChangesAsync() > 0;
         }
 
         /// <summary>
@@ -434,54 +217,18 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<bool> UpdateMarketFee(ServiceFeeRecordsUpdateDto dto)
         {
-            var boolFlag = false;
-
-            using (var transaction = _context.Database.BeginTransaction())
+            var serviceFeeRecordsEntity = _context.ServiceFeeRecords.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
+            if (null != serviceFeeRecordsEntity)
             {
-                //根据服务费回款表进行查询
-                //var serviceFeeRecordsEntity = _context.ServiceFeeRecords.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
+                serviceFeeRecordsEntity.MarketFee = dto.MarketFee;
 
-                //根据入账查询表进行查询
-                var payment = _context.Collection.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
-                var serviceFeeRecordsEntity = _context.Collection.FirstOrDefault(u => !u.IsDeleted && u.Id == payment.OldId);
-
-                if (null != serviceFeeRecordsEntity)
+                if (null == serviceFeeRecordsEntity.ThisTimePayDate) //如果本次应缴费时间为空，则根据批量Id从服务费批量收款记录表中查询数据
                 {
-                    serviceFeeRecordsEntity.MarketFee = dto.MarketFee;
-
-                    if (null == serviceFeeRecordsEntity.ThisTimePayDate) //如果本次应缴费时间为空，则根据批量Id从服务费批量收款记录表中查询数据
-                    {
-                        serviceFeeRecordsEntity.ThisTimePayDate = _serviceFeeBatchPaymentService.GetLastTimePayDate(serviceFeeRecordsEntity.BatchId, serviceFeeRecordsEntity.NextTimePayDate);
-                    }
-                }
-
-                //同步修改入账查询内的市场费
-                UpdatePaymentMarketFee(dto);
-
-                boolFlag = await _context.SaveChangesAsync() > 0;
-
-                transaction.Commit();
-            }
-            return boolFlag;
-        }
-
-        /// <summary>
-        /// 同步修改入账查询内的市场费
-        /// </summary>
-        /// <param name="dto"></param>
-        public void UpdatePaymentMarketFee(ServiceFeeRecordsUpdateDto dto)
-        {
-            var payment = _context.Collection.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
-
-            if (null != payment)
-            {
-                payment.MarketFee = dto.MarketFee;
-
-                if (null == payment.ThisTimePayDate) //如果本次应缴费时间为空，则根据批量Id从服务费批量收款记录表中查询数据
-                {
-                    payment.ThisTimePayDate = _serviceFeeBatchPaymentService.GetLastTimePayDate(payment.BatchId, payment.NextTimePayDate);
+                    serviceFeeRecordsEntity.ThisTimePayDate = _serviceFeeBatchPaymentService.GetLastTimePayDate(serviceFeeRecordsEntity.BatchId, serviceFeeRecordsEntity.NextTimePayDate);
                 }
             }
+
+            return await _context.SaveChangesAsync() > 0;
         }
 
         /// <summary>
@@ -491,14 +238,8 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<ServiceFeeRecordsDto> FindAsync(string id)
         {
-            //根据主键查询服务费回款表
-            //var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => u.Id == id);
-            //var dto = _mapper.Map<ServiceFeeRecordsEntity, ServiceFeeRecordsDto>(entity);
-
-            //根据主键查询入账回款表
-            var entity = await _context.Collection.FirstOrDefaultAsync(u => u.Id == id);
-            var dto = _mapper.Map<CollectionEntity, ServiceFeeRecordsDto>(entity);
-
+            var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => u.Id == id);
+            var dto = _mapper.Map<ServiceFeeRecordsEntity, ServiceFeeRecordsDto>(entity);
             return dto;
         }
 
@@ -509,74 +250,9 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<bool> DeleteAsync(IEnumerable<string> ids)
         {
-            var boolFlag = false;
-
-            using (var transaction = _context.Database.BeginTransaction())
-            {
-                //根据服务费回款表查询模型
-                //var entities = _context.ServiceFeeRecords.Where(item => ids.Contains(item.Id));
-
-                //根据入账查询表查询模型
-                var entities = SetPaymentIds(ids);
-                var payment = _context.Collection.Where(item => ids.Contains(item.Id));
-                payment.ForEach(item => item.IsDeleted = true);
-
-                //逻辑删除服务费回款表数据
-                entities.ForEach(item => item.IsDeleted = true);
-                boolFlag = await _context.SaveChangesAsync() > 0;
-
-                transaction.Commit();
-            }
-            return boolFlag;
-        }
-
-        /// <summary>
-        /// 获取根据入账查询id组，查询服务费回款表
-        /// </summary>
-        /// <param name="ids"></param>
-        /// <returns></returns>
-        public IQueryable<ServiceFeeRecordsEntity> SetPaymentIds(IEnumerable<string> ids)
-        {
-            var oldIds = "";
-            var payment = _context.Collection.Where(item => ids.Contains(item.Id));
-            foreach (var u in payment)
-            {
-                oldIds += u.OldId;
-            };
-            var entities = _context.ServiceFeeRecords.Where(u => !u.IsDeleted && oldIds.Contains(u.Id));
-
-            return entities;
-        }
-
-        /// <summary>
-        /// 获取根据入账查询id组，查询服务费回款表
-        /// </summary>
-        /// <param name="ids"></param>
-        /// <returns></returns>
-        public IQueryable<ServiceFeeRecordsEntity> SetPaymentStringIds(string ids)
-        {
-            var oldIds = "";
-            var payment = _context.Collection.Where(item => ids.Contains(item.Id));
-            foreach (var u in payment)
-            {
-                oldIds += u.OldId;
-            };
-            var entities = _context.ServiceFeeRecords.Where(u => !u.IsDeleted && oldIds.Contains(u.Id));
-
-            return entities;
-        }
-
-        /// <summary>
-        /// 根据入账查询ID，查询服务费回款模型
-        /// </summary>
-        /// <param name="ids"></param>
-        /// <returns></returns>
-        public ServiceFeeRecordsEntity SetPaymentId(string id)
-        {
-            var payment = _context.Collection.FirstOrDefault(item => item.Id == id);
-            var entities = _context.ServiceFeeRecords.FirstOrDefault(u => !u.IsDeleted && u.Id == payment.OldId);
-
-            return entities;
+            var entities = _context.ServiceFeeRecords.Where(item => ids.Contains(item.Id));
+            entities.ForEach(item => item.IsDeleted = true);
+            return await _context.SaveChangesAsync() > 0;
         }
 
         /// <summary>
@@ -590,15 +266,7 @@ namespace JC.Core.Services.AppServices
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
-                //根据服务费回款表查询
-                //var entities = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToList();
-
-                //根据入账查询表进行查询
-                var entities = SetPaymentIds(ids).ToList();
-
-                //同步修改入账查询表
-                BatchCheckPayment(ids, updater);
-
+                var entities = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToList();
                 if (null != entities && entities.Count > 0)
                 {
                     foreach (var entity in entities)
@@ -657,27 +325,6 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
-        /// 同步修改入账查询的数据
-        /// </summary>
-        /// <param name="ids"></param>
-        /// <param name="updater"></param>
-        public void BatchCheckPayment(IEnumerable<string> ids, string updater)
-        {
-            var entities = _context.Collection.Where(x => !x.IsDeleted && ids.Contains(x.Id));
-            if (null != entities && entities.Count() > 0)
-            {
-                foreach (var entity in entities)
-                {
-                    entity.CheckStatus = "已审核";
-                    entity.Updater = updater;
-                    entity.UpdateTime = DateTime.Now;
-                    entity.ThisTimePayDate = entity.ThisTimePayDate == null ? _serviceFeeBatchPaymentService.GetLastTimePayDate(entity.BatchId, entity.NextTimePayDate) : entity.ThisTimePayDate;
-                    entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了审核】";
-                }
-            }
-        }
-
-        /// <summary>
         /// 单条审核
         /// </summary>
         /// <param name="id">主键ID</param>
@@ -688,15 +335,7 @@ namespace JC.Core.Services.AppServices
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
-                //根据服务费回款表id进行查询
-                //var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == id);
-
-                //根据入账查询表进行查询
-                var entity = SetPaymentId(id);
-
-                //同步修改入账查询表
-                CheckPayment(id, updater);
-
+                var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == id);
                 entity.CheckStatus = "已审核";
                 entity.Updater = updater;
                 entity.UpdateTime = DateTime.Now;
@@ -748,22 +387,6 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
-        /// 同步修改入账查询的数据
-        /// </summary>
-        /// <param name="ids"></param>
-        /// <param name="updater"></param>
-        public void CheckPayment(string id, string updater)
-        {
-            var entity = _context.Collection.FirstOrDefault(x => !x.IsDeleted && id == x.Id);
-
-            entity.CheckStatus = "已审核";
-            entity.Updater = updater;
-            entity.UpdateTime = DateTime.Now;
-            entity.ThisTimePayDate = entity.ThisTimePayDate == null ? _serviceFeeBatchPaymentService.GetLastTimePayDate(entity.BatchId, entity.NextTimePayDate) : entity.ThisTimePayDate;
-            entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了审核】";
-        }
-
-        /// <summary>
         /// 批量取消审核
         /// </summary>
         /// <param name="ids">主键ID集合</param>
@@ -774,17 +397,9 @@ namespace JC.Core.Services.AppServices
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
-                //根据服务费回款ID组进行查询
-                //var entities = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToList();
-
-                //根据入账查询表ID组进行查询
-                var entities = _context.Collection.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToList();
-
+                var entities = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToList();
                 if (null != entities && entities.Count > 0)
                 {
-                    //同步修改服务费回款表
-                    CheckServiceFee(ids, updater);
-
                     foreach (var entity in entities)
                     {
                         var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
@@ -901,11 +516,7 @@ namespace JC.Core.Services.AppServices
                         entity.UpdateTime = DateTime.Now;
                         entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
 
-                        //根据服务费回款表进行关联
-                        //await _commissionService.DelCommissionOnServiceFeeRecords(entity);
-
-                        //根据入账查询表进行关联(最新会使用的方法，)
-                        //await _commissionService.DelCommissionPayment(entity);
+                        await _commissionService.DelCommissionOnServiceFeeRecords(entity);
                     }
                 }
 
@@ -914,26 +525,6 @@ namespace JC.Core.Services.AppServices
                 transaction.Commit();
             }
             return boolFlag;
-        }
-
-        /// <summary>
-        /// 同步更新服务费回款查询的数据
-        /// </summary>
-        /// <param name="ids"></param>
-        /// <param name="updater"></param>
-        public void CheckServiceFee(IEnumerable<string> ids, string updater)
-        {
-            var entities = SetPaymentIds(ids).ToList();
-            if (null != entities && entities.Count > 0)
-            {
-                foreach (var entity in entities)
-                {
-                    entity.CheckStatus = "未审核";
-                    entity.Updater = updater;
-                    entity.UpdateTime = DateTime.Now;
-                    entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
-                }
-            }
         }
 
         /// <summary>
@@ -947,17 +538,9 @@ namespace JC.Core.Services.AppServices
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
-                //根据服务费回款查询模型
-                //var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == id);
-
-                //根据入账查询表查询模型
-                var entity = _context.Collection.FirstOrDefault(u => !u.IsDeleted && u.Id == id);
-
+                var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == id);
                 if (null != entity)
                 {
-                    //同步修改服务费回款表
-                    CheckServiceFee(id, updater);
-
                     var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
                     if (null != basicInformationIdEntity && basicInformationIdEntity.OldContent != null)
                     {
@@ -1072,35 +655,14 @@ namespace JC.Core.Services.AppServices
                     entity.UpdateTime = DateTime.Now;
                     entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
 
-                    //关联服务费回款表逻辑删除提成数据
-                    //await _commissionService.DelCommissionOnServiceFeeRecords(entity);
-
-                    //关联入账查询表逻辑删除提成数据(使用了新的方法，暂未上传)
-                    //await _commissionService.DelCommissionPayment(entity);
+                    await _commissionService.DelCommissionOnServiceFeeRecords(entity);
                 }
-                
+
                 boolFlag = await _context.SaveChangesAsync() > 0;
 
                 transaction.Commit();
             }
             return boolFlag;
-        }
-
-        /// <summary>
-        /// 同步更新服务费回款查询的数据
-        /// </summary>
-        /// <param name="ids"></param>
-        /// <param name="updater"></param>
-        public void CheckServiceFee(string id, string updater)
-        {
-            var payment = _context.Collection.FirstOrDefault(x => x.Id == id && !x.IsDeleted);
-            var entity = _context.ServiceFeeRecords.FirstOrDefault(item => !item.IsDeleted && id == payment.OldId);
-
-            entity.CheckStatus = "未审核";
-            entity.Updater = updater;
-            entity.UpdateTime = DateTime.Now;
-            entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
-
         }
 
         /// <summary>
@@ -1114,15 +676,7 @@ namespace JC.Core.Services.AppServices
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
-                //根据服务费回款查询
-                //var serviceFeeRecordsEntity = _context.ServiceFeeRecords.FirstOrDefault(item => !item.IsDeleted && item.Id == id);
-
-                //根据入账查询表查询模型
-                var serviceFeeRecordsEntity = _context.Collection.FirstOrDefault(item => !item.IsDeleted && item.Id == id);
-
-                //同步落入服务费回款表的数据
-                EntryServiceFee(id, updater);
-
+                var serviceFeeRecordsEntity = _context.ServiceFeeRecords.FirstOrDefault(item => !item.IsDeleted && item.Id == id);
                 if (null != serviceFeeRecordsEntity) //取消服务费入账，需要逻辑删掉服务费收款记录数据
                 {
                     var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && serviceFeeRecordsEntity.BasicInformationId == item.Id);
@@ -1143,7 +697,8 @@ namespace JC.Core.Services.AppServices
                                         var arrtime = item[1].Contains("下午") ? item[1].ToString().Split("下午") : item[1].ToString().Split("PM");
                                         string strtime = arrtime[0] + "" + arrtime[1];
                                         time = Convert.ToDateTime(strtime).AddHours(12).ToString("yyyy-MM-dd HH:mm:ss");
-                                    }else if (item[1].Contains("上午") || item[1].Contains("AM"))
+                                    }
+                                    else if (item[1].Contains("上午") || item[1].Contains("AM"))
                                     {
                                         var arrtime = item[1].Contains("上午") ? item[1].ToString().Split("上午") : item[1].ToString().Split("AM");
                                         string strtime = arrtime[0] + "" + arrtime[1];
@@ -1231,7 +786,7 @@ namespace JC.Core.Services.AppServices
                     serviceFeeRecordsEntity.UpdateTime = basicInformationIdEntity.UpdateTime;
 
                     var industryCustomerAccountDetails = await _context.IndustryCustomerAccountDetails.FirstOrDefaultAsync(x => x.Id == serviceFeeRecordsEntity.InstallId);
-                    if(industryCustomerAccountDetails != null)
+                    if (industryCustomerAccountDetails != null)
                     {
                         var industryCustomerAccount = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == industryCustomerAccountDetails.IndustryCustomerAccountId);
                         if (industryCustomerAccount != null)
@@ -1257,24 +812,6 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
-        /// 同步更新服务费回款查询的数据
-        /// </summary>
-        /// <param name="ids"></param>
-        /// <param name="updater"></param>
-        public void EntryServiceFee(string id, string updater)
-        {
-            var payment = _context.Collection.FirstOrDefault(x => x.Id == id && !x.IsDeleted);
-            var serviceFeeRecordsEntity = _context.ServiceFeeRecords.FirstOrDefault(item => !item.IsDeleted && id == payment.OldId);
-            var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && serviceFeeRecordsEntity.BasicInformationId == item.Id);
-
-            serviceFeeRecordsEntity.Remarks = serviceFeeRecordsEntity.Remarks + " 【在" + basicInformationIdEntity.UpdateTime + "时刻，" + basicInformationIdEntity.Updater + "操作了取消入账】";
-            serviceFeeRecordsEntity.IsDeleted = true;
-            serviceFeeRecordsEntity.Updater = updater;
-            serviceFeeRecordsEntity.UpdateTime = basicInformationIdEntity.UpdateTime;
-
-        }
-
-        /// <summary>
         /// 批量录入市场费
         /// </summary>
         /// <param name="ids">主键ID集合</param>
@@ -1283,48 +820,16 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<bool> BatchMarketFee(IEnumerable<string> ids, decimal marketFee, string updater)
         {
-            var boolFlag = false;
-
-            using (var transaction = _context.Database.BeginTransaction())
-            {
-                var count = ids.Count();
-                var singleMarketFee = marketFee / count;
-                //根据服务费回款表Id组进行查询
-                //var entities = _context.ServiceFeeRecords.Where(item => ids.Contains(item.Id));
-
-                //根据入账查询表ID组进行查询
-                var entities = SetPaymentIds(ids);
-
-                entities.ToList().ForEach(item =>
-                {
-                    item.MarketFee = singleMarketFee;
-                    item.Updater = updater;
-                    item.UpdateTime = DateTime.Now;
-                });
-
-                BatchPaymentMarketFee(ids, updater, singleMarketFee);
-                boolFlag = await _context.SaveChangesAsync() > 0;
-
-                transaction.Commit();
-            }
-            return boolFlag;
-        }
-
-        /// <summary>
-        /// 同步批量录入市场费时同步修改入账查询表
-        /// </summary>
-        /// <param name="ids"></param>
-        /// <param name="updater"></param>
-        /// <param name="singleMarketFee"></param>
-        public void BatchPaymentMarketFee(IEnumerable<string> ids, string updater, decimal singleMarketFee)
-        {
-            var entities = _context.Collection.Where(item => ids.Contains(item.Id));
+            var count = ids.Count();
+            var singleMarketFee = marketFee / count;
+            var entities = _context.ServiceFeeRecords.Where(item => ids.Contains(item.Id));
             entities.ToList().ForEach(item =>
             {
                 item.MarketFee = singleMarketFee;
                 item.Updater = updater;
                 item.UpdateTime = DateTime.Now;
             });
+            return await _context.SaveChangesAsync() > 0;
         }
 
         /// <summary>
@@ -1336,11 +841,7 @@ namespace JC.Core.Services.AppServices
         {
             var resultStr = "";
 
-            //根据服务服务回款表进行查询
-            //IQueryable<ServiceFeeRecordsDto> query = QueryFilterData(filters);
-
-            //根据入账查询表进行查询
-            IQueryable<ServiceFeeRecordsDto> query = QueryPaymentData(filters);
+            IQueryable<ServiceFeeRecordsDto> query = QueryFilterData(filters);
 
             if (null != query && query.Count() > 0)
             {
@@ -1361,11 +862,7 @@ namespace JC.Core.Services.AppServices
             if (filters == null)
                 return new PagedResult<ServiceFeeRecordsDto>(1, 0);
 
-            //根据服务服务回款表进行查询
-            //IQueryable<ServiceFeeRecordsDto> query = QueryFilterData(filters);
-
-            //根据入账查询表进行查询
-            IQueryable<ServiceFeeRecordsDto> query = QueryPaymentData(filters);
+            IQueryable<ServiceFeeRecordsDto> query = QueryFilterData(filters);
 
             var querySelect = query.Select(x => new ServiceFeeRecordsDto
             {
@@ -1446,11 +943,7 @@ namespace JC.Core.Services.AppServices
         {
             var usersList = await _context.Users.Where(item => !item.IsDeleted).ToListAsync();
 
-            //根据服务服务回款表进行查询
-            //IQueryable<ServiceFeeRecordsDto> query = QueryFilterData(filters);
-
-            //根据入账查询表进行查询
-            IQueryable<ServiceFeeRecordsDto> query = QueryPaymentData(filters);
+            IQueryable<ServiceFeeRecordsDto> query = QueryFilterData(filters);
 
             var queryData = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
 
@@ -1511,144 +1004,6 @@ namespace JC.Core.Services.AppServices
             var query = from s in _context.ServiceFeeRecords
                         join b in _context.BasicInformation on s.BasicInformationId equals b.Id
                         where !s.IsDeleted && !b.IsDeleted
-                        select new ServiceFeeRecordsDto
-                        {
-                            BasicInformationId = s.BasicInformationId,
-                            InstallId = s.InstallId,
-                            BatchId = s.BatchId,
-                            CostomerUnit = s.CostomerUnit,
-                            MotorCade = s.MotorCade,
-                            CarNum = s.CarNum,
-                            CarNum_query = s.CarNum_query,
-                            SelfMadeNumber = s.SelfMadeNumber,
-                            TerminalID = s.TerminalID,
-                            EquipmentName = s.EquipmentName,
-                            DepartmentId = s.DepartmentId,
-                            DepartmentName = s.DepartmentName,
-                            BusinessId = s.BusinessId,
-                            Business = s.Business,
-                            EntryBusinessId = s.EntryBusinessId,
-                            EntryBusiness = s.EntryBusiness,
-                            FirstSignerId = s.FirstSignerId,
-                            FirstSigner = s.FirstSigner,
-                            FirstSigningTime = s.FirstSigningTime,
-                            InstallDate = s.InstallDate,
-                            ReceivableAmount = s.ReceivableAmount,
-                            EntryAmount = s.EntryAmount,
-                            EntryDate = s.EntryDate,
-                            EntryType = s.EntryType,
-                            CostType = s.CostType,
-                            NextTimePayDate = s.NextTimePayDate,
-                            PreferentialAmount = s.PreferentialAmount,
-                            PreferentialMonths = s.PreferentialMonths,
-                            IsAbnormal = s.IsAbnormal,
-                            Remarks = s.Remarks,
-                            MarketFee = s.MarketFee,
-                            CheckStatus = s.CheckStatus,
-                            IndustryCustomerAccountId=s.IndustryCustomerAccountId,
-                            IsCanCancelEntry = string.IsNullOrEmpty(b.OldContent) ? false : true,
-                            Id = s.Id,
-                            CreateDateTime = s.CreateDateTime,
-                            Creator = s.Creator,
-                            Updater = s.Updater,
-                            UpdateTime = s.UpdateTime,
-                            IsDeleted = s.IsDeleted
-                        };
-
-            if (filters.CheckStatus.IsNotBlank())
-            {
-                query = query.Where(x => x.CheckStatus == filters.CheckStatus);
-            }
-            if (filters.CostomerUnit.IsNotBlank())
-            {
-                query = query.Where(x => x.CostomerUnit != null && x.CostomerUnit.Contains(filters.CostomerUnit));
-            }
-            if (filters.MotorCade.IsNotBlank())
-            {
-                query = query.Where(x => x.MotorCade != null && x.MotorCade.Contains(filters.MotorCade));
-            }
-            if (filters.CarNum.IsNotBlank())
-            {
-                query = query.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum));
-            }
-            if (filters.SelfMadeNumber.IsNotBlank())
-            {
-                query = query.Where(x => x.SelfMadeNumber != null && x.SelfMadeNumber.Contains(filters.SelfMadeNumber));
-            }
-            if (filters.TerminalID.IsNotBlank())
-            {
-                query = query.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID));
-            }
-            if (filters.EquipmentName.IsNotBlank())
-            {
-                query = query.Where(x => x.EquipmentName != null && x.EquipmentName.Contains(filters.EquipmentName));
-            }
-            if (filters.BusinessId.IsNotBlank())
-            {
-                query = query.Where(x => x.BusinessId == filters.BusinessId);
-            }
-            if (filters.EntryBusinessId.IsNotBlank())
-            {
-                query = query.Where(x => x.EntryBusinessId == filters.EntryBusinessId);
-            }
-            if (filters.FirstSignerId.IsNotBlank())
-            {
-                query = query.Where(x => x.FirstSignerId == filters.FirstSignerId);
-            }
-            if (filters.StartInstallDate != null)
-            {
-                query = query.Where(x => x.InstallDate.Value >= filters.StartInstallDate);
-            }
-            if (filters.EndInstallDate != null)
-            {
-                query = query.Where(x => x.InstallDate.Value <= filters.EndInstallDate);
-            }
-            if (filters.EntryAmount > 0)
-            {
-                query = query.Where(x => x.EntryAmount == filters.EntryAmount);
-            }
-            if (filters.EntryType.IsNotBlank())
-            {
-                query = query.Where(x => x.EntryType == filters.EntryType);
-            }
-            if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                query = query.Where(x => x.EntryBusinessId != null && filters.BusinessIdArray.Contains(x.EntryBusinessId));
-            }
-            if (filters.StartEntryDate != null)
-            {
-                query = query.Where(x => x.EntryDate.Value >= filters.StartEntryDate);
-            }
-            if (filters.EndEntryDate != null)
-            {
-                query = query.Where(x => x.EntryDate.Value <= filters.EndEntryDate);
-            }
-            if (filters.IndustryCustomerAccountId.IsNotBlank() && filters.IndustryCustomerAccountId != "undefined")
-            {
-                query = query.Where(x => x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId);
-            }
-            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
-            }
-            if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum)));
-            }
-
-            return query;
-        }
-
-        /// <summary>
-        /// 获取过滤后的基础资料数据-关联入账查询表
-        /// </summary>
-        /// <param name="filters"></param>
-        /// <returns></returns>
-        private IQueryable<ServiceFeeRecordsDto> QueryPaymentData(ServiceFeeRecordsFilters filters)
-        {
-            var query = from s in _context.Collection
-                        join b in _context.BasicInformation on s.BasicInformationId equals b.Id
-                        where !s.IsDeleted && !b.IsDeleted && s.CostType == "服务费"
                         select new ServiceFeeRecordsDto
                         {
                             BasicInformationId = s.BasicInformationId,
@@ -1777,28 +1132,17 @@ namespace JC.Core.Services.AppServices
             return query;
         }
 
-        /// <summary>
-        /// 单条取消审核查询
-        /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
         public async Task<ServiceFeeRecordsUpdateDto> FindUpdateDtoAsync(string id)
         {
-            //查询服务费回款表数据
-            //var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => u.Id == id);
-            //var dto = _mapper.Map<ServiceFeeRecordsEntity, ServiceFeeRecordsDto>(entity);
-            //var updatedto = _mapper.Map<ServiceFeeRecordsDto, ServiceFeeRecordsUpdateDto>(dto);
-
-            //查询入账查询表数据
-            var entity = await _context.Collection.FirstOrDefaultAsync(u => u.Id == id);
-            var updatedto = _mapper.Map<CollectionEntity, ServiceFeeRecordsUpdateDto>(entity);
-
-            if(null != updatedto)
+            var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => u.Id == id);
+            var dto = _mapper.Map<ServiceFeeRecordsEntity, ServiceFeeRecordsDto>(entity);
+            var updatedto = _mapper.Map<ServiceFeeRecordsDto, ServiceFeeRecordsUpdateDto>(dto);
+            if (null != updatedto)
             {
                 var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
                 if (null != basicInformationIdEntity && basicInformationIdEntity.OldContent != null)
                 {
-                    
+
                     var arrs = basicInformationIdEntity.OldContent.Split('|');
                     foreach (var arr in arrs.ToList())
                     {
@@ -1887,7 +1231,7 @@ namespace JC.Core.Services.AppServices
                                 updatedto.OldLastPayDate = new DateTime?();
                             }
                         }
-                        
+
                     }
                 }
             }
@@ -1896,23 +1240,12 @@ namespace JC.Core.Services.AppServices
 
         }
 
-        /// <summary>
-        /// 单条取消审核
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <param name="updater"></param>
-        /// <returns></returns>
         public async Task<bool> BackCheckAsync(ServiceFeeRecordsUpdateDto dto, string updater)
         {
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
-                //通过服务费回款表ID进行查询查询
-                //var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == dto.Id);
-
-                //通过入账查询表ID进行查询
-                var entity = await _context.Collection.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == dto.Id);
-
+                var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == dto.Id);
                 if (null != entity)
                 {
                     var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
@@ -1927,14 +1260,8 @@ namespace JC.Core.Services.AppServices
                     entity.UpdateTime = DateTime.Now;
                     entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
 
-                    //服务费回款取消审核后，逻辑删除提成数据
-                    //await _commissionService.DelCommissionOnServiceFeeRecords(entity);
-
-                    //服务费回款取消审核后，根据入账查询表关联,逻辑删除提成数据(使用了新的方法，暂未上传新的方法)
-                    //await _commissionService.DelCommissionPayment(entity);
+                    await _commissionService.DelCommissionOnServiceFeeRecords(entity);
                 }
-
-                BackCheckPayment(dto.Id, updater);
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
 
@@ -1943,24 +1270,5 @@ namespace JC.Core.Services.AppServices
             return boolFlag;
 
         }
-
-        /// <summary>
-        /// 单条取消审核时，同步修改
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="updater"></param>
-        public void BackCheckPayment(string id, string updater)
-        {
-            var entity = SetPaymentId(id);
-
-            if (null != entity)
-            {
-                entity.CheckStatus = "未审核";
-                entity.Updater = updater;
-                entity.UpdateTime = DateTime.Now;
-                entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
-            }
-        }
-
     }
 }
