@@ -26,21 +26,21 @@ namespace JC.Core.Web.Finance.Controllers
     [Description("新装回款控制器")]
     public class InstallPaymentController : Controller
     {
-        private readonly IInstallPaymentService _installpaymentService;
+        private readonly IInstallPaymentService _installPaymentService;
         private readonly IUsersGroupRelationService _usersGroupRelationService;
         private readonly IUserService _userService;
         private readonly IRoleService _roleService;
         private readonly IMapper _mapper;
-        private readonly IFinanceExportRecordService _financeexportrecordService;
+        private readonly IFinanceExportRecordService _financeExportRecordService;
 
-        public InstallPaymentController(IInstallPaymentService installpaymentSvc, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, IFinanceExportRecordService financeexportrecordSvc)
+        public InstallPaymentController(IInstallPaymentService installPaymentSvc, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, IFinanceExportRecordService financeExportRecordSvc)
         {
-            _installpaymentService = installpaymentSvc;
+            _installPaymentService = installPaymentSvc;
             _usersGroupRelationService = usersGroupRelationService;
             _userService = userService;
             _roleService = roleService;
             _mapper = mapper;
-            _financeexportrecordService = financeexportrecordSvc;
+            _financeExportRecordService = financeExportRecordSvc;
         }
 
         /// <summary>
@@ -51,8 +51,7 @@ namespace JC.Core.Web.Finance.Controllers
         public IActionResult Index()
         {
             var userid = User.Identity.GetLoginUserId();
-            var Entry = _userService.HasRightAsync(userid, "/InstallPayment/Entry").Result;
-            @ViewBag.Entry = Entry;
+            var entry = _userService.HasRightAsync(userid, "/InstallPayment/Entry").Result;
             var selectRight = _userService.HasRightAsync(userid, "/InstallPayment/Select").Result;
             var editRight = _userService.HasRightAsync(userid, "/InstallPayment/Edit").Result;
             var checkRight = _userService.HasRightAsync(userid, "/InstallPayment/Check").Result;
@@ -63,6 +62,7 @@ namespace JC.Core.Web.Finance.Controllers
             var deleteRight = _userService.HasRightAsync(userid, "/InstallPayment/Delete").Result;
             var batchEdit = _userService.HasRightAsync(userid, "/InstallPayment/BatchEdit").Result;
             var batchMarketFee = _userService.HasRightAsync(userid, "/InstallPayment/BatchMarketFee").Result;
+            @ViewBag.Entry = entry;
             @ViewBag.SelectRight = selectRight;
             @ViewBag.EditRight = editRight;
             @ViewBag.CheckRight = checkRight;
@@ -94,7 +94,7 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("新装回款控制器--编辑")]
         public async Task<IActionResult> Edit(string id)
         {
-            var dto = await _installpaymentService.FindAsync(id).ConfigureAwait(false);
+            var dto = await _installPaymentService.FindAsync(id).ConfigureAwait(false);
             var model = _mapper.Map<InstallPaymentDto, InstallPaymentUpdateDto>(dto);
             if (null != model)
             {
@@ -131,15 +131,15 @@ namespace JC.Core.Web.Finance.Controllers
         {
             if (ids.AnyOne())
             {
-                var installpaymentList = await _installpaymentService.InstallPaymentList(ids).ConfigureAwait(false);
-                if (null != installpaymentList && installpaymentList.Count > 0)
+                var installPaymentList = await _installPaymentService.InstallPaymentList(ids).ConfigureAwait(false);
+                if (null != installPaymentList && installPaymentList.Count > 0)
                 {
-                    if (installpaymentList.Where(x => x.CheckStatus == "已审核").AnyOne())
+                    if (installPaymentList.Where(x => x.CheckStatus == "已审核").AnyOne())
                     {
                         return Json("存在已审核的数据");
                     }
                 }
-                var result = _installpaymentService.BatchEdit(ids);
+                var result = _installPaymentService.BatchEdit(ids);
                 return Json(result);
             }
             return Json("参数有误");
@@ -162,7 +162,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.EntryBusiness = dto.EntryBusinessExt;
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
-                result.flag = await _installpaymentService.BatchEditAsync(dto).ConfigureAwait(false);
+                result.flag = await _installPaymentService.BatchEditAsync(dto).ConfigureAwait(false);
                 if (result.flag)
                     return Json(result.flag);
             }
@@ -177,7 +177,7 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("新装回款控制器-查看")]
         public async Task<IActionResult> Select(string id)
         {
-            var dto = await _installpaymentService.FindAsync(id).ConfigureAwait(false);
+            var dto = await _installPaymentService.FindAsync(id).ConfigureAwait(false);
             var model = _mapper.Map<InstallPaymentDto, InstallPaymentUpdateDto>(dto);
             if (null != model)
             {
@@ -201,7 +201,7 @@ namespace JC.Core.Web.Finance.Controllers
             if (ModelState.IsValid)
             {
                 dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
-                var result = await _installpaymentService.AddAsync(dto).ConfigureAwait(false);
+                var result = await _installPaymentService.AddAsync(dto).ConfigureAwait(false);
                 if (result.IsNotBlank())
                     return RedirectToAction("Index");
             }
@@ -227,7 +227,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
                 dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
-                var result = await _installpaymentService.UpdateAsync(dto).ConfigureAwait(false);
+                var result = await _installPaymentService.UpdateAsync(dto).ConfigureAwait(false);
                 if (result)
                     return Json(result);
             }
@@ -246,7 +246,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (id != null)
             {
-                result.flag = await _installpaymentService.CancelEntryAsync(id, User.Identity.Name).ConfigureAwait(false);
+                result.flag = await _installPaymentService.CancelEntryAsync(id, User.Identity.Name).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("no");
         }
@@ -263,7 +263,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                result.flag = await _installpaymentService.DeleteAsync(ids).ConfigureAwait(false);
+                result.flag = await _installPaymentService.DeleteAsync(ids).ConfigureAwait(false);
             }
             return Json(result);
         }
@@ -278,36 +278,36 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                var installpaymentList = await _installpaymentService.InstallPaymentList(ids).ConfigureAwait(false);
-                if (null != installpaymentList && installpaymentList.Count > 0)
+                var installPaymentList = await _installPaymentService.InstallPaymentList(ids).ConfigureAwait(false);
+                if (null != installPaymentList && installPaymentList.Count > 0)
                 {
-                    if (installpaymentList.Where(x => x.CheckStatus == "已审核").AnyOne())
+                    if (installPaymentList.Where(x => x.CheckStatus == "已审核").AnyOne())
                         return Json("存在已审核的数据");
-                    if (installpaymentList.Where(x => string.IsNullOrEmpty(x.CostomerUnit)).AnyOne())
+                    if (installPaymentList.Where(x => string.IsNullOrEmpty(x.CostomerUnit)).AnyOne())
                         return Json("客户单位名称不能为空");
-                    if (installpaymentList.Where(x => string.IsNullOrEmpty(x.CarNum)).AnyOne())
+                    if (installPaymentList.Where(x => string.IsNullOrEmpty(x.CarNum)).AnyOne())
                         return Json("车牌号不能为空");
-                    if (installpaymentList.Where(x => string.IsNullOrEmpty(x.Business)).AnyOne())
+                    if (installPaymentList.Where(x => string.IsNullOrEmpty(x.Business)).AnyOne())
                         return Json("安装业务员不能为空");
-                    if (installpaymentList.Where(x => string.IsNullOrEmpty(x.EntryBusiness)).AnyOne())
+                    if (installPaymentList.Where(x => string.IsNullOrEmpty(x.EntryBusiness)).AnyOne())
                         return Json("入账业务员不能为空");
-                    if (installpaymentList.Where(x => string.IsNullOrEmpty(x.DepartmentName)).AnyOne())
+                    if (installPaymentList.Where(x => string.IsNullOrEmpty(x.DepartmentName)).AnyOne())
                         return Json("部门不能为空");
-                    if (installpaymentList.Where(x => x.FirstSigningTime == null).AnyOne())
+                    if (installPaymentList.Where(x => x.FirstSigningTime == null).AnyOne())
                         return Json("第一签约时间不能为空");
-                    if (installpaymentList.Where(x => x.InstallDate == null).AnyOne())
+                    if (installPaymentList.Where(x => x.InstallDate == null).AnyOne())
                         return Json("安装日期不能为空");
-                    if (installpaymentList.Where(x => x.InstallFee == null).AnyOne())
+                    if (installPaymentList.Where(x => x.InstallFee == null).AnyOne())
                         return Json("安装费不能为空");
-                    if (installpaymentList.Where(x => x.NextTimePayDate == null).AnyOne())
+                    if (installPaymentList.Where(x => x.NextTimePayDate == null).AnyOne())
                         return Json("下次缴费时间不能为空");
-                    if (installpaymentList.Where(x => x.EntryAmount == 0).AnyOne())
+                    if (installPaymentList.Where(x => x.EntryAmount == 0).AnyOne())
                         return Json("入账金额不能为空");
-                    if (installpaymentList.Where(x => x.EntryDate == null).AnyOne())
+                    if (installPaymentList.Where(x => x.EntryDate == null).AnyOne())
                         return Json("入账时间不能为空");
 
                 }
-                result.flag = await _installpaymentService.BatchCheckAsync(ids, User.Identity.Name).ConfigureAwait(false);
+                result.flag = await _installPaymentService.BatchCheckAsync(ids, User.Identity.Name).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("no");
         }
@@ -322,7 +322,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                result.flag = await _installpaymentService.CheckAsync(ids[0], User.Identity.Name).ConfigureAwait(false);
+                result.flag = await _installPaymentService.CheckAsync(ids[0], User.Identity.Name).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("no");
         }
@@ -338,7 +338,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                var installpaymentList = await _installpaymentService.InstallPaymentList(ids).ConfigureAwait(false);
+                var installpaymentList = await _installPaymentService.InstallPaymentList(ids).ConfigureAwait(false);
                 if (null != installpaymentList && installpaymentList.Count > 0)
                 {
                     if (installpaymentList.Where(x => x.CheckStatus != "已审核").AnyOne())
@@ -347,7 +347,7 @@ namespace JC.Core.Web.Finance.Controllers
                     }
                 }
 
-                result.flag = await _installpaymentService.BatchCancelCheckAsync(ids, User.Identity.Name).ConfigureAwait(false);
+                result.flag = await _installPaymentService.BatchCancelCheckAsync(ids, User.Identity.Name).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("no");
         }
@@ -362,7 +362,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                result.flag = await _installpaymentService.CancelCheckAsync(ids[0], User.Identity.Name).ConfigureAwait(false);
+                result.flag = await _installPaymentService.CancelCheckAsync(ids[0], User.Identity.Name).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("no");
         }
@@ -378,7 +378,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             await InitFilters(filters).ConfigureAwait(false);
 
-            var result = await _installpaymentService.CalculateSumByFilters(filters).ConfigureAwait(false);
+            var result = await _installPaymentService.CalculateSumByFilters(filters).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -394,7 +394,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             await InitFilters(filters).ConfigureAwait(false);
 
-            var result = await _installpaymentService.SearchAsync(filters).ConfigureAwait(false);
+            var result = await _installPaymentService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -409,7 +409,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             await InitFilters(filters).ConfigureAwait(false);
 
-            var data = await _installpaymentService.ImportExcel(filters);
+            var data = await _installPaymentService.ImportExcel(filters);
 
             //往财务导出记录表添加记录
             FinanceExportRecordAddDto dto = new()
@@ -418,7 +418,7 @@ namespace JC.Core.Web.Finance.Controllers
                 ExportNameType = "新装回款查询"
             };
 
-            await _financeexportrecordService.AddAsync(dto);
+            await _financeExportRecordService.AddAsync(dto);
 
             return Json(data);
         }
@@ -481,7 +481,7 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("新装回款控制器-单条取消审核查询")]
         public async Task<IActionResult> BackCheck(string id)
         {
-            var model = await _installpaymentService.FindUpdateDtoAsync(id).ConfigureAwait(false);
+            var model = await _installPaymentService.FindUpdateDtoAsync(id).ConfigureAwait(false);
             if (null != model)
             {
                 model.DepartmentNameExt = model.DepartmentName;
@@ -506,7 +506,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ModelState.IsValid)
             {
-                result.flag = await _installpaymentService.BackCheckAsync(dto, User.Identity.Name).ConfigureAwait(false);
+                result.flag = await _installPaymentService.BackCheckAsync(dto, User.Identity.Name).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("on");
         }
