@@ -15,6 +15,7 @@ using System.Threading.Tasks;
 using System.Data;
 using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
+using JC.Core.Data.Entity.Finance;
 
 namespace JC.Core.Services.AppServices
 {
@@ -49,25 +50,26 @@ namespace JC.Core.Services.AppServices
             _context.ServiceFeeRecords.Add(entity);
 
             //同步添加入账查询表
-            Addpayment(servicefeerecords, entity.Id);
+            AddCollection(servicefeerecords, entity.Id);
 
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
         }
 
         /// <summary>
-        /// 同步添加入账查询表
+        /// 将服务费收款记录添加到回款表
         /// </summary>
         /// <param name="servicefeerecords"></param>
-        public void Addpayment(ServiceFeeRecordsAddDto servicefeerecords, string id)
+        /// <param name="id"></param>
+        public void AddCollection(ServiceFeeRecordsAddDto servicefeerecords, string id)
         {
-            var entity = _mapper.Map<ServiceFeeRecordsAddDto, PaymentEntity>(servicefeerecords);
+            var entity = _mapper.Map<ServiceFeeRecordsAddDto, CollectionEntity>(servicefeerecords);
 
             var basicInformation = _context.BasicInformation.FirstOrDefault(x => !x.IsDeleted && x.Id == entity.BasicInformationId);
 
             entity.OldId = id;
             entity.Id = Guid.NewGuid().ToString("N");
 
-            _context.Payment.Add(entity);
+            _context.Collection.Add(entity);
         }
 
         /// <summary>
@@ -81,7 +83,7 @@ namespace JC.Core.Services.AppServices
             //var query = _context.ServiceFeeRecords.Where(u => !u.IsDeleted && ids.Contains(u.Id));
 
             //根据入账查询表获取数据
-            var queries = _context.Payment.Where(u => !u.IsDeleted && ids.Contains(u.Id) && u.CostType == "服务费");
+            var queries = _context.Collection.Where(u => !u.IsDeleted && ids.Contains(u.Id) && u.CostType == "服务费");
             var query = queries.Select(x => new ServiceFeeRecordsEntity
             {
                 CostomerUnit = x.CostomerUnit,
@@ -123,7 +125,7 @@ namespace JC.Core.Services.AppServices
             //var entities = _context.ServiceFeeRecords.Where(item => ids.Contains(item.Id));
 
             //根据入账查询表获取数据
-            var entities = _context.Payment.Where(item => ids.Contains(item.Id) && item.CostType == "服务费");
+            var entities = _context.Collection.Where(item => ids.Contains(item.Id) && item.CostType == "服务费");
 
             var carNums = String.Join(",", entities.Select(b => b.CarNum).ToArray());
             ServiceFeeRecordsUpdateDto dto = new ServiceFeeRecordsUpdateDto
@@ -236,7 +238,7 @@ namespace JC.Core.Services.AppServices
         /// <param name="BatchId"></param>
         public void BatchEditPayment(ServiceFeeRecordsUpdateDto dto, string BatchId)
         {
-            var entity = _context.Payment.Where(u => !u.IsDeleted && dto.Ids.Contains(u.Id));
+            var entity = _context.Collection.Where(u => !u.IsDeleted && dto.Ids.Contains(u.Id));
             foreach (var item in entity)
             {
                 var oldFirstSigningTime = item.FirstSigningTime; //旧第一签约时间
@@ -319,7 +321,7 @@ namespace JC.Core.Services.AppServices
                 //var entity = _context.ServiceFeeRecords.FirstOrDefault(u => u.Id == dto.Id);
 
                 //根据入账查询表ID进行查询
-                var payment = _context.Payment.FirstOrDefault(u => u.Id == dto.Id);
+                var payment = _context.Collection.FirstOrDefault(u => u.Id == dto.Id);
                 var entity = _context.ServiceFeeRecords.FirstOrDefault(u => u.Id == payment.OldId);
 
                 entity.BasicInformationId = dto.BasicInformationId;
@@ -381,7 +383,7 @@ namespace JC.Core.Services.AppServices
         /// <param name="dto"></param>
         public void UpdatePayment(ServiceFeeRecordsUpdateDto dto)
         {
-            var entity = _context.Payment.FirstOrDefault(u => u.Id == dto.Id);
+            var entity = _context.Collection.FirstOrDefault(u => u.Id == dto.Id);
             entity.BasicInformationId = dto.BasicInformationId;
             entity.InstallId = dto.InstallId;
             entity.BatchId = dto.BatchId;
@@ -440,8 +442,8 @@ namespace JC.Core.Services.AppServices
                 //var serviceFeeRecordsEntity = _context.ServiceFeeRecords.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
 
                 //根据入账查询表进行查询
-                var payment = _context.Payment.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
-                var serviceFeeRecordsEntity = _context.Payment.FirstOrDefault(u => !u.IsDeleted && u.Id == payment.OldId);
+                var payment = _context.Collection.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
+                var serviceFeeRecordsEntity = _context.Collection.FirstOrDefault(u => !u.IsDeleted && u.Id == payment.OldId);
 
                 if (null != serviceFeeRecordsEntity)
                 {
@@ -469,7 +471,7 @@ namespace JC.Core.Services.AppServices
         /// <param name="dto"></param>
         public void UpdatePaymentMarketFee(ServiceFeeRecordsUpdateDto dto)
         {
-            var payment = _context.Payment.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
+            var payment = _context.Collection.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
 
             if (null != payment)
             {
@@ -494,8 +496,8 @@ namespace JC.Core.Services.AppServices
             //var dto = _mapper.Map<ServiceFeeRecordsEntity, ServiceFeeRecordsDto>(entity);
 
             //根据主键查询入账回款表
-            var entity = await _context.Payment.FirstOrDefaultAsync(u => u.Id == id);
-            var dto = _mapper.Map<PaymentEntity, ServiceFeeRecordsDto>(entity);
+            var entity = await _context.Collection.FirstOrDefaultAsync(u => u.Id == id);
+            var dto = _mapper.Map<CollectionEntity, ServiceFeeRecordsDto>(entity);
 
             return dto;
         }
@@ -516,7 +518,7 @@ namespace JC.Core.Services.AppServices
 
                 //根据入账查询表查询模型
                 var entities = SetPaymentIds(ids);
-                var payment = _context.Payment.Where(item => ids.Contains(item.Id));
+                var payment = _context.Collection.Where(item => ids.Contains(item.Id));
                 payment.ForEach(item => item.IsDeleted = true);
 
                 //逻辑删除服务费回款表数据
@@ -536,7 +538,7 @@ namespace JC.Core.Services.AppServices
         public IQueryable<ServiceFeeRecordsEntity> SetPaymentIds(IEnumerable<string> ids)
         {
             var oldIds = "";
-            var payment = _context.Payment.Where(item => ids.Contains(item.Id));
+            var payment = _context.Collection.Where(item => ids.Contains(item.Id));
             foreach (var u in payment)
             {
                 oldIds += u.OldId;
@@ -554,7 +556,7 @@ namespace JC.Core.Services.AppServices
         public IQueryable<ServiceFeeRecordsEntity> SetPaymentStringIds(string ids)
         {
             var oldIds = "";
-            var payment = _context.Payment.Where(item => ids.Contains(item.Id));
+            var payment = _context.Collection.Where(item => ids.Contains(item.Id));
             foreach (var u in payment)
             {
                 oldIds += u.OldId;
@@ -571,7 +573,7 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public ServiceFeeRecordsEntity SetPaymentId(string id)
         {
-            var payment = _context.Payment.FirstOrDefault(item => item.Id == id);
+            var payment = _context.Collection.FirstOrDefault(item => item.Id == id);
             var entities = _context.ServiceFeeRecords.FirstOrDefault(u => !u.IsDeleted && u.Id == payment.OldId);
 
             return entities;
@@ -661,7 +663,7 @@ namespace JC.Core.Services.AppServices
         /// <param name="updater"></param>
         public void BatchCheckPayment(IEnumerable<string> ids, string updater)
         {
-            var entities = _context.Payment.Where(x => !x.IsDeleted && ids.Contains(x.Id));
+            var entities = _context.Collection.Where(x => !x.IsDeleted && ids.Contains(x.Id));
             if (null != entities && entities.Count() > 0)
             {
                 foreach (var entity in entities)
@@ -752,7 +754,7 @@ namespace JC.Core.Services.AppServices
         /// <param name="updater"></param>
         public void CheckPayment(string id, string updater)
         {
-            var entity = _context.Payment.FirstOrDefault(x => !x.IsDeleted && id == x.Id);
+            var entity = _context.Collection.FirstOrDefault(x => !x.IsDeleted && id == x.Id);
 
             entity.CheckStatus = "已审核";
             entity.Updater = updater;
@@ -776,7 +778,7 @@ namespace JC.Core.Services.AppServices
                 //var entities = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToList();
 
                 //根据入账查询表ID组进行查询
-                var entities = _context.Payment.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToList();
+                var entities = _context.Collection.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToList();
 
                 if (null != entities && entities.Count > 0)
                 {
@@ -949,7 +951,7 @@ namespace JC.Core.Services.AppServices
                 //var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == id);
 
                 //根据入账查询表查询模型
-                var entity = _context.Payment.FirstOrDefault(u => !u.IsDeleted && u.Id == id);
+                var entity = _context.Collection.FirstOrDefault(u => !u.IsDeleted && u.Id == id);
 
                 if (null != entity)
                 {
@@ -1091,7 +1093,7 @@ namespace JC.Core.Services.AppServices
         /// <param name="updater"></param>
         public void CheckServiceFee(string id, string updater)
         {
-            var payment = _context.Payment.FirstOrDefault(x => x.Id == id && !x.IsDeleted);
+            var payment = _context.Collection.FirstOrDefault(x => x.Id == id && !x.IsDeleted);
             var entity = _context.ServiceFeeRecords.FirstOrDefault(item => !item.IsDeleted && id == payment.OldId);
 
             entity.CheckStatus = "未审核";
@@ -1116,7 +1118,7 @@ namespace JC.Core.Services.AppServices
                 //var serviceFeeRecordsEntity = _context.ServiceFeeRecords.FirstOrDefault(item => !item.IsDeleted && item.Id == id);
 
                 //根据入账查询表查询模型
-                var serviceFeeRecordsEntity = _context.Payment.FirstOrDefault(item => !item.IsDeleted && item.Id == id);
+                var serviceFeeRecordsEntity = _context.Collection.FirstOrDefault(item => !item.IsDeleted && item.Id == id);
 
                 //同步落入服务费回款表的数据
                 EntryServiceFee(id, updater);
@@ -1261,7 +1263,7 @@ namespace JC.Core.Services.AppServices
         /// <param name="updater"></param>
         public void EntryServiceFee(string id, string updater)
         {
-            var payment = _context.Payment.FirstOrDefault(x => x.Id == id && !x.IsDeleted);
+            var payment = _context.Collection.FirstOrDefault(x => x.Id == id && !x.IsDeleted);
             var serviceFeeRecordsEntity = _context.ServiceFeeRecords.FirstOrDefault(item => !item.IsDeleted && id == payment.OldId);
             var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && serviceFeeRecordsEntity.BasicInformationId == item.Id);
 
@@ -1316,7 +1318,7 @@ namespace JC.Core.Services.AppServices
         /// <param name="singleMarketFee"></param>
         public void BatchPaymentMarketFee(IEnumerable<string> ids, string updater, decimal singleMarketFee)
         {
-            var entities = _context.Payment.Where(item => ids.Contains(item.Id));
+            var entities = _context.Collection.Where(item => ids.Contains(item.Id));
             entities.ToList().ForEach(item =>
             {
                 item.MarketFee = singleMarketFee;
@@ -1644,7 +1646,7 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         private IQueryable<ServiceFeeRecordsDto> QueryPaymentData(ServiceFeeRecordsFilters filters)
         {
-            var query = from s in _context.Payment
+            var query = from s in _context.Collection
                         join b in _context.BasicInformation on s.BasicInformationId equals b.Id
                         where !s.IsDeleted && !b.IsDeleted && s.CostType == "服务费"
                         select new ServiceFeeRecordsDto
@@ -1788,8 +1790,8 @@ namespace JC.Core.Services.AppServices
             //var updatedto = _mapper.Map<ServiceFeeRecordsDto, ServiceFeeRecordsUpdateDto>(dto);
 
             //查询入账查询表数据
-            var entity = await _context.Payment.FirstOrDefaultAsync(u => u.Id == id);
-            var updatedto = _mapper.Map<PaymentEntity, ServiceFeeRecordsUpdateDto>(entity);
+            var entity = await _context.Collection.FirstOrDefaultAsync(u => u.Id == id);
+            var updatedto = _mapper.Map<CollectionEntity, ServiceFeeRecordsUpdateDto>(entity);
 
             if(null != updatedto)
             {
@@ -1909,7 +1911,7 @@ namespace JC.Core.Services.AppServices
                 //var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == dto.Id);
 
                 //通过入账查询表ID进行查询
-                var entity = await _context.Payment.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == dto.Id);
+                var entity = await _context.Collection.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == dto.Id);
 
                 if (null != entity)
                 {

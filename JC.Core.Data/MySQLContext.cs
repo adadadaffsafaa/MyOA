@@ -578,6 +578,11 @@ namespace JC.Core.Data
         public DbSet<ServiceFeeRecordsEntity> ServiceFeeRecords { get; set; }
 
         /// <summary>
+        /// 实体类——回款表
+        /// </summary>
+        public DbSet<CollectionEntity> Collection { get; set; }
+
+        /// <summary>
         /// 实体类——提成表
         /// </summary>
         public DbSet<CommissionEntity> Commission { get; set; }
@@ -666,11 +671,6 @@ namespace JC.Core.Data
         /// 实体类——行业客户入账表
         /// </summary>
         public DbSet<IndustryCustomerAccountDetailsEntity> IndustryCustomerAccountDetails { get; set; }
-
-        /// <summary>
-        /// 实体类——总回款表
-        /// </summary>
-        public DbSet<PaymentEntity> Payment { get; set; }
 
         /// <summary>
         /// 实体类--个人货车跟进记录表

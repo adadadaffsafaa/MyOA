@@ -2,14 +2,20 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
-namespace JC.Core.Data.Entity
+namespace JC.Core.Data.Entity.Finance
 {
     /// <summary>
-    /// 总回款表
+    /// 回款表
     /// </summary>
-    [Description("总回款表实体")]
-    public class PaymentEntity : BaseEntity
+    [Description("回款表实体")]
+    public class CollectionEntity : BaseEntity
     {
+        // <summary>
+        /// 行业客户入账id
+        /// </summary>
+        [Description("行业客户入账id")]
+        public string IndustryCustomerAccountId { get; set; }
+
         /// <summary>
         /// 基础资料表Id
         /// </summary>
@@ -25,6 +31,13 @@ namespace JC.Core.Data.Entity
         public string InstallId { get; set; }
 
         /// <summary>
+        /// 新装挂账表Id
+        /// </summary>
+        [Description("新装挂账表Id")]
+        [MaxLength(36)]
+        public string InstallAccountId { get; set; }
+
+        /// <summary>
         /// 批量Id
         /// </summary>
         [Description("批量Id")]
@@ -37,6 +50,18 @@ namespace JC.Core.Data.Entity
         [Description("单位名称")]
         [MaxLength(200)]
         public string CostomerUnit { get; set; }
+
+        /// <summary>
+        /// 客户类型
+        /// </summary>
+        [Description("客户类型")]
+        public string CustomerType { get; set; }
+
+        /// <summary>
+        /// 车类型【行业车或是个人货车】
+        /// </summary>
+        [Description("车类型")]
+        public string CarType { get; set; }
 
         /// <summary>
         /// 隶属车队
@@ -125,6 +150,20 @@ namespace JC.Core.Data.Entity
         public string EntryBusiness { get; set; }
 
         /// <summary>
+        /// 所属业务员id
+        /// </summary>
+        [Description("所属业务员id")]
+        [MaxLength(36)]
+        public string BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 所属业务员
+        /// </summary>
+        [Description("所属业务员")]
+        [MaxLength(20)]
+        public string BelongingBusiness { get; set; }
+
+        /// <summary>
         /// 第一签约人ID
         /// </summary>
         [Description("第一签约人ID")]
@@ -149,6 +188,18 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("安装日期")]
         public DateTime? InstallDate { get; set; }
+
+        /// <summary>
+        /// 安装费
+        /// </summary>
+        [Description("安装费")]
+        public decimal? InstallFee { get; set; }
+
+        /// <summary>
+        /// 下次缴费时间
+        /// </summary>
+        [Description("下次缴费时间")]
+        public DateTime? NextTimePayDate { get; set; }
 
         /// <summary>
         /// 应收金额
@@ -176,7 +227,7 @@ namespace JC.Core.Data.Entity
         public string EntryType { get; set; }
 
         /// <summary>
-        /// 费用类型
+        /// 费用类型(服务费/安装费)
         /// </summary>
         [Description("费用类型")]
         [MaxLength(36)]
@@ -187,12 +238,6 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("本次应缴费时间")]
         public DateTime? ThisTimePayDate { get; set; }
-
-        /// <summary>
-        /// 下次缴费时间
-        /// </summary>
-        [Description("下次缴费时间")]
-        public DateTime? NextTimePayDate { get; set; }
 
         /// <summary>
         /// 优惠金额（默认0）
@@ -213,22 +258,10 @@ namespace JC.Core.Data.Entity
         public bool IsAbnormal { get; set; } = false;
 
         /// <summary>
-        /// 备注
-        /// </summary>
-        [Description("备注")]
-        public string Remarks { get; set; }
-
-        /// <summary>
         /// 市场费
         /// </summary>
         [Description("市场费")]
         public decimal? MarketFee { get; set; }
-
-        // <summary>
-        /// 入账id
-        /// </summary>
-        [Description("入账id")]
-        public string IndustryCustomerAccountId { get; set; }
 
         /// <summary>
         /// 审核状态
@@ -237,41 +270,15 @@ namespace JC.Core.Data.Entity
         public string CheckStatus { get; set; } = "未审核";
 
         /// <summary>
-        /// 安装费
+        /// 备注
         /// </summary>
-        [Description("安装费")]
-        public decimal? InstallFee { get; set; }
+        [Description("备注")]
+        public string Remarks { get; set; }
 
         /// <summary>
-        /// 旧表ID
+        /// 旧(ServiceFeeRecords或是InstallPayment)表ID
         /// </summary>
         [Description("旧表ID")]
         public string OldId { get; set; }
-
-        /// <summary>
-        /// 新装挂账表Id
-        /// </summary>
-        [Description("新装挂账表Id")]
-        [MaxLength(36)]
-        public string InstallAccountId { get; set; }
-
-        /// <summary>
-        /// 所属业务员id
-        /// </summary>
-        [Description("所属业务员id")]
-        [MaxLength(36)]
-        public string BelongingBusinessId { get; set; }
-
-        /// <summary>
-        /// 车类型【行业车或是个人货车】
-        /// </summary>
-        [Description("车类型")]
-        public string CarType { get; set; }
-
-        /// <summary>
-        /// 客户类型
-        /// </summary>
-        [Description("客户类型")]
-        public string CustomerType { get; set; }
     }
 }
