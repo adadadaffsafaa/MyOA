@@ -6,6 +6,7 @@ using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces;
 using JC.Core.Models;
 using JC.Core.Models.Filters;
+using JctsSafe.Core.Infrastructure.Utilities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -48,15 +49,16 @@ namespace JC.Core.Services.AppServices
 
             var queryList = query.ToList();
 
-            if (filters.sidx == "nextTimePayDate")
+            if (filters.sidx.IsNotBlank())
             {
                 if (filters.sord.Equals("asc"))
                 {
-                    queryList = queryList.OrderBy(x => x.NextTimePayDate).ToList();
+                    //OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                    queryList = queryList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
                 }
                 else
                 {
-                    queryList = queryList.OrderByDescending(x => x.NextTimePayDate).ToList();
+                    queryList = queryList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
                 }
             }
             else

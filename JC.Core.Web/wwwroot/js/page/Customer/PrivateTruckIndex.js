@@ -110,7 +110,7 @@ $(document).ready(function () {
         colModel: [
             { name: 'Follow', index: 'Follow', width: 50, frozen: true, sortable: false },
             { name: 'History', index: 'History', width: 100, frozen: true, sortable: false },
-            { name: 'followState', index: 'followState', width: 100, hidden: common.fieldVisible('FollowState') },
+            { name: 'followState', index: 'followState', width: 100, sortable: false, hidden: common.fieldVisible('FollowState') },
             {
                 name: 'endFollowTime',
                 index: 'endFollowTime',
@@ -149,8 +149,8 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('LastPayDate')
             },
             { name: 'useState', index: 'useState', width: 100, hidden: common.fieldVisible('UseState') },
-            { name: 'followRecord', index: 'followRecord', width: 180, hidden: common.fieldVisible('FollowRecord') },
-            { name: 'followRecordExt', index: 'followRecordExt', width: 180, hidden: true },
+            { name: 'followRecord', index: 'followRecord', width: 180, sortable: false, hidden: common.fieldVisible('FollowRecord') },
+            { name: 'followRecordExt', index: 'followRecordExt', width: 180, sortable: false, hidden: true },
             {
                 name: 'nextFollowTime',
                 index: 'nextFollowTime',
