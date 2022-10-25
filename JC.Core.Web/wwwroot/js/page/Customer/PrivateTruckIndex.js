@@ -114,7 +114,7 @@ $(document).ready(function () {
             {
                 name: 'endFollowTime',
                 index: 'endFollowTime',
-                width: 100,
+                width: 125,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('EndFollowTime')
@@ -127,7 +127,7 @@ $(document).ready(function () {
             {
                 name: 'nextTimePayDate',
                 index: 'nextTimePayDate',
-                width: 100,
+                width: 125,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('NextTimePayDate')
@@ -135,7 +135,7 @@ $(document).ready(function () {
             {
                 name: 'endCertifyTime',
                 index: 'endCertifyTime',
-                width: 120,
+                width: 145,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('EndCertifyTime')
@@ -143,7 +143,7 @@ $(document).ready(function () {
             {
                 name: 'lastPayDate',
                 index: 'lastPayDate',
-                width: 100,
+                width: 125,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('LastPayDate')
@@ -154,7 +154,7 @@ $(document).ready(function () {
             {
                 name: 'nextFollowTime',
                 index: 'nextFollowTime',
-                width: 120,
+                width: 125,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('NextFollowTime')
