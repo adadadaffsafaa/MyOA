@@ -53,7 +53,6 @@ namespace JC.Core.Services.AppServices
             {
                 if (filters.sord.Equals("asc"))
                 {
-                    //OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
                     queryList = queryList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
                 }
                 else
