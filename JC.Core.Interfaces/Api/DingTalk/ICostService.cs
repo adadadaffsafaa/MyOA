@@ -5,5 +5,13 @@ namespace JC.Core.Interfaces.Api.DingTalk
     public interface ICostService
     {
         Task<string> GetEntryBusinessArrears(string entryBusinessId, string[] entryBusinessIdArray);
+
+        /// <summary>
+        /// 获取选定月份近三月的安装未回款
+        /// </summary>
+        /// <param name="selectTime"></param>
+        /// <param name="BelongingBusinessIdArray"></param>
+        /// <returns></returns>
+        Task<decimal?> GetInstallAccountThisMonths(string selectTime, string[] BelongingBusinessIdArray);
     }
 }

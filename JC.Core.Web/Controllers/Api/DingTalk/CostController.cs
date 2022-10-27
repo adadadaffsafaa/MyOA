@@ -36,5 +36,18 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
             //return Json(str);
             return Json(ddApiFilters.BelongingBusinessIdArray);
         }
+
+        /// <summary>
+        /// DingH5-获取选定月份前三月的安装费未回款总额
+        /// </summary>
+        /// <param name="ddApiFilters">钉钉H5页面的参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetInstallPaymentThis([FromBody] DDApiFilters ddApiFilters)
+        {
+            var count = await _costService.GetInstallAccountThisMonths(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
+
+            return Json(count);
+        }
     }
 }

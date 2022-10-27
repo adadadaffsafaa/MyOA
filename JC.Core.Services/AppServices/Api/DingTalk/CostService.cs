@@ -273,5 +273,33 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
 
             return (decimal)PaymentCollectedThreeMonths;
         }
+
+        /// <summary>
+        /// 获取选定月份近三月的安装未回款
+        /// </summary>
+        /// <param name="selectTime"></param>
+        /// <param name="belongingBusinessIdArray"></param>
+        /// <returns></returns>
+        public async Task<decimal?> GetInstallAccountThisMonths(string selectTime, string[] belongingBusinessIdArray)
+        {
+            decimal? totalInsatllFeeWithinThreeMonths = 0;
+
+            //从新装挂账表找中获取入账业务员为本人或本组且未回款的数据。
+            var query = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState == "未回款").ToListAsync();
+
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToList();
+            }
+
+            var selectTimes = DateTime.Parse(selectTime);
+
+            var startDate = selectTimes.ToString("yyyy-MM-dd");
+            var endDate = selectTimes.AddMonths(-3).ToString("yyyy-MM-dd");
+
+            totalInsatllFeeWithinThreeMonths = query.Where(x => Convert.ToDateTime(x.InstallDate) <= Convert.ToDateTime(startDate) && Convert.ToDateTime(x.InstallDate) >= Convert.ToDateTime(endDate)).Sum(x => x.InstallFee);
+
+            return totalInsatllFeeWithinThreeMonths;
+        }
     }
 }

@@ -14,5 +14,10 @@
         /// 所属业务员Ids
         /// </summary>
         public string[] BelongingBusinessIdArray { get; set; }
+
+        /// <summary>
+        /// 获取选定时间
+        /// </summary>
+        public string TimeStr { get; set; }
     }
 }
