@@ -55,7 +55,7 @@ namespace JC.Core.Data.Entity.Finance
         /// 客户类型
         /// </summary>
         [Description("客户类型")]
-        public string CustomerType { get; set; }
+        public string CostomerType { get; set; }
 
         /// <summary>
         /// 车类型【行业车或是个人货车】
@@ -205,13 +205,13 @@ namespace JC.Core.Data.Entity.Finance
         /// 应收金额
         /// </summary>
         [Description("应收金额")]
-        public decimal? ReceivableAmount { get; set; }
+        public decimal? ReceivableAmount { get; set; } = 0;
 
         /// <summary>
         /// 入账金额（服务费）
         /// </summary>
         [Description("入账金额")]
-        public decimal? EntryAmount { get; set; }
+        public decimal? EntryAmount { get; set; } = 0;
 
         /// <summary>
         /// 入账时间

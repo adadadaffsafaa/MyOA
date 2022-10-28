@@ -16,6 +16,7 @@ using JC.Core.Models.FinanceExportRecord;
 using JC.Core.Interfaces.FinanceExportRecord;
 using System.Linq;
 using System.Text.RegularExpressions;
+using JC.Core.Interfaces.Finance;
 
 namespace JC.Core.Web.Finance.Controllers
 {
@@ -32,8 +33,9 @@ namespace JC.Core.Web.Finance.Controllers
         private readonly IRoleService _roleService;
         private readonly IMapper _mapper;
         private readonly IFinanceExportRecordService _financeExportRecordService;
+        private readonly ICollectionService _collectionService;
 
-        public InstallPaymentController(IInstallPaymentService installPaymentSvc, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, IFinanceExportRecordService financeExportRecordSvc)
+        public InstallPaymentController(IInstallPaymentService installPaymentSvc, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, IFinanceExportRecordService financeExportRecordSvc, ICollectionService collectionService)
         {
             _installPaymentService = installPaymentSvc;
             _usersGroupRelationService = usersGroupRelationService;
@@ -41,6 +43,7 @@ namespace JC.Core.Web.Finance.Controllers
             _roleService = roleService;
             _mapper = mapper;
             _financeExportRecordService = financeExportRecordSvc;
+            _collectionService = collectionService;
         }
 
         /// <summary>
@@ -62,6 +65,7 @@ namespace JC.Core.Web.Finance.Controllers
             var deleteRight = _userService.HasRightAsync(userid, "/InstallPayment/Delete").Result;
             var batchEdit = _userService.HasRightAsync(userid, "/InstallPayment/BatchEdit").Result;
             var batchMarketFee = _userService.HasRightAsync(userid, "/InstallPayment/BatchMarketFee").Result;
+            var syncData = _userService.HasRightAsync(userid, "/InstallPayment/SyncInstallPaymentDataToCollection").Result;
             @ViewBag.Entry = entry;
             @ViewBag.SelectRight = selectRight;
             @ViewBag.EditRight = editRight;
@@ -73,6 +77,7 @@ namespace JC.Core.Web.Finance.Controllers
             @ViewBag.DeleteRight = deleteRight;
             @ViewBag.BatchEdit = batchEdit;
             @ViewBag.BatchMarketFee = batchMarketFee;
+            @ViewBag.SyncData = syncData;
             return View();
         }
 
@@ -508,6 +513,20 @@ namespace JC.Core.Web.Finance.Controllers
             {
                 result.flag = await _installPaymentService.BackCheckAsync(dto, User.Identity.Name).ConfigureAwait(false);
             }
+            return result.flag ? Json("ok") : Json("on");
+        }
+
+        /// <summary>
+        /// 同步新装回款表数据到回款表
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> SyncInstallPaymentDataToCollection()
+        {
+            var result = new JsonResultModel<bool>
+            {
+                flag = await _collectionService.SyncInstallPaymentDataToCollection()
+            };
             return result.flag ? Json("ok") : Json("on");
         }
     }

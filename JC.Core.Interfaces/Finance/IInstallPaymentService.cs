@@ -4,6 +4,7 @@ using JC.Core.Infrastructure;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using JC.Core.Data.Entity;
+using JC.Core.Data.Entity.Finance;
 
 namespace JC.Core.Interfaces
 {

@@ -299,6 +299,9 @@ namespace JC.Core.Web
             //服务费收款记录表
             services.AddScoped<IServiceFeeRecordsService, ServiceFeeRecordsService>();
 
+            //回款表
+            services.AddScoped<ICollectionService, CollectionService>();
+
             //提成表
             services.AddScoped<ICommissionService, CommissionService>();
 

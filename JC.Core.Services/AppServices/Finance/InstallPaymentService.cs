@@ -17,6 +17,7 @@ using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
+using JC.Core.Data.Entity.Finance;
 
 namespace JC.Core.Services.AppServices
 {
