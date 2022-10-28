@@ -40,14 +40,14 @@
                 <button id="btnBatchCheck" type="button" class="btn btn-info" onclick="batchCheck()">
                     <img src="~/images/tianjia.png"><span class="bold">&nbsp;批量审核</span>
                 </button>
-                @*<button id="btnBatchCancelCheck" type="button" class="btn btn-info" onclick="batchCancelCheck()">
-                    <img src="~/images/tianjia.png"><span class="bold">&nbsp;批量取消审核</span>
-                </button>*@
                 <button id="btnBatchMarketFee" type="button" class="btn btn-info" onclick="batch()">
                     <img src="~/images/tianjia.png"><span class="bold">&nbsp;批量录入市场费</span>
                 </button>
                 <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
                 <button id="btnFieldSet" type="button" class="btn btn-info" onclick="common.fieldSet('ServiceFeeRecords')"><i class="fa fa-gear"></i>字段设置</button>
+                <button id="btnSyncData" type="button" class="btn btn-info" onclick="SyncServiceFeeRecordsDataToCollection()">
+                <span class="bold">&nbsp;同步数据到回款表</span>
+                </button>
                 &nbsp;&nbsp;&nbsp;
                 <span id="calculateSum">
                 </span>
@@ -79,12 +79,6 @@
                         <td>
                             <input style="width:200px;" id="TerminalID" name="TerminalID" type="text" class="input form-control" placeholder="" />
                         </td>
-                        @*<td align="right">
-                        自编号
-                    </td>
-                    <td>
-                        <input style="width:200px;" id="SelfMadeNumber" name="SelfMadeNumber" type="text" class="input form-control" placeholder="" />
-                    </td>*@
                     </tr>
                     <tr>
                         <td align="right">
@@ -138,7 +132,6 @@
                             <select id="EntryType" style="width:200px" name="EntryType" class="form-control" placeholder=""></select>
                             <input id="EntryTypeName" name="EntryTypeName" type="hidden" value="">
                         </td>
-
                     </tr>
                     <tr>
                         <td>
@@ -153,7 +146,6 @@
                         <td>
                             <input id="EndEntryDate" type="text" style="width:200px" class="input form-control" />
                         </td>
-
                         <td align="right">
                             审核状态
                         </td>
@@ -184,6 +176,7 @@
             <input id="CancelEntry" name="CancelEntry" hidden="hidden" value="'@ViewBag.CancelEntry'" />
             <input id="BatchCancelCheck" name="BatchCancelCheck" hidden="hidden" value="'@ViewBag.BatchCancelCheck'" />
             <input id="BatchEdit" name="BatchEdit" hidden="hidden" value="'@ViewBag.BatchEdit'" />
+            <input id="SyncData" name="SyncData" hidden="hidden" value="'@ViewBag.SyncData'" />
             <input id="BatchQueryId" name="BatchQueryId" hidden="hidden" value="" />
             <input id="Field" name="Field" hidden="hidden" value="" />
             <input id="Separator" name="Separator" hidden="hidden" value="" />

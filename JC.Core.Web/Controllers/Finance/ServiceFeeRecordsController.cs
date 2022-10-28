@@ -15,8 +15,8 @@ using System;
 using JC.Core.Models.FinanceExportRecord;
 using JC.Core.Interfaces.FinanceExportRecord;
 using System.Linq;
-using JC.Core.Data;
 using System.Text.RegularExpressions;
+using JC.Core.Interfaces.Finance;
 
 namespace JC.Core.Web.Finance.Controllers
 {
@@ -33,9 +33,9 @@ namespace JC.Core.Web.Finance.Controllers
         private readonly IRoleService _roleService;
         private readonly IMapper _mapper;
         private readonly IFinanceExportRecordService _financeexportrecordService;
-        private readonly MySQLContext _context;
+        private readonly ICollectionService _collectionService;
 
-        public ServiceFeeRecordsController(IServiceFeeRecordsService servicefeerecordsSvc, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, IFinanceExportRecordService financeexportrecordSvc, MySQLContext context)
+        public ServiceFeeRecordsController(IServiceFeeRecordsService servicefeerecordsSvc, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, IFinanceExportRecordService financeexportrecordSvc, ICollectionService collectionService)
         {
             _servicefeerecordsService = servicefeerecordsSvc;
             _usersGroupRelationService = usersGroupRelationService;
@@ -43,7 +43,7 @@ namespace JC.Core.Web.Finance.Controllers
             _roleService = roleService;
             _mapper = mapper;
             _financeexportrecordService = financeexportrecordSvc;
-            _context = context;
+            _collectionService = collectionService;
         }
 
         /// <summary>
@@ -63,6 +63,7 @@ namespace JC.Core.Web.Finance.Controllers
             var cancelEntry = _userService.HasRightAsync(userid, "/ServiceFeeRecords/CancelEntry").Result;
             var batchCancelCheck = _userService.HasRightAsync(userid, "/ServiceFeeRecords/BatchCancelCheck").Result;
             var batchEdit = _userService.HasRightAsync(userid, "/ServiceFeeRecords/BatchEdit").Result;
+            var syncData = _userService.HasRightAsync(userid, "/ServiceFeeRecords/SyncServiceFeeRecordsDataToCollection").Result;
             @ViewBag.CancelEntry = cancelEntry;
             @ViewBag.SelectRight = selectRight;
             @ViewBag.BatchRight = batchRight;
@@ -72,6 +73,7 @@ namespace JC.Core.Web.Finance.Controllers
             @ViewBag.ImportExcel = ImportExcel;
             @ViewBag.BatchCancelCheck = batchCancelCheck;
             @ViewBag.BatchEdit = batchEdit;
+            @ViewBag.SyncData = syncData;
             return View();
         }
 
@@ -520,5 +522,18 @@ namespace JC.Core.Web.Finance.Controllers
             return result.flag ? Json("ok") : Json("on");
         }
 
+        /// <summary>
+        /// 同步服务费收款记录表数据到回款表
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> SyncServiceFeeRecordsDataToCollection()
+        {
+            var result = new JsonResultModel<bool>
+            {
+                flag = await _collectionService.SyncServiceFeeRecordsDataToCollection()
+            };
+            return result.flag ? Json("ok") : Json("on");
+        }
     }
 }

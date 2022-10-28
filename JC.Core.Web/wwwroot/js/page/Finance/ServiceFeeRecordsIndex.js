@@ -2,6 +2,7 @@
 var batchRight = $("#BatchRight").val();
 var checkRight = $("#CheckRight").val();
 var batchCheckRight = $("#BatchCheckRight").val();
+var syncData = $("#SyncData").val();
 
 if (batchRight == "'False'") {
     $("#btnBatchMarketFee").hide();
@@ -9,6 +10,10 @@ if (batchRight == "'False'") {
 
 if (batchCheckRight == "'False'") {
     $("#btnBatchCheck").hide();
+}
+
+if (syncData == "'False'") {
+    $("#btnSyncData").hide();
 }
 
 $("#Select").click(function (e) {
@@ -656,4 +661,29 @@ function SetBatchQueryData(json) {
     $("#Separator").val(json.Separator);
     $("#BatchCheckStatus").val(json.CheckStatus);
     $("#Content").val(json.Content);
+}
+
+function SyncServiceFeeRecordsDataToCollection() {
+    parent.layer.confirm("确认要操作？", function () {
+        var btn = $("#btnSyncData");
+        btn.button('loading');
+        $.ajax({
+            url: "/ServiceFeeRecords/SyncServiceFeeRecordsDataToCollection",
+            type: "POST",
+            dataType: "json",
+            contentType: "application/json, charset=utf-8",
+            success: function (res) {
+                btn.button('reset');
+                if (res != "ok" && res != "no") {
+                    parent.layer.msg("操作失败：" + res, { icon: 2 });
+                }
+                else if (res == "ok") {
+                    parent.layer.msg("操作成功", { icon: 1 });
+                    $("#table_list").trigger("reloadGrid");
+                } else {
+                    parent.layer.msg("操作失败", { icon: 2 });
+                }
+            }
+        });
+    });
 }
