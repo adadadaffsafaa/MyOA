@@ -457,5 +457,31 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
 
             return totalServiceFreeAfterThreeMonths;
         }
+
+        /// <summary>
+        /// 获取选定日期服务费差三个月到期的总客户数
+        /// </summary>
+        /// <param name="selectTime"></param>
+        /// <param name="belongingBusinessIdArray"></param>
+        /// <returns></returns>
+        public async Task<int> GetCustomerNumberAfterThreeMonthsAsync(string selectTime, string[] belongingBusinessIdArray)
+        {
+            int carNumberThreeMonthsAgo = 0; //拥有差三月服务费到期车辆的客户数
+
+            var selectTimes = DateTime.Parse(selectTime);
+
+            var afterThreeMonthsDate = selectTimes.AddMonths(3);
+
+            List<BasicInformationEntity> query = null;
+
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = await _context.BasicInformation.Where(x => x.NextTimePayDate <= afterThreeMonthsDate && x.NextTimePayDate >= selectTimes && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+
+                carNumberThreeMonthsAgo = query.GroupBy(x => x.CostomerUnit).Count();
+            }
+
+            return carNumberThreeMonthsAgo;
+        }
     }
 }

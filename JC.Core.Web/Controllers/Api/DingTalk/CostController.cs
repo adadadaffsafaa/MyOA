@@ -97,9 +97,9 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         [HttpPost]
         public async Task<IActionResult> GetTotalServiceFreeCurrentMoths([FromBody] DDApiFilters ddApiFilters)
         {
-            var installFee = await _costService.GetTotalServiceFreeCurrentMothsAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
+            var serviceFee = await _costService.GetTotalServiceFreeCurrentMothsAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
 
-            return Json(installFee);
+            return Json(serviceFee);
         }
 
         /// <summary>
@@ -123,9 +123,22 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         [HttpPost]
         public async Task<IActionResult> GetTotalServiceFeeAfterThreeMonths([FromBody] DDApiFilters ddApiFilters)
         {
-            var installFee = await _costService.GetTotalServiceFeeAfterThreeMonthsAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
+            var ServiceFee = await _costService.GetTotalServiceFeeAfterThreeMonthsAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
 
-            return Json(installFee);
+            return Json(ServiceFee);
+        }
+
+        /// <summary>
+        /// DingVue-获取选定月份近三月内服务费到期客户数
+        /// </summary>
+        /// <param name="ddApiFilters">钉钉Vue页面的参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCustomerNumberAfterThreeMonths([FromBody] DDApiFilters ddApiFilters)
+        {
+            var count = await _costService.GetCustomerNumberAfterThreeMonthsAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
+
+            return Json(count);
         }
     }
 }
