@@ -22,9 +22,9 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         }
 
         /// <summary>
-        /// DingH5-获取当前入账业务员未回的所有款
+        /// DingVue-获取当前入账业务员未回的所有款
         /// </summary>
-        /// <param name="ddApiFilters">钉钉H5页面的参数集</param>
+        /// <param name="ddApiFilters">钉钉Vue页面的参数集</param>
         /// <returns></returns>
         [HttpPost]
         public async Task<IActionResult> GetEntryBusinessArrears([FromBody] DDApiFilters ddApiFilters)
@@ -38,16 +38,16 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         }
 
         /// <summary>
-        /// DingH5-获取选定月份前三月的安装费未回款总额
+        /// DingVue-获取选定月份前三月的安装费未回款总额
         /// </summary>
-        /// <param name="ddApiFilters">钉钉H5页面的参数集</param>
+        /// <param name="ddApiFilters">钉钉Vue页面的参数集</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> GetInstallPaymentThis([FromBody] DDApiFilters ddApiFilters)
+        public async Task<IActionResult> GetLastThreeMonthsInstallUnCollected([FromBody] DDApiFilters ddApiFilters)
         {
-            var count = await _costService.GetInstallAccountThisMonths(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
+            var installFee = await _costService.GetLastThreeMonthsInstallUnCollectedAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
 
-            return Json(count);
+            return Json(installFee);
         }
     }
 }

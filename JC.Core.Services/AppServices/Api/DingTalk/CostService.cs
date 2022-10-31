@@ -1,5 +1,6 @@
 ﻿using DingTalk.Api.Response;
 using JC.Core.Data;
+using JC.Core.Data.Entity;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.Api.DingTalk;
@@ -9,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Newtonsoft.Json.Linq;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -275,29 +277,27 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
         }
 
         /// <summary>
-        /// 获取选定月份近三月的安装未回款
+        /// 获取选定月份近三月的安装未回款总额
         /// </summary>
         /// <param name="selectTime"></param>
         /// <param name="belongingBusinessIdArray"></param>
         /// <returns></returns>
-        public async Task<decimal?> GetInstallAccountThisMonths(string selectTime, string[] belongingBusinessIdArray)
+        public async Task<decimal?> GetLastThreeMonthsInstallUnCollectedAsync(string selectTime, string[] belongingBusinessIdArray)
         {
-            decimal? totalInsatllFeeWithinThreeMonths = 0;
-
-            //从新装挂账表找中获取入账业务员为本人或本组且未回款的数据。
-            var query = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState == "未回款").ToListAsync();
-
-            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                query = query.Where(x => x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToList();
-            }
+            decimal? totalInsatllFeeWithinThreeMonths = 0;//近三月未安装未回款总金额
 
             var selectTimes = DateTime.Parse(selectTime);
 
-            var startDate = selectTimes.ToString("yyyy-MM-dd");
-            var endDate = selectTimes.AddMonths(-3).ToString("yyyy-MM-dd");
+            var endDate = selectTimes.AddMonths(-3);
 
-            totalInsatllFeeWithinThreeMonths = query.Where(x => Convert.ToDateTime(x.InstallDate) <= Convert.ToDateTime(startDate) && Convert.ToDateTime(x.InstallDate) >= Convert.ToDateTime(endDate)).Sum(x => x.InstallFee);
+            List<InstallAccountEntity> query = null;
+
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = await _context.InstallAccount.Where(x => x.InstallDate <= selectTimes && x.InstallDate >= endDate && !x.IsDeleted && x.PaymentState == "未回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+
+                totalInsatllFeeWithinThreeMonths = query.Sum(x => x.InstallFee);
+            }
 
             return totalInsatllFeeWithinThreeMonths;
         }

@@ -12,6 +12,6 @@ namespace JC.Core.Interfaces.Api.DingTalk
         /// <param name="selectTime"></param>
         /// <param name="BelongingBusinessIdArray"></param>
         /// <returns></returns>
-        Task<decimal?> GetInstallAccountThisMonths(string selectTime, string[] BelongingBusinessIdArray);
+        Task<decimal?> GetLastThreeMonthsInstallUnCollectedAsync(string selectTime, string[] BelongingBusinessIdArray);
     }
 }
