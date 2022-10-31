@@ -77,5 +77,13 @@ namespace JC.Core.Interfaces.Api.DingTalk
         /// <param name="belongingBusinessIdArray"></param>
         /// <returns></returns>
         Task<decimal?> GetTotalServiceFeeExpireAsync(string selectTime, string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取选定月份服务费超期未缴费的客户数
+        /// </summary>
+        /// <param name="selectTime"></param>
+        /// <param name="belongingBusinessIdArray"></param>
+        /// <returns></returns>
+        Task<int> GetExpireCustomerNumberAsync(string selectTime, string[] belongingBusinessIdArray);
     }
 }

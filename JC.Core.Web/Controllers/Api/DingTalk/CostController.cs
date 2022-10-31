@@ -153,5 +153,18 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
 
             return Json(serviceFee);
         }
+
+        /// <summary>
+        /// DingVue-获取选定月份服务费已到期的客户数
+        /// </summary>
+        /// <param name="ddApiFilters">钉钉Vue页面的参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetExpireCustomerNumber([FromBody] DDApiFilters ddApiFilters)
+        {
+            var count = await _costService.GetExpireCustomerNumberAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
+
+            return Json(count);
+        }
     }
 }
