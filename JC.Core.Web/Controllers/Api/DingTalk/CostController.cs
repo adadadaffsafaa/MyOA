@@ -90,7 +90,7 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         }
 
         /// <summary>
-        /// DingVue-获取选定月份到期服务费总金额
+        /// DingVue-获取选定月份服务费到期总金额
         /// </summary>
         /// <param name="ddApiFilters">钉钉Vue页面的参数集</param>
         /// <returns></returns>
@@ -100,6 +100,19 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
             var installFee = await _costService.GetTotalServiceFreeCurrentMothsAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
 
             return Json(installFee);
+        }
+
+        /// <summary>
+        /// DingVue-获取选定月份到期服务费客户数
+        /// </summary>
+        /// <param name="ddApiFilters">钉钉Vue页面的参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCustomerNumberThisMonth([FromBody] DDApiFilters ddApiFilters)
+        {
+            var count = await _costService.GetCustomerNumberThisMonthAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
+
+            return Json(count);
         }
     }
 }

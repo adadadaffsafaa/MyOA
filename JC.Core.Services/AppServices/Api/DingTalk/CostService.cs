@@ -381,7 +381,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
         }
 
         /// <summary>
-        /// 获取选定月份该月到期服务费的总金额
+        /// 选定月份该月到期服务费的总金额
         /// </summary>
         /// <param name="selectTime"></param>
         /// <param name="belongingBusinessIdArray"></param>
@@ -404,6 +404,32 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
             }
 
             return totalServiceFreeCurrentMoths;
+        }
+
+        /// <summary>
+        /// 获取选定月份该月到期的客户总数
+        /// </summary>
+        /// <param name="selectTime"></param>
+        /// <param name="belongingBusinessIdArray"></param>
+        /// <returns></returns>
+        public async Task<int> GetCustomerNumberThisMonthAsync(string selectTime, string[] belongingBusinessIdArray)
+        {
+            int customerNumberThisMonth = 0; //该月到期的客户数
+
+            var selectTimes = DateTime.Parse(selectTime);
+
+            var nextMonth = selectTimes.AddMonths(1);
+
+            List<BasicInformationEntity> query = null;
+
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = await _context.BasicInformation.Where(x => x.NextTimePayDate <= nextMonth && selectTimes <= x.NextTimePayDate && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+
+                customerNumberThisMonth = query.GroupBy(x => x.CostomerUnit).Count();
+            }
+
+            return customerNumberThisMonth;
         }
     }
 }
