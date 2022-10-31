@@ -38,7 +38,7 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         }
 
         /// <summary>
-        /// DingVue-获取选定月份近三月的安装费未回款总额
+        /// DingVue-获取选定月份近三月的安装费未回款总金额
         /// </summary>
         /// <param name="ddApiFilters">钉钉Vue页面的参数集</param>
         /// <returns></returns>
@@ -61,6 +61,19 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
             var count = await _costService.GetCarNumberWithinThreeMonthsAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
 
             return Json(count);
+        }
+
+        /// <summary>
+        /// DingVue-获取选定月份超三月的安装费未回款总金额
+        /// </summary>
+        /// <param name="ddApiFilters">钉钉Vue页面的参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetMoreThanThreeMonthsInstallUnCollected([FromBody] DDApiFilters ddApiFilters)
+        {
+            var installFee = await _costService.GetMoreThanThreeMonthsInstallUnCollectedAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
+
+            return Json(installFee);
         }
     }
 }
