@@ -301,5 +301,31 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
 
             return totalInsatllFeeWithinThreeMonths;
         }
+
+        /// <summary>
+        /// 获取选定月份近三月的安装未回款车辆数
+        /// </summary>
+        /// <param name="selectTime"></param>
+        /// <param name="belongingBusinessIdArray"></param>
+        /// <returns></returns>
+        public async Task<int> GetCarNumberWithinThreeMonthsAsync(string selectTime, string[] belongingBusinessIdArray)
+        {
+            int carNumberWithinThreeMonths = 0; //近三月未回安装费的车辆数
+
+            var selectTimes = DateTime.Parse(selectTime);
+
+            var endDate = selectTimes.AddMonths(-3);
+
+            List<InstallAccountEntity> query = null;
+
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = await _context.InstallAccount.Where(x => x.InstallDate <= selectTimes && x.InstallDate >= endDate && !x.IsDeleted && x.PaymentState == "未回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+
+                carNumberWithinThreeMonths = query.Count;
+            }
+
+            return carNumberWithinThreeMonths;
+        }
     }
 }
