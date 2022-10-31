@@ -329,7 +329,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
         }
 
         /// <summary>
-        /// 选定月份超三月的安装未回款总金额
+        /// 选定月份超过三月的安装未回款总金额
         /// </summary>
         /// <param name="selectTime"></param>
         /// <param name="belongingBusinessIdArray"></param>
@@ -352,6 +352,32 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
             }
 
             return totalInsatllFeeThreeMonthsAgo;
+        }
+
+        /// <summary>
+        /// 获取选定月份超三月的安装未回款车辆数
+        /// </summary>
+        /// <param name="selectTime"></param>
+        /// <param name="belongingBusinessIdArray"></param>
+        /// <returns></returns>
+        public async Task<int> GetCarNumberThreeMonthsAgoAsync(string selectTime, string[] belongingBusinessIdArray)
+        {
+            int carNumberThreeMonthsAgo = 0; //超三月未回安转费的车辆数
+
+            var selectTimes = DateTime.Parse(selectTime);
+
+            var endDate = selectTimes.AddMonths(-3);
+
+            List<InstallAccountEntity> query = null;
+
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = await _context.InstallAccount.Where(x => x.InstallDate <= endDate && !x.IsDeleted && x.PaymentState == "未回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+
+                carNumberThreeMonthsAgo = query.Count;
+            }
+
+            return carNumberThreeMonthsAgo;
         }
     }
 }

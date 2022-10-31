@@ -29,5 +29,13 @@ namespace JC.Core.Interfaces.Api.DingTalk
         /// <param name="BelongingBusinessIdArray"></param>
         /// <returns></returns>
         Task<decimal?> GetMoreThanThreeMonthsInstallUnCollectedAsync(string selectTime, string[] BelongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取选定月份超三月的安装未回款车辆总数
+        /// </summary>
+        /// <param name="selectTime"></param>
+        /// <param name="BelongingBusinessIdArray"></param>
+        /// <returns></returns>
+        Task<int> GetCarNumberThreeMonthsAgoAsync(string selectTime, string[] BelongingBusinessIdArray);
     }
 }
