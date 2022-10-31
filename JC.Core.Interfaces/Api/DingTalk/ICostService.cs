@@ -37,5 +37,13 @@ namespace JC.Core.Interfaces.Api.DingTalk
         /// <param name="BelongingBusinessIdArray"></param>
         /// <returns></returns>
         Task<int> GetCarNumberThreeMonthsAgoAsync(string selectTime, string[] BelongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取选定月份该月到期服务费的总金额
+        /// </summary>
+        /// <param name="selectTime"></param>
+        /// <param name="belongingBusinessIdArray"></param>
+        /// <returns></returns>
+        Task<decimal?> GetTotalServiceFreeCurrentMothsAsync(string selectTime, string[] belongingBusinessIdArray);
     }
 }

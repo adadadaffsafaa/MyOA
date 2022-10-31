@@ -379,5 +379,31 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
 
             return carNumberThreeMonthsAgo;
         }
+
+        /// <summary>
+        /// 获取选定月份该月到期服务费的总金额
+        /// </summary>
+        /// <param name="selectTime"></param>
+        /// <param name="belongingBusinessIdArray"></param>
+        /// <returns></returns>
+        public async Task<decimal?> GetTotalServiceFreeCurrentMothsAsync(string selectTime, string[] belongingBusinessIdArray)
+        {
+            decimal? totalServiceFreeCurrentMoths = 0; //本月到期服务费总金额
+
+            var selectTimes = DateTime.Parse(selectTime);
+
+            var nextMonth = selectTimes.AddMonths(1);
+
+            List<BasicInformationEntity> query = null;
+
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = await _context.BasicInformation.Where(x => x.NextTimePayDate <= nextMonth && selectTimes <= x.NextTimePayDate && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+
+                totalServiceFreeCurrentMoths = query.Sum(x => x.InstallFee);
+            }
+
+            return totalServiceFreeCurrentMoths;
+        }
     }
 }

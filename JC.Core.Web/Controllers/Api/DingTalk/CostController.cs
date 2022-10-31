@@ -88,5 +88,18 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
 
             return Json(count);
         }
+
+        /// <summary>
+        /// DingVue-获取选定月份到期服务费总金额
+        /// </summary>
+        /// <param name="ddApiFilters">钉钉Vue页面的参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetTotalServiceFreeCurrentMoths([FromBody] DDApiFilters ddApiFilters)
+        {
+            var installFee = await _costService.GetTotalServiceFreeCurrentMothsAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
+
+            return Json(installFee);
+        }
     }
 }
