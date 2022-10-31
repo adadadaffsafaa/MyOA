@@ -123,9 +123,9 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         [HttpPost]
         public async Task<IActionResult> GetTotalServiceFeeAfterThreeMonths([FromBody] DDApiFilters ddApiFilters)
         {
-            var ServiceFee = await _costService.GetTotalServiceFeeAfterThreeMonthsAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
+            var serviceFee = await _costService.GetTotalServiceFeeAfterThreeMonthsAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
 
-            return Json(ServiceFee);
+            return Json(serviceFee);
         }
 
         /// <summary>
@@ -139,6 +139,19 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
             var count = await _costService.GetCustomerNumberAfterThreeMonthsAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
 
             return Json(count);
+        }
+
+        /// <summary>
+        /// DingVue-获取选定月份服务费已到期的总金额
+        /// </summary>
+        /// <param name="ddApiFilters">钉钉Vue页面的参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetTotalServiceFeeExpire([FromBody] DDApiFilters ddApiFilters)
+        {
+            var serviceFee = await _costService.GetTotalServiceFeeExpireAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
+
+            return Json(serviceFee);
         }
     }
 }

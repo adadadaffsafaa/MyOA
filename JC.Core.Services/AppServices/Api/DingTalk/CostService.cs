@@ -483,5 +483,29 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
 
             return carNumberThreeMonthsAgo;
         }
+
+        /// <summary>
+        /// 获取选定月份服务费超期未缴费的总金额
+        /// </summary>
+        /// <param name="selectTime"></param>
+        /// <param name="belongingBusinessIdArray"></param>
+        /// <returns></returns>
+        public async Task<decimal?> GetTotalServiceFeeExpireAsync(string selectTime, string[] belongingBusinessIdArray)
+        {
+            decimal? totalServiceFeeExpire = 0; //服务费超期总金额
+
+            var selectTimes = DateTime.Parse(selectTime);
+
+            List<BasicInformationEntity> query = null;
+
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = await _context.BasicInformation.Where(x => x.NextTimePayDate <= selectTimes && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+
+                totalServiceFeeExpire = query.Sum(x => x.InstallFee);
+            }
+
+            return totalServiceFeeExpire;
+        }
     }
 }
