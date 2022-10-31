@@ -381,7 +381,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
         }
 
         /// <summary>
-        /// 选定月份该月到期服务费的总金额
+        /// 获取选定月份该月到期服务费的总金额
         /// </summary>
         /// <param name="selectTime"></param>
         /// <param name="belongingBusinessIdArray"></param>
@@ -430,6 +430,32 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
             }
 
             return customerNumberThisMonth;
+        }
+
+        /// <summary>
+        /// 获取选定日期服务费差三个月到期的总金额
+        /// </summary>
+        /// <param name="selectTime"></param>
+        /// <param name="belongingBusinessIdArray"></param>
+        /// <returns></returns>
+        public async Task<decimal?> GetTotalServiceFeeAfterThreeMonthsAsync(string selectTime, string[] belongingBusinessIdArray)
+        {
+            decimal? totalServiceFreeAfterThreeMonths = 0; //三月内到期的应收服务费总数
+
+            var selectTimes = DateTime.Parse(selectTime);
+
+            var afterThreeMonthsDate = selectTimes.AddMonths(3);
+
+            List<BasicInformationEntity> query = null;
+
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = await _context.BasicInformation.Where(x => x.NextTimePayDate <= afterThreeMonthsDate && x.NextTimePayDate >= selectTimes && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                
+                totalServiceFreeAfterThreeMonths = query.Sum(x => x.InstallFee);
+            }
+
+            return totalServiceFreeAfterThreeMonths;
         }
     }
 }
