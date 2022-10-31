@@ -531,5 +531,25 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
 
             return expireCustomerNumber;
         }
+
+        /// <summary>
+        /// 获取登录用户所属小组名下该月的回款总金额
+        /// </summary>
+        /// <param name="entryBusinessId"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <returns></returns>
+        public async Task<decimal> GetPaymentCollectedAsync(string selectTime, string[] belongingBusinessIdArray)
+        {
+            decimal? paymentCollectedThisMonths = 0;
+
+            var selectTimes = DateTime.Parse(selectTime);
+
+            var nextMonth = selectTimes.AddMonths(1);
+
+            paymentCollectedThisMonths = _context.Collection.Where(x => x.EntryDate >= selectTimes && x.EntryDate <= nextMonth && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && !x.IsDeleted).Sum(x => x.EntryAmount);
+
+            return (decimal)paymentCollectedThisMonths;
+        }
     }
 }

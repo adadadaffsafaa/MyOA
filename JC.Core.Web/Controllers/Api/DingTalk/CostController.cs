@@ -166,5 +166,18 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
 
             return Json(count);
         }
+
+        /// <summary>
+        /// DingVue-获取登录用户所属小组名下该月的回款总金额
+        /// </summary>
+        /// <param name="ddApiFilters">钉钉Vue页面的参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetPaymentCollected([FromBody] DDApiFilters ddApiFilters)
+        {
+            var paymentCollectedThisMonths = await _costService.GetPaymentCollectedAsync(ddApiFilters.TimeStr, ddApiFilters.BelongingBusinessIdArray);
+
+            return Json(paymentCollectedThisMonths);
+        }
     }
 }
