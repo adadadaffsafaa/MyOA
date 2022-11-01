@@ -62,6 +62,8 @@ using JC.Core.Interfaces.Customer;
 using JC.Core.Services.AppServices.Customer;
 using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Services.AppServices.Api.DingTalk;
+using JC.Core.Interfaces.Api.Cost;
+using JC.Core.Services.AppServices.Api.Cost;
 
 namespace JC.Core.Web
 {

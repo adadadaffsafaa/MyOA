@@ -1,0 +1,163 @@
+﻿using JC.Core.Web.Filters;
+using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
+using JC.Core.Models.Filters.Api;
+using JC.Core.Interfaces.Api.Cost;
+
+namespace JC.Core.Web.Controllers.Api.Cost
+{
+    [IgnoreRightFilter]
+    public class CostController : Controller
+    {
+        private readonly ICostService _costService;
+
+
+        public CostController(ICostService costService)
+        {
+            _costService = costService;
+        }
+
+        /// <summary>
+        /// 获取选定月份近三月的安装费未回款总金额
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetLastThreeMonthsInstallUnCollected([FromBody] ApiFilters apiFilters)
+        {
+            var installFee = await _costService.GetLastThreeMonthsInstallUnCollectedAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+
+            return Json(installFee);
+        }
+
+        /// <summary>
+        /// 获取选定月份近三月的安装费未回款车辆数
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarNumberWithinThreeMonths([FromBody] ApiFilters apiFilters)
+        {
+            var count = await _costService.GetCarNumberWithinThreeMonthsAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 获取选定月份超三月的安装费未回款总金额
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetMoreThanThreeMonthsInstallUnCollected([FromBody] ApiFilters apiFilters)
+        {
+            var installFee = await _costService.GetMoreThanThreeMonthsInstallUnCollectedAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+
+            return Json(installFee);
+        }
+
+        /// <summary>
+        /// 获取选定月份超三月的安装费未回款车辆数
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarNumberThreeMonthsAgo([FromBody] ApiFilters apiFilters)
+        {
+            var count = await _costService.GetCarNumberThreeMonthsAgoAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 获取选定月份服务费到期总金额
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetTotalServiceFreeCurrentMoths([FromBody] ApiFilters apiFilters)
+        {
+            var serviceFee = await _costService.GetTotalServiceFreeCurrentMothsAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+
+            return Json(serviceFee);
+        }
+
+        /// <summary>
+        /// 获取选定月份到期服务费客户数
+        /// </summary>
+        /// <param name="ddApiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCustomerNumberThisMonth([FromBody] ApiFilters apiFilters)
+        {
+            var count = await _costService.GetCustomerNumberThisMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 获取选定月份近三月内到期服务费总额
+        /// </summary>
+        /// <param name="ddApiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetTotalServiceFeeAfterThreeMonths([FromBody] ApiFilters apiFilters)
+        {
+            var serviceFee = await _costService.GetTotalServiceFeeAfterThreeMonthsAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+
+            return Json(serviceFee);
+        }
+
+        /// <summary>
+        /// 获取选定月份近三月内服务费到期客户数
+        /// </summary>
+        /// <param name="ddApiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCustomerNumberAfterThreeMonths([FromBody] ApiFilters apiFilters)
+        {
+            var count = await _costService.GetCustomerNumberAfterThreeMonthsAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 获取选定月份服务费已到期的总金额
+        /// </summary>
+        /// <param name="ddApiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetTotalServiceFeeExpire([FromBody] ApiFilters apiFilters)
+        {
+            var serviceFee = await _costService.GetTotalServiceFeeExpireAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+
+            return Json(serviceFee);
+        }
+
+        /// <summary>
+        /// 获取选定月份服务费已到期的客户数
+        /// </summary>
+        /// <param name="ddApiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetExpireCustomerNumber([FromBody] ApiFilters apiFilters)
+        {
+            var count = await _costService.GetExpireCustomerNumberAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 获取登录用户所属小组名下该月的回款总金额
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetPaymentCollected([FromBody] ApiFilters apiFilters)
+        {
+            var paymentCollectedThisMonths = await _costService.GetPaymentCollectedAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+
+            return Json(paymentCollectedThisMonths);
+        }
+    }
+}

@@ -1,0 +1,95 @@
+﻿using System.Threading.Tasks;
+
+namespace JC.Core.Interfaces.Api.Cost
+{
+    public interface ICostService
+    {
+        /// <summary>
+        /// 获取选定月份近三月的安装未回款
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<decimal> GetLastThreeMonthsInstallUnCollectedAsync(string dateStr, string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取选定月份近三月的安装未回款
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<int> GetCarNumberWithinThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取选定月份超三月的安装未回款总金额
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<decimal> GetMoreThanThreeMonthsInstallUnCollectedAsync(string dateStr, string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取选定月份超三月的安装未回款车辆总数
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<int> GetCarNumberThreeMonthsAgoAsync(string dateStr, string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取选定月份该月到期服务费的总金额
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<decimal> GetTotalServiceFreeCurrentMothsAsync(string dateStr, string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取选定月份该月服务费到期的客户总数
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<int> GetCustomerNumberThisMonthAsync(string dateStr, string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取选定日期服务费差三个月到期的总金额
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<decimal> GetTotalServiceFeeAfterThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取选定日期服务费差三个月到期的总客户数
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<int> GetCustomerNumberAfterThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取选定月份服务费超期未缴费的总金额
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<decimal> GetTotalServiceFeeExpireAsync(string dateStr, string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取选定月份服务费超期未缴费的客户数
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<int> GetExpireCustomerNumberAsync(string dateStr, string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取登录用户所属小组名下该月的回款总金额
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<decimal> GetPaymentCollectedAsync(string dateStr, string[] belongingBusinessIdArray);
+    }
+}
