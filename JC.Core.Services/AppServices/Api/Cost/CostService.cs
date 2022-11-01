@@ -33,9 +33,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                 var endDate = dateTime.AddMonths(-3);
 
-                var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate <= dateTime && x.InstallDate >= endDate && !x.IsDeleted && x.PaymentState == "未回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate <= dateTime && x.InstallDate >= endDate && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
 
-                totalInsatllFeeWithinThreeMonths = installAccountList.Sum(x => x.InstallFee);
+                totalInsatllFeeWithinThreeMonths = installAccountList.Sum(x => x.NotReceivedAmount);
             }
 
             return totalInsatllFeeWithinThreeMonths == null ? 0 : (decimal)totalInsatllFeeWithinThreeMonths;
@@ -57,7 +57,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                 var endDate = dateTime.AddMonths(-3);
 
-                var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate <= dateTime && x.InstallDate >= endDate && !x.IsDeleted && x.PaymentState == "未回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate <= dateTime && x.InstallDate >= endDate && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
 
                 carNumberWithinThreeMonths = installAccountList.Count;
             }
@@ -79,9 +79,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
             {
                 var dateTime = DateTime.Parse(dateStr).AddMonths(-3);
 
-                var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate <= dateTime && !x.IsDeleted && x.PaymentState == "未回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate <= dateTime && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
 
-                totalInsatllFeeThreeMonthsAgo = installAccountList.Sum(x => x.InstallFee);
+                totalInsatllFeeThreeMonthsAgo = installAccountList.Sum(x => x.NotReceivedAmount);
             }
 
             return totalInsatllFeeThreeMonthsAgo == null ? 0 : (decimal)totalInsatllFeeThreeMonthsAgo;
@@ -101,7 +101,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             {
                 var dateTime = DateTime.Parse(dateStr).AddMonths(-3);
 
-                var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate <= dateTime && !x.IsDeleted && x.PaymentState == "未回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate <= dateTime && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
 
                 carNumberThreeMonthsAgo = installAccountList.Count;
             }
