@@ -12,6 +12,12 @@ namespace JC.Core.Models
         public String Id { get; set; }
 
         /// <summary>
+        /// 费用类型
+        /// </summary>
+        [Display(Name = "费用类型")]
+        public String CostType { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         [Display(Name = "车牌号")]

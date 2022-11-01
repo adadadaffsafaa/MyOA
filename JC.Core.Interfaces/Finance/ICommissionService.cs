@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using JC.Core.Data.Entity;
 using System;
+using JC.Core.Data.Entity.Finance;
 
 namespace JC.Core.Interfaces
 {
@@ -100,6 +101,14 @@ namespace JC.Core.Interfaces
         /// <param name="entity">新装回款表实体</param>
         /// <returns></returns>
         Task DelCommissionOnInstallPayment(InstallPaymentEntity entity);
+
+        /// <summary>
+        /// 根据回款表数据，逻辑删除提成表数据
+        /// </summary>
+        /// <param name="costType">费用类型</param>
+        /// <param name="entity">回款表实体</param>
+        /// <returns></returns>
+        Task DelCommissionByCostTypeAndCollection(string costType, CollectionEntity entity);
 
         /// <summary>
         /// 服务费回款审核后，生成提成数据

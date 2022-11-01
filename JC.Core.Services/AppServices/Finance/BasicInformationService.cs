@@ -20,6 +20,8 @@ using Microsoft.Extensions.Caching.Memory;
 using log4net;
 using JC.Core.Infrastructure.Utilities;
 using System.Text.RegularExpressions;
+using JC.Core.Data.Entity.Finance;
+using Nest;
 
 namespace JC.Core.Services.AppServices
 {
@@ -255,7 +257,6 @@ namespace JC.Core.Services.AppServices
                     item.Updater = updater;
                     item.UpdateTime = DateTime.Now;
                 });
-                //entities.ForEach(item => item.IsDeleted = true);
 
                 //单条或批量逻辑删除新装挂账、装挂回款和相应提成表数据
                 var installAccountEntities = await _context.InstallAccount.Where(item => !item.IsDeleted && ids.Contains(item.BasicInformationId)).ToListAsync();
@@ -269,39 +270,120 @@ namespace JC.Core.Services.AppServices
                         item.UpdateTime = DateTime.Now;
                     });
 
-                    var installPaymentEntities = await _context.InstallPayment.Where(item => !item.IsDeleted && installAccountIdArray.Contains(item.InstallAccountId)).ToListAsync();
-                    if (null != installPaymentEntities && installPaymentEntities.Count > 0)
-                    {
-                        foreach (var item in installPaymentEntities)
-                        {
-                            item.Updater = updater;
-                            item.IsDeleted = true;
-                            item.UpdateTime = DateTime.Now;
+                    await DelInstallPayment(updater, installAccountIdArray);
 
-                            await _commissionService.DelCommissionOnInstallPayment(item);
-                        }
-                    }
+                    #region 使用回款表后，需要走的逻辑，测试没有问题后，需要删掉 await DelInstallPayment(updater, installAccountIdArray);
+                    // var collectionEntities = await DelCollection(updater, "安装费", installAccountIdArray);
+
+                    // await DelCommissionByCostTypeAndCollection("安装费", collectionEntities);
+                    #endregion
                 }
 
-                //单条或批量逻辑删除服务费收款记录和相应提成表数据
-                var serviceFeeRecordsEntities = await _context.ServiceFeeRecords.Where(item => !item.IsDeleted && ids.Contains(item.BasicInformationId)).ToListAsync();
-                if (null != serviceFeeRecordsEntities && serviceFeeRecordsEntities.Count > 0)
-                {
-                    foreach (var item in serviceFeeRecordsEntities)
-                    {
-                        item.Updater = updater;
-                        item.IsDeleted = true;
-                        item.UpdateTime = DateTime.Now;
+                await DelServiceFeeRecords(updater, ids);
 
-                        await _commissionService.DelCommissionOnServiceFeeRecords(item);
-                    }
-                }
+                #region 使用回款表后，需要走的逻辑，测试没有问题后，需要删掉 await DelServiceFeeRecords(updater, ids);
+                // var collectionEntities = await DelCollection(updater, "服务费", ids);
+
+                // await DelCommissionByCostTypeAndCollection("服务费", collectionEntities);
+                #endregion
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
                 transaction.Commit();
             }
 
             return boolFlag;
+        }
+
+        /// <summary>
+        /// 根据新装挂账Id数组逻辑删除新装回款表数据
+        /// </summary>
+        /// <param name="updater">更新人</param>
+        /// <param name="installAccountIdArray">新装挂账Id数组</param>
+        /// <returns></returns>
+        private async Task DelInstallPayment(string updater, string[] installAccountIdArray)
+        {
+            var installPaymentEntities = await _context.InstallPayment.Where(item => !item.IsDeleted && installAccountIdArray.Contains(item.InstallAccountId)).ToListAsync();
+            if (null != installPaymentEntities && installPaymentEntities.Count > 0)
+            {
+                foreach (var item in installPaymentEntities)
+                {
+                    item.Updater = updater;
+                    item.IsDeleted = true;
+                    item.UpdateTime = DateTime.Now;
+
+                    #region 使用回款表后，这行代码需要删掉
+                    await _commissionService.DelCommissionOnInstallPayment(item);
+                    #endregion
+                }
+            }
+        }
+
+        /// <summary>
+        /// 根据费用类型和新装挂账Id数组逻辑删除回款表数据
+        /// </summary>
+        /// <param name="updater">更新人</param>
+        /// <param name="costType">费用类型</param>
+        /// <param name="ids">费用类型为安装费的话，这里是新装挂账Id数组;费用类型为服务费的话，这里是基础资料Id数组</param>
+        private async Task<List<CollectionEntity>> DelCollection(string updater, string costType, string[] ids)
+        {
+            List<CollectionEntity> collectionEntities = null;
+            if (costType == "安装费")
+                collectionEntities = await _context.Collection.Where(item => !item.IsDeleted && ids.Contains(item.InstallAccountId) && item.CostType == costType).ToListAsync();
+            else if (costType == "服务费")
+                collectionEntities = await _context.Collection.Where(item => !item.IsDeleted && ids.Contains(item.BasicInformationId) && item.CostType == costType).ToListAsync();
+            
+            if (null != collectionEntities && collectionEntities.Count > 0)
+            {
+                foreach (var item in collectionEntities)
+                {
+                    item.Updater = updater;
+                    item.IsDeleted = true;
+                    item.UpdateTime = DateTime.Now;
+                }
+            }
+
+            return collectionEntities;
+        }
+
+        /// <summary>
+        /// 根据费用类型和回款表删除提成数据
+        /// </summary>
+        /// <param name="costType">费用类型</param>
+        /// <param name="collectionEntities">回款表数据集</param>
+        /// <returns></returns>
+        private async Task DelCommissionByCostTypeAndCollection(string costType, List<CollectionEntity> collectionEntities)
+        {
+            if (null != collectionEntities && collectionEntities.Count > 0)
+            {
+                foreach (var collection in collectionEntities)
+                {
+                    await _commissionService.DelCommissionByCostTypeAndCollection(costType, collection);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 根据基础资料Id数组逻辑删除服务费收款记录表数据
+        /// </summary>
+        /// <param name="updater"></param>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        private async Task DelServiceFeeRecords(string updater, IEnumerable<string> ids)
+        {
+            var serviceFeeRecordsEntities = await _context.ServiceFeeRecords.Where(item => !item.IsDeleted && ids.Contains(item.BasicInformationId)).ToListAsync();
+            if (null != serviceFeeRecordsEntities && serviceFeeRecordsEntities.Count > 0)
+            {
+                foreach (var item in serviceFeeRecordsEntities)
+                {
+                    item.Updater = updater;
+                    item.IsDeleted = true;
+                    item.UpdateTime = DateTime.Now;
+
+                    #region 使用回款表后，这行代码需要删掉
+                    await _commissionService.DelCommissionOnServiceFeeRecords(item);
+                    #endregion
+                }
+            }
         }
 
         /// <summary>
@@ -593,56 +675,96 @@ namespace JC.Core.Services.AppServices
                 return new PagedResult<AbnormalPaymentDto>(1, 1);
 
             var installAccount = _context.InstallAccount.Where(item => !item.IsDeleted && item.ReceivableAmount != item.ReceivedAmount); //挂账异常数据（应收不等于已收） 
+            #region 使用回款表后，需要删掉的
             var installPayment = _context.InstallPayment.Where(item => !item.IsDeleted && item.PreferentialAmount > 0); //新装回款异常数据（有优惠金额）
             var serviceFeeRecords = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && (item.IsAbnormal || item.PreferentialAmount > 0 || item.PreferentialMonths > 0 || (item.ReceivableAmount != item.EntryAmount))); //服务费收款异常数据（手动修改下次缴费时间时为“服务时间异常”或是有优惠金额、月数或是应收不等于入账）
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            // var collection = _context.Collection.Where(item => !item.IsDeleted && ((item.CostType == "安装费" && item.PreferentialAmount > 0) || (item.CostType == "服务费" && (item.IsAbnormal || item.PreferentialAmount > 0 || item.PreferentialMonths > 0 || (item.ReceivableAmount != item.EntryAmount)))));
+            #endregion
             var commission = _context.Commission.Where(item => !item.IsDeleted && item.IsAbnormal);
 
             if (filters.CarNum.IsNotBlank())
             {
-                installAccount = installAccount.Where(x => x.CarNum.Contains(filters.CarNum));
-                installPayment = installPayment.Where(x => x.CarNum.Contains(filters.CarNum));
-                serviceFeeRecords = serviceFeeRecords.Where(x => x.CarNum.Contains(filters.CarNum));
-                commission = commission.Where(x => x.CarNum.Contains(filters.CarNum));
+                installAccount = installAccount.Where(x => x.CarNum == filters.CarNum);
+                #region 使用回款表后，需要删掉的
+                installPayment = installPayment.Where(x => x.CarNum == filters.CarNum);
+                serviceFeeRecords = serviceFeeRecords.Where(x => x.CarNum == filters.CarNum);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                // collection = collection.Where(x => x.CarNum == filters.CarNum);
+                #endregion
+                commission = commission.Where(x => x.CarNum == filters.CarNum);
             }
             if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 installAccount = installAccount.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                #region 使用回款表后，需要删掉的
                 installPayment = installPayment.Where(x => filters.CarNumArray.Contains(x.CarNum));
                 serviceFeeRecords = serviceFeeRecords.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                // collection = collection.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                #endregion
                 commission = commission.Where(x => filters.CarNumArray.Contains(x.CarNum));
             }
             if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 installAccount = installAccount.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                #region 使用回款表后，需要删掉的
                 installPayment = installPayment.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
                 serviceFeeRecords = serviceFeeRecords.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                // collection = collection.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                #endregion
             }
             if (filters.DepartmentId.IsNotBlank())
             {
                 installAccount = installAccount.Where(x => x.DepartmentId == filters.DepartmentId);
+                #region 使用回款表后，需要删掉的
                 installPayment = installPayment.Where(x => x.DepartmentId == filters.DepartmentId);
                 serviceFeeRecords = serviceFeeRecords.Where(x => x.DepartmentId == filters.DepartmentId);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                // collection = collection.Where(x => x.DepartmentId == filters.DepartmentId);
+                #endregion
                 commission = commission.Where(x => x.DepartmentId == filters.DepartmentId);
             }
             if (filters.BusinessId.IsNotBlank())
             {
                 installAccount = installAccount.Where(x => x.BusinessId == filters.BusinessId);
+                #region 使用回款表后，需要删掉的
                 installPayment = installPayment.Where(x => x.BusinessId == filters.BusinessId);
                 serviceFeeRecords = serviceFeeRecords.Where(x => x.BusinessId == filters.BusinessId);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                // collection = collection.Where(x => x.BusinessId == filters.BusinessId);
+                #endregion
                 commission = commission.Where(x => x.BusinessId == filters.BusinessId);
             }
             if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 installAccount = installAccount.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                #region 使用回款表后，需要删掉的
                 installPayment = installPayment.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
                 serviceFeeRecords = serviceFeeRecords.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                // collection = collection.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                #endregion
                 commission = commission.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
             }
 
-            var installAccountList = installAccount.ToList();
-            var installPaymentList = installPayment.ToList();
-            var serviceFeeRecordsList = serviceFeeRecords.ToList();
-            var commissionList = commission.ToList();
+            var installAccountList = await installAccount.ToListAsync();
+            #region 使用回款表后，需要删掉的
+            var installPaymentList = await installPayment.ToListAsync();
+            var serviceFeeRecordsList = await serviceFeeRecords.ToListAsync();
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            // var collectionList = await collection.ToListAsync();
+            #endregion
+            var commissionList = await commission.ToListAsync();
 
             var _installAccount = installAccountList.Select(x => new AbnormalPaymentDto()
             {
@@ -665,6 +787,7 @@ namespace JC.Core.Services.AppServices
                 IsAbnormal = false
             });
 
+            #region 使用回款表后，需要删掉的
             var _installPayment = installPaymentList.Select(x => new AbnormalPaymentDto()
             {
                 Id = x.Id,
@@ -689,7 +812,7 @@ namespace JC.Core.Services.AppServices
             var _serviceFeeRecords = serviceFeeRecordsList.Select(x => new AbnormalPaymentDto()
             {
                 Id = x.Id,
-                AbnormalType = ServiceFeeRecordsAbnormal(x.IsAbnormal,x.PreferentialAmount,x.PreferentialMonths,x.ReceivableAmount,x.EntryAmount),
+                AbnormalType = ServiceFeeRecordsAbnormal(x.IsAbnormal, x.PreferentialAmount, x.PreferentialMonths, x.ReceivableAmount, x.EntryAmount),
                 DepartmentName = x.DepartmentName,
                 Business = x.Business,
                 FirstSigner = x.FirstSigner,
@@ -706,6 +829,30 @@ namespace JC.Core.Services.AppServices
                 Remarks = x.Remarks,
                 IsAbnormal = x.IsAbnormal
             });
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //var _collection = collectionList.Select(x => new AbnormalPaymentDto()
+            //{
+            //    Id = x.Id,
+            //    CostType = x.CostType,
+            //    AbnormalType = CollectionAbnormal(x.CostType, x.IsAbnormal, x.PreferentialAmount, x.PreferentialMonths, x.ReceivableAmount, x.EntryAmount),
+            //    DepartmentName = x.DepartmentName,
+            //    Business = x.Business,
+            //    FirstSigner = x.FirstSigner,
+            //    CarNum = x.CarNum,
+            //    CostomerUnit = x.CostomerUnit,
+            //    MotorCade = x.MotorCade,
+            //    EquipmentName = x.EquipmentName,
+            //    InstallDate = x.InstallDate,
+            //    EntryDate = x.EntryDate,
+            //    EntryAmount = x.EntryAmount,
+            //    ReceivableAmount = x.CostType == "安装费" ? x.InstallFee : x.ReceivableAmount,
+            //    PreferentialAmount = x.PreferentialAmount,
+            //    PreferentialMonths = x.PreferentialMonths,
+            //    Remarks = x.Remarks,
+            //    IsAbnormal = x.IsAbnormal
+            //});
+            #endregion
 
             var _commission = commissionList.Select(x => new AbnormalPaymentDto()
             {
@@ -734,17 +881,33 @@ namespace JC.Core.Services.AppServices
             {
                 if (filters.AbnormalType == "金额异常")
                 {
+                    #region 使用回款表后，需要删掉的
                     _serviceFeeRecords = _serviceFeeRecords.Where(item => item.ReceivableAmount != item.EntryAmount);
                     query = _installAccount.Concat(_serviceFeeRecords);
+                    #endregion
+                    #region 使用回款表后，需要走的逻辑
+                    // _collection = _collection.Where(item => item.CostType == "服务费" && item.ReceivableAmount != item.EntryAmount);
+                    // query = _installAccount.Concat(_collection);
+                    #endregion
                 }
                 else if (filters.AbnormalType == "申请优惠")
                 {
+                    #region 使用回款表后，需要删掉的
                     _serviceFeeRecords = _serviceFeeRecords.Where(item => item.PreferentialAmount > 0 || item.PreferentialMonths > 0);
                     query = _installPayment.Concat(_serviceFeeRecords);
+                    #endregion
+                    #region 使用回款表后，需要走的逻辑
+                    // query = _collection.Where(item => item.CostType == "安装费" || (item.CostType == "服务费" && (item.PreferentialAmount > 0 || item.PreferentialMonths > 0)));
+                    #endregion
                 }
                 else if (filters.AbnormalType == "服务时间异常")
                 {
+                    #region 使用回款表后，需要删掉的
                     query = _serviceFeeRecords.Where(item => item.IsAbnormal);
+                    #endregion
+                    #region 使用回款表后，需要走的逻辑
+                    // query = _collection.Where(item => item.CostType == "服务费" && item.IsAbnormal);
+                    #endregion
                 }
                 else if (filters.AbnormalType == "提成异常")
                 {
@@ -753,8 +916,13 @@ namespace JC.Core.Services.AppServices
             }
             else
             {
+                #region 使用回款表后，需要删掉的
                 query = _installAccount.Concat(_installPayment);
                 query = query.Concat(_serviceFeeRecords);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                // query = _installAccount.Concat(_collection);
+                #endregion
                 query = query.Concat(_commission);
             }
 
@@ -816,7 +984,7 @@ namespace JC.Core.Services.AppServices
         /// <param name="receivableAmount">应收金额</param>
         /// <param name="entryAmount">入账金额</param>
         /// <returns></returns>
-        private string ServiceFeeRecordsAbnormal(bool isAbnormal,decimal? preferentialAmount, decimal? preferentialMonths, decimal? receivableAmount, decimal? entryAmount)
+        private static string ServiceFeeRecordsAbnormal(bool isAbnormal,decimal? preferentialAmount, decimal? preferentialMonths, decimal? receivableAmount, decimal? entryAmount)
         {
             if (isAbnormal)
                 return "服务时间异常";
@@ -824,6 +992,33 @@ namespace JC.Core.Services.AppServices
                 return "申请优惠";
             if (receivableAmount != entryAmount)
                 return "金额异常";
+
+            return "";
+        }
+
+        /// <summary>
+        /// 获取回款表异常名称
+        /// </summary>
+        /// <param name="costType">费用类型</param>
+        /// <param name="isAbnormal">服务时间异常</param>
+        /// <param name="preferentialAmount">优惠金额</param>
+        /// <param name="preferentialMonths">优惠月数</param>
+        /// <param name="receivableAmount">应收金额</param>
+        /// <param name="entryAmount">入账金额</param>
+        /// <returns></returns>
+        private static string CollectionAbnormal(string costType, bool isAbnormal, decimal? preferentialAmount, decimal? preferentialMonths, decimal? receivableAmount, decimal? entryAmount)
+        {
+            if (costType == "安装费")
+                return "申请优惠";
+            else
+            {
+                if (isAbnormal)
+                    return "服务时间异常";
+                if (preferentialAmount > 0 || preferentialMonths > 0)
+                    return "申请优惠";
+                if (receivableAmount != entryAmount)
+                    return "金额异常";
+            }
 
             return "";
         }
@@ -1040,56 +1235,96 @@ namespace JC.Core.Services.AppServices
         public async Task<bool> ImportExcel_Abnormal(AbnormalFilters filters)
         {
             var installAccount = _context.InstallAccount.Where(item => !item.IsDeleted && item.ReceivableAmount != item.ReceivedAmount); //挂账异常数据（应收不等于已收） 
+            #region 使用回款表后，需要删掉的
             var installPayment = _context.InstallPayment.Where(item => !item.IsDeleted && item.PreferentialAmount > 0); //新装回款异常数据（有优惠金额）
             var serviceFeeRecords = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && (item.IsAbnormal || item.PreferentialAmount > 0 || item.PreferentialMonths > 0 || (item.ReceivableAmount != item.EntryAmount))); //服务费收款异常数据（手动修改下次缴费时间时为“服务时间异常”或是有优惠金额、月数或是应收不等于入账）
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //var collection = _context.Collection.Where(item => !item.IsDeleted && ((item.CostType == "安装费" && item.PreferentialAmount > 0) || (item.CostType == "服务费" && (item.IsAbnormal || item.PreferentialAmount > 0 || item.PreferentialMonths > 0 || (item.ReceivableAmount != item.EntryAmount)))));
+            #endregion
             var commission = _context.Commission.Where(item => !item.IsDeleted && item.IsAbnormal);
 
             if (filters.CarNum.IsNotBlank())
             {
-                installAccount = installAccount.Where(x => x.CarNum.Contains(filters.CarNum));
-                installPayment = installPayment.Where(x => x.CarNum.Contains(filters.CarNum));
-                serviceFeeRecords = serviceFeeRecords.Where(x => x.CarNum.Contains(filters.CarNum));
-                commission = commission.Where(x => x.CarNum.Contains(filters.CarNum));
+                installAccount = installAccount.Where(x => x.CarNum == filters.CarNum);
+                #region 使用回款表后，需要删掉的
+                installPayment = installPayment.Where(x => x.CarNum == filters.CarNum);
+                serviceFeeRecords = serviceFeeRecords.Where(x => x.CarNum == filters.CarNum);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //collection = collection.Where(x => x.CarNum == filters.CarNum);
+                #endregion
+                commission = commission.Where(x => x.CarNum == filters.CarNum);
             }
             if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 installAccount = installAccount.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                #region 使用回款表后，需要删掉的
                 installPayment = installPayment.Where(x => filters.CarNumArray.Contains(x.CarNum));
                 serviceFeeRecords = serviceFeeRecords.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //collection = collection.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                #endregion
                 commission = commission.Where(x => filters.CarNumArray.Contains(x.CarNum));
             }
             if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 installAccount = installAccount.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                #region 使用回款表后，需要删掉的
                 installPayment = installPayment.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
                 serviceFeeRecords = serviceFeeRecords.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //collection = collection.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                #endregion
             }
             if (filters.DepartmentId.IsNotBlank())
             {
                 installAccount = installAccount.Where(x => x.DepartmentId == filters.DepartmentId);
+                #region 使用回款表后，需要删掉的
                 installPayment = installPayment.Where(x => x.DepartmentId == filters.DepartmentId);
                 serviceFeeRecords = serviceFeeRecords.Where(x => x.DepartmentId == filters.DepartmentId);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //collection = collection.Where(x => x.DepartmentId == filters.DepartmentId);
+                #endregion
                 commission = commission.Where(x => x.DepartmentId == filters.DepartmentId);
             }
             if (filters.BusinessId.IsNotBlank())
             {
                 installAccount = installAccount.Where(x => x.BusinessId == filters.BusinessId);
+                #region 使用回款表后，需要删掉的
                 installPayment = installPayment.Where(x => x.BusinessId == filters.BusinessId);
                 serviceFeeRecords = serviceFeeRecords.Where(x => x.BusinessId == filters.BusinessId);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //collection = collection.Where(x => x.BusinessId == filters.BusinessId);
+                #endregion
                 commission = commission.Where(x => x.BusinessId == filters.BusinessId);
             }
             if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 installAccount = installAccount.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                #region 使用回款表后，需要删掉的
                 installPayment = installPayment.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
                 serviceFeeRecords = serviceFeeRecords.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //collection = collection.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                #endregion
                 commission = commission.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
             }
 
-            var installAccountList = installAccount.ToList();
-            var installPaymentList = installPayment.ToList();
-            var serviceFeeRecordsList = serviceFeeRecords.ToList();
-            var commissionList = commission.ToList();
+            var installAccountList = await installAccount.ToListAsync();
+            #region 使用回款表后，需要删掉的
+            var installPaymentList = await installPayment.ToListAsync();
+            var serviceFeeRecordsList = await serviceFeeRecords.ToListAsync();
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //var collectionList = await collection.ToListAsync();
+            #endregion
+            var commissionList = await commission.ToListAsync();
 
             var _installAccount = installAccountList.Select(x => new AbnormalPaymentDto()
             {
@@ -1111,7 +1346,7 @@ namespace JC.Core.Services.AppServices
                 Remarks = x.Remarks,
                 IsAbnormal = false
             });
-
+            #region 使用回款表后，需要删掉的
             var _installPayment = installPaymentList.Select(x => new AbnormalPaymentDto()
             {
                 Id = x.Id,
@@ -1153,6 +1388,30 @@ namespace JC.Core.Services.AppServices
                 Remarks = x.Remarks,
                 IsAbnormal = x.IsAbnormal
             });
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //var _collection = collectionList.Select(x => new AbnormalPaymentDto()
+            //{
+            //    Id = x.Id,
+            //    CostType = x.CostType,
+            //    AbnormalType = CollectionAbnormal(x.CostType, x.IsAbnormal, x.PreferentialAmount, x.PreferentialMonths, x.ReceivableAmount, x.EntryAmount),
+            //    DepartmentName = x.DepartmentName,
+            //    Business = x.Business,
+            //    FirstSigner = x.FirstSigner,
+            //    CarNum = x.CarNum,
+            //    CostomerUnit = x.CostomerUnit,
+            //    MotorCade = x.MotorCade,
+            //    EquipmentName = x.EquipmentName,
+            //    InstallDate = x.InstallDate,
+            //    EntryDate = x.EntryDate,
+            //    EntryAmount = x.EntryAmount,
+            //    ReceivableAmount = x.CostType == "安装费" ? x.InstallFee : x.ReceivableAmount,
+            //    PreferentialAmount = x.PreferentialAmount,
+            //    PreferentialMonths = x.PreferentialMonths,
+            //    Remarks = x.Remarks,
+            //    IsAbnormal = x.IsAbnormal
+            //});
+            #endregion
 
             var _commission = commissionList.Select(x => new AbnormalPaymentDto()
             {
@@ -1181,17 +1440,33 @@ namespace JC.Core.Services.AppServices
             {
                 if (filters.AbnormalType == "金额异常")
                 {
+                    #region 使用回款表后，需要删掉的
                     _serviceFeeRecords = _serviceFeeRecords.Where(item => item.ReceivableAmount != item.EntryAmount);
                     query = _installAccount.Concat(_serviceFeeRecords);
+                    #endregion
+                    #region 使用回款表后，需要走的逻辑
+                    //_collection = _collection.Where(item => item.CostType == "服务费" && item.ReceivableAmount != item.EntryAmount);
+                    //query = _installAccount.Concat(_collection);
+                    #endregion
                 }
                 else if (filters.AbnormalType == "申请优惠")
                 {
+                    #region 使用回款表后，需要删掉的
                     _serviceFeeRecords = _serviceFeeRecords.Where(item => item.PreferentialAmount > 0 || item.PreferentialMonths > 0);
                     query = _installPayment.Concat(_serviceFeeRecords);
+                    #endregion
+                    #region 使用回款表后，需要走的逻辑
+                    //query = _collection.Where(item => item.CostType == "安装费" || (item.CostType == "服务费" && (item.PreferentialAmount > 0 || item.PreferentialMonths > 0)));
+                    #endregion
                 }
                 else if (filters.AbnormalType == "服务时间异常")
                 {
+                    #region 使用回款表后，需要删掉的
                     query = _serviceFeeRecords.Where(item => item.IsAbnormal);
+                    #endregion
+                    #region 使用回款表后，需要走的逻辑
+                    //query = _collection.Where(item => item.CostType == "服务费" && item.IsAbnormal);
+                    #endregion
                 }
                 else if (filters.AbnormalType == "提成异常")
                 {
@@ -1200,8 +1475,13 @@ namespace JC.Core.Services.AppServices
             }
             else
             {
+                #region 使用回款表后，需要删掉的
                 query = _installAccount.Concat(_installPayment);
                 query = query.Concat(_serviceFeeRecords);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //query = _installAccount.Concat(_collection);
+                #endregion
                 query = query.Concat(_commission);
             }
 
@@ -1243,7 +1523,7 @@ namespace JC.Core.Services.AppServices
             //IO文件流
             var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "异常数据.xls";
             //引用样式
-            ExcelHelper eh = new ExcelHelper(path);
+            ExcelHelper eh = new(path);
             var sheetname = "异常数据";
             int count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
 
@@ -2045,6 +2325,7 @@ namespace JC.Core.Services.AppServices
             });
             return await _context.SaveChangesAsync() > 0;
         }
+
         /// <summary>
         /// 筛选基础资料的查询条件与权限
         /// </summary>

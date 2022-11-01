@@ -16,6 +16,7 @@ using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
 using System.Data;
 using System.Text.RegularExpressions;
+using JC.Core.Data.Entity.Finance;
 
 namespace JC.Core.Services.AppServices
 {
@@ -641,6 +642,43 @@ namespace JC.Core.Services.AppServices
                         item.Updater = entity.Updater;
                         item.UpdateTime = DateTime.Now;
                     }
+                }
+            }
+        }
+
+        /// <summary>
+        /// 根据费用类型和回款表数据，逻辑删除提成表数据
+        /// </summary>
+        /// <param name="costType">费用类型</param>
+        /// <param name="entity">回款表实体</param>
+        /// <returns></returns>
+        public async Task DelCommissionByCostTypeAndCollection(string costType, CollectionEntity entity)
+        {
+            List<CommissionEntity> commissionList = null;
+            if (costType == "安装费")
+                commissionList = await _context.Commission.Where(item => !item.IsDeleted && item.ForeignKeysId == entity.InstallAccountId).ToListAsync(); //使用list是为了删掉脏数据（如果存在）
+
+            //回款就有提成,我们只需要逻辑删除该笔回款的提成就可以了
+            if (null == commissionList)
+            {
+                var commissionEntitys = await _context.Commission.Where(item => !item.IsDeleted && item.ForeignKeysId == entity.Id).ToListAsync(); //使用list是为了删掉脏数据（如果存在）
+                if (null != commissionEntitys && commissionEntitys.Count > 0)
+                {
+                    foreach (var item in commissionEntitys)
+                    {
+                        item.IsDeleted = true;
+                        item.Updater = entity.Updater;
+                        item.UpdateTime = DateTime.Now;
+                    }
+                }
+            }
+            else if (null != commissionList && commissionList.Count > 0) //说明该笔挂账是回完款才会生成提成
+            {
+                foreach (var item in commissionList)
+                {
+                    item.IsDeleted = true;
+                    item.Updater = entity.Updater;
+                    item.UpdateTime = DateTime.Now;
                 }
             }
         }
