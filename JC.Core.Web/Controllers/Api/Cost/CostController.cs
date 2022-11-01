@@ -129,7 +129,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetTotalServiceFeeExpire([FromBody] ApiFilters apiFilters)
         {
-            var serviceFee = await _costService.GetTotalServiceFeeExpireAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+            var serviceFee = await _costService.GetTotalServiceFeeExpireAsync(apiFilters.BelongingBusinessIdArray);
 
             return Json(serviceFee);
         }
@@ -142,7 +142,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireCustomerNumber([FromBody] ApiFilters apiFilters)
         {
-            var count = await _costService.GetExpireCustomerNumberAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+            var count = await _costService.GetExpireCustomerNumberAsync(apiFilters.BelongingBusinessIdArray);
 
             return Json(count);
         }

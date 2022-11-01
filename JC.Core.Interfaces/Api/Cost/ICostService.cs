@@ -71,18 +71,16 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <summary>
         /// 获取选定月份服务费超期未缴费的总金额
         /// </summary>
-        /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<decimal> GetTotalServiceFeeExpireAsync(string dateStr, string[] belongingBusinessIdArray);
+        Task<decimal> GetTotalServiceFeeExpireAsync(string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 获取选定月份服务费超期未缴费的客户数
         /// </summary>
-        /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<int> GetExpireCustomerNumberAsync(string dateStr, string[] belongingBusinessIdArray);
+        Task<int> GetExpireCustomerNumberAsync(string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 获取登录用户所属小组名下该月的回款总金额
