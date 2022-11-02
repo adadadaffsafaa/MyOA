@@ -159,5 +159,18 @@ namespace JC.Core.Web.Controllers.Api.Cost
 
             return Json(paymentCollectedThisMonths);
         }
+
+        /// <summary>
+        /// 获取登录用户所属小组，各业务员名下的服务费到期与安装费未回款数量
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetTotalExpireCurrentMonth([FromBody] ApiFilters apiFilters)
+        {
+            var totalExpireCurrentMonth = await _costService.GetTotalExpireQuantityCurrentMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+
+            return Json(totalExpireCurrentMonth);
+        }
     }
 }

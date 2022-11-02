@@ -1,5 +1,7 @@
 ﻿using JC.Core.Data;
+using JC.Core.Data.Entity;
 using JC.Core.Interfaces.Api.Cost;
+using JC.Core.Models;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -262,6 +264,39 @@ namespace JC.Core.Services.AppServices.Api.Cost
             decimal? paymentCollectedThisMonths = await _context.Collection.Where(x => x.EntryDate >= dateTime && x.EntryDate <= nextMonth && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && !x.IsDeleted).SumAsync(x => x.EntryAmount);
 
             return paymentCollectedThisMonths == null ? 0 : (decimal)paymentCollectedThisMonths;
+        }
+
+        /// <summary>
+        /// 获取登录用户所属小组，各业务员名下的服务费到期与安装费未回款数量
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        public async Task<List<string>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray)
+        {
+            var selectTimes = DateTime.Parse(dateStr);
+
+            var nextMonth = selectTimes.AddMonths(1);
+
+            var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate <= nextMonth && selectTimes <= x.NextTimePayDate && !x.IsDeleted && x.CarType == "行业车" && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+
+            var installAccountList = _context.InstallAccount.Where(x => x.InstallDate <= nextMonth && x.InstallDate >= selectTimes && !x.IsDeleted && x.PaymentState == "未回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+
+            var usersEntity = _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id));
+
+            var totalExpireQuantityCurrentMonthList = new List<string>();
+
+            foreach (var item in belongingBusinessIdArray)
+            {
+                var serviceCount = basicInformationList.Where(x => x.BelongingBusinessId == item).ToList().GroupBy(x => x.CostomerUnit).Count();
+                var belongingBusiness = usersEntity.Where(x => x.Id == item).FirstOrDefault().RealName;
+                var installCount = installAccountList.Where(x => x.BelongingBusinessId == item).Count();
+                var query = item + "-" + belongingBusiness + "-" + serviceCount.ToString() + "-" + installCount.ToString();
+
+                totalExpireQuantityCurrentMonthList.Add(query);
+            }
+
+            return totalExpireQuantityCurrentMonthList;
         }
     }
 }

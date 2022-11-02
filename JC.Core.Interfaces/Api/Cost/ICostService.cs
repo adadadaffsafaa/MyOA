@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.Api.Cost
 {
@@ -89,5 +90,13 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
         Task<decimal> GetPaymentCollectedAsync(string dateStr, string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取登录用户所属小组，各业务员名下的服务费到期与安装费未回款数量
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<List<string>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray);
     }
 }
