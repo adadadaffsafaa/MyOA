@@ -27,23 +27,23 @@ namespace JC.Core.Web.Finance.Controllers
     [Description("新装挂账控制器")]
     public class InstallAccountController : Controller
     {
-        private readonly IInstallAccountService _installaccountService;
+        private readonly IInstallAccountService _installAccountService;
         private readonly IUsersGroupRelationService _usersGroupRelationService;
         private readonly IUserService _userService;
         private readonly IRoleService _roleService;
         private readonly IMapper _mapper;
         private readonly MySQLContext _context;
-        private readonly IFinanceExportRecordService _financeexportrecordService;
+        private readonly IFinanceExportRecordService _financeExportRecordService;
 
-        public InstallAccountController(IInstallAccountService installaccountSvc, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, MySQLContext context, IFinanceExportRecordService financeexportrecordSvc)
+        public InstallAccountController(IInstallAccountService installAccountSvc, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, MySQLContext context, IFinanceExportRecordService financeExportRecordSvc)
         {
-            _installaccountService = installaccountSvc;
+            _installAccountService = installAccountSvc;
             _usersGroupRelationService = usersGroupRelationService;
             _userService = userService;
             _roleService = roleService;
             _mapper = mapper;
             _context = context;
-            _financeexportrecordService = financeexportrecordSvc;
+            _financeExportRecordService = financeExportRecordSvc;
         }
 
         /// <summary>
@@ -93,7 +93,7 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("新装挂账控制器--编辑")]
         public async Task<IActionResult> Edit(string id)
         {
-            var dto = await _installaccountService.FindAsync(id).ConfigureAwait(false);
+            var dto = await _installAccountService.FindAsync(id).ConfigureAwait(false);
             var model = _mapper.Map<InstallAccountDto, InstallAccountUpdateDto>(dto);
             if (null != model)
             {
@@ -114,7 +114,7 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("新装挂账控制器--编辑市场费")]
         public async Task<IActionResult> EditMarketFee(string id)
         {
-            var dto = await _installaccountService.FindAsync(id).ConfigureAwait(false);
+            var dto = await _installAccountService.FindAsync(id).ConfigureAwait(false);
             var model = _mapper.Map<InstallAccountDto, InstallAccountUpdateDto>(dto);
             if (model.PaymentState == "部分回款" || model.PaymentState == "已回款")
                 return Json("该挂账" + model.PaymentState + ",不能再编辑市场费，如果一定要编辑市场费，请先取消入账，再编辑市场费！");
@@ -128,7 +128,7 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("新装挂账控制器-查看")]
         public async Task<IActionResult> Select(string id)
         {
-            var dto = await _installaccountService.FindAsync(id).ConfigureAwait(false);
+            var dto = await _installAccountService.FindAsync(id).ConfigureAwait(false);
             var model = _mapper.Map<InstallAccountDto, InstallAccountUpdateDto>(dto);
             if (null != model)
             {
@@ -157,7 +157,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.FirstSigner = dto.FirstSignerExt;
                 dto.Creator = User.Identity.Name;
                 dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
-                var result = await _installaccountService.AddAsync(dto).ConfigureAwait(false);
+                var result = await _installAccountService.AddAsync(dto).ConfigureAwait(false);
                 if (result.IsNotBlank())
                     return Json(result);
             }
@@ -182,7 +182,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
                 dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
-                var result = await _installaccountService.UpdateAsync(dto).ConfigureAwait(false);
+                var result = await _installAccountService.UpdateAsync(dto).ConfigureAwait(false);
                 if (result)
                     return Json(result);
             }
@@ -203,7 +203,7 @@ namespace JC.Core.Web.Finance.Controllers
             {
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
-                var result = await _installaccountService.UpdateMarketFeeAsync(dto).ConfigureAwait(false);
+                var result = await _installAccountService.UpdateMarketFeeAsync(dto).ConfigureAwait(false);
                 if (result)
                     return RedirectToAction("Index", "CloseWindows");
             }
@@ -221,7 +221,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                result.flag = await _installaccountService.DeleteAsync(ids).ConfigureAwait(false);
+                result.flag = await _installAccountService.DeleteAsync(ids).ConfigureAwait(false);
             }
             return Json(result);
         }
@@ -235,14 +235,11 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("新装挂账控制器--计算金额合计")]
         public async Task<IActionResult> CalculateSumByFilters([FromBody] InstallAccountFilters filters)
         {
-
-            BatchQueryFilters batchQueryFilters = new BatchQueryFilters
+            BatchQueryFilters batchQueryFilters = new()
             {
-
                 Field = filters.Field,
                 Separator = filters.Separator,
                 Content = filters.Content
-
             };
 
             FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
@@ -250,7 +247,7 @@ namespace JC.Core.Web.Finance.Controllers
             filters.CarNumArray = batchQueryFilters.CarNumArray;
             filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
 
-            var result = await _installaccountService.CalculateSumByFilters(filters).ConfigureAwait(false);
+            var result = await _installAccountService.CalculateSumByFilters(filters).ConfigureAwait(false);
             return Json(result);
         }
 
@@ -276,7 +273,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             await InitFilters(filters).ConfigureAwait(false);
 
-            var result = await _installaccountService.SearchAsync(filters).ConfigureAwait(false);
+            var result = await _installAccountService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -291,7 +288,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             await InitFilters(filters).ConfigureAwait(false);
 
-            var data = await _installaccountService.ImportExcel(filters);
+            var data = await _installAccountService.ImportExcel(filters);
 
             //往财务导出记录表添加记录
             FinanceExportRecordAddDto dto = new()
@@ -300,7 +297,7 @@ namespace JC.Core.Web.Finance.Controllers
                 ExportNameType = "新装入账"
             };
 
-            var result = await _financeexportrecordService.AddAsync(dto);
+            await _financeExportRecordService.AddAsync(dto);
 
             return Json(data);
         }
