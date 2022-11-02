@@ -282,9 +282,9 @@ namespace JC.Core.Services.AppServices
                 await DelServiceFeeRecords(updater, ids);
 
                 #region 使用回款表后，需要走的逻辑，测试没有问题后，需要删掉 await DelServiceFeeRecords(updater, ids);
-                // var collectionEntities = await DelCollection(updater, "服务费", ids);
+                // var collectionList = await DelCollection(updater, "服务费", ids.ToArray());
 
-                // await DelCommissionByCostTypeAndCollection("服务费", collectionEntities);
+                // await DelCommissionByCostTypeAndCollection("服务费", collectionList);
                 #endregion
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
