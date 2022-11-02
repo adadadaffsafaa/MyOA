@@ -172,5 +172,18 @@ namespace JC.Core.Web.Controllers.Api.Cost
 
             return Json(totalExpireCurrentMonth);
         }
+
+        /// <summary>
+        /// 获取该业务员名下该月的服务费超期或安装未回款车辆信息
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarInformationWithinThisMonth([FromBody] ApiFilters apiFilters)
+        {
+            var totalExpireCurrentMonth = await _costService.GetCarInformationWithinThisMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostType);
+
+            return Json(totalExpireCurrentMonth);
+        }
     }
 }
