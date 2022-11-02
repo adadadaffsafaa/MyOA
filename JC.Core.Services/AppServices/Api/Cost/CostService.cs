@@ -308,9 +308,6 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <returns></returns>
         public async Task<List<string>> GetCarInformationWithinThisMonthAsync(string dateStr, string[] belongingBusinessIdArray, string costType)
         {
-            List<BasicInformationEntity> basicInformationList = null;
-            List<InstallAccountEntity> installAccountList = null;
-
             var selectTimes = DateTime.Parse(dateStr);
 
             var nextMonth = selectTimes.AddMonths(1);
@@ -320,27 +317,27 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             if (costType == "服务费")
             {
-                basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && selectTimes <= x.NextTimePayDate && !x.IsDeleted && x.CarType == "行业车" && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && selectTimes <= x.NextTimePayDate && !x.IsDeleted && x.CarType == "行业车" && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
                 foreach (var item in basicInformationList)
                 {
                     var carNum = item.CarNum;
                     var costomerUnit = item.CostomerUnit;
-                    var nextTimePayDate = item.NextTimePayDate;
+                    var nextTimePayDate = Convert.ToDateTime(item.NextTimePayDate).ToString("yyyy-MM-dd");
                     var id = item.Id;
-                    var query = carNum + "-" + costomerUnit + "-" + nextTimePayDate + "-" + id;
+                    var query = carNum + "__" + costomerUnit + "__" + nextTimePayDate + "__" + id;
                     CarInformationList.Add(query);
                 }
             }
             else if (costType == "安装费")
             {
-                installAccountList = await _context.InstallAccount.Where(x => x.InstallDate < nextMonth && x.InstallDate >= selectTimes && !x.IsDeleted && x.PaymentState == "未回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate < nextMonth && x.InstallDate >= selectTimes && !x.IsDeleted && x.PaymentState == "未回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
                 foreach (var item in installAccountList)
                 {
                     var carNum = item.CarNum;
                     var costomerUnit = item.CostomerUnit;
-                    var installDate = item.InstallDate;
+                    var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
                     var id = item.Id;
-                    var query = carNum + "-" + costomerUnit + "-" + installDate + "-" + id;
+                    var query = carNum + "__" + costomerUnit + "__" + installDate + "__" + id;
                     CarInformationList.Add(query);
                 }
             }
