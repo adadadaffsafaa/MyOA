@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Text.RegularExpressions;
+using JC.Core.Data.Entity.Finance;
 
 namespace JC.Core.Services.AppServices
 {
@@ -158,10 +159,10 @@ namespace JC.Core.Services.AppServices
                 {
                     var entityId = await AddAsync(dto);
 
-                    var bifEntities = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && item.Id == entity.BasicInformationId);
-                    if (null != bifEntities)
+                    var basicInformation = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && item.Id == entity.BasicInformationId);
+                    if (null != basicInformation)
                     {
-                        firstSigningTime = bifEntities.FirstSigningTime;
+                        firstSigningTime = basicInformation.FirstSigningTime;
                     }
 
                     if (!string.IsNullOrEmpty(entityId))
@@ -174,7 +175,7 @@ namespace JC.Core.Services.AppServices
                         realityEntryAmount = realityEntryAmount < 0 ? 0 : realityEntryAmount;
 
                         receivedAmount += realityEntryAmount;
-                        notReceivedAmount = notReceivedAmount - realityEntryAmount;
+                        notReceivedAmount -= realityEntryAmount;
                         notReceivedAmount = notReceivedAmount < 0 ? 0 : notReceivedAmount;
 
                         if (notReceivedAmount == 0)
@@ -201,45 +202,12 @@ namespace JC.Core.Services.AppServices
 
                         var installPaymentId = Guid.NewGuid().ToString("N");
 
-                        _context.InstallPayment.Add(new InstallPaymentEntity
-                        {
-                            Id = installPaymentId,
-                            CreateDateTime = DateTime.Now,
-                            Creator = dto.Creator,
-                            IsDeleted = false,
-                            InstallAccountId = entity.Id,
-                            BasicInformationId = entity.BasicInformationId,
-                            InstallId = entity.InstallId,
-                            BatchId = entityId,
-                            CostomerUnit = entity.CostomerUnit,
-                            MotorCade = entity.MotorCade,
-                            CarNum = entity.CarNum,
-                            CarNum_query = entity.CarNum == null ? "" : Regex.Replace(entity.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
-                            SelfMadeNumber = entity.SelfMadeNumber,
-                            TerminalID = entity.TerminalID,
-                            EquipmentName = entity.EquipmentName,
-                            DepartmentId = entity.DepartmentId,
-                            DepartmentName = entity.DepartmentName,
-                            BusinessId = entity.BusinessId,
-                            Business = entity.Business,
-                            EntryBusinessId = entity.EntryBusinessId,
-                            EntryBusiness = entity.EntryBusiness,
-                            FirstSignerId = entity.FirstSignerId,
-                            FirstSigner = entity.FirstSigner,
-                            FirstSigningTime = firstSigningTime,
-                            InstallDate = entity.InstallDate,
-                            InstallFee = entity.InstallFee,
-                            NextTimePayDate = dto.NextTimePayDate,
-                            EntryAmount = realityEntryAmount,
-                            EntryDate = dto.EntryDate,
-                            EntryType = dto.EntryType,
-                            CostType = "安装费",
-                            CheckStatus = "未审核",
-                            MarketFee = singleMarketFee,
-                            PreferentialAmount = dto.PreferentialAmount,
-                            Remarks = dto.Remarks + " 【" + dto.CarNums + "】",
-                        });
-
+                        #region 使用回款表后，需要删掉的
+                        AddInstallPayment(dto, installPaymentId, firstSigningTime, realityEntryAmount, singleMarketFee, entity, entityId);
+                        #endregion
+                        #region 使用回款表后，需要走的逻辑
+                        // AddCollection(dto, installPaymentId, firstSigningTime, realityEntryAmount, singleMarketFee, entity, entityId, basicInformation);
+                        #endregion
                         boolFlag = await _context.SaveChangesAsync() > 0;
                     }
                 }
@@ -247,6 +215,116 @@ namespace JC.Core.Services.AppServices
                 transaction.Commit();
             }
             return boolFlag;
+        }
+
+        /// <summary>
+        /// 填充新装回款对象数据
+        /// </summary>
+        /// <param name="dto">安装批量回款添加dto</param>
+        /// <param name="installPaymentId">新装回款表Id</param>
+        /// <param name="firstSigningTime">第一签约时间</param>
+        /// <param name="realityEntryAmount">入账金额</param>
+        /// <param name="singleMarketFee">市场费</param>
+        /// <param name="entity">新装挂账实体数据</param>
+        /// <param name="entityId">安装批量回款表Id</param>
+        private void AddInstallPayment(InstallBatchPaymentAddDto dto, string installPaymentId, DateTime? firstSigningTime, decimal? realityEntryAmount, decimal? singleMarketFee, InstallAccountEntity entity, string entityId)
+        {
+            _context.InstallPayment.Add(new InstallPaymentEntity
+            {
+                Id = installPaymentId,
+                CreateDateTime = DateTime.Now,
+                Creator = dto.Creator,
+                IsDeleted = false,
+                InstallAccountId = entity.Id,
+                BasicInformationId = entity.BasicInformationId,
+                InstallId = entity.InstallId,
+                BatchId = entityId,
+                CostomerUnit = entity.CostomerUnit,
+                MotorCade = entity.MotorCade,
+                CarNum = entity.CarNum,
+                CarNum_query = entity.CarNum == null ? "" : Regex.Replace(entity.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
+                SelfMadeNumber = entity.SelfMadeNumber,
+                TerminalID = entity.TerminalID,
+                EquipmentName = entity.EquipmentName,
+                DepartmentId = entity.DepartmentId,
+                DepartmentName = entity.DepartmentName,
+                BusinessId = entity.BusinessId,
+                Business = entity.Business,
+                EntryBusinessId = dto.EntryBusinessId,
+                EntryBusiness = dto.EntryBusiness,
+                FirstSignerId = entity.FirstSignerId,
+                FirstSigner = entity.FirstSigner,
+                FirstSigningTime = firstSigningTime,
+                InstallDate = entity.InstallDate,
+                InstallFee = entity.InstallFee,
+                NextTimePayDate = dto.NextTimePayDate,
+                EntryAmount = realityEntryAmount,
+                EntryDate = dto.EntryDate,
+                EntryType = dto.EntryType,
+                CostType = "安装费",
+                CheckStatus = "未审核",
+                MarketFee = singleMarketFee,
+                PreferentialAmount = dto.PreferentialAmount,
+                Remarks = dto.Remarks + " 【" + dto.CarNums + "】",
+            });
+        }
+
+        /// <summary>
+        /// 填充回款对象数据
+        /// </summary>
+        /// <param name="dto">安装批量回款添加dto</param>
+        /// <param name="installPaymentId">新装回款表Id</param>
+        /// <param name="firstSigningTime">第一签约时间</param>
+        /// <param name="realityEntryAmount">入账金额</param>
+        /// <param name="singleMarketFee">市场费</param>
+        /// <param name="entity">新装挂账实体数据</param>
+        /// <param name="entityId">安装批量回款表Id</param>
+        /// <param name="basicInformation">基础资料表实体</param>
+        public void AddCollection(InstallBatchPaymentAddDto dto, string installPaymentId, DateTime? firstSigningTime, decimal? realityEntryAmount, decimal? singleMarketFee, InstallAccountEntity entity, string entityId, BasicInformationEntity basicInformation)
+        {
+            _context.Collection.Add(new CollectionEntity
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                OldId = installPaymentId,
+                CreateDateTime = DateTime.Now,
+                Creator = dto.Creator,
+                IsDeleted = false,
+                InstallAccountId = entity.Id,
+                BasicInformationId = entity.BasicInformationId,
+                InstallId = entity.InstallId,
+                BatchId = entityId,
+                CostomerUnit = entity.CostomerUnit,
+                MotorCade = entity.MotorCade,
+                CarNum = entity.CarNum,
+                CarNum_query = entity.CarNum == null ? "" : Regex.Replace(entity.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
+                SelfMadeNumber = entity.SelfMadeNumber,
+                TerminalID = entity.TerminalID,
+                EquipmentName = entity.EquipmentName,
+                DepartmentId = entity.DepartmentId,
+                DepartmentName = entity.DepartmentName,
+                BusinessId = entity.BusinessId,
+                Business = entity.Business,
+                EntryBusinessId = dto.EntryBusinessId,
+                EntryBusiness = dto.EntryBusiness,
+                FirstSignerId = entity.FirstSignerId,
+                FirstSigner = entity.FirstSigner,
+                FirstSigningTime = firstSigningTime,
+                InstallDate = entity.InstallDate,
+                InstallFee = entity.InstallFee,
+                NextTimePayDate = dto.NextTimePayDate,
+                EntryAmount = realityEntryAmount,
+                EntryDate = dto.EntryDate,
+                EntryType = dto.EntryType,
+                CostType = "安装费",
+                CheckStatus = "未审核",
+                MarketFee = singleMarketFee,
+                PreferentialAmount = dto.PreferentialAmount,
+                Remarks = dto.Remarks + " 【" + dto.CarNums + "】",
+                BelongingBusinessId = basicInformation?.BelongingBusinessId,
+                BelongingBusiness = basicInformation?.BelongingBusiness,
+                CarType = basicInformation?.CarType,
+                CostomerType = basicInformation?.CostomerType,
+            });
         }
 
         /// <summary>
@@ -265,23 +343,22 @@ namespace JC.Core.Services.AppServices
             var entryAmount = dto.EntryAmount; //录入的批量金额
             decimal? realityEntryAmount = 0; //实际入账金额
             
-
             using (var transaction = _context.Database.BeginTransaction())
             {
                 var singleMarketFee = EachMarketFee(dto);
-                var entities = _context.InstallAccount.Where(item => !item.IsDeleted && dto.InstallAccountIdArray.Contains(item.Id));
-                if (entities.Count() > 0)
+                var installAccountEntities = _context.InstallAccount.Where(item => !item.IsDeleted && dto.InstallAccountIdArray.Contains(item.Id));
+                if (installAccountEntities.Any())
                 {
-                    var basicInformationIdArray = entities.Select(b => b.BasicInformationId).ToArray();
-                    var bifEntities = await _context.BasicInformation.Where(item => !item.IsDeleted && basicInformationIdArray.Contains(item.Id)).ToListAsync();
+                    var basicInformationIdArray = installAccountEntities.Select(b => b.BasicInformationId).ToArray();
+                    var basicInformationEntities = await _context.BasicInformation.Where(item => !item.IsDeleted && basicInformationIdArray.Contains(item.Id)).ToListAsync();
                     var entityId = await AddAsync(dto);
                     var i = 0;
-                    var num = entities.Count();
+                    var num = installAccountEntities.Count();
                     realityEntryAmount = entryAmount / dto.InstallAccountIdArray.Length;
                     realityEntryAmount = Math.Floor((decimal)realityEntryAmount);
                     if (!string.IsNullOrEmpty(entityId))
                     {
-                        foreach (var item in entities)
+                        foreach (var item in installAccountEntities)
                         {
                             var receivedAmount = item.ReceivedAmount == null ? 0 : item.ReceivedAmount; //该车已收金额
                             //这里的未收金额应该等于这笔挂账的未收金额减去当前录入的优惠金额
@@ -293,11 +370,8 @@ namespace JC.Core.Services.AppServices
                                 realityEntryAmount += entryAmount % dto.InstallAccountIdArray.Length;
                             }
 
-                            //realityEntryAmount = entryAmount > notReceivedAmount ? notReceivedAmount : entryAmount; //该车最终入账金额
-                            //realityEntryAmount = realityEntryAmount < 0 ? 0 : realityEntryAmount;
-
                             receivedAmount += realityEntryAmount;
-                            notReceivedAmount = notReceivedAmount - realityEntryAmount;
+                            notReceivedAmount -= realityEntryAmount;
                             notReceivedAmount = notReceivedAmount < 0 ? 0 : notReceivedAmount;
 
                             if (notReceivedAmount == 0)
@@ -321,53 +395,20 @@ namespace JC.Core.Services.AppServices
                             item.Business = dto.Business;
                             item.EntryBusinessId = dto.EntryBusinessId;
                             item.EntryBusiness = dto.EntryBusiness;
-
-                            //entryAmount -= realityEntryAmount; //entryAmount是批量车的金额合计，每入账一辆车（应收金额_entryAmount），entryAmount会相应减去_entryAmount，直到用完；
-                            var installPaymentId = Guid.NewGuid().ToString("N");
-                            var basicInformationEntities = bifEntities.Where(a => a.Id == item.BasicInformationId).FirstOrDefault();
-                            if (null != basicInformationEntities)
+                           
+                            var basicInformation = basicInformationEntities.Where(a => a.Id == item.BasicInformationId).FirstOrDefault();
+                            if (null != basicInformation)
                             {
-                                firstSigningTime = basicInformationEntities.FirstSigningTime;
+                                firstSigningTime = basicInformation.FirstSigningTime;
                             }
 
-                            _context.InstallPayment.Add(new InstallPaymentEntity
-                            {
-                                Id = installPaymentId,
-                                CreateDateTime = DateTime.Now,
-                                Creator = dto.Creator,
-                                IsDeleted = false,
-                                InstallAccountId = item.Id,
-                                BasicInformationId = item.BasicInformationId,
-                                InstallId = item.InstallId,
-                                BatchId = entityId,
-                                CostomerUnit = item.CostomerUnit,
-                                MotorCade = item.MotorCade,
-                                CarNum = item.CarNum,
-                                CarNum_query = item.CarNum == null ? "" : Regex.Replace(item.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
-                                SelfMadeNumber = item.SelfMadeNumber,
-                                TerminalID = item.TerminalID,
-                                EquipmentName = item.EquipmentName,
-                                DepartmentId = item.DepartmentId,
-                                DepartmentName = item.DepartmentName,
-                                BusinessId = item.BusinessId,
-                                Business = item.Business,
-                                EntryBusinessId = dto.EntryBusinessId,
-                                EntryBusiness = dto.EntryBusiness,
-                                FirstSignerId = item.FirstSignerId,
-                                FirstSigner = item.FirstSigner,
-                                FirstSigningTime = firstSigningTime,
-                                InstallDate = item.InstallDate,
-                                InstallFee = item.InstallFee,
-                                NextTimePayDate = dto.NextTimePayDate,
-                                EntryAmount = realityEntryAmount,
-                                EntryDate = dto.EntryDate,
-                                EntryType = dto.EntryType,
-                                CostType = "安装费",
-                                CheckStatus = "未审核",
-                                MarketFee = singleMarketFee,
-                                PreferentialAmount = dto.PreferentialAmount,
-                                Remarks = dto.Remarks + " 【" + dto.CarNums + "】",
-                            });
+                            var installPaymentId = Guid.NewGuid().ToString("N");
+                            #region 使用回款表后，需要删掉的
+                            AddInstallPayment(dto, installPaymentId, firstSigningTime, realityEntryAmount, singleMarketFee, item, entityId);
+                            #endregion
+                            #region 使用回款表后，需要走的逻辑
+                            // AddCollection(dto, installPaymentId, firstSigningTime, realityEntryAmount, singleMarketFee, item, entityId, basicInformation);
+                            #endregion
                             i++;
                         }
 
