@@ -659,7 +659,7 @@ namespace JC.Core.Services.AppServices
                 commissionList = await _context.Commission.Where(item => !item.IsDeleted && item.ForeignKeysId == entity.InstallAccountId).ToListAsync(); //使用list是为了删掉脏数据（如果存在）
 
             //回款就有提成,我们只需要逻辑删除该笔回款的提成就可以了
-            if (null == commissionList)
+            if (null == commissionList || commissionList.Count == 0)
             {
                 var commissionEntitys = await _context.Commission.Where(item => !item.IsDeleted && item.ForeignKeysId == entity.Id).ToListAsync(); //使用list是为了删掉脏数据（如果存在）
                 if (null != commissionEntitys && commissionEntitys.Count > 0)
