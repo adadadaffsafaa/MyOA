@@ -22,15 +22,13 @@ namespace JC.Core.Web.Finance.Controllers
     [Description("新装批量回款记录控制器")]
     public class InstallBatchPaymentController : Controller
     {
-        private readonly IInstallBatchPaymentService _installbatchpaymentService;
-        private readonly IInstallAccountService _installaccountService;
+        private readonly IInstallBatchPaymentService _installBatchPaymentService;
         private readonly IMapper _mapper;
         private readonly MySQLContext _context;
 
-        public InstallBatchPaymentController(IInstallBatchPaymentService installbatchpaymentSvc, IInstallAccountService installaccountService, IMapper mapper, MySQLContext context)
+        public InstallBatchPaymentController(IInstallBatchPaymentService installBatchPaymentSvc, IMapper mapper, MySQLContext context)
         {
-            _installbatchpaymentService = installbatchpaymentSvc;
-            _installaccountService = installaccountService;
+            _installBatchPaymentService = installBatchPaymentSvc;
             _mapper = mapper;
             _context = context;
         }
@@ -50,7 +48,7 @@ namespace JC.Core.Web.Finance.Controllers
         /// </summary>
         /// <returns></returns>
         [Description("新装批量回款记录控制器--添加")]
-        public IActionResult Add()//[FromBody] List<string> ids
+        public IActionResult Add()
         {
             return View(new InstallBatchPaymentAddDto());
         }
@@ -63,7 +61,7 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("新装批量回款记录控制器--编辑")]
         public async Task<IActionResult> Edit(string id)
         {
-            var dto = await _installbatchpaymentService.FindAsync(id).ConfigureAwait(false);
+            var dto = await _installBatchPaymentService.FindAsync(id).ConfigureAwait(false);
             var model = _mapper.Map<InstallBatchPaymentDto, InstallBatchPaymentUpdateDto>(dto);
             return View(model);
         }
@@ -97,7 +95,7 @@ namespace JC.Core.Web.Finance.Controllers
             dto.EntryBusiness = dto.EntryBusinessExt;
             if (dto.InstallAccountIdArray.AnyOne())
             {
-                result.flag = await _installbatchpaymentService.EntryAsync(dto).ConfigureAwait(false);
+                result.flag = await _installBatchPaymentService.EntryAsync(dto).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("no");
         }
@@ -119,7 +117,7 @@ namespace JC.Core.Web.Finance.Controllers
             dto.EntryBusiness = dto.EntryBusinessExt;
             if (dto.InstallAccountIdArray.AnyOne())
             {
-                result.flag = await _installbatchpaymentService.BatchPaymentAsync(dto).ConfigureAwait(false);
+                result.flag = await _installBatchPaymentService.BatchPaymentAsync(dto).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("no");
         }
@@ -136,7 +134,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             if (ModelState.IsValid)
             {
-                var result = await _installbatchpaymentService.UpdateAsync(dto).ConfigureAwait(false);
+                var result = await _installBatchPaymentService.UpdateAsync(dto).ConfigureAwait(false);
                 if (result)
                     return RedirectToAction("Index");
             }
@@ -154,7 +152,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                result.flag = await _installbatchpaymentService.DeleteAsync(ids).ConfigureAwait(false);
+                result.flag = await _installBatchPaymentService.DeleteAsync(ids).ConfigureAwait(false);
             }
             return Json(result);
         }
@@ -168,14 +166,14 @@ namespace JC.Core.Web.Finance.Controllers
         {
             if (ids.AnyOne())
             {
-                var flag = await _installbatchpaymentService.IsHasPaymentedAsync(ids).ConfigureAwait(false);
+                var flag = await _installBatchPaymentService.IsHasPaymentedAsync(ids).ConfigureAwait(false);
                 var InstallAccount = _context.InstallAccount.Where(x => ids.Contains(x.Id)).ToList();
                 if (flag)
                     return Json("存在已回款数据");
                 if (InstallAccount.Select(a => a.Business).Distinct().ToList().Count > 1)
                     return Json("存在业务员名称不一致的数据!");
 
-                var result = _installbatchpaymentService.BatchPayment(ids);
+                var result = _installBatchPaymentService.BatchPayment(ids);
                 return Json(result);
             }
             return Json("参数有误");
@@ -190,7 +188,7 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("新装批量回款记录控制器--搜索页面")]
         public async Task<IActionResult> GetListWithPager(InstallBatchPaymentFilters filters)
         {
-            var result = await _installbatchpaymentService.SearchAsync(filters).ConfigureAwait(false);
+            var result = await _installBatchPaymentService.SearchAsync(filters).ConfigureAwait(false);
             return Json(result);
         }
     }
