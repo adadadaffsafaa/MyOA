@@ -1032,7 +1032,7 @@ namespace JC.Core.Services.AppServices
             int count = 0;
             try
             {
-                IQueryable<BasicInformationEntity> query = await QueryBasicinformation (filters);
+                IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters);
 
                 var queryData = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
 
@@ -2332,7 +2332,7 @@ namespace JC.Core.Services.AppServices
         /// <param name="filters">过滤条件</param>
         /// <param name="isCache">是否缓存不存在的车牌号码数据</param>
         /// <returns></returns>
-        private async Task<IQueryable<BasicInformationEntity>> QueryBasicinformation(BasicInformationFilters filters,bool isCache = false)
+        private async Task<IQueryable<BasicInformationEntity>> QueryBasicinformation(BasicInformationFilters filters, bool isCache = false)
         {
             var query = _context.BasicInformation.Where(item => !item.IsDeleted);
 
