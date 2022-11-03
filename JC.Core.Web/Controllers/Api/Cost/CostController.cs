@@ -181,9 +181,22 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetCarInformationWithinThisMonth([FromBody] ApiFilters apiFilters)
         {
-            var totalExpireCurrentMonth = await _costService.GetCarInformationWithinThisMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostType);
+            var carInformationWithinThisMonth = await _costService.GetCarInformationWithinThisMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostType);
 
-            return Json(totalExpireCurrentMonth);
+            return Json(carInformationWithinThisMonth);
+        }
+
+        /// <summary>
+        /// 根据传入ID和费用类型获取车辆信息
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarInformation([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationAsync = await _costService.GetCarInformationAsync( apiFilters.BelongingBusinessIdArray, apiFilters.CostType, apiFilters.Id);
+
+            return Json(carInformationAsync);
         }
     }
 }

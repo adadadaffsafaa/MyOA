@@ -14,5 +14,15 @@
         /// 日期字符串(只含年月)
         /// </summary>
         public string DateStr { get; set; }
+
+        /// <summary>
+        /// 费用类型（安装费或服务费）
+        /// </summary>
+        public string CostType { get; set; }
+
+        /// <summary>
+        /// 主键
+        /// </summary>
+        public string Id { get; set; }
     }
 }

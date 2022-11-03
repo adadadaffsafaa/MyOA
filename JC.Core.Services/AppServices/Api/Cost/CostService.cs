@@ -302,9 +302,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <summary>
         /// 获取该业务员名下该月的服务费超期或安装未回款车辆信息
         /// </summary>
-        /// <param name="dateStr"></param>
-        /// <param name="belongingBusinessIdArray"></param>
-        /// <param name="costType"></param>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="costType">费用类型</param>
         /// <returns></returns>
         public async Task<List<string>> GetCarInformationWithinThisMonthAsync(string dateStr, string[] belongingBusinessIdArray, string costType)
         {
@@ -338,6 +338,87 @@ namespace JC.Core.Services.AppServices.Api.Cost
                     var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
                     var id = item.Id;
                     var query = carNum + "__" + costomerUnit + "__" + installDate + "__" + id;
+                    CarInformationList.Add(query);
+                }
+            }
+
+            return CarInformationList;
+        }
+
+        /// <summary>
+        /// 根据传入ID和费用类型获取车辆信息
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="costType">费用类型</param>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        public async Task<List<string>> GetCarInformationAsync(string[] belongingBusinessIdArray, string costType, string id)
+        {
+            var CarInformationList = new List<string>();
+
+            if (costType == "服务费")
+            {
+                var basicInformationList = await _context.BasicInformation.Where(x => x.Id == id).ToListAsync();
+                foreach (var item in basicInformationList)
+                {
+                    var carNum = item.CarNum;
+                    var costomerUnit = item.CostomerUnit;
+                    var carType = item.CarType;
+                    var installationMode = item.InstallationMode;
+                    var costomerType = item.CostomerType;
+                    var simId = item.SimID;
+                    var terminalID = item.TerminalID;
+                    var motorCade = item.MotorCade;
+                    var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+                    var business = item.Business;
+                    var entryBusiness = item.EntryBusiness;
+                    var belongingBusiness = item.BelongingBusiness;
+                    var firstSigner = item.FirstSigner;
+                    var firstSigningTime = Convert.ToDateTime(item.FirstSigningTime).ToString("yyyy-MM-dd");
+                    var serviceFee = item.ServiceFee;
+                    var serviceFeeUnit = item.ServiceFeeUnit;
+                    var installFee = item.InstallFee;
+                    var receivedAmount = "0";
+                    var notReceivedAmount = item.ServiceFee;
+                    var nextTimePayDate = Convert.ToDateTime(item.NextTimePayDate).ToString("yyyy-MM-dd");
+                    var contactMode = item.ContactMode;
+                    var query = carNum + "-" + costomerUnit + "-" + carType + "-" + installationMode + "-" + costomerType + "-" + simId + "-" + terminalID + "-"
+                        + motorCade + "-" + installDate + "-" + business + "-" + entryBusiness + "-" + firstSigner + "-" + firstSigningTime + "-" + serviceFee + "-" + serviceFeeUnit + "-"
+                         + installFee + "-" + receivedAmount + "-" + notReceivedAmount + "-" + nextTimePayDate + "-" + contactMode;
+                    CarInformationList.Add(query);
+                }
+            }
+            else if (costType == "安装费")
+            {
+                var basicInformationEntities = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId == belongingBusinessIdArray[0]);
+                var installAccountList = _context.InstallAccount.Where(x => x.Id ==id);
+                foreach (var item in installAccountList)
+                {
+                    var basicInformation = basicInformationEntities.FirstOrDefault(x => x.Id == item.BasicInformationId);
+                    var carNum = item.CarNum;
+                    var costomerUnit = item.CostomerUnit;
+                    var carType = basicInformation.CarType;
+                    var installationMode = basicInformation.InstallationMode;
+                    var costomerType = basicInformation.CostomerType;
+                    var simId = basicInformation.SimID;
+                    var terminalID = item.TerminalID;
+                    var motorCade = item.MotorCade;
+                    var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+                    var business = item.Business;
+                    var entryBusiness = item.EntryBusiness;
+                    var belongingBusiness = item.BelongingBusiness;
+                    var firstSigner = item.FirstSigner;
+                    var firstSigningTime = Convert.ToDateTime(item.FirstSigningTime).ToString("yyyy-MM-dd");
+                    var serviceFee = item.ServiceFee;
+                    var serviceFeeUnit = basicInformation.ServiceFeeUnit;
+                    var installFee = item.InstallFee;
+                    var receivedAmount = item.ReceivedAmount;
+                    var notReceivedAmount = item.NotReceivedAmount;
+                    var nextTimePayDate = Convert.ToDateTime(basicInformation.NextTimePayDate).ToString("yyyy-MM-dd");
+                    var contactMode = basicInformation.ContactMode;
+                    var query = carNum + "-" + costomerUnit + "-" + carType + "-" + installationMode + "-" + costomerType + "-" + simId + "-" + terminalID + "-"
+                        + motorCade + "-" + installDate + "-" + business + "-" + entryBusiness + "-" + firstSigner + "-" + firstSigningTime + "-" + serviceFee + "-" + serviceFeeUnit + "-"
+                         + installFee + "-" + receivedAmount + "-" + notReceivedAmount + "-" + nextTimePayDate + "-" + contactMode;
                     CarInformationList.Add(query);
                 }
             }
