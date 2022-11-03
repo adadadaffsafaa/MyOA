@@ -36,10 +36,10 @@ namespace JC.Core.Web.Finance.Controllers
         private readonly IRoleService _roleService;
         private readonly IMapper _mapper;
         private readonly MySQLContext _context;
-        private readonly IFinanceExportRecordService _financeexportrecordService;
-        private readonly IFinanceOtherTaskService _financeothertaskService;
+        private readonly IFinanceExportRecordService _financeExportRecordService;
+        private readonly IFinanceOtherTaskService _financeOtherTaskService;
 
-        public BasicInformationController(IFinanceOtherTaskService financeOtherTaskSvc, IBasicInformationService basicinformationSvc, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, MySQLContext context, IFinanceExportRecordService financeexportrecordSvc)
+        public BasicInformationController(IFinanceOtherTaskService financeOtherTaskSvc, IBasicInformationService basicinformationSvc, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, MySQLContext context, IFinanceExportRecordService financeExportRecordSvc)
         {
             _basicinformationService = basicinformationSvc;
             _usersGroupRelationService = usersGroupRelationService;
@@ -47,8 +47,8 @@ namespace JC.Core.Web.Finance.Controllers
             _roleService = roleService;
             _mapper = mapper;
             _context = context;
-            _financeexportrecordService = financeexportrecordSvc;
-            _financeothertaskService = financeOtherTaskSvc;
+            _financeExportRecordService = financeExportRecordSvc;
+            _financeOtherTaskService = financeOtherTaskSvc;
         }
 
         /// <summary>
@@ -409,7 +409,7 @@ namespace JC.Core.Web.Finance.Controllers
                 var result = await _basicinformationService.UpdateAsync(dto).ConfigureAwait(false);
                 if (dto.OtherTaskId != null)
                 {
-                    bool v = await _financeothertaskService.HandleAsync(dto.OtherTaskId, User.Identity.Name).ConfigureAwait(false);
+                    bool v = await _financeOtherTaskService.HandleAsync(dto.OtherTaskId, User.Identity.Name).ConfigureAwait(false);
                 }              
                 if (result)
                     return Json(result);
@@ -536,7 +536,7 @@ namespace JC.Core.Web.Finance.Controllers
         //[IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
         public async Task<IActionResult> ImportExcel(BasicInformationFilters filters)
         {
-           await InitFilters(filters).ConfigureAwait(false);
+            await InitFilters(filters).ConfigureAwait(false);
 
             var data = await _basicinformationService.ImportExcel(filters);
 
@@ -547,7 +547,7 @@ namespace JC.Core.Web.Finance.Controllers
                 ExportNameType = "基础资料"
             };
 
-            await _financeexportrecordService.AddAsync(dto);
+            await _financeExportRecordService.AddAsync(dto);
 
             return Json(data);
         }
@@ -571,7 +571,7 @@ namespace JC.Core.Web.Finance.Controllers
                 ExportNameType = "服务费入账"
             };
 
-            await _financeexportrecordService.AddAsync(dto);
+            await _financeExportRecordService.AddAsync(dto);
 
             return Json(data);
         }
@@ -614,7 +614,7 @@ namespace JC.Core.Web.Finance.Controllers
                 Creator = User.Identity.Name,
                 ExportNameType = "异常数据"
             };
-            var result = await _financeexportrecordService.AddAsync(dto);
+            var result = await _financeExportRecordService.AddAsync(dto);
 
             return Json(data);
         }
