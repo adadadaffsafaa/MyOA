@@ -115,6 +115,6 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="costType">费用类型</param>
         /// <param name="id">主键</param>
         /// <returns></returns>
-        Task<List<string>> GetCarInformationAsync(string[] belongingBusinessIdArray, string costType, string id);
+        Task<string> GetCarInformationAsync(string[] belongingBusinessIdArray, string costType, string id);
     }
 }
