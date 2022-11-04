@@ -448,6 +448,8 @@ namespace JC.Core.Services.AppServices
                 var entities = _context.InstallPayment.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToList();
                 if (null != entities && entities.Count > 0)
                 {
+                    var installPaymentEntity = _context.InstallPayment.Where(x => !x.IsDeleted);
+                    var industryCustomerMessageEntity = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted);
                     foreach (var entity in entities)
                     {
                         entity.CheckStatus = "已审核";
@@ -496,9 +498,9 @@ namespace JC.Core.Services.AppServices
 
                         if (entity.IndustryCustomerAccountId != null)
                         {
-                            var queryServiceFeeRecords = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                            var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                            if (queryServiceFeeRecords.Where(x => x.CheckStatus != "已审核" && x.Id != entity.Id).Count() == 0)
+                            var queryInstallPayment = installPaymentEntity.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                            var industryCustomerMessage = industryCustomerMessageEntity.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                            if (queryInstallPayment.Where(x => x.CheckStatus != "已审核" && x.Id != entity.Id).Count() == 0)
                             {
                                 foreach (var item in industryCustomerMessage)
                                 {
@@ -583,9 +585,9 @@ namespace JC.Core.Services.AppServices
 
                 if (entity.IndustryCustomerAccountId != null)
                 {
-                    var queryServiceFeeRecords = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                    var queryInstallPayment = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
                     var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                    if (queryServiceFeeRecords.Where(x => x.CheckStatus != "已审核" && x.Id != entity.Id).Count() == 0)
+                    if (queryInstallPayment.Where(x => x.CheckStatus != "已审核" && x.Id != entity.Id).Count() == 0)
                     {
                         foreach (var item in industryCustomerMessage)
                         {
@@ -633,9 +635,9 @@ namespace JC.Core.Services.AppServices
 
                         if (entity.IndustryCustomerAccountId != null)
                         {
-                            var queryServiceFeeRecords = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                            var queryInstallPayment = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
                             var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                            if (queryServiceFeeRecords.Where(x => x.CheckStatus != "未审核" && x.Id != entity.Id).Count() == 0)
+                            if (queryInstallPayment.Where(x => x.CheckStatus != "未审核" && x.Id != entity.Id).Count() == 0)
                             {
                                 foreach (var item in industryCustomerMessage)
                                 {
@@ -695,9 +697,9 @@ namespace JC.Core.Services.AppServices
 
                     if (entity.IndustryCustomerAccountId != null)
                     {
-                        var queryServiceFeeRecords = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                        var queryInstallPayment = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
                         var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                        if (queryServiceFeeRecords.Where(x => x.CheckStatus != "未审核" && x.Id != entity.Id).Count() == 0)
+                        if (queryInstallPayment.Where(x => x.CheckStatus != "未审核" && x.Id != entity.Id).Count() == 0)
                         {
                             foreach (var item in industryCustomerMessage)
                             {
@@ -1031,6 +1033,26 @@ namespace JC.Core.Services.AppServices
                     entity.Updater = updater;
                     entity.UpdateTime = DateTime.Now;
                     entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
+
+                    if (entity.IndustryCustomerAccountId != null)
+                    {
+                        var queryInstallPayment = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                        var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                        if (queryInstallPayment.Where(x => x.CheckStatus != "未审核" && x.Id != entity.Id).Count() == 0)
+                        {
+                            foreach (var item in industryCustomerMessage)
+                            {
+                                item.DetailAuditState = "未审核";
+                            }
+                        }
+                        else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "已审核")
+                        {
+                            foreach (var item in industryCustomerMessage)
+                            {
+                                item.DetailAuditState = "部分未审核";
+                            }
+                        }
+                    }
 
                     await _commissionService.DelCommissionOnInstallPayment(entity);
                 }

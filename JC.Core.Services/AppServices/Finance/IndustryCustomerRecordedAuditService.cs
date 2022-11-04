@@ -1,15 +1,20 @@
 ﻿using AutoMapper;
 using JC.Core.Data;
 using JC.Core.Data.Entity;
+using JC.Core.Data.Entity.Customer;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Finance;
 using JC.Core.Models;
 using JC.Core.Models.Customer;
+using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Customer;
+using Jcts.Core.Infrastructure.Utilities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -190,8 +195,9 @@ namespace JC.Core.Services.AppServices.Finance
                 {
                     ent.Updater = updater;
                     ent.UpdateTime = DateTime.Now;
-                    ent.AuditState = "已审核";
-                    ent.AuditStateRemarks = "该客户于" + string.Format("{0:g}", DateTime.Now) + "由" + updater + "已审核";
+                    ent.EntryAuditState = "已审核";
+                    ent.DetailAuditState = "未审核";
+                    ent.EntryAuditStateRemarks = "该客户于" + string.Format("{0:g}", DateTime.Now) + "由" + updater + "已审核";
                 }
                 _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
                 boolFlag=await _context.SaveChangesAsync() > 0;
@@ -212,7 +218,7 @@ namespace JC.Core.Services.AppServices.Finance
             var industryCustomerAccountId = _context.IndustryCustomerMessage.Where(s => s.Id == id).Select(x=>x.IndustryCustomerAccountId).FirstOrDefault();
 
             //将行业信息表中该入帐单的车辆数据查出来
-            var queryIndustryCustomerMessage =await _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) && !x.IsDeleted && x.AuditState== "已审核").ToListAsync();
+            var queryIndustryCustomerMessage =await _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) && !x.IsDeleted && x.EntryAuditState== "已审核").ToListAsync();
 
             var boolFlag = false;
             
@@ -252,8 +258,9 @@ namespace JC.Core.Services.AppServices.Finance
                 {
                     ent.Updater = updater;
                     ent.UpdateTime = DateTime.Now;
-                    ent.AuditState = "已入账,未审核";
-                    ent.AuditStateRemarks = " ";
+                    ent.EntryAuditState = "已入账,未审核";
+                    ent.DetailAuditState = "金额未审核";
+                    ent.EntryAuditStateRemarks = " ";
                 }
                 //修改行业客户信息表的数据
                 _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
@@ -281,11 +288,11 @@ namespace JC.Core.Services.AppServices.Finance
         /// <summary>
         /// 行业客户入账审核-退回操作说明
         /// </summary>
-        /// <param name="auditStateRemarks">退回说明</param>
+        /// <param name="entryAuditStateRemarks">退回说明</param>
         /// <param name="industryCustomerAccountId">入账id</param>
         /// <param name="updater">修改人</param>
         /// <returns></returns>
-        public async Task<bool> BouncedExplainAsync(string auditStateRemarks, string industryCustomerAccountId, string updater)
+        public async Task<bool> BouncedExplainAsync(string entryAuditStateRemarks, string industryCustomerAccountId, string updater)
         {
 
             using (var transaction = _context.Database.BeginTransaction())
@@ -296,8 +303,8 @@ namespace JC.Core.Services.AppServices.Finance
                 {
                     ent.Updater = updater;
                     ent.UpdateTime = DateTime.Now;
-                    ent.AuditState = "退回";
-                    ent.AuditStateRemarks = updater + "在" + string.Format("{0:g}", DateTime.Now) + "退回该数据，理由：" + auditStateRemarks;
+                    ent.EntryAuditState = "退回";
+                    ent.EntryAuditStateRemarks = updater + "在" + string.Format("{0:g}", DateTime.Now) + "退回该数据，理由：" + entryAuditStateRemarks;
                 }
                 _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
                 transaction.Commit();
@@ -313,84 +320,7 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         public async  Task<PagedResult<IndustryCustomerMessageDto>> SearchAsync(IndustryCustomerRecordedFilters filters)
         {
-            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && (x.AuditState == "已审核" || x.AuditState == "已入账,未审核"));
-
-            //对行业客户信息数据进行过滤
-            if (filters.CostomerUnit.IsNotBlank())
-            {
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
-            }
-            //对行业客户信息数据进行过滤
-            if (filters.CostomerType.IsNotBlank())
-            {
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerType.Equals(filters.CostomerType));
-            }
-
-            var queryServiceFeeRecords = await _context.ServiceFeeRecords.Where(x => x.IndustryCustomerAccountId != null && !x.IsDeleted).ToListAsync();
-
-            var queryInstallPayment = await _context.InstallPayment.Where(x => x.IndustryCustomerAccountId != null && !x.IsDeleted).ToListAsync();
-
-            var queriesList = queryIndustryCustomerMessage.ToList();
-
-            foreach (var item in queriesList)
-            {
-                if (item.FeeType == "服务费")
-                {
-                    if (queryServiceFeeRecords.Any(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId))
-                    {
-                        if (queryServiceFeeRecords.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CheckStatus == "已审核").Count() == 0)
-                        {
-                            item.AuditState = "未审核";
-                        }
-                        else if (queryServiceFeeRecords.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CheckStatus != "已审核").Count() == 0)
-                        {
-                            item.AuditState = "已审核";
-                        }
-                        else
-                        {
-                            item.AuditState = "部分未审核";
-                        }
-                    }
-                    else
-                    {
-                        item.AuditState = "金额未审核";
-                    }
-                }
-                else
-                {
-                    if (queryInstallPayment.Any(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId))
-                    {
-                        if (queryInstallPayment.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CheckStatus == "已审核").Count() == 0)
-                        {
-                            item.AuditState = "未审核";
-                        }
-                        else if (queryInstallPayment.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CheckStatus != "已审核").Count() == 0)
-                        {
-                            item.AuditState = "已审核";
-                        }
-                        else
-                        {
-                            item.AuditState = "部分未审核";
-                        }
-                    }
-                    else
-                    {
-                        item.AuditState = "金额未审核";
-                    }
-                }
-            }
-
-            queryIndustryCustomerMessage = queriesList.AsQueryable();
-
-            //对行业客户信息数据进行过滤
-            if (filters.AuditState.IsNotBlank() && filters.AuditState != "全部")
-            {
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.AuditState.Equals(filters.AuditState));
-            }
-            else
-            {
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.AuditState != "已审核");
-            }
+            var queryIndustryCustomerMessage = QueryFilterData(filters);
 
             //对基础资料数据根据客户分组，得到每个客户下的车辆总数
             var queryCarCount = from b in queryIndustryCustomerMessage
@@ -401,7 +331,7 @@ namespace JC.Core.Services.AppServices.Finance
                                      grp.Key.IndustryCustomerAccountId,
                                      CarCount = grp.Count(),
                                  };
-            var query = (from m in queryIndustryCustomerMessage.OrderBy(x => x.FirstSigningTime)
+            var query = await (from m in queryIndustryCustomerMessage.OrderBy(x => x.FirstSigningTime)
                                join c in queryCarCount on m.IndustryCustomerAccountId equals c.IndustryCustomerAccountId
                                select new
                                {
@@ -412,12 +342,13 @@ namespace JC.Core.Services.AppServices.Finance
                                    m.EntryType,
                                    m.EntryTime,
                                    m.EntryBusiness,
-                                   m.AuditState,
-                                   m.AuditStateRemarks,
+                                   m.EntryAuditState,
+                                   m.EntryAuditStateRemarks,
+                                   m.DetailAuditState,
                                    m.CostomerType,
                                    m.IndustryCustomerAccountId,
                                    c.CarCount,
-                               }).ToList();
+                               }).ToListAsync();
 
             var queryGroup = query.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
@@ -432,8 +363,9 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryType=x.EntryType,
                 EntryTime=x.EntryTime,
                 EntryBusiness=x.EntryBusiness,
-                AuditState=x.AuditState,
-                AuditStateRemarks=x.AuditStateRemarks,
+                EntryAuditState=x.EntryAuditState,
+                DetailAuditState = x.DetailAuditState,
+                EntryAuditStateRemarks =x.EntryAuditStateRemarks,
                 CarCount=x.CarCount,
                 IndustryCustomerAccountId=x.IndustryCustomerAccountId,
             }).Skip(skip).Take(filters.rows).ToList();
@@ -443,8 +375,39 @@ namespace JC.Core.Services.AppServices.Finance
                 rows = queryList.ToList(),
                 records = queryGroup.Count(),
                 page = filters.page,
-                pagesize = filters.rows
-            }; ;
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 查询过滤
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        private IQueryable<IndustryCustomerMessageEntity> QueryFilterData(IndustryCustomerRecordedFilters filters)
+        {
+            var query = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && (x.EntryAuditState == "已审核" || x.EntryAuditState == "已入账,未审核"));
+
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+
+            if (filters.CostomerType.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerType.Equals(filters.CostomerType));
+            }
+
+            if (filters.DetailAuditState.IsNotBlank() && filters.DetailAuditState != "全部")
+            {
+                query = query.Where(x => x.DetailAuditState == filters.DetailAuditState);
+            }
+            else
+            {
+                query = query.Where(x => x.DetailAuditState != "已审核");
+            }
+
+            return query;
         }
     }
 }

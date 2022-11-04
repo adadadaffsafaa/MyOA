@@ -269,6 +269,8 @@ namespace JC.Core.Services.AppServices
                 var entities = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToList();
                 if (null != entities && entities.Count > 0)
                 {
+                    var serviceFeeRecordsEntity = _context.ServiceFeeRecords.Where(x => !x.IsDeleted);
+                    var industryCustomerMessageEntity = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted);
                     foreach (var entity in entities)
                     {
                         entity.CheckStatus = "已审核";
@@ -314,8 +316,8 @@ namespace JC.Core.Services.AppServices
 
                         if (entity.IndustryCustomerAccountId != null)
                         {
-                            var queryServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                            var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                            var queryServiceFeeRecords = serviceFeeRecordsEntity.Where(x => x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                            var industryCustomerMessage = industryCustomerMessageEntity.Where(x => x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
                             if (queryServiceFeeRecords.Where(x => x.CheckStatus != "已审核" && x.Id != entity.Id).Count() == 0)
                             {
                                 foreach (var item in industryCustomerMessage)
@@ -405,7 +407,7 @@ namespace JC.Core.Services.AppServices
                     {
                         foreach (var item in industryCustomerMessage)
                         {
-                            item.DetailAuditState = "全部已审核";
+                            item.DetailAuditState = "已审核";
                         }
                     }else if(industryCustomerMessage.FirstOrDefault().DetailAuditState == "未审核")
                     {
@@ -1211,6 +1213,11 @@ namespace JC.Core.Services.AppServices
             return query;
         }
 
+        /// <summary>
+        /// 服务费回款取消审核页面
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         public async Task<ServiceFeeRecordsUpdateDto> FindUpdateDtoAsync(string id)
         {
             var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => u.Id == id);
@@ -1319,6 +1326,7 @@ namespace JC.Core.Services.AppServices
 
         }
 
+
         public async Task<bool> BackCheckAsync(ServiceFeeRecordsUpdateDto dto, string updater)
         {
             var boolFlag = false;
@@ -1338,6 +1346,26 @@ namespace JC.Core.Services.AppServices
                     entity.Updater = updater;
                     entity.UpdateTime = DateTime.Now;
                     entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
+
+                    if (entity.IndustryCustomerAccountId != null)
+                    {
+                        var queryServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                        var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                        if (queryServiceFeeRecords.Where(x => x.CheckStatus != "未审核" && x.Id != entity.Id).Count() == 0)
+                        {
+                            foreach (var item in industryCustomerMessage)
+                            {
+                                item.DetailAuditState = "未审核";
+                            }
+                        }
+                        else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "已审核")
+                        {
+                            foreach (var item in industryCustomerMessage)
+                            {
+                                item.DetailAuditState = "部分未审核";
+                            }
+                        }
+                    }
 
                     await _commissionService.DelCommissionOnServiceFeeRecords(entity);
                 }

@@ -56,52 +56,52 @@
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content">
-            <div id="SelectDiv" class="text">
-                <table>
-                    <tr>
-                        <td align="right">
-                            客户全称
-                        </td>
-                        <td>
-                            <select id="CostomerUnit" style="width:300px" name="CustomerUnit" class="form-control"></select>
-                            <input id="CostomerUnitName" name="CostomerUnitName" type="hidden" value="">
-                        </td>
-                        <td align="right">客户类型</td>
-                        <td>
-                            <select id="CostomerType" style="width:200px" name="CostomerType" class="form-control" placeholder=""></select>
-                            <input id="CostomerTypeName" name="CostomerTypeName" type="hidden" value="">
-                        </td>
-                        <td align="right">
-                            审核状态
-                        </td>
-                        <td>
-                            <select id="AuditState" name="AuditState" class="form-control">
-                                <option value="全部">全部</option>
-                                <option value="已审核">已审核</option>
-                                <option value="未审核">未审核</option>
-                                <option value="部分未审核">部分未审核</option>
-                                <option value="金额未审核">金额未审核</option>
-                            </select>
-                        </td>
-                        <td>
-                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
-                        </td>
-                        <td style="display: none;">
-                            <input id="AuditRight" name="AuditRight" hidden="hidden" value="'@ViewBag.AuditRight'" />
-                            <input id="CancelAuditRight" name="CancelAuditRight" hidden="hidden" value="'@ViewBag.CancelAuditRight'" />
-                            <input id="BouncedRight" name="BouncedRight" hidden="hidden" value="'@ViewBag.BouncedRight'" />
+                <div id="SelectDiv" class="text">
+                    <table>
+                        <tr>
+                            <td align="right">
+                                客户全称
+                            </td>
+                            <td>
+                                <select id="CostomerUnit" style="width:300px" name="CustomerUnit" class="form-control"></select>
+                                <input id="CostomerUnitName" name="CostomerUnitName" type="hidden" value="">
+                            </td>
+                            <td align="right">客户类型</td>
+                            <td>
+                                <select id="CostomerType" style="width:200px" name="CostomerType" class="form-control" placeholder=""></select>
+                                <input id="CostomerTypeName" name="CostomerTypeName" type="hidden" value="">
+                            </td>
+                            <td align="right">
+                                审核状态
+                            </td>
+                            <td>
+                                <select id="DetailAuditState" name="DetailAuditState" class="form-control">
+                                    <option value="全部">全部</option>
+                                    <option value="已审核">已审核</option>
+                                    <option value="未审核">未审核</option>
+                                    <option value="部分未审核">部分未审核</option>
+                                    <option value="金额未审核">金额未审核</option>
+                                </select>
+                            </td>
+                            <td>
+                                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                            </td>
+                            <td style="display: none;">
+                                <input id="AuditRight" name="AuditRight" hidden="hidden" value="'@ViewBag.AuditRight'" />
+                                <input id="CancelAuditRight" name="CancelAuditRight" hidden="hidden" value="'@ViewBag.CancelAuditRight'" />
+                                <input id="BouncedRight" name="BouncedRight" hidden="hidden" value="'@ViewBag.BouncedRight'" />
 
-                        </td>
-                    </tr>
-                </table>
-            </div>
-            <div class="mb15"></div>
-            <div class="jqGrid_wrapper">
-                <table id="table_list"></table>
-                <div id="pager_list"></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="mb15"></div>
+                <div class="jqGrid_wrapper">
+                    <table id="table_list"></table>
+                    <div id="pager_list"></div>
+                </div>
             </div>
         </div>
-    </div>
 </div>
 @section scripts
 {

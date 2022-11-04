@@ -24,9 +24,14 @@ namespace JC.Core.Models.Filters.Customer
         public string CostomerType { get; set; }
 
         /// <summary>
-        /// 审核状态
+        /// 明细审核状态
         /// </summary>
-        public string AuditState { get; set; }
+        public string DetailAuditState { get; set; }
+
+        /// <summary>
+        /// 入账审核状态
+        /// </summary>
+        public string EntryAuditState { get; set; }
 
         /// <summary>
         /// 入账业务员

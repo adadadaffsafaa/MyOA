@@ -159,9 +159,9 @@ namespace JC.Core.Data.Entity.Customer
         public string DetailAuditState { get; set; }
 
         /// <summary>
-        /// 审核状态(审核页面显示用)
+        /// 入账审核状态
         /// </summary>
-        [Description("审核状态")]
+        [Description("入账审核状态")]
         public string EntryAuditState { get; set; }
 
         /// <summary>

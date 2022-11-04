@@ -143,7 +143,7 @@ namespace JC.Core.Web.Controllers.Customer
                 item.CreateDateTime = DateTime.Now;
                 item.BasicinformationId = item.Id;
                 item.Id = Guid.NewGuid().ToString("N");
-                item.AuditState = "未入账";
+                item.EntryAuditState = "未入账";
                 item.IndustryCustomerAccountId= industryCustomerAccountId;
             }
             var result = await _industryCustomerMessageService.StorageCustomerArray(customerArray).ConfigureAwait(false);
