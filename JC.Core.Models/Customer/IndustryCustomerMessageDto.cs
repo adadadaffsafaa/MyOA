@@ -184,6 +184,24 @@ namespace JC.Core.Models.Customer
         public String AuditState { get; set; }
 
         /// <summary>
+        /// 入账审核状态
+        /// </summary>
+        [Display(Name = "入账审核状态")]
+        public String EntryAuditState { get; set; }
+
+        /// <summary>
+        /// 审核状态备注
+        /// </summary>
+        [Display(Name = "入账审核状态备注")]
+        public String EntryAuditStateRemarks { get; set; }
+
+        /// <summary>
+        /// 明细审核状态
+        /// </summary>
+        [Display(Name = "明细审核状态")]
+        public String DetailAuditState { get; set; }
+
+        /// <summary>
         /// 入账业务员
         /// </summary>
         [Display(Name ="入账业务员")]

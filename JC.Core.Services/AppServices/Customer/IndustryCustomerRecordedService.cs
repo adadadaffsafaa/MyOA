@@ -52,14 +52,14 @@ namespace JC.Core.Services.AppServices.Customer
             if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
             {
                 //查询行业客户信息数据
-                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => !item.IsDeleted && item.AuditState!="已审核");
+                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => !item.IsDeleted && item.EntryAuditState!="已审核");
 
             }
             //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
             else
             {
                 //查询行业客户信息数据
-                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && !item.IsDeleted && item.AuditState != "已审核");
+                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && !item.IsDeleted && item.EntryAuditState != "已审核");
             }
 
             //对行业客户信息数据进行过滤
@@ -67,9 +67,9 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
             }
-            if (filters.AuditState.IsNotBlank()&& filters.AuditState!="全部")
+            if (filters.EntryAuditState.IsNotBlank()&& filters.EntryAuditState!="全部")
             {
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.AuditState.Equals(filters.AuditState));
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryAuditState.Equals(filters.EntryAuditState));
             }
 
             //统计出该客户的此付款单下的车辆总和以及应收金额
@@ -94,8 +94,8 @@ namespace JC.Core.Services.AppServices.Customer
                             m.FirstSigningTime,
                             m.FirstSigner ,
                             m.BelongingBusiness,
-                            m.AuditState,
-                            m.AuditStateRemarks,
+                            m.EntryAuditState,
+                            m.EntryAuditStateRemarks,
                             m.IndustryCustomerAccountId,
                             c.CarCount, 
                         }).ToListAsync();
@@ -114,8 +114,8 @@ namespace JC.Core.Services.AppServices.Customer
                 FirstSigningTime = x.FirstSigningTime,
                 FirstSigner = x.FirstSigner,
                 BelongingBusiness = x.BelongingBusiness,
-                AuditState=x.AuditState,
-                AuditStateRemarks=x.AuditStateRemarks,
+                EntryAuditState=x.EntryAuditState,
+                EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 CarCount = x.CarCount,
             }).Skip(skip).Take(filters.rows).ToList();
 
@@ -434,8 +434,8 @@ namespace JC.Core.Services.AppServices.Customer
                 EntryMoney = x.EntryMoney,
                 EntryTime = x.EntryTime,
                 EntryType = x.EntryType,
-                AuditState = x.AuditState,
-                AuditStateRemarks = x.AuditStateRemarks,
+                EntryAuditState = x.EntryAuditState,
+                EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 InstallAccountId = x.InstallAccountId,
                 EntryBusinessId = x.EntryBusinessId,
                 FirstSignerId = x.FirstSignerId,
@@ -554,8 +554,8 @@ namespace JC.Core.Services.AppServices.Customer
                                 ent.EntryTime = item.EntryTime;
                                 ent.EntryMoney = item.EntryMoney;
                                 ent.EntryBusiness = item.EntryBusiness;
-                                ent.AuditState = item.AuditState;
-                                ent.AuditStateRemarks = item.AuditStateRemarks;
+                                ent.EntryAuditState = item.EntryAuditState;
+                                ent.EntryAuditStateRemarks = item.EntryAuditStateRemarks;
                                 ent.IndustryCustomerAccountId = industryCustomerAccountId;
                                 ent.InstallAccountId = item.InstallAccountId;
                                 ent.FirstSignerId = item.FirstSignerId;
@@ -746,11 +746,12 @@ namespace JC.Core.Services.AppServices.Customer
                     ent.EntryMoney = filters.EntryMoney;
                     ent.EntryTime = filters.EntryTime;
                     ent.EntryType = filters.EntryType;
-                    ent.AuditState = "已入账,未审核";
+                    ent.EntryAuditState = "已入账,未审核";
+                    ent.DetailAuditState = "金额未审核";
                     //当前修改人跟创建人为同一个
                     ent.Updater = filters.Updater ;
                     ent.UpdateTime = DateTime.Now;
-                    ent.AuditStateRemarks = " ";
+                    ent.EntryAuditStateRemarks = " ";
                     ent.EntryBusinessId = filters.EntryBusinessId;
                 }
                 _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
@@ -804,7 +805,7 @@ namespace JC.Core.Services.AppServices.Customer
                 //修改数据库数据状态
                 foreach (var ent in queryIndustryCustomerMessage)
                 {
-                    ent.AuditState = "未入账";
+                    ent.EntryAuditState = "未入账";
                     //当前修改人跟创建人为同一个
                     ent.Updater = updater;
                     ent.UpdateTime = DateTime.Now;

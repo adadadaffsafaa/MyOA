@@ -312,6 +312,26 @@ namespace JC.Core.Services.AppServices
                             basicInformationEntity.LastPayDate = entity.EntryDate;
                         }
 
+                        if (entity.IndustryCustomerAccountId != null)
+                        {
+                            var queryServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                            var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                            if (queryServiceFeeRecords.Where(x => x.CheckStatus != "已审核" && x.Id != entity.Id).Count() == 0)
+                            {
+                                foreach (var item in industryCustomerMessage)
+                                {
+                                    item.DetailAuditState = "已审核";
+                                }
+                            }
+                            else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "未审核")
+                            {
+                                foreach (var item in industryCustomerMessage)
+                                {
+                                    item.DetailAuditState = "部分未审核";
+                                }
+                            }
+                        }
+
                         await _commissionService.AddCommissionOnServiceFeeRecords(entity);
                     }
                 }
@@ -375,6 +395,25 @@ namespace JC.Core.Services.AppServices
                     basicInformationEntity.ThisTimePayDate = entity.ThisTimePayDate;
                     basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
                     basicInformationEntity.LastPayDate = entity.EntryDate;
+                }
+
+                if(entity.IndustryCustomerAccountId != null)
+                {
+                    var queryServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                    var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                    if (queryServiceFeeRecords.Where(x => x.CheckStatus != "已审核" && x.Id != entity.Id).Count() == 0)
+                    {
+                        foreach (var item in industryCustomerMessage)
+                        {
+                            item.DetailAuditState = "全部已审核";
+                        }
+                    }else if(industryCustomerMessage.FirstOrDefault().DetailAuditState == "未审核")
+                    {
+                        foreach (var item in industryCustomerMessage)
+                        {
+                            item.DetailAuditState = "部分未审核";
+                        }
+                    }
                 }
 
                 await _commissionService.AddCommissionOnServiceFeeRecords(entity);
@@ -516,6 +555,26 @@ namespace JC.Core.Services.AppServices
                         entity.UpdateTime = DateTime.Now;
                         entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
 
+                        if (entity.IndustryCustomerAccountId != null)
+                        {
+                            var queryServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                            var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                            if (queryServiceFeeRecords.Where(x => x.CheckStatus != "未审核" && x.Id != entity.Id).Count() == 0)
+                            {
+                                foreach (var item in industryCustomerMessage)
+                                {
+                                    item.DetailAuditState = "未审核";
+                                }
+                            }
+                            else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "已审核")
+                            {
+                                foreach (var item in industryCustomerMessage)
+                                {
+                                    item.DetailAuditState = "部分未审核";
+                                }
+                            }
+                        }
+
                         await _commissionService.DelCommissionOnServiceFeeRecords(entity);
                     }
                 }
@@ -654,6 +713,26 @@ namespace JC.Core.Services.AppServices
                     entity.Updater = updater;
                     entity.UpdateTime = DateTime.Now;
                     entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
+
+                    if (entity.IndustryCustomerAccountId != null)
+                    {
+                        var queryServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                        var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                        if (queryServiceFeeRecords.Where(x => x.CheckStatus != "未审核" && x.Id != entity.Id).Count() == 0)
+                        {
+                            foreach (var item in industryCustomerMessage)
+                            {
+                                item.DetailAuditState = "未审核";
+                            }
+                        }
+                        else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "已审核")
+                        {
+                            foreach (var item in industryCustomerMessage)
+                            {
+                                item.DetailAuditState = "部分未审核";
+                            }
+                        }
+                    }
 
                     await _commissionService.DelCommissionOnServiceFeeRecords(entity);
                 }

@@ -43,8 +43,9 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.ReceivablesMoney);
             builder.Property(e => e.BusinessContacts);
             builder.Property(e => e.BelongingBusinessId);
-            builder.Property(e => e.AuditState);
-            builder.Property(e => e.AuditStateRemarks);
+            builder.Property(e => e.EntryAuditState);
+            builder.Property(e => e.DetailAuditState);
+            builder.Property(e => e.EntryAuditStateRemarks);
             builder.Property(e => e.EntryBusiness);
             builder.Property(e => e.EntryMoney);
             builder.Property(e => e.EntryTime);

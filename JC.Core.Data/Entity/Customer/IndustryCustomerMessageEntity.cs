@@ -153,16 +153,22 @@ namespace JC.Core.Data.Entity.Customer
         public string BusinessContacts { get; set; }
 
         /// <summary>
-        /// 审核状态
+        /// 明细审核状态
         /// </summary>
-        [Description("审核状态")]
-        public string AuditState { get; set; }
+        [Description("明细审核状态")]
+        public string DetailAuditState { get; set; }
 
         /// <summary>
-        /// 审核状态备注
+        /// 审核状态(审核页面显示用)
         /// </summary>
-        [Description("审核状态备注")]
-        public string AuditStateRemarks { get; set; }
+        [Description("审核状态")]
+        public string EntryAuditState { get; set; }
+
+        /// <summary>
+        /// 入账审核状态备注
+        /// </summary>
+        [Description("入账审核状态备注")]
+        public string EntryAuditStateRemarks { get; set; }
 
         /// <summary>
         /// 入账业务员

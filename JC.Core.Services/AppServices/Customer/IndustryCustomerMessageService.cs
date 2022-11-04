@@ -775,7 +775,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public bool GetExistRequestList(string costomerUnit)
         {
-            var query = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.CostomerUnit == costomerUnit && x.AuditState != "已审核").ToList();
+            var query = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.CostomerUnit == costomerUnit && x.EntryAuditState != "已审核").ToList();
 
             return query.Count() > 0 ? false : true;
         }
