@@ -184,7 +184,7 @@ $(document).ready(function () {
             },
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 110, hidden: common.fieldVisible('BelongingBusiness') },
            
-            { name: 'auditStateRemarks', index: 'auditStateRemarks', width: 350, hidden: common.fieldVisible('AuditStateRemarks') },
+            { name: 'entryAuditStateRemarks', index: 'entryAuditStateRemarks', width: 350, hidden: common.fieldVisible('EntryAuditStateRemarks') },
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
