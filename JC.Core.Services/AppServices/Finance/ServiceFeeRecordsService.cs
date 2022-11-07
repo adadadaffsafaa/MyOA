@@ -318,7 +318,7 @@ namespace JC.Core.Services.AppServices
                         {
                             var queryServiceFeeRecords = serviceFeeRecordsEntity.Where(x => x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
                             var industryCustomerMessage = industryCustomerMessageEntity.Where(x => x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                            if (queryServiceFeeRecords.Where(x => x.CheckStatus != "已审核" && x.Id != entity.Id).Count() == 0)
+                            if (queryServiceFeeRecords.Where(x => x.CheckStatus != "已审核" && !ids.Contains(x.Id)).Count() == 0)
                             {
                                 foreach (var item in industryCustomerMessage)
                                 {

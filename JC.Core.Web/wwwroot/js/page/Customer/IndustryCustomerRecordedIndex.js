@@ -29,7 +29,7 @@ function searchData() {
 function filterJson() {
     return {
         CostomerUnit: $("#CostomerUnitName").val(),
-        AuditState: $("#AuditState").val(),
+        EntryAuditState: $("#EntryAuditState").val(),
     };
 }
 
@@ -167,10 +167,10 @@ $(document).ready(function () {
         colNames: ['操作', '审核状态','客户全称', '车辆数', '应收金额（元）', '所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人',"审核状态备注"],
         colModel: [
             { name: 'All', index: 'All', width: 250, frozen: false, sortable: false },
-            { name: 'auditState', index: 'auditState', width: 130, hidden: common.fieldVisible('AuditState') },
+            { name: 'entryAuditState', index: 'entryAuditState', width: 130, hidden: common.fieldVisible('AuditState') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 300, hidden: common.fieldVisible('CostomerUnit') },
-            { name: 'carCount', index: 'carCount', width: 60, hidden: common.fieldVisible('CarCount') },
-            { name: 'receivablesMoney', index: 'receivablesMoney', width: 110, hidden: common.fieldVisible('ReceivablesMoney') },
+            { name: 'carCount', index: 'carCount', width: 90, hidden: common.fieldVisible('CarCount') },
+            { name: 'receivablesMoney', index: 'receivablesMoney', width: 120, hidden: common.fieldVisible('ReceivablesMoney') },
             { name: 'memberShipGroup', index: 'memberShipGroup', width: 130, hidden: common.fieldVisible('MemberShipGroup') },
             { name: 'costomerType', index: 'costomerType', width: 130, hidden: common.fieldVisible('CostomerType') },
             { name: 'firstSigner', index: 'firstSigner', width: 130, hidden: common.fieldVisible('FirstSigner') },
@@ -191,7 +191,7 @@ $(document).ready(function () {
             for (var i = 0; i < dataIDs.length; i++) {
                 var ids = dataIDs[i];
                 var id = ids.split("|");
-                var auditState = allRowsInGrid[i].auditState;
+                var entryAuditState = allRowsInGrid[i].entryAuditState;
                 var costomerUnit = allRowsInGrid[i].costomerUnit;
                 var all = "";
                 //更新行的值，rowid为行id。
@@ -203,7 +203,7 @@ $(document).ready(function () {
                 
                 all += "<a onclick=\"selectModel('" + id + "')\" style='color:#337ab7;'>查看付款申请</a>";
                 
-                if (auditState == "已入账,未审核") {
+                if (entryAuditState == "已入账,未审核") {
                     
                     all += "<a onclick=\"cancelEntryModel('" + id + "','" + costomerUnit +  "')\" style='color:#ed5565; margin-left:25px'>取消入账</a>";
 
@@ -220,7 +220,7 @@ $(document).ready(function () {
                         $("#table_list").setGridParam().hideCol("Select");
                     }
                 }*/
-                if (auditState != "已入账,未审核"){
+                if (entryAuditState != "已入账,未审核"){
                     
                     all += "<a onclick=\"editFiledModel('" + id + "')\" style='color:#337ab7;margin-left:15px'>编辑</a>";
                     all += "<a onclick=\"deleteModel('" + id + "')\" style='color:#337ab7;margin-left:15px'>删除</a>";

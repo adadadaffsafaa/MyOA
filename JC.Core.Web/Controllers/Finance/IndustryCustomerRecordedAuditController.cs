@@ -1,8 +1,10 @@
 ﻿using JC.Core.Interfaces;
 using JC.Core.Interfaces.Finance;
+using JC.Core.Interfaces.FinanceExportRecord;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Customer;
+using JC.Core.Models.FinanceExportRecord;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -27,13 +29,15 @@ namespace JC.Core.Web.Controllers.Finance
         private readonly IUserService _userService;
         private readonly IRoleService _roleService;
         private readonly IUsersGroupRelationService _usersGroupRelationService;
+        private readonly IFinanceExportRecordService _financeexportrecordService;
 
-        public IndustryCustomerRecordedAuditController(IIndustryCustomerRecordedAuditService industryCustomerRecordedAuditService, IUserService userService, IUsersGroupRelationService usersGroupRelationService, IRoleService roleService)
+        public IndustryCustomerRecordedAuditController(IIndustryCustomerRecordedAuditService industryCustomerRecordedAuditService, IUserService userService, IUsersGroupRelationService usersGroupRelationService, IRoleService roleService, IFinanceExportRecordService financeexportrecordSvc)
         {
             _industryCustomerRecordedAuditService = industryCustomerRecordedAuditService;
             _userService = userService;
             _roleService = roleService;
             _usersGroupRelationService = usersGroupRelationService;
+            _financeexportrecordService = financeexportrecordSvc;
         }
 
         /// <summary>
@@ -204,6 +208,28 @@ namespace JC.Core.Web.Controllers.Finance
 
             BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = await FiltersClassAssignment.SetBelongingBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
             return belongingbusinessIdArrayFilters;
+        }
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        //[IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public async Task<IActionResult> ImportExcel(IndustryCustomerRecordedFilters filters)
+        {
+            var data = await _industryCustomerRecordedAuditService.ImportExcel(filters);
+
+            //往财务导出记录表添加记录
+            FinanceExportRecordAddDto dto = new()
+            {
+                Creator = User.Identity.Name,
+                ExportNameType = "行业客户入账审核"
+            };
+
+            await _financeexportrecordService.AddAsync(dto);
+
+            return Json(data);
         }
 
     }

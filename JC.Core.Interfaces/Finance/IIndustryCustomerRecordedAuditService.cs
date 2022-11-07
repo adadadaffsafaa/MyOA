@@ -50,5 +50,12 @@ namespace JC.Core.Interfaces.Finance
         /// <param name="updater">修改人</param>
         /// <returns></returns>
         Task<bool> BouncedExplainAsync(string auditStateRemarks,string industryCustomerAccountId, string updater);
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        Task<bool> ImportExcel(IndustryCustomerRecordedFilters filters);
     }
 }

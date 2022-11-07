@@ -94,7 +94,7 @@ namespace JC.Core.Models.Customer
         public decimal Money { get; set; }
 
         /// <summary>
-        /// 服务类型
+        /// 费用类型
         /// </summary>
         [Display(Name = "服务类型")]
         public String FeeType { get; set; }

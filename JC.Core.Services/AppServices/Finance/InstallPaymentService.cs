@@ -500,7 +500,7 @@ namespace JC.Core.Services.AppServices
                         {
                             var queryInstallPayment = installPaymentEntity.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
                             var industryCustomerMessage = industryCustomerMessageEntity.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                            if (queryInstallPayment.Where(x => x.CheckStatus != "已审核" && x.Id != entity.Id).Count() == 0)
+                            if (queryInstallPayment.Where(x => x.CheckStatus != "已审核" && !ids.Contains(x.Id)).Count() == 0)
                             {
                                 foreach (var item in industryCustomerMessage)
                                 {
