@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using JC.Core.Models;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.Api.Cost
@@ -106,7 +107,7 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="belongingBusinessIdArray"></param>
         /// <param name="costType"></param>
         /// <returns></returns>
-        Task<List<string>> GetCarInformationWithinThisMonthAsync(string dateStr, string[] belongingBusinessIdArray, string costType);
+        Task<AppCarCostInformationDto[]> GetCarInformationWithinThisMonthAsync(string dateStr, string[] belongingBusinessIdArray, string costType);
 
         /// <summary>
         /// 根据传入ID和费用类型获取车辆信息
@@ -115,6 +116,6 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="costType">费用类型</param>
         /// <param name="id">主键</param>
         /// <returns></returns>
-        Task<string> GetCarInformationAsync(string[] belongingBusinessIdArray, string costType, string id);
+        Task<AppCarCostInformationDto> GetCarInformationAsync(string[] belongingBusinessIdArray, string costType, string id);
     }
 }
