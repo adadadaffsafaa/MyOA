@@ -107,7 +107,7 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="belongingBusinessIdArray"></param>
         /// <param name="costType"></param>
         /// <returns></returns>
-        Task<AppCarCostInformationDto[]> GetCarInformationWithinThisMonthAsync(string dateStr, string[] belongingBusinessIdArray, string costType);
+        List<AppCarCostInformationDto> GetCarInformationInThisMonth(string dateStr, string[] belongingBusinessIdArray, string costType, string carNum);
 
         /// <summary>
         /// 根据传入ID和费用类型获取车辆信息
@@ -117,5 +117,32 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="id">主键</param>
         /// <returns></returns>
         Task<AppCarCostInformationDto> GetCarInformationAsync(string[] belongingBusinessIdArray, string costType, string id);
+
+        /// <summary>
+        /// 获取该业务员名下该月的服务费超期或安装未回款车辆信息，根据客户显示
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="costType">费用类型</param>
+        /// <param name="costomerUnit">客户单位</param>
+        /// <returns></returns>
+        Task<List<AppCarCostInformationDto>> GetCarInformationWithinThisMonthByCustomerUnitAsync(string dateStr, string[] belongingBusinessIdArray, string costType, string costomerUnit);
+
+        /// <summary>
+        /// 获取该客户名下所有车辆明细
+        /// </summary>
+        /// <param name="costType">费用类型</param>
+        /// <param name="costomerUnit">客户单位</param>
+        /// <returns></returns>
+        Task<List<AppCarCostInformationDto>> GetCarInformationWithinThisCustomerUnitAsync(string costType, string costomerUnit);
+
+        /// <summary>
+        /// 获取该客户名下超期车辆明细
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="costType">费用类型</param>
+        /// <param name="costomerUnit">客户单位</param>
+        /// <returns></returns>
+        Task<List<AppCarCostInformationDto>> GetExpireCarInformationWithinThisCustomerAsync(string dateStr, string costType, string costomerUnit);
     }
 }

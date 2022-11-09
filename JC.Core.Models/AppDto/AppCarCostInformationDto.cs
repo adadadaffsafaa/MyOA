@@ -138,7 +138,13 @@ namespace JC.Core.Models
 		/// <summary>
 		/// 车主联系方式
 		/// </summary>
-		[Display(Name = "安装地址")]
+		[Display(Name = "车主联系方式")]
 		public string ContactMode { get; set; }
+
+		/// <summary>
+		/// 车辆数
+		/// </summary>
+		[Display(Name = "车辆数")]
+		public string CarCount { get; set; }
 	}
 }

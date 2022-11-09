@@ -24,5 +24,15 @@
         /// 主键
         /// </summary>
         public string Id { get; set; }
+
+        /// <summary>
+        /// 车牌号
+        /// </summary>
+        public string CarNum { get; set; }
+
+        /// <summary>
+        /// 客户单位
+        /// </summary>
+        public string CostomerUnit { get; set; }
     }
 }

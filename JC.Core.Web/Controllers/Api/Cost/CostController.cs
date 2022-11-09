@@ -179,9 +179,9 @@ namespace JC.Core.Web.Controllers.Api.Cost
         /// <param name="apiFilters">API参数集</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> GetCarInformationWithinThisMonth([FromBody] ApiFilters apiFilters)
+        public IActionResult GetCarInformationWithinThisMonth([FromBody] ApiFilters apiFilters)
         {
-            var carInformationWithinThisMonth = await _costService.GetCarInformationWithinThisMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostType);
+            var carInformationWithinThisMonth = _costService.GetCarInformationInThisMonth(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostType, apiFilters.CarNum);
 
             return Json(carInformationWithinThisMonth);
         }
@@ -197,6 +197,45 @@ namespace JC.Core.Web.Controllers.Api.Cost
             var carInformationAsync = await _costService.GetCarInformationAsync( apiFilters.BelongingBusinessIdArray, apiFilters.CostType, apiFilters.Id);
 
             return Json(carInformationAsync);
+        }
+
+        /// <summary>
+        /// 获取该业务员名下该月的服务费超期或安装未回款车辆信息，根据客户显示
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarInformationWithinThisMonthByCustomerUnit([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationWithinThisMonth = await _costService.GetCarInformationWithinThisMonthByCustomerUnitAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostType, apiFilters.CostomerUnit);
+
+            return Json(carInformationWithinThisMonth);
+        }
+
+        /// <summary>
+        /// 获取该客户名下所有车辆明细
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarInformationWithinThisCustomerUnit([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationWithinThisMonth = await _costService.GetCarInformationWithinThisCustomerUnitAsync(apiFilters.CostType, apiFilters.CostomerUnit);
+
+            return Json(carInformationWithinThisMonth);
+        }
+
+        /// <summary>
+        /// 获取该客户名下超期车辆明细
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetExpireCarInformationWithinThisCustomerUnit([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationWithinThisMonth = await _costService.GetExpireCarInformationWithinThisCustomerAsync(apiFilters.DateStr, apiFilters.CostType, apiFilters.CostomerUnit);
+
+            return Json(carInformationWithinThisMonth);
         }
     }
 }
