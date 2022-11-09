@@ -13,7 +13,8 @@ namespace JC.Core.Interfaces
         /// <summary>
         /// 分页搜索
         /// </summary>
-        /// <param name="filters">查询过滤参数</param>
+        /// <param name="filters">过滤参数</param>
+        /// <param name="power">是否拥有权限</param>
         /// <returns></returns>
         Task<PagedResult<BasicInformationDto>> SearchAsync(PrivateTruckFilters filters, bool power);
 

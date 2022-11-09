@@ -37,7 +37,8 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 查看列表
         /// </summary>
-        /// <param name="filters"></param>
+        /// <param name="filters">过滤参数</param>
+        /// <param name="power">是否拥有权限</param>
         /// <returns></returns>
         public async Task<PagedResult<BasicInformationDto>> SearchAsync(PrivateTruckFilters filters, bool power)
         {
@@ -162,6 +163,29 @@ namespace JC.Core.Services.AppServices
                 if (filters.ContactMode.IsNotBlank())
                 {
                     query = query.Where(x => x.ContactMode != null && x.ContactMode.Contains(filters.ContactMode));
+                }
+
+                if (filters.CostomerUnit.IsNotBlank())
+                {
+                    query = query.Where(x => x.CostomerUnit != null && x.CostomerUnit.Contains(filters.CostomerUnit));
+                }
+
+                if (filters.NextTimePayDateStart != null)
+                {
+                    query = query.Where(x => x.NextTimePayDate.Value >= filters.NextTimePayDateStart);
+                }
+                if (filters.NextTimePayDateEnd != null)
+                {
+                    query = query.Where(x => x.NextTimePayDate.Value <= filters.NextTimePayDateEnd);
+                }
+
+                if (filters.EndFollowTimeStart != null)
+                {
+                    query = query.Where(x => x.EndFollowTime.Value >= filters.EndFollowTimeStart);
+                }
+                if (filters.EndFollowTimeEnd != null)
+                {
+                    query = query.Where(x => x.EndFollowTime.Value <= DateTime.Parse(filters.EndFollowTimeEnd.ToString()).AddHours(23).AddMinutes(59).AddSeconds(59));
                 }
 
                 if (filters.FollowState.IsNotBlank())

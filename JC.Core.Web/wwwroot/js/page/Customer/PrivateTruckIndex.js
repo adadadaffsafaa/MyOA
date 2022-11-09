@@ -1,6 +1,54 @@
 ﻿var followRight = $("#FollowRight").val();
 var historyRight = $("#HistoryRight").val();
 
+$('#NextTimePayDateStart').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#NextTimePayDateEnd').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#EndFollowTimeStart').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#EndFollowTimeEnd').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
 function followModel(id) {
     if (id != null) {
         parent.layer.open({
@@ -38,6 +86,15 @@ function historyModel(id) {
         parent.layer.alert("请选择你要查看的车辆");
     }
 }
+
+$("#Select").click(function (e) {
+    if ($("#SelectDiv").attr("style") == "display: none;") {
+        $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
+    } else {
+        $("#table_list").setGridHeight($(window).height() * 0.7);
+    }
+    $("#SelectDiv").toggle();
+});
 
 // 查询
 function searchData() {
@@ -79,7 +136,12 @@ function filterJson() {
         TerminalID: $("#TerminalID").val(),
         ContactMode: $("#ContactMode").val(),
         FollowState: $("#FollowState").val(),
-        Filter: $("#Filter").val()
+        Filter: $("#Filter").val(),
+        CostomerUnit: $("#CostomerUnit").val(),
+        NextTimePayDateStart: $("#NextTimePayDateStart").val(),
+        NextTimePayDateEnd: $("#NextTimePayDateEnd").val(),
+        EndFollowTimeStart: $("#EndFollowTimeStart").val(),
+        EndFollowTimeEnd: $("#EndFollowTimeEnd").val()
     };
 }
 
@@ -108,8 +170,8 @@ $(document).ready(function () {
         url: '/PrivateTruck/GetListWithPager',
         colNames: ['跟进', '查看历史', '跟进状态', '最后跟进时间', '客户全称', '客户类型', '车牌号', '车载号', '车主联系方式', '下次缴费时间', '最后开证明时间', '最后回款时间', '使用状态', '最近三次跟进状态','最近三次跟进状态缩写','下次跟进时间'],
         colModel: [
-            { name: 'Follow', index: 'Follow', width: 50, frozen: true, sortable: false },
-            { name: 'History', index: 'History', width: 100, frozen: true, sortable: false },
+            { name: 'follow', index: 'follow', width: 50, frozen: true, sortable: false },
+            { name: 'history', index: 'history', width: 100, frozen: true, sortable: false },
             { name: 'followState', index: 'followState', width: 100, sortable: false, hidden: common.fieldVisible('FollowState') },
             {
                 name: 'endFollowTime',
@@ -184,8 +246,8 @@ $(document).ready(function () {
                     $("#table_list").setGridParam().hideCol("History");
                 }
                 followrecord = "<div title=\'" + rowData["followRecord"] + "'>" + rowData["followRecordExt"] + "</div>";
-                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Follow: follow });
-                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { History: history });
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { follow: follow });
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { history: history });
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { followRecord: followrecord });
             }
         },

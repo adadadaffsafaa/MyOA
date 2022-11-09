@@ -32,5 +32,30 @@ namespace JC.Core.Models.Filters
         /// "2"值表示：退网
         /// </summary>
         public string Filter { get; set; }
+
+        /// <summary>
+        /// 客户全称
+        /// </summary>
+        public string CostomerUnit { get; set; }
+
+        /// <summary>
+        /// 下次缴费时间（开始）
+        /// </summary>
+        public DateTime? NextTimePayDateStart { get; set; }
+
+        /// <summary>
+        /// 下次缴费时间（截止）
+        /// </summary>
+        public DateTime? NextTimePayDateEnd { get; set; }
+
+        /// <summary>
+        /// 最后跟进时间（开始）
+        /// </summary>
+        public DateTime? EndFollowTimeStart { get; set; }
+
+        /// <summary>
+        /// 最后跟进时间（截止）
+        /// </summary>
+        public DateTime? EndFollowTimeEnd { get; set; }
     }
 }
