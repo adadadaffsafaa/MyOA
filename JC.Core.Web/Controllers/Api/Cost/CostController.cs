@@ -458,5 +458,44 @@ namespace JC.Core.Web.Controllers.Api.Cost
 
             return Json(expireInstallFeeCarDetailWithinThisCustomer);
         }
+
+        /// <summary>
+        /// 获取该客户名下服务费入账所有车辆明细--选定日期该月服务费到期车辆
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetExpireServiceFeeCarDetailThisMonthByCustomer([FromBody] ApiFilters apiFilters)
+        {
+            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireServiceFeeCarDetailWithinThisCustomerAsync(apiFilters.CostomerUnit);
+
+            return Json(expireServiceFeeCarDetailWithinThisCustomer);
+        }
+
+        /// <summary>
+        /// 获取该客户名下服务费入账所有车辆明细--选定日期近三月服务费超期车辆
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetExpireServiceFeeCarDetailThreeMonthsByCustomer([FromBody] ApiFilters apiFilters)
+        {
+            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireServiceFeeCarDetailWithinThisCustomerAsync(apiFilters.CostomerUnit);
+
+            return Json(expireServiceFeeCarDetailWithinThisCustomer);
+        }
+
+        /// <summary>
+        /// 获取该客户名下服务费入账所有车辆明细--当前日期服务费超期车辆
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetExpireCarDetailByCustomer([FromBody] ApiFilters apiFilters)
+        {
+            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireServiceFeeCarDetailWithinThisCustomerAsync(apiFilters.CostomerUnit);
+
+            return Json(expireServiceFeeCarDetailWithinThisCustomer);
+        }
     }
 }
