@@ -731,5 +731,47 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             return appCarCostInformationList;
         }
+
+        /// <summary>
+        /// 获取本月服务费超期的车辆信息
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="carNum">车牌号</param>
+        /// <returns></returns>
+        public async Task<List<AppCarCostInformationDto>> GetExpireServiceFeeCarInformationThisMonthAsync(string dateStr, string[] belongingBusinessIdArray, string carNum)
+        {
+            var selectTimes = DateTime.Parse(dateStr);
+
+            var nextMonth = selectTimes.AddMonths(1);
+
+            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+
+            var basicInformationEntities = _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && x.NextTimePayDate >= selectTimes && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+
+            if (!string.IsNullOrEmpty(carNum))
+            {
+                basicInformationEntities = basicInformationEntities.Where(x => x.CarNum == carNum);
+            }
+
+            var basicInformationList = await basicInformationEntities.ToListAsync();
+
+            foreach (var item in basicInformationList)
+            {
+                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+
+                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
+                {
+                    Id = item.Id,
+                    CarNum = item.CarNum,
+                    CostomerUnit = item.CostomerUnit,
+                    InstallDate = installDate,
+                };
+
+                appCarCostInformationList.Add(appCarCostInformationDto);
+            }
+
+            return appCarCostInformationList;
+        }
     }
 }
