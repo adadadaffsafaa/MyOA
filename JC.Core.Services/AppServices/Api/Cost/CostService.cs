@@ -218,9 +218,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM"));
+                var dateTimeStr = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
-                var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < dateTime && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < dateTimeStr && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
 
                 totalServiceFeeExpire = basicInformationList.Sum(x => x.InstallFee);
             }
@@ -239,9 +239,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM"));
+                var dateTimeStr = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
                 
-                var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < dateTime && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < dateTimeStr && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
 
                 expireCustomerNumber = basicInformationList.GroupBy(x => x.CostomerUnit).Count();
             }
@@ -272,7 +272,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<List<string>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<List<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray)
         {
             var selectTimes = DateTime.Parse(dateStr);
 
@@ -280,23 +280,29 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && selectTimes <= x.NextTimePayDate && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && !x.IsDeleted && x.CarType == "行业车").ToListAsync();
 
-            var installAccountList = _context.InstallAccount.Where(x => x.InstallDate < nextMonth && x.InstallDate >= selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate < nextMonth && x.InstallDate >= selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
 
-            var usersEntity = _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id));
+            var usersList = await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
 
-            var totalExpireQuantityCurrentMonthList = new List<string>();
+            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
 
             foreach (var item in belongingBusinessIdArray)
             {
-                var serviceCount = basicInformationList.Where(x => x.BelongingBusinessId == item).ToList().GroupBy(x => x.CostomerUnit).Count();
-                var belongingBusiness = usersEntity.Where(x => x.Id == item).FirstOrDefault().RealName;
-                var installCount = installAccountList.Where(x => x.BelongingBusinessId == item).Count();
-                var query = item + "-" + belongingBusiness + "-" + serviceCount.ToString() + "-" + installCount.ToString();
+                var serviceCount = basicInformationList.Where(x => x.BelongingBusinessId == item).ToList().GroupBy(x => x.CostomerUnit).Count().ToString();
+                var belongingBusiness = usersList.FirstOrDefault(x => x.Id == item).RealName;
+                var installCount = installAccountList.Where(x => x.BelongingBusinessId == item).Count().ToString();
 
-                totalExpireQuantityCurrentMonthList.Add(query);
+                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
+                {
+                    ExpireServiceFeeCarCount = serviceCount,
+                    ExpireInstallFeeCarCount = installCount,
+                    BelongingBusiness = belongingBusiness,
+                };
+
+                appCarCostInformationList.Add(appCarCostInformationDto);
             }
 
-            return totalExpireQuantityCurrentMonthList;
+            return appCarCostInformationList;
         }
 
         /// <summary>
@@ -307,7 +313,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="costType">费用类型</param>
         /// <param name="carNum">车牌号</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetCarInformationInThisMonth(string dateStr, string[] belongingBusinessIdArray, string costType, string carNum)
+        public async Task<List<AppCarCostInformationDto>> GetCarInformationInThisMonthAsync(string dateStr, string[] belongingBusinessIdArray, string costType, string carNum)
         {
             var selectTimes = DateTime.Parse(dateStr);
 
@@ -571,7 +577,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             }
             else if (costType == "安装费")
             {
-                var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.CostomerUnit == costomerUnit).ToListAsync();
+                var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.CostomerUnit == costomerUnit).ToListAsync();
 
                 foreach (var item in installAccountList)
                 {
@@ -1195,6 +1201,36 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 appCarCostInformationDto.ContactMode = basicInformation.ContactMode;
             }
             return appCarCostInformationDto;
+        }
+
+        /// <summary>
+        /// 获取该客户名下新装入账所有车辆明细
+        /// </summary>
+        /// <param name="costomerUnit">单位名称</param>
+        /// <returns></returns>
+        public async Task<List<AppCarCostInformationDto>> GetExpireInstallFeeCarDetailWithinThisCustomerAsync(string costomerUnit)
+        {
+            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+
+            var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.CostomerUnit == costomerUnit).ToListAsync();
+
+            foreach (var item in installAccountList)
+            {
+                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+
+                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
+                {
+                    Id = item.Id,
+                    CostomerUnit = item.CostomerUnit,
+                    CarNum = item.CarNum,
+                    InstallDate = installDate,
+                    InstallFee = item.InstallFee.ToString(),
+                };
+
+                appCarCostInformationList.Add(appCarCostInformationDto);
+            }
+
+            return appCarCostInformationList;
         }
     }
 }

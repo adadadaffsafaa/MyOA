@@ -98,7 +98,7 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<List<string>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray);
+        Task<List<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 获取该业务员名下该月的服务费超期或安装未回款车辆信息
@@ -107,7 +107,7 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="belongingBusinessIdArray"></param>
         /// <param name="costType"></param>
         /// <returns></returns>
-        Task<List<AppCarCostInformationDto>> GetCarInformationInThisMonth(string dateStr, string[] belongingBusinessIdArray, string costType, string carNum);
+        Task<List<AppCarCostInformationDto>> GetCarInformationInThisMonthAsync(string dateStr, string[] belongingBusinessIdArray, string costType, string carNum);
 
         /// <summary>
         /// 根据传入ID和费用类型获取车辆信息
@@ -247,5 +247,12 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="id">主键</param>
         /// <returns></returns>
         Task<AppCarCostInformationDto> GetExpireServiceFeeCarDetailAsync(string id);
+
+        /// <summary>
+        /// 获取该客户名下新装入账所有车辆明细
+        /// </summary>
+        /// <param name="costomerUnit">单位名称</param>
+        /// <returns></returns>
+        Task<List<AppCarCostInformationDto>> GetExpireInstallFeeCarDetailWithinThisCustomerAsync(string costomerUnit);
     }
 }
