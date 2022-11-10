@@ -194,7 +194,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetCarInformation([FromBody] ApiFilters apiFilters)
         {
-            var carInformationAsync = await _costService.GetCarInformationAsync( apiFilters.BelongingBusinessIdArray, apiFilters.CostType, apiFilters.Id);
+            var carInformationAsync = await _costService.GetCarInformationAsync( apiFilters.CostType, apiFilters.Id);
 
             return Json(carInformationAsync);
         }
@@ -234,6 +234,19 @@ namespace JC.Core.Web.Controllers.Api.Cost
         public async Task<IActionResult> GetExpireCarInformationWithinThisCustomerUnit([FromBody] ApiFilters apiFilters)
         {
             var carInformationWithinThisMonth = await _costService.GetExpireCarInformationWithinThisCustomerAsync(apiFilters.DateStr, apiFilters.CostType, apiFilters.CostomerUnit);
+
+            return Json(carInformationWithinThisMonth);
+        }
+
+        /// <summary>
+        /// 获取近三月安装未回款车辆信息
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarInformationWithinThreeMonths([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationWithinThisMonth = await _costService.GetCarInformationWithinThreeMonthsAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CarNum);
 
             return Json(carInformationWithinThisMonth);
         }

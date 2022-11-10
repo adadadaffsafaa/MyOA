@@ -15,7 +15,7 @@ namespace JC.Core.Interfaces.Api.Cost
         Task<decimal> GetLastThreeMonthsInstallUnCollectedAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
-        /// 获取选定月份近三月的安装未回款
+        /// 获取选定月份近三月的安装未回款车辆总数
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
@@ -107,16 +107,15 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="belongingBusinessIdArray"></param>
         /// <param name="costType"></param>
         /// <returns></returns>
-        List<AppCarCostInformationDto> GetCarInformationInThisMonth(string dateStr, string[] belongingBusinessIdArray, string costType, string carNum);
+        Task<List<AppCarCostInformationDto>> GetCarInformationInThisMonth(string dateStr, string[] belongingBusinessIdArray, string costType, string carNum);
 
         /// <summary>
         /// 根据传入ID和费用类型获取车辆信息
         /// </summary>
-        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="costType">费用类型</param>
         /// <param name="id">主键</param>
         /// <returns></returns>
-        Task<AppCarCostInformationDto> GetCarInformationAsync(string[] belongingBusinessIdArray, string costType, string id);
+        Task<AppCarCostInformationDto> GetCarInformationAsync(string costType, string id);
 
         /// <summary>
         /// 获取该业务员名下该月的服务费超期或安装未回款车辆信息，根据客户显示
@@ -144,5 +143,14 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="costomerUnit">客户单位</param>
         /// <returns></returns>
         Task<List<AppCarCostInformationDto>> GetExpireCarInformationWithinThisCustomerAsync(string dateStr, string costType, string costomerUnit);
+
+        /// <summary>
+        /// 获取近三月安装未回款车辆信息
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="carNum">车牌号</param>
+        /// <returns></returns>
+        Task<List<AppCarCostInformationDto>> GetCarInformationWithinThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray, string carNum);
     }
 }
