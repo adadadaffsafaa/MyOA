@@ -1014,5 +1014,59 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             return appCarCostInformationList;
         }
+
+        /// <summary>
+        /// 获取选定日期服务费差三个月到期的车辆信息，根据客户显示
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="costomerUnit">单位名称</param>
+        /// <returns></returns>
+        public async Task<List<AppCarCostInformationDto>> GetExpireServiceFeeCarInformationThreeMonthsByCustomerAsync(string dateStr, string[] belongingBusinessIdArray, string costomerUnit)
+        {
+            var selectTimes = DateTime.Parse(dateStr).AddMonths(1);
+
+            var endTime = selectTimes.AddMonths(3);
+
+            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+
+            var basicInformationEntities = _context.BasicInformation.Where(x => x.NextTimePayDate >= selectTimes && x.NextTimePayDate < endTime && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+
+            if (!string.IsNullOrEmpty(costomerUnit))
+            {
+                basicInformationEntities = basicInformationEntities.Where(x => x.CostomerUnit == costomerUnit);
+            }
+
+            var basicInformationList = await basicInformationEntities.ToListAsync();
+
+            var basicInformation = basicInformationList.GroupBy(x => x.CostomerUnit).Select(x => x.First());
+
+            foreach (var item in basicInformation)
+            {
+                if (item.NextTimePayDate == null)
+                {
+                    var FirstExpireTime = basicInformationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
+
+                    item.NextTimePayDate = FirstExpireTime.Select(x => x.NextTimePayDate).FirstOrDefault();
+                }
+
+                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+
+                var carCount = basicInformationList.Where(x => x.CostomerUnit == item.CostomerUnit).Count().ToString();
+
+                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
+                {
+                    Id = item.Id,
+                    CarNum = item.CarNum,
+                    CostomerUnit = item.CostomerUnit,
+                    InstallDate = installDate,
+                    CarCount = carCount,
+                };
+
+                appCarCostInformationList.Add(appCarCostInformationDto);
+            }
+
+            return appCarCostInformationList;
+        }
     }
 }
