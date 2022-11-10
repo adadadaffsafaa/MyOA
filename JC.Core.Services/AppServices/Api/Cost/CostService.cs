@@ -691,5 +691,45 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             return appCarCostInformationList;
         }
+
+        /// <summary>
+        /// 获取超三月安装未回款车辆信息
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="carNum">车牌号</param>
+        /// <returns></returns>
+        public async Task<List<AppCarCostInformationDto>> GetCarInformationMoreThanThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray, string carNum)
+        {
+            var selectTimes = DateTime.Parse(dateStr).AddMonths(-3);
+
+            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+
+            var installAccountEntities = _context.InstallAccount.Where(x => x.InstallDate < selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+
+            if (!string.IsNullOrEmpty(carNum))
+            {
+                installAccountEntities = installAccountEntities.Where(x => x.CarNum == carNum);
+            }
+
+            var installAccountList = await installAccountEntities.ToListAsync();
+
+            foreach (var item in installAccountList)
+            {
+                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+
+                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
+                {
+                    Id = item.Id,
+                    CarNum = item.CarNum,
+                    CostomerUnit = item.CostomerUnit,
+                    InstallDate = installDate,
+                };
+
+                appCarCostInformationList.Add(appCarCostInformationDto);
+            }
+
+            return appCarCostInformationList;
+        }
     }
 }

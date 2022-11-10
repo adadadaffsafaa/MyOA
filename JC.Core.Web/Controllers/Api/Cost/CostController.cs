@@ -250,5 +250,18 @@ namespace JC.Core.Web.Controllers.Api.Cost
 
             return Json(carInformationWithinThisMonth);
         }
+
+        /// <summary>
+        /// 获取超三月安装未回款车辆信息
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarInformationMoreThanThreeMonths([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationWithinThisMonth = await _costService.GetCarInformationMoreThanThreeMonthsAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CarNum);
+
+            return Json(carInformationWithinThisMonth);
+        }
     }
 }
