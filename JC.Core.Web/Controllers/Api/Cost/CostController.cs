@@ -367,5 +367,31 @@ namespace JC.Core.Web.Controllers.Api.Cost
 
             return Json(carInformationWithinThisMonth);
         }
+
+        /// <summary>
+        /// 根据传入ID获取该安装未回款的车辆明细--近三月安装未回款车辆
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarDetailWithinThreeMonths([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationWithinThisMonth = await _costService.GetExpireInstallFeeCarDetailAsync(apiFilters.Id);
+
+            return Json(carInformationWithinThisMonth);
+        }
+
+        /// <summary>
+        /// 根据传入ID获取该安装未回款的车辆明细--超三月安装未回款车辆
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarDetailThreeMonthsAgo([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationWithinThisMonth = await _costService.GetExpireInstallFeeCarDetailAsync(apiFilters.Id);
+
+            return Json(carInformationWithinThisMonth);
+        }
     }
 }
