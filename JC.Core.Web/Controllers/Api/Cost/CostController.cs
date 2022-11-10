@@ -289,5 +289,18 @@ namespace JC.Core.Web.Controllers.Api.Cost
 
             return Json(carInformationWithinThisMonth);
         }
+
+        /// <summary>
+        /// 获取服务费已超期的车辆信息
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetExpireCarInformation([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationWithinThisMonth = await _costService.GetExpireCarInformationAsync(apiFilters.BelongingBusinessIdArray, apiFilters.CarNum);
+
+            return Json(carInformationWithinThisMonth);
+        }
     }
 }
