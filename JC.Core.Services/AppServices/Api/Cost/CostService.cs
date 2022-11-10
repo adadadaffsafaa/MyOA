@@ -1158,5 +1158,43 @@ namespace JC.Core.Services.AppServices.Api.Cost
             }
             return appCarCostInformationDto;
         }
+
+        /// <summary>
+        /// 根据传入ID获取该服务费超期的车辆明细
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        public async Task<AppCarCostInformationDto> GetExpireServiceFeeCarDetailAsync(string id)
+        {
+            var appCarCostInformationDto = new AppCarCostInformationDto();
+
+            var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => x.Id == id);
+
+            if (basicInformation != null)
+            {
+                appCarCostInformationDto.CarNum = basicInformation.CarNum;
+                appCarCostInformationDto.CostomerUnit = basicInformation.CostomerUnit;
+                appCarCostInformationDto.CarType = basicInformation.CarType;
+                appCarCostInformationDto.InstallationMode = basicInformation.InstallationMode;
+                appCarCostInformationDto.CostomerType = basicInformation.CostomerType;
+                appCarCostInformationDto.SimId = basicInformation.SimID;
+                appCarCostInformationDto.TerminalID = basicInformation.TerminalID;
+                appCarCostInformationDto.MotorCade = basicInformation.MotorCade;
+                appCarCostInformationDto.InstallDate = Convert.ToDateTime(basicInformation.InstallDate).ToString("yyyy-MM-dd");
+                appCarCostInformationDto.Business = basicInformation.Business;
+                appCarCostInformationDto.EntryBusiness = basicInformation.EntryBusiness;
+                appCarCostInformationDto.BelongingBusiness = basicInformation.BelongingBusiness;
+                appCarCostInformationDto.FirstSigner = basicInformation.FirstSigner;
+                appCarCostInformationDto.FirstSigningTime = Convert.ToDateTime(basicInformation.FirstSigningTime).ToString("yyyy-MM-dd");
+                appCarCostInformationDto.ServiceFee = basicInformation.ServiceFee.ToString();
+                appCarCostInformationDto.ServiceFeeUnit = basicInformation.ServiceFeeUnit;
+                appCarCostInformationDto.InstallFee = basicInformation.InstallFee.ToString();
+                appCarCostInformationDto.ReceivedAmount = "0";
+                appCarCostInformationDto.NotReceivedAmount = basicInformation.ServiceFee.ToString();
+                appCarCostInformationDto.NextTimePayDate = Convert.ToDateTime(basicInformation.NextTimePayDate).ToString("yyyy-MM-dd");
+                appCarCostInformationDto.ContactMode = basicInformation.ContactMode;
+            }
+            return appCarCostInformationDto;
+        }
     }
 }

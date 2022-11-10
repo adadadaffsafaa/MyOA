@@ -393,5 +393,44 @@ namespace JC.Core.Web.Controllers.Api.Cost
 
             return Json(carInformationWithinThisMonth);
         }
+
+        /// <summary>
+        /// 根据传入ID获取该服务费超期的车辆明细--选定日期该月服务费超期车辆
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetExpireServiceFeeCarDetailThisMonth([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationWithinThisMonth = await _costService.GetExpireServiceFeeCarDetailAsync(apiFilters.Id);
+
+            return Json(carInformationWithinThisMonth);
+        }
+
+        /// <summary>
+        /// 根据传入ID获取该服务费超期的车辆明细--选定日期近三月服务费超期车辆
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetExpireServiceFeeCarDetailThreeMonths([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationWithinThisMonth = await _costService.GetExpireServiceFeeCarDetailAsync(apiFilters.Id);
+
+            return Json(carInformationWithinThisMonth);
+        }
+
+        /// <summary>
+        /// 根据传入ID获取该服务费超期的车辆明细--当前时间服务费超期车辆
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetExpireCarDetail([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationWithinThisMonth = await _costService.GetExpireServiceFeeCarDetailAsync(apiFilters.Id);
+
+            return Json(carInformationWithinThisMonth);
+        }
     }
 }
