@@ -146,5 +146,17 @@ namespace JC.Core.Models
 		/// </summary>
 		[Display(Name = "车辆数")]
 		public string CarCount { get; set; }
+
+		/// <summary>
+		/// 服务费超期车辆数
+		/// </summary>
+		[Display(Name = "服务费车辆数")]
+		public string ExpireServiceFeeCarCount { get; set; }
+
+		/// <summary>
+		/// 新装未回款车辆数
+		/// </summary>
+		[Display(Name = "车辆数")]
+		public string ExpireInstallFeeCarCount { get; set; }
 	}
 }
