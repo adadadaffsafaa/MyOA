@@ -9,10 +9,7 @@ using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Finance
@@ -51,9 +48,11 @@ namespace JC.Core.Web.Controllers.Finance
             var auditRight = _userService.HasRightAsync(userid, "/IndustryCustomerRecordedAudit/Audit").Result;
             var cancelAuditRight = _userService.HasRightAsync(userid, "/IndustryCustomerRecordedAudit/CancelAudit").Result;
             var bouncedRight = _userService.HasRightAsync(userid, "/IndustryCustomerRecordedAudit/Bounced").Result;
+            var exportRight = _userService.HasRightAsync(userid, "/IndustryCustomerRecordedAudit/ExportExcel").Result;
             @ViewBag.AuditRight = auditRight;
             @ViewBag.CancelAuditRight = cancelAuditRight;
             @ViewBag.BouncedRight = bouncedRight;
+            @ViewBag.ExportRight = exportRight;
             return View();
         }
 
@@ -65,8 +64,7 @@ namespace JC.Core.Web.Controllers.Finance
         public IActionResult InstallPaymentPage(RecordEntryDto dto)
         {
             var userid = User.Identity.GetLoginUserId();
-            var Entry = _userService.HasRightAsync(userid, "/InstallPayment/Entry").Result;
-            @ViewBag.Entry = Entry;
+            var entry = _userService.HasRightAsync(userid, "/InstallPayment/Entry").Result;
             var selectRight = _userService.HasRightAsync(userid, "/InstallPayment/Select").Result;
             var editRight = _userService.HasRightAsync(userid, "/InstallPayment/Edit").Result;
             var checkRight = _userService.HasRightAsync(userid, "/InstallPayment/Check").Result;
@@ -77,6 +75,7 @@ namespace JC.Core.Web.Controllers.Finance
             var deleteRight = _userService.HasRightAsync(userid, "/InstallPayment/Delete").Result;
             var batchEdit = _userService.HasRightAsync(userid, "/InstallPayment/BatchEdit").Result;
             var batchMarketFee = _userService.HasRightAsync(userid, "/InstallPayment/BatchMarketFee").Result;
+            @ViewBag.Entry = entry;
             @ViewBag.SelectRight = selectRight;
             @ViewBag.EditRight = editRight;
             @ViewBag.CheckRight = checkRight;
@@ -128,11 +127,7 @@ namespace JC.Core.Web.Controllers.Finance
         [Description("行业客户入账审核-搜索页面")]
         public async Task<IActionResult> GetListWithPager(IndustryCustomerRecordedFilters filters)
         {
-            //获取到所属业务员组id
-            BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = await InitFilters().ConfigureAwait(false);
-
-            //将获取到所属业务员组id赋值给所属业务员数组
-            filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
+            await InitFilters(filters).ConfigureAwait(false);
 
             var result = await _industryCustomerRecordedAuditService.SearchAsync(filters).ConfigureAwait(false);
 
@@ -195,30 +190,15 @@ namespace JC.Core.Web.Controllers.Finance
         }
 
         /// <summary>
-        /// 查询当前登录业务员的所属业务员组id
-        /// </summary>
-        /// <returns></returns>
-        private async Task<BelongingBusinessIdArrayFilters> InitFilters()
-        {
-            string userId = User.Identity.GetLoginUserId();
-
-            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
-
-            string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
-
-            BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = await FiltersClassAssignment.SetBelongingBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
-            return belongingbusinessIdArrayFilters;
-        }
-
-        /// <summary>
         /// 导出excel
         /// </summary>
-        /// <param name="filters"></param>
+        /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        //[IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
-        public async Task<IActionResult> ImportExcel(IndustryCustomerRecordedFilters filters)
+        public async Task<IActionResult> ExportExcel(IndustryCustomerRecordedFilters filters)
         {
-            var data = await _industryCustomerRecordedAuditService.ImportExcel(filters);
+            await InitFilters(filters).ConfigureAwait(false);
+
+            var data = await _industryCustomerRecordedAuditService.ExportExcel(filters);
 
             //往财务导出记录表添加记录
             FinanceExportRecordAddDto dto = new()
@@ -232,5 +212,24 @@ namespace JC.Core.Web.Controllers.Finance
             return Json(data);
         }
 
+        /// <summary>
+        /// 查询当前登录业务员的所属业务员组id集合
+        /// </summary>
+        /// <param name="filters">行业客户记录过滤类</param>
+        /// <returns></returns>
+        private async Task<BelongingBusinessIdArrayFilters> InitFilters(IndustryCustomerRecordedFilters filters)
+        {
+            string userId = User.Identity.GetLoginUserId();
+
+            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
+
+            string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
+
+            BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = await FiltersClassAssignment.SetBelongingBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
+            if (null != belongingbusinessIdArrayFilters)
+                filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
+
+            return belongingbusinessIdArrayFilters;
+        }
     }
 }

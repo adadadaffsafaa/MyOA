@@ -314,112 +314,6 @@ namespace JC.Core.Services.AppServices.Finance
         }
 
         /// <summary>
-        /// 导出excel
-        /// </summary>
-        /// <param name="filter">查询条件</param>
-        public async Task<bool> ImportExcel(IndustryCustomerRecordedFilters filters)
-        {
-            int count = 0;
-
-            var queryIndustryCustomerMessage = QueryFilterData(filters);
-
-            //对基础资料数据根据客户分组，得到每个客户下的车辆总数
-            var queryCarCount = from b in queryIndustryCustomerMessage
-                                group b by new { b.IndustryCustomerAccountId } into grp
-                                select new
-                                {
-                                    EntryMoney = grp.Sum(x => x.Money),
-                                    grp.Key.IndustryCustomerAccountId,
-                                    CarCount = grp.Count(),
-                                };
-            var query = await (from m in queryIndustryCustomerMessage.OrderBy(x => x.FirstSigningTime)
-                         join c in queryCarCount on m.IndustryCustomerAccountId equals c.IndustryCustomerAccountId
-                         select new
-                         {
-                             m.Id,
-                             m.CostomerUnit,
-                             m.FeeType,
-                             c.EntryMoney,
-                             m.EntryType,
-                             m.EntryTime,
-                             m.EntryBusiness,
-                             m.EntryAuditState,
-                             m.EntryAuditStateRemarks,
-                             m.CostomerType,
-                             m.IndustryCustomerAccountId,
-                             m.CreateDateTime,
-                             m.DetailAuditState,
-                             c.CarCount,
-                         }).ToListAsync();
-
-            var queryGroup = query.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
-
-            var queryData = queryGroup.Select(x => new IndustryCustomerMessageDto
-            {
-                Id = x.Id,
-                CostomerUnit = x.CostomerUnit,
-                FeeType = x.FeeType,
-                CostomerType = x.CostomerType,
-                EntryMoney = x.EntryMoney,
-                EntryType = x.EntryType,
-                EntryTime = x.EntryTime,
-                EntryBusiness = x.EntryBusiness,
-                EntryAuditState = x.EntryAuditState,
-                EntryAuditStateRemarks = x.EntryAuditStateRemarks,
-                CarCount = x.CarCount,
-                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
-                CreateDateTime = x.CreateDateTime,
-                DetailAuditState = x.DetailAuditState,
-            }).ToList();
-
-            //添加Excel列头
-            DataTable dt = new();
-            dt.Columns.Add("客户单位", typeof(string));
-            dt.Columns.Add("审核状态", typeof(string));
-            dt.Columns.Add("客户类型", typeof(string));
-            dt.Columns.Add("回款类型", typeof(string));
-            dt.Columns.Add("入账车辆总数", typeof(string));
-            dt.Columns.Add("入账总金额", typeof(string));
-            dt.Columns.Add("入账业务员", typeof(string));
-            dt.Columns.Add("入账时间", typeof(string));
-            dt.Columns.Add("入账方式", typeof(string));
-            dt.Columns.Add("审核状态备注", typeof(string));
-
-            foreach (IndustryCustomerMessageDto ve in queryData)
-            {
-                //添加Excel值
-                DataRow row = dt.NewRow();
-                row["客户单位"] = ve.CostomerUnit;
-                row["审核状态"] = ve.DetailAuditState;
-                row["客户类型"] = ve.CostomerType;
-                row["回款类型"] = ve.FeeType;
-                row["入账车辆总数"] = ve.CarCount;
-                row["入账总金额"] = ve.EntryMoney;
-                row["入账业务员"] = ve.EntryBusiness;
-                row["入账时间"] = ve.EntryTime == null ? "" : Convert.ToDateTime(ve.EntryTime).ToString("yyyy-MM-dd");
-                row["入账方式"] = ve.EntryType;
-                row["审核状态备注"] = ve.EntryAuditStateRemarks;
-
-                dt.Rows.Add(row);
-            }
-            //IO文件流
-            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "财务基础资料.xls";
-            //引用样式
-            ExcelHelper eh = new(path);
-            var sheetname = "行业客户入账审核表";//title
-            count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
-
-            if (count == 0 || count == -1)
-            {
-                return false;
-            }
-            else
-            {
-                return true;
-            }
-        }
-
-        /// <summary>
         /// 行业客户入账分页搜索
         /// </summary>
         /// <param name="filters">查询参数</param>
@@ -437,6 +331,7 @@ namespace JC.Core.Services.AppServices.Finance
                                      grp.Key.IndustryCustomerAccountId,
                                      CarCount = grp.Count(),
                                  };
+
             var query = await (from m in queryIndustryCustomerMessage.OrderBy(x => x.FirstSigningTime)
                                join c in queryCarCount on m.IndustryCustomerAccountId equals c.IndustryCustomerAccountId
                                select new
@@ -486,9 +381,110 @@ namespace JC.Core.Services.AppServices.Finance
         }
 
         /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        public async Task<bool> ExportExcel(IndustryCustomerRecordedFilters filters)
+        {
+            int count = 0;
+
+            var queryIndustryCustomerMessage = QueryFilterData(filters);
+
+            //对基础资料数据根据客户分组，得到每个客户下的车辆总数
+            var queryCarCount = from b in queryIndustryCustomerMessage
+                                group b by new { b.IndustryCustomerAccountId } into grp
+                                select new
+                                {
+                                    EntryMoney = grp.Sum(x => x.Money),
+                                    grp.Key.IndustryCustomerAccountId,
+                                    CarCount = grp.Count(),
+                                };
+
+            var query = await (from m in queryIndustryCustomerMessage.OrderBy(x => x.FirstSigningTime)
+                               join c in queryCarCount on m.IndustryCustomerAccountId equals c.IndustryCustomerAccountId
+                               select new
+                               {
+                                   m.Id,
+                                   m.CostomerUnit,
+                                   m.FeeType,
+                                   c.EntryMoney,
+                                   m.EntryType,
+                                   m.EntryTime,
+                                   m.EntryBusiness,
+                                   m.EntryAuditState,
+                                   m.EntryAuditStateRemarks,
+                                   m.CostomerType,
+                                   m.IndustryCustomerAccountId,
+                                   m.CreateDateTime,
+                                   m.DetailAuditState,
+                                   c.CarCount,
+                               }).ToListAsync();
+
+            var queryGroup = query.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
+
+            var queryData = queryGroup.Select(x => new IndustryCustomerMessageDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                FeeType = x.FeeType,
+                CostomerType = x.CostomerType,
+                EntryMoney = x.EntryMoney,
+                EntryType = x.EntryType,
+                EntryTime = x.EntryTime,
+                EntryBusiness = x.EntryBusiness,
+                EntryAuditState = x.EntryAuditState,
+                EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                CarCount = x.CarCount,
+                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
+                CreateDateTime = x.CreateDateTime,
+                DetailAuditState = x.DetailAuditState,
+            }).ToList();
+
+            DataTable dt = new();
+            dt.Columns.Add("客户全称", typeof(string));
+            dt.Columns.Add("客户类型", typeof(string));
+            dt.Columns.Add("回款类型", typeof(string));
+            dt.Columns.Add("入账车辆总数", typeof(string));
+            dt.Columns.Add("入账总金额（元）", typeof(string));
+            dt.Columns.Add("入账业务员", typeof(string));
+            dt.Columns.Add("入账时间", typeof(string));
+            dt.Columns.Add("入账方式", typeof(string));
+            dt.Columns.Add("审核状态备注", typeof(string));
+
+            foreach (IndustryCustomerMessageDto ve in queryData)
+            {
+                DataRow row = dt.NewRow();
+                row["客户全称"] = ve.CostomerUnit;
+                row["客户类型"] = ve.CostomerType;
+                row["回款类型"] = ve.FeeType;
+                row["入账车辆总数"] = ve.CarCount;
+                row["入账总金额（元）"] = ve.EntryMoney;
+                row["入账业务员"] = ve.EntryBusiness;
+                row["入账时间"] = ve.EntryTime == null ? "" : Convert.ToDateTime(ve.EntryTime).ToString("yyyy-MM-dd");
+                row["入账方式"] = ve.EntryType;
+                row["审核状态备注"] = ve.EntryAuditStateRemarks;
+
+                dt.Rows.Add(row);
+            }
+            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "行业客户入账审核.xls";
+            ExcelHelper eh = new(path);
+            var sheetname = "行业客户入账审核表";
+            count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
+
+            if (count == 0 || count == -1)
+            {
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
+
+        /// <summary>
         /// 查询过滤
         /// </summary>
-        /// <param name="filters"></param>
+        /// <param name="filters">查询条件</param>
         /// <returns></returns>
         private IQueryable<IndustryCustomerMessageEntity> QueryFilterData(IndustryCustomerRecordedFilters filters)
         {

@@ -1,11 +1,10 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JC.Core.Models.Filters.Customer
 {
+    /// <summary>
+    /// 行业客户记录过滤类
+    /// </summary>
     public class IndustryCustomerRecordedFilters : BaseFilter
     {
         /// <summary>

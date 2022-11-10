@@ -1,6 +1,7 @@
 ﻿var auditRight = $("#AuditRight").val();
 var cancelAuditRight = $("#CancelAuditRight").val();
 var bouncedRight = $("#BouncedRight").val();
+var exportRight = $("#ExportRight").val();
 
 $('#CostomerUnit').select2({
     placeholder: "",
@@ -37,6 +38,7 @@ $("#CostomerType").on("change", function (e) {
         $("#CostomerTypeName").val("");
     }
 });
+
 function searchData() {
     var json = filterJson();
     XPage.Search(json);
@@ -64,7 +66,6 @@ function bouncedModel(id) {
             $("#table_list").trigger("reloadGrid");
         },
     });
-    
 }
 
 //审核操作
@@ -167,33 +168,27 @@ function cancelAuditModel(id,costomerUnit) {
             });
         }
         )
-    }else {
-    parent.layer.alert("没有操作权限")
-     }
+    } else {
+        parent.layer.alert("没有操作权限")
+    }
 }
 
-function Exprot() { //导出
-    //debugger;
-    var ImportExcel = $("#ImportExcel").val();
-    var filters = new Object();
-    filters.CostomerUnit = $("#CostomerUnit").val();
-    filters.CostomerType = $("#CostomerType").val();
-    filters.DetailAuditState = $("#DetailAuditState").val();
+function Exprot() {
+    var exportRight = $("#ExportRight").val();
+    var json = filterJson();
 
-    if (!common.isEmpty(filters.Field) && !common.isEmpty(filters.Separator) && !common.isEmpty(filters.Content)) {
-        filters.CheckStatus = $("#BatchCheckStatus").val();
-    }
+    if (exportRight == "'True'") {
         var o = jQuery("#table_list");
         var rowNum = o.jqGrid('getRowData'); //获取列表行数量
         if (rowNum.length > 0) {
             $('#loading').show();
             layer.msg("正在导出...");
             $.ajax({
-                url: '/IndustryCustomerRecordedAudit/ImportExcel',
-                data: filters,
+                url: '/IndustryCustomerRecordedAudit/ExportExcel',
+                data: json,
                 success: function (data) {
                     if (data) {
-                        window.location.href = "/UploadFile/财务基础资料.xls";//数据的文件路径
+                        window.location.href = "/UploadFile/行业客户入账审核.xls";//数据的文件路径
                         $('#loading').hide();
                     }
                 }
@@ -201,6 +196,9 @@ function Exprot() { //导出
         } else {
             alert("无数据，无法导出！");
         }
+    } else {
+        layer.msg("没有导出权限，请联系管理员...");
+    }
 }
 
 $(document).ready(function () {
@@ -215,8 +213,8 @@ $(document).ready(function () {
         url: '/IndustryCustomerRecordedAudit/GetListWithPager',
         colNames: ['金额审核', '明细审核', '客户全称', '客户类型','回款类型', '入账车辆总数', '入账总金额（元）', '入账业务员','入账时间','入账方式', "审核状态备注", '行业入账ID'],
         colModel: [
-            { name: 'All', index: 'All', width: 200, frozen: false, sortable: false },
-            { name: 'detailAuditState', index: 'detailAuditState', width: 130, hidden: common.fieldVisible('AuditState') },
+            { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
+            { name: 'detailAuditState', index: 'detailAuditState', width: 130, hidden: common.fieldVisible('DetailAuditState') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 300, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'costomerType', index: 'costomerType', width: 300, hidden: common.fieldVisible('CostomerType') },
             { name: 'feeType', index: 'feeType', width: 100, hidden: common.fieldVisible('FeeType') },
@@ -232,7 +230,7 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('EntryTime')
             },
             { name: 'entryType', index: 'entryType', width: 100, hidden: common.fieldVisible('EntryType') },
-            { name: 'auditStateRemarks', index: 'auditStateRemarks', width: 300, hidden: common.fieldVisible('AuditStateRemarks') },
+            { name: 'entryAuditStateRemarks', index: 'entryAuditStateRemarks', width: 300, hidden: common.fieldVisible('EntryAuditStateRemarks') },
             { name: 'industryCustomerAccountId', index: 'industryCustomerAccountId', width: 180, hidden: true },
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
@@ -242,37 +240,35 @@ $(document).ready(function () {
                 var id = ids.split("|");
                 var detailAuditState = allRowsInGrid[i].detailAuditState;
                 var costomerUnit = allRowsInGrid[i].costomerUnit;
-                var all = "";
+                var auditAction = "";
                 var auditStates = "";
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
                 //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
                 jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
 
-                all += "<div style='text-align: center;'>"
-                auditStates += "<div style='text-align: center;'>"
+                auditAction += "<div style='text-align: center;'>";
+                auditStates += "<div style='text-align: center;'>";
 
-                if (detailAuditState == "金额未审核") {
-                    all += "<a onclick=\"auditModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7; margin-left:7px'>审核</a>";
-                    all += "<a onclick=\"bouncedModel('" + id + "')\" style='color:#ed5565;margin-left:15px'>退回</a>";
-                }
-                else {
-                    all += "<a onclick=\"cancelAuditModel('" + id + "','" + costomerUnit + "')\" style='color:#ed5565;margin-left:15px'>取消审核</a>";
-                }
                 if (detailAuditState == "已审核") {
+                    auditAction += "<a onclick=\"cancelAuditModel('" + id + "','" + costomerUnit + "')\" style='color:#ed5565;margin-left:15px'>取消审核</a>";
                     auditStates += "<a onclick=\"selectModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7;margin-left:15px'>已审核</a>";
                 } else if (detailAuditState == "部分未审核") {
+                    auditAction += "<a onclick=\"cancelAuditModel('" + id + "','" + costomerUnit + "')\" style='color:#ed5565;margin-left:15px'>取消审核</a>";
                     auditStates += "<a onclick=\"selectModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7;margin-left:15px'>部分未审核</a>";
                 } else if (detailAuditState == "未审核") {
+                    auditAction += "<a onclick=\"cancelAuditModel('" + id + "','" + costomerUnit + "')\" style='color:#ed5565;margin-left:15px'>取消审核</a>";
                     auditStates += "<a onclick=\"selectModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7;margin-left:15px'>未审核</a>";
                 } else if (detailAuditState == "金额未审核") {
+                    auditAction += "<a onclick=\"auditModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7; margin-left:7px'>审核</a>";
+                    auditAction += "<a onclick=\"bouncedModel('" + id + "')\" style='color:#ed5565;margin-left:15px'>退回</a>";
                     auditStates += "<div style='margin-left:15px'>金额未审核</div>";
                 }
                 
-                all += "</div>"
-                auditStates += "</div>"
+                auditAction += "</div>";
+                auditStates += "</div>";
 
-                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { All: all });
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { auditAction: auditAction });
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { detailAuditState: auditStates });
             }
         },

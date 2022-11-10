@@ -172,18 +172,6 @@ namespace JC.Core.Models.Customer
         public String BusinessContacts { get; set; }
 
         /// <summary>
-        /// 审核状态备注
-        /// </summary>
-        [Display(Name = "审核状态备注")]
-        public String AuditStateRemarks { get; set; }
-
-        /// <summary>
-        /// 审核状态
-        /// </summary>
-        [Display(Name = "审核状态")]
-        public String AuditState { get; set; }
-
-        /// <summary>
         /// 入账审核状态
         /// </summary>
         [Display(Name = "入账审核状态")]

@@ -1,10 +1,6 @@
 ﻿using JC.Core.Infrastructure;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Customer;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.Finance
@@ -54,8 +50,8 @@ namespace JC.Core.Interfaces.Finance
         /// <summary>
         /// 导出excel
         /// </summary>
-        /// <param name="filters"></param>
+        /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        Task<bool> ImportExcel(IndustryCustomerRecordedFilters filters);
+        Task<bool> ExportExcel(IndustryCustomerRecordedFilters filters);
     }
 }
