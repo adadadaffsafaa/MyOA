@@ -1330,5 +1330,40 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             return appCarCostInformationList;
         }
+
+        /// <summary>
+        /// 获取客户名下该月服务费到期的车辆明细
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="costomerUnit">单位名称</param>
+        /// <returns></returns>
+        public async Task<List<AppCarCostInformationDto>> GetExpireTotalServiceFreeCurrentMothsByCustomerAsync(string dateStr, string costomerUnit)
+        {
+            var selectTimes = DateTime.Parse(dateStr);
+
+            var nextMonth = selectTimes.AddMonths(1);
+
+            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+
+            var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate >= selectTimes && x.NextTimePayDate < nextMonth && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit).ToListAsync();
+
+            foreach (var item in basicInformationList)
+            {
+                var nextTimePayDate = Convert.ToDateTime(item.NextTimePayDate).ToString("yyyy-MM-dd");
+
+                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
+                {
+                    Id = item.Id,
+                    CostomerUnit = item.CostomerUnit,
+                    CarNum = item.CarNum,
+                    NextTimePayDate = nextTimePayDate,
+                    ServiceFee = item.ServiceFee.ToString(),
+                };
+
+                appCarCostInformationList.Add(appCarCostInformationDto);
+            }
+
+            return appCarCostInformationList;
+        }
     }
 }
