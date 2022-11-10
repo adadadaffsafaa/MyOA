@@ -269,8 +269,9 @@ namespace JC.Core.Services.AppServices
                 var entities = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToList();
                 if (null != entities && entities.Count > 0)
                 {
-                    var serviceFeeRecordsEntity = _context.ServiceFeeRecords.Where(x => !x.IsDeleted);
-                    var industryCustomerMessageEntity = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted);
+                    var basicInformationIds = entities.Select(x => x.BasicInformationId);
+                    var industryCustomerAccountIds = entities.Select(x => x.IndustryCustomerAccountId);
+                    var basicInformationList = _context.BasicInformation.Where(u => !u.IsDeleted && basicInformationIds.Contains(u.Id)).ToList();
                     foreach (var entity in entities)
                     {
                         entity.CheckStatus = "已审核";
@@ -314,18 +315,25 @@ namespace JC.Core.Services.AppServices
                             basicInformationEntity.LastPayDate = entity.EntryDate;
                         }
 
-                        if (entity.IndustryCustomerAccountId != null)
+                        await _commissionService.AddCommissionOnServiceFeeRecords(entity);
+                    }
+
+                    var serviceFeeRecordsList = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && industryCustomerAccountIds.Contains(x.IndustryCustomerAccountId)).ToList();
+                    var industryCustomerMessageList = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && industryCustomerAccountIds.Contains(x.IndustryCustomerAccountId)).ToList();
+                    foreach (var industryCustomerAccountId in industryCustomerAccountIds)
+                    {
+                        if (!string.IsNullOrWhiteSpace(industryCustomerAccountId))
                         {
-                            var queryServiceFeeRecords = serviceFeeRecordsEntity.Where(x => x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                            var industryCustomerMessage = industryCustomerMessageEntity.Where(x => x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                            if (queryServiceFeeRecords.Where(x => x.CheckStatus != "已审核" && !ids.Contains(x.Id)).Count() == 0)
+                            var queryServiceFeeRecordsCount = serviceFeeRecordsList.Where(x => x.IndustryCustomerAccountId == industryCustomerAccountId && x.CheckStatus != "已审核").Count();
+                            var industryCustomerMessage = industryCustomerMessageList.Where(x => x.IndustryCustomerAccountId == industryCustomerAccountId);
+                            if (queryServiceFeeRecordsCount == 0) // 在服务费回款表数据中，该行业客户入账Id对应的都是已审核数据
                             {
                                 foreach (var item in industryCustomerMessage)
                                 {
                                     item.DetailAuditState = "已审核";
                                 }
                             }
-                            else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "未审核")
+                            else if (industryCustomerMessage.FirstOrDefault().DetailAuditState != "部分未审核") // 如果明细审核状态原本就是部分未审核，不必再更新
                             {
                                 foreach (var item in industryCustomerMessage)
                                 {
@@ -333,8 +341,6 @@ namespace JC.Core.Services.AppServices
                                 }
                             }
                         }
-
-                        await _commissionService.AddCommissionOnServiceFeeRecords(entity);
                     }
                 }
 
@@ -399,17 +405,18 @@ namespace JC.Core.Services.AppServices
                     basicInformationEntity.LastPayDate = entity.EntryDate;
                 }
 
-                if(entity.IndustryCustomerAccountId != null)
+                if (!string.IsNullOrWhiteSpace(entity.IndustryCustomerAccountId))
                 {
-                    var queryServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                    var queryServiceFeeRecordsCount = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId && x.CheckStatus != "已审核" && x.Id != entity.Id).Count();
                     var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                    if (queryServiceFeeRecords.Where(x => x.CheckStatus != "已审核" && x.Id != entity.Id).Count() == 0)
+                    if (queryServiceFeeRecordsCount == 0) // 在服务费回款表数据中，该行业客户入账Id对应的都是已审核数据
                     {
                         foreach (var item in industryCustomerMessage)
                         {
                             item.DetailAuditState = "已审核";
                         }
-                    }else if(industryCustomerMessage.FirstOrDefault().DetailAuditState == "未审核")
+                    }
+                    else if (industryCustomerMessage.FirstOrDefault().DetailAuditState != "部分未审核") // 如果明细审核状态原本就是部分未审核，不必再更新
                     {
                         foreach (var item in industryCustomerMessage)
                         {
@@ -441,6 +448,7 @@ namespace JC.Core.Services.AppServices
                 var entities = _context.ServiceFeeRecords.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToList();
                 if (null != entities && entities.Count > 0)
                 {
+                    var industryCustomerAccountIds = entities.Select(x => x.IndustryCustomerAccountId);
                     foreach (var entity in entities)
                     {
                         var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
@@ -557,18 +565,25 @@ namespace JC.Core.Services.AppServices
                         entity.UpdateTime = DateTime.Now;
                         entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
 
-                        if (entity.IndustryCustomerAccountId != null)
+                        await _commissionService.DelCommissionOnServiceFeeRecords(entity);
+                    }
+
+                    var serviceFeeRecordsList = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && industryCustomerAccountIds.Contains(x.IndustryCustomerAccountId)).ToList();
+                    var industryCustomerMessageList = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && industryCustomerAccountIds.Contains(x.IndustryCustomerAccountId)).ToList();
+                    foreach (var industryCustomerAccountId in industryCustomerAccountIds)
+                    {
+                        if (!string.IsNullOrWhiteSpace(industryCustomerAccountId))
                         {
-                            var queryServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                            var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                            if (queryServiceFeeRecords.Where(x => x.CheckStatus != "未审核" && x.Id != entity.Id).Count() == 0)
+                            var queryServiceFeeRecordsCount = serviceFeeRecordsList.Where(x => x.IndustryCustomerAccountId == industryCustomerAccountId && x.CheckStatus != "未审核").Count();
+                            var industryCustomerMessage = industryCustomerMessageList.Where(x => x.IndustryCustomerAccountId == industryCustomerAccountId);
+                            if (queryServiceFeeRecordsCount == 0) // 在服务费回款表数据中，该行业客户入账Id对应的都是未审核数据
                             {
                                 foreach (var item in industryCustomerMessage)
                                 {
                                     item.DetailAuditState = "未审核";
                                 }
                             }
-                            else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "已审核")
+                            else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "已审核") // 如果明细审核状态原本就是已审核，则更新明细审核状态为部分未审核
                             {
                                 foreach (var item in industryCustomerMessage)
                                 {
@@ -576,8 +591,6 @@ namespace JC.Core.Services.AppServices
                                 }
                             }
                         }
-
-                        await _commissionService.DelCommissionOnServiceFeeRecords(entity);
                     }
                 }
 
@@ -716,18 +729,18 @@ namespace JC.Core.Services.AppServices
                     entity.UpdateTime = DateTime.Now;
                     entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
 
-                    if (entity.IndustryCustomerAccountId != null)
+                    if (!string.IsNullOrWhiteSpace(entity.IndustryCustomerAccountId))
                     {
-                        var queryServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                        var queryServiceFeeRecordsCount = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId && x.CheckStatus != "未审核" && x.Id != entity.Id).Count();
                         var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                        if (queryServiceFeeRecords.Where(x => x.CheckStatus != "未审核" && x.Id != entity.Id).Count() == 0)
+                        if (queryServiceFeeRecordsCount == 0) // 在服务费回款表数据中，该行业客户入账Id对应的都是未审核数据
                         {
                             foreach (var item in industryCustomerMessage)
                             {
                                 item.DetailAuditState = "未审核";
                             }
                         }
-                        else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "已审核")
+                        else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "已审核") // 如果明细审核状态原本就是已审核，则更新明细审核状态为部分未审核
                         {
                             foreach (var item in industryCustomerMessage)
                             {
@@ -1326,7 +1339,12 @@ namespace JC.Core.Services.AppServices
 
         }
 
-
+        /// <summary>
+        /// 取消审核
+        /// </summary>
+        /// <param name="dto">服务费回款更新Dto</param>
+        /// <param name="updater">更新人</param>
+        /// <returns></returns>
         public async Task<bool> BackCheckAsync(ServiceFeeRecordsUpdateDto dto, string updater)
         {
             var boolFlag = false;
@@ -1347,18 +1365,18 @@ namespace JC.Core.Services.AppServices
                     entity.UpdateTime = DateTime.Now;
                     entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
 
-                    if (entity.IndustryCustomerAccountId != null)
+                    if (!string.IsNullOrWhiteSpace(entity.IndustryCustomerAccountId))
                     {
-                        var queryServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                        var queryServiceFeeRecordsCount = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId && x.CheckStatus != "未审核" && x.Id != entity.Id).Count();
                         var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                        if (queryServiceFeeRecords.Where(x => x.CheckStatus != "未审核" && x.Id != entity.Id).Count() == 0)
+                        if (queryServiceFeeRecordsCount == 0) // 在服务费回款表数据中，该行业客户入账Id对应的都是未审核数据
                         {
                             foreach (var item in industryCustomerMessage)
                             {
                                 item.DetailAuditState = "未审核";
                             }
                         }
-                        else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "已审核")
+                        else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "已审核") // 如果明细审核状态原本就是已审核，则更新明细审核状态为部分未审核
                         {
                             foreach (var item in industryCustomerMessage)
                             {
