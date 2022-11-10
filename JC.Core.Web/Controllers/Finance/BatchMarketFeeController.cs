@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Mvc;
 using JC.Core.Infrastructure.Extentions;
 using Microsoft.AspNetCore.Authorization;
 using JC.Core.Web.Filters;
-using JC.CoreInterfaces;
 using System.Linq;
 
 namespace JC.Core.Web.Finance.Controllers
@@ -20,15 +19,15 @@ namespace JC.Core.Web.Finance.Controllers
     [Authorize]
     public class BatchMarketFeeController : Controller
     {
-        private readonly IBatchMarketFeeService _batchmarketfeeService;
-        private readonly IInstallPaymentService _installpaymentService;
+        private readonly IBatchMarketFeeService _batchMarketFeeService;
+        private readonly IInstallPaymentService _installPaymentService;
         private readonly IServiceFeeRecordsService _serviceFeeRecordsService;
         private readonly IMapper _mapper;
 
-        public BatchMarketFeeController(IBatchMarketFeeService batchmarketfeeSvc, IInstallPaymentService installpaymentSvc, IServiceFeeRecordsService serviceFeeRecordsService, IMapper mapper)
+        public BatchMarketFeeController(IBatchMarketFeeService batchMarketFeeSvc, IInstallPaymentService installPaymentSvc, IServiceFeeRecordsService serviceFeeRecordsService, IMapper mapper)
         {
-            _batchmarketfeeService = batchmarketfeeSvc;
-            _installpaymentService = installpaymentSvc;
+            _batchMarketFeeService = batchMarketFeeSvc;
+            _installPaymentService = installPaymentSvc;
             _serviceFeeRecordsService = serviceFeeRecordsService;
             _mapper = mapper;
         }
@@ -71,7 +70,7 @@ namespace JC.Core.Web.Finance.Controllers
         /// <returns></returns>
         public async Task<IActionResult> Edit(string id)
         {
-            var dto = await _batchmarketfeeService.FindAsync(id).ConfigureAwait(false);
+            var dto = await _batchMarketFeeService.FindAsync(id).ConfigureAwait(false);
             var model = _mapper.Map<BatchMarketFeeDto, BatchMarketFeeUpdateDto>(dto);
             return View(model);
         }
@@ -88,7 +87,7 @@ namespace JC.Core.Web.Finance.Controllers
                         return Json("存在已审核的数据");
                     }
                 }
-                var result = await _batchmarketfeeService.BatchMarketFee(ids).ConfigureAwait(false);
+                var result = await _batchMarketFeeService.BatchMarketFee(ids).ConfigureAwait(false);
                 return Json(result);
             }
             return Json("参数有误");
@@ -99,15 +98,15 @@ namespace JC.Core.Web.Finance.Controllers
         {
             if (ids.AnyOne())
             {
-                var installpaymentList = await _installpaymentService.InstallPaymentList(ids).ConfigureAwait(false);
-                if (null != installpaymentList && installpaymentList.Count > 0)
+                var installPaymentList = await _installPaymentService.InstallPaymentList(ids).ConfigureAwait(false);
+                if (null != installPaymentList && installPaymentList.Count > 0)
                 {
-                    if (installpaymentList.Where(x => x.CheckStatus == "已审核").AnyOne())
+                    if (installPaymentList.Where(x => x.CheckStatus == "已审核").AnyOne())
                     {
                         return Json("存在已审核的数据");
                     }
                 }
-                var result = await _batchmarketfeeService.InstallBatchMarketFee(ids).ConfigureAwait(false);
+                var result = await _batchMarketFeeService.InstallBatchMarketFee(ids).ConfigureAwait(false);
                 return Json(result);
             }
             return Json("参数有误");
@@ -124,7 +123,7 @@ namespace JC.Core.Web.Finance.Controllers
             dto.Creator = User.Identity.Name;
             if (ModelState.IsValid)
             {
-                var result = await _batchmarketfeeService.BatchMarketFee(dto).ConfigureAwait(false);
+                var result = await _batchMarketFeeService.BatchMarketFee(dto).ConfigureAwait(false);
                 return Json(result);
             }
             return View(dto);
@@ -141,7 +140,7 @@ namespace JC.Core.Web.Finance.Controllers
             dto.Creator = User.Identity.Name;
             if (ModelState.IsValid)
             {
-                var result = await _batchmarketfeeService.InstallBatchMarketFee(dto).ConfigureAwait(false);
+                var result = await _batchMarketFeeService.InstallBatchMarketFee(dto).ConfigureAwait(false);
                 return Json(result);
             }
             return View(dto);
@@ -158,7 +157,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             if (ModelState.IsValid)
             {
-                var result = await _batchmarketfeeService.UpdateAsync(dto).ConfigureAwait(false);
+                var result = await _batchMarketFeeService.UpdateAsync(dto).ConfigureAwait(false);
                 if (result)
                     return RedirectToAction("Index");
             }
@@ -175,7 +174,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                result.flag = await _batchmarketfeeService.DeleteAsync(ids).ConfigureAwait(false);
+                result.flag = await _batchMarketFeeService.DeleteAsync(ids).ConfigureAwait(false);
             }
             return Json(result);
         }
@@ -188,7 +187,7 @@ namespace JC.Core.Web.Finance.Controllers
         [IgnoreRightFilter]
         public async Task<IActionResult> GetListWithPager(BatchMarketFeeFilters filters)
         {
-            var result = await _batchmarketfeeService.SearchAsync(filters).ConfigureAwait(false);
+            var result = await _batchMarketFeeService.SearchAsync(filters).ConfigureAwait(false);
             return Json(result);
         }
 
