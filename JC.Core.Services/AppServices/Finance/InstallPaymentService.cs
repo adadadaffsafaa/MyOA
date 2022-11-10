@@ -591,7 +591,7 @@ namespace JC.Core.Services.AppServices
 
                 if (!string.IsNullOrWhiteSpace(entity.IndustryCustomerAccountId))
                 {
-                    var queryInstallPaymentCount = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId && x.CheckStatus != "已审核").Count();
+                    var queryInstallPaymentCount = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId && x.CheckStatus != "已审核" && x.Id != entity.Id).Count();
                     var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
                     if (queryInstallPaymentCount == 0) // 在新装回款表数据中，该行业客户入账Id对应的都是已审核数据
                     {
@@ -707,29 +707,9 @@ namespace JC.Core.Services.AppServices
                     entity.UpdateTime = DateTime.Now;
                     entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
 
-                    //if (entity.IndustryCustomerAccountId != null)
-                    //{
-                    //    var queryInstallPayment = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                    //    var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                    //    if (queryInstallPayment.Where(x => x.CheckStatus != "未审核" && x.Id != entity.Id).Count() == 0)
-                    //    {
-                    //        foreach (var item in industryCustomerMessage)
-                    //        {
-                    //            item.DetailAuditState = "未审核";
-                    //        }
-                    //    }
-                    //    else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "已审核")
-                    //    {
-                    //        foreach (var item in industryCustomerMessage)
-                    //        {
-                    //            item.DetailAuditState = "部分未审核";
-                    //        }
-                    //    }
-                    //}
-
                     if (!string.IsNullOrWhiteSpace(entity.IndustryCustomerAccountId))
                     {
-                        var queryInstallPaymentCount = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId && x.CheckStatus != "未审核").Count();
+                        var queryInstallPaymentCount = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId && x.CheckStatus != "未审核" && x.Id != entity.Id).Count();
                         var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
                         if (queryInstallPaymentCount == 0) // 在新装回款表数据中，该行业客户入账Id对应的都是未审核数据
                         {
@@ -1066,18 +1046,18 @@ namespace JC.Core.Services.AppServices
                     entity.UpdateTime = DateTime.Now;
                     entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
 
-                    if (entity.IndustryCustomerAccountId != null)
+                    if (!string.IsNullOrWhiteSpace(entity.IndustryCustomerAccountId))
                     {
-                        var queryInstallPayment = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
+                        var queryInstallPaymentCount = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId && x.CheckStatus != "未审核" && x.Id != entity.Id).Count();
                         var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
-                        if (queryInstallPayment.Where(x => x.CheckStatus != "未审核" && x.Id != entity.Id).Count() == 0)
+                        if (queryInstallPaymentCount == 0) // 在新装回款表数据中，该行业客户入账Id对应的都是未审核数据
                         {
                             foreach (var item in industryCustomerMessage)
                             {
                                 item.DetailAuditState = "未审核";
                             }
                         }
-                        else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "已审核")
+                        else if (industryCustomerMessage.FirstOrDefault().DetailAuditState == "已审核") // 如果明细审核状态原本就是已审核，则更新明细审核状态为部分未审核
                         {
                             foreach (var item in industryCustomerMessage)
                             {
