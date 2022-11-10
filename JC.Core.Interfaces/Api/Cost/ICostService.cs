@@ -261,5 +261,13 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
         Task<List<AppCarCostInformationDto>> GetExpireServiceFeeCarDetailWithinThisCustomerAsync(string costomerUnit);
+
+        /// <summary>
+        /// 获取客户名下近三月安装费未回款的车辆明细
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="costomerUnit">单位名称</param>
+        /// <returns></returns>
+        Task<List<AppCarCostInformationDto>> GetExpireCarNumberWithinThreeMonthsByCustomerAsync(string dateStr, string costomerUnit);
     }
 }

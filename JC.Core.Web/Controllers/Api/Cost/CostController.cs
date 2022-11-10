@@ -497,5 +497,18 @@ namespace JC.Core.Web.Controllers.Api.Cost
 
             return Json(expireServiceFeeCarDetailWithinThisCustomer);
         }
+
+        /// <summary>
+        /// 获取客户名下近三月安装费未回款的车辆明细
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetExpireCarNumberWithinThreeMonthsByCustomer([FromBody] ApiFilters apiFilters)
+        {
+            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireCarNumberWithinThreeMonthsByCustomerAsync(apiFilters.DateStr, apiFilters.CostomerUnit);
+
+            return Json(expireServiceFeeCarDetailWithinThisCustomer);
+        }
     }
 }
