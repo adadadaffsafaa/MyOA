@@ -188,5 +188,14 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="carNum">车牌号</param>
         /// <returns></returns>
         Task<List<AppCarCostInformationDto>> GetExpireCarInformationAsync(string[] belongingBusinessIdArray, string carNum);
+
+        /// <summary>
+        /// 获取选定日期安装未回款近三个月到期的车辆信息，根据客户显示
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="costomerUnit">单位名称</param>
+        /// <returns></returns>
+        Task<List<AppCarCostInformationDto>> GetCarInformationWithinThreeMonthsByCustomerAsync(string dateStr, string[] belongingBusinessIdArray, string costomerUnit);
     }
 }
