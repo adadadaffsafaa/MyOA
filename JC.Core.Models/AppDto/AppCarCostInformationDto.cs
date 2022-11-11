@@ -88,6 +88,12 @@ namespace JC.Core.Models
 		public string BelongingBusiness { get; set; }
 
 		/// <summary>
+		/// 所属业务员Id
+		/// </summary>
+		[Display(Name = "所属业务员Id")]
+		public string BelongingBusinessId { get; set; }
+
+		/// <summary>
 		/// 第一签约人
 		/// </summary>
 		[Display(Name = "第一签约人")]

@@ -1,5 +1,7 @@
 ﻿using JC.Core.Data;
 using JC.Core.Data.Entity;
+using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Api.Cost;
 using JC.Core.Models;
 using Microsoft.EntityFrameworkCore;
@@ -272,23 +274,25 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray, int pageIndex, int pageSize)
         {
             var selectTimes = DateTime.Parse(dateStr);
 
             var nextMonth = selectTimes.AddMonths(1);
 
-            var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && selectTimes <= x.NextTimePayDate && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && !x.IsDeleted && x.CarType == "行业车").ToListAsync();
+            var belongingBusinessIdArr = belongingBusinessIdArray.Skip((pageIndex - 1) * pageSize).Take(pageSize);
 
-            var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate < nextMonth && x.InstallDate >= selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+            var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && selectTimes <= x.NextTimePayDate && belongingBusinessIdArr.Contains(x.BelongingBusinessId) && !x.IsDeleted && x.CarType == "行业车").ToListAsync();
 
-            var usersList = await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
+            var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate < nextMonth && x.InstallDate >= selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArr.Contains(x.BelongingBusinessId)).ToListAsync();
+
+            var usersList = await _context.Users.Where(x => belongingBusinessIdArr.Contains(x.Id)).ToListAsync();
 
             List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
 
-            foreach (var item in belongingBusinessIdArray)
+            foreach (var item in belongingBusinessIdArr)
             {
-                var serviceCount = basicInformationList.Where(x => x.BelongingBusinessId == item).ToList().GroupBy(x => x.CostomerUnit).Count().ToString();
+                var serviceCount = basicInformationList.Where(x => x.BelongingBusinessId == item).ToList().GroupBy(x => x.CostomerUnit).Select(x => x.First()).Count().ToString();
                 var belongingBusiness = usersList.FirstOrDefault(x => x.Id == item).RealName;
                 var installCount = installAccountList.Where(x => x.BelongingBusinessId == item).Count().ToString();
 
@@ -302,7 +306,13 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 appCarCostInformationList.Add(appCarCostInformationDto);
             }
 
-            return appCarCostInformationList;
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationList,
+                records = belongingBusinessIdArray.Length,
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -313,68 +323,62 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="costType">费用类型</param>
         /// <param name="carNum">车牌号</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetCarInformationInThisMonthAsync(string dateStr, string[] belongingBusinessIdArray, string costType, string carNum)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetCarInformationInThisMonthAsync(string dateStr, string[] belongingBusinessIdArray, string costType, string carNum, int pageIndex, int pageSize)
         {
+            var count = 0;
+
+            PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
+
             var selectTimes = DateTime.Parse(dateStr);
 
             var nextMonth = selectTimes.AddMonths(1);
 
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
-
             if (costType == "服务费")
             {
-                var basicInformationEntities = _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && selectTimes <= x.NextTimePayDate && !x.IsDeleted && x.CarType == "行业车" && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
-
-                if(!string.IsNullOrEmpty(carNum))
-                {
-                    basicInformationEntities = basicInformationEntities.Where(x => x.CarNum == carNum);
-                }
-
-                var basicInformationList = await basicInformationEntities.ToListAsync();
-                
-                foreach (var item in basicInformationList)
-                {
-                    var nextTimePayDate = Convert.ToDateTime(item.NextTimePayDate).ToString("yyyy-MM-dd");
-
-                    AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                    {
-                        Id = item.Id,
-                        CarNum = item.CarNum,
-                        CostomerUnit = item.CostomerUnit,
-                        NextTimePayDate = nextTimePayDate,
-                    };
-
-                    appCarCostInformationList.Add(appCarCostInformationDto);
-                }
-            }
-            else if (costType == "安装费")
-            {
-                var installAccountEntities = _context.InstallAccount.Where(x => x.InstallDate < nextMonth && x.InstallDate >= selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+                var basicInformation = _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && selectTimes <= x.NextTimePayDate && !x.IsDeleted && x.CarType == "行业车" && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
 
                 if (!string.IsNullOrEmpty(carNum))
                 {
-                    installAccountEntities = installAccountEntities.Where(x => x.CarNum == carNum);
+                    basicInformation = basicInformation.Where(x => x.CarNum == carNum);
                 }
 
-                var installAccountList = await installAccountEntities.ToListAsync();
+                count = basicInformation.Count();
 
-                foreach (var item in installAccountList)
+                appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
                 {
-                    var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    CostomerUnit = x.CostomerUnit,
+                    NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+                }).PagingAsync(pageIndex, pageSize);
+            }
+            else if (costType == "安装费")
+            {
+                var installAccount = _context.InstallAccount.Where(x => x.InstallDate < nextMonth && x.InstallDate >= selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
 
-                    AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                    {
-                        Id = item.Id,
-                        CarNum = item.CarNum,
-                        CostomerUnit = item.CostomerUnit,
-                        InstallDate = installDate,
-                    };
-
-                    appCarCostInformationList.Add(appCarCostInformationDto);
+                if (!string.IsNullOrEmpty(carNum))
+                {
+                    installAccount = installAccount.Where(x => x.CarNum == carNum);
                 }
+
+                count = installAccount.Count();
+
+                appCarCostInformationSelect = await installAccount.Select(x => new AppCarCostInformationDto
+                {
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    CostomerUnit = x.CostomerUnit,
+                    InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
+                }).PagingAsync(pageIndex, pageSize);
             }
 
-            return appCarCostInformationList;
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = count,
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -458,13 +462,15 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="costType">费用类型</param>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetCarInformationWithinThisMonthByCustomerUnitAsync(string dateStr, string[] belongingBusinessIdArray, string costType, string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetCarInformationWithinThisMonthByCustomerUnitAsync(string dateStr, string[] belongingBusinessIdArray, string costType, string costomerUnit, int pageIndex, int pageSize)
         {
+            var count = 0;
+
+            IEnumerable<AppCarCostInformationDto> appCarCostInformationSelect = null;
+
             var selectTimes = DateTime.Parse(dateStr);
 
             var nextMonth = selectTimes.AddMonths(1);
-
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
 
             if (costType == "服务费")
             {
@@ -479,6 +485,8 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                 var basicInformation = basicInformationList.OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
 
+                var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
                 foreach (var item in basicInformation)
                 {
                     if (item.NextTimePayDate == null)
@@ -487,22 +495,18 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                         item.NextTimePayDate = FirstExpireTime.Select(x => x.NextTimePayDate).FirstOrDefault();
                     }
-
-                    var nextTimePayDate = Convert.ToDateTime(item.NextTimePayDate).ToString("yyyy-MM-dd");
-
-                    var carCount = basicInformationList.Where(x => x.CostomerUnit == item.CostomerUnit).Count().ToString();
-
-                    AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                    {
-                        Id = item.Id,
-                        CarNum = item.CarNum,
-                        CostomerUnit = item.CostomerUnit,
-                        NextTimePayDate = nextTimePayDate,
-                        CarCount = carCount,
-                    };
-
-                    appCarCostInformationList.Add(appCarCostInformationDto);
                 }
+
+                count = basicInformation.Count();
+
+                appCarCostInformationSelect = basicInformation.Select(x => new AppCarCostInformationDto
+                {
+                    Id = x.Id,
+                    CostomerUnit = x.CostomerUnit,
+                    CarNum = x.CarNum,
+                    NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+                    CarCount = basicInformationList.Where(a => a.CostomerUnit == x.CostomerUnit).Count().ToString(),
+                }).Skip(skip).Take(pageSize);
             }
             else if (costType == "安装费")
             {
@@ -525,24 +529,37 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                         item.InstallDate = FirstExpireTime.Select(x => x.InstallDate).FirstOrDefault();
                     }
-
-                    var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
-
-                    var carCount = installAccountList.Where(x => x.CostomerUnit == item.CostomerUnit).Count().ToString();
-
-                    AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                    {
-                        Id = item.Id,
-                        CarNum = item.CarNum,
-                        CostomerUnit = item.CostomerUnit,
-                        InstallDate = installDate,
-                        CarCount = carCount,
-                    };
-
-                    appCarCostInformationList.Add(appCarCostInformationDto);
                 }
+
+                var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+                foreach (var item in installAccount)
+                {
+                    if (item.InstallDate == null)
+                    {
+                        var FirstExpireTime = installAccountList.Where(x => x.CostomerUnit == item.CostomerUnit && x.InstallDate != null).OrderBy(x => x.InstallDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
+
+                        item.InstallDate = FirstExpireTime.Select(x => x.InstallDate).FirstOrDefault();
+                    }
+                }
+
+                appCarCostInformationSelect = installAccount.Select(x => new AppCarCostInformationDto
+                {
+                    Id = x.Id,
+                    CostomerUnit = x.CostomerUnit,
+                    CarNum = x.CarNum,
+                    InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
+                    CarCount = installAccountList.Where(a => a.CostomerUnit == x.CostomerUnit).Count().ToString(),
+                }).Skip(skip).Take(pageSize);
             }
-            return appCarCostInformationList;
+
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.ToList(),
+                records = count,
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -551,51 +568,50 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="costType">费用类型</param>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetCarInformationWithinThisCustomerUnitAsync(string costType, string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetCarInformationWithinThisCustomerUnitAsync(string costType, string costomerUnit, int pageIndex, int pageSize)
         {
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+            var count = 0;
+
+            PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
 
             if (costType == "服务费")
             {
-                var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit).ToListAsync();
+                var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
 
-                foreach (var item in basicInformationList)
+                count = basicInformation.Count();
+
+                appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
                 {
-                    var nextTimePayDate = Convert.ToDateTime(item.NextTimePayDate).ToString("yyyy-MM-dd");
-
-                    AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                    {
-                        Id = item.Id,
-                        CostomerUnit = item.CostomerUnit,
-                        CarNum = item.CarNum,
-                        NextTimePayDate = nextTimePayDate,
-                        ServiceFee = item.ServiceFee.ToString(),
-                    };
-
-                    appCarCostInformationList.Add(appCarCostInformationDto);
-                }
+                    Id = x.Id,
+                    CostomerUnit = x.CostomerUnit,
+                    CarNum = x.CarNum,
+                    NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+                    ServiceFee = x.ServiceFee.ToString(),
+                }).PagingAsync(pageIndex, pageSize);
             }
             else if (costType == "安装费")
             {
-                var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.CostomerUnit == costomerUnit).ToListAsync();
+                var installAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.CostomerUnit == costomerUnit);
 
-                foreach (var item in installAccountList)
+                count = installAccount.Count();
+
+                appCarCostInformationSelect = await installAccount.Select(x => new AppCarCostInformationDto
                 {
-                    var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
-
-                    AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                    {
-                        Id = item.Id,
-                        CostomerUnit = item.CostomerUnit,
-                        CarNum = item.CarNum,
-                        InstallDate = installDate,
-                        InstallFee = item.InstallFee.ToString(),
-                    };
-
-                    appCarCostInformationList.Add(appCarCostInformationDto);
-                }
+                    Id = x.Id,
+                    CostomerUnit = x.CostomerUnit,
+                    CarNum = x.CarNum,
+                    InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
+                    InstallFee = x.InstallFee.ToString(),
+                }).PagingAsync(pageIndex, pageSize);
             }
-            return appCarCostInformationList;
+
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = count,
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -605,55 +621,54 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="costType">费用类型</param>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetExpireCarInformationWithinThisCustomerAsync(string dateStr, string costType, string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInformationWithinThisCustomerAsync(string dateStr, string costType, string costomerUnit, int pageIndex, int pageSize)
         {
             var selectTimes = DateTime.Parse(dateStr);
 
             var nextMonth = selectTimes.AddMonths(1);
 
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+            var count = 0;
+
+            PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
 
             if (costType == "服务费")
             {
-                var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && selectTimes <= x.NextTimePayDate && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit).ToListAsync();
+                var basicInformation = _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && selectTimes <= x.NextTimePayDate && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
 
-                foreach (var item in basicInformationList)
+                count = basicInformation.Count();
+
+                appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
                 {
-                    var nextTimePayDate = Convert.ToDateTime(item.NextTimePayDate).ToString("yyyy-MM-dd");
-
-                    AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                    {
-                        Id = item.Id,
-                        CostomerUnit = item.CostomerUnit,
-                        CarNum = item.CarNum,
-                        NextTimePayDate = nextTimePayDate,
-                        ServiceFee = item.ServiceFee.ToString(),
-                    };
-
-                    appCarCostInformationList.Add(appCarCostInformationDto);
-                }
+                    Id = x.Id,
+                    CostomerUnit = x.CostomerUnit,
+                    CarNum = x.CarNum,
+                    NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+                    ServiceFee = x.ServiceFee.ToString(),
+                }).PagingAsync(pageIndex, pageSize);
             }
             else if (costType == "安装费")
             {
-                var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate < nextMonth && selectTimes <= x.InstallDate && !x.IsDeleted && x.PaymentState != "已回款" && x.CostomerUnit == costomerUnit).ToListAsync();
+                var installAccount = _context.InstallAccount.Where(x => x.InstallDate < nextMonth && selectTimes <= x.InstallDate && !x.IsDeleted && x.PaymentState != "已回款" && x.CostomerUnit == costomerUnit);
 
-                foreach (var item in installAccountList)
+                count = installAccount.Count();
+
+                appCarCostInformationSelect = await installAccount.Select(x => new AppCarCostInformationDto
                 {
-                    var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
-
-                    AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                    {
-                        Id = item.Id,
-                        CostomerUnit = item.CostomerUnit,
-                        CarNum = item.CarNum,
-                        InstallDate = installDate,
-                        InstallFee = item.InstallFee.ToString(),
-                    };
-
-                    appCarCostInformationList.Add(appCarCostInformationDto);
-                }
+                    Id = x.Id,
+                    CostomerUnit = x.CostomerUnit,
+                    CarNum = x.CarNum,
+                    InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
+                    InstallFee = x.InstallFee.ToString(),
+                }).PagingAsync(pageIndex, pageSize);
             }
-            return appCarCostInformationList;
+
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = count,
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -663,39 +678,34 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="carNum">车牌号</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetCarInformationWithinThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray, string carNum)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetCarInformationWithinThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray, string carNum, int pageIndex, int pageSize)
         {
             var selectTimes = DateTime.Parse(dateStr);
 
             var startTime = selectTimes.AddMonths(-3);
 
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
-
-            var installAccountEntities = _context.InstallAccount.Where(x => x.InstallDate >= startTime && x.InstallDate < selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            var installAccount = _context.InstallAccount.Where(x => x.InstallDate >= startTime && x.InstallDate < selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
 
             if (!string.IsNullOrEmpty(carNum))
             {
-                installAccountEntities = installAccountEntities.Where(x => x.CarNum == carNum);
+                installAccount = installAccount.Where(x => x.CarNum == carNum);
             }
 
-            var installAccountList = await installAccountEntities.ToListAsync();
-
-            foreach (var item in installAccountList)
+            var appCarCostInformationSelect = await installAccount.Select(x => new AppCarCostInformationDto
             {
-                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+                Id = x.Id,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
+            }).PagingAsync(pageIndex, pageSize);
 
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CarNum = item.CarNum,
-                    CostomerUnit = item.CostomerUnit,
-                    InstallDate = installDate,
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
-            }
-
-            return appCarCostInformationList;
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = installAccount.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -705,37 +715,32 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="carNum">车牌号</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetCarInformationMoreThanThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray, string carNum)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetCarInformationMoreThanThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray, string carNum, int pageIndex, int pageSize)
         {
             var selectTimes = DateTime.Parse(dateStr).AddMonths(-3);
 
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
-
-            var installAccountEntities = _context.InstallAccount.Where(x => x.InstallDate < selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            var installAccount = _context.InstallAccount.Where(x => x.InstallDate < selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
 
             if (!string.IsNullOrEmpty(carNum))
             {
-                installAccountEntities = installAccountEntities.Where(x => x.CarNum == carNum);
+                installAccount = installAccount.Where(x => x.CarNum == carNum);
             }
 
-            var installAccountList = await installAccountEntities.ToListAsync();
-
-            foreach (var item in installAccountList)
+            var appCarCostInformationSelect = await installAccount.Select(x => new AppCarCostInformationDto
             {
-                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+                Id = x.Id,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
+            }).PagingAsync(pageIndex, pageSize);
 
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CarNum = item.CarNum,
-                    CostomerUnit = item.CostomerUnit,
-                    InstallDate = installDate,
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
-            }
-
-            return appCarCostInformationList;
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = installAccount.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -745,39 +750,34 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="carNum">车牌号</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetExpireServiceFeeCarInformationThisMonthAsync(string dateStr, string[] belongingBusinessIdArray, string carNum)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireServiceFeeCarInformationThisMonthAsync(string dateStr, string[] belongingBusinessIdArray, string carNum, int pageIndex, int pageSize)
         {
             var selectTimes = DateTime.Parse(dateStr);
 
             var nextMonth = selectTimes.AddMonths(1);
 
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
-
-            var basicInformationEntities = _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && x.NextTimePayDate >= selectTimes && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            var basicInformation = _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && x.NextTimePayDate >= selectTimes && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
 
             if (!string.IsNullOrEmpty(carNum))
             {
-                basicInformationEntities = basicInformationEntities.Where(x => x.CarNum == carNum);
+                basicInformation = basicInformation.Where(x => x.CarNum == carNum);
             }
 
-            var basicInformationList = await basicInformationEntities.ToListAsync();
-
-            foreach (var item in basicInformationList)
+            var appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
             {
-                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+                Id = x.Id,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+            }).PagingAsync(pageIndex, pageSize);
 
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CarNum = item.CarNum,
-                    CostomerUnit = item.CostomerUnit,
-                    InstallDate = installDate,
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
-            }
-
-            return appCarCostInformationList;
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = basicInformation.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -787,39 +787,34 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="carNum">车牌号</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetExpireServiceFeeCarInformationThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray, string carNum)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireServiceFeeCarInformationThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray, string carNum, int pageIndex, int pageSize)
         {
             var selectTimes = DateTime.Parse(dateStr).AddMonths(1);
 
             var endTime = selectTimes.AddMonths(3);
 
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
-
-            var basicInformationEntities = _context.BasicInformation.Where(x => x.NextTimePayDate >= selectTimes && x.NextTimePayDate < endTime && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            var basicInformation = _context.BasicInformation.Where(x => x.NextTimePayDate >= selectTimes && x.NextTimePayDate < endTime && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
 
             if (!string.IsNullOrEmpty(carNum))
             {
-                basicInformationEntities = basicInformationEntities.Where(x => x.CarNum == carNum);
+                basicInformation = basicInformation.Where(x => x.CarNum == carNum);
             }
 
-            var basicInformationList = await basicInformationEntities.ToListAsync();
-
-            foreach (var item in basicInformationList)
+            var appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
             {
-                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+                Id = x.Id,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+            }).PagingAsync(pageIndex, pageSize);
 
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CarNum = item.CarNum,
-                    CostomerUnit = item.CostomerUnit,
-                    InstallDate = installDate,
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
-            }
-
-            return appCarCostInformationList;
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = basicInformation.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -828,37 +823,32 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="carNum">车牌号</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetExpireCarInformationAsync(string[] belongingBusinessIdArray, string carNum)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInformationAsync(string[] belongingBusinessIdArray, string carNum, int pageIndex, int pageSize)
         {
-            var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM"));
+            var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
-
-            var basicInformationEntities = _context.BasicInformation.Where(x => x.NextTimePayDate < dateTime && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            var basicInformation = _context.BasicInformation.Where(x => x.NextTimePayDate < dateTime && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
 
             if (!string.IsNullOrEmpty(carNum))
             {
-                basicInformationEntities = basicInformationEntities.Where(x => x.CarNum == carNum);
+                basicInformation = basicInformation.Where(x => x.CarNum == carNum);
             }
 
-            var basicInformationList = await basicInformationEntities.ToListAsync();
-
-            foreach (var item in basicInformationList)
+            var appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
             {
-                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+                Id = x.Id,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+            }).PagingAsync(pageIndex, pageSize);
 
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CarNum = item.CarNum,
-                    CostomerUnit = item.CostomerUnit,
-                    InstallDate = installDate,
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
-            }
-
-            return appCarCostInformationList;
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = basicInformation.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -868,13 +858,11 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetCarInformationWithinThreeMonthsByCustomerAsync(string dateStr, string[] belongingBusinessIdArray, string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetCarInformationWithinThreeMonthsByCustomerAsync(string dateStr, string[] belongingBusinessIdArray, string costomerUnit, int pageIndex, int pageSize)
         {
             var selectTimes = DateTime.Parse(dateStr);
 
             var startTime = selectTimes.AddMonths(-3);
-
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
 
             var installAccountEntities = _context.InstallAccount.Where(x => x.InstallDate >= startTime && x.InstallDate < selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
 
@@ -887,6 +875,8 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var installAccount = installAccountList.GroupBy(x => x.CostomerUnit).Select(x => x.First());
 
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
             foreach (var item in installAccount)
             {
                 if (item.InstallDate == null)
@@ -895,24 +885,24 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                     item.InstallDate = FirstExpireTime.Select(x => x.InstallDate).FirstOrDefault();
                 }
-
-                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
-
-                var carCount = installAccountList.Where(x => x.CostomerUnit == item.CostomerUnit).Count().ToString();
-
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CarNum = item.CarNum,
-                    CostomerUnit = item.CostomerUnit,
-                    InstallDate = installDate,
-                    CarCount = carCount,
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
             }
 
-            return appCarCostInformationList;
+            var appCarCostInformationSelect = installAccount.Select(x => new AppCarCostInformationDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
+                CarCount = installAccountList.Where(a => a.CostomerUnit == x.CostomerUnit).Count().ToString(),
+            }).Skip(skip).Take(pageSize);
+
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.ToList(),
+                records = installAccount.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -922,11 +912,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetCarInformationMoreThanThreeMonthsByCustomerAsync(string dateStr, string[] belongingBusinessIdArray, string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetCarInformationMoreThanThreeMonthsByCustomerAsync(string dateStr, string[] belongingBusinessIdArray, string costomerUnit, int pageIndex, int pageSize)
         {
             var selectTimes = DateTime.Parse(dateStr).AddMonths(-3);
-
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
 
             var installAccountEntities = _context.InstallAccount.Where(x => x.InstallDate < selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
 
@@ -939,6 +927,8 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var installAccount = installAccountList.GroupBy(x => x.CostomerUnit).Select(x => x.First());
 
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
             foreach (var item in installAccount)
             {
                 if (item.InstallDate == null)
@@ -947,24 +937,24 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                     item.InstallDate = FirstExpireTime.Select(x => x.InstallDate).FirstOrDefault();
                 }
-
-                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
-
-                var carCount = installAccountList.Where(x => x.CostomerUnit == item.CostomerUnit).Count().ToString();
-
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CarNum = item.CarNum,
-                    CostomerUnit = item.CostomerUnit,
-                    InstallDate = installDate,
-                    CarCount = carCount,
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
             }
 
-            return appCarCostInformationList;
+            var appCarCostInformationSelect = installAccount.Select(x => new AppCarCostInformationDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
+                CarCount = installAccountList.Where(a => a.CostomerUnit == x.CostomerUnit).Count().ToString(),
+            }).Skip(skip).Take(pageSize);
+
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.ToList(),
+                records = installAccount.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -974,13 +964,11 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetExpireServiceFeeCarInformationThisMonthByCustomerAsync(string dateStr, string[] belongingBusinessIdArray, string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireServiceFeeCarInformationThisMonthByCustomerAsync(string dateStr, string[] belongingBusinessIdArray, string costomerUnit, int pageIndex, int pageSize)
         {
             var selectTimes = DateTime.Parse(dateStr);
 
             var endTime = selectTimes.AddMonths(1);
-
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
 
             var basicInformationEntities = _context.BasicInformation.Where(x => x.NextTimePayDate >= selectTimes && x.NextTimePayDate < endTime && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
 
@@ -993,6 +981,8 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var basicInformation = basicInformationList.GroupBy(x => x.CostomerUnit).Select(x => x.First());
 
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
             foreach (var item in basicInformation)
             {
                 if (item.NextTimePayDate == null)
@@ -1001,24 +991,24 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                     item.NextTimePayDate = FirstExpireTime.Select(x => x.NextTimePayDate).FirstOrDefault();
                 }
-
-                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
-
-                var carCount = basicInformationList.Where(x => x.CostomerUnit == item.CostomerUnit).Count().ToString();
-
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CarNum = item.CarNum,
-                    CostomerUnit = item.CostomerUnit,
-                    InstallDate = installDate,
-                    CarCount = carCount,
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
             }
 
-            return appCarCostInformationList;
+            var appCarCostInformationSelect = basicInformation.Select(x => new AppCarCostInformationDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+                CarCount = basicInformationList.Where(a => a.CostomerUnit == x.CostomerUnit).Count().ToString(),
+            }).Skip(skip).Take(pageSize);
+
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.ToList(),
+                records = basicInformation.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -1028,13 +1018,11 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetExpireServiceFeeCarInformationThreeMonthsByCustomerAsync(string dateStr, string[] belongingBusinessIdArray, string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireServiceFeeCarInformationThreeMonthsByCustomerAsync(string dateStr, string[] belongingBusinessIdArray, string costomerUnit, int pageIndex, int pageSize)
         {
             var selectTimes = DateTime.Parse(dateStr).AddMonths(1);
 
             var endTime = selectTimes.AddMonths(3);
-
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
 
             var basicInformationEntities = _context.BasicInformation.Where(x => x.NextTimePayDate >= selectTimes && x.NextTimePayDate < endTime && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
 
@@ -1047,6 +1035,8 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var basicInformation = basicInformationList.GroupBy(x => x.CostomerUnit).Select(x => x.First());
 
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
             foreach (var item in basicInformation)
             {
                 if (item.NextTimePayDate == null)
@@ -1055,24 +1045,24 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                     item.NextTimePayDate = FirstExpireTime.Select(x => x.NextTimePayDate).FirstOrDefault();
                 }
-
-                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
-
-                var carCount = basicInformationList.Where(x => x.CostomerUnit == item.CostomerUnit).Count().ToString();
-
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CarNum = item.CarNum,
-                    CostomerUnit = item.CostomerUnit,
-                    InstallDate = installDate,
-                    CarCount = carCount,
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
             }
 
-            return appCarCostInformationList;
+            var appCarCostInformationSelect = basicInformation.Select(x => new AppCarCostInformationDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+                CarCount = basicInformationList.Where(a => a.CostomerUnit == x.CostomerUnit).Count().ToString(),
+            }).Skip(skip).Take(pageSize);
+
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.ToList(),
+                records = basicInformation.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -1081,11 +1071,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetExpireCarInformationByCustomerAsync(string[] belongingBusinessIdArray, string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInformationByCustomerAsync(string[] belongingBusinessIdArray, string costomerUnit, int pageIndex, int pageSize)
         {
-            var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM"));
-
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+            var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
             var basicInformationEntities = _context.BasicInformation.Where(x => x.NextTimePayDate < dateTime && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
 
@@ -1098,6 +1086,8 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var basicInformation = basicInformationList.GroupBy(x => x.CostomerUnit).Select(x => x.First());
 
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
             foreach (var item in basicInformation)
             {
                 if (item.NextTimePayDate == null)
@@ -1106,24 +1096,24 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                     item.NextTimePayDate = FirstExpireTime.Select(x => x.NextTimePayDate).FirstOrDefault();
                 }
-
-                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
-
-                var carCount = basicInformationList.Where(x => x.CostomerUnit == item.CostomerUnit).Count().ToString();
-
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CarNum = item.CarNum,
-                    CostomerUnit = item.CostomerUnit,
-                    InstallDate = installDate,
-                    CarCount = carCount,
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
             }
 
-            return appCarCostInformationList;
+            var appCarCostInformationSelect = basicInformation.Select(x => new AppCarCostInformationDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+                CarCount = basicInformationList.Where(a => a.CostomerUnit == x.CostomerUnit).Count().ToString(),
+            }).Skip(skip).Take(pageSize);
+
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.ToList(),
+                records = basicInformation.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -1208,29 +1198,26 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// </summary>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetExpireInstallFeeCarDetailWithinThisCustomerAsync(string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireInstallFeeCarDetailWithinThisCustomerAsync(string costomerUnit, int pageIndex, int pageSize)
         {
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+            var installAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.CostomerUnit == costomerUnit);
 
-            var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.CostomerUnit == costomerUnit).ToListAsync();
-
-            foreach (var item in installAccountList)
+            var appCarCostInformationSelect = await installAccount.Select(x => new AppCarCostInformationDto
             {
-                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
+                ServiceFee = x.ServiceFee.ToString(),
+            }).PagingAsync(pageIndex, pageSize); ;
 
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CostomerUnit = item.CostomerUnit,
-                    CarNum = item.CarNum,
-                    InstallDate = installDate,
-                    InstallFee = item.InstallFee.ToString(),
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
-            }
-
-            return appCarCostInformationList;
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = installAccount.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -1238,29 +1225,28 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// </summary>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetExpireServiceFeeCarDetailWithinThisCustomerAsync(string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireServiceFeeCarDetailWithinThisCustomerAsync(string costomerUnit, int pageIndex, int pageSize)
         {
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+            PagedResult<AppCarCostInformationDto> pagedResult = new PagedResult<AppCarCostInformationDto>();
 
-            var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit).ToListAsync();
+            var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
 
-            foreach (var item in basicInformationList)
+            var appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
             {
-                var nextTimePayDate = Convert.ToDateTime(item.NextTimePayDate).ToString("yyyy-MM-dd");
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+                ServiceFee = x.ServiceFee.ToString(),
+            }).PagingAsync(pageIndex, pageSize);
 
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CostomerUnit = item.CostomerUnit,
-                    CarNum = item.CarNum,
-                    NextTimePayDate = nextTimePayDate,
-                    ServiceFee = item.ServiceFee.ToString(),
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
-            }
-
-            return appCarCostInformationList;
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = basicInformation.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -1269,33 +1255,30 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="dateStr">日期字符串</param>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetExpireCarNumberWithinThreeMonthsByCustomerAsync(string dateStr, string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCarNumberWithinThreeMonthsByCustomerAsync(string dateStr, string costomerUnit, int pageIndex, int pageSize)
         {
             var selectTimes = DateTime.Parse(dateStr);
 
             var startTime = selectTimes.AddMonths(-3);
 
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+            var installAccount = _context.InstallAccount.Where(x => x.InstallDate < selectTimes && startTime <= x.InstallDate && !x.IsDeleted && x.PaymentState != "已回款" && x.CostomerUnit == costomerUnit);
 
-            var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate < selectTimes && startTime <= x.InstallDate && !x.IsDeleted && x.PaymentState != "已回款" && x.CostomerUnit == costomerUnit).ToListAsync();
-
-            foreach (var item in installAccountList)
+            var appCarCostInformationSelect = await installAccount.Select(x => new AppCarCostInformationDto
             {
-                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
+                InstallFee = x.InstallFee.ToString(),
+            }).PagingAsync(pageIndex, pageSize);
 
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CostomerUnit = item.CostomerUnit,
-                    CarNum = item.CarNum,
-                    InstallDate = installDate,
-                    InstallFee = item.InstallFee.ToString(),
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
-            }
-
-            return appCarCostInformationList;
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = installAccount.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -1304,31 +1287,28 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="dateStr">日期字符串</param>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetExpireCarNumberThreeMonthsAgoByCustomerAsync(string dateStr, string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCarNumberThreeMonthsAgoByCustomerAsync(string dateStr, string costomerUnit, int pageIndex, int pageSize)
         {
             var selectTimes = DateTime.Parse(dateStr).AddMonths(-3);
 
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+            var installAccount = _context.InstallAccount.Where(x => x.InstallDate < selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.CostomerUnit == costomerUnit);
 
-            var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate < selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.CostomerUnit == costomerUnit).ToListAsync();
-
-            foreach (var item in installAccountList)
+            var appCarCostInformationSelect = await installAccount.Select(x => new AppCarCostInformationDto
             {
-                var installDate = Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
+                InstallFee = x.InstallFee.ToString(),
+            }).PagingAsync(pageIndex, pageSize);
 
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CostomerUnit = item.CostomerUnit,
-                    CarNum = item.CarNum,
-                    InstallDate = installDate,
-                    InstallFee = item.InstallFee.ToString(),
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
-            }
-
-            return appCarCostInformationList;
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = installAccount.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -1337,33 +1317,30 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="dateStr">日期字符串</param>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetExpireTotalServiceFreeCurrentMothsByCustomerAsync(string dateStr, string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireTotalServiceFreeCurrentMothsByCustomerAsync(string dateStr, string costomerUnit, int pageIndex, int pageSize)
         {
             var selectTimes = DateTime.Parse(dateStr);
 
             var nextMonth = selectTimes.AddMonths(1);
 
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+            var basicInformation = _context.BasicInformation.Where(x => x.NextTimePayDate >= selectTimes && x.NextTimePayDate < nextMonth && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
 
-            var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate >= selectTimes && x.NextTimePayDate < nextMonth && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit).ToListAsync();
-
-            foreach (var item in basicInformationList)
+            var appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
             {
-                var nextTimePayDate = Convert.ToDateTime(item.NextTimePayDate).ToString("yyyy-MM-dd");
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+                ServiceFee = x.ServiceFee.ToString(),
+            }).PagingAsync(pageIndex, pageSize);
 
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CostomerUnit = item.CostomerUnit,
-                    CarNum = item.CarNum,
-                    NextTimePayDate = nextTimePayDate,
-                    ServiceFee = item.ServiceFee.ToString(),
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
-            }
-
-            return appCarCostInformationList;
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = basicInformation.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -1372,33 +1349,30 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="dateStr">日期字符串</param>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetExpireCustomerNumberAfterThreeMonthsByCustomerAsync(string dateStr, string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCustomerNumberAfterThreeMonthsByCustomerAsync(string dateStr, string costomerUnit, int pageIndex, int pageSize)
         {
             var nextMonth = DateTime.Parse(dateStr).AddMonths(1);
 
             var endTime = nextMonth.AddMonths(3);
 
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+            var basicInformation = _context.BasicInformation.Where(x => x.NextTimePayDate >= nextMonth && x.NextTimePayDate < endTime && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
 
-            var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate >= nextMonth && x.NextTimePayDate < endTime && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit).ToListAsync();
-
-            foreach (var item in basicInformationList)
+            var appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
             {
-                var nextTimePayDate = Convert.ToDateTime(item.NextTimePayDate).ToString("yyyy-MM-dd");
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+                ServiceFee = x.ServiceFee.ToString(),
+            }).PagingAsync(pageIndex, pageSize);
 
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CostomerUnit = item.CostomerUnit,
-                    CarNum = item.CarNum,
-                    NextTimePayDate = nextTimePayDate,
-                    ServiceFee = item.ServiceFee.ToString(),
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
-            }
-
-            return appCarCostInformationList;
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = basicInformation.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
 
         /// <summary>
@@ -1407,31 +1381,28 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="dateStr">日期字符串</param>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetExpireCustomerNumberByCustomerAsync(string dateStr, string costomerUnit)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCustomerNumberByCustomerAsync(string dateStr, string costomerUnit, int pageIndex, int pageSize)
         {
-            var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM"));
+            var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
+            var basicInformation = _context.BasicInformation.Where(x => x.NextTimePayDate < dateTime && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
 
-            var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < dateTime && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit).ToListAsync();
-
-            foreach (var item in basicInformationList)
+            var appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
             {
-                var nextTimePayDate = Convert.ToDateTime(item.NextTimePayDate).ToString("yyyy-MM-dd");
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+                ServiceFee = x.ServiceFee.ToString(),
+            }).PagingAsync(pageIndex, pageSize);
 
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
-                {
-                    Id = item.Id,
-                    CostomerUnit = item.CostomerUnit,
-                    CarNum = item.CarNum,
-                    NextTimePayDate = nextTimePayDate,
-                    ServiceFee = item.ServiceFee.ToString(),
-                };
-
-                appCarCostInformationList.Add(appCarCostInformationDto);
-            }
-
-            return appCarCostInformationList;
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = basicInformation.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
         }
     }
 }

@@ -168,7 +168,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetTotalExpireCurrentMonth([FromBody] ApiFilters apiFilters)
         {
-            var totalExpireCurrentMonth = await _costService.GetTotalExpireQuantityCurrentMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+            var totalExpireCurrentMonth = await _costService.GetTotalExpireQuantityCurrentMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.page, apiFilters.rows);
 
             return Json(totalExpireCurrentMonth);
         }
@@ -181,7 +181,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public IActionResult GetCarInformationWithinThisMonth([FromBody] ApiFilters apiFilters)
         {
-            var carInformationWithinThisMonth = _costService.GetCarInformationInThisMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostType, apiFilters.CarNum);
+            var carInformationWithinThisMonth = _costService.GetCarInformationInThisMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostType, apiFilters.CarNum, apiFilters.page, apiFilters.rows);
 
             return Json(carInformationWithinThisMonth);
         }
@@ -194,7 +194,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetCarInformation([FromBody] ApiFilters apiFilters)
         {
-            var carInformation = await _costService.GetCarInformationAsync( apiFilters.CostType, apiFilters.Id);
+            var carInformation = await _costService.GetCarInformationAsync(apiFilters.CostType, apiFilters.Id);
 
             return Json(carInformation);
         }
@@ -207,7 +207,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetCarInformationWithinThisMonthByCustomerUnit([FromBody] ApiFilters apiFilters)
         {
-            var carInformationWithinThisMonthByCustomerUnit = await _costService.GetCarInformationWithinThisMonthByCustomerUnitAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostType, apiFilters.CostomerUnit);
+            var carInformationWithinThisMonthByCustomerUnit = await _costService.GetCarInformationWithinThisMonthByCustomerUnitAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostType, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(carInformationWithinThisMonthByCustomerUnit);
         }
@@ -220,7 +220,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetCarInformationWithinThisCustomerUnit([FromBody] ApiFilters apiFilters)
         {
-            var carInformationWithinThisCustomerUnit = await _costService.GetCarInformationWithinThisCustomerUnitAsync(apiFilters.CostType, apiFilters.CostomerUnit);
+            var carInformationWithinThisCustomerUnit = await _costService.GetCarInformationWithinThisCustomerUnitAsync(apiFilters.CostType, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(carInformationWithinThisCustomerUnit);
         }
@@ -233,7 +233,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireCarInformationWithinThisCustomerUnit([FromBody] ApiFilters apiFilters)
         {
-            var expireCarInformationWithinThisCustomer = await _costService.GetExpireCarInformationWithinThisCustomerAsync(apiFilters.DateStr, apiFilters.CostType, apiFilters.CostomerUnit);
+            var expireCarInformationWithinThisCustomer = await _costService.GetExpireCarInformationWithinThisCustomerAsync(apiFilters.DateStr, apiFilters.CostType, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireCarInformationWithinThisCustomer);
         }
@@ -246,7 +246,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetCarInformationWithinThreeMonths([FromBody] ApiFilters apiFilters)
         {
-            var carInformationWithinThreeMonths = await _costService.GetCarInformationWithinThreeMonthsAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CarNum);
+            var carInformationWithinThreeMonths = await _costService.GetCarInformationWithinThreeMonthsAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CarNum, apiFilters.page, apiFilters.rows);
 
             return Json(carInformationWithinThreeMonths);
         }
@@ -259,7 +259,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetCarInformationMoreThanThreeMonths([FromBody] ApiFilters apiFilters)
         {
-            var carInformationMoreThanThreeMonths = await _costService.GetCarInformationMoreThanThreeMonthsAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CarNum);
+            var carInformationMoreThanThreeMonths = await _costService.GetCarInformationMoreThanThreeMonthsAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CarNum, apiFilters.page, apiFilters.rows);
 
             return Json(carInformationMoreThanThreeMonths);
         }
@@ -272,7 +272,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireServiceFeeCarInformationThisMonth([FromBody] ApiFilters apiFilters)
         {
-            var expireServiceFeeCarInformationThisMonth = await _costService.GetExpireServiceFeeCarInformationThisMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CarNum);
+            var expireServiceFeeCarInformationThisMonth = await _costService.GetExpireServiceFeeCarInformationThisMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CarNum, apiFilters.page, apiFilters.rows);
 
             return Json(expireServiceFeeCarInformationThisMonth);
         }
@@ -285,7 +285,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireServiceFeeCarInformationThreeMonths([FromBody] ApiFilters apiFilters)
         {
-            var expireServiceFeeCarInformationThreeMonths = await _costService.GetExpireServiceFeeCarInformationThreeMonthsAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CarNum);
+            var expireServiceFeeCarInformationThreeMonths = await _costService.GetExpireServiceFeeCarInformationThreeMonthsAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CarNum, apiFilters.page, apiFilters.rows);
 
             return Json(expireServiceFeeCarInformationThreeMonths);
         }
@@ -298,7 +298,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireCarInformation([FromBody] ApiFilters apiFilters)
         {
-            var expireCarInformation = await _costService.GetExpireCarInformationAsync(apiFilters.BelongingBusinessIdArray, apiFilters.CarNum);
+            var expireCarInformation = await _costService.GetExpireCarInformationAsync(apiFilters.BelongingBusinessIdArray, apiFilters.CarNum, apiFilters.page, apiFilters.rows);
 
             return Json(expireCarInformation);
         }
@@ -311,7 +311,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetCarInformationWithinThreeMonthsByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var carInformationWithinThreeMonthsByCustomer = await _costService.GetCarInformationWithinThreeMonthsByCustomerAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostomerUnit);
+            var carInformationWithinThreeMonthsByCustomer = await _costService.GetCarInformationWithinThreeMonthsByCustomerAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(carInformationWithinThreeMonthsByCustomer);
         }
@@ -324,7 +324,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetCarInformationMoreThanThreeMonthsByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var carInformationMoreThanThreeMonthsByCustomer = await _costService.GetCarInformationMoreThanThreeMonthsByCustomerAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostomerUnit);
+            var carInformationMoreThanThreeMonthsByCustomer = await _costService.GetCarInformationMoreThanThreeMonthsByCustomerAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(carInformationMoreThanThreeMonthsByCustomer);
         }
@@ -337,7 +337,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireServiceFeeCarInformationThisMonthByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var expireServiceFeeCarInformationThisMonthByCustomer = await _costService.GetExpireServiceFeeCarInformationThisMonthByCustomerAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostomerUnit);
+            var expireServiceFeeCarInformationThisMonthByCustomer = await _costService.GetExpireServiceFeeCarInformationThisMonthByCustomerAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireServiceFeeCarInformationThisMonthByCustomer);
         }
@@ -350,7 +350,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireServiceFeeCarInformationThreeMonthsByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var expireServiceFeeCarInformationThreeMonthsByCustomer = await _costService.GetExpireServiceFeeCarInformationThreeMonthsByCustomerAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostomerUnit);
+            var expireServiceFeeCarInformationThreeMonthsByCustomer = await _costService.GetExpireServiceFeeCarInformationThreeMonthsByCustomerAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireServiceFeeCarInformationThreeMonthsByCustomer);
         }
@@ -363,7 +363,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireCarInformationByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var expireCarInformationByCustomer = await _costService.GetExpireCarInformationByCustomerAsync(apiFilters.BelongingBusinessIdArray, apiFilters.CostomerUnit);
+            var expireCarInformationByCustomer = await _costService.GetExpireCarInformationByCustomerAsync(apiFilters.BelongingBusinessIdArray, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireCarInformationByCustomer);
         }
@@ -441,7 +441,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetCarDetailWithinThreeMonthsByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var expireInstallFeeCarDetailWithinThisCustomer = await _costService.GetExpireInstallFeeCarDetailWithinThisCustomerAsync(apiFilters.CostomerUnit);
+            var expireInstallFeeCarDetailWithinThisCustomer = await _costService.GetExpireInstallFeeCarDetailWithinThisCustomerAsync(apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireInstallFeeCarDetailWithinThisCustomer);
         }
@@ -454,7 +454,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetCarDetailThreeMonthsAgoByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var expireInstallFeeCarDetailWithinThisCustomer = await _costService.GetExpireInstallFeeCarDetailWithinThisCustomerAsync(apiFilters.CostomerUnit);
+            var expireInstallFeeCarDetailWithinThisCustomer = await _costService.GetExpireInstallFeeCarDetailWithinThisCustomerAsync(apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireInstallFeeCarDetailWithinThisCustomer);
         }
@@ -467,7 +467,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireServiceFeeCarDetailThisMonthByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireServiceFeeCarDetailWithinThisCustomerAsync(apiFilters.CostomerUnit);
+            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireServiceFeeCarDetailWithinThisCustomerAsync(apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireServiceFeeCarDetailWithinThisCustomer);
         }
@@ -480,7 +480,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireServiceFeeCarDetailThreeMonthsByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireServiceFeeCarDetailWithinThisCustomerAsync(apiFilters.CostomerUnit);
+            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireServiceFeeCarDetailWithinThisCustomerAsync(apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireServiceFeeCarDetailWithinThisCustomer);
         }
@@ -493,7 +493,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireCarDetailByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireServiceFeeCarDetailWithinThisCustomerAsync(apiFilters.CostomerUnit);
+            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireServiceFeeCarDetailWithinThisCustomerAsync(apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireServiceFeeCarDetailWithinThisCustomer);
         }
@@ -506,7 +506,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireCarNumberWithinThreeMonthsByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireCarNumberWithinThreeMonthsByCustomerAsync(apiFilters.DateStr, apiFilters.CostomerUnit);
+            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireCarNumberWithinThreeMonthsByCustomerAsync(apiFilters.DateStr, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireServiceFeeCarDetailWithinThisCustomer);
         }
@@ -519,7 +519,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireCarNumberThreeMonthsAgoByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireCarNumberThreeMonthsAgoByCustomerAsync(apiFilters.DateStr, apiFilters.CostomerUnit);
+            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireCarNumberThreeMonthsAgoByCustomerAsync(apiFilters.DateStr, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireServiceFeeCarDetailWithinThisCustomer);
         }
@@ -532,7 +532,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireTotalServiceFreeCurrentMothsByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireTotalServiceFreeCurrentMothsByCustomerAsync(apiFilters.DateStr, apiFilters.CostomerUnit);
+            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireTotalServiceFreeCurrentMothsByCustomerAsync(apiFilters.DateStr, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireServiceFeeCarDetailWithinThisCustomer);
         }
@@ -545,7 +545,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireCustomerNumberAfterThreeMonthsByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireCustomerNumberAfterThreeMonthsByCustomerAsync(apiFilters.DateStr, apiFilters.CostomerUnit);
+            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireCustomerNumberAfterThreeMonthsByCustomerAsync(apiFilters.DateStr, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireServiceFeeCarDetailWithinThisCustomer);
         }
@@ -558,7 +558,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireCustomerNumberByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireCustomerNumberByCustomerAsync(apiFilters.DateStr, apiFilters.CostomerUnit);
+            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireCustomerNumberByCustomerAsync(apiFilters.DateStr, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireServiceFeeCarDetailWithinThisCustomer);
         }

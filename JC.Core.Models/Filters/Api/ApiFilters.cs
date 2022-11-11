@@ -3,7 +3,7 @@
     /// <summary>
     /// API参数集
     /// </summary>
-    public class ApiFilters
+    public class ApiFilters : BaseFilter
     {
         /// <summary>
         /// 所属业务员Ids
