@@ -38,8 +38,6 @@ namespace JC.Core.Web.Finance.Controllers
         /// <returns></returns>
         public IActionResult Index()
         {
-            var userid = User.Identity.GetLoginUserId();
-            
             return View();
         }
 
@@ -79,7 +77,12 @@ namespace JC.Core.Web.Finance.Controllers
         {
             if (ids.AnyOne())
             {
-                var serviceFeeRecordsList = await _serviceFeeRecordsService.ServiceFeeRecordsList(ids).ConfigureAwait(false);
+                #region 使用回款表后，需要删掉的
+                // var serviceFeeRecordsList = await _serviceFeeRecordsService.ServiceFeeRecordsList(ids).ConfigureAwait(false);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                var serviceFeeRecordsList = await _serviceFeeRecordsService.ServiceFeeRecordsFormCollectionList(ids).ConfigureAwait(false);
+                #endregion
                 if (null != serviceFeeRecordsList && serviceFeeRecordsList.Count > 0)
                 {
                     if (serviceFeeRecordsList.Where(x => x.CheckStatus == "已审核").AnyOne())
@@ -87,18 +90,28 @@ namespace JC.Core.Web.Finance.Controllers
                         return Json("存在已审核的数据");
                     }
                 }
-                var result = await _batchMarketFeeService.BatchMarketFee(ids).ConfigureAwait(false);
+                var result = _batchMarketFeeService.BatchMarketFee(ids);
                 return Json(result);
             }
             return Json("参数有误");
         }
 
+        /// <summary>
+        /// 根据id集获取市场费dto封装的数据
+        /// </summary>
+        /// <param name="ids">回款表id集</param>
+        /// <returns></returns>
         [IgnoreRightFilter]
         public async Task<IActionResult> InstallBatch([FromBody] List<string> ids)
         {
             if (ids.AnyOne())
             {
+                #region 使用回款表后，需要删掉的
                 var installPaymentList = await _installPaymentService.InstallPaymentList(ids).ConfigureAwait(false);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                // var installPaymentList = await _installPaymentService.InstallPaymentFormCollectionList(ids).ConfigureAwait(false);
+                #endregion
                 if (null != installPaymentList && installPaymentList.Count > 0)
                 {
                     if (installPaymentList.Where(x => x.CheckStatus == "已审核").AnyOne())
@@ -106,7 +119,8 @@ namespace JC.Core.Web.Finance.Controllers
                         return Json("存在已审核的数据");
                     }
                 }
-                var result = await _batchMarketFeeService.InstallBatchMarketFee(ids).ConfigureAwait(false);
+
+                var result = _batchMarketFeeService.InstallBatchMarketFee(ids);
                 return Json(result);
             }
             return Json("参数有误");

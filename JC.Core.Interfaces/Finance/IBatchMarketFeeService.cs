@@ -41,15 +41,14 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="ids">主键ID集合</param>
         /// <returns></returns>
-        Task<BatchMarketFeeDto> BatchMarketFee(IEnumerable<string> ids);
+        BatchMarketFeeDto BatchMarketFee(IEnumerable<string> ids);
 
         /// <summary>
         /// 添加带参数
         /// </summary>
         /// <param name="ids">主键ID集合</param>
         /// <returns></returns>
-        Task<BatchMarketFeeDto> InstallBatchMarketFee(IEnumerable<string> ids);
-
+        BatchMarketFeeDto InstallBatchMarketFee(IEnumerable<string> ids);
 
         /// <summary>
         /// 添加带参数

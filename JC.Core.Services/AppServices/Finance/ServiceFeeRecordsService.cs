@@ -15,6 +15,7 @@ using System.Threading.Tasks;
 using System.Data;
 using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
+using JC.Core.Data.Entity.Finance;
 
 namespace JC.Core.Services.AppServices
 {
@@ -59,6 +60,17 @@ namespace JC.Core.Services.AppServices
         public async Task<List<ServiceFeeRecordsEntity>> ServiceFeeRecordsList(IEnumerable<string> ids)
         {
             var query = _context.ServiceFeeRecords.Where(u => !u.IsDeleted && ids.Contains(u.Id));
+            return await query.ToListAsync();
+        }
+
+        /// <summary>
+        /// 根据id集获取回款表数据
+        /// </summary>
+        /// <param name="ids">回款表id集</param>
+        /// <returns></returns>
+        public async Task<List<CollectionEntity>> ServiceFeeRecordsFormCollectionList(IEnumerable<string> ids)
+        {
+            var query = _context.Collection.Where(u => !u.IsDeleted && ids.Contains(u.Id));
             return await query.ToListAsync();
         }
 

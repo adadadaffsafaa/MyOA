@@ -97,15 +97,15 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="ids">主键ID集合</param>
         /// <returns></returns>
-        public async Task<BatchMarketFeeDto> BatchMarketFee(IEnumerable<string> ids)
+        public BatchMarketFeeDto BatchMarketFee(IEnumerable<string> ids)
         {
-            BatchMarketFeeEntity ibp = new BatchMarketFeeEntity
+            BatchMarketFeeEntity batchMarketFee = new()
             {
-                ServiceFeeRecordsIds = String.Join(",", ids),
+                ServiceFeeRecordsIds = string.Join(",", ids),
                 MarketFee = 0,
                 Remarks = "此次批量操作" + ids.Count() + "辆车;"
             };
-            var dto = _mapper.Map<BatchMarketFeeEntity, BatchMarketFeeDto>(ibp);
+            var dto = _mapper.Map<BatchMarketFeeEntity, BatchMarketFeeDto>(batchMarketFee);
             return dto;
         }
 
@@ -114,15 +114,15 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="ids">主键ID集合</param>
         /// <returns></returns>
-        public async Task<BatchMarketFeeDto> InstallBatchMarketFee(IEnumerable<string> ids)
+        public BatchMarketFeeDto InstallBatchMarketFee(IEnumerable<string> ids)
         {
-            BatchMarketFeeEntity ibp = new BatchMarketFeeEntity
+            BatchMarketFeeEntity batchMarketFee = new()
             {
-                InstallPaymentIds = String.Join(",", ids),
+                InstallPaymentIds = string.Join(",", ids),
                 MarketFee = 0,
                 Remarks = "此次批量操作" + ids.Count() + "辆车;"
             };
-            var dto = _mapper.Map<BatchMarketFeeEntity, BatchMarketFeeDto>(ibp);
+            var dto = _mapper.Map<BatchMarketFeeEntity, BatchMarketFeeDto>(batchMarketFee);
             return dto;
         }
 
@@ -136,14 +136,19 @@ namespace JC.Core.Services.AppServices
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
-                List<string> list = new List<string>(dto.ServiceFeeRecordsIds.Split(','));//按照逗号分隔成列表
-                var count = list.Count();
-                var singleMarketFee = dto.MarketFee / count;
+                List<string> list = new(dto.ServiceFeeRecordsIds.Split(','));//按照逗号分隔成列表
+                var singleMarketFee = dto.MarketFee / list.Count;
 
                 var entityId = await AddAsync(dto);
                 if (!string.IsNullOrEmpty(entityId))
                 {
-                    var entities = _context.ServiceFeeRecords.Where(item => dto.ServiceFeeRecordsIds.Contains(item.Id));
+                    #region 使用回款表后，需要删掉的
+                    var entities = _context.ServiceFeeRecords.Where(item => list.Contains(item.Id));
+                    #endregion
+                    #region 使用回款表后，需要走的逻辑
+                    //var entities = _context.Collection.Where(item => list.Contains(item.Id));
+                    //var collectionOldIdList = entities.Select(item => item.OldId).ToList(); // Collection 表中关联的 ServiceFeeRecords 表id
+                    #endregion
                     entities.ToList().ForEach(item =>
                     {
                         item.MarketFee = singleMarketFee;
@@ -154,11 +159,35 @@ namespace JC.Core.Services.AppServices
                         item.ThisTimePayDate = item.ThisTimePayDate == null ? _serviceFeeBatchPaymentService.GetLastTimePayDate(item.BatchId, item.NextTimePayDate) : item.ThisTimePayDate;
                     });
 
+                    #region 使用回款表后，需要走的逻辑，这一步的目的是为了校验，我们使用回款表后，数据是否准确
+                    //SyncUpdateServiceFeeRecordsMarketFee(collectionOldIdList, singleMarketFee, dto.Creator);
+                    #endregion
+
                     boolFlag = await _context.SaveChangesAsync() > 0;
                 }
                 transaction.Commit();
             }
             return boolFlag;
+        }
+
+        /// <summary>
+        /// 同步更新服务费收款表市场费数据
+        /// </summary>
+        /// <param name="collectionOldIdList">服务费收款表id集</param>
+        /// <param name="marketFee">市场费</param>
+        /// <param name="updater">更新人</param>
+        public void SyncUpdateServiceFeeRecordsMarketFee(List<string> collectionOldIdList, decimal? marketFee, string updater)
+        {
+            var entities = _context.ServiceFeeRecords.Where(u => !u.IsDeleted && collectionOldIdList.Contains(u.Id));
+            entities.ToList().ForEach(item =>
+            {
+                item.MarketFee = marketFee;
+                item.Updater = updater;
+                item.UpdateTime = DateTime.Now;
+                //获取本次应缴费时间，之所以这么写，是因为之前没有这个字段（ThisTimePayDate）
+                //DateTime? thisTimePayDate = item.ThisTimePayDate == null ? item.NextTimePayDate : item.ThisTimePayDate; 
+                item.ThisTimePayDate = item.ThisTimePayDate == null ? _serviceFeeBatchPaymentService.GetLastTimePayDate(item.BatchId, item.NextTimePayDate) : item.ThisTimePayDate;
+            });
         }
 
         /// <summary>
@@ -171,14 +200,19 @@ namespace JC.Core.Services.AppServices
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
-                List<string> list = new List<string>(dto.InstallPaymentIds.Split(','));//按照逗号分隔成列表
-                var count = list.Count();
-                var singleMarketFee = dto.MarketFee / count;
+                List<string> list = new(dto.InstallPaymentIds.Split(','));//按照逗号分隔成列表
+                var singleMarketFee = dto.MarketFee / list.Count;
 
                 var entityId = await AddAsync(dto);
                 if (!string.IsNullOrEmpty(entityId))
                 {
-                    var entities = _context.InstallPayment.Where(item => dto.InstallPaymentIds.Contains(item.Id));
+                    #region 使用回款表后，需要删掉的
+                    var entities = _context.InstallPayment.Where(item => list.Contains(item.Id));
+                    #endregion
+                    #region 使用回款表后，需要走的逻辑
+                    //var entities = _context.Collection.Where(item => list.Contains(item.Id));
+                    //var collectionOldIdList = entities.Select(item => item.OldId).ToList(); // Collection 表中关联的 InstallPayment 表id
+                    #endregion
                     entities.ToList().ForEach(item =>
                     {
                         item.MarketFee = singleMarketFee;
@@ -186,11 +220,32 @@ namespace JC.Core.Services.AppServices
                         item.UpdateTime = DateTime.Now;
                     });
 
+                    #region 使用回款表后，需要走的逻辑，这一步的目的是为了校验，我们使用回款表后，数据是否准确
+                    //SyncUpdateInstallPaymentMarketFee(collectionOldIdList, singleMarketFee, dto.Creator);
+                    #endregion
+
                     boolFlag = await _context.SaveChangesAsync() > 0;
                 }
                 transaction.Commit();
             }
             return boolFlag;
+        }
+
+        /// <summary>
+        /// 同步更新新装回款表市场费数据
+        /// </summary>
+        /// <param name="collectionOldIdList">新装回款表id集</param>
+        /// <param name="marketFee">市场费</param>
+        /// <param name="updater">更新人</param>
+        public void SyncUpdateInstallPaymentMarketFee(List<string> collectionOldIdList, decimal? marketFee, string updater)
+        {
+            var entities = _context.InstallPayment.Where(u => !u.IsDeleted && collectionOldIdList.Contains(u.Id));
+            entities.ToList().ForEach(item =>
+            {
+                item.MarketFee = marketFee;
+                item.Updater = updater;
+                item.UpdateTime = DateTime.Now;
+            });
         }
 
         /// <summary>

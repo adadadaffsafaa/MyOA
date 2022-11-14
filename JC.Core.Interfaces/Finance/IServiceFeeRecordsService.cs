@@ -4,6 +4,7 @@ using JC.Core.Infrastructure;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using JC.Core.Data.Entity;
+using JC.Core.Data.Entity.Finance;
 
 namespace JC.Core.Interfaces
 {
@@ -22,6 +23,13 @@ namespace JC.Core.Interfaces
         /// <param name="ids">主键ID集合</param>
         /// <returns></returns>
         Task<List<ServiceFeeRecordsEntity>> ServiceFeeRecordsList(IEnumerable<string> ids);
+
+        /// <summary>
+        /// 根据id集获取回款表数据
+        /// </summary>
+        /// <param name="ids">回款表id集</param>
+        /// <returns></returns>
+        Task<List<CollectionEntity>> ServiceFeeRecordsFormCollectionList(IEnumerable<string> ids);
 
         /// <summary>
         /// 更新

@@ -64,6 +64,17 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 根据id集获取回款表数据
+        /// </summary>
+        /// <param name="ids">回款表id集</param>
+        /// <returns></returns>
+        public async Task<List<CollectionEntity>> InstallPaymentFormCollectionList(IEnumerable<string> ids)
+        {
+            var query = _context.Collection.Where(u => !u.IsDeleted && ids.Contains(u.Id));
+            return await query.ToListAsync();
+        }
+
+        /// <summary>
         /// 添加带参数
         /// </summary>
         /// <param name="ids">主键ID集合</param>

@@ -26,6 +26,13 @@ namespace JC.Core.Interfaces
         Task<List<InstallPaymentEntity>> InstallPaymentList(IEnumerable<string> ids);
 
         /// <summary>
+        /// 根据id集获取回款表数据
+        /// </summary>
+        /// <param name="ids">回款表id集</param>
+        /// <returns></returns>
+        Task<List<CollectionEntity>> InstallPaymentFormCollectionList(IEnumerable<string> ids);
+
+        /// <summary>
         /// 添加带参数
         /// </summary>
         /// <param name="ids">主键ID集合</param>
