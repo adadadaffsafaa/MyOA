@@ -122,7 +122,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         }
 
         /// <summary>
-        /// 获取选定月份服务费已到期的总金额
+        /// 获取当前服务费已到期的总金额
         /// </summary>
         /// <param name="ddApiFilters">API参数集</param>
         /// <returns></returns>
@@ -135,7 +135,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         }
 
         /// <summary>
-        /// 获取选定月份服务费已到期的客户数
+        /// 获取当前服务费已到期的客户数
         /// </summary>
         /// <param name="ddApiFilters">API参数集</param>
         /// <returns></returns>
@@ -179,9 +179,9 @@ namespace JC.Core.Web.Controllers.Api.Cost
         /// <param name="apiFilters">API参数集</param>
         /// <returns></returns>
         [HttpPost]
-        public IActionResult GetCarInformationWithinThisMonth([FromBody] ApiFilters apiFilters)
+        public async Task<IActionResult> GetCarInformationWithinThisMonth([FromBody] ApiFilters apiFilters)
         {
-            var carInformationWithinThisMonth = _costService.GetCarInformationInThisMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostType, apiFilters.CarNum, apiFilters.page, apiFilters.rows);
+            var carInformationWithinThisMonth = await _costService.GetCarInformationInThisMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.CostType, apiFilters.CarNum, apiFilters.page, apiFilters.rows);
 
             return Json(carInformationWithinThisMonth);
         }
@@ -558,7 +558,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireCustomerNumberByCustomer([FromBody] ApiFilters apiFilters)
         {
-            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireCustomerNumberByCustomerAsync(apiFilters.DateStr, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
+            var expireServiceFeeCarDetailWithinThisCustomer = await _costService.GetExpireCustomerNumberByCustomerAsync(apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(expireServiceFeeCarDetailWithinThisCustomer);
         }

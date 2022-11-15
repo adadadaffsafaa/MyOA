@@ -372,13 +372,13 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 }).PagingAsync(pageIndex, pageSize);
             }
 
-            return new PagedResult<AppCarCostInformationDto>
-            {
-                rows = appCarCostInformationSelect.rows,
-                records = count,
-                page = pageIndex,
-                pagesize = pageSize,
-            };
+                return new PagedResult<AppCarCostInformationDto>
+                {
+                    rows = appCarCostInformationSelect.rows,
+                    records = count,
+                    page = pageIndex,
+                    pagesize = pageSize,
+                };
         }
 
         /// <summary>
@@ -1381,7 +1381,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="dateStr">日期字符串</param>
         /// <param name="costomerUnit">单位名称</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCustomerNumberByCustomerAsync(string dateStr, string costomerUnit, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCustomerNumberByCustomerAsync(string costomerUnit, int pageIndex, int pageSize)
         {
             var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
