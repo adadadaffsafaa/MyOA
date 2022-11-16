@@ -21,7 +21,6 @@ using log4net;
 using JC.Core.Infrastructure.Utilities;
 using System.Text.RegularExpressions;
 using JC.Core.Data.Entity.Finance;
-using Nest;
 
 namespace JC.Core.Services.AppServices
 {
@@ -31,7 +30,7 @@ namespace JC.Core.Services.AppServices
         private readonly IMapper _mapper;
         private readonly IDataCacheService _dataCacheService;
         private readonly ICommissionService _commissionService;
-        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
+        private readonly ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         /// <summary>
         /// ctor
@@ -49,7 +48,7 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 添加
         /// </summary>
-        /// <param name="BasicInformation"></param>
+        /// <param name="basicinformation">基础资料实体</param>
         /// <returns></returns>
         public async Task<string> AddAsync(BasicInformationAddDto basicinformation)
         {
@@ -59,10 +58,9 @@ namespace JC.Core.Services.AppServices
                 var entity = _mapper.Map<BasicInformationAddDto, BasicInformationEntity>(basicinformation);
                 _context.BasicInformation.Add(entity);
                 id = entity.Id;
-                //id = await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
                 if (!string.IsNullOrEmpty(id) && entity.IsOnAccount)
                 {
-                    InstallAccountAddDto ibadto = new InstallAccountAddDto
+                    InstallAccountAddDto installAccountAddDto = new()
                     {
                         Creator = entity.Creator,
                         BasicInformationId = entity.Id,
@@ -89,10 +87,10 @@ namespace JC.Core.Services.AppServices
                         NotReceivedAmount = entity.InstallFee,
                         Remarks = entity.Creator + "在录入基础资料时，也挂账了； " + entity.Remarks,
                     };
-                    var ibaEntity = _mapper.Map<InstallAccountAddDto, InstallAccountEntity>(ibadto);
-                    _context.InstallAccount.Add(ibaEntity);
-                    id = await _context.SaveChangesAsync() > 0 ? id : string.Empty;
+                    var installAccount = _mapper.Map<InstallAccountAddDto, InstallAccountEntity>(installAccountAddDto);
+                    _context.InstallAccount.Add(installAccount);
                 }
+                id = await _context.SaveChangesAsync() > 0 ? id : string.Empty;
                 transaction.Commit();
             }
             return id;
