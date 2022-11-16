@@ -15,13 +15,16 @@ using JC.Core.Infrastructure.Utilities;
 using System.Collections.Generic;
 using JC.Core.Data.Entity;
 using Microsoft.EntityFrameworkCore;
+using JC.Core.Models.CKSIMInfo;
+using Microsoft.VisualBasic;
+using JC.Core.Data.Entity.Finance;
 
 namespace JC.Core.Services.AppServices
 {
     public class SelectEntryService : ISelectEntryService
     {
         private readonly MySQLContext _context;
-        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
+        private ILog log = LogManager.GetLogger(Infrastructure.Utilities.Constants.Log4net.RepositoryName, Infrastructure.Utilities.Constants.Log4net.LoggerName);
 
         /// <summary>
         /// ctor
@@ -285,6 +288,85 @@ namespace JC.Core.Services.AppServices
             {
                 rows = querySkipList.ToList(),
                 records = queryList.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
+        /// 分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<SelectEntryDto>> SearchEntryDataAsync(SelectEntryFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<SelectEntryDto>(1, 0);
+
+            IQueryable<CollectionEntity> queryCollection = QueryFilters(filters);
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+            var queryCollectionList = await queryCollection.Skip(skip).Take(filters.rows).ToListAsync();
+
+            var collectionIds = queryCollectionList.Select(x=>x.Id).ToList();
+
+            var commissionList = await _context.Commission.Where(x => !x.IsDeleted && collectionIds.Contains(x.ForeignKeysId)).ToListAsync();
+
+            //先按创建时间降序排序，然后根据外键分组，相同的组，只取第一条数据，这样就起到了，按外键去重的效果
+            var commission = commissionList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.ForeignKeysId).Select(g => g.First());
+
+            var queryList = from i in queryCollectionList
+                            join c in commission on i.Id equals c.ForeignKeysId into gj
+                            from x in gj.DefaultIfEmpty()
+                            select new SelectEntryDto()
+                            {
+                                BasicInformationId = i.BasicInformationId,
+                                InstallId = i.InstallId,
+                                BatchId = i.BatchId,
+                                CostomerUnit = i.CostomerUnit,
+                                MotorCade = i.MotorCade,
+                                CarNum = i.CarNum,
+                                SelfMadeNumber = i.SelfMadeNumber,
+                                TerminalID = i.TerminalID,
+                                EquipmentName = i.EquipmentName,
+                                DepartmentId = i.DepartmentId,
+                                DepartmentName = i.DepartmentName,
+                                BusinessId = i.BusinessId,
+                                Business = i.Business,
+                                EntryBusinessId = i.EntryBusinessId,
+                                EntryBusiness = i.EntryBusiness,
+                                FirstSignerId = i.FirstSignerId,
+                                FirstSigner = i.FirstSigner,
+                                FirstSigningTime = i.FirstSigningTime,
+                                InstallDate = i.InstallDate,
+                                InstallFee = i.InstallFee,
+                                Remarks = i.Remarks,
+                                EntryDate = i.EntryDate,
+                                MarketFee = i.MarketFee,
+                                Id = i.Id,
+                                CreateDateTime = i.CreateDateTime,
+                                Creator = i.Creator,
+                                Updater = i.Updater,
+                                UpdateTime = i.UpdateTime,
+                                IsDeleted = i.IsDeleted,
+                                NextTimePayDate = i.NextTimePayDate,
+                                EntryAmount = i.EntryAmount,
+                                EntryType = i.EntryType,
+                                CostType = i.CostType,
+                                CheckStatus = i.CheckStatus,
+                                ReceivablesTime = x?.ReceivablesTime,
+                                CollectionDate = x?.CollectionDate,
+                                CommissionAmount = x?.CommissionAmount,
+                                DeductionAmount = x?.DeductionAmount,
+                                DepartmentFee = x?.DepartmentFee,
+                                CommissionPoint = x?.CommissionPoint,
+                                SurplusCommissionAmount = x?.SurplusCommissionAmount,
+                            };
+
+            return new PagedResult<SelectEntryDto>
+            {
+                rows = queryList.ToList(),
+                records = await queryCollection.CountAsync(),
                 page = filters.page,
                 pagesize = filters.rows
             };
@@ -577,6 +659,227 @@ namespace JC.Core.Services.AppServices
             }
 
             return flag;
+        }
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filters">查询条件</param>
+        /// <param name="fileName">文件名称</param>
+        /// <param name="name">操作人</param>
+        public async Task<bool> ExportExcel(SelectEntryFilters filters, string fileName, string name)
+        {
+            bool flag = false;
+            try
+            {
+                IQueryable<CollectionEntity> queryCollection = QueryFilters(filters);
+
+                var queryCollectionList = await queryCollection.ToListAsync();
+
+                var collectionIds = queryCollectionList.Select(x => x.Id).ToList();
+
+                var commissionList = await _context.Commission.Where(x => !x.IsDeleted && collectionIds.Contains(x.ForeignKeysId)).ToListAsync();
+
+                //先按创建时间降序排序，然后根据外键分组，相同的组，只取第一条数据，这样就起到了，按外键去重的效果
+                var commission = commissionList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.ForeignKeysId).Select(g => g.First());
+
+                var queryList = from i in queryCollectionList
+                                join c in commission on i.Id equals c.ForeignKeysId into gj
+                                from x in gj.DefaultIfEmpty()
+                                select new SelectEntryDto()
+                                {
+                                    BasicInformationId = i.BasicInformationId,
+                                    InstallId = i.InstallId,
+                                    BatchId = i.BatchId,
+                                    CostomerUnit = i.CostomerUnit,
+                                    MotorCade = i.MotorCade,
+                                    CarNum = i.CarNum,
+                                    SelfMadeNumber = i.SelfMadeNumber,
+                                    TerminalID = i.TerminalID,
+                                    EquipmentName = i.EquipmentName,
+                                    DepartmentId = i.DepartmentId,
+                                    DepartmentName = i.DepartmentName,
+                                    BusinessId = i.BusinessId,
+                                    Business = i.Business,
+                                    EntryBusinessId = i.EntryBusinessId,
+                                    EntryBusiness = i.EntryBusiness,
+                                    FirstSignerId = i.FirstSignerId,
+                                    FirstSigner = i.FirstSigner,
+                                    FirstSigningTime = i.FirstSigningTime,
+                                    InstallDate = i.InstallDate,
+                                    InstallFee = i.InstallFee,
+                                    Remarks = i.Remarks,
+                                    EntryDate = i.EntryDate,
+                                    MarketFee = i.MarketFee,
+                                    Id = i.Id,
+                                    CreateDateTime = i.CreateDateTime,
+                                    Creator = i.Creator,
+                                    Updater = i.Updater,
+                                    UpdateTime = i.UpdateTime,
+                                    IsDeleted = i.IsDeleted,
+                                    NextTimePayDate = i.NextTimePayDate,
+                                    EntryAmount = i.EntryAmount,
+                                    EntryType = i.EntryType,
+                                    CostType = i.CostType,
+                                    CheckStatus = i.CheckStatus,
+                                    ReceivablesTime = x?.ReceivablesTime,
+                                    CollectionDate = x?.CollectionDate,
+                                    CommissionAmount = x?.CommissionAmount,
+                                    DeductionAmount = x?.DeductionAmount,
+                                    DepartmentFee = x?.DepartmentFee,
+                                    CommissionPoint = x?.CommissionPoint,
+                                    SurplusCommissionAmount = x?.SurplusCommissionAmount,
+                                };
+
+                //添加Excel列头
+                DataTable dt = new();
+                dt.Columns.Add("费用类型", typeof(string));
+                dt.Columns.Add("部门", typeof(string));
+                dt.Columns.Add("单位名称", typeof(string));
+                dt.Columns.Add("车牌号", typeof(string));
+                dt.Columns.Add("车载号", typeof(string));
+                dt.Columns.Add("安装业务员", typeof(string));
+                dt.Columns.Add("入账业务员", typeof(string));
+                dt.Columns.Add("第一签约人", typeof(string));
+                dt.Columns.Add("第一签约时间", typeof(string));
+                dt.Columns.Add("安装日期", typeof(string));
+                dt.Columns.Add("应回款时间", typeof(string));
+                dt.Columns.Add("入账时间", typeof(string));
+                dt.Columns.Add("入账方式", typeof(string));
+                dt.Columns.Add("入账金额", typeof(string));
+                dt.Columns.Add("下次缴费时间", typeof(string));
+                dt.Columns.Add("提成金额", typeof(string));
+                dt.Columns.Add("扣款金额", typeof(string));
+                dt.Columns.Add("部门经费", typeof(string));
+                dt.Columns.Add("剩余提成金额", typeof(string));
+                dt.Columns.Add("提成点数", typeof(string));
+                dt.Columns.Add("市场费", typeof(string));
+                dt.Columns.Add("车类型", typeof(string));
+                dt.Columns.Add("审核状态", typeof(string));
+
+                foreach (SelectEntryDto ve in queryList)
+                {
+                    DataRow row = dt.NewRow();
+                    row["费用类型"] = ve.CostType;
+                    row["部门"] = ve.DepartmentName;
+                    row["单位名称"] = ve.CostomerUnit;
+                    row["车牌号"] = ve.CarNum;
+                    row["车载号"] = ve.TerminalID;
+                    row["安装业务员"] = ve.Business;
+                    row["入账业务员"] = ve.EntryBusiness;
+                    row["第一签约人"] = ve.FirstSigner;
+                    row["第一签约时间"] = ve.FirstSigningTime == null ? "" : Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd");
+                    row["安装日期"] = ve.InstallDate == null ? "" : Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
+                    row["应回款时间"] = ve.ReceivablesTime == null ? "" : Convert.ToDateTime(ve.ReceivablesTime).ToString("yyyy-MM-dd");
+                    row["入账时间"] = ve.EntryDate == null ? "" : Convert.ToDateTime(ve.EntryDate).ToString("yyyy-MM-dd");
+                    row["入账方式"] = ve.EntryType;
+                    row["入账金额"] = String.Format("{0:N2}", ve.EntryAmount);
+                    row["下次缴费时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
+                    row["提成金额"] = String.Format("{0:N2}", ve.CommissionAmount);
+                    row["扣款金额"] = String.Format("{0:N2}", ve.DeductionAmount);
+                    row["部门经费"] = String.Format("{0:N2}", ve.DepartmentFee);
+                    row["剩余提成金额"] = String.Format("{0:N2}", ve.SurplusCommissionAmount);
+                    row["提成点数"] = ve.CommissionPoint;
+                    row["市场费"] = String.Format("{0:N2}", ve.MarketFee);
+                    row["车类型"] = ve.CarType;
+                    row["审核状态"] = string.IsNullOrEmpty(ve.CheckStatus) ? "未审核" : ve.CheckStatus;
+                    dt.Rows.Add(row);
+                }
+
+                //IO文件流
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName;
+
+                var sheetName = "财务入账查询资料";
+
+                FileInfo file = new(path);
+                if (file.Exists)
+                {
+                    file.Delete();
+                    file = new FileInfo(path);
+                }
+
+                flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+            }
+            catch (Exception ex)
+            {
+                flag = false;
+                log.Error("【入账查询导出】" + ex.ToString());
+            }
+
+            return flag;
+        }
+
+        /// <summary>
+        /// 查询过滤
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        private IQueryable<CollectionEntity> QueryFilters(SelectEntryFilters filters)
+        {
+            var queryCollection = _context.Collection.Where(x => !x.IsDeleted);
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                queryCollection = queryCollection.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                queryCollection = queryCollection.Where(x => x.TerminalID.Contains(filters.TerminalID));
+            }
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                queryCollection = queryCollection.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                queryCollection = queryCollection.Where(x => filters.CarNumArray.Contains(x.CarNum));
+            }
+            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                queryCollection = queryCollection.Where(x => filters.TerminalIDArray.ToArray().Contains(x.TerminalID));
+            }
+            if (filters.DepartmentId.IsNotBlank())
+            {
+                queryCollection = queryCollection.Where(x => x.DepartmentId.Contains(filters.DepartmentId));
+            }
+            if (filters.BusinessId.IsNotBlank())
+            {
+                queryCollection = queryCollection.Where(x => x.BusinessId.Contains(filters.BusinessId));
+            }
+            if (filters.EntryBusinessId.IsNotBlank())
+            {
+                queryCollection = queryCollection.Where(x => x.EntryBusinessId.Contains(filters.EntryBusinessId));
+            }
+            if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                queryCollection = queryCollection.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+            }
+            if (filters.StartEntryDate != null)
+            {
+                queryCollection = queryCollection.Where(x => x.EntryDate.Value >= filters.StartEntryDate);
+            }
+            if (filters.EndEntryDate != null)
+            {
+                queryCollection = queryCollection.Where(x => x.EntryDate.Value <= filters.EndEntryDate);
+            }
+
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                queryCollection = queryCollection.OrderByDescending(x => x.CreateDateTime);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    queryCollection = queryCollection.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                }
+                else
+                {
+                    queryCollection = queryCollection.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                }
+            }
+
+            return queryCollection;
         }
 
         public static void Delay(int milliSecond)
