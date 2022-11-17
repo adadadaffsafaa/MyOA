@@ -274,13 +274,13 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        public async Task<List<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray)
         {
             var selectTimes = DateTime.Parse(dateStr);
 
             var nextMonth = selectTimes.AddMonths(1);
 
-            var belongingBusinessIdArr = belongingBusinessIdArray.Skip((pageIndex - 1) * pageSize).Take(pageSize);
+            var belongingBusinessIdArr = belongingBusinessIdArray;
 
             var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && selectTimes <= x.NextTimePayDate && belongingBusinessIdArr.Contains(x.BelongingBusinessId) && !x.IsDeleted && x.CarType == "行业车").ToListAsync();
 
@@ -306,13 +306,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 appCarCostInformationList.Add(appCarCostInformationDto);
             }
 
-            return new PagedResult<AppCarCostInformationDto>
-            {
-                rows = appCarCostInformationList,
-                records = belongingBusinessIdArray.Length,
-                page = pageIndex,
-                pagesize = pageSize,
-            };
+            return appCarCostInformationList;
         }
 
         /// <summary>

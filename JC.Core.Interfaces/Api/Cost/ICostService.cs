@@ -101,7 +101,7 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray, int pageIndex, int pageSize);
+        Task<List<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 获取该业务员名下该月的服务费超期或安装未回款车辆信息
