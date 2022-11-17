@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using JC.Core.Data.Entity.Finance;
 
 namespace JC.Core.Services.AppServices
 {
@@ -19,18 +20,16 @@ namespace JC.Core.Services.AppServices
     {
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
-        private readonly ICommissionService _commissionService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public ServiceFeeBatchPaymentService(MySQLContext context, IMapper mapper, ICommissionService commissionService)
+        public ServiceFeeBatchPaymentService(MySQLContext context, IMapper mapper)
         {
             _mapper = mapper;
             _context = context;
-            _commissionService = commissionService;
         }
 
         /// <summary>
@@ -116,7 +115,7 @@ namespace JC.Core.Services.AppServices
             var entity = entities.FirstOrDefault();
             var receivableAmount = ReceivableAmount(entities.ToList());
             var nextTimePayDate = CalculateNextTimePayDate(entity.PaymentMode, entity.NextTimePayDate, 0);
-            ServiceFeeBatchPaymentAddDto ibp = new ServiceFeeBatchPaymentAddDto
+            ServiceFeeBatchPaymentAddDto serviceFeeBatchPaymentAddDto = new()
             {
                 Id = Guid.NewGuid().ToString("N"),
                 CreateDateTime = DateTime.Now,
@@ -125,15 +124,15 @@ namespace JC.Core.Services.AppServices
                 LastTimePayDateStr = entity.NextTimePayDate == null ? "" : Convert.ToDateTime(entity.NextTimePayDate).ToString("yyyy-MM-dd"),
                 NextTimePayDate = nextTimePayDate,
                 NextTimePayDateStr = nextTimePayDate == null ? "" : Convert.ToDateTime(nextTimePayDate).ToString("yyyy-MM-dd"),
-                BasicInformationIds = String.Join(",", ids),
-                CarNums = String.Join(",", entities.Select(b => b.CarNum).ToArray()),
+                BasicInformationIds = string.Join(",", ids),
+                CarNums = string.Join(",", entities.Select(b => b.CarNum).ToArray()),
                 ReceivableAmount = receivableAmount,
-                Remarks = "此次批量操作" + ids.Count() + "辆车，合计应收金额为" + String.Format("{0:N2}", receivableAmount) + ";",
+                Remarks = "此次批量操作" + ids.Count() + "辆车，合计应收金额为" + string.Format("{0:N2}", receivableAmount) + ";",
                 BusinessId = entities.FirstOrDefault().BusinessId,
                 Business = entities.FirstOrDefault().Business,
             };
 
-            return ibp;
+            return serviceFeeBatchPaymentAddDto;
         }
 
         /// <summary>
@@ -324,70 +323,25 @@ namespace JC.Core.Services.AppServices
                     str += "【下次缴费时间应该是" + Convert.ToDateTime(nextTimePayDate).ToString("yyyy-MM-dd") + "，录入的下次缴费时间是" + Convert.ToDateTime(dto.NextTimePayDate).ToString("yyyy-MM-dd") + "】";
                 }
 
-                var entities = _context.BasicInformation.Where(item => !item.IsDeleted && dto.BasicInformationIdArray.Contains(item.Id));
+                var basicInformations = _context.BasicInformation.Where(item => !item.IsDeleted && dto.BasicInformationIdArray.Contains(item.Id));
 
-                if (entities.Count() > 0)
+                if (basicInformations.Count() > 0)
                 {
                     dto.Creator = creator;
                     var entityId = await AddAsync(dto);
 
                     if (!string.IsNullOrEmpty(entityId))
                     {
-                        foreach (var item in entities)
+                        foreach (var basicInformation in basicInformations)
                         {
-                            var singleReceivableAmount = CalculateReceivableAmount(item.ServiceFee, item.ServiceFeeUnit, item.PaymentMode) - dto.PreferentialAmount;//该车还应收金额
-                            //realityEntryAmount = entryAmount > singleReceivableAmount ? singleReceivableAmount : entryAmount; //该车最终入账金额
-                            //realityEntryAmount = realityEntryAmount < 0 ? 0 : realityEntryAmount;
-                            //entryAmount -= realityEntryAmount; //entryAmount是批量车的金额合计，每入账一辆车（应收金额_entryAmount），entryAmount会相应减去_entryAmount，直到用完；
+                            var singleReceivableAmount = CalculateReceivableAmount(basicInformation.ServiceFee, basicInformation.ServiceFeeUnit, basicInformation.PaymentMode) - dto.PreferentialAmount;//该车还应收金额
                             var serviceFeeRecordsId = Guid.NewGuid().ToString("N");
-                            //item.OldContent = "ThisTimePayDate：" + item.ThisTimePayDate + "|NextTimePayDate：" + item.NextTimePayDate + "|LastPayDate：" + item.LastPayDate
-                            //                   + "|MarketFee：" + item.MarketFee + "|EntryBusinessId：" + item.EntryBusinessId + "|EntryBusiness：" + item.EntryBusiness;
-                            //item.ThisTimePayDate = dto.LastTimePayDate;
-                            //item.NextTimePayDate = dto.NextTimePayDate;
-                            //item.LastPayDate = dto.EntryDate;
-                            //item.MarketFee = singleMarketFee;
-                            //item.EntryBusinessId = dto.EntryBusinessId;
-                            //item.EntryBusiness = dto.EntryBusinessExt;
-
-                            _context.ServiceFeeRecords.Add(new ServiceFeeRecordsEntity
-                            {
-                                Id = serviceFeeRecordsId,
-                                CreateDateTime = DateTime.Now,
-                                Creator = creator,
-                                IsDeleted = false,
-                                BasicInformationId = item.Id,
-                                InstallId = item.InstallId,
-                                BatchId = entityId,
-                                CostomerUnit = item.CostomerUnit,
-                                MotorCade = item.MotorCade,
-                                CarNum = item.CarNum,
-                                CarNum_query = item.CarNum_query,
-                                SelfMadeNumber = item.SelfMadeNumber,
-                                TerminalID = item.TerminalID,
-                                EquipmentName = item.EquipmentName,
-                                DepartmentId = item.DepartmentId,
-                                DepartmentName = item.DepartmentName,
-                                BusinessId = item.BusinessId,
-                                Business = item.Business,
-                                FirstSignerId = item.FirstSignerId,
-                                FirstSigner = item.FirstSigner,
-                                FirstSigningTime = item.FirstSigningTime,
-                                InstallDate = item.InstallDate,
-                                ReceivableAmount = singleReceivableAmount + dto.PreferentialAmount,
-                                EntryAmount = realityEntryAmount,
-                                EntryDate = dto.EntryDate,
-                                EntryType = dto.EntryType,
-                                ThisTimePayDate = dto.LastTimePayDate,
-                                NextTimePayDate = dto.NextTimePayDate,
-                                CostType = "服务费",
-                                PreferentialAmount = dto.PreferentialAmount,
-                                PreferentialMonths = dto.PreferentialMonths,
-                                IsAbnormal = isAbnormal,
-                                Remarks = dto.Remarks + str + " 【" + dto.CarNums + "】",
-                                MarketFee = singleMarketFee,
-                                EntryBusinessId = dto.EntryBusinessId,
-                                EntryBusiness = dto.EntryBusinessExt,
-                            });
+                            #region 使用回款表，经测试使用无Bug问题后，再删除
+                            AddServiceFeeRecords(dto, basicInformation, serviceFeeRecordsId, creator, entityId, singleReceivableAmount, realityEntryAmount, isAbnormal, str, singleMarketFee);
+                            #endregion
+                            #region 使用回款表后，需要走的逻辑
+                            AddCollection(dto, basicInformation, serviceFeeRecordsId, creator, entityId, singleReceivableAmount, realityEntryAmount, isAbnormal, str, singleMarketFee);
+                            #endregion
                         }
 
                         boolFlag = await _context.SaveChangesAsync() > 0;
@@ -400,15 +354,132 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 添加服务费收款记录数据
+        /// </summary>
+        /// <param name="dto">服务费批量收款dto模型</param>
+        /// <param name="basicInformation">基础资料</param>
+        /// <param name="serviceFeeRecordsId">服务费收款表id</param>
+        /// <param name="creator">创建人</param>
+        /// <param name="batchId">批量id</param>
+        /// <param name="singleReceivableAmount">应收金额</param>
+        /// <param name="realityEntryAmount">入账金额</param>
+        /// <param name="isAbnormal">是否异常</param>
+        /// <param name="str">备注信息</param>
+        /// <param name="singleMarketFee">市场费</param>
+        private void AddServiceFeeRecords(ServiceFeeBatchPaymentAddDto dto, BasicInformationEntity basicInformation, string serviceFeeRecordsId, string creator, string batchId, decimal? singleReceivableAmount, decimal? realityEntryAmount, bool isAbnormal, string str, decimal? singleMarketFee)
+        {
+            _context.ServiceFeeRecords.Add(new ServiceFeeRecordsEntity
+            {
+                Id = serviceFeeRecordsId,
+                CreateDateTime = DateTime.Now,
+                Creator = creator,
+                IsDeleted = false,
+                BasicInformationId = basicInformation.Id,
+                InstallId = basicInformation.InstallId,
+                BatchId = batchId,
+                CostomerUnit = basicInformation.CostomerUnit,
+                MotorCade = basicInformation.MotorCade,
+                CarNum = basicInformation.CarNum,
+                CarNum_query = basicInformation.CarNum_query,
+                SelfMadeNumber = basicInformation.SelfMadeNumber,
+                TerminalID = basicInformation.TerminalID,
+                EquipmentName = basicInformation.EquipmentName,
+                DepartmentId = basicInformation.DepartmentId,
+                DepartmentName = basicInformation.DepartmentName,
+                BusinessId = basicInformation.BusinessId,
+                Business = basicInformation.Business,
+                FirstSignerId = basicInformation.FirstSignerId,
+                FirstSigner = basicInformation.FirstSigner,
+                FirstSigningTime = basicInformation.FirstSigningTime,
+                InstallDate = basicInformation.InstallDate,
+                ReceivableAmount = singleReceivableAmount + dto.PreferentialAmount,
+                EntryAmount = realityEntryAmount,
+                EntryDate = dto.EntryDate,
+                EntryType = dto.EntryType,
+                ThisTimePayDate = dto.LastTimePayDate,
+                NextTimePayDate = dto.NextTimePayDate,
+                CostType = "服务费",
+                PreferentialAmount = dto.PreferentialAmount,
+                PreferentialMonths = dto.PreferentialMonths,
+                IsAbnormal = isAbnormal,
+                Remarks = dto.Remarks + str + " 【" + dto.CarNums + "】",
+                MarketFee = singleMarketFee,
+                EntryBusinessId = dto.EntryBusinessId,
+                EntryBusiness = dto.EntryBusinessExt,
+            });
+        }
+
+        /// <summary>
+        /// 添加回款表数据
+        /// </summary>
+        /// <param name="dto">服务费批量收款dto模型</param>
+        /// <param name="basicInformation">基础资料</param>
+        /// <param name="serviceFeeRecordsId">服务费收款表id</param>
+        /// <param name="creator">创建人</param>
+        /// <param name="batchId">批量id</param>
+        /// <param name="singleReceivableAmount">应收金额</param>
+        /// <param name="realityEntryAmount">入账金额</param>
+        /// <param name="isAbnormal">是否异常</param>
+        /// <param name="str">备注信息</param>
+        /// <param name="singleMarketFee">市场费</param>
+        public void AddCollection(ServiceFeeBatchPaymentAddDto dto, BasicInformationEntity basicInformation, string serviceFeeRecordsId, string creator, string batchId, decimal? singleReceivableAmount, decimal? realityEntryAmount, bool isAbnormal, string str, decimal? singleMarketFee)
+        {
+            _context.Collection.Add(new CollectionEntity
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                OldId = serviceFeeRecordsId,
+                CreateDateTime = DateTime.Now,
+                Creator = creator,
+                IsDeleted = false,
+                BasicInformationId = basicInformation.Id,
+                InstallId = basicInformation.InstallId,
+                BatchId = batchId,
+                CostomerUnit = basicInformation.CostomerUnit,
+                MotorCade = basicInformation.MotorCade,
+                CarNum = basicInformation.CarNum,
+                CarNum_query = basicInformation.CarNum_query,
+                SelfMadeNumber = basicInformation.SelfMadeNumber,
+                TerminalID = basicInformation.TerminalID,
+                EquipmentName = basicInformation.EquipmentName,
+                DepartmentId = basicInformation.DepartmentId,
+                DepartmentName = basicInformation.DepartmentName,
+                BusinessId = basicInformation.BusinessId,
+                Business = basicInformation.Business,
+                FirstSignerId = basicInformation.FirstSignerId,
+                FirstSigner = basicInformation.FirstSigner,
+                FirstSigningTime = basicInformation.FirstSigningTime,
+                InstallDate = basicInformation.InstallDate,
+                ReceivableAmount = singleReceivableAmount + dto.PreferentialAmount,
+                EntryAmount = realityEntryAmount,
+                EntryDate = dto.EntryDate,
+                EntryType = dto.EntryType,
+                ThisTimePayDate = dto.LastTimePayDate,
+                NextTimePayDate = dto.NextTimePayDate,
+                CostType = "服务费",
+                PreferentialAmount = dto.PreferentialAmount,
+                PreferentialMonths = dto.PreferentialMonths,
+                IsAbnormal = isAbnormal,
+                Remarks = dto.Remarks + str + " 【" + dto.CarNums + "】",
+                MarketFee = singleMarketFee,
+                EntryBusinessId = dto.EntryBusinessId,
+                EntryBusiness = dto.EntryBusinessExt,
+                BelongingBusinessId = basicInformation.BelongingBusinessId,
+                BelongingBusiness = basicInformation.BelongingBusiness,
+                CarType = basicInformation.CarType,
+                CostomerType = basicInformation.CostomerType,
+            });
+        }
+
+        /// <summary>
         /// 计算：录入的市场费平均分配到每台车
         /// </summary>
         /// <returns></returns>
-        public decimal? EachMarketFee(ServiceFeeBatchPaymentAddDto dto)
+        public static decimal? EachMarketFee(ServiceFeeBatchPaymentAddDto dto)
         {
             if (dto.MarketFee == null)
                 return 0;
             //每台车平均市场费 = 市场费总数/车辆数
-            var everyCarMarketFee = dto.MarketFee / dto.BasicInformationIdArray.Count();
+            var everyCarMarketFee = dto.MarketFee / dto.BasicInformationIdArray.Length;
             everyCarMarketFee = everyCarMarketFee < 0 ? 0 : everyCarMarketFee;
             return Math.Round(Convert.ToDecimal(everyCarMarketFee), 2, MidpointRounding.AwayFromZero);
         }
@@ -417,12 +488,12 @@ namespace JC.Core.Services.AppServices
         /// 录入的服务费平均分配到每台车
         /// </summary>
         /// <returns></returns>
-        public decimal? EveryCarServiceFee(ServiceFeeBatchPaymentAddDto dto)
+        public static decimal? EveryCarServiceFee(ServiceFeeBatchPaymentAddDto dto)
         {
             if (dto.EntryAmount == null)
                 return 0;
             //每台车服务费 = 服务费总数/车辆数
-            var everyCarServiceFee = dto.EntryAmount / dto.BasicInformationIdArray.Count();
+            var everyCarServiceFee = dto.EntryAmount / dto.BasicInformationIdArray.Length;
             everyCarServiceFee = everyCarServiceFee < 0 ? 0 : everyCarServiceFee;
             return Math.Round(Convert.ToDecimal(everyCarServiceFee), 2, MidpointRounding.AwayFromZero);
         }
