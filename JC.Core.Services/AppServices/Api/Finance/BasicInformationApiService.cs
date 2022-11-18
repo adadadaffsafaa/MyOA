@@ -1,6 +1,7 @@
 ﻿using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Api.Finance;
+using JC.Core.Data.Entity.Finance;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
@@ -8,8 +9,10 @@ using JC.Core.Interfaces;
 using JC.Core.Interfaces.Finance;
 using log4net;
 using Microsoft.EntityFrameworkCore;
+using Nest;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using NPOI.OpenXmlFormats.Dml;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,7 +24,7 @@ namespace JC.Core.Services.AppServices.Finance
     {
         private readonly MySQLContext _context;
         private readonly IServiceFeeBatchPaymentService _serviceFeeBatchPaymentService;
-        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
+        private readonly ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         public BasicInformationApiService(MySQLContext context, IServiceFeeBatchPaymentService serviceFeeBatchPaymentService)
         {
@@ -109,8 +112,8 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         public async Task<PagedResult<BasicInformationApiEntity>> PostGroupNextMonthExpireIndustryCustomersListAsync(string groupMembers, string carType, int pageIndex = 1, int pageSize = 10, string key = "")
         {
-            PagedResult<BasicInformationApiEntity> pagedResult = new PagedResult<BasicInformationApiEntity>();
-            List<BasicInformationApiEntity> basicInformationApiList = new List<BasicInformationApiEntity>();
+            PagedResult<BasicInformationApiEntity> pagedResult = new();
+            List<BasicInformationApiEntity> basicInformationApiList = new();
             var query = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == carType).ToListAsync();
 
             string[] businessArray = groupMembers.Split(',');
@@ -134,7 +137,7 @@ namespace JC.Core.Services.AppServices.Finance
                 var basicInformationList = pagedQuery.ToList();
                 foreach (var item in basicInformationList)
                 {
-                    BasicInformationApiEntity basicInformationApiEntity = new BasicInformationApiEntity
+                    BasicInformationApiEntity basicInformationApiEntity = new()
                     {
                         id = item.Id,
                         installationmode = item.InstallationMode,
@@ -177,7 +180,7 @@ namespace JC.Core.Services.AppServices.Finance
             }
 
             pagedResult.rows = basicInformationApiList;
-            pagedResult.records = query.Count();
+            pagedResult.records = query.Count;
             pagedResult.page = pageIndex;
             pagedResult.pagesize = pageSize;
 
@@ -195,8 +198,8 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         public async Task<PagedResult<BasicInformationApiEntity>> PostGroupNextMonthExpireIndustryCostListAsync(string groupMembers, string carType, int pageIndex = 1, int pageSize = 10, string key = "")
         {
-            PagedResult<BasicInformationApiEntity> pagedResult = new PagedResult<BasicInformationApiEntity>();
-            List<BasicInformationApiEntity> basicInformationApiList = new List<BasicInformationApiEntity>();
+            PagedResult<BasicInformationApiEntity> pagedResult = new();
+            List<BasicInformationApiEntity> basicInformationApiList = new();
             var query = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == carType).ToListAsync();
 
             string[] businessArray = groupMembers.Split(',');
@@ -218,7 +221,7 @@ namespace JC.Core.Services.AppServices.Finance
                 var basicInformationList = pagedQuery.ToList();
                 foreach (var item in basicInformationList)
                 {
-                    BasicInformationApiEntity basicInformationApiEntity = new BasicInformationApiEntity
+                    BasicInformationApiEntity basicInformationApiEntity = new()
                     {
                         id = item.Id,
                         installationmode = item.InstallationMode,
@@ -261,7 +264,7 @@ namespace JC.Core.Services.AppServices.Finance
             }
 
             pagedResult.rows = basicInformationApiList;
-            pagedResult.records = query.Count();
+            pagedResult.records = query.Count;
             pagedResult.page = pageIndex;
             pagedResult.pagesize = pageSize;
 
@@ -279,8 +282,8 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         public async Task<PagedResult<BasicInformationApiEntity>> PostGroupNextMonthExpireTrucksCountListAsync(string groupMembers, string carType, int pageIndex = 1, int pageSize = 10, string key = "")
         {
-            PagedResult<BasicInformationApiEntity> pagedResult = new PagedResult<BasicInformationApiEntity>();
-            List<BasicInformationApiEntity> basicInformationApiList = new List<BasicInformationApiEntity>();
+            PagedResult<BasicInformationApiEntity> pagedResult = new();
+            List<BasicInformationApiEntity> basicInformationApiList = new();
             var query = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == carType).ToListAsync();
 
             string[] businessArray = groupMembers.Split(',');
@@ -302,7 +305,7 @@ namespace JC.Core.Services.AppServices.Finance
                 var basicInformationList = pagedQuery.ToList();
                 foreach (var item in basicInformationList)
                 {
-                    BasicInformationApiEntity basicInformationApiEntity = new BasicInformationApiEntity
+                    BasicInformationApiEntity basicInformationApiEntity = new()
                     {
                         id = item.Id,
                         installationmode = item.InstallationMode,
@@ -345,7 +348,7 @@ namespace JC.Core.Services.AppServices.Finance
             }
 
             pagedResult.rows = basicInformationApiList;
-            pagedResult.records = query.Count();
+            pagedResult.records = query.Count;
             pagedResult.page = pageIndex;
             pagedResult.pagesize = pageSize;
 
@@ -363,8 +366,8 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         public async Task<PagedResult<BasicInformationApiEntity>> PostGroupNextMonthExpireTrucksCostListAsync(string groupMembers, string carType, int pageIndex = 1, int pageSize = 10, string key = "")
         {
-            PagedResult<BasicInformationApiEntity> pagedResult = new PagedResult<BasicInformationApiEntity>();
-            List<BasicInformationApiEntity> basicInformationApiList = new List<BasicInformationApiEntity>();
+            PagedResult<BasicInformationApiEntity> pagedResult = new();
+            List<BasicInformationApiEntity> basicInformationApiList = new();
             var query = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == carType).ToListAsync();
 
             string[] businessArray = groupMembers.Split(',');
@@ -386,7 +389,7 @@ namespace JC.Core.Services.AppServices.Finance
                 var basicInformationList = pagedQuery.ToList();
                 foreach (var item in basicInformationList)
                 {
-                    BasicInformationApiEntity basicInformationApiEntity = new BasicInformationApiEntity
+                    BasicInformationApiEntity basicInformationApiEntity = new()
                     {
                         id = item.Id,
                         installationmode = item.InstallationMode,
@@ -429,7 +432,7 @@ namespace JC.Core.Services.AppServices.Finance
             }
 
             pagedResult.rows = basicInformationApiList;
-            pagedResult.records = query.Count();
+            pagedResult.records = query.Count;
             pagedResult.page = pageIndex;
             pagedResult.pagesize = pageSize;
 
@@ -447,8 +450,8 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         public async Task<PagedResult<BasicInformationApiEntity>> PostGroupExpireIndustryCustomersListAsync(string groupMembers, string carType, int pageIndex = 1, int pageSize = 10, string key = "")
         {
-            PagedResult<BasicInformationApiEntity> pagedResult = new PagedResult<BasicInformationApiEntity>();
-            List<BasicInformationApiEntity> basicInformationApiList = new List<BasicInformationApiEntity>();
+            PagedResult<BasicInformationApiEntity> pagedResult = new();
+            List<BasicInformationApiEntity> basicInformationApiList = new();
             var query = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == carType).ToListAsync();
 
             string[] businessArray = groupMembers.Split(',');
@@ -470,7 +473,7 @@ namespace JC.Core.Services.AppServices.Finance
                 var basicInformationList = pagedQuery.ToList();
                 foreach (var item in basicInformationList)
                 {
-                    BasicInformationApiEntity basicInformationApiEntity = new BasicInformationApiEntity
+                    BasicInformationApiEntity basicInformationApiEntity = new()
                     {
                         id = item.Id,
                         installationmode = item.InstallationMode,
@@ -513,7 +516,7 @@ namespace JC.Core.Services.AppServices.Finance
             }
 
             pagedResult.rows = basicInformationApiList;
-            pagedResult.records = query.Count();
+            pagedResult.records = query.Count;
             pagedResult.page = pageIndex;
             pagedResult.pagesize = pageSize;
 
@@ -531,8 +534,8 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         public async Task<PagedResult<BasicInformationApiEntity>> PostGroupExpireIndustryCostLisAsync(string groupMembers, string carType, int pageIndex = 1, int pageSize = 10, string key = "")
         {
-            PagedResult<BasicInformationApiEntity> pagedResult = new PagedResult<BasicInformationApiEntity>();
-            List<BasicInformationApiEntity> basicInformationApiList = new List<BasicInformationApiEntity>();
+            PagedResult<BasicInformationApiEntity> pagedResult = new();
+            List<BasicInformationApiEntity> basicInformationApiList = new();
             var query = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == carType).ToListAsync();
 
             string[] businessArray = groupMembers.Split(',');
@@ -552,7 +555,7 @@ namespace JC.Core.Services.AppServices.Finance
                 var basicInformationList = pagedQuery.ToList();
                 foreach (var item in basicInformationList)
                 {
-                    BasicInformationApiEntity basicInformationApiEntity = new BasicInformationApiEntity
+                    BasicInformationApiEntity basicInformationApiEntity = new()
                     {
                         id = item.Id,
                         installationmode = item.InstallationMode,
@@ -595,7 +598,7 @@ namespace JC.Core.Services.AppServices.Finance
             }
 
             pagedResult.rows = basicInformationApiList;
-            pagedResult.records = query.Count();
+            pagedResult.records = query.Count;
             pagedResult.page = pageIndex;
             pagedResult.pagesize = pageSize;
 
@@ -613,8 +616,8 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         public async Task<PagedResult<BasicInformationApiEntity>> PostGroupExpireTrucksCountListAsync(string groupMembers, string carType, int pageIndex = 1, int pageSize = 10, string key = "")
         {
-            PagedResult<BasicInformationApiEntity> pagedResult = new PagedResult<BasicInformationApiEntity>();
-            List<BasicInformationApiEntity> basicInformationApiList = new List<BasicInformationApiEntity>();
+            PagedResult<BasicInformationApiEntity> pagedResult = new();
+            List<BasicInformationApiEntity> basicInformationApiList = new();
             var query = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == carType).ToListAsync();
 
             string[] businessArray = groupMembers.Split(',');
@@ -634,7 +637,7 @@ namespace JC.Core.Services.AppServices.Finance
                 var basicInformationList = pagedQuery.ToList();
                 foreach (var item in basicInformationList)
                 {
-                    BasicInformationApiEntity basicInformationApiEntity = new BasicInformationApiEntity
+                    BasicInformationApiEntity basicInformationApiEntity = new()
                     {
                         id = item.Id,
                         installationmode = item.InstallationMode,
@@ -677,7 +680,7 @@ namespace JC.Core.Services.AppServices.Finance
             }
 
             pagedResult.rows = basicInformationApiList;
-            pagedResult.records = query.Count();
+            pagedResult.records = query.Count;
             pagedResult.page = pageIndex;
             pagedResult.pagesize = pageSize;
 
@@ -695,8 +698,8 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         public async Task<PagedResult<BasicInformationApiEntity>> PostGroupExpireTrucksCostListAsync(string groupMembers, string carType, int pageIndex = 1, int pageSize = 10, string key = "")
         {
-            PagedResult<BasicInformationApiEntity> pagedResult = new PagedResult<BasicInformationApiEntity>();
-            List<BasicInformationApiEntity> basicInformationApiList = new List<BasicInformationApiEntity>();
+            PagedResult<BasicInformationApiEntity> pagedResult = new();
+            List<BasicInformationApiEntity> basicInformationApiList = new();
             var query = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == carType).ToListAsync();
 
             string[] businessArray = groupMembers.Split(',');
@@ -716,7 +719,7 @@ namespace JC.Core.Services.AppServices.Finance
                 var basicInformationList = pagedQuery.ToList();
                 foreach (var item in basicInformationList)
                 {
-                    BasicInformationApiEntity basicInformationApiEntity = new BasicInformationApiEntity
+                    BasicInformationApiEntity basicInformationApiEntity = new()
                     {
                         id = item.Id,
                         installationmode = item.InstallationMode,
@@ -759,7 +762,7 @@ namespace JC.Core.Services.AppServices.Finance
             }
 
             pagedResult.rows = basicInformationApiList;
-            pagedResult.records = query.Count();
+            pagedResult.records = query.Count;
             pagedResult.page = pageIndex;
             pagedResult.pagesize = pageSize;
 
@@ -819,13 +822,13 @@ namespace JC.Core.Services.AppServices.Finance
             decimal? totalNextMonthExpireCost = 0;              //次月到期总数
             decimal? totalExpireCost = 0;                       //已到期总数
 
-            PagedResult<ServiceFeeCollectEntity> pagedResult = new PagedResult<ServiceFeeCollectEntity>();
-            List<ServiceFeeCollectEntity> serviceFeeCollectList = new List<ServiceFeeCollectEntity>();
+            PagedResult<ServiceFeeCollectEntity> pagedResult = new();
+            List<ServiceFeeCollectEntity> serviceFeeCollectList = new();
             var queryIndustry = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车").ToListAsync();
             var queryTrucks = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆").ToListAsync();
 
             string[] businessArray = groupMembers.Split(',');
-            Dictionary<string, int> businessext = new Dictionary<string, int>();
+            Dictionary<string, int> businessext = new();
 
             if (null != businessArray && !businessArray.Any(x => string.IsNullOrEmpty(x)))
             {
@@ -862,7 +865,7 @@ namespace JC.Core.Services.AppServices.Finance
                     expireTrucksCost = queryExpireTrucksList.Where(x => x.EntryBusiness == businessArrayExt[i]).Sum(x => x.ServiceFee);
                     totalExpireCost = expireIndustryCost + expireTrucksCost;
 
-                    ServiceFeeCollectEntity serviceFeeCollectEntity = new ServiceFeeCollectEntity
+                    ServiceFeeCollectEntity serviceFeeCollectEntity = new()
                     {
                         entrybusiness = businessArrayExt[i],
                         shouquanid = businessext.ContainsKey(businessArrayExt[i]) ? businessext[businessArrayExt[i]].ToString() : "",
@@ -894,8 +897,8 @@ namespace JC.Core.Services.AppServices.Finance
         {
             string overdueStatus = ""; //到期状态
 
-            PagedResult<BasicInformationApiEntity> pagedResult = new PagedResult<BasicInformationApiEntity>();
-            List<BasicInformationApiEntity> basicInformationApiList = new List<BasicInformationApiEntity>();
+            PagedResult<BasicInformationApiEntity> pagedResult = new();
+            List<BasicInformationApiEntity> basicInformationApiList = new();
 
             var startDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-01")).AddMonths(1).ToShortDateString();
             var endDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-01")).AddMonths(2).AddDays(-1).ToShortDateString();
@@ -920,7 +923,7 @@ namespace JC.Core.Services.AppServices.Finance
                 else
                     overdueStatus = "次月到期";
 
-                BasicInformationApiEntity basicInformationApiEntity = new BasicInformationApiEntity
+                BasicInformationApiEntity basicInformationApiEntity = new()
                 {
                     id = item.Id,
                     installationmode = item.InstallationMode,
@@ -962,7 +965,7 @@ namespace JC.Core.Services.AppServices.Finance
             }
 
             pagedResult.rows = basicInformationApiList;
-            pagedResult.records = query.Count();
+            pagedResult.records = query.Count;
             pagedResult.page = pageIndex;
             pagedResult.pagesize = pageSize;
 
@@ -977,7 +980,7 @@ namespace JC.Core.Services.AppServices.Finance
         public async Task<bool> IsExistBasicInformationAsync(string Id)
         {
             int count = await _context.BasicInformation.Where(x => !x.IsDeleted && x.Id == Id).CountAsync();
-            return count > 0 ? true : false;
+            return count > 0;
         }
 
         /// <summary>
@@ -987,11 +990,11 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         public async Task<BasicInformationApiEntity> GetBasicInformationEntityAsync(string Id)
         {
-            BasicInformationEntity basicInformationEntity = new BasicInformationEntity();
+            BasicInformationEntity basicInformationEntity = new();
             if (!string.IsNullOrEmpty(Id))
                 basicInformationEntity = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == Id);
 
-            BasicInformationApiEntity basicInformationApiEntity = new BasicInformationApiEntity
+            BasicInformationApiEntity basicInformationApiEntity = new()
             {
                 id = basicInformationEntity.Id,
                 installationmode = basicInformationEntity.InstallationMode,
@@ -1145,7 +1148,14 @@ namespace JC.Core.Services.AppServices.Finance
                                             }
 
                                             if (installAccountEntity != null)
+                                            {
+                                                #region 使用回款表，经测试使用无Bug问题后，再删除
                                                 serviceFeeId = AddInstallPayment(entryBusinessId, custfinaRecordsEntity, installAccountEntity, serviceFeeDataApiEntity);
+                                                #endregion
+                                                #region 使用回款表后，需要走的逻辑
+                                                // serviceFeeId = AddInstallCollection(custfinaRecordsEntity, installAccountEntity,serviceFeeDataApiEntity, basicInformationEntity, serviceFeeId, entryBusinessId);
+                                                #endregion
+                                            }
                                         }
 
                                         if (serviceFeeIds == "")
@@ -1224,14 +1234,19 @@ namespace JC.Core.Services.AppServices.Finance
 
                         if (custfinaRecords.CollectionType == "服务费")
                         {
-                            foreach (string installPaymentId in serviceFeeIdArr)
+                            foreach (string serviceFeeRecordsId in serviceFeeIdArr)
                             {
-                                DelServiceFeeRecordsAsync(installPaymentId, operate);
+                                DelServiceFeeRecords(serviceFeeRecordsId, operate);
                             }
                         }
                         else if (custfinaRecords.CollectionType.Contains("设备费", StringComparison.CurrentCulture))
                         {
+                            #region 使用回款表后，需要删掉的
                             var installPaymentList = _context.InstallPayment.Where(x => !x.IsDeleted && serviceFeeIdArr.Contains(x.Id)).ToList();
+                            #endregion
+                            #region 使用回款表后，需要走的逻辑
+                            // var installPaymentList = _context.Collection.Where(x => !x.IsDeleted && x.CostType == "安装费" && (serviceFeeIdArr.Contains(x.Id) || serviceFeeIdArr.Contains(x.OldId))).ToList();
+                            #endregion
                             var installAccountIdArr = installPaymentList.Select(x => x.InstallAccountId).ToArray();
                             var installAccountRecordsList = _context.InstallAccountRecords.Where(x => !x.IsDeleted && x.CustfinaId == Convert.ToInt32(id) && installAccountIdArr.Contains(x.InstallAccountId)).ToList();
                             var installAccountList = _context.InstallAccount.Where(x => !x.IsDeleted && installAccountIdArr.Contains(x.Id)).ToList();
@@ -1266,7 +1281,7 @@ namespace JC.Core.Services.AppServices.Finance
 
                             foreach (var installPayment in installPaymentList)
                             {
-                                DelInstallPaymentAsync(installPayment.Id, operate);
+                                DelInstallPayment(installPayment.Id, operate);
                             }
                         }
                     }
@@ -1277,14 +1292,28 @@ namespace JC.Core.Services.AppServices.Finance
         /// <summary>
         /// 单条取消服务费入账
         /// </summary>
-        /// <param name="id">主键ID</param>
+        /// <param name="serviceFeeRecordsId">服务费入账ID</param>
         /// <param name="operate">操作人</param>
         /// <returns></returns>
-        public void DelServiceFeeRecordsAsync(string id, string operate)
+        public void DelServiceFeeRecords(string serviceFeeRecordsId, string operate)
         {
-            var serviceFeeRecordsEntity = _context.ServiceFeeRecords.FirstOrDefault(item => !item.IsDeleted && item.Id == id);
+            #region 使用回款表，经测试使用无Bug问题后，再删除，需要将 serviceFeeRecordsEntity 修改为 serviceFeeRecords
+            var serviceFeeRecordsEntity = _context.ServiceFeeRecords.FirstOrDefault(item => !item.IsDeleted && item.Id == serviceFeeRecordsId);
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            // var serviceFeeRecordsEntity = _context.Collection.FirstOrDefault(item => !item.IsDeleted && item.CostType == "服务费" && (item.Id == serviceFeeRecordsId || item.OldId == serviceFeeRecordsId));
+            #endregion
             if (null != serviceFeeRecordsEntity) //取消服务费入账，需要逻辑删掉服务费收款记录数据
             {
+                #region 使用回款表后，测试阶段还是要 ServiceFeeRecords 的逻辑
+                //if (null != serviceFeeRecords)
+                //{
+                //    serviceFeeRecords.Remarks = serviceFeeRecords.Remarks + " 【在" + basicInformationIdEntity.UpdateTime + "时刻，" + basicInformationIdEntity.Updater + "操作了取消入账】";
+                //    serviceFeeRecords.IsDeleted = true;
+                //    serviceFeeRecords.Updater = operate;
+                //    serviceFeeRecords.UpdateTime = basicInformationIdEntity.UpdateTime;
+                //}
+                #endregion
                 var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && serviceFeeRecordsEntity.BasicInformationId == item.Id);
                 if (null != basicInformationIdEntity && basicInformationIdEntity.OldContent != null)
                 {
@@ -1339,14 +1368,28 @@ namespace JC.Core.Services.AppServices.Finance
         /// <summary>
         /// 单条取消新装入账
         /// </summary>
-        /// <param name="id">主键ID</param>
+        /// <param name="installPaymentId">新装入账ID</param>
         /// <param name="operate">操作人</param>
         /// <returns></returns>
-        public void DelInstallPaymentAsync(string id, string operate)
+        public void DelInstallPayment(string installPaymentId, string operate)
         {
-            var installPaymentEntity = _context.InstallPayment.FirstOrDefault(item => !item.IsDeleted && item.Id == id);
+            #region 使用回款表，经测试使用无Bug问题后，再删除，需要将 installPaymentEntity 修改为 installPayment
+            var installPaymentEntity = _context.InstallPayment.FirstOrDefault(item => !item.IsDeleted && item.Id == installPaymentId);
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            // var installPaymentEntity = _context.Collection.FirstOrDefault(item => !item.IsDeleted && item.CostType == "安装费" && (item.Id == installPaymentId || item.OldId == installPaymentId));
+            #endregion
             if (null != installPaymentEntity)
             {
+                #region 使用回款表后，测试阶段还是要 installPayment 的逻辑
+                //if (null != installPayment)
+                //{
+                //    installPayment.Remarks = installPayment.Remarks + " 【在" + installAccountEntity.UpdateTime + "时刻，" + installAccountEntity.Updater + "在客户管理系统端删除了入账单数据】";
+                //    installPayment.IsDeleted = true;
+                //    installPayment.Updater = operate;
+                //    installPayment.UpdateTime = installAccountEntity.UpdateTime;
+                //}
+                #endregion
                 var installAccountEntity = _context.InstallAccount.FirstOrDefault(item => !item.IsDeleted && installPaymentEntity.InstallAccountId == item.Id);
                 if (null != installAccountEntity)
                 {
@@ -1397,7 +1440,7 @@ namespace JC.Core.Services.AppServices.Finance
         /// <param name="serviceFeeDataApiEntity">获取到的收款数据</param>
         private string AddServiceFeeRecords(string entryBusinessId, CustfinaRecordsEntity custfinaRecordsEntity, BasicInformationEntity basicInformationEntity, ServiceFeeDataApiEntity serviceFeeDataApiEntity)
         {
-            var id = Guid.NewGuid().ToString("N");
+            var serviceFeeRecordsId = Guid.NewGuid().ToString("N");
 
             basicInformationEntity.OldContent = "ThisTimePayDate：" + basicInformationEntity.ThisTimePayDate + "|NextTimePayDate：" + basicInformationEntity.NextTimePayDate + "|LastPayDate：" + basicInformationEntity.LastPayDate
                                                + "|MarketFee：" + basicInformationEntity.MarketFee + "|EntryBusinessId：" + basicInformationEntity.EntryBusinessId + "|EntryBusiness：" + basicInformationEntity.EntryBusiness;
@@ -1411,10 +1454,32 @@ namespace JC.Core.Services.AppServices.Finance
             basicInformationEntity.LastPayDate = custfinaRecordsEntity.EntryDate;
             basicInformationEntity.EntryBusinessId = entryBusinessId;
             basicInformationEntity.EntryBusiness = custfinaRecordsEntity.EntryBusiness;
+            #region 使用回款表，经测试使用无Bug问题后，再删除
+            FillServiceFeeRecords(custfinaRecordsEntity, basicInformationEntity, serviceFeeDataApiEntity, serviceFeeRecordsId, receivableAmount, thisTimePayDate, nextTimePayDate, entryBusinessId);
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            // serviceFeeRecordsId = FillServiceCollection(custfinaRecordsEntity, basicInformationEntity, serviceFeeDataApiEntity, serviceFeeRecordsId, receivableAmount, thisTimePayDate, nextTimePayDate, entryBusinessId);
+            #endregion
 
+            return serviceFeeRecordsId;
+        }
+
+        /// <summary>
+        /// 填充数据到服务费回款表
+        /// </summary>
+        /// <param name="custfinaRecordsEntity">入账数据记录实体</param>
+        /// <param name="basicInformationEntity">基础资料实体</param>
+        /// <param name="serviceFeeDataApiEntity">服务费API接口数据</param>
+        /// <param name="serviceFeeRecordsId">服务费收款记录表Id</param>
+        /// <param name="receivableAmount">应收金额</param>
+        /// <param name="thisTimePayDate">本次应缴费时间</param>
+        /// <param name="nextTimePayDate">下次缴费时间</param>
+        /// <param name="entryBusinessId">入账业务员Id</param>
+        private void FillServiceFeeRecords(CustfinaRecordsEntity custfinaRecordsEntity, BasicInformationEntity basicInformationEntity, ServiceFeeDataApiEntity serviceFeeDataApiEntity, string serviceFeeRecordsId, decimal? receivableAmount, DateTime? thisTimePayDate, DateTime? nextTimePayDate, string entryBusinessId)
+        {
             _context.ServiceFeeRecords.Add(new ServiceFeeRecordsEntity
             {
-                Id = id,
+                Id = serviceFeeRecordsId,
                 CreateDateTime = DateTime.Now,
                 Creator = custfinaRecordsEntity.EntryBusiness,
                 IsDeleted = false,
@@ -1451,8 +1516,69 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryBusinessId = entryBusinessId,
                 EntryBusiness = custfinaRecordsEntity.EntryBusiness
             });
+        }
 
-            return id;
+        /// <summary>
+        /// 填充服务费数据到回款表
+        /// </summary>
+        /// <param name="custfinaRecordsEntity">入账数据记录实体</param>
+        /// <param name="basicInformationEntity">基础资料实体</param>
+        /// <param name="serviceFeeDataApiEntity">服务费API接口数据</param>
+        /// <param name="serviceFeeRecordsId">服务费收款记录表Id</param>
+        /// <param name="receivableAmount">应收金额</param>
+        /// <param name="thisTimePayDate">本次应缴费时间</param>
+        /// <param name="nextTimePayDate">下次缴费时间</param>
+        /// <param name="entryBusinessId">入账业务员Id</param>
+        /// <returns></returns>
+        public string FillServiceCollection(CustfinaRecordsEntity custfinaRecordsEntity, BasicInformationEntity basicInformationEntity, ServiceFeeDataApiEntity serviceFeeDataApiEntity, string serviceFeeRecordsId, decimal? receivableAmount, DateTime? thisTimePayDate, DateTime? nextTimePayDate, string entryBusinessId)
+        {
+            var collectionId = Guid.NewGuid().ToString("N");
+            _context.Collection.Add(new CollectionEntity
+            {
+                Id = collectionId,
+                OldId = serviceFeeRecordsId,
+                CreateDateTime = DateTime.Now,
+                Creator = custfinaRecordsEntity.EntryBusiness,
+                IsDeleted = false,
+                BasicInformationId = basicInformationEntity.Id,
+                InstallId = basicInformationEntity.InstallId,
+                BatchId = "",
+                CostomerUnit = custfinaRecordsEntity.CostomerUnit,
+                MotorCade = serviceFeeDataApiEntity.MotorCade,
+                CarNum = basicInformationEntity.CarNum,
+                CarNum_query = basicInformationEntity.CarNum_query,
+                SelfMadeNumber = basicInformationEntity.SelfMadeNumber,
+                TerminalID = basicInformationEntity.TerminalID,
+                EquipmentName = basicInformationEntity.EquipmentName,
+                DepartmentId = basicInformationEntity.DepartmentId,
+                DepartmentName = basicInformationEntity.DepartmentName,
+                BusinessId = basicInformationEntity.BusinessId,
+                Business = basicInformationEntity.Business,
+                FirstSignerId = basicInformationEntity.FirstSignerId,
+                FirstSigner = basicInformationEntity.FirstSigner,
+                FirstSigningTime = basicInformationEntity.FirstSigningTime,
+                InstallDate = basicInformationEntity.InstallDate,
+                ReceivableAmount = receivableAmount,
+                EntryAmount = serviceFeeDataApiEntity.Money,
+                EntryDate = custfinaRecordsEntity.EntryDate,
+                EntryType = custfinaRecordsEntity.EntryType,
+                ThisTimePayDate = thisTimePayDate,
+                NextTimePayDate = nextTimePayDate,
+                CostType = "服务费",
+                PreferentialAmount = 0,
+                PreferentialMonths = 0,
+                IsAbnormal = false,
+                Remarks = serviceFeeDataApiEntity.Remarks,
+                MarketFee = 0,
+                EntryBusinessId = entryBusinessId,
+                EntryBusiness = custfinaRecordsEntity.EntryBusiness,
+                CostomerType = basicInformationEntity.CostomerType,
+                BelongingBusinessId = basicInformationEntity.BelongingBusinessId,
+                BelongingBusiness = basicInformationEntity.BelongingBusiness,
+                CarType = basicInformationEntity.CarType,
+            });
+
+            return collectionId;
         }
 
         /// <summary>
@@ -1464,7 +1590,7 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         private InstallAccountEntity AddInstallAccountEntity(BasicInformationEntity basicInformationEntity, string entryBusiness, decimal receivedAmount)
         {
-            InstallAccountEntity installAccountEntity = new InstallAccountEntity
+            InstallAccountEntity installAccountEntity = new()
             {
                 Id = Guid.NewGuid().ToString("N"),
                 CreateDateTime = DateTime.Now,
@@ -1555,7 +1681,7 @@ namespace JC.Core.Services.AppServices.Finance
         }
 
         /// <summary>
-        /// 添加新增回款数据
+        /// 添加新装回款数据
         /// </summary>
         /// <param name="entryBusinessId">入账业务员Id</param>
         /// <param name="custfinaRecordsEntity">入账数据记录表</param>
@@ -1601,6 +1727,67 @@ namespace JC.Core.Services.AppServices.Finance
                 MarketFee = 0,
                 PreferentialAmount = 0,
                 Remarks = serviceFeeDataApiEntity.Remarks
+            });
+
+            return id;
+        }
+
+        /// <summary>
+        /// 添加新装回款数据到回款表
+        /// </summary>
+        /// <param name="custfinaRecordsEntity">入账数据记录表</param>
+        /// <param name="installAccountEntity">新装挂账实体</param>
+        /// <param name="serviceFeeDataApiEntity">获取到的收款数据</param>
+        /// <param name="basicInformation">基础资料表数据</param>
+        /// <param name="installPaymentId">新装回款表Id</param>
+        /// <param name="entryBusinessId">入账业务员Id</param>
+        /// <returns></returns>
+        private string AddInstallCollection(CustfinaRecordsEntity custfinaRecordsEntity, InstallAccountEntity installAccountEntity, ServiceFeeDataApiEntity serviceFeeDataApiEntity, BasicInformationEntity basicInformation, string installPaymentId, string entryBusinessId)
+        {
+            var id = Guid.NewGuid().ToString("N");
+
+            _context.Collection.Add(new CollectionEntity
+            {
+                Id = id,
+                OldId = installPaymentId,
+                CreateDateTime = DateTime.Now,
+                Creator = custfinaRecordsEntity.EntryBusiness,
+                IsDeleted = false,
+                InstallAccountId = installAccountEntity.Id,
+                BasicInformationId = installAccountEntity.BasicInformationId,
+                InstallId = installAccountEntity.InstallId,
+                BatchId = "",
+                CostomerUnit = custfinaRecordsEntity.CostomerUnit,
+                MotorCade = serviceFeeDataApiEntity.MotorCade,
+                CarNum = installAccountEntity.CarNum,
+                CarNum_query = installAccountEntity.CarNum_query,
+                SelfMadeNumber = installAccountEntity.SelfMadeNumber,
+                TerminalID = installAccountEntity.TerminalID,
+                EquipmentName = installAccountEntity.EquipmentName,
+                DepartmentId = installAccountEntity.DepartmentId,
+                DepartmentName = installAccountEntity.DepartmentName,
+                BusinessId = installAccountEntity.BusinessId,
+                Business = installAccountEntity.Business,
+                EntryBusinessId = entryBusinessId,
+                EntryBusiness = custfinaRecordsEntity.EntryBusiness,
+                FirstSignerId = installAccountEntity.FirstSignerId,
+                FirstSigner = installAccountEntity.FirstSigner,
+                FirstSigningTime = installAccountEntity.FirstSigningTime,
+                InstallDate = installAccountEntity.InstallDate,
+                InstallFee = installAccountEntity.InstallFee,
+                NextTimePayDate = serviceFeeDataApiEntity.EndDate,
+                EntryAmount = serviceFeeDataApiEntity.Money,
+                EntryDate = custfinaRecordsEntity.EntryDate,
+                EntryType = custfinaRecordsEntity.EntryType,
+                CostType = "安装费",
+                CheckStatus = "未审核",
+                MarketFee = 0,
+                PreferentialAmount = 0,
+                Remarks = serviceFeeDataApiEntity.Remarks,
+                CostomerType = basicInformation.CostomerType,
+                BelongingBusinessId = basicInformation.BelongingBusinessId,
+                BelongingBusiness = basicInformation.BelongingBusiness,
+                CarType = basicInformation.CarType,
             });
 
             return id;
