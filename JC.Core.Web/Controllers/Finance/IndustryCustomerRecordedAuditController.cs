@@ -26,15 +26,15 @@ namespace JC.Core.Web.Controllers.Finance
         private readonly IUserService _userService;
         private readonly IRoleService _roleService;
         private readonly IUsersGroupRelationService _usersGroupRelationService;
-        private readonly IFinanceExportRecordService _financeexportrecordService;
+        private readonly IFinanceExportRecordService _financeExportRecordService;
 
-        public IndustryCustomerRecordedAuditController(IIndustryCustomerRecordedAuditService industryCustomerRecordedAuditService, IUserService userService, IUsersGroupRelationService usersGroupRelationService, IRoleService roleService, IFinanceExportRecordService financeexportrecordSvc)
+        public IndustryCustomerRecordedAuditController(IIndustryCustomerRecordedAuditService industryCustomerRecordedAuditService, IUserService userService, IUsersGroupRelationService usersGroupRelationService, IRoleService roleService, IFinanceExportRecordService financeExportRecordSvc)
         {
             _industryCustomerRecordedAuditService = industryCustomerRecordedAuditService;
             _userService = userService;
             _roleService = roleService;
             _usersGroupRelationService = usersGroupRelationService;
-            _financeexportrecordService = financeexportrecordSvc;
+            _financeExportRecordService = financeExportRecordSvc;
         }
 
         /// <summary>
@@ -207,7 +207,7 @@ namespace JC.Core.Web.Controllers.Finance
                 ExportNameType = "行业客户入账审核"
             };
 
-            await _financeexportrecordService.AddAsync(dto);
+            await _financeExportRecordService.AddAsync(dto);
 
             return Json(data);
         }

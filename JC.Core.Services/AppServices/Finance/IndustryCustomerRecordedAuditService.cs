@@ -1,13 +1,11 @@
-﻿using AutoMapper;
-using JC.Core.Data;
+﻿using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Customer;
+using JC.Core.Data.Entity.Finance;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Finance;
-using JC.Core.Models;
 using JC.Core.Models.Customer;
-using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Customer;
 using Jcts.Core.Infrastructure.Utilities;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +14,6 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace JC.Core.Services.AppServices.Finance
@@ -24,17 +21,14 @@ namespace JC.Core.Services.AppServices.Finance
     public class IndustryCustomerRecordedAuditService : IIndustryCustomerRecordedAuditService
     {
         private readonly MySQLContext _context;
-        private readonly IMapper _mapper;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
-        /// <param name="mapper"></param>   
-        public IndustryCustomerRecordedAuditService(MySQLContext context, IMapper mapper)
+        public IndustryCustomerRecordedAuditService(MySQLContext context)
         {
             _context = context;
-            _mapper = mapper;
         }
 
         /// <summary>
@@ -52,144 +46,76 @@ namespace JC.Core.Services.AppServices.Finance
 
             var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) && !x.IsDeleted);
             var queryBasicInformation = _context.BasicInformation.Where(x=>!x.IsDeleted);
-            var query = await(from m in queryIndustryCustomerMessage
-                        join b in queryBasicInformation on m.BasicinformationId equals b.Id
-                        select new
-                        {
-                            m.BasicinformationId,
-                            m.CostomerUnit,
-                            m.MotorCade,
-                            m.CarNum,
-                            m.SelfMadeNumber,
-                            m.TerminalID,
-                            m.BusinessContacts,
-                            m.EntryBusiness,
-                            m.FirstSigner,
-                            m.FirstSigningTime,
-                            m.ReceivablesMoney,
-                            m.Money,
-                            m.EntryMoney,
-                            m.EntryTime,
-                            m.EntryType,
-                            m.FeeType,
-                            m.ServiceEndTime,
-                            m.ServiceBeginTime,
-                            m.Remarks,
-                            m.CreateDateTime,
-                            m.Creator,
-                            m.Updater,
-                            m.UpdateTime,
-                            m.IsDeleted,
-                            m.InstallAccountId,
-                            b.EquipmentName,
-                            b.InstallDate,
-                            b.DepartmentId,
-                            b.DepartmentName,
-                            b.BusinessId,
-                            b.Business,
-                            b.EntryBusinessId,
-                            b.FirstSignerId,
-                            b.MarketFee,
-                            b.InstallId,
-                            m.IndustryCustomerAccountId,
-                            m.InstallFee,
-                            m.ServiceFee,
-                        }).ToListAsync();
+            var queryList = await (from m in queryIndustryCustomerMessage
+                               join b in queryBasicInformation on m.BasicinformationId equals b.Id
+                               select new CollectionEntity
+                               {
+                                   BasicInformationId = m.BasicinformationId,
+                                   CostomerUnit = m.CostomerUnit,
+                                   MotorCade = m.MotorCade,
+                                   CarNum = m.CarNum,
+                                   SelfMadeNumber = m.SelfMadeNumber,
+                                   TerminalID = m.TerminalID,
+                                   EntryBusiness = m.EntryBusiness,
+                                   FirstSigner = m.FirstSigner,
+                                   FirstSigningTime = m.FirstSigningTime,
+                                   ReceivableAmount = m.ReceivablesMoney,
+                                   EntryAmount = m.Money,
+                                   EntryDate = m.EntryTime,
+                                   EntryType = m.EntryType,
+                                   CostType = m.FeeType,
+                                   NextTimePayDate = m.ServiceEndTime,
+                                   ThisTimePayDate = m.ServiceBeginTime,
+                                   Remarks = m.Remarks,
+                                   CreateDateTime = m.CreateDateTime,
+                                   Creator = m.Creator,
+                                   Updater = m.Updater,
+                                   UpdateTime = m.UpdateTime,
+                                   IsDeleted = m.IsDeleted,
+                                   InstallAccountId = m.InstallAccountId,
+                                   EquipmentName = b.EquipmentName,
+                                   InstallDate = b.InstallDate,
+                                   DepartmentId = b.DepartmentId,
+                                   DepartmentName = b.DepartmentName,
+                                   BusinessId = b.BusinessId,
+                                   Business = b.Business,
+                                   EntryBusinessId = b.EntryBusinessId,
+                                   FirstSignerId = b.FirstSignerId,
+                                   MarketFee = b.MarketFee,
+                                   InstallId = b.InstallId,
+                                   IndustryCustomerAccountId = m.IndustryCustomerAccountId,
+                                   InstallFee = m.InstallFee,
+                               }).ToListAsync();
 
-            ServiceFeeRecordsEntity sfre = new();
-
-            //查询当前客户是服务费回款还是安装费回款
-            var feeType = query.Select(x => x.FeeType).FirstOrDefault();
+            var basicInformationIds = queryList.Select(x => x.BasicInformationId).ToList();
             using (var transaction = _context.Database.BeginTransaction())
             {
-                if (feeType == "服务费")
+                var basicInformationList = await _context.BasicInformation.Where(item => !item.IsDeleted && basicInformationIds.Contains(item.Id)).ToListAsync();
+                foreach (var collection in queryList)
                 {
-                    //将审核的客户数据传进服务费收款记录表
-                    var queryServiceFeeRecords = query.Select(x => new ServiceFeeRecordsEntity
+                    #region 使用回款表，经测试使用无Bug问题后，再删除
+                    collection.OldId = Guid.NewGuid().ToString("N"); //回款表的 OldId，是 ServiceFeeRecords 或是 InstallPayment 的表Id
+                    #endregion
+                    var basicInformation = basicInformationList.FirstOrDefault(x => x.Id == collection.BasicInformationId);
+                    if (collection.CostType == "服务费")
                     {
-                        BasicInformationId = x.BasicinformationId,
-                        CostomerUnit = x.CostomerUnit,
-                        MotorCade = x.MotorCade,
-                        CarNum = x.CarNum,
-                        SelfMadeNumber = x.SelfMadeNumber,
-                        TerminalID = x.TerminalID,
-                        EntryBusiness = x.EntryBusiness,
-                        FirstSigner = x.FirstSigner,
-                        FirstSigningTime = x.FirstSigningTime,
-                        ReceivableAmount = x.ReceivablesMoney,
-                        EntryAmount = x.Money,
-                        EntryDate = x.EntryTime,
-                        EntryType = x.EntryType,
-                        CostType = x.FeeType,
-                        NextTimePayDate = x.ServiceEndTime,
-                        ThisTimePayDate = x.ServiceBeginTime,
-                        PreferentialAmount = sfre.PreferentialAmount,
-                        PreferentialMonths = sfre.PreferentialMonths,
-                        IsAbnormal = sfre.IsAbnormal,
-                        Remarks = x.Remarks,
-                        CheckStatus = sfre.CheckStatus,
-                        Id = Guid.NewGuid().ToString("N"),
-                        CreateDateTime = DateTime.Now,
-                        Creator = x.Creator,
-                        EquipmentName = x.EquipmentName,
-                        InstallDate = x.InstallDate,
-                        DepartmentId = x.DepartmentId,
-                        DepartmentName = x.DepartmentName,
-                        BusinessId = x.BusinessId,
-                        Business = x.Business,
-                        EntryBusinessId = x.EntryBusinessId,
-                        FirstSignerId = x.FirstSignerId,
-                        MarketFee = x.MarketFee,
-                        InstallId = x.InstallId,
-                        IndustryCustomerAccountId = x.IndustryCustomerAccountId
-                    });
-
-                    _context.ServiceFeeRecords.AddRange(queryServiceFeeRecords);
-
-                }
-                else if (feeType == "安装费")
-                {
-
-                    //将审核的客户数据传进新装回款记录表
-                    var queryInstallPayment = query.Select(x => new InstallPaymentEntity
+                        #region 使用回款表，经测试使用无Bug问题后，再删除
+                        AddServiceFeeRecords(collection);
+                        #endregion
+                        #region 使用回款表后，需要走的逻辑
+                        // AddServiceCollection(collection, basicInformation);
+                        #endregion
+                    }
+                    else if (collection.CostType == "安装费")
                     {
-                        BasicInformationId = x.BasicinformationId,
-                        CostomerUnit = x.CostomerUnit,
-                        MotorCade = x.MotorCade,
-                        CarNum = x.CarNum,
-                        SelfMadeNumber = x.SelfMadeNumber,
-                        TerminalID = x.TerminalID,
-                        EntryBusiness = x.EntryBusiness,
-                        FirstSigner = x.FirstSigner,
-                        FirstSigningTime = x.FirstSigningTime,
-                        EntryAmount = x.Money,
-                        EntryDate = x.EntryTime,
-                        EntryType = x.EntryType,
-                        CostType = x.FeeType,
-                        NextTimePayDate = x.ServiceEndTime,
-                        PreferentialAmount = sfre.PreferentialAmount,
-                        IsAbnormal = sfre.IsAbnormal,
-                        Remarks = x.Remarks,
-                        CheckStatus = sfre.CheckStatus,
-                        Id = Guid.NewGuid().ToString("N"),
-                        CreateDateTime = DateTime.Now,
-                        Creator = x.Creator,
-                        EquipmentName = x.EquipmentName,
-                        InstallDate = x.InstallDate,
-                        DepartmentId = x.DepartmentId,
-                        DepartmentName = x.DepartmentName,
-                        InstallFee = x.InstallFee,
-                        BusinessId = x.BusinessId,
-                        Business = x.Business,
-                        EntryBusinessId = x.EntryBusinessId,
-                        FirstSignerId = x.FirstSignerId,
-                        MarketFee = x.MarketFee,
-                        InstallAccountId = x.InstallAccountId,
-                        IndustryCustomerAccountId = x.IndustryCustomerAccountId
-                    });
-                    _context.InstallPayment.AddRange(queryInstallPayment);
+                        #region 使用回款表，经测试使用无Bug问题后，再删除
+                        AddInstallPayment(collection);
+                        #endregion
+                        #region 使用回款表后，需要走的逻辑
+                        // AddInstallCollection(collection, basicInformation);
+                        #endregion
+                    }
                 }
-
                 //修改行业客户信息表的车辆审核状态
                 foreach (var ent in queryIndustryCustomerMessage)
                 {
@@ -204,6 +130,191 @@ namespace JC.Core.Services.AppServices.Finance
                 transaction.Commit();
             }
             return boolFlag;
+        }
+
+        /// <summary>
+        /// 填充服务费收款记录表数据
+        /// </summary>
+        /// <param name="collection">回款表实体数据</param>
+        private void AddServiceFeeRecords(CollectionEntity collection)
+        {
+            _context.ServiceFeeRecords.Add(new ServiceFeeRecordsEntity
+            {
+                BasicInformationId = collection.BasicInformationId,
+                CostomerUnit = collection.CostomerUnit,
+                MotorCade = collection.MotorCade,
+                CarNum = collection.CarNum,
+                SelfMadeNumber = collection.SelfMadeNumber,
+                TerminalID = collection.TerminalID,
+                EntryBusiness = collection.EntryBusiness,
+                FirstSigner = collection.FirstSigner,
+                FirstSigningTime = collection.FirstSigningTime,
+                ReceivableAmount = collection.ReceivableAmount,
+                EntryAmount = collection.EntryAmount,
+                EntryDate = collection.EntryDate,
+                EntryType = collection.EntryType,
+                CostType = collection.CostType,
+                NextTimePayDate = collection.NextTimePayDate,
+                ThisTimePayDate = collection.ThisTimePayDate,
+                Remarks = collection.Remarks,
+                Id = collection.OldId,
+                CreateDateTime = DateTime.Now,
+                Creator = collection.Creator,
+                EquipmentName = collection.EquipmentName,
+                InstallDate = collection.InstallDate,
+                DepartmentId = collection.DepartmentId,
+                DepartmentName = collection.DepartmentName,
+                BusinessId = collection.BusinessId,
+                Business = collection.Business,
+                EntryBusinessId = collection.EntryBusinessId,
+                FirstSignerId = collection.FirstSignerId,
+                MarketFee = collection.MarketFee,
+                InstallId = collection.InstallId,
+                IndustryCustomerAccountId = collection.IndustryCustomerAccountId
+            });
+        }
+
+        /// <summary>
+        /// 填充回款表服务费数据
+        /// </summary>
+        /// <param name="collection">回款表实体数据</param>
+        /// <param name="basicInformation">基础资料表实体数据</param>
+        public void AddServiceCollection(CollectionEntity collection, BasicInformationEntity basicInformation)
+        {
+            _context.Collection.Add(new CollectionEntity
+            {
+                BasicInformationId = collection.BasicInformationId,
+                CostomerUnit = collection.CostomerUnit,
+                MotorCade = collection.MotorCade,
+                CarNum = collection.CarNum,
+                SelfMadeNumber = collection.SelfMadeNumber,
+                TerminalID = collection.TerminalID,
+                EntryBusiness = collection.EntryBusiness,
+                FirstSigner = collection.FirstSigner,
+                FirstSigningTime = collection.FirstSigningTime,
+                ReceivableAmount = collection.ReceivableAmount,
+                EntryAmount = collection.EntryAmount,
+                EntryDate = collection.EntryDate,
+                EntryType = collection.EntryType,
+                CostType = collection.CostType,
+                NextTimePayDate = collection.NextTimePayDate,
+                ThisTimePayDate = collection.ThisTimePayDate,
+                PreferentialAmount = collection.PreferentialAmount,
+                PreferentialMonths = collection.PreferentialMonths,
+                IsAbnormal = collection.IsAbnormal,
+                Remarks = collection.Remarks,
+                CheckStatus = collection.CheckStatus,
+                Id = Guid.NewGuid().ToString("N"),
+                OldId = collection.OldId,
+                CreateDateTime = DateTime.Now,
+                Creator = collection.Creator,
+                EquipmentName = collection.EquipmentName,
+                InstallDate = collection.InstallDate,
+                DepartmentId = collection.DepartmentId,
+                DepartmentName = collection.DepartmentName,
+                BusinessId = collection.BusinessId,
+                Business = collection.Business,
+                EntryBusinessId = collection.EntryBusinessId,
+                FirstSignerId = collection.FirstSignerId,
+                MarketFee = collection.MarketFee,
+                InstallId = collection.InstallId,
+                IndustryCustomerAccountId = collection.IndustryCustomerAccountId,
+                BelongingBusinessId = basicInformation.BelongingBusinessId,
+                BelongingBusiness = basicInformation.BelongingBusiness,
+                CostomerType = basicInformation.CostomerType,
+                CarType = basicInformation.CarType,
+            });
+        }
+
+        /// <summary>
+        /// 填充新装回款表数据
+        /// </summary>
+        /// <param name="collection">回款表实体数据</param>
+        private void AddInstallPayment(CollectionEntity collection)
+        {
+            _context.InstallPayment.Add(new InstallPaymentEntity
+            {
+                BasicInformationId = collection.BasicInformationId,
+                CostomerUnit = collection.CostomerUnit,
+                MotorCade = collection.MotorCade,
+                CarNum = collection.CarNum,
+                SelfMadeNumber = collection.SelfMadeNumber,
+                TerminalID = collection.TerminalID,
+                EntryBusiness = collection.EntryBusiness,
+                FirstSigner = collection.FirstSigner,
+                FirstSigningTime = collection.FirstSigningTime,
+                EntryAmount = collection.EntryAmount,
+                EntryDate = collection.EntryDate,
+                EntryType = collection.EntryType,
+                CostType = collection.CostType,
+                NextTimePayDate = collection.NextTimePayDate,
+                Remarks = collection.Remarks,
+                Id = collection.OldId,
+                CreateDateTime = DateTime.Now,
+                Creator = collection.Creator,
+                EquipmentName = collection.EquipmentName,
+                InstallDate = collection.InstallDate,
+                DepartmentId = collection.DepartmentId,
+                DepartmentName = collection.DepartmentName,
+                InstallFee = collection.InstallFee,
+                BusinessId = collection.BusinessId,
+                Business = collection.Business,
+                EntryBusinessId = collection.EntryBusinessId,
+                FirstSignerId = collection.FirstSignerId,
+                MarketFee = collection.MarketFee,
+                InstallAccountId = collection.InstallAccountId,
+                IndustryCustomerAccountId = collection.IndustryCustomerAccountId
+            });
+        }
+
+        /// <summary>
+        /// 填充回款表新装费数据
+        /// </summary>
+        /// <param name="collection">回款表实体数据</param>
+        /// <param name="basicInformation">基础资料表实体数据</param>
+        public void AddInstallCollection(CollectionEntity collection, BasicInformationEntity basicInformation)
+        {
+            _context.Collection.Add(new CollectionEntity
+            {
+                BasicInformationId = collection.BasicInformationId,
+                CostomerUnit = collection.CostomerUnit,
+                MotorCade = collection.MotorCade,
+                CarNum = collection.CarNum,
+                SelfMadeNumber = collection.SelfMadeNumber,
+                TerminalID = collection.TerminalID,
+                EntryBusiness = collection.EntryBusiness,
+                FirstSigner = collection.FirstSigner,
+                FirstSigningTime = collection.FirstSigningTime,
+                EntryAmount = collection.EntryAmount,
+                EntryDate = collection.EntryDate,
+                EntryType = collection.EntryType,
+                CostType = collection.CostType,
+                NextTimePayDate = collection.NextTimePayDate,
+                PreferentialAmount = collection.PreferentialAmount,
+                IsAbnormal = collection.IsAbnormal,
+                Remarks = collection.Remarks,
+                CheckStatus = collection.CheckStatus,
+                Id = Guid.NewGuid().ToString("N"),
+                OldId = collection.OldId,
+                CreateDateTime = DateTime.Now,
+                Creator = collection.Creator,
+                EquipmentName = collection.EquipmentName,
+                InstallDate = collection.InstallDate,
+                DepartmentId = collection.DepartmentId,
+                DepartmentName = collection.DepartmentName,
+                InstallFee = collection.InstallFee,
+                BusinessId = collection.BusinessId,
+                Business = collection.Business,
+                EntryBusinessId = collection.EntryBusinessId,
+                FirstSignerId = collection.FirstSignerId,
+                MarketFee = collection.MarketFee,
+                InstallAccountId = collection.InstallAccountId,
+                IndustryCustomerAccountId = collection.IndustryCustomerAccountId,
+                BelongingBusinessId = basicInformation.BelongingBusinessId,
+                BelongingBusiness = basicInformation.BelongingBusiness,
+                CostomerType = basicInformation.CostomerType,
+                CarType = basicInformation.CarType,
+            });
         }
 
         /// <summary>
@@ -224,6 +335,7 @@ namespace JC.Core.Services.AppServices.Finance
             
             using (var transaction = _context.Database.BeginTransaction())
             {
+                #region 使用回款表后，需要删掉的
                 var feeType = queryIndustryCustomerMessage.Select(x => x.FeeType).FirstOrDefault();
                 if (feeType == "服务费")
                 {
@@ -235,14 +347,14 @@ namespace JC.Core.Services.AppServices.Finance
                     {
                         return false;
                     }
-                    _context.ServiceFeeRecords.RemoveRange(queryServiceFeeRecords); 
-                    
+                    _context.ServiceFeeRecords.RemoveRange(queryServiceFeeRecords);
+
                 }
                 else if (feeType == "安装费")
                 {
                     //将新装回款表中该入帐单的车辆数据查出来
-                    var queryInstallPayment =await _context.InstallPayment.Where(x => industryCustomerAccountId.Equals(x.IndustryCustomerAccountId) && !x.IsDeleted).ToListAsync();
-                   
+                    var queryInstallPayment = await _context.InstallPayment.Where(x => industryCustomerAccountId.Equals(x.IndustryCustomerAccountId) && !x.IsDeleted).ToListAsync();
+
                     //当前客户在新装回款里存在已经被审核的车辆时不能取消审核
                     if (queryInstallPayment.Any(x => x.CheckStatus == "已审核"))
                     {
@@ -252,6 +364,41 @@ namespace JC.Core.Services.AppServices.Finance
                     //删除新装回款表里的数据
                     _context.InstallPayment.RemoveRange(queryInstallPayment);
                 }
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                ////将入账查询表中该入帐单的车辆数据查出来
+                //var queryCollectionList = await _context.Collection.Where(x => industryCustomerAccountId.Equals(x.IndustryCustomerAccountId) && !x.IsDeleted).ToListAsync();
+                //// 如果当前回款表中存在已经被审核的数据时是不能取消审核
+                //if (queryCollectionList.Any(x => x.CheckStatus == "已审核"))
+                //{
+                //    return false;
+                //}
+                //_context.Collection.RemoveRange(queryCollectionList);
+
+                //var feeType = queryIndustryCustomerMessage.Select(x => x.FeeType).FirstOrDefault();
+                //if (feeType == "服务费")
+                //{
+                //    //将服务费收款记录表中该入帐单的车辆数据查出来
+                //    var queryServiceFeeRecords = await _context.ServiceFeeRecords.Where(x => industryCustomerAccountId.Equals(x.IndustryCustomerAccountId) && !x.IsDeleted).ToListAsync();
+
+                //    //如果当前客户在服务费收款表中存在已经被审核的车辆时是不能取消审核
+                //    if (!queryServiceFeeRecords.Any(x => x.CheckStatus == "已审核"))
+                //    {
+                //        _context.ServiceFeeRecords.RemoveRange(queryServiceFeeRecords);
+                //    }
+                //}
+                //else if (feeType == "安装费")
+                //{
+                //    //将新装回款表中该入帐单的车辆数据查出来
+                //    var queryInstallPayment = await _context.InstallPayment.Where(x => industryCustomerAccountId.Equals(x.IndustryCustomerAccountId) && !x.IsDeleted).ToListAsync();
+
+                //    //如果当前客户在新装回款里存在已经被审核的车辆时是不能取消审核
+                //    if (!queryInstallPayment.Any(x => x.CheckStatus == "已审核"))
+                //    {
+                //        _context.InstallPayment.RemoveRange(queryInstallPayment);
+                //    }
+                //}
+                #endregion
 
                 //将行业信息表的状态进行更改
                 foreach (var ent in queryIndustryCustomerMessage)
@@ -262,6 +409,7 @@ namespace JC.Core.Services.AppServices.Finance
                     ent.DetailAuditState = "金额未审核";
                     ent.EntryAuditStateRemarks = " ";
                 }
+
                 //修改行业客户信息表的数据
                 _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
                 boolFlag=await _context.SaveChangesAsync() > 0;
@@ -280,8 +428,10 @@ namespace JC.Core.Services.AppServices.Finance
             //查出当前入账id
             var industryCustomerAccountId = _context.IndustryCustomerMessage.Where(x => x.Id == id).Select(x => x.IndustryCustomerAccountId).FirstOrDefault();
 
-            IndustryCustomerMessageDto icmd = new();
-            icmd.IndustryCustomerAccountId = industryCustomerAccountId;
+            IndustryCustomerMessageDto icmd = new()
+            {
+                IndustryCustomerAccountId = industryCustomerAccountId
+            };
             return icmd;
         }
 
