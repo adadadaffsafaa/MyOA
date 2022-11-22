@@ -247,13 +247,13 @@ $(document).ready(function () {
         url: "/IndustryCustomerMessage/GetBasicInformation?CostomerUnit=" + CostomerUnit + "&FeeType=" + feeType,
         colNames: ['车牌号', '自编号', '车载号', '下次缴费时间', '最后回款时间', '使用状态'],
         colModel: [
-            { name: 'carNum', index: 'carNum', width: 205, hidden: common.fieldVisible('CarNum') },
-            { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 205, hidden: common.fieldVisible('SelfMadeNumber') },
-            { name: 'terminalID', index: 'terminalID', width: 205, hidden: common.fieldVisible('TerminalID') },
+            { name: 'carNum', index: 'carNum', width: 200, hidden: common.fieldVisible('CarNum') },
+            { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 200, hidden: common.fieldVisible('SelfMadeNumber') },
+            { name: 'terminalID', index: 'terminalID', width: 200, hidden: common.fieldVisible('TerminalID') },
             {
                 name: 'nextTimePayDate',
                 index: 'nextTimePayDate',
-                width: 205,
+                width: 200,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('NextTimePayDate')
@@ -261,12 +261,12 @@ $(document).ready(function () {
             {
                 name: 'lastPayDate',
                 index: 'lastPayDate',
-                width: 205,
+                width: 200,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('LastPayDate')
             },
-            { name: 'useState', index: 'useState', width: 205, hidden: common.fieldVisible('UseState') },
+            { name: 'useState', index: 'useState', width: 197, hidden: common.fieldVisible('UseState') },
         ],
     };
 
