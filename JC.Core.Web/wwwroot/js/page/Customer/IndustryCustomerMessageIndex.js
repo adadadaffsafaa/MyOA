@@ -73,7 +73,7 @@ function typeSelectModel(id) {
             skin: 'demo-class',
             type: 2,
             content: ['/IndustryCustomerMessage/TypeSelect?Id=' + id],
-            area: ['30%', '35%'],
+            area: ['30%', '28%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");
