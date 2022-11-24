@@ -1,9 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JC.Core.Models.Customer
 {
@@ -13,25 +9,25 @@ namespace JC.Core.Models.Customer
         /// 主键
         /// </summary>
         [Display(Name = "主键")]
-        public String Id { get; set; }
+        public string Id { get; set; }
 
         /// <summary>
         /// 客户全称
         /// </summary>
         [Display(Name = "客户全称")]
-        public String CostomerUnit { get; set; }
+        public string CostomerUnit { get; set; }
 
         /// <summary>
         /// 车辆总数
         /// </summary>
         [Display(Name = "车辆总数")]
-        public String CarSum { get; set; }
+        public string CarSum { get; set; }
 
         /// <summary>
         /// 入账车辆数
         /// </summary>
         [Display(Name = "入账车辆数")]
-        public String EntryCarNum { get; set; }
+        public string EntryCarNum { get; set; }
 
         /// <summary>
         /// 入账总金额
@@ -43,19 +39,19 @@ namespace JC.Core.Models.Customer
         /// 客户类型
         /// </summary>
         [Display(Name = "客户类型")]
-        public String CustomerType { get; set; }
+        public string CustomerType { get; set; }
 
         /// <summary>
         /// 入账业务员
         /// </summary>
         [Display(Name = "入账业务员")]
-        public String EntryBusiness { get; set; }
+        public string EntryBusiness { get; set; }
 
         /// <summary>
         /// 费用类型
         /// </summary>
         [Display(Name = "费用类型")]
-        public String CostType { get; set; }
+        public string CostType { get; set; }
 
         /// <summary>
         /// 创建时间
@@ -67,7 +63,7 @@ namespace JC.Core.Models.Customer
         /// 所属业务员id
         /// </summary>
         [Display(Name = "所属业务员id")]
-        public String BelongingBusinessId { get; set; }
+        public string BelongingBusinessId { get; set; }
 
         /// <summary>c
         /// 行业入账ID

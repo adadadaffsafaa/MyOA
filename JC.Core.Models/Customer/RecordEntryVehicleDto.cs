@@ -1,45 +1,42 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JC.Core.Models.Customer
 {
-    public class RecordEntryPselectDto
+    /// <summary>
+    /// 入账记录查询表Dto(按车辆显示)
+    /// </summary>
+    public class RecordEntryVehicleDto
     {
-        //-----------入账记录查询表Dto(按车辆显示)--------------
-
         /// <summary>
         /// 客户全称
         /// </summary>
         [Display(Name = "客户全称")]
-        public String CostomerUnit { get; set; }
+        public string CostomerUnit { get; set; }
 
         /// <summary>
         /// 客户类型
         /// </summary>
         [Display(Name = "客户类型")]
-        public String CustomerType { get; set; }
+        public string CustomerType { get; set; }
 
         /// <summary>
         /// 车牌号
         /// </summary>
         [Display(Name = "车牌号")]
-        public String CarNum { get; set; }
+        public string CarNum { get; set; }
 
         /// <summary>
         /// 车载号
         /// </summary>
         [Display(Name = "车载号")]
-        public String TerminalID { get; set; }
+        public string TerminalID { get; set; }
 
         /// <summary>
         /// 费用类型
         /// </summary>
         [Display(Name = "费用类型")]
-        public String CostType { get; set; }
+        public string CostType { get; set; }
 
         /// <summary>
         /// 入账时间
@@ -51,13 +48,13 @@ namespace JC.Core.Models.Customer
         /// 入账业务员
         /// </summary>
         [Display(Name = "入账业务员")]
-        public String EntryBusiness { get; set; }
+        public string EntryBusiness { get; set; }
 
         /// <summary>
         /// 入账方式
         /// </summary>
         [Display(Name = "入账方式")]
-        public String EntryType { get; set; }
+        public string EntryType { get; set; }
 
         /// <summary>
         /// 入账金额
@@ -69,18 +66,18 @@ namespace JC.Core.Models.Customer
         /// 主键
         /// </summary>
         [Display(Name = "主键")]
-        public String Id { get; set; }
+        public string Id { get; set; }
 
         /// <summary>
         /// 基础资料id
         /// </summary>
         [Display(Name = "基础资料id")]
-        public String BasicInformationId { get; set; }
+        public string BasicInformationId { get; set; }
 
         /// <summary>
         /// 是否删除
         /// </summary>
         [Display(Name = "是否删除")]
-        public Boolean IsDeleted { get; set; }
+        public bool IsDeleted { get; set; }
     }
 }

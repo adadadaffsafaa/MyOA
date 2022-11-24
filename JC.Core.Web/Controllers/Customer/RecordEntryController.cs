@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.Customer;
-using JC.Core.Interfaces.FinanceExportRecord;
 using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Customer;
 using JC.Core.Web.Filters;
@@ -21,15 +20,15 @@ namespace JC.Core.Web.Controllers.Customer
     public class RecordEntryController : Controller
     {
         private readonly IMapper _mapper;
-        private readonly IRecordEntryService _RecordEntryService;
+        private readonly IRecordEntryService _recordEntryService;
         private readonly IUsersGroupRelationService _usersGroupRelationService;
         private readonly IUserService _userService;
         private readonly IRoleService _roleService;
 
-        public RecordEntryController(IMapper mapper, IRecordEntryService RecordEntrySvc, IFinanceExportRecordService financeexportrecordSvc, IUserService userService, IUsersGroupRelationService usersGroupRelationService, IRoleService roleService)
+        public RecordEntryController(IMapper mapper, IRecordEntryService recordEntrySvc, IUserService userService, IUsersGroupRelationService usersGroupRelationService, IRoleService roleService)
         {
             _mapper = mapper;
-            _RecordEntryService = RecordEntrySvc;
+            _recordEntryService = recordEntrySvc;
             _usersGroupRelationService = usersGroupRelationService;
             _userService = userService;
             _roleService = roleService;
@@ -66,7 +65,12 @@ namespace JC.Core.Web.Controllers.Customer
             //将获取到所属业务员组id赋值给所属业务员数组
             filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
 
-            var result = await _RecordEntryService.CustomerSearchAsync(filters).ConfigureAwait(false);
+            #region 使用回款表后，需要删掉的
+            var result = await _recordEntryService.CustomerSearchAsync(filters).ConfigureAwait(false);
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //var result = await _recordEntryService.SearchCollectionDataByCustomerAsync(filters).ConfigureAwait(false);
+            #endregion
 
             return Json(result);
         }
@@ -86,7 +90,12 @@ namespace JC.Core.Web.Controllers.Customer
             //将获取到所属业务员组id赋值给所属业务员数组
             filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
 
-            var result = await _RecordEntryService.VehicleSearchAsync(filters).ConfigureAwait(false);
+            #region 使用回款表后，需要删掉的
+            var result = await _recordEntryService.VehicleSearchAsync(filters).ConfigureAwait(false);
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //var result = await _recordEntryService.SearchCollectionDataByVehicleAsync(filters).ConfigureAwait(false);
+            #endregion
 
             return Json(result);
         }
@@ -100,7 +109,12 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("入账记录查询控制器-查看车辆明细页面")]
         public async Task<IActionResult> Detailed(VehicleDetailedFilters filters)
         {
-            var entity = await _RecordEntryService.DetailedAsync(filters).ConfigureAwait(false);
+            #region 使用回款表后，需要删掉的
+            var entity = await _recordEntryService.DetailedAsync(filters).ConfigureAwait(false);
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //var entity = await _recordEntryService.CollectionDetailedAsync(filters).ConfigureAwait(false);
+            #endregion
 
             return Json(entity);
         }
@@ -119,7 +133,12 @@ namespace JC.Core.Web.Controllers.Customer
             //将获取到所属业务员组id赋值给所属业务员数组
             filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
 
-            var carNum = await _RecordEntryService.TruckCategoryCount(filters);
+            #region 使用回款表后，需要删掉的
+            var carNum = await _recordEntryService.TruckCategoryCount(filters);
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //var carNum = await _recordEntryService.VehicleCategoryCountStr(filters);
+            #endregion
             return Json(carNum);
         }
 

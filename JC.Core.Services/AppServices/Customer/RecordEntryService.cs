@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using JC.Core.Data;
+﻿using JC.Core.Data;
 using JC.Core.Infrastructure;
 using JC.Core.Interfaces.Customer;
 using JC.Core.Models.Customer;
@@ -83,7 +82,7 @@ namespace JC.Core.Services.AppServices.Customer
             var queryRecordEntryFoundationList = await queryRecordEntryFoundation.ToListAsync();
 
             //去掉客户单位下重复的车辆，用于统计入账车辆数
-            var queryRecordEntryFoundationCarNumList = queryRecordEntryFoundationList.GroupBy(x => new {x.CarNum }).Select(x => x.First());
+            var queryRecordEntryFoundationCarNumList = queryRecordEntryFoundationList.GroupBy(x => new { x.CarNum }).Select(x => x.First());
 
             //对过滤后的数据进行分组，得到入账总金额
             var queryEntryAmounts = from r in queryRecordEntryFoundation
@@ -94,7 +93,6 @@ namespace JC.Core.Services.AppServices.Customer
                                         grp.Key.CostType,
                                         grp.Key.CostomerUnit,
                                         EntryAmounts = grp.Sum(t => t.EntryAmount),
-                                        /*EntryCarNum = grp.Count(t => t.EntryAmount != 0).ToString(),*/
                                     };
 
             //对过滤后的数据进行分组，得到入账总车辆
@@ -107,21 +105,6 @@ namespace JC.Core.Services.AppServices.Customer
                                        grp.Key.CostomerUnit,
                                        EntryCarNum = grp.Count(t => t.EntryAmount != 0).ToString(),
                                    };
-
-            //将过滤后的行业表数据跟分组后的基础数据根据客户名称进行联查
-            //var query = from r in queryRecordEntryIndustry
-            //            join a in queryEntryAmounts on r.CostomerUnit equals a.CostomerUnit
-            //            where r.IndustryCustomerAccountId == a.IndustryCustomerAccountId
-            //            select new
-            //            {
-            //                r.Id,
-            //                r.CostomerUnit,
-            //                r.CustomerType,
-            //                r.CostType,
-            //                r.EntryBusiness,
-            //                r.CarSum,
-            //                a.EntryAmounts
-            //            };
 
             //分页
             var queryList = await queryRecordEntryIndustry.Select(x => new RecordEntryIndustryDto
@@ -143,7 +126,6 @@ namespace JC.Core.Services.AppServices.Customer
                 var entryCarNumList = queryRecordEntryFoundation.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).ToList();
                 item.EntryCarNum = entryCarNumList.GroupBy(a => new { a.CarNum }).Select(b => b.First()).Count().ToString();
                 item.EntryAmounts = queryEntryAmounts.FirstOrDefault(a => a.CostomerUnit == item.CostomerUnit && a.IndustryCustomerAccountId == item.IndustryCustomerAccountId && a.CostType == item.CostType).EntryAmounts;
-                
             }
 
             return new PagedResult<RecordEntryIndustryDto>
@@ -156,14 +138,114 @@ namespace JC.Core.Services.AppServices.Customer
         }
 
         /// <summary>
+        /// 按客户分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<RecordEntryIndustryDto>> SearchCollectionDataByCustomerAsync(RecordEntryFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<RecordEntryIndustryDto>(1, 0);
+
+            IQueryable<RecordEntryIndustryEntity> queryRecordEntryIndustry = _context.RecordEntryIndustry;
+            var queryCollection = _context.Collection.Where(item => !item.IsDeleted && item.CarType == "行业车");
+
+            if (null != filters.BelongingBusinessIdArray && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                queryRecordEntryIndustry = queryRecordEntryIndustry.Where(x => x.BelongingBusinessId != null && filters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
+                queryCollection = queryCollection.Where(x => x.BelongingBusinessId != null && filters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            }
+
+            //对基础数据跟行业表数据进行过滤
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                queryRecordEntryIndustry = queryRecordEntryIndustry.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+                queryCollection = queryCollection.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.CustomerType.IsNotBlank())
+            {
+                queryRecordEntryIndustry = queryRecordEntryIndustry.Where(x => x.CustomerType.Contains(filters.CustomerType));
+                queryCollection = queryCollection.Where(x => x.CostomerType.Contains(filters.CustomerType));
+            }
+            if (filters.StartEntryDate != null)
+            {
+                queryCollection = queryCollection.Where(x => x.EntryDate >= filters.StartEntryDate);
+            }
+            if (filters.EndEntryDate != null)
+            {
+                queryCollection = queryCollection.Where(x => x.EntryDate <= filters.EndEntryDate);
+            }
+
+            queryRecordEntryIndustry = queryRecordEntryIndustry.OrderByDescending(x => x.UpdateTime);
+
+            var queryList = await queryRecordEntryIndustry.Select(x => new RecordEntryIndustryDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CustomerType = x.CustomerType,
+                CostType = x.CostType,
+                EntryBusiness = x.EntryBusiness,
+                EntryAmounts = x.EntryAmounts,
+                CarSum = x.CarSum,
+                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
+                EntryDate = x.EntryDate,
+            }).PagingAsync(filters.page, filters.rows);
+
+            var costomerUnitArray = queryList.rows.Select(x => x.CostomerUnit).ToArray();
+
+            var queryCollectionList = await queryCollection.Where(x=> costomerUnitArray.Contains(x.CostomerUnit)).ToListAsync();
+
+            //去掉客户单位下重复的车辆，用于统计入账车辆数
+            var queryCollectionGroupByCarNumList = queryCollectionList.GroupBy(x => new { x.CarNum }).Select(x => x.First());
+
+            //对过滤后的数据进行分组，得到入账总金额
+            var queryEntryAmounts = from r in queryCollectionList
+                                    group r by new { r.CostomerUnit, r.CostType, r.IndustryCustomerAccountId } into grp
+                                    select new
+                                    {
+                                        grp.Key.IndustryCustomerAccountId,
+                                        grp.Key.CostType,
+                                        grp.Key.CostomerUnit,
+                                        EntryAmounts = grp.Sum(t => t.EntryAmount),
+                                    };
+
+            //对过滤后的数据进行分组，得到入账总车辆
+            var queryEntryCarNum = from r in queryCollectionGroupByCarNumList
+                                   group r by new { r.CostomerUnit, r.CostType, r.IndustryCustomerAccountId } into grp
+                                   select new
+                                   {
+                                       grp.Key.IndustryCustomerAccountId,
+                                       grp.Key.CostType,
+                                       grp.Key.CostomerUnit,
+                                       EntryCarNum = grp.Count(t => t.EntryAmount != 0).ToString(),
+                                   };
+
+            //循环集合，依次给数据赋值入账车辆数
+            foreach (var item in queryList.rows)
+            {
+                var entryCarNumList = queryCollectionList.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).ToList();
+                item.EntryCarNum = entryCarNumList.GroupBy(a => new { a.CarNum }).Select(b => b.First()).Count().ToString();
+                item.EntryAmounts = queryEntryAmounts.FirstOrDefault(a => a.CostomerUnit == item.CostomerUnit && a.IndustryCustomerAccountId == item.IndustryCustomerAccountId && a.CostType == item.CostType).EntryAmounts;
+            }
+
+            return new PagedResult<RecordEntryIndustryDto>
+            {
+                rows = queryList.rows,
+                records = queryList.records,
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
         /// 按车辆分页搜索
         /// </summary>
         /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
-        public async Task<PagedResult<RecordEntryPselectDto>> VehicleSearchAsync(RecordEntryFilters filters)
+        public async Task<PagedResult<RecordEntryVehicleDto>> VehicleSearchAsync(RecordEntryFilters filters)
         {
             if (filters == null)
-                return new PagedResult<RecordEntryPselectDto>(1, 0);
+                return new PagedResult<RecordEntryVehicleDto>(1, 0);
 
             IQueryable<RecordEntryFoundationEntity> queryRecordEntryFoundation;
 
@@ -211,7 +293,7 @@ namespace JC.Core.Services.AppServices.Customer
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
-            IEnumerable<RecordEntryPselectDto> queryList = await queryRecordEntryFoundation.Select(s => new RecordEntryPselectDto
+            IEnumerable<RecordEntryVehicleDto> queryList = await queryRecordEntryFoundation.Select(s => new RecordEntryVehicleDto
             {
                 Id = s.Id,
                 CostomerUnit = s.CostomerUnit,
@@ -225,10 +307,82 @@ namespace JC.Core.Services.AppServices.Customer
                 CustomerType = s.CustomerType,
             }).Skip(skip).Take(filters.rows).ToListAsync();
 
-            return new PagedResult<RecordEntryPselectDto>
+            return new PagedResult<RecordEntryVehicleDto>
             {
                 rows = queryList.ToList(),
                 records = queryRecordEntryFoundation.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
+        /// 按车辆分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<RecordEntryVehicleDto>> SearchCollectionDataByVehicleAsync(RecordEntryFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<RecordEntryVehicleDto>(1, 0);
+
+            var queryCollection = _context.Collection.Where(x => !x.IsDeleted);
+
+            if (null != filters.BelongingBusinessIdArray && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                queryCollection = queryCollection.Where(x => x.BelongingBusinessId != null && filters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            }
+            if (filters.CarType.IsNotBlank())
+            {
+                queryCollection = queryCollection.Where(x => x.CarType == filters.CarType);
+            }
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                queryCollection = queryCollection.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.StartEntryDate != null)
+            {
+                queryCollection = queryCollection.Where(x => x.EntryDate >= filters.StartEntryDate);
+            }
+            if (filters.EndEntryDate != null)
+            {
+                queryCollection = queryCollection.Where(x => x.EntryDate <= filters.EndEntryDate);
+            }
+            if (filters.CustomerType.IsNotBlank())
+            {
+                queryCollection = queryCollection.Where(x => x.CostomerType.Contains(filters.CustomerType));
+            }
+            if (filters.CarNum.IsNotBlank())
+            {
+                queryCollection = queryCollection.Where(x => x.CarNum == filters.CarNum);
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                queryCollection = queryCollection.Where(x => x.TerminalID == filters.TerminalID);
+            }
+
+            queryCollection = queryCollection.OrderByDescending(x => x.CreateDateTime);
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            IEnumerable<RecordEntryVehicleDto> queryList = await queryCollection.Select(s => new RecordEntryVehicleDto
+            {
+                Id = s.Id,
+                CostomerUnit = s.CostomerUnit,
+                CarNum = s.CarNum,
+                TerminalID = s.TerminalID,
+                EntryType = s.EntryType,
+                EntryAmount = s.EntryAmount,
+                EntryDate = s.EntryDate,
+                EntryBusiness = s.EntryBusiness,
+                CustomerType = s.CostomerType,
+                CostType = s.CostType,
+            }).Skip(skip).Take(filters.rows).ToListAsync();
+
+            return new PagedResult<RecordEntryVehicleDto>
+            {
+                rows = queryList.ToList(),
+                records = queryCollection.Count(),
                 page = filters.page,
                 pagesize = filters.rows
             };
@@ -283,6 +437,8 @@ namespace JC.Core.Services.AppServices.Customer
                     queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.EntryDate <= filters.EndEntryDate);
                 }
 
+                queryRecordEntryFoundation = queryRecordEntryFoundation.OrderByDescending(x => x.CarNum);
+
                 queryList = await queryRecordEntryFoundation.Select(x => new RecordEntryDetailedDto
                 {
                     Id = x.Id,
@@ -310,8 +466,83 @@ namespace JC.Core.Services.AppServices.Customer
         }
 
         /// <summary>
+        /// 车辆明细分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<RecordEntryDetailedDto>> CollectionDetailedAsync(VehicleDetailedFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<RecordEntryDetailedDto>(1, 0);
+
+            List<RecordEntryDetailedDto> queryList = new();
+            int records = 0;
+
+            //查询入账查询记录表里面对应母表传过来的Id的客户名称
+            var queryCostomerUnit = (from s in _context.RecordEntryIndustry
+                                     where s.Id == filters.Id
+                                     select new { s.CostomerUnit, s.IndustryCustomerAccountId, s.CostType }).ToList();
+
+            if (queryCostomerUnit != null && queryCostomerUnit.Count > 0)
+            {
+                var costomerUnit = queryCostomerUnit[0].CostomerUnit.ToString();
+                var industryCustomerAccountId = queryCostomerUnit[0].IndustryCustomerAccountId;
+                var costType = queryCostomerUnit[0].CostType;
+
+                var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+                //查询回款表数据，筛选出行业车
+                var queryCollection = _context.Collection.Where(item => item.CostomerUnit == costomerUnit && item.IndustryCustomerAccountId == industryCustomerAccountId && item.CostType == costType && item.CarType == "行业车");
+
+                if (filters.CostomerUnit.IsNotBlank())
+                {
+                    queryCollection = queryCollection.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+                }
+                if (filters.CustomerType.IsNotBlank())
+                {
+                    queryCollection = queryCollection.Where(x => x.CostomerType.Contains(filters.CustomerType));
+                }
+                if (filters.StartEntryDate != null)
+                {
+                    queryCollection = queryCollection.Where(x => x.EntryDate >= filters.StartEntryDate);
+                }
+                if (filters.EndEntryDate != null)
+                {
+                    queryCollection = queryCollection.Where(x => x.EntryDate <= filters.EndEntryDate);
+                }
+
+                queryCollection = queryCollection.OrderByDescending(x => x.CarNum);
+
+                queryList = await queryCollection.Select(x => new RecordEntryDetailedDto
+                {
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    SelfMadeNumber = x.SelfMadeNumber,
+                    ReceivablesTime = x.ThisTimePayDate,
+                    TerminalID = x.TerminalID,
+                    EntryType = x.EntryType,
+                    NextTimePayDate = x.NextTimePayDate,
+                    EntryBusiness = x.EntryBusiness,
+                    EntryDate = x.EntryDate,
+                    EntryAmount = x.EntryAmount,
+                }).Skip(skip).Take(filters.rows).ToListAsync();
+
+                records = queryCollection.Count();
+            }
+
+            return new PagedResult<RecordEntryDetailedDto>
+            {
+                rows = queryList,
+                records = records,
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
         /// 各类模块状态数量
         /// </summary>
+        /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
         public async Task<string> TruckCategoryCount(RecordEntryFilters filters)
         {
@@ -364,10 +595,72 @@ namespace JC.Core.Services.AppServices.Customer
         }
 
         /// <summary>
+        /// 车类型模块数量
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        public async Task<string> VehicleCategoryCountStr(RecordEntryFilters filters)
+        {
+            IQueryable<RecordEntryIndustryEntity> queryRecordEntryIndustry = _context.RecordEntryIndustry;
+            var queryCollection = _context.Collection.Where(x => !x.IsDeleted);
+
+            if (null != filters.BelongingBusinessIdArray && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                //查询入账记录查询行业表数据
+                queryRecordEntryIndustry = _context.RecordEntryIndustry.Where(x => x.BelongingBusinessId != null && filters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
+                queryCollection = queryCollection.Where(x => x.BelongingBusinessId != null && filters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            }
+            //对数据进行过滤处理
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                queryRecordEntryIndustry = queryRecordEntryIndustry.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+                queryCollection = queryCollection.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.CustomerType.IsNotBlank())
+            {
+                queryRecordEntryIndustry = queryRecordEntryIndustry.Where(x => x.CustomerType.Contains(filters.CustomerType));
+                queryCollection = queryCollection.Where(x => x.CostomerType.Contains(filters.CustomerType));
+            }
+            if (filters.StartEntryDate != null)
+            {
+                queryCollection = queryCollection.Where(x => x.EntryDate >= filters.StartEntryDate);
+            }
+            if (filters.EndEntryDate != null)
+            {
+                queryCollection = queryCollection.Where(x => x.EntryDate <= filters.EndEntryDate);
+            }
+
+            var queryIndustryCount = await queryRecordEntryIndustry.CountAsync();
+            var queryCollectionCount = await queryCollection.Where(it => it.CarType == "个人车辆").CountAsync();
+
+            return queryIndustryCount.ToString() + ";" + queryCollectionCount.ToString();
+        }
+
+        /// <summary>
         /// 定时存储行业客户统计数据
         /// </summary>  
         /// <returns></returns>
         public async Task<bool> InitRecordEntryIndustryData()
+        {
+            #region 使用回款表后，需要删掉的
+            List<RecordEntryIndustryEntity> recordEntryIndustryList = await FillRecordEntryIndustryList();
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //List<RecordEntryIndustryEntity> recordEntryIndustryList = await FillCollectionToRecordEntryIndustryList();
+            #endregion
+            //将RecordEntryIndustry表里的数据清空
+            var queryRemoveList = await _context.RecordEntryIndustry.ToListAsync();
+            _context.RecordEntryIndustry.RemoveRange(queryRemoveList);
+
+            _context.RecordEntryIndustry.AddRange(recordEntryIndustryList);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 填充新装回款和服务费回款表数据到入账记录行业表
+        /// </summary
+        /// <returns></returns>
+        private async Task<List<RecordEntryIndustryEntity>> FillRecordEntryIndustryList()
         {
             //查询新款回款表的基础字段
             var queryInstallPayment = from i in _context.InstallPayment
@@ -545,16 +838,193 @@ namespace JC.Core.Services.AppServices.Customer
                                                BelongingBusinessId = r.BelongingBusinessId,
                                                CarSum = t.CarSum,
                                                IndustryCustomerAccountId = r.IndustryCustomerAccountId,
-                                               EntryDate = (r.IndustryCustomerAccountId == null ? null :r.EntryDate),
+                                               EntryDate = (r.IndustryCustomerAccountId == null ? null : r.EntryDate),
+                                               UpdateTime = (r.UpdateTime == null ? r.CreateDateTime : r.UpdateTime),
+                                           }).ToList();
+            return recordEntryIndustryList;
+        }
+
+        /// <summary>
+        /// 填充回款表中新装回款和服务费回款表数据到入账记录行业表
+        /// </summary>
+        /// <returns></returns>
+        private async Task<List<RecordEntryIndustryEntity>> FillCollectionToRecordEntryIndustryList()
+        {
+            var collectionList = await _context.Collection.Where(x => !x.IsDeleted && x.CarType == "行业车").ToListAsync();
+
+            var installCollectionList = (from i in collectionList
+                                         where i.CostType == "安装费" && i.IndustryCustomerAccountId == null
+                                         select new
+                                         {
+                                             i.CostomerUnit,
+                                             i.Id,
+                                             i.CostType,
+                                             i.EntryBusiness,
+                                             i.EntryAmount,
+                                             i.CostomerType,
+                                             i.EntryDate,
+                                             i.IsDeleted,
+                                             i.BelongingBusinessId,
+                                             i.IndustryCustomerAccountId,
+                                             i.UpdateTime,
+                                             i.CreateDateTime,
+                                         }).ToList();
+
+            var serviceFeeCollectionList = (from i in collectionList
+                                            where i.CostType == "服务费" && i.IndustryCustomerAccountId == null
+                                            select new
+                                            {
+                                                i.CostomerUnit,
+                                                i.Id,
+                                                i.CostType,
+                                                i.EntryBusiness,
+                                                i.EntryAmount,
+                                                i.CostomerType,
+                                                i.EntryDate,
+                                                i.IsDeleted,
+                                                i.BelongingBusinessId,
+                                                i.IndustryCustomerAccountId,
+                                                i.UpdateTime,
+                                                i.CreateDateTime,
+                                            }).ToList();
+
+            var industryInstallCollectionList = (from i in collectionList
+                                                 where i.CostType == "安装费" && i.IndustryCustomerAccountId != null
+                                                 select new
+                                                 {
+                                                     i.CostomerUnit,
+                                                     i.Id,
+                                                     i.CostType,
+                                                     i.EntryBusiness,
+                                                     i.EntryAmount,
+                                                     i.CostomerType,
+                                                     i.EntryDate,
+                                                     i.IsDeleted,
+                                                     i.BelongingBusinessId,
+                                                     i.IndustryCustomerAccountId,
+                                                     i.UpdateTime,
+                                                     i.CreateDateTime,
+                                                 }).ToList();
+
+            var industryServiceFeeCollectionList = (from i in collectionList
+                                                    where i.CostType == "服务费" && i.IndustryCustomerAccountId != null
+                                                    select new
+                                                    {
+                                                        i.CostomerUnit,
+                                                        i.Id,
+                                                        i.CostType,
+                                                        i.EntryBusiness,
+                                                        i.EntryAmount,
+                                                        i.CostomerType,
+                                                        i.EntryDate,
+                                                        i.IsDeleted,
+                                                        i.BelongingBusinessId,
+                                                        i.IndustryCustomerAccountId,
+                                                        i.UpdateTime,
+                                                        i.CreateDateTime,
+                                                    }).ToList();
+
+            //筛选出基础资料里的行业车数据
+            var basicInformationList = await _context.BasicInformation.Where(x => x.CarType == "行业车" && !x.IsDeleted).ToListAsync();
+
+            //去掉基础资料下重复的车辆
+            var basicInformationGroupList = basicInformationList.GroupBy(x => new { x.CostomerUnit, x.CarNum }).Select(x => x.First());
+
+            //查询基础资料表每个客户下的总车辆
+            var basicInformationGroupByCostomerUnitList = (from q in basicInformationGroupList
+                                                           group q by new { q.CostomerUnit } into grp
+                                                           select new
+                                                           {
+                                                               CarSum = grp.Count().ToString(),
+                                                               grp.Key.CostomerUnit
+                                                           });
+            // 新装回款按客户分组取第一条数据组成列表
+            var installCollectionGroupList = installCollectionList.GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
+            // 服务费回款按客户分组取第一条数据组成列表
+            var serviceFeeCollectionGroupList = serviceFeeCollectionList.GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
+            // 行业客户新装回款按行业客户入账id分组取第一条数据组成列表
+            var industryInstallCollectionGroupList = industryInstallCollectionList.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First()).ToList();
+            // 行业客户服务费回款按行业客户入账id分组取第一条数据组成列表
+            var industryServiceFeeCollectionGroupList = industryServiceFeeCollectionList.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First()).ToList();
+
+            // 统计新装回款和服务费数据中相同客户单位的数据
+            var basicCollectionList = (from i in installCollectionGroupList
+                                       join s in serviceFeeCollectionGroupList on i.CostomerUnit equals s.CostomerUnit
+                                       select new
+                                       {
+                                           s.CostomerUnit,
+                                           s.Id,
+                                           s.CostType,
+                                           s.EntryBusiness,
+                                           s.EntryAmount,
+                                           s.CostomerType,
+                                           s.EntryDate,
+                                           s.IsDeleted,
+                                           s.BelongingBusinessId,
+                                           s.IndustryCustomerAccountId,
+                                           s.UpdateTime,
+                                           s.CreateDateTime,
+                                       }).ToList();
+
+            var basicCollectionCostomerUnitList = basicCollectionList.Select(it => it.CostomerUnit).ToList();
+            var installCollectionCostomerUnitList = installCollectionGroupList.Select(it => it.CostomerUnit).ToList();
+            var serviceFeeCollectionCostomerUnitList = serviceFeeCollectionGroupList.Select(it => it.CostomerUnit).ToList();
+            var industryInstallCollectionCostomerUnitList = industryInstallCollectionGroupList.Select(it => it.IndustryCustomerAccountId).ToList();
+            var industryServiceFeeCollectionCostomerUnitList = industryServiceFeeCollectionGroupList.Select(it => it.IndustryCustomerAccountId).ToList();
+
+            // 在 installCollectionGroupList 中存在的客户单位
+            string[] installCollectionCostomerUnitArray = installCollectionCostomerUnitList.ToArray();
+            // 只在 serviceFeeCollectionGroupList 中存在的客户单位
+            string[] onlyInserviceFeeCollectionCostomerUnitArray = serviceFeeCollectionCostomerUnitList.Except(basicCollectionCostomerUnitList).ToArray();
+            //行业客户统一入账时的数据需要单独读取出
+            string[] industryInstallCollectionCostomerUnitArray = industryInstallCollectionCostomerUnitList.ToArray();
+            string[] industryServiceFeeCollectionCostomerUnitArray = industryServiceFeeCollectionCostomerUnitList.ToArray();
+
+            // 将在新装回款中存在的客户单位数据添加到 basicCollectionList
+            if (null != installCollectionCostomerUnitArray && !installCollectionCostomerUnitArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                var tempInstallCollectionList = installCollectionGroupList.Where(x => installCollectionCostomerUnitArray.Contains(x.CostomerUnit)).ToList();
+                basicCollectionList = basicCollectionList.Concat(tempInstallCollectionList).ToList();
+            }
+
+            // 将只在服务费中存在的客户单位数据添加到 basicCollectionList
+            if (null != onlyInserviceFeeCollectionCostomerUnitArray && !onlyInserviceFeeCollectionCostomerUnitArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                var tempServiceFeeCollectionList = serviceFeeCollectionGroupList.Where(x => onlyInserviceFeeCollectionCostomerUnitArray.Contains(x.CostomerUnit)).ToList();
+                basicCollectionList = basicCollectionList.Concat(tempServiceFeeCollectionList).ToList();
+            }
+
+            // 将在客户管理处入账的新装回款数据添加到 basicCollectionList
+            if (null != industryInstallCollectionCostomerUnitArray && !industryInstallCollectionCostomerUnitArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                var tempIndustryInstallCollectionList = industryInstallCollectionGroupList.Where(x => industryInstallCollectionCostomerUnitArray.Contains(x.IndustryCustomerAccountId)).ToList();
+                basicCollectionList = basicCollectionList.Concat(tempIndustryInstallCollectionList).ToList();
+            }
+
+            // 将在客户管理处入账的服务费回款数据添加到 basicCollectionList
+            if (null != industryServiceFeeCollectionCostomerUnitArray && !industryServiceFeeCollectionCostomerUnitArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                var tempIndustryServiceFeeCollectionList = industryServiceFeeCollectionGroupList.Where(x => industryServiceFeeCollectionCostomerUnitArray.Contains(x.IndustryCustomerAccountId)).ToList();
+                basicCollectionList = basicCollectionList.Concat(tempIndustryServiceFeeCollectionList).ToList();
+            }
+
+            var recordEntryIndustryList = (from r in basicCollectionList
+                                           join t in basicInformationGroupByCostomerUnitList on r.CostomerUnit equals t.CostomerUnit
+                                           select new RecordEntryIndustryEntity
+                                           {
+                                               CostomerUnit = r.CostomerUnit,
+                                               Id = r.Id,
+                                               CostType = r.CostType,
+                                               CustomerType = r.CostomerType,
+                                               EntryBusiness = (r.IndustryCustomerAccountId == null ? null : r.EntryBusiness),
+                                               BelongingBusinessId = r.BelongingBusinessId,
+                                               CarSum = t.CarSum,
+                                               IndustryCustomerAccountId = r.IndustryCustomerAccountId,
+                                               EntryDate = (r.IndustryCustomerAccountId == null ? null : r.EntryDate),
                                                UpdateTime = (r.UpdateTime == null ? r.CreateDateTime : r.UpdateTime),
                                            }).ToList();
 
-            //将RecordEntryIndustry表里的数据清空
-            var queryRemoveList = await _context.RecordEntryIndustry.ToListAsync();
-
-            _context.RecordEntryIndustry.RemoveRange(queryRemoveList);
-            _context.RecordEntryIndustry.AddRange(recordEntryIndustryList);
-            return await _context.SaveChangesAsync() > 0;
+            return recordEntryIndustryList;
         }
 
         /// <summary>
