@@ -21,13 +21,13 @@ namespace JC.Core.Web.Finance.Controllers
     [Description("服务费批量收款记录控制器")]
     public class ServiceFeeBatchPaymentController : Controller
     {
-        private readonly IServiceFeeBatchPaymentService _servicefeebatchpaymentService;
+        private readonly IServiceFeeBatchPaymentService _serviceFeeBatchPaymentService;
         private readonly IBasicInformationService _basicinformationService;
         private readonly IMapper _mapper;
 
-        public ServiceFeeBatchPaymentController(IServiceFeeBatchPaymentService servicefeebatchpaymentSvc, IBasicInformationService basicinformationService, IMapper mapper)
+        public ServiceFeeBatchPaymentController(IServiceFeeBatchPaymentService serviceFeeBatchPaymentSvc, IBasicInformationService basicinformationService, IMapper mapper)
         {
-            _servicefeebatchpaymentService = servicefeebatchpaymentSvc;
+            _serviceFeeBatchPaymentService = serviceFeeBatchPaymentSvc;
             _basicinformationService = basicinformationService;
             _mapper = mapper;
         }
@@ -60,7 +60,7 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("服务费批量收款记录控制器--编辑")]
         public async Task<IActionResult> Edit(string id)
         {
-            var dto = await _servicefeebatchpaymentService.FindAsync(id).ConfigureAwait(false);
+            var dto = await _serviceFeeBatchPaymentService.FindAsync(id).ConfigureAwait(false);
             var model = _mapper.Map<ServiceFeeBatchPaymentDto, ServiceFeeBatchPaymentUpdateDto>(dto);
             return View(model);
         }
@@ -79,7 +79,7 @@ namespace JC.Core.Web.Finance.Controllers
             dto.EntryBusiness = dto.EntryBusinessExt;
             if (dto.BasicInformationIdArray.AnyOne())
             {
-                result.flag = await _servicefeebatchpaymentService.BatchPaymentAsync(dto, User.Identity.Name).ConfigureAwait(false);
+                result.flag = await _serviceFeeBatchPaymentService.BatchPaymentAsync(dto, User.Identity.Name).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("no");
         }
@@ -96,7 +96,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             if (ModelState.IsValid)
             {
-                var result = await _servicefeebatchpaymentService.UpdateAsync(dto).ConfigureAwait(false);
+                var result = await _serviceFeeBatchPaymentService.UpdateAsync(dto).ConfigureAwait(false);
                 if (result)
                     return RedirectToAction("Index");
             }
@@ -114,7 +114,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                result.flag = await _servicefeebatchpaymentService.DeleteAsync(ids).ConfigureAwait(false);
+                result.flag = await _serviceFeeBatchPaymentService.DeleteAsync(ids).ConfigureAwait(false);
             }
             return Json(result);
         }
@@ -156,7 +156,7 @@ namespace JC.Core.Web.Finance.Controllers
                     //if (basicinformationList.Select(a => a.Business).Distinct().ToList().Count > 1)
                     //    return Json("存在业务员名称不一致的数据!");
                 }
-                var result = _servicefeebatchpaymentService.BatchPayment(ids);
+                var result = _serviceFeeBatchPaymentService.BatchPayment(ids);
                 return Json(result);
             }
             return Json("存在有误数据!");
@@ -171,7 +171,7 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("服务费批量收款记录控制器--搜索页面")]
         public async Task<IActionResult> GetListWithPager(ServiceFeeBatchPaymentFilters filters)
         {
-            var result = await _servicefeebatchpaymentService.SearchAsync(filters).ConfigureAwait(false);
+            var result = await _serviceFeeBatchPaymentService.SearchAsync(filters).ConfigureAwait(false);
             return Json(result);
         }
     }

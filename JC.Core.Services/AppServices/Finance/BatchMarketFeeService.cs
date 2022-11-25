@@ -127,7 +127,7 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
-        /// 批量录入市场费
+        /// 批量录入服务费回款数据的市场费
         /// </summary>
         /// <param name="dto">模型</param>
         /// <returns></returns>

@@ -68,7 +68,7 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="ids">回款表id集</param>
         /// <returns></returns>
-        public async Task<List<CollectionEntity>> ServiceFeeRecordsFormCollectionList(IEnumerable<string> ids)
+        public async Task<List<CollectionEntity>> ServiceFeeCollectionList(IEnumerable<string> ids)
         {
             var query = _context.Collection.Where(u => !u.IsDeleted && ids.Contains(u.Id));
             return await query.ToListAsync();

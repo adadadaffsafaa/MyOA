@@ -60,7 +60,7 @@ namespace JC.Core.Web.Finance.Controllers
             var checkRight = _userService.HasRightAsync(userid, "/InstallPayment/Check").Result;
             var cancelCheckRight = _userService.HasRightAsync(userid, "/InstallPayment/CancelCheck").Result;
             var batchCheckRight = _userService.HasRightAsync(userid, "/InstallPayment/BatchCheck").Result;
-            var ImportExcel = _userService.HasRightAsync(userid, "/InstallPayment/ImportExcel").Result;
+            var importExcel = _userService.HasRightAsync(userid, "/InstallPayment/ImportExcel").Result;
             var batchCancelCheck = _userService.HasRightAsync(userid, "/InstallPayment/BatchCancelCheck").Result;
             var deleteRight = _userService.HasRightAsync(userid, "/InstallPayment/Delete").Result;
             var batchEdit = _userService.HasRightAsync(userid, "/InstallPayment/BatchEdit").Result;
@@ -72,7 +72,7 @@ namespace JC.Core.Web.Finance.Controllers
             @ViewBag.CheckRight = checkRight;
             @ViewBag.CancelCheckRight = cancelCheckRight;
             @ViewBag.BatchCheckRight = batchCheckRight;
-            @ViewBag.ImportExcel = ImportExcel;
+            @ViewBag.ImportExcel = importExcel;
             @ViewBag.BatchCancelCheck = batchCancelCheck;
             @ViewBag.DeleteRight = deleteRight;
             @ViewBag.BatchEdit = batchEdit;

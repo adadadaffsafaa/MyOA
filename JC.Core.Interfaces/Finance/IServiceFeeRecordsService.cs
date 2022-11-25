@@ -29,7 +29,7 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="ids">回款表id集</param>
         /// <returns></returns>
-        Task<List<CollectionEntity>> ServiceFeeRecordsFormCollectionList(IEnumerable<string> ids);
+        Task<List<CollectionEntity>> ServiceFeeCollectionList(IEnumerable<string> ids);
 
         /// <summary>
         /// 更新

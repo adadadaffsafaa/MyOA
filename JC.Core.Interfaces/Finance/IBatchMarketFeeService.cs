@@ -51,7 +51,7 @@ namespace JC.Core.Interfaces
         BatchMarketFeeDto InstallBatchMarketFee(IEnumerable<string> ids);
 
         /// <summary>
-        /// 添加带参数
+        /// 批量录入服务费回款数据的市场费
         /// </summary>
         /// <param name="dto">模型</param>
         /// <returns></returns>

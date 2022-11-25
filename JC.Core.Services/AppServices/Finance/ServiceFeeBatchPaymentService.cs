@@ -340,7 +340,7 @@ namespace JC.Core.Services.AppServices
                             AddServiceFeeRecords(dto, basicInformation, serviceFeeRecordsId, creator, entityId, singleReceivableAmount, realityEntryAmount, isAbnormal, str, singleMarketFee);
                             #endregion
                             #region 使用回款表后，需要走的逻辑
-                            AddCollection(dto, basicInformation, serviceFeeRecordsId, creator, entityId, singleReceivableAmount, realityEntryAmount, isAbnormal, str, singleMarketFee);
+                            //AddCollection(dto, basicInformation, serviceFeeRecordsId, creator, entityId, singleReceivableAmount, realityEntryAmount, isAbnormal, str, singleMarketFee);
                             #endregion
                         }
 

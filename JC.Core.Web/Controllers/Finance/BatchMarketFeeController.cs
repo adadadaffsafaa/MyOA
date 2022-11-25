@@ -73,15 +73,20 @@ namespace JC.Core.Web.Finance.Controllers
             return View(model);
         }
 
+        /// <summary>
+        /// 服务费数据id集
+        /// </summary>
+        /// <param name="ids">id集</param>
+        /// <returns></returns>
         public async Task<IActionResult> Batch([FromBody] List<string> ids)
         {
             if (ids.AnyOne())
             {
                 #region 使用回款表后，需要删掉的
-                // var serviceFeeRecordsList = await _serviceFeeRecordsService.ServiceFeeRecordsList(ids).ConfigureAwait(false);
+                var serviceFeeRecordsList = await _serviceFeeRecordsService.ServiceFeeRecordsList(ids).ConfigureAwait(false);
                 #endregion
                 #region 使用回款表后，需要走的逻辑
-                var serviceFeeRecordsList = await _serviceFeeRecordsService.ServiceFeeRecordsFormCollectionList(ids).ConfigureAwait(false);
+                //var serviceFeeRecordsList = await _serviceFeeRecordsService.ServiceFeeCollectionList(ids).ConfigureAwait(false);
                 #endregion
                 if (null != serviceFeeRecordsList && serviceFeeRecordsList.Count > 0)
                 {
@@ -110,7 +115,7 @@ namespace JC.Core.Web.Finance.Controllers
                 var installPaymentList = await _installPaymentService.InstallPaymentList(ids).ConfigureAwait(false);
                 #endregion
                 #region 使用回款表后，需要走的逻辑
-                // var installPaymentList = await _installPaymentService.InstallPaymentFormCollectionList(ids).ConfigureAwait(false);
+                //var installPaymentList = await _installPaymentService.InstallCollectionList(ids).ConfigureAwait(false);
                 #endregion
                 if (null != installPaymentList && installPaymentList.Count > 0)
                 {
@@ -127,7 +132,7 @@ namespace JC.Core.Web.Finance.Controllers
         }
 
         /// <summary>
-        /// 添加
+        /// 批量录入服务费回款数据的市场费
         /// </summary>
         /// <returns></returns>
         [HttpPost]

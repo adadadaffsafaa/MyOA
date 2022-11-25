@@ -30,7 +30,7 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="ids">回款表id集</param>
         /// <returns></returns>
-        Task<List<CollectionEntity>> InstallPaymentFormCollectionList(IEnumerable<string> ids);
+        Task<List<CollectionEntity>> InstallCollectionList(IEnumerable<string> ids);
 
         /// <summary>
         /// 添加带参数
