@@ -340,6 +340,8 @@ namespace JC.CoreServices
             config.CreateMap<ServiceFeeRecordsAddDto, CollectionEntity>().ReverseMap();
             config.CreateMap<CollectionEntity, ServiceFeeRecordsDto>().ReverseMap();
             config.CreateMap<CollectionEntity, ServiceFeeRecordsUpdateDto>().ReverseMap();
+            config.CreateMap<InstallPaymentEntity, CollectionEntity>().ReverseMap();
+            config.CreateMap<ServiceFeeRecordsEntity, CollectionEntity>().ReverseMap();
 
             //入账记录查询行业表
             config.CreateMap<RecordEntryIndustryEntity, RecordEntryIndustryDto>().ReverseMap();

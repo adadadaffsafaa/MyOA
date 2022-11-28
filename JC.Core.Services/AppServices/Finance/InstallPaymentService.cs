@@ -81,11 +81,16 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public InstallPaymentUpdateDto BatchEdit(IEnumerable<string> ids)
         {
+            #region 使用回款表后，需要删掉的
             var entities = _context.InstallPayment.Where(item => ids.Contains(item.Id));
-            var carNums = String.Join(",", entities.Select(b => b.CarNum).ToArray());
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //var entities = _context.Collection.Where(item => ids.Contains(item.Id));
+            #endregion
+            var carNums = string.Join(",", entities.Select(b => b.CarNum).ToArray());
             InstallPaymentUpdateDto dto = new()
             {
-                Ids = String.Join(",", ids),
+                Ids = string.Join(",", ids),
                 Remarks = "此次批量操作" + ids.Count() + "辆车;" + " 【" + carNums + "】"
             };
             return dto;
@@ -99,12 +104,18 @@ namespace JC.Core.Services.AppServices
         public async Task<bool> BatchEditAsync(InstallPaymentUpdateDto dto)
         {
             var boolFlag = false;
-            var BatchId = Guid.NewGuid().ToString("N");
+            var batchId = Guid.NewGuid().ToString("N");
 
             using (var transaction = _context.Database.BeginTransaction())
             {
-                var entity = _context.InstallPayment.Where(u => !u.IsDeleted && dto.Ids.Contains(u.Id)).ToList();
-                foreach (var item in entity)
+                #region 使用回款表后，需要删掉的
+                var installPaymentList = _context.InstallPayment.Where(u => !u.IsDeleted && dto.Ids.Contains(u.Id)).ToList();
+                #endregion
+                #region 使用回款表后，经测试使用无Bug问题后，再删除
+                //var installPaymentList = GetInstallPaymentListByCollectionIds(dto.Ids);
+                #endregion
+                #region 使用回款表，经测试使用无Bug问题后，再删除
+                foreach (var item in installPaymentList)
                 {
                     var oldFirstSigningTime = item.FirstSigningTime; //旧第一签约时间
                     var oldNextTimePayDate = item.NextTimePayDate; //旧下次缴费时间
@@ -114,7 +125,7 @@ namespace JC.Core.Services.AppServices
                     var oldEntryBusiness = item.EntryBusiness; //旧入账业务员
                     var oldPreferentialAmount = item.PreferentialAmount; //旧优惠金额
 
-                    var remarks = " 【本次批量操作号为：" + BatchId + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据，";
+                    var remarks = " 【本次批量操作号为：" + batchId + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据，";
 
                     if (null != dto.FirstSigningTime)
                     {
@@ -164,8 +175,14 @@ namespace JC.Core.Services.AppServices
                     remarks += "】";
                     item.Remarks += remarks;
 
+                    #region 使用回款表后，需要删掉的
                     UpdateInstallAccount(item, oldEntryAmount);
+                    #endregion
                 }
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //BatchEditCollection(dto, batchId);
+                #endregion
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
 
@@ -175,7 +192,91 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
-        /// 计算单条提成
+        /// 根据回款表id集获取新装回款数据
+        /// </summary>
+        /// <param name="ids">回款表id集</param>
+        /// <returns></returns>
+        public IQueryable<InstallPaymentEntity> GetInstallPaymentListByCollectionIds(string ids)
+        {
+            var oldIdList = _context.Collection.Where(u => !u.IsDeleted && ids.Contains(u.Id)).Select(x=>x.OldId).ToList();
+
+            return _context.InstallPayment.Where(u => !u.IsDeleted && oldIdList.Contains(u.Id));
+        }
+
+        /// <summary>
+        /// 批量编辑回款表数据
+        /// </summary>
+        /// <param name="dto">新装回款更新Dto</param>
+        /// <param name="batchId">批量Id</param>
+        public void BatchEditCollection(InstallPaymentUpdateDto dto, string batchId)
+        {
+            var collectionList = _context.Collection.Where(u => !u.IsDeleted && dto.Ids.Contains(u.Id)).ToList();
+            foreach (var item in collectionList)
+            {
+                var oldFirstSigningTime = item.FirstSigningTime; //旧第一签约时间
+                var oldNextTimePayDate = item.NextTimePayDate; //旧下次缴费时间
+                var oldEntryAmount = item.EntryAmount; //旧入账金额
+                var oldEntryType = item.EntryType; //旧入账方式
+                var oldEntryDate = item.EntryDate; //旧入账时间
+                var oldEntryBusiness = item.EntryBusiness; //旧入账业务员
+                var oldPreferentialAmount = item.PreferentialAmount; //旧优惠金额
+
+                var remarks = " 【本次批量操作号为：" + batchId + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据，";
+
+                if (null != dto.FirstSigningTime)
+                {
+                    item.FirstSigningTime = dto.FirstSigningTime;
+                    remarks += "第一签约时间：由" + oldFirstSigningTime + "变更为" + item.FirstSigningTime + "；";
+                }
+
+                if (null != dto.NextTimePayDate)
+                {
+                    item.NextTimePayDate = dto.NextTimePayDate;
+                    remarks += "下次缴费时间：由" + oldNextTimePayDate + "变更为" + item.NextTimePayDate + "；";
+                }
+
+                if (null != dto.EntryAmount)
+                {
+                    item.EntryAmount = dto.EntryAmount;
+                    remarks += "入账金额：由" + oldEntryAmount + "变更为" + item.EntryAmount + "；";
+                }
+
+                if (!string.IsNullOrEmpty(dto.EntryType))
+                {
+                    item.EntryType = dto.EntryType;
+                    remarks += "入账方式：由" + oldEntryType + "变更为" + item.EntryType + "；";
+                }
+
+                if (null != dto.EntryDate)
+                {
+                    item.EntryDate = dto.EntryDate;
+                    remarks += "入账时间：由" + oldEntryDate + "变更为" + item.EntryDate + "；";
+                }
+
+                if (!string.IsNullOrEmpty(dto.EntryBusiness))
+                {
+                    item.EntryBusiness = dto.EntryBusiness;
+                    remarks += "入账业务员：由" + oldEntryBusiness + "变更为" + item.EntryBusiness + "；";
+                }
+
+                if (null != dto.PreferentialAmount)
+                {
+                    item.PreferentialAmount = dto.PreferentialAmount;
+                    remarks += "优惠金额：由" + oldPreferentialAmount + "变更为" + item.PreferentialAmount + "；";
+                }
+
+                item.Updater = dto.Updater;
+                item.UpdateTime = dto.UpdateTime;
+
+                remarks += "】";
+                item.Remarks += remarks;
+
+                UpdateInstallAccount(item, oldEntryAmount);
+            }
+        }
+
+        /// <summary>
+        /// 更新新装挂账数据
         /// </summary>
         /// <param name="installPaymentEntity">新装回款表实体</param>
         /// <param name="oldEntryAmount">该笔数据原来入账金额</param>
@@ -226,6 +327,56 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 更新新装挂账数据
+        /// </summary>
+        /// <param name="collectionEntity">回款表实体</param>
+        /// <param name="oldEntryAmount">该笔数据原来入账金额</param>
+        public void UpdateInstallAccount(CollectionEntity collectionEntity, decimal? oldEntryAmount)
+        {
+            decimal? entryAmount = collectionEntity.EntryAmount == null ? 0 : collectionEntity.EntryAmount; //入账金额
+            decimal? differ = entryAmount - oldEntryAmount; //新装回款记录 编辑前后入账金额差 100-200=-100  200-100=100
+            decimal? realityEntryAmount = 0; //实际入账金额
+
+            var installAccountEntity = _context.InstallAccount.FirstOrDefault(u => u.Id == collectionEntity.InstallAccountId);
+            if (null != installAccountEntity)
+            {
+                var receivedAmount = installAccountEntity.ReceivedAmount == null ? 0 : installAccountEntity.ReceivedAmount; //该车已收金额
+                var notReceivedAmount = installAccountEntity.InstallFee - receivedAmount - collectionEntity.PreferentialAmount; //[新装的安装费就是应收金额]该车还应收金额
+                notReceivedAmount = notReceivedAmount < 0 ? 0 : notReceivedAmount;
+                if (differ >= 0) //表示当前录入的入账金额大于之前的入账金额
+                {
+                    realityEntryAmount = differ > notReceivedAmount ? notReceivedAmount : differ; //这部分金额相当于再次录入一笔收款金额
+                }
+                else
+                {
+                    realityEntryAmount = differ; //这个是负数了
+                }
+
+                receivedAmount += realityEntryAmount;
+                notReceivedAmount = installAccountEntity.InstallFee - receivedAmount - collectionEntity.PreferentialAmount;
+
+                if (notReceivedAmount == 0)
+                {
+                    installAccountEntity.PaymentState = "已回款";
+                }
+                else if (receivedAmount > 0 && notReceivedAmount > 0)
+                {
+                    installAccountEntity.PaymentState = "部分回款";
+                }
+                else if (receivedAmount == 0)
+                {
+                    installAccountEntity.PaymentState = "未回款";
+                }
+
+                installAccountEntity.ReceivedAmount = receivedAmount;
+                installAccountEntity.NotReceivedAmount = notReceivedAmount;
+                installAccountEntity.FirstSigningTime = collectionEntity.FirstSigningTime;
+                installAccountEntity.EntryBusinessId = collectionEntity.EntryBusinessId;
+                installAccountEntity.EntryBusiness = collectionEntity.EntryBusiness;
+            }
+        }
+
+        /// <summary>
         /// 更新
         /// </summary>
         /// <param name="dto">模型</param>
@@ -234,7 +385,6 @@ namespace JC.Core.Services.AppServices
         {
             var boolFlag = false;
             decimal? oldReceivedAmount = 0;//原来挂账已收金额
-            decimal? oldEntryAmount = 0;//该笔数据原来入账金额
 
             decimal? entryAmount = dto.EntryAmount == null ? 0 : dto.EntryAmount;
             decimal? differ = 0;
@@ -242,10 +392,143 @@ namespace JC.Core.Services.AppServices
 
             using (var transaction = _context.Database.BeginTransaction())
             {
-                var entity = _context.InstallPayment.FirstOrDefault(u => u.Id == dto.Id);
+                #region 使用回款表后，需要删掉的
+                UpdataInstallPayment(dto, entryAmount, out differ);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //dto.Id = UpdateCollection(dto, entryAmount, out differ);
+                //UpdataInstallPayment(dto);
+                #endregion
 
-                oldEntryAmount = entity.EntryAmount;
-                differ = entryAmount - oldEntryAmount; //新装回款记录 编辑前后入账金额差 100-200=-100  200-100=100
+                var installAccountEntity = _context.InstallAccount.FirstOrDefault(u => u.BasicInformationId == dto.BasicInformationId);
+                if (null != installAccountEntity)
+                {
+                    UpdateInstallAccount(dto, out oldReceivedAmount, differ, out realityEntryAmount, installAccountEntity);
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 更新新装回款数据
+        /// </summary>
+        /// <param name="dto">新装回款更新Dto</param>
+        /// <param name="entryAmount">入账金额</param>
+        /// <param name="differ">编辑前后入账金额差</param>
+        private void UpdataInstallPayment(InstallPaymentUpdateDto dto, decimal? entryAmount, out decimal? differ)
+        {
+            var entity = _context.InstallPayment.FirstOrDefault(u => u.Id == dto.Id);
+
+            decimal? oldEntryAmount = entity.EntryAmount; //该笔数据原来入账金额
+            differ = entryAmount - oldEntryAmount; //新装回款记录 编辑前后入账金额差 100-200=-100  200-100=100
+            entity.InstallAccountId = dto.InstallAccountId;
+            entity.BasicInformationId = dto.BasicInformationId;
+            entity.InstallId = dto.InstallId;
+            entity.BatchId = dto.BatchId;
+            entity.CostomerUnit = dto.CostomerUnit;
+            entity.MotorCade = dto.MotorCade;
+            entity.CarNum = dto.CarNum;
+            entity.CarNum_query = dto.CarNum_query;
+            entity.SelfMadeNumber = dto.SelfMadeNumber;
+            entity.TerminalID = dto.TerminalID;
+            entity.EquipmentName = dto.EquipmentName;
+            entity.DepartmentId = dto.DepartmentId;
+            entity.DepartmentName = dto.DepartmentName;
+            entity.BusinessId = dto.BusinessId;
+            entity.Business = dto.Business;
+            entity.EntryBusinessId = dto.EntryBusinessId;
+            entity.EntryBusiness = dto.EntryBusiness;
+            entity.FirstSignerId = dto.FirstSignerId;
+            entity.FirstSigner = dto.FirstSigner;
+            entity.FirstSigningTime = dto.FirstSigningTime;
+            entity.InstallDate = dto.InstallDate;
+            entity.InstallFee = dto.InstallFee;
+            entity.NextTimePayDate = dto.NextTimePayDate;
+            entity.EntryAmount = dto.EntryAmount;
+            entity.EntryDate = dto.EntryDate;
+            entity.EntryType = dto.EntryType;
+            entity.CostType = dto.CostType;
+            entity.PreferentialAmount = dto.PreferentialAmount;
+            entity.IsAbnormal = dto.IsAbnormal;
+            entity.MarketFee = dto.MarketFee;
+            entity.CheckStatus = dto.CheckStatus;
+            entity.Remarks = dto.Remarks;
+            entity.CreateDateTime = dto.CreateDateTime;
+            entity.Creator = dto.Creator;
+            entity.Updater = dto.Updater;
+            entity.UpdateTime = dto.UpdateTime;
+            entity.IsDeleted = dto.IsDeleted;
+        }
+
+        /// <summary>
+        /// 更新回款表数据
+        /// </summary>
+        /// <param name="dto">新装回款更新Dto</param>
+        /// <param name="entryAmount">入账金额</param>
+        /// <param name="differ">编辑前后入账金额差</param>
+        public string UpdateCollection(InstallPaymentUpdateDto dto, decimal? entryAmount, out decimal? differ)
+        {
+            var entity = _context.Collection.FirstOrDefault(u => u.Id == dto.Id);
+
+            decimal? oldEntryAmount = entity.EntryAmount; //该笔数据原来入账金额
+            differ = entryAmount - oldEntryAmount; //新装回款记录 编辑前后入账金额差 100-200=-100  200-100=100
+
+            entity.InstallAccountId = dto.InstallAccountId;
+            entity.BasicInformationId = dto.BasicInformationId;
+            entity.InstallId = dto.InstallId;
+            entity.BatchId = dto.BatchId;
+            entity.CostomerUnit = dto.CostomerUnit;
+            entity.MotorCade = dto.MotorCade;
+            entity.CarNum = dto.CarNum;
+            entity.CarNum_query = dto.CarNum_query;
+            entity.SelfMadeNumber = dto.SelfMadeNumber;
+            entity.TerminalID = dto.TerminalID;
+            entity.EquipmentName = dto.EquipmentName;
+            entity.DepartmentId = dto.DepartmentId;
+            entity.DepartmentName = dto.DepartmentName;
+            entity.BusinessId = dto.BusinessId;
+            entity.Business = dto.Business;
+            entity.EntryBusinessId = dto.EntryBusinessId;
+            entity.EntryBusiness = dto.EntryBusiness;
+            entity.FirstSignerId = dto.FirstSignerId;
+            entity.FirstSigner = dto.FirstSigner;
+            entity.FirstSigningTime = dto.FirstSigningTime;
+            entity.InstallDate = dto.InstallDate;
+            entity.InstallFee = dto.InstallFee;
+            entity.NextTimePayDate = dto.NextTimePayDate;
+            entity.EntryAmount = dto.EntryAmount;
+            entity.EntryDate = dto.EntryDate;
+            entity.EntryType = dto.EntryType;
+            entity.CostType = dto.CostType;
+            entity.PreferentialAmount = dto.PreferentialAmount;
+            entity.IsAbnormal = dto.IsAbnormal;
+            entity.MarketFee = dto.MarketFee;
+            entity.CheckStatus = dto.CheckStatus;
+            entity.Remarks = dto.Remarks;
+            entity.CreateDateTime = dto.CreateDateTime;
+            entity.Creator = dto.Creator;
+            entity.Updater = dto.Updater;
+            entity.UpdateTime = dto.UpdateTime;
+            entity.IsDeleted = dto.IsDeleted;
+
+            return entity.OldId;
+        }
+
+        /// <summary>
+        /// 更新新装回款数据
+        /// </summary>
+        /// <param name="dto">新装回款更新Dto</param>
+        /// <param name="entryAmount">入账金额</param>
+        /// <param name="differ">编辑前后入账金额差</param>
+        private void UpdataInstallPayment(InstallPaymentUpdateDto dto)
+        {
+            if (!string.IsNullOrEmpty(dto.Id))
+            {
+                var entity = _context.InstallPayment.FirstOrDefault(u => u.Id == dto.Id);
                 entity.InstallAccountId = dto.InstallAccountId;
                 entity.BasicInformationId = dto.BasicInformationId;
                 entity.InstallId = dto.InstallId;
@@ -283,69 +566,71 @@ namespace JC.Core.Services.AppServices
                 entity.Updater = dto.Updater;
                 entity.UpdateTime = dto.UpdateTime;
                 entity.IsDeleted = dto.IsDeleted;
-
-                var installAccountEntity = _context.InstallAccount.FirstOrDefault(u => u.BasicInformationId == dto.BasicInformationId);
-                if (null != installAccountEntity)
-                {
-                    oldReceivedAmount = installAccountEntity.ReceivedAmount;
-                    var receivedAmount = installAccountEntity.ReceivedAmount == null ? 0 : installAccountEntity.ReceivedAmount; //该车已收金额
-                    var notReceivedAmount = dto.InstallFee - receivedAmount - dto.PreferentialAmount; //[新装的安装费就是应收金额]该车还应收金额
-                    notReceivedAmount = notReceivedAmount < 0 ? 0 : notReceivedAmount;
-                    if (differ >= 0)
-                    {
-                        realityEntryAmount = differ > notReceivedAmount ? notReceivedAmount : differ;
-                    }
-                    else
-                    {
-                        realityEntryAmount = differ;
-                    }
-
-                    receivedAmount += realityEntryAmount;
-                    notReceivedAmount = dto.InstallFee - receivedAmount - dto.PreferentialAmount;
-
-                    if (notReceivedAmount == 0)
-                    {
-                        installAccountEntity.PaymentState = "已回款";
-                    }
-                    else if (receivedAmount > 0 && notReceivedAmount > 0)
-                    {
-                        installAccountEntity.PaymentState = "部分回款";
-                    }
-                    else if (receivedAmount == 0)
-                    {
-                        installAccountEntity.PaymentState = "未回款";
-                    }
-
-                    installAccountEntity.ReceivedAmount = receivedAmount;
-                    installAccountEntity.NotReceivedAmount = notReceivedAmount;
-
-                    installAccountEntity.CarNum = dto.CarNum;
-                    installAccountEntity.CarNum_query = dto.CarNum_query;
-                    installAccountEntity.SelfMadeNumber = dto.SelfMadeNumber;
-                    installAccountEntity.CostomerUnit = dto.CostomerUnit;
-                    installAccountEntity.MotorCade = dto.MotorCade;
-                    installAccountEntity.TerminalID = dto.TerminalID;
-                    installAccountEntity.EquipmentName = dto.EquipmentName;
-                    installAccountEntity.InstallDate = dto.InstallDate;
-                    installAccountEntity.DepartmentId = dto.DepartmentId;
-                    installAccountEntity.DepartmentName = dto.DepartmentName;
-                    installAccountEntity.BusinessId = dto.BusinessId;
-                    installAccountEntity.Business = dto.Business;
-                    installAccountEntity.EntryBusinessId = dto.EntryBusinessId;
-                    installAccountEntity.EntryBusiness = dto.EntryBusiness;
-                    installAccountEntity.FirstSignerId = dto.FirstSignerId;
-                    installAccountEntity.FirstSigner = dto.FirstSigner;
-                    installAccountEntity.FirstSigningTime = dto.FirstSigningTime;
-                    installAccountEntity.InstallFee = dto.InstallFee;
-                    installAccountEntity.MarketFee = dto.MarketFee;
-                    installAccountEntity.ReceivableAmount = dto.InstallFee;
-                }
-
-                boolFlag = await _context.SaveChangesAsync() > 0;
-
-                transaction.Commit();
             }
-            return boolFlag;
+        }
+        
+        /// <summary>
+        /// 更新新装挂账数据
+        /// </summary>
+        /// <param name="dto">新装回款更新Dto</param>
+        /// <param name="oldReceivedAmount">原来挂账已收金额</param>
+        /// <param name="differ">编辑前后入账金额差</param>
+        /// <param name="realityEntryAmount">实际入账金额</param>
+        /// <param name="installAccountEntity">新装挂账数据</param>
+        private static void UpdateInstallAccount(InstallPaymentUpdateDto dto, out decimal? oldReceivedAmount, decimal? differ, out decimal? realityEntryAmount, InstallAccountEntity installAccountEntity)
+        {
+            oldReceivedAmount = installAccountEntity.ReceivedAmount;
+            var receivedAmount = installAccountEntity.ReceivedAmount == null ? 0 : installAccountEntity.ReceivedAmount; //该车已收金额
+            var notReceivedAmount = dto.InstallFee - receivedAmount - dto.PreferentialAmount; //[新装的安装费就是应收金额]该车还应收金额
+            notReceivedAmount = notReceivedAmount < 0 ? 0 : notReceivedAmount;
+            if (differ >= 0)
+            {
+                realityEntryAmount = differ > notReceivedAmount ? notReceivedAmount : differ;
+            }
+            else
+            {
+                realityEntryAmount = differ;
+            }
+
+            receivedAmount += realityEntryAmount;
+            notReceivedAmount = dto.InstallFee - receivedAmount - dto.PreferentialAmount;
+
+            if (notReceivedAmount == 0)
+            {
+                installAccountEntity.PaymentState = "已回款";
+            }
+            else if (receivedAmount > 0 && notReceivedAmount > 0)
+            {
+                installAccountEntity.PaymentState = "部分回款";
+            }
+            else if (receivedAmount == 0)
+            {
+                installAccountEntity.PaymentState = "未回款";
+            }
+
+            installAccountEntity.ReceivedAmount = receivedAmount;
+            installAccountEntity.NotReceivedAmount = notReceivedAmount;
+
+            installAccountEntity.CarNum = dto.CarNum;
+            installAccountEntity.CarNum_query = dto.CarNum_query;
+            installAccountEntity.SelfMadeNumber = dto.SelfMadeNumber;
+            installAccountEntity.CostomerUnit = dto.CostomerUnit;
+            installAccountEntity.MotorCade = dto.MotorCade;
+            installAccountEntity.TerminalID = dto.TerminalID;
+            installAccountEntity.EquipmentName = dto.EquipmentName;
+            installAccountEntity.InstallDate = dto.InstallDate;
+            installAccountEntity.DepartmentId = dto.DepartmentId;
+            installAccountEntity.DepartmentName = dto.DepartmentName;
+            installAccountEntity.BusinessId = dto.BusinessId;
+            installAccountEntity.Business = dto.Business;
+            installAccountEntity.EntryBusinessId = dto.EntryBusinessId;
+            installAccountEntity.EntryBusiness = dto.EntryBusiness;
+            installAccountEntity.FirstSignerId = dto.FirstSignerId;
+            installAccountEntity.FirstSigner = dto.FirstSigner;
+            installAccountEntity.FirstSigningTime = dto.FirstSigningTime;
+            installAccountEntity.InstallFee = dto.InstallFee;
+            installAccountEntity.MarketFee = dto.MarketFee;
+            installAccountEntity.ReceivableAmount = dto.InstallFee;
         }
 
         /// <summary>
@@ -359,18 +644,24 @@ namespace JC.Core.Services.AppServices
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
+                var updateTime = DateTime.Now;
+                #region 使用回款表后，需要删掉的
                 var installPaymentEntity = _context.InstallPayment.FirstOrDefault(item => !item.IsDeleted && item.Id == id);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //var installPaymentEntity = _context.Collection.FirstOrDefault(u => !u.IsDeleted && u.Id == id);
+                #endregion
                 if (null != installPaymentEntity)
                 {
                     var installAccountEntity = _context.InstallAccount.FirstOrDefault(item => !item.IsDeleted && installPaymentEntity.InstallAccountId == item.Id);
                     if (null != installAccountEntity)
                     {
                         installAccountEntity.NotReceivedAmount = installAccountEntity.NotReceivedAmount + installPaymentEntity.EntryAmount + installPaymentEntity.PreferentialAmount;
-                        installAccountEntity.ReceivedAmount = installAccountEntity.ReceivedAmount - installPaymentEntity.EntryAmount;
+                        installAccountEntity.ReceivedAmount -= installPaymentEntity.EntryAmount;
                         installAccountEntity.NotReceivedAmount = installAccountEntity.NotReceivedAmount > installAccountEntity.ReceivableAmount ? installAccountEntity.ReceivableAmount : installAccountEntity.NotReceivedAmount;
                         installAccountEntity.ReceivedAmount = installAccountEntity.ReceivedAmount < 0 ? 0 : installAccountEntity.ReceivedAmount;
                         installAccountEntity.Updater = updater;
-                        installAccountEntity.UpdateTime = DateTime.Now;
+                        installAccountEntity.UpdateTime = updateTime;
                         if (installAccountEntity.NotReceivedAmount == 0)
                         {
                             installAccountEntity.PaymentState = "已回款";
@@ -396,11 +687,11 @@ namespace JC.Core.Services.AppServices
                             var industryCustomerAccount = await _context.IndustryCustomerAccount.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == industryCustomerAccountDetails.IndustryCustomerAccountId);
                             if (industryCustomerAccount != null) {
                                 industryCustomerAccountDetails.Updater = updater;
-                                industryCustomerAccountDetails.UpdateTime = DateTime.Now;
+                                industryCustomerAccountDetails.UpdateTime = updateTime;
                                 industryCustomerAccountDetails.IsEntry = false;
 
                                 industryCustomerAccount.Updater = updater;
-                                industryCustomerAccount.UpdateTime = DateTime.Now;
+                                industryCustomerAccount.UpdateTime = updateTime;
                                 industryCustomerAccount.IsEntry = false;
                                 industryCustomerAccount.CarCount += 1;
                                 industryCustomerAccount.Money += industryCustomerAccountDetails.Money;
@@ -412,6 +703,9 @@ namespace JC.Core.Services.AppServices
                             }
                         }
                     }
+                    #region 使用回款表，经测试使用无Bug问题后，再删除
+                    //CancelInstallPaymentEntry(installPaymentEntity.OldId, updater, updateTime);
+                    #endregion
                 }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
@@ -422,14 +716,42 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 取消新装回款表入账数据
+        /// </summary>
+        /// <param name="id">表Id</param>
+        /// <param name="updater">操作人</param>
+        /// <param name="updateTime">操作时间</param>
+        public void CancelInstallPaymentEntry(string id, string updater, DateTime updateTime)
+        {
+            if (!string.IsNullOrEmpty(id))
+            {
+                var installPaymentEntity = _context.InstallPayment.FirstOrDefault(item => !item.IsDeleted && item.Id == id);
+                if (null != installPaymentEntity)
+                {
+                    installPaymentEntity.Remarks = installPaymentEntity.Remarks + " 【在" + updateTime + "时刻，" + updater + "操作了取消入账】";
+                    installPaymentEntity.IsDeleted = true;
+                    installPaymentEntity.Updater = updater;
+                    installPaymentEntity.UpdateTime = updateTime;
+                }
+            }
+        }
+
+        /// <summary>
         /// 根据主键查询模型
         /// </summary>
         /// <param name="id">主键</param>
         /// <returns></returns>
         public async Task<InstallPaymentDto> FindAsync(string id)
         {
-            var entity = await _context.InstallPayment.FirstOrDefaultAsync(u => u.Id == id);
-            var dto = _mapper.Map<InstallPaymentEntity, InstallPaymentDto>(entity);
+            #region 使用回款表后，需要删掉的
+            //var entity = await _context.InstallPayment.FirstOrDefaultAsync(u => u.Id == id);
+            //var dto = _mapper.Map<InstallPaymentEntity, InstallPaymentDto>(entity);
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            var entity = await _context.Collection.FirstOrDefaultAsync(u => u.Id == id);
+            var dto = _mapper.Map<CollectionEntity, InstallPaymentDto>(entity);
+            #endregion
+
             return dto;
         }
 
@@ -454,11 +776,22 @@ namespace JC.Core.Services.AppServices
         public async Task<bool> BatchCheckAsync(IEnumerable<string> ids, string updater)
         {
             var boolFlag = false;
+            var updateTime = DateTime.Now;
             using (var transaction = _context.Database.BeginTransaction())
             {
+                #region 使用回款表后，需要删掉的
                 var entities = _context.InstallPayment.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToList();
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //var entities = _context.Collection.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToList();
+                #endregion
+
                 if (null != entities && entities.Count > 0)
                 {
+                    #region 使用回款表，经测试使用无Bug问题后，再删除
+                    //var oldIds = entities.Select(x => x.OldId);
+                    //BatchCheckInstallPayment(oldIds, updater, updateTime);
+                    #endregion
                     var basicInformationIds = entities.Select(x => x.BasicInformationId);
                     var industryCustomerAccountIds = entities.Select(x => x.IndustryCustomerAccountId);
                     var basicInformationList = _context.BasicInformation.Where(u => !u.IsDeleted && basicInformationIds.Contains(u.Id)).ToList();
@@ -466,19 +799,13 @@ namespace JC.Core.Services.AppServices
                     {
                         entity.CheckStatus = "已审核";
                         entity.Updater = updater;
-                        entity.UpdateTime = DateTime.Now;
+                        entity.UpdateTime = updateTime;
                         entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了审核】";
                         var basicInformationEntity = basicInformationList.FirstOrDefault(u => u.Id == entity.BasicInformationId);
                         if (null != basicInformationEntity)
                         {
-                            JObject obj = new JObject();
-                            obj["ThisTimePayDate"] = basicInformationEntity.ThisTimePayDate;
-                            obj["NextTimePayDate"] = basicInformationEntity.NextTimePayDate;
-                            obj["LastPayDate"] = basicInformationEntity.LastPayDate;
-                            obj["MarketFee"] = basicInformationEntity.MarketFee;
-                            obj["EntryBusinessId"] = basicInformationEntity.EntryBusinessId;
-                            obj["EntryBusiness"] = basicInformationEntity.EntryBusiness;
-                            string strdata = obj.ToString();
+                            JObject obj = FillJObject(basicInformationEntity);
+                            basicInformationEntity.InstallPayOldContent = obj.ToString();
                             basicInformationEntity.SelfMadeNumber = entity.SelfMadeNumber;
                             basicInformationEntity.CostomerUnit = entity.CostomerUnit;
                             basicInformationEntity.TerminalID = entity.TerminalID;
@@ -508,10 +835,20 @@ namespace JC.Core.Services.AppServices
                             basicInformationEntity.ModifiedContents = str;
                         }
 
+                        #region 使用回款表后，需要删掉的
                         await _commissionService.AddCommissionOnInstallPayment(entity);
+                        #endregion
+                        #region 使用回款表后，需要走的逻辑
+                        //await _commissionService.AddInstallCollectionCommission(entity);
+                        #endregion
                     }
 
+                    #region 使用回款表后，需要删掉的
                     var installPaymentList = _context.InstallPayment.Where(x => !x.IsDeleted && industryCustomerAccountIds.Contains(x.IndustryCustomerAccountId)).ToList();
+                    #endregion
+                    #region 使用回款表后，需要走的逻辑
+                    //var installPaymentList = _context.Collection.Where(x => !x.IsDeleted && industryCustomerAccountIds.Contains(x.IndustryCustomerAccountId)).ToList();
+                    #endregion
                     var industryCustomerMessageList = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && industryCustomerAccountIds.Contains(x.IndustryCustomerAccountId)).ToList();
                     foreach (var industryCustomerAccountId in industryCustomerAccountIds)
                     {
@@ -545,6 +882,27 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 批量更新新装回款审核状态
+        /// </summary>
+        /// <param name="oldIds">新装回款表Id</param>
+        /// <param name="updater">更新人</param>
+        /// <param name="updateTime">更新时间</param>
+        private void BatchCheckInstallPayment(IEnumerable<string> oldIds, string updater, DateTime updateTime)
+        {
+            if (oldIds.Count() > 0)
+            {
+                var installPaymentList = _context.InstallPayment.Where(item => !item.IsDeleted && oldIds.Contains(item.Id)).ToList();
+                foreach (var installPayment in installPaymentList)
+                {
+                    installPayment.CheckStatus = "已审核";
+                    installPayment.Updater = updater;
+                    installPayment.UpdateTime = updateTime;
+                    installPayment.Remarks = installPayment.Remarks + " 【在" + installPayment.UpdateTime + "时刻，" + installPayment.Updater + "操作了审核】";
+                }
+            }
+        }
+
+        /// <summary>
         /// 单条审核
         /// </summary>
         /// <param name="id">主键ID</param>
@@ -553,23 +911,22 @@ namespace JC.Core.Services.AppServices
         public async Task<bool> CheckAsync(string id, string updater)
         {
             var boolFlag = false;
+            var updateTime = DateTime.Now;
             using (var transaction = _context.Database.BeginTransaction())
             {
-                var entity = await _context.InstallPayment.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == id);
-                entity.CheckStatus = "已审核";
-                entity.Updater = updater;
-                entity.UpdateTime = DateTime.Now;
-                entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了审核】";
+                #region 使用回款表后，需要删掉的
+                InstallPaymentEntity entity = await CheckInstallPayment(id, updater, updateTime);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //CollectionEntity entity = await CheckCollection(id, updater, updateTime);
+                #endregion
+                #region 使用回款表，经测试使用无Bug问题后，再删除
+                //await CheckInstallPayment(entity.OldId, updater, updateTime);
+                #endregion
                 var basicInformationEntity = _context.BasicInformation.FirstOrDefault(u => !u.IsDeleted && u.Id == entity.BasicInformationId);
                 if (null != basicInformationEntity)
                 {
-                    JObject obj = new JObject();
-                    obj["ThisTimePayDate"] = basicInformationEntity.ThisTimePayDate;
-                    obj["NextTimePayDate"] = basicInformationEntity.NextTimePayDate;
-                    obj["LastPayDate"] = basicInformationEntity.LastPayDate;
-                    obj["MarketFee"] = basicInformationEntity.MarketFee;
-                    obj["EntryBusinessId"] = basicInformationEntity.EntryBusinessId;
-                    obj["EntryBusiness"] = basicInformationEntity.EntryBusiness;
+                    JObject obj = FillJObject(basicInformationEntity);
                     basicInformationEntity.InstallPayOldContent = obj.ToString();
                     basicInformationEntity.SelfMadeNumber = entity.SelfMadeNumber;
                     basicInformationEntity.CostomerUnit = entity.CostomerUnit;
@@ -602,7 +959,12 @@ namespace JC.Core.Services.AppServices
 
                 if (!string.IsNullOrWhiteSpace(entity.IndustryCustomerAccountId))
                 {
+                    #region 使用回款表后，需要删掉的
                     var queryInstallPaymentCount = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId && x.CheckStatus != "已审核" && x.Id != entity.Id).Count();
+                    #endregion
+                    #region 使用回款表后，需要走的逻辑
+                    //var queryInstallPaymentCount = _context.Collection.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId && x.CheckStatus != "已审核" && x.Id != entity.Id).Count();
+                    #endregion
                     var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
                     if (queryInstallPaymentCount == 0) // 在新装回款表数据中，该行业客户入账Id对应的都是已审核数据
                     {
@@ -620,13 +982,74 @@ namespace JC.Core.Services.AppServices
                     }
                 }
 
+                #region 使用回款表后，需要删掉的
                 await _commissionService.AddCommissionOnInstallPayment(entity);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //await _commissionService.AddInstallCollectionCommission(entity);
+                #endregion
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
 
                 transaction.Commit();
             }
             return boolFlag;
+        }
+
+        /// <summary>
+        /// 审核新装回款数据
+        /// </summary>
+        /// <param name="id">表Id</param>
+        /// <param name="updater">操作人</param>
+        /// <param name="updateTime">操作时间</param>
+        /// <returns></returns>
+        private async Task<InstallPaymentEntity> CheckInstallPayment(string id, string updater, DateTime updateTime)
+        {
+            InstallPaymentEntity entity = new();
+            if (!string.IsNullOrWhiteSpace(id))
+            {
+                entity = await _context.InstallPayment.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == id);
+                entity.CheckStatus = "已审核";
+                entity.Updater = updater;
+                entity.UpdateTime = updateTime;
+                entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了审核】";
+            }
+            return entity;
+        }
+
+        /// <summary>
+        /// 审核新装回款数据
+        /// </summary>
+        /// <param name="id">表Id</param>
+        /// <param name="updater">操作人</param>
+        /// <param name="updateTime">操作时间</param>
+        /// <returns></returns>
+        private async Task<CollectionEntity> CheckCollection(string id, string updater, DateTime updateTime)
+        {
+            var collectionEntity = await _context.Collection.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == id);
+            collectionEntity.CheckStatus = "已审核";
+            collectionEntity.Updater = updater;
+            collectionEntity.UpdateTime = updateTime;
+            collectionEntity.Remarks = collectionEntity.Remarks + " 【在" + collectionEntity.UpdateTime + "时刻，" + collectionEntity.Updater + "操作了审核】";
+
+            return collectionEntity;
+        }
+
+        /// <summary>
+        /// 填充 JObject
+        /// </summary>
+        /// <param name="basicInformationEntity">基础资料数据</param>
+        /// <returns></returns>
+        private static JObject FillJObject(BasicInformationEntity basicInformationEntity)
+        {
+            JObject obj = new JObject();
+            obj["ThisTimePayDate"] = basicInformationEntity.ThisTimePayDate;
+            obj["NextTimePayDate"] = basicInformationEntity.NextTimePayDate;
+            obj["LastPayDate"] = basicInformationEntity.LastPayDate;
+            obj["MarketFee"] = basicInformationEntity.MarketFee;
+            obj["EntryBusinessId"] = basicInformationEntity.EntryBusinessId;
+            obj["EntryBusiness"] = basicInformationEntity.EntryBusiness;
+            return obj;
         }
 
         /// <summary>
@@ -757,9 +1180,14 @@ namespace JC.Core.Services.AppServices
         {
             var resultStr = "";
 
+            #region 使用回款表后，需要删掉的
             IQueryable<InstallPaymentEntity> query = QueryFilterData(filters);
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //IQueryable<CollectionEntity> query = QueryCollectionFilterData(filters);
+            #endregion
 
-            if (null != query && query.Count() > 0)
+            if (null != query && query.Any())
             {
                 resultStr += "  入账金额合计：" + String.Format("{0:N2}", await query.Select(x => x.EntryAmount).SumAsync()) + "元；";
                 resultStr += "  优惠金额合计：" + String.Format("{0:N2}", await query.Select(x => x.PreferentialAmount).SumAsync()) + "元；";
@@ -777,7 +1205,12 @@ namespace JC.Core.Services.AppServices
             if (filters == null)
                 return new PagedResult<InstallPaymentDto>(1, 0);
 
+            #region 使用回款表后，需要删掉的
             IQueryable<InstallPaymentEntity> query = QueryFilterData(filters);
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //IQueryable<CollectionEntity> query = QueryCollectionFilterData(filters);
+            #endregion
 
             var querySelect = query.Select(x => new InstallPaymentDto
             {
@@ -822,7 +1255,7 @@ namespace JC.Core.Services.AppServices
             });
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
-            if (String.IsNullOrEmpty(filters.sidx))
+            if (string.IsNullOrEmpty(filters.sidx))
             {
                 querySelect = querySelect.OrderByDescending(x => x.CreateDateTime);
             }
@@ -855,7 +1288,12 @@ namespace JC.Core.Services.AppServices
         /// <param name="filter">查询条件</param>
         public async Task<bool> ImportExcel(InstallPaymentFilters filters)
         {
+            #region 使用回款表后，需要删掉的
             IQueryable<InstallPaymentEntity> query = QueryFilterData(filters);
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //IQueryable<CollectionEntity> query = QueryCollectionFilterData(filters);
+            #endregion
 
             var queryData = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
 
@@ -882,30 +1320,30 @@ namespace JC.Core.Services.AppServices
             dt.Columns.Add("市场费", typeof(string));
             dt.Columns.Add("备注", typeof(string));
 
-            foreach (InstallPaymentEntity ve in queryData)
+            foreach (var item in queryData)
             {
                 //添加Excel值
                 DataRow row = dt.NewRow();
-                row["审核状态"] = ve.CheckStatus;
-                row["单位名称"] = ve.CostomerUnit;
-                row["隶属车队"] = ve.MotorCade;
-                row["车牌号"] = ve.CarNum;
-                row["自编号"] = ve.SelfMadeNumber;
-                row["车载号"] = ve.TerminalID;
-                row["设备名称"] = ve.EquipmentName;
-                row["安装业务员"] = ve.Business;
-                row["入账业务员"] = ve.EntryBusiness;
-                row["第一签约人"] = ve.FirstSigner;
-                row["第一签约时间"] = ve.FirstSigningTime == null ? "" : Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd");
-                row["安装日期"] = ve.InstallDate == null ? "" : Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
-                row["安装费"] = ve.InstallFee;
-                row["入账金额"] = ve.EntryAmount;
-                row["入账时间"] = ve.EntryDate == null ? "" : Convert.ToDateTime(ve.EntryDate).ToString("yyyy-MM-dd");
-                row["入账方式"] = ve.EntryType;
-                row["下次缴费时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
-                row["优惠金额"] = ve.PreferentialAmount;
-                row["市场费"] = ve.MarketFee;
-                row["备注"] = ve.Remarks;
+                row["审核状态"] = item.CheckStatus;
+                row["单位名称"] = item.CostomerUnit;
+                row["隶属车队"] = item.MotorCade;
+                row["车牌号"] = item.CarNum;
+                row["自编号"] = item.SelfMadeNumber;
+                row["车载号"] = item.TerminalID;
+                row["设备名称"] = item.EquipmentName;
+                row["安装业务员"] = item.Business;
+                row["入账业务员"] = item.EntryBusiness;
+                row["第一签约人"] = item.FirstSigner;
+                row["第一签约时间"] = item.FirstSigningTime == null ? "" : Convert.ToDateTime(item.FirstSigningTime).ToString("yyyy-MM-dd");
+                row["安装日期"] = item.InstallDate == null ? "" : Convert.ToDateTime(item.InstallDate).ToString("yyyy-MM-dd");
+                row["安装费"] = item.InstallFee;
+                row["入账金额"] = item.EntryAmount;
+                row["入账时间"] = item.EntryDate == null ? "" : Convert.ToDateTime(item.EntryDate).ToString("yyyy-MM-dd");
+                row["入账方式"] = item.EntryType;
+                row["下次缴费时间"] = item.NextTimePayDate == null ? "" : Convert.ToDateTime(item.NextTimePayDate).ToString("yyyy-MM-dd");
+                row["优惠金额"] = item.PreferentialAmount;
+                row["市场费"] = item.MarketFee;
+                row["备注"] = item.Remarks;
 
                 dt.Rows.Add(row);
             }
@@ -933,9 +1371,13 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         private IQueryable<InstallPaymentEntity> QueryFilterData(InstallPaymentFilters filters)
         {
-            var query = from i in _context.InstallPayment
-                        join b in _context.InstallAccount on i.InstallAccountId equals b.Id
-                        where !i.IsDeleted && !b.IsDeleted
+            //var query = from i in _context.InstallPayment
+            //            join b in _context.InstallAccount on i.InstallAccountId equals b.Id
+            //            where !i.IsDeleted && !b.IsDeleted
+            //            select i;
+
+            var query = from i in _context.InstallPayment 
+                        where !i.IsDeleted
                         select i;
 
             if (filters.CheckStatus.IsNotBlank())
@@ -1022,10 +1464,119 @@ namespace JC.Core.Services.AppServices
             return query;
         }
 
+        /// <summary>
+        /// 获取过滤后的新装回款数据
+        /// </summary>
+        /// <param name="filters">过滤类</param>
+        /// <returns></returns>
+        private IQueryable<CollectionEntity> QueryCollectionFilterData(InstallPaymentFilters filters)
+        {
+            var query = from i in _context.Collection
+                        where !i.IsDeleted && i.CostType == "安装费"
+                        select i;
+
+            if (filters.CheckStatus.IsNotBlank())
+            {
+                query = query.Where(x => x.CheckStatus == filters.CheckStatus);
+            }
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerUnit != null && x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.MotorCade.IsNotBlank())
+            {
+                query = query.Where(x => x.MotorCade != null && x.MotorCade.Contains(filters.MotorCade));
+            }
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.SelfMadeNumber.IsNotBlank())
+            {
+                query = query.Where(x => x.SelfMadeNumber != null && x.SelfMadeNumber.Contains(filters.SelfMadeNumber));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID));
+            }
+            if (filters.EquipmentName.IsNotBlank())
+            {
+                query = query.Where(x => x.EquipmentName != null && x.EquipmentName.Contains(filters.EquipmentName));
+            }
+            if (filters.BusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BusinessId == filters.BusinessId);
+            }
+            if (filters.EntryBusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.EntryBusinessId == filters.EntryBusinessId);
+            }
+            if (filters.FirstSignerId.IsNotBlank())
+            {
+                query = query.Where(x => x.FirstSignerId == filters.FirstSignerId);
+            }
+            if (filters.StartInstallDate != null)
+            {
+                query = query.Where(x => x.InstallDate.Value >= filters.StartInstallDate);
+            }
+            if (filters.EndInstallDate != null)
+            {
+                query = query.Where(x => x.InstallDate.Value <= filters.EndInstallDate);
+            }
+            if (filters.StartEntryDate != null)
+            {
+                query = query.Where(x => x.EntryDate.Value >= filters.StartEntryDate);
+            }
+            if (filters.EndEntryDate != null)
+            {
+                query = query.Where(x => x.EntryDate.Value <= filters.EndEntryDate);
+            }
+            if (filters.EntryAmount > 0)
+            {
+                query = query.Where(x => x.EntryAmount == filters.EntryAmount);
+            }
+            if (filters.EntryType.IsNotBlank())
+            {
+                query = query.Where(x => x.EntryType == filters.EntryType);
+            }
+            if (filters.IndustryCustomerAccountId.IsNotBlank() && filters.IndustryCustomerAccountId != "undefined")
+            {
+                query = query.Where(x => x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId);
+            }
+            if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => x.EntryBusinessId != null && filters.BusinessIdArray.Contains(x.EntryBusinessId));
+            }
+            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
+            }
+            if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum)));
+            }
+
+            return query;
+        }
+
+        // <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
         public async Task<InstallPaymentUpdateDto> FindUpdateDtoAsync(string id)
         {
+            InstallPaymentDto dto = new();
+            #region 使用回款表后，需要删掉的
             var entity = await _context.InstallPayment.FirstOrDefaultAsync(item => item.Id == id);
-            var dto = _mapper.Map<InstallPaymentEntity, InstallPaymentDto>(entity);
+            dto = _mapper.Map<InstallPaymentEntity, InstallPaymentDto>(entity);
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //var CollectionEntity = await _context.Collection.FirstOrDefaultAsync(item => item.Id == id);
+            //var entity = _mapper.Map<CollectionEntity, InstallPaymentEntity>(CollectionEntity);
+            //dto = _mapper.Map<InstallPaymentEntity, InstallPaymentDto>(entity);
+            #endregion
+
             var updatedto = _mapper.Map<InstallPaymentDto, InstallPaymentUpdateDto>(dto);
             var basicInformationIdEntity = await _context.BasicInformation.FirstOrDefaultAsync(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
             if (null != basicInformationIdEntity && basicInformationIdEntity.InstallPayOldContent.IsNotBlank())
@@ -1037,13 +1588,24 @@ namespace JC.Core.Services.AppServices
             return updatedto;
         }
 
+        /// <summary>
+        /// 单条取消审核
+        /// </summary>
+        /// <param name="dto">新装回款更新Dto</param>
+        /// <param name="updater">更新人</param>
+        /// <returns></returns>
         public async Task<bool> BackCheckAsync(InstallPaymentUpdateDto dto, string updater)
         {
-
             var boolFlag = false;
+            var updateTime = DateTime.Now;
             using (var transaction = _context.Database.BeginTransaction())
             {
+                #region 使用回款表后，需要删掉的
                 var entity = await _context.InstallPayment.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == dto.Id);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //var entity = _context.Collection.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
+                #endregion
                 if (null != entity)
                 {
                     var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
@@ -1054,12 +1616,21 @@ namespace JC.Core.Services.AppServices
                     }
                     entity.CheckStatus = "未审核";
                     entity.Updater = updater;
-                    entity.UpdateTime = DateTime.Now;
+                    entity.UpdateTime = updateTime;
                     entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
+
+                    #region 使用回款表，经测试使用无Bug问题后，再删除
+                    //UpdateInstallPaymentCheckStatus(entity.OldId, updateTime, updater);
+                    #endregion
 
                     if (!string.IsNullOrWhiteSpace(entity.IndustryCustomerAccountId))
                     {
+                        #region 使用回款表后，需要删掉的
                         var queryInstallPaymentCount = _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId && x.CheckStatus != "未审核" && x.Id != entity.Id).Count();
+                        #endregion
+                        #region 使用回款表后，需要走的逻辑
+                        //var queryInstallPaymentCount = _context.Collection.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId && x.CheckStatus != "未审核" && x.Id != entity.Id).Count();
+                        #endregion
                         var industryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == entity.IndustryCustomerAccountId);
                         if (queryInstallPaymentCount == 0) // 在新装回款表数据中，该行业客户入账Id对应的都是未审核数据
                         {
@@ -1077,7 +1648,12 @@ namespace JC.Core.Services.AppServices
                         }
                     }
 
+                    #region 使用回款表后，需要删掉的
                     await _commissionService.DelCommissionOnInstallPayment(entity);
+                    #endregion
+                    #region 使用回款表后，需要走的逻辑
+                    //await _commissionService.DelInstallCollectionCommission(entity);
+                    #endregion
                 }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
@@ -1085,6 +1661,28 @@ namespace JC.Core.Services.AppServices
                 transaction.Commit();
             }
             return boolFlag;
+        }
+
+        /// <summary>
+        /// 更新回款表审核状态
+        /// </summary>
+        /// <param name="installPaymentId">新装回款表Id</param>
+        /// <param name="updateTime">更新时间</param>
+        /// <param name="updater">更新人</param>
+        public void UpdateInstallPaymentCheckStatus(string installPaymentId, DateTime updateTime, string updater)
+        {
+            if (!string.IsNullOrWhiteSpace(installPaymentId))
+            {
+                var entity = _context.InstallPayment.FirstOrDefault(u => !u.IsDeleted && u.Id == installPaymentId);
+
+                if (null != entity)
+                {
+                    entity.CheckStatus = "未审核";
+                    entity.Updater = updater;
+                    entity.UpdateTime = updateTime;
+                    entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
+                }
+            }
         }
     }
 }

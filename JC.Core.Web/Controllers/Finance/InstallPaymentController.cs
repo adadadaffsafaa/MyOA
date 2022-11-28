@@ -136,7 +136,12 @@ namespace JC.Core.Web.Finance.Controllers
         {
             if (ids.AnyOne())
             {
+                #region 使用回款表后，需要删掉的
                 var installPaymentList = await _installPaymentService.InstallPaymentList(ids).ConfigureAwait(false);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //var installPaymentList = await _installPaymentService.InstallCollectionList(ids).ConfigureAwait(false);
+                #endregion
                 if (null != installPaymentList && installPaymentList.Count > 0)
                 {
                     if (installPaymentList.Where(x => x.CheckStatus == "已审核").AnyOne())
@@ -174,7 +179,6 @@ namespace JC.Core.Web.Finance.Controllers
             return View(dto);
         }
 
-
         /// <summary>
         /// 查看
         /// </summary>
@@ -183,6 +187,7 @@ namespace JC.Core.Web.Finance.Controllers
         public async Task<IActionResult> Select(string id)
         {
             var dto = await _installPaymentService.FindAsync(id).ConfigureAwait(false);
+
             var model = _mapper.Map<InstallPaymentDto, InstallPaymentUpdateDto>(dto);
             if (null != model)
             {
@@ -283,7 +288,12 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
+                #region 使用回款表后，需要删掉的
                 var installPaymentList = await _installPaymentService.InstallPaymentList(ids).ConfigureAwait(false);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //var installPaymentList = await _installPaymentService.InstallCollectionList(ids).ConfigureAwait(false);
+                #endregion
                 if (null != installPaymentList && installPaymentList.Count > 0)
                 {
                     if (installPaymentList.Where(x => x.CheckStatus == "已审核").AnyOne())

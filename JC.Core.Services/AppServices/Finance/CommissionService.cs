@@ -615,11 +615,126 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 新装回款审核后，生成提成数据
+        /// </summary>
+        /// <param name="entity">新装回款表实体</param>
+        public async Task AddInstallCollectionCommission(CollectionEntity entity)
+        {
+            var commissionModel = "回款就算提成";
+            bool isAddCommission = false; //是否需要生成提成,默认不生成提成
+            string foreignKeysId = ""; //提成表外键Id 如果是“回款完成才算提成”的话是挂账表Id,否则是新装回款表Id
+
+            var commissionModelEntity = _context.CommissionModel.FirstOrDefault(u => !u.IsDeleted);
+            if (null != commissionModelEntity)
+                commissionModel = commissionModelEntity.Model;
+
+            if (commissionModel == "回款完成才算提成")
+            {
+                var installAccountEntity = _context.InstallAccount.FirstOrDefault(u => !u.IsDeleted && u.Id == entity.InstallAccountId);
+                if (null != installAccountEntity)
+                {
+                    foreignKeysId = entity.InstallAccountId;
+                    if (installAccountEntity.PaymentState == "已回款")
+                        isAddCommission = true;
+                }
+            }
+            else
+            {
+                foreignKeysId = entity.Id;
+                isAddCommission = true;
+            }
+
+            if (isAddCommission) //生成提成
+            {
+                await DelInstallCollectionCommission(entity); //如果之前存在提成数据，则先删掉
+
+                decimal? commissionPoint = CalculateCommissionPointOnInstallAccount(entity.FirstSigningTime, entity.InstallDate); //提成点数
+                if (commissionPoint > 0) //提成点数大于0
+                {
+                    decimal? calculateCommissionAmount = entity.EntryAmount - entity.MarketFee; //用于计算提成金额 =入账金额-市场费
+                    calculateCommissionAmount = calculateCommissionAmount < 0 ? 0 : calculateCommissionAmount; //用于计算提成金额
+                    decimal? commissionAmount = 100 * calculateCommissionAmount * commissionPoint / 10000;  //提成金额
+                    decimal? departmentFee = 1000 * commissionAmount / 10000; // 部门经费=提成金额*10%
+                    decimal? deductionAmount = CalculateDeductionAmountOnInstallAccount(commissionAmount, entity.EntryDate, entity.InstallDate); //扣款金额
+                    var deductionReason = GetDeductionReasonOnInstallAccount(entity.EntryDate, entity.InstallDate); //扣款原因
+                    decimal? surplusCommissionAmount = commissionAmount - deductionAmount - departmentFee;  // 剩余提成金额=提成金额-扣款金额-部门经费
+
+                    await _context.Commission.AddAsync(new CommissionEntity
+                    {
+                        Id = Guid.NewGuid().ToString("N"),
+                        CreateDateTime = DateTime.Now,
+                        Creator = entity.Updater,
+                        IsDeleted = false,
+                        ForeignKeysId = foreignKeysId,
+                        CostType = "安装费",
+                        DepartmentId = entity.DepartmentId,
+                        DepartmentName = entity.DepartmentName,
+                        CostomerUnit = entity.CostomerUnit,
+                        CarNum = entity.CarNum,
+                        CarNum_query = entity.CarNum == null ? "" : Regex.Replace(entity.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
+                        BusinessId = entity.BusinessId,
+                        Business = entity.Business,
+                        EntryBusinessId = entity.EntryBusinessId,
+                        EntryBusiness = entity.EntryBusiness,
+                        FirstSignerId = entity.FirstSignerId,
+                        FirstSigner = entity.FirstSigner,
+                        FirstSigningTime = entity.FirstSigningTime,
+                        InstallDate = entity.InstallDate,
+                        ReceivablesTime = entity.NextTimePayDate,
+                        CollectionDate = entity.EntryDate,
+                        EntryAmount = entity.EntryAmount,
+                        MarketFee = entity.MarketFee,
+                        CommissionModel = commissionModel,
+                        CommissionPoint = commissionPoint,
+                        CommissionAmount = commissionAmount,
+                        DepartmentFee = departmentFee,
+                        DeductionAmount = deductionAmount,
+                        DeductionReason = deductionReason,
+                        SurplusCommissionAmount = surplusCommissionAmount,
+                        Remarks = entity.Remarks
+                    });
+                }
+            }
+        }
+
+        /// <summary>
         /// 新装回款取消审核后，逻辑删除提成数据
         /// </summary>
         /// <param name="entity">新装回款表实体</param>
         /// <returns></returns>
         public async Task DelCommissionOnInstallPayment(InstallPaymentEntity entity)
+        {
+            var commissionList = await _context.Commission.Where(item => !item.IsDeleted && item.ForeignKeysId == entity.InstallAccountId).ToListAsync(); //使用list是为了删掉脏数据（如果存在）
+            if (null != commissionList && commissionList.Count > 0) //说明该笔挂账是回完款才会生成提成
+            {
+                foreach (var item in commissionList)
+                {
+                    item.IsDeleted = true;
+                    item.Updater = entity.Updater;
+                    item.UpdateTime = DateTime.Now;
+                }
+            }
+            else //回款就有提成,我们只需要逻辑删除该笔回款的提成就可以了
+            {
+                var commissionEntitys = await _context.Commission.Where(item => !item.IsDeleted && item.ForeignKeysId == entity.Id).ToListAsync(); //使用list是为了删掉脏数据（如果存在）
+                if (null != commissionEntitys && commissionEntitys.Count > 0)
+                {
+                    foreach (var item in commissionEntitys)
+                    {
+                        item.IsDeleted = true;
+                        item.Updater = entity.Updater;
+                        item.UpdateTime = DateTime.Now;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// 新装回款取消审核后，逻辑删除提成数据
+        /// </summary>
+        /// <param name="entity">新装回款表实体</param>
+        /// <returns></returns>
+        public async Task DelInstallCollectionCommission(CollectionEntity entity)
         {
             var commissionList = await _context.Commission.Where(item => !item.IsDeleted && item.ForeignKeysId == entity.InstallAccountId).ToListAsync(); //使用list是为了删掉脏数据（如果存在）
             if (null != commissionList && commissionList.Count > 0) //说明该笔挂账是回完款才会生成提成

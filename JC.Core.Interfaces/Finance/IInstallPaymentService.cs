@@ -17,7 +17,6 @@ namespace JC.Core.Interfaces
         /// <returns></returns>
         Task<string> AddAsync(InstallPaymentAddDto dto);
 
-
         /// <summary>
         /// 批量获取数据
         /// </summary>
@@ -138,7 +137,7 @@ namespace JC.Core.Interfaces
         /// <summary>
         /// 单条取消审核
         /// </summary>
-        /// <param name="id">主键ID</param>
+        /// <param name="dto">新装回款更新Dto</param>
         /// <param name="updater">更新人</param>
         /// <returns></returns>
         Task<bool> BackCheckAsync(InstallPaymentUpdateDto dto, string updater);

@@ -96,11 +96,24 @@ namespace JC.Core.Interfaces
         Task AddCommissionOnInstallPayment(InstallPaymentEntity entity);
 
         /// <summary>
+        /// 新装回款审核后，生成提成数据
+        /// </summary>
+        /// <param name="entity">回款表实体</param>
+        Task AddInstallCollectionCommission(CollectionEntity entity);
+
+        /// <summary>
         /// 新装回款取消审核后，逻辑删除提成数据
         /// </summary>
         /// <param name="entity">新装回款表实体</param>
         /// <returns></returns>
         Task DelCommissionOnInstallPayment(InstallPaymentEntity entity);
+
+        /// <summary>
+        /// 新装回款取消审核后，逻辑删除提成数据
+        /// </summary>
+        /// <param name="entity">回款表实体</param>
+        /// <returns></returns>
+        Task DelInstallCollectionCommission(CollectionEntity entity);
 
         /// <summary>
         /// 根据回款表数据，逻辑删除提成表数据
