@@ -856,11 +856,87 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 服务费回款审核后，生成提成数据
+        /// </summary>
+        /// <param name="entity">服务费收款记录表实体</param>
+        public async Task AddServiceFeeCollectionCommission(CollectionEntity entity)
+        {
+            decimal? commissionPoint = CalculateCommissionPointOnServiceFeeRecords(entity.FirstSigningTime, entity.ThisTimePayDate);//提成点数
+            decimal? calculateCommissionAmount = entity.EntryAmount - entity.MarketFee; //用于计算提成金额 =入账金额-市场费
+            calculateCommissionAmount = calculateCommissionAmount < 0 ? 0 : calculateCommissionAmount; //用于计算提成金额
+            decimal? commissionAmount = 0; //提成金额
+            if (commissionPoint > 0)
+                commissionAmount = 100 * calculateCommissionAmount * commissionPoint / 10000; //提成金额
+
+            decimal? departmentFee = 1000 * commissionAmount / 10000; // 部门经费=提成金额*10%
+            var deductionAmount = CalculateDeductionAmountOnServiceFeeRecords(commissionAmount, entity.EntryDate, entity.FirstSigningTime, entity.ThisTimePayDate); //扣款金额
+            var deductionReason = GetDeductionReasonOnServiceFeeRecords(entity.EntryDate, entity.FirstSigningTime, entity.ThisTimePayDate); //扣款原因
+            decimal? surplusCommissionAmount = commissionAmount - deductionAmount - departmentFee;  // 剩余提成金额=提成金额-扣款金额-部门经费
+
+            await DelCollectionCommission(entity); //如果之前存在提成数据，则先删掉
+
+            await _context.Commission.AddAsync(new CommissionEntity
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                CreateDateTime = DateTime.Now,
+                Creator = entity.Updater,
+                IsDeleted = false,
+                ForeignKeysId = entity.Id,
+                CostType = "服务费",
+                DepartmentId = entity.DepartmentId,
+                DepartmentName = entity.DepartmentName,
+                CostomerUnit = entity.CostomerUnit,
+                CarNum = entity.CarNum,
+                CarNum_query = entity.CarNum == null ? "" : Regex.Replace(entity.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
+                TerminalID = entity.TerminalID,
+                BusinessId = entity.BusinessId,
+                Business = entity.Business,
+                EntryBusinessId = entity.EntryBusinessId,
+                EntryBusiness = entity.EntryBusiness,
+                FirstSignerId = entity.FirstSignerId,
+                FirstSigner = entity.FirstSigner,
+                FirstSigningTime = entity.FirstSigningTime,
+                InstallDate = entity.InstallDate,
+                ReceivablesTime = Convert.ToDateTime(entity.FirstSigningTime).Year == Convert.ToDateTime(entity.ThisTimePayDate).Year ? entity.FirstSigningTime : entity.ThisTimePayDate,
+                CollectionDate = entity.EntryDate,
+                EntryAmount = entity.EntryAmount,
+                MarketFee = entity.MarketFee,
+                CommissionPoint = commissionPoint,
+                CommissionAmount = commissionAmount,
+                DeductionAmount = deductionAmount,
+                DeductionReason = deductionReason,
+                DepartmentFee = departmentFee,
+                SurplusCommissionAmount = surplusCommissionAmount,
+                CommissionModel = "",
+                Remarks = entity.Remarks
+            });
+        }
+
+        /// <summary>
         /// 服务费回款取消审核后，逻辑删除提成数据
         /// </summary>
         /// <param name="entity">服务费收款记录表实体</param>
         /// <returns></returns>
         public async Task DelCommissionOnServiceFeeRecords(ServiceFeeRecordsEntity entity)
+        {
+            var commissionEntitys = await _context.Commission.Where(item => !item.IsDeleted && item.ForeignKeysId == entity.Id).ToListAsync(); //使用list是为了删掉脏数据（如果存在）
+            if (null != commissionEntitys && commissionEntitys.Count > 0)
+            {
+                foreach (var item in commissionEntitys)
+                {
+                    item.IsDeleted = true;
+                    item.Updater = entity.Updater;
+                    item.UpdateTime = DateTime.Now;
+                }
+            }
+        }
+
+        /// <summary>
+        /// 回款取消审核后，逻辑删除提成数据
+        /// </summary>
+        /// <param name="entity">回款数据实体</param>
+        /// <returns></returns>
+        public async Task DelCollectionCommission(CollectionEntity entity)
         {
             var commissionEntitys = await _context.Commission.Where(item => !item.IsDeleted && item.ForeignKeysId == entity.Id).ToListAsync(); //使用list是为了删掉脏数据（如果存在）
             if (null != commissionEntitys && commissionEntitys.Count > 0)

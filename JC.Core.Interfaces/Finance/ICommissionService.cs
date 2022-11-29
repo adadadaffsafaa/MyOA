@@ -130,11 +130,24 @@ namespace JC.Core.Interfaces
         Task AddCommissionOnServiceFeeRecords(ServiceFeeRecordsEntity entity);
 
         /// <summary>
+        /// 服务费回款审核后，生成提成数据
+        /// </summary>
+        /// <param name="entity">服务费收款记录表实体</param>
+        Task AddServiceFeeCollectionCommission(CollectionEntity entity);
+
+        /// <summary>
         /// 服务费回款取消审核后，逻辑删除提成数据
         /// </summary>
         /// <param name="entity">服务费收款记录表实体</param>
         /// <returns></returns>
         Task DelCommissionOnServiceFeeRecords(ServiceFeeRecordsEntity entity);
+
+        /// <summary>
+        /// 回款取消审核后，逻辑删除提成数据
+        /// </summary>
+        /// <param name="entity">回款数据实体</param>
+        /// <returns></returns>
+        Task DelCollectionCommission(CollectionEntity entity);
 
         /// <summary>
         /// 新装入账计算提成点数

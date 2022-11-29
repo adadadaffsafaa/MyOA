@@ -27,22 +27,22 @@ namespace JC.Core.Web.Finance.Controllers
     [Description("服务费收款记录控制器")]
     public class ServiceFeeRecordsController : Controller
     {
-        private readonly IServiceFeeRecordsService _servicefeerecordsService;
+        private readonly IServiceFeeRecordsService _serviceFeeRecordsService;
         private readonly IUsersGroupRelationService _usersGroupRelationService;
         private readonly IUserService _userService;
         private readonly IRoleService _roleService;
         private readonly IMapper _mapper;
-        private readonly IFinanceExportRecordService _financeexportrecordService;
+        private readonly IFinanceExportRecordService _financeExportRecordService;
         private readonly ICollectionService _collectionService;
 
-        public ServiceFeeRecordsController(IServiceFeeRecordsService servicefeerecordsSvc, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, IFinanceExportRecordService financeexportrecordSvc, ICollectionService collectionService)
+        public ServiceFeeRecordsController(IServiceFeeRecordsService serviceFeeRecordsSvc, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, IFinanceExportRecordService financeExportRecordSvc, ICollectionService collectionService)
         {
-            _servicefeerecordsService = servicefeerecordsSvc;
+            _serviceFeeRecordsService = serviceFeeRecordsSvc;
             _usersGroupRelationService = usersGroupRelationService;
             _userService = userService;
             _roleService = roleService;
             _mapper = mapper;
-            _financeexportrecordService = financeexportrecordSvc;
+            _financeExportRecordService = financeExportRecordSvc;
             _collectionService = collectionService;
         }
 
@@ -115,7 +115,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.EntryBusiness = dto.EntryBusinessExt;
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
-                result.flag = await _servicefeerecordsService.BatchEditAsync(dto).ConfigureAwait(false);
+                result.flag = await _serviceFeeRecordsService.BatchEditAsync(dto).ConfigureAwait(false);
                 if (result.flag)
                     return Json(result.flag);
             }
@@ -132,15 +132,21 @@ namespace JC.Core.Web.Finance.Controllers
         {
             if (ids.AnyOne())
             {
-                var servicefeerecordsList = await _servicefeerecordsService.ServiceFeeRecordsList(ids).ConfigureAwait(false);
-                if (null != servicefeerecordsList && servicefeerecordsList.Count > 0)
+                #region 使用回款表后，需要删掉的
+                var serviceFeeRecordsList = await _serviceFeeRecordsService.ServiceFeeRecordsList(ids).ConfigureAwait(false);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //var serviceFeeRecordsList = await _serviceFeeRecordsService.ServiceFeeCollectionList(ids).ConfigureAwait(false);
+                #endregion
+
+                if (null != serviceFeeRecordsList && serviceFeeRecordsList.Count > 0)
                 {
-                    if (servicefeerecordsList.Where(x => x.CheckStatus == "已审核").AnyOne())
+                    if (serviceFeeRecordsList.Where(x => x.CheckStatus == "已审核").AnyOne())
                     {
                         return Json("存在已审核的数据");
                     }
                 }
-                var result = _servicefeerecordsService.BatchEdit(ids);
+                var result = _serviceFeeRecordsService.BatchEdit(ids);
                 return Json(result);
             }
             return Json("参数有误");
@@ -154,7 +160,7 @@ namespace JC.Core.Web.Finance.Controllers
         [IgnoreRightFilter]
         public async Task<IActionResult> ShowMarketFee(string id)
         {
-            var dto = await _servicefeerecordsService.FindAsync(id).ConfigureAwait(false);
+            var dto = await _serviceFeeRecordsService.FindAsync(id).ConfigureAwait(false);
             if (null != dto)
             {
                 if (dto.CheckStatus == "已审核")
@@ -176,7 +182,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             if (ModelState.IsValid)
             {
-                var result = await _servicefeerecordsService.UpdateMarketFee(dto).ConfigureAwait(false);
+                var result = await _serviceFeeRecordsService.UpdateMarketFee(dto).ConfigureAwait(false);
                 if (result)
                     return Json(result);
             }
@@ -193,7 +199,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             if (ids.AnyOne())
             {
-                var result = await _servicefeerecordsService.BatchMarketFee(ids, marketFee, User.Identity.Name).ConfigureAwait(false);
+                var result = await _serviceFeeRecordsService.BatchMarketFee(ids, marketFee, User.Identity.Name).ConfigureAwait(false);
                 return Json(result);
             }
             return Json("参数有误");
@@ -207,7 +213,7 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("服务费收款记录控制器--编辑")]
         public async Task<IActionResult> Edit(string id)
         {
-            var dto = await _servicefeerecordsService.FindAsync(id).ConfigureAwait(false);
+            var dto = await _serviceFeeRecordsService.FindAsync(id).ConfigureAwait(false);
             var model = _mapper.Map<ServiceFeeRecordsDto, ServiceFeeRecordsUpdateDto>(dto);
             if (null != model)
             {
@@ -230,7 +236,7 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("新装回款控制器-查看")]
         public async Task<IActionResult> Select(string id)
         {
-            var dto = await _servicefeerecordsService.FindAsync(id).ConfigureAwait(false);
+            var dto = await _serviceFeeRecordsService.FindAsync(id).ConfigureAwait(false);
             var model = _mapper.Map<ServiceFeeRecordsDto, ServiceFeeRecordsUpdateDto>(dto);
             if (null != model)
             {
@@ -254,7 +260,7 @@ namespace JC.Core.Web.Finance.Controllers
             if (ModelState.IsValid)
             {
                 dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
-                var result = await _servicefeerecordsService.AddAsync(dto).ConfigureAwait(false);
+                var result = await _serviceFeeRecordsService.AddAsync(dto).ConfigureAwait(false);
                 if (result.IsNotBlank())
                     return RedirectToAction("Index");
             }
@@ -280,7 +286,7 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
                 dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
-                var result = await _servicefeerecordsService.UpdateAsync(dto).ConfigureAwait(false);
+                var result = await _serviceFeeRecordsService.UpdateAsync(dto).ConfigureAwait(false);
                 if (result)
                     return Json(result);
             }
@@ -298,7 +304,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                result.flag = await _servicefeerecordsService.DeleteAsync(ids).ConfigureAwait(false);
+                result.flag = await _serviceFeeRecordsService.DeleteAsync(ids).ConfigureAwait(false);
             }
             return Json(result);
         }
@@ -313,15 +319,20 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                var servicefeerecordsList = await _servicefeerecordsService.ServiceFeeRecordsList(ids).ConfigureAwait(false);
-                if (null != servicefeerecordsList && servicefeerecordsList.Count > 0)
+                #region 使用回款表后，需要删掉的
+                var serviceFeeRecordsList = await _serviceFeeRecordsService.ServiceFeeRecordsList(ids).ConfigureAwait(false);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //var serviceFeeRecordsList = await _serviceFeeRecordsService.ServiceFeeCollectionList(ids).ConfigureAwait(false);
+                #endregion
+                if (null != serviceFeeRecordsList && serviceFeeRecordsList.Count > 0)
                 {
-                    if (servicefeerecordsList.Where(x => x.CheckStatus == "已审核").AnyOne())
+                    if (serviceFeeRecordsList.Where(x => x.CheckStatus == "已审核").AnyOne())
                     {
                         return Json("存在已审核的数据");
                     }
                 }
-                result.flag = await _servicefeerecordsService.BatchCheckAsync(ids, User.Identity.Name).ConfigureAwait(false);
+                result.flag = await _serviceFeeRecordsService.BatchCheckAsync(ids, User.Identity.Name).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("no");
         }
@@ -336,7 +347,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                result.flag = await _servicefeerecordsService.CheckAsync(ids[0], User.Identity.Name).ConfigureAwait(false);
+                result.flag = await _serviceFeeRecordsService.CheckAsync(ids[0], User.Identity.Name).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("no");
         }
@@ -352,16 +363,16 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                var servicefeerecordsList = await _servicefeerecordsService.ServiceFeeRecordsList(ids).ConfigureAwait(false);
-                if (null != servicefeerecordsList && servicefeerecordsList.Count > 0)
+                var serviceFeeRecordsList = await _serviceFeeRecordsService.ServiceFeeRecordsList(ids).ConfigureAwait(false);
+                if (null != serviceFeeRecordsList && serviceFeeRecordsList.Count > 0)
                 {
-                    if (servicefeerecordsList.Where(x => x.CheckStatus == "未审核").AnyOne())
+                    if (serviceFeeRecordsList.Where(x => x.CheckStatus == "未审核").AnyOne())
                     {
                         return Json("存在未审核的数据");
                     }
                 }
 
-                result.flag = await _servicefeerecordsService.BatchCancelCheckAsync(ids, User.Identity.Name).ConfigureAwait(false);
+                result.flag = await _serviceFeeRecordsService.BatchCancelCheckAsync(ids, User.Identity.Name).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("no");
         }
@@ -376,7 +387,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                result.flag = await _servicefeerecordsService.CancelCheckAsync(ids[0], User.Identity.Name).ConfigureAwait(false);
+                result.flag = await _serviceFeeRecordsService.CancelCheckAsync(ids[0], User.Identity.Name).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("no");
         }
@@ -392,7 +403,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (id != null)
             {
-                result.flag = await _servicefeerecordsService.CancelEntryAsync(id, User.Identity.Name).ConfigureAwait(false);
+                result.flag = await _serviceFeeRecordsService.CancelEntryAsync(id, User.Identity.Name).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("no");
         }
@@ -408,7 +419,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             await InitFilters(filters).ConfigureAwait(false);
 
-            var result = await _servicefeerecordsService.CalculateSumByFilters(filters).ConfigureAwait(false);
+            var result = await _serviceFeeRecordsService.CalculateSumByFilters(filters).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -424,7 +435,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             await InitFilters(filters).ConfigureAwait(false);
 
-            var result = await _servicefeerecordsService.SearchAsync(filters).ConfigureAwait(false);
+            var result = await _serviceFeeRecordsService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -439,7 +450,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             await InitFilters(filters).ConfigureAwait(false);
 
-            var data = await _servicefeerecordsService.ImportExcel(filters).ConfigureAwait(false);
+            var data = await _serviceFeeRecordsService.ImportExcel(filters).ConfigureAwait(false);
 
             //往财务导出记录表添加记录
             FinanceExportRecordAddDto dto = new()
@@ -448,7 +459,7 @@ namespace JC.Core.Web.Finance.Controllers
                 ExportNameType = "服务费回款查询"
             };
 
-            await _financeexportrecordService.AddAsync(dto).ConfigureAwait(false);
+            await _financeExportRecordService.AddAsync(dto).ConfigureAwait(false);
 
             return Json(data);
         }
@@ -490,7 +501,7 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("服务费收款记录控制器-单条取消审核查询")]
         public async Task<IActionResult> BackCheck(string id)
         {
-            var model = await _servicefeerecordsService.FindUpdateDtoAsync(id).ConfigureAwait(false);
+            var model = await _serviceFeeRecordsService.FindUpdateDtoAsync(id).ConfigureAwait(false);
             if (null != model)
             {
                 model.DepartmentNameExt = model.DepartmentName;
@@ -517,7 +528,7 @@ namespace JC.Core.Web.Finance.Controllers
             var result = new JsonResultModel<bool>();
             if (ModelState.IsValid)
             {
-                result.flag = await _servicefeerecordsService.BackCheckAsync(dto, User.Identity.Name).ConfigureAwait(false);
+                result.flag = await _serviceFeeRecordsService.BackCheckAsync(dto, User.Identity.Name).ConfigureAwait(false);
             }
             return result.flag ? Json("ok") : Json("on");
         }

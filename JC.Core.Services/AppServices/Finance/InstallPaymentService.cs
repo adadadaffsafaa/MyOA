@@ -744,12 +744,12 @@ namespace JC.Core.Services.AppServices
         public async Task<InstallPaymentDto> FindAsync(string id)
         {
             #region 使用回款表后，需要删掉的
-            //var entity = await _context.InstallPayment.FirstOrDefaultAsync(u => u.Id == id);
-            //var dto = _mapper.Map<InstallPaymentEntity, InstallPaymentDto>(entity);
+            var entity = await _context.InstallPayment.FirstOrDefaultAsync(u => u.Id == id);
+            var dto = _mapper.Map<InstallPaymentEntity, InstallPaymentDto>(entity);
             #endregion
             #region 使用回款表后，需要走的逻辑
-            var entity = await _context.Collection.FirstOrDefaultAsync(u => u.Id == id);
-            var dto = _mapper.Map<CollectionEntity, InstallPaymentDto>(entity);
+            //var entity = await _context.Collection.FirstOrDefaultAsync(u => u.Id == id);
+            //var dto = _mapper.Map<CollectionEntity, InstallPaymentDto>(entity);
             #endregion
 
             return dto;
@@ -889,7 +889,7 @@ namespace JC.Core.Services.AppServices
         /// <param name="updateTime">更新时间</param>
         private void BatchCheckInstallPayment(IEnumerable<string> oldIds, string updater, DateTime updateTime)
         {
-            if (oldIds.Count() > 0)
+            if (oldIds.Any())
             {
                 var installPaymentList = _context.InstallPayment.Where(item => !item.IsDeleted && oldIds.Contains(item.Id)).ToList();
                 foreach (var installPayment in installPaymentList)
