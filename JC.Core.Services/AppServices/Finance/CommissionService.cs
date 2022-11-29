@@ -13,10 +13,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.IO;
-using Jcts.Core.Infrastructure.Utilities;
 using System.Data;
 using System.Text.RegularExpressions;
 using JC.Core.Data.Entity.Finance;
+using JC.Core.Infrastructure.Utilities;
 
 namespace JC.Core.Services.AppServices
 {
@@ -138,6 +138,8 @@ namespace JC.Core.Services.AppServices
         /// <param name="filter">查询条件</param>
         public bool Export(CommissionFilters filters)
         {
+            bool flag = false;
+            #region 使用回款表后，需要删掉的
             var query_A = from c in _context.Commission.Where(x => !x.IsDeleted && x.CostType == "安装费").OrderBy(x => x.CostomerUnit)
                           from i in _context.InstallPayment.Where(x => x.Id == c.ForeignKeysId && !x.IsDeleted).DefaultIfEmpty()
                           select new { c, i.TerminalID, i.EntryBusiness };
@@ -145,6 +147,16 @@ namespace JC.Core.Services.AppServices
             var query_B = from c in _context.Commission.Where(x => !x.IsDeleted && x.CostType == "服务费").OrderBy(x => x.CostomerUnit)
                           from s in _context.ServiceFeeRecords.Where(x => x.Id == c.ForeignKeysId && !x.IsDeleted).DefaultIfEmpty()
                           select new { c, s.TerminalID, s.EntryBusiness };
+            #endregion
+            #region 使用回款表后，需要走的逻辑
+            //var query_A = from c in _context.Commission.Where(x => !x.IsDeleted && x.CostType == "安装费").OrderBy(x => x.CostomerUnit)
+            //              from i in _context.Collection.Where(x => !x.IsDeleted && x.CostType == "安装费" && x.Id == c.ForeignKeysId).DefaultIfEmpty()
+            //              select new { c, i.TerminalID, i.EntryBusiness };
+
+            //var query_B = from c in _context.Commission.Where(x => !x.IsDeleted && x.CostType == "服务费").OrderBy(x => x.CostomerUnit)
+            //              from s in _context.Collection.Where(x => !x.IsDeleted && x.CostType == "服务费" && x.Id == c.ForeignKeysId).DefaultIfEmpty()
+            //              select new { c, s.TerminalID, s.EntryBusiness };
+            #endregion
 
             var query = query_A.Concat(query_B);
 
@@ -260,14 +272,18 @@ namespace JC.Core.Services.AppServices
             var endCollectionDate = filters.EndCollectionDate == null ? "" : filters.EndCollectionDate.Value.ToString("yyyy-MM-dd");
             var fileName = startCollectionDate + "至" + endCollectionDate + "提成";
             var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + ".xls";
-            ExcelHelper eh = new(path);
-            var sheetname = fileName;
-            int count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
+            var sheetName = fileName;
 
-            if (count == 0 || count == -1)
-                return false;
-            else
-                return true;
+            FileInfo file = new(path);
+            if (file.Exists)
+            {
+                file.Delete();
+                file = new FileInfo(path);
+            }
+
+            flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+
+            return flag;
         }
 
         /// <summary>
@@ -297,12 +313,20 @@ namespace JC.Core.Services.AppServices
                     }
                     else if (commissionEntity.CostType == "服务费")
                     {
+                        #region 使用回款表后，需要删掉的
                         var serviceFeeRecordsEntity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == commissionEntity.ForeignKeysId);
+                        #endregion
+                        #region 使用回款表后，需要走的逻辑
+                        //var serviceFeeRecordsEntity = await _context.Collection.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == commissionEntity.ForeignKeysId);
+                        #endregion
                         if (null != serviceFeeRecordsEntity)
                         {
                             if (null == serviceFeeRecordsEntity.ThisTimePayDate) //如果本次应缴费时间为空，则根据批量Id从服务费批量收款记录表中查询数据
                             {
                                 var serviceFeeBatchPayment = _context.ServiceFeeBatchPayment.FirstOrDefault(u => u.Id == serviceFeeRecordsEntity.BatchId);
+                                #region 使用回款表，经测试使用无Bug问题后，再删除
+                                //UpdateServiceFeeRecordsThisTimePayDate(serviceFeeBatchPayment, serviceFeeRecordsEntity);
+                                #endregion
                                 if (null != serviceFeeBatchPayment)
                                     serviceFeeRecordsEntity.ThisTimePayDate = serviceFeeBatchPayment.LastTimePayDate;
                                 else
@@ -322,6 +346,29 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 更新服务费回款记录表字段本次应缴费时间
+        /// </summary>
+        /// <param name="serviceFeeBatchPaymentEntity">服务费批量收款记录表</param>
+        /// <param name="collectionEntity">回款表</param>
+        public void UpdateServiceFeeRecordsThisTimePayDate(ServiceFeeBatchPaymentEntity serviceFeeBatchPaymentEntity, CollectionEntity collectionEntity)
+        {
+            if (!string.IsNullOrWhiteSpace(collectionEntity.OldId))
+            {
+                var serviceFeeRecordsEntity = _context.ServiceFeeRecords.FirstOrDefault(u => !u.IsDeleted && u.Id == collectionEntity.OldId);
+                if (null != serviceFeeRecordsEntity)
+                {
+                    if (null == serviceFeeRecordsEntity.ThisTimePayDate)
+                    {
+                        if (null != serviceFeeBatchPaymentEntity)
+                            serviceFeeRecordsEntity.ThisTimePayDate = serviceFeeBatchPaymentEntity.LastTimePayDate;
+                        else
+                            serviceFeeRecordsEntity.ThisTimePayDate = serviceFeeRecordsEntity.NextTimePayDate;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
         /// 计算扣款金额
         /// </summary>
         /// <param name="filters">查询过滤参数</param>
@@ -337,12 +384,20 @@ namespace JC.Core.Services.AppServices
             }
             else if (filters.CostType == "服务费")
             {
+                #region 使用回款表后，需要删掉的
                 var serviceFeeRecordsEntity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == filters.ForeignKeysId);
+                #endregion
+                #region 使用回款表后，需要走的逻辑
+                //var serviceFeeRecordsEntity = await _context.Collection.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == filters.ForeignKeysId);
+                #endregion
                 if (null != serviceFeeRecordsEntity)
                 {
                     if (null == serviceFeeRecordsEntity.ThisTimePayDate) //如果本次应缴费时间为空，则根据批量Id从服务费批量收款记录表中查询数据
                     {
                         var serviceFeeBatchPayment = _context.ServiceFeeBatchPayment.FirstOrDefault(u => u.Id == serviceFeeRecordsEntity.BatchId);
+                        #region 使用回款表，经测试使用无Bug问题后，再删除
+                        //UpdateServiceFeeRecordsThisTimePayDate(serviceFeeBatchPayment, serviceFeeRecordsEntity);
+                        #endregion
                         if (null != serviceFeeBatchPayment)
                             serviceFeeRecordsEntity.ThisTimePayDate = serviceFeeBatchPayment.LastTimePayDate;
                         else

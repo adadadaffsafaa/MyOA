@@ -30,16 +30,16 @@ namespace JC.Core.Web.Finance.Controllers
         private readonly IUserService _userService;
         private readonly IRoleService _roleService;
         private readonly IMapper _mapper;
-        private readonly IFinanceExportRecordService _financeexportrecordService;
+        private readonly IFinanceExportRecordService _financeExportRecordService;
 
-        public CommissionController(ICommissionService commissionSvc, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, IFinanceExportRecordService financeexportrecordSvc)
+        public CommissionController(ICommissionService commissionSvc, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, IFinanceExportRecordService financeExportRecordSvc)
         {
             _commissionService = commissionSvc;
             _usersGroupRelationService = usersGroupRelationService;
             _userService = userService;
             _roleService = roleService;
             _mapper = mapper;
-            _financeexportrecordService = financeexportrecordSvc;
+            _financeExportRecordService = financeExportRecordSvc;
         }
 
         /// <summary>
@@ -110,7 +110,7 @@ namespace JC.Core.Web.Finance.Controllers
                 ExportNameType = "提成"
             };
 
-            await _financeexportrecordService.AddAsync(dto);
+            await _financeExportRecordService.AddAsync(dto);
 
             return Json(data);
         }
