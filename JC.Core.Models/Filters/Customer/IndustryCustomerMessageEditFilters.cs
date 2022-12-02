@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JC.Core.Models.Filters.Customer
 {
@@ -62,7 +58,6 @@ namespace JC.Core.Models.Filters.Customer
         /// 下次缴费时间截至
         /// </summary>
         public DateTime? EndNextTimePayDate { get; set; }
-
 
         /// <summary>
         /// 费用类型
@@ -138,6 +133,16 @@ namespace JC.Core.Models.Filters.Customer
         /// 总金额大写
         /// </summary>
         public string AllMoneyChinese { get; set; }
+
+        /// <summary>
+        /// 是否根据基础资料Id过滤数据
+        /// </summary>
+        public bool FilterBasicInformationId { get; set; } = false;
+
+        /// <summary>
+        /// 基础资料Id数组
+        /// </summary>
+        public string[] BasicInformationIdArray { get; set; }
 
         /// <summary>
         /// 车辆信息join字符串

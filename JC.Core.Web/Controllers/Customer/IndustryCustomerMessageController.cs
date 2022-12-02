@@ -1,7 +1,6 @@
 ﻿using JC.Core.Data.Entity.Customer;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.Customer;
-using JC.Core.Models;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Customer;
@@ -10,11 +9,9 @@ using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using NPOI.SS.Formula.Functions;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Customer
@@ -31,14 +28,14 @@ namespace JC.Core.Web.Controllers.Customer
         private readonly IRoleService _roleService;
         private readonly IUsersGroupRelationService _usersGroupRelationService;
 
-        public IndustryCustomerMessageController(IIndustryCustomerMessageService industryCustomerMessageService, IUserService userService, IUsersGroupRelationService usersGroupRelationService,IRoleService roleService)
+        public IndustryCustomerMessageController(IIndustryCustomerMessageService industryCustomerMessageService, IUserService userService, IUsersGroupRelationService usersGroupRelationService, IRoleService roleService)
         {
             _industryCustomerMessageService = industryCustomerMessageService;
             _userService = userService;
             _roleService = roleService;
             _usersGroupRelationService = usersGroupRelationService;
         }
-        
+
         /// <summary>
         /// 列表页
         /// </summary>
@@ -85,10 +82,10 @@ namespace JC.Core.Web.Controllers.Customer
         public IActionResult GetBasicInformation(IndustryCustomerMessageEditFilters filters)
         {
             BatchFilters(filters);
-            
-            var result =  _industryCustomerMessageService.FindAsync(filters);
+
+            var result = _industryCustomerMessageService.FindAsync(filters);
+
             return Json(result);
-            
         }
 
         /// <summary>
@@ -133,20 +130,33 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("行业客户信息-接收前端数组")]
-        public async  Task<IActionResult> Array(string allArray ,string industryCustomerAccountId )
+        public async Task<IActionResult> Array(string allArray, string industryCustomerAccountId)
         {
             //客户信息数组
             var customerArray = JsonConvert.DeserializeObject<List<IndustryCustomerMessageEntity>>(allArray);
             foreach (var item in customerArray)
             {
-                item.Creator= User.Identity.GetLoginUserName();
+                item.Creator = User.Identity.GetLoginUserName();
                 item.CreateDateTime = DateTime.Now;
                 item.BasicinformationId = item.Id;
                 item.Id = Guid.NewGuid().ToString("N");
                 item.EntryAuditState = "未入账";
-                item.IndustryCustomerAccountId= industryCustomerAccountId;
+                item.IndustryCustomerAccountId = industryCustomerAccountId;
             }
             var result = await _industryCustomerMessageService.StorageCustomerArray(customerArray).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 添加付款的车辆信息
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("行业客户信息-添加付款的车辆信息")]
+        public async Task<IActionResult> AddSelectedCar(IndustryCustomerMessageEditFilters filters)
+        {
+            var result = await _industryCustomerMessageService.AddSelectedCar(filters, User.Identity.GetLoginUserName()).ConfigureAwait(false);
             return Json(result);
         }
 
@@ -159,13 +169,13 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("行业客户信息-下载付款申请单")]
-        public IActionResult Download(string allArray, string costomerUnit ,string industryCustomerAccountId)
+        public IActionResult Download(string allArray, string costomerUnit, string industryCustomerAccountId)
         {
             string fileName = $"付款申请单-{DateTime.Now:yyyyMMddHHmmssfff}.xlsx";
             //客户信息数组
             var CustomerArray = JsonConvert.DeserializeObject<List<IndustryCustomerMessageEntity>>(allArray);
-            var result = _industryCustomerMessageService.DownloadApplicationForm(CustomerArray, costomerUnit,fileName, industryCustomerAccountId);
-            return result? Json(fileName) : Json("");
+            var result = _industryCustomerMessageService.DownloadApplicationForm(CustomerArray, costomerUnit, fileName, industryCustomerAccountId);
+            return result ? Json(fileName) : Json("");
         }
 
         /// <summary>
@@ -206,7 +216,6 @@ namespace JC.Core.Web.Controllers.Customer
             return View(filters);
         }
 
-
         /// <summary>
         /// 查看所有车辆生成付款申请
         /// </summary>
@@ -215,10 +224,10 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("查看所有车辆付款申请")]
-        public async Task<IActionResult> AllCarFiled(string costomerUnit,string feeType)
+        public async Task<IActionResult> AllCarFiled(string costomerUnit, string feeType)
         {
-            var result = await _industryCustomerMessageService.FindAllCar(costomerUnit,feeType).ConfigureAwait(false);
-            result.IndustryCustomerAccountId= Guid.NewGuid().ToString("N");
+            var result = await _industryCustomerMessageService.FindAllCar(costomerUnit, feeType).ConfigureAwait(false);
+            result.IndustryCustomerAccountId = Guid.NewGuid().ToString("N");
             result.BusinessContacts = User.Identity.GetLoginUserName();
             return View(result);
         }
@@ -232,11 +241,11 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("查看所选车辆生成付款申请信息")]
-        public async Task<IActionResult> GetSelectedCarFiled(string ids, string costomerUnit,string feeType )
+        public async Task<IActionResult> GetSelectedCarFiled(string ids, string costomerUnit, string feeType)
         {
-            var result = await _industryCustomerMessageService.FindSelectedCar(ids,costomerUnit, feeType).ConfigureAwait(false);
+            var result = await _industryCustomerMessageService.FindSelectedCar(ids, costomerUnit, feeType).ConfigureAwait(false);
             result.BusinessContacts = User.Identity.GetLoginUserName();
-            result.IndustryCustomerAccountId= Guid.NewGuid().ToString("N");
+            result.IndustryCustomerAccountId = Guid.NewGuid().ToString("N");
             return Json(result);
         }
 
@@ -283,7 +292,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("编辑车辆付款申请页面")]
-        public IActionResult Edit( )
+        public IActionResult Edit()
         {
             return View(new IndustryCustomerMessageEditFilters());
         }
@@ -308,11 +317,10 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("行业客户信息-查看付款申请车辆信息")]
         public async Task<IActionResult> GetCarFiled(IndustryCustomerMessageEditFilters filters)
         {
-            var result =await _industryCustomerMessageService.FindFiledCar(filters).ConfigureAwait(false);
-            foreach(var item in result)
+            var result = await _industryCustomerMessageService.FindFiledCar(filters).ConfigureAwait(false);
+            foreach (var item in result)
             {
                 item.BusinessContacts = User.Identity.GetLoginUserName();
-
             }
             return Json(result);
         }
@@ -325,7 +333,7 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("行业客户信息-查看车辆明细")]
         public IActionResult Select(IndustryCustomerMessageEditFilters filters)
         {
-            var result =  _industryCustomerMessageService.getCostomerUnit(filters);
+            var result = _industryCustomerMessageService.GetCostomerUnit(filters);
 
             return View(result);
         }
@@ -350,7 +358,21 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("行业客户信息-查询客户信息")]
         public IActionResult GetCustomer(IndustryCustomerMessageEditFilters filters)
         {
-            var result = _industryCustomerMessageService.getCostomerUnit(filters);
+            var result = _industryCustomerMessageService.GetCostomerUnit(filters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取客户车辆数
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("行业客户信息-获取客户车辆数")]
+        public IActionResult GetCustomerVehicles(IndustryCustomerMessageEditFilters filters)
+        {
+            var result = _industryCustomerMessageService.GetCustomerVehicleCount(filters);
 
             return Json(result);
         }
@@ -372,7 +394,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        private void  BatchFilters(IndustryCustomerMessageEditFilters filters)
+        private static void BatchFilters(IndustryCustomerMessageEditFilters filters)
         {
             BatchQueryFilters batchQueryFilters = new()
             {
@@ -402,6 +424,5 @@ namespace JC.Core.Web.Controllers.Customer
             BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = await FiltersClassAssignment.SetBelongingBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
             return belongingbusinessIdArrayFilters;
         }
-
     }
 }

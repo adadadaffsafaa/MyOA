@@ -1,9 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JC.Core.Data.Entity.Customer
 {
@@ -13,7 +9,6 @@ namespace JC.Core.Data.Entity.Customer
     [Description("行业客户信息表")]
     public class IndustryCustomerMessageEntity : BaseEntity
     {
-
         /// <summary>
         /// 客户名称
         /// </summary>
@@ -223,6 +218,5 @@ namespace JC.Core.Data.Entity.Customer
         /// </summary>
         [Description("新装表ID")]
         public string InstallAccountId { get; set; }
-
     }
 }

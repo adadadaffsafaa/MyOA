@@ -7,7 +7,6 @@
     $("#SelectDiv").toggle();
 });
 
-
 $('#StartNextTimePayDate').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
@@ -94,7 +93,6 @@ function edit() {
                     window.location.reload();
                 },
             });
-            
         },
     });
 }
@@ -109,7 +107,6 @@ function btnBack() {
 let arrayIndustryCarRecorded = [];
 
 $(document).ready(function () {
-    
     var costomerUnit = $("#CostomerUnit").val();
     var money = $("#Money").val();
     var carCount = $("#CarCount").val();
@@ -413,8 +410,44 @@ var com = {
         } else {
             layer.msg("请选择你要编辑的数据");
         }
-
     },
+    AddIndustryCustomerMessage: function () {
+        arrayIndustryCarRecorded = JSON.parse(localStorage.getItem("arrayIndustryCarRecorded"));
+        if (arrayIndustryCarRecorded !== null && arrayIndustryCarRecorded.length > 0) {
+            let costomerUnit = $("#CostomerUnit").val();
+            let feeType = $("#FeeType").val();
+            let money = $("#Money").val();
+            let industryCustomerAccountId = $("#IndustryCustomerAccountId").val();
+            $.ajax({
+                type: 'POST',
+                url: "/IndustryCustomerMessage/GetCustomerVehicles",
+                dataType: 'json',
+                traditional: true,
+                data: { CostomerUnit: costomerUnit, FeeType: feeType, IndustryCustomerAccountId: industryCustomerAccountId },
+                async: false,
+                success: function (res) {
+                    parent.layer.open({
+                        title: "添加付款车辆",
+                        offset: 'auto',
+                        skin: 'demo-class',
+                        type: 2,
+                        content: ['/IndustryCustomerRecorded/Add?CostomerUnit=' + costomerUnit + '&FeeType=' + feeType + '&Money=' + money + '&IndustryCustomerAccountId=' + industryCustomerAccountId + '&CarCount=' + res],
+                        area: ['90%', '95%'],
+                        closeBtn: 1,
+                        end: function () {
+                            arrayIndustryCarRecorded = JSON.parse(localStorage.getItem("arrayIndustryCarRecorded"));
+                            $("#J_TbData").remove();
+                            $("#J_Table").append('<tbody  id="J_TbData"></tbody >');
+                            //调用生成表单的方法，参数为车辆信息数组
+                            var str = GetStr(arrayIndustryCarRecorded);
+                            //将创建好的内容放入tbody标签内
+                            $("#J_TbData").html(str);
+                        }
+                    });
+                }
+            });
+        }
+    }
 };
 //编辑操作，获取编辑后的数据以及动态生成查询后的数据表格,将可以编辑的字段数据传入页面展示
 function EditIndustryCustomerMessageQuery(id, MotorCade, Month, ServiceBeginTime, ServiceEndTime, ServiceFee, InstallFee, Money, Remarks) {
@@ -644,38 +677,37 @@ function payFiled() {
                 arrayIndustryCarRecorded.forEach(function (a) {
                     a.receivablesMoney = allMoney;
                 });
-                layer.open({    
-                 title: "生成付款申请",
-                 offset: 'auto',
-                 skin: 'demo-class',
-                 type: 2,
-                 content: ['/IndustryCustomerRecorded/PayFiled'],
-                 area: ['60%', '60%'],
-                 closeBtn: 1,
-                 shadeClose: true,
-                 success: function (dom) {
-                     var a = $(dom[0]).find("iframe").eq(0).contents();
-                     a.find("#Download").click(function (e) {
-                         layer.msg("正在导出...")
-                         $.ajax({
-                             type: 'POST',
-                             traditional: true,
-                             url: '/IndustryCustomerRecorded/Download',	//这是后端接口的url
-                             data: { allArray: JSON.stringify(arrayIndustryCarRecorded), industryCustomerAccountId: industryCustomerAccountId },
-                             success: function (data) {
-                                 if (data) {
-                                     window.location.href = "/UploadFile/" + data;//数据的文件路径
-                                     layer.msg("导出完毕")
-                                 }
-                             }
-                         });
-                     });
-                 },
-                 end: function () {
-                     $("#table_list").trigger("reloadGrid");
-                 },
-                 });
-
+                layer.open({
+                    title: "生成付款申请",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/IndustryCustomerRecorded/PayFiled'],
+                    area: ['60%', '60%'],
+                    closeBtn: 1,
+                    shadeClose: true,
+                    success: function (dom) {
+                        var a = $(dom[0]).find("iframe").eq(0).contents();
+                        a.find("#Download").click(function (e) {
+                            layer.msg("正在导出...")
+                            $.ajax({
+                                type: 'POST',
+                                traditional: true,
+                                url: '/IndustryCustomerRecorded/Download',	//这是后端接口的url
+                                data: { allArray: JSON.stringify(arrayIndustryCarRecorded), industryCustomerAccountId: industryCustomerAccountId },
+                                success: function (data) {
+                                    if (data) {
+                                        window.location.href = "/UploadFile/" + data;//数据的文件路径
+                                        layer.msg("导出完毕")
+                                    }
+                                }
+                            });
+                        });
+                    },
+                    end: function () {
+                        $("#table_list").trigger("reloadGrid");
+                    },
+                });
             }
         }
     }

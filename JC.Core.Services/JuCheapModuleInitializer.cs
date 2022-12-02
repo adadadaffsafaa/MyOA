@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using HanSa.Core.Data.Entity.BasicData;
 using HanSa.Core.Models.Sys;
 using JC.Core.Data.Entity.Sys;
 using JC.Core.Data.Entity.XJData;

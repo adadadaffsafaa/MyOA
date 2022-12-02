@@ -12,7 +12,6 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Customer
@@ -84,7 +83,7 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("行业客户信息-查看付款申请")]
         public IActionResult Select(string id)
         {
-            var result =  _industryCustomerRecordedService.SearchPaymentFiled(id);
+            var result = _industryCustomerRecordedService.SearchPaymentFiled(id);
             return View(result);
         }
 
@@ -97,8 +96,15 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("行业客户信息-查询付款信息车辆信息")]
         public IActionResult GetListSelect(string industryCustomerAccountId)
         {
-            var result =  _industryCustomerRecordedService.GetPaymentFiledList(industryCustomerAccountId);
+            var result = _industryCustomerRecordedService.GetPaymentFiledList(industryCustomerAccountId);
             return Json(result);
+        }
+
+        [IgnoreRightFilter]
+        [Description("添加付款车辆信息页面")]
+        public IActionResult Add(IndustryCustomerMessageEditFilters dto)
+        {
+            return View(dto);
         }
 
         /// <summary>
@@ -110,7 +116,7 @@ namespace JC.Core.Web.Controllers.Customer
         public IActionResult EditFiled(string id)
         {
             var result = _industryCustomerRecordedService.SearchEditFiled(id);
-            result.BusinessContacts= User.Identity.GetLoginUserName();
+            result.BusinessContacts = User.Identity.GetLoginUserName();
             return View(result);
         }
 
@@ -174,7 +180,7 @@ namespace JC.Core.Web.Controllers.Customer
         public async Task<IActionResult> CancelEntry(string id)
         {
             string updater = User.Identity.GetLoginUserName();
-            var result =await _industryCustomerRecordedService.CancelEntry(id, updater);
+            var result = await _industryCustomerRecordedService.CancelEntry(id, updater);
             return Json(result);
         }
 
@@ -191,7 +197,6 @@ namespace JC.Core.Web.Controllers.Customer
             foreach (var item in result)
             {
                 item.BusinessContacts = User.Identity.GetLoginUserName();
-
             }
             return Json(result);
         }
@@ -218,15 +223,16 @@ namespace JC.Core.Web.Controllers.Customer
         public async Task<IActionResult> Array(string allArray, string industryCustomerAccountId)
         {
             var result = true;
-            if (allArray !="null") { 
+            if (allArray != "null")
+            {
                 //客户信息数组
                 var customerArray = JsonConvert.DeserializeObject<List<IndustryCustomerMessageEntity>>(allArray);
-                
+
                 foreach (var item in customerArray)
                 {
                     item.Creator = User.Identity.GetLoginUserName();
                 }
-                 result = await _industryCustomerRecordedService.StorageCustomerArray(customerArray, industryCustomerAccountId);
+                result = await _industryCustomerRecordedService.StorageCustomerArray(customerArray, industryCustomerAccountId);
             }
             return Json(result);
         }
@@ -245,7 +251,7 @@ namespace JC.Core.Web.Controllers.Customer
             List<IndustryCustomerMessageEntity> customerArray = null;
             if (allArray != null)
             {
-                 customerArray = JsonConvert.DeserializeObject<List<IndustryCustomerMessageEntity>>(allArray);
+                customerArray = JsonConvert.DeserializeObject<List<IndustryCustomerMessageEntity>>(allArray);
             }
             var result = _industryCustomerRecordedService.DownloadApplicationForm(customerArray, industryCustomerAccountId, fileName);
             return result ? Json(fileName) : Json("");
@@ -309,7 +315,7 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("行业客户信息-确认客户信息入账")]
         public async Task<IActionResult> CustomerEntry(IndustryCustomerRecordedFilters filters)
         {
-            filters.Updater= User.Identity.GetLoginUserName();
+            filters.Updater = User.Identity.GetLoginUserName();
             var result = await _industryCustomerRecordedService.StorageCustomerEntryMessage(filters);
             return Json(result);
         }
@@ -329,6 +335,5 @@ namespace JC.Core.Web.Controllers.Customer
             BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = await FiltersClassAssignment.SetBelongingBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
             return belongingbusinessIdArrayFilters;
         }
-
     }
 }

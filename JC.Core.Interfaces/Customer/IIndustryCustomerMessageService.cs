@@ -2,12 +2,8 @@
 using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.Customer;
-using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Customer;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.Customer
@@ -15,7 +11,6 @@ namespace JC.Core.Interfaces.Customer
     //行业客户信息接口
     public interface IIndustryCustomerMessageService
     {
-
         /// <summary>
         /// 行业客户信息分页搜索
         /// </summary>
@@ -54,7 +49,6 @@ namespace JC.Core.Interfaces.Customer
         /// <returns></returns>
         IndustryCustomerMessageEditDto FindEditCar(IndustryCustomerMessageEditFilters filters);
 
-
         /// <summary>
         /// 查看付款申请车辆信息
         /// </summary>
@@ -62,13 +56,20 @@ namespace JC.Core.Interfaces.Customer
         /// <returns></returns>
         Task<List<IndustryCustomerMessageEditDto>> FindFiledCar(IndustryCustomerMessageEditFilters filters);
 
-
         /// <summary>
         /// 向数据库存储客户信息数组
         /// </summary>
         /// <param name="customerArray">前端车辆信息集合</param>
         /// <returns></returns>
         Task<bool> StorageCustomerArray(List<IndustryCustomerMessageEntity> customerArray);
+
+        /// <summary>
+        /// 添加付款的车辆信息
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <param name="creator">创建人</param>
+        /// <returns></returns>
+        Task<List<IndustryCustomerMessageEntity>> AddSelectedCar(IndustryCustomerMessageEditFilters filters, string creator);
 
         /// <summary>
         /// 下载付款申请单
@@ -100,7 +101,13 @@ namespace JC.Core.Interfaces.Customer
         /// </summary>
         /// <param name="id">id</param>
         /// <returns></returns>
-        IndustryCustomerMessageEditDto getCostomerUnit(IndustryCustomerMessageEditFilters filters);
+        IndustryCustomerMessageEditDto GetCostomerUnit(IndustryCustomerMessageEditFilters filters);
 
+        /// <summary>
+        /// 获取客户车辆数
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        int GetCustomerVehicleCount(IndustryCustomerMessageEditFilters filters);
     }
 }

@@ -1,5 +1,4 @@
 ﻿using JC.Core.Data;
-using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Customer;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
@@ -14,13 +13,10 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace JC.Core.Services.AppServices.Customer
 {
-
     public class IndustryCustomerRecordedService : IIndustryCustomerRecordedService
     {
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
@@ -178,7 +174,6 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public List<IndustryCustomerMessageDto> GetPaymentFiledList(string industryCustomerAccountId)
         {
-
             var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) && !x.IsDeleted);
 
             var queryList = queryIndustryCustomerMessage.Select(x => new IndustryCustomerMessageDto
@@ -195,11 +190,9 @@ namespace JC.Core.Services.AppServices.Customer
                 ServiceFee=x.ServiceFee,
                 Money=x.Money,
                 Remarks=x.Remarks,
-                
             }).ToList();
 
             return queryList;
-            
         }
 
         /// <summary>
@@ -275,8 +268,8 @@ namespace JC.Core.Services.AppServices.Customer
         {
             //查出当前的入账id
             var queryIndustryCustomerAccountId = (from s in _context.IndustryCustomerMessage
-                                     where s.Id == id
-                                     select new { s.IndustryCustomerAccountId }).ToList();
+                                                  where s.Id == id
+                                                  select new { s.IndustryCustomerAccountId }).ToList();
 
             var IndustryCustomerAccountId = queryIndustryCustomerAccountId[0].IndustryCustomerAccountId.ToString();
 
@@ -302,21 +295,21 @@ namespace JC.Core.Services.AppServices.Customer
                                     grp.Key.IndustryCustomerAccountId,
                                     CarCount = grp.Count(),
                                 };
-            var query =(from b in queryIndustryCustomerMessage
-                        join c in queryCarCount on b.IndustryCustomerAccountId equals c.IndustryCustomerAccountId
-                        select new
-                          {
-                              b.ReceivablesMoney,
-                              b.IndustryCustomerAccountId,
-                              b.Id,
-                              b.CostomerUnit,
-                              b.MemberShipGroup,
-                              b.CostomerType,
-                              b.CarNum,
-                              b.FeeType,
-                              c.CarCount,
-                              
-                          }).ToList();
+
+            var query = (from b in queryIndustryCustomerMessage
+                         join c in queryCarCount on b.IndustryCustomerAccountId equals c.IndustryCustomerAccountId
+                         select new
+                         {
+                             b.ReceivablesMoney,
+                             b.IndustryCustomerAccountId,
+                             b.Id,
+                             b.CostomerUnit,
+                             b.MemberShipGroup,
+                             b.CostomerType,
+                             b.CarNum,
+                             b.FeeType,
+                             c.CarCount,
+                         }).ToList();
 
             //给车牌号信息字符串赋值
             var CarNum = "";
@@ -326,16 +319,18 @@ namespace JC.Core.Services.AppServices.Customer
             }
             var queryGroup = query.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
 
-            IndustryCustomerRecordedEditFiledDto icrefd = new();
-            icrefd.Id= queryGroup.Select(x=>x.Id).FirstOrDefault();
-            icrefd.CostomerUnit = queryGroup.Select(x => x.CostomerUnit).FirstOrDefault();
-            icrefd.MemberShipGroup = queryGroup.Select(x => x.MemberShipGroup).FirstOrDefault();
-            icrefd.CostomerType = queryGroup.Select(x => x.CostomerType).FirstOrDefault();
-            icrefd.IndustryCustomerAccountId = queryGroup.Select(x => x.IndustryCustomerAccountId).FirstOrDefault();
-            icrefd.SelectedCarMessage = CarNum;
-            icrefd.CarCount = queryGroup.Select(x => x.CarCount).FirstOrDefault();
-            icrefd.Money = queryGroup.Select(x => x.ReceivablesMoney).FirstOrDefault();
-            icrefd.FeeType= queryGroup.Select(x => x.FeeType).FirstOrDefault();
+            IndustryCustomerRecordedEditFiledDto icrefd = new()
+            {
+                Id = queryGroup.Select(x => x.Id).FirstOrDefault(),
+                CostomerUnit = queryGroup.Select(x => x.CostomerUnit).FirstOrDefault(),
+                MemberShipGroup = queryGroup.Select(x => x.MemberShipGroup).FirstOrDefault(),
+                CostomerType = queryGroup.Select(x => x.CostomerType).FirstOrDefault(),
+                IndustryCustomerAccountId = queryGroup.Select(x => x.IndustryCustomerAccountId).FirstOrDefault(),
+                SelectedCarMessage = CarNum,
+                CarCount = queryGroup.Select(x => x.CarCount).FirstOrDefault(),
+                Money = queryGroup.Select(x => x.ReceivablesMoney).FirstOrDefault(),
+                FeeType = queryGroup.Select(x => x.FeeType).FirstOrDefault()
+            };
             return icrefd;
         }
 
@@ -346,15 +341,14 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public List<IndustryCustomerMessageDto> FindFiledCar(IndustryCustomerMessageEditFilters filters)
         {
-            
             var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(filters.IndustryCustomerAccountId) && !x.IsDeleted);
-            var querySum=from i in queryIndustryCustomerMessage
-                         group i by new { i.IndustryCustomerAccountId } into grp
-                         select new
-                         {
-                             ReceivablesMoney = grp.Sum(x => x.Money),
-                             grp.Key.IndustryCustomerAccountId,
-                         };
+            var querySum = from i in queryIndustryCustomerMessage
+                           group i by new { i.IndustryCustomerAccountId } into grp
+                           select new
+                           {
+                               ReceivablesMoney = grp.Sum(x => x.Money),
+                               grp.Key.IndustryCustomerAccountId,
+                           };
             var averageMoeny = 0.00m;
             //初始化安装费跟服务费
             decimal? serviceFee = 0.00m;
@@ -363,13 +357,11 @@ namespace JC.Core.Services.AppServices.Customer
             //判断输入的金额跟数据库里的金额总和是否相等
             if (filters.Money != moner)
             {
-                
                 if (filters.Money != 0 && filters.CarCount != 0)
                 {
                     //应收金额除于总车辆得到平均每辆车的金额
                     averageMoeny = filters.Money / Convert.ToDecimal(filters.CarCount);
                 }
-
 
                 //当应收金额是车辆数的刚好倍数时，没有小数点，就给平均金额加上小数点
                 if (!averageMoeny.ToString().Contains("."))
@@ -377,15 +369,8 @@ namespace JC.Core.Services.AppServices.Customer
                     averageMoeny = Convert.ToDecimal(averageMoeny + ".0");
                 }
                 averageMoeny = averageMoeny < 0 ? 0 : averageMoeny;
-                /*averageMoeny = Math.Round(Convert.ToDecimal(averageMoeny), 2, MidpointRounding.AwayFromZero);*//*
-                //将平均后的金额*100，再转为字符串为了保留两包小数不四舍五入
-                var averageMoenyString = (averageMoeny * 100).ToString();
-
-                //将小数点后面的字符去掉，这样就可以去掉两位小数后面的数字
-                averageMoenyString = averageMoenyString.Substring(0, averageMoenyString.LastIndexOf("."));
 
                 //再将字符串转为为Decimal类型并除于100得到我们最终想要的保留两位小数
-                averageMoeny = Convert.ToDecimal(averageMoenyString) / 100;*/
                 averageMoeny = Math.Floor(averageMoeny);
 
                 //判断当前客户下的车辆是安装费还是服务费
@@ -398,6 +383,7 @@ namespace JC.Core.Services.AppServices.Customer
                     installFee = averageMoeny;
                 }
             }
+
             var queryList = queryIndustryCustomerMessage.Select(x => new IndustryCustomerMessageDto
             {
                 Id = x.Id,
@@ -417,12 +403,11 @@ namespace JC.Core.Services.AppServices.Customer
                 ServiceEndTime = x.ServiceEndTime,
                 Month = x.Month,
                 InstallFee = x.InstallFee,
-                ServiceFee =  x.ServiceFee,
+                ServiceFee = x.ServiceFee,
                 Money = x.Money,
                 Remarks = x.Remarks,
                 FeeType = x.FeeType,
-                /*ReceivablesMoney = filters.Money,*/
-                /* BusinessContacts = x.BusinessContacts,*/
+                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
                 BelongingBusinessId = x.BelongingBusinessId,
                 Creator = x.Creator,
                 CreateDateTime = x.CreateDateTime,
@@ -451,7 +436,7 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 num++;
                 //当余数不为零并且是最后一个集合是将余数加到金额上
-                if (num== queryList.Count && balanceMoeny > 0)
+                if (num == queryList.Count && balanceMoeny > 0)
                 {
                     item.Money = averageMoeny == 0 ? item.Money : averageMoeny + balanceMoeny;
                     item.ServiceFee = serviceFee == 0 ? item.ServiceFee : serviceFee + balanceMoeny;
@@ -463,33 +448,7 @@ namespace JC.Core.Services.AppServices.Customer
                     item.ServiceFee = serviceFee == 0 ? item.ServiceFee : serviceFee;
                     item.InstallFee = installFee == 0 ? item.InstallFee : installFee;
                 }
-
-                
             }
-
-            /*//当余数不为零并且输入的金额跟数据库里的金额总和不相等时
-            if (balanceMoeny > 0 && filters.Money != moner)
-            {
-                //取到集合的最后一个元素
-                var lastInt = queryList.Last();
-
-                //给最后一个元素重新赋值
-                lastInt.Money = averageMoeny + balanceMoeny;
-                if (filters.FeeType == "服务费")
-                {
-                    lastInt.ServiceFee = serviceFee + balanceMoeny;
-                }
-                else
-                {
-                    lastInt.InstallFee = installFee + balanceMoeny;
-                }
-
-                //将原来的最后一个元素删除
-                queryList.RemoveAt(queryList.Count - 1);
-
-                //将重新赋值的最后一个元素添加到集合里
-                queryList.Add(lastInt);
-            }*/
             return queryList;
         }
 
@@ -592,29 +551,21 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public async Task<IndustryCustomerRecordedEditFiledDto> FindReviseCar(IndustryCustomerMessageEditFilters filters)
         {
-            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.Id == filters.Id && !x.IsDeleted);
+            var industryCustomerMessage = await _context.IndustryCustomerMessage.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.Id);
 
-            var query = await (from b in queryIndustryCustomerMessage
-                               select new
-                               {
-                                   b.Id,
-                                   b.CarNum,
-                                   b.TerminalID,
-                               }).ToListAsync();
-
-            IndustryCustomerRecordedEditFiledDto Icmed = new();
-            Icmed.Id = query.Select(x => x.Id).FirstOrDefault();
-            Icmed.CarNum = query.Select(x => x.CarNum).FirstOrDefault();
-            Icmed.TerminalID = query.Select(x => x.TerminalID).FirstOrDefault();
-            Icmed.MotorCade = filters.MotorCade;
-            Icmed.Month = filters.Month;
-            Icmed.ServiceBeginTime = filters.ServiceBeginTime;
-            Icmed.ServiceEndTime = filters.ServiceEndTime;
-            Icmed.ServiceFee = filters.ServiceFee;
-            Icmed.InstallFee = filters.InstallFee;
-            Icmed.Money = filters.Money;
-            Icmed.Remarks = filters.Remarks;
-            return Icmed;
+            IndustryCustomerRecordedEditFiledDto icmed = new();
+            icmed.Id = industryCustomerMessage?.Id;
+            icmed.CarNum = industryCustomerMessage?.CarNum;
+            icmed.TerminalID = industryCustomerMessage?.TerminalID;
+            icmed.MotorCade = filters.MotorCade;
+            icmed.Month = filters.Month;
+            icmed.ServiceBeginTime = filters.ServiceBeginTime;
+            icmed.ServiceEndTime = filters.ServiceEndTime;
+            icmed.ServiceFee = filters.ServiceFee;
+            icmed.InstallFee = filters.InstallFee;
+            icmed.Money = filters.Money;
+            icmed.Remarks = filters.Remarks;
+            return icmed;
         }
 
         /// <summary>

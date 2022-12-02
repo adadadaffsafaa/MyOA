@@ -229,7 +229,6 @@ function filterJson() {
 }
 
 $(document).ready(function () {
-
     var CostomerUnit = $("#CostomerUnit").val();//客户名称
     var CarCount = $("#CarCount").val(); //车辆数
     var feeType = $("#FeeType").val(); //服务类型
