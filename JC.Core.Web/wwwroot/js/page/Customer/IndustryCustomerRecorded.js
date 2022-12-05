@@ -127,8 +127,8 @@ function AddSelectedCar() {
                     arrayIndustryCarRecorded.forEach(function (item) {
                         item.ReceivablesMoney = receivablesMoney;
                         item.Money = money;
-                        item.MotorCade = item.MotorCade.replace(/\s+/g, "");
-                        item.TerminalID = item.TerminalID.replace(/\s+/g, "");
+                        item.MotorCade = item.MotorCade === null ? "" : item.MotorCade.replace(/\s+/g, "");
+                        item.TerminalID = item.TerminalID === null ? "" : item.TerminalID.replace(/\s+/g, "");
                         if (feeType === "服务费") {
                             item.ServiceFee = money;
                         } else {
@@ -138,9 +138,9 @@ function AddSelectedCar() {
 
                     res.forEach(element => {
                         let obj = Object.create(null);
-                        obj.MotorCade = element.motorCade.replace(/\s+/g, "");
+                        obj.MotorCade = element.motorCade === null ? "" : element.motorCade.replace(/\s+/g, "");
                         obj.CarNum = element.carNum;
-                        obj.TerminalID = element.terminalID.replace(/\s+/g, "");
+                        obj.TerminalID = element.terminalID === null ? "" : element.terminalID.replace(/\s+/g, "");
                         //对服务初始时间跟截至时间进行格式化只保留年月日
                         let serviceBeginTime = '';
                         let serviceEndTime = '';
