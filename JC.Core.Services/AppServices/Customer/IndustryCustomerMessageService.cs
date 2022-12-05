@@ -652,9 +652,9 @@ namespace JC.Core.Services.AppServices.Customer
                                         select new BasicInformationEntity
                                         {
                                             Id = b.Id,
-                                            MotorCade = b.MotorCade,
+                                            MotorCade = b.MotorCade ?? "",
                                             CarNum = b.CarNum,
-                                            TerminalID = b.TerminalID,
+                                            TerminalID = b.TerminalID ?? "",
                                             NextTimePayDate = b.NextTimePayDate,
                                             CostomerUnit = b.CostomerUnit,
                                             SelfMadeNumber = b.SelfMadeNumber,
