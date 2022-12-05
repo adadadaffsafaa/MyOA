@@ -607,7 +607,7 @@ $(document).ready(function () {
                     $("#table_list").setGridParam().hideCol("checkStatus");
                 }
                 if (checkStatus != "已审核" && industryCustomerAccountId == "") {
-                    if (isCanCancelEntry === 'true')
+                    if (isCanCancelEntry)
                         cancelEntry = "<div style='text-align: center;'><a onclick=\"cancelEntry('" + id + "')\" style='color:#337ab7;'>取消入账</a></div>";
                 }    
 
