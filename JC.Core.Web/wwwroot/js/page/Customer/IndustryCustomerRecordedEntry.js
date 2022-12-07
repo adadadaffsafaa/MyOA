@@ -47,6 +47,8 @@ function btnBack() {
 function btnEntry() {
     var costomerUnit = $("#CostomerUnit").val();
     var entryMoney = $("#EntryMoney").val();
+    var receivedMoney = $("#ReceivedMoney").val();
+    var notReceivedMoney = $("#NotReceivedMoney").val();
     var entryTime = $("#EntryTime").val();
     var entryType = $("#EntryTypeName").val();
     var entryBusiness = $("#EntryBusinessName").val();
@@ -68,7 +70,10 @@ function btnEntry() {
     }
 
     //用于判断输入的是否是数字
-    var re = /^[0-9]+.?[0-9]*$/;
+    var re = /^[-0-9]+.?[-0-9]*$/;
+    //用于去掉金额整数前多余的零
+    var regex = /^[0]+/;
+    entryMoney = entryMoney.replace(regex, "");
 
     if (!re.test(entryMoney)) {
         layer.msg("请输入数子");
@@ -78,10 +83,12 @@ function btnEntry() {
         return false;
     } else if (entryMoney < 0) {
         layer.msg("入账金额不能小于0");
-        
+
+    } else if (!/^(?!0+(?:\.0+)?$)(?:[1-9]\d*|0)(?:\.\d{1,2})?$/.test(entryMoney)) {
+        layer.msg("入账金额不能超过两位小数");
     } else {
-        if (receivablesMoney != parseFloat(entryMoney).toFixed(2)) {
-            layer.msg("入账金额与应收金额不一样，入账金额应为：" + receivablesMoney);
+        if (Math.floor(parseFloat(entryMoney * 100)) / 100 > Math.floor(parseFloat(notReceivedMoney * 100)) /100 ) {
+            layer.msg("入账金额不能超过未收金额");
             return false;
         } else {
             layer.msg("正在入账...")
@@ -89,19 +96,56 @@ function btnEntry() {
                 type: 'POST',
                 traditional: true,
                 url: '/IndustryCustomerRecorded/CustomerEntry',	//这是后端接口的url
-                data: { CostomerUnit: costomerUnit, EntryBusiness: entryBusiness, EntryBusinessId: entryBusinessId, EntryType: entryType, EntryTime: entryTime, EntryMoney: entryMoney, IndustryCustomerAccountId: industryCustomerAccountId},
+                data: { CostomerUnit: costomerUnit, EntryBusiness: entryBusiness, EntryBusinessId: entryBusinessId, EntryType: entryType, EntryTime: entryTime, EntryMoney: entryMoney, IndustryCustomerAccountId: industryCustomerAccountId, ReceivedMoney: receivedMoney, ReceivablesMoney: receivablesMoney, NotReceivedMoney: notReceivedMoney},
                 success: function (data) {
-                    if (data) {
+                    if (data ) {
                         layer.msg("入账完毕")
 
                         //入账完成后关闭当前页面
                         var index = parent.layer.getFrameIndex(window.name);
                         parent.layer.close(index);
-                    }
+                    } 
                 }
             });
         }
     }
-    
 };
+
+$(document).ready(function () {
+    var industryCustomerAccountId = $("#IndustryCustomerAccountId").val();
+    $.ajax({
+        type: 'POST',
+        url: '/IndustryCustomerRecorded/GetRecordedDetailsList',	//这是后端接口的url
+        traditional: true,
+        data: { IndustryCustomerAccountId: industryCustomerAccountId },
+        dataType: 'json',
+        success: function (res) {
+            if (res.length==0) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#J_Table").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
+                }
+            } else {
+                //动态生成表单
+                var str = ""
+                var sum = 1;
+                res.forEach(function (item) {
+                    str += "<tr >";
+                    str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5'>" + sum + "</td>";
+                    for (var key in item) {
+                        //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
+                        item[key] = (item[key] == "null" || item[key] == null) ? "" : item[key];
+                        if (key == "entryMoney" || key == "entryTime" || key == "entryType" || key == "entryBusiness" || key == "creator" || key == "createDateTime") {
+                            str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + item[key] + "</td>";
+                        }
+                    }
+                    str += "</tr>";
+                    sum += 1;
+                })
+                $("#J_TbData").html(str);
+                $("#SelectDiv").toggle();
+            }
+        }
+
+    });
+});
 

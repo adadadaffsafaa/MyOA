@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JC.Core.Data.Entity.Customer;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -116,5 +117,18 @@ namespace JC.Core.Models.Customer
         /// </summary>
         [Display(Name = "入账业务员拓展")]
         public String EntryBusinessExt { get; set; }
+
+        /// <summary>
+        /// 已收金额
+        /// </summary>
+        [Display(Name = "已收金额")]
+        public decimal ReceivedMoney { get; set; }
+
+
+        /// <summary>
+        /// 待收金额
+        /// </summary>
+        [Display(Name = "待收金额")]
+        public decimal NotReceivedMoney { get; set; }
     }
 }

@@ -18,7 +18,7 @@
 
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
-        <div class="ibox-content" style="width:98%; line-height:30px">
+        <div class="ibox-content" style="width:98%">
             <div class="row">
                 <div class="form-group" style="margin-left: 30px">
                     <label class="col-sm-2 control-label">公司全称<span class="red">*</span>:</label>
@@ -49,6 +49,20 @@
             </div>
             <div class="row" style="margin-top: 30px">
                 <div class="form-group" style="margin-left: 30px">
+                    <label class="col-sm-2 control-label">已收金额(元) :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.ReceivedMoney, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "已收金额(元)" })
+                        @Html.ValidationMessageFor(m => m.ReceivedMoney)
+                    </div>
+                    <label class="col-sm-2 control-label">待收金额(元) :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.NotReceivedMoney, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "待收金额(元)" })
+                        @Html.ValidationMessageFor(m => m.NotReceivedMoney)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 30px;display: none;">
+                <div class="form-group" style="margin-left: 30px">
                     <label class="col-sm-2 control-label">费用类型 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.FeeType, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "费用类型" })
@@ -60,7 +74,7 @@
                 <div class="form-group" style="margin-left: 30px">
                     <label class="col-sm-2 control-label">入账金额(元)<span class="red">*</span>:</label>
                     <div class="col-sm-4">
-                        @Html.TextBoxFor(m => m.EntryMoney, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "入账金额(元)" })
+                        @Html.TextBoxFor(m => m.EntryMoney, new { @class = "form-control ", placeholder = "入账金额(元)" })
                         @Html.ValidationMessageFor(m => m.EntryMoney)
                     </div>
                     <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryTime)<span class="red">*</span>:</label>
@@ -76,15 +90,17 @@
                 @Html.TextBoxFor(m => m.EntryMoney)
                 @Html.TextBoxFor(m => m.CostomerUnit)
                 @Html.TextBoxFor(m => m.IndustryCustomerAccountId)
+                @Html.TextBoxFor(m => m.NotReceivedMoney)
+                @Html.TextBoxFor(m => m.ReceivedMoney)
             </div>
-            <div class="row" style="margin-top: 30px">
+            <div class="row" style="margin-top: 30px; ">
                 <div class="form-group" style="margin-left: 30px">
-                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryType)<span class="red">*</span></label>
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryType)<span class="red">*</span>:</label>
                     <div class="col-sm-4 input-group">
                         <select id="EntryType" style="width:300px" name="EntryType" class="form-control" placeholder=""></select>
                         <input id="EntryTypeName" name="EntryTypeName" type="hidden" value="">
                     </div>
-                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryBusiness)<span class="red">*</span></label>
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryBusiness)<span class="red">*</span>:</label>
                     <div class="col-sm-4">
                         <select id="EntryBusiness" style="width:300px" name="EntryBusiness" class="form-control">
                             <option value="@Model.EntryBusiness" selected="selected">@Model.EntryBusiness</option>
@@ -99,7 +115,25 @@
                     </div>
                 </div>
             </div>
-            <div style="text-align: center;margin-top: 280px">
+            <div id="SelectDiv" style="margin-top: 30px; text-align: center;display: none">
+                <table id="J_Table" style="border-right: 1px solid #e5e5e5; border-bottom: 1px solid #e5e5e5; margin: auto">
+                    <thead>
+                        <tr>
+                            <td style="width: 120px;  height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">序号</td>
+                            <td style="width: 140px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">入账金额(元)</td>
+                            <td style="width: 200px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">入账时间</td>
+                            <td style="width: 160px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">入账方式</td>
+                            <td style="width: 160px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5 ">入账业务员</td>
+                            <td style="width: 200px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">操作时间</td>
+                            <td style="width: 160px;  height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">操作人</td>
+                        </tr>
+                    </thead>
+                    <tbody id="J_TbData">
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-bottom:350px;"></div>
+            <div class="box_btm" style="margin-top:100px">
                 <button class="btn btn-info" type="button" id="btnEntry" onclick="btnEntry()">确 认</button>
                 <button class="btn btn-info" type="button" id="btnBack" style="margin-left:30px" onclick="btnBack()">关 闭</button>
             </div>

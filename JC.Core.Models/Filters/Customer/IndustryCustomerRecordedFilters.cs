@@ -63,6 +63,26 @@ namespace JC.Core.Models.Filters.Customer
         public string Updater { get; set; }
 
         /// <summary>
+        /// 创建人
+        /// </summary>
+        public string Creator { get; set; }
+
+        /// <summary>
+        /// 应收金额
+        /// </summary>
+        public decimal ReceivablesMoney { get; set; }
+
+        /// <summary>
+        /// 已收金额
+        /// </summary>
+        public decimal ReceivedMoney { get; set; }
+
+        /// <summary>
+        /// 待收金额
+        /// </summary>
+        public decimal NotReceivedMoney { get; set; }
+
+        /// <summary>
         /// 所属业务员Id数组
         /// </summary>
         public string[] BelongingBusinessIdArray { get; set; }

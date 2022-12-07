@@ -106,10 +106,10 @@ function deleteModel(id) {
 }
 
 //入账操作
-function entryModel(id) {
+function entryModel(id,feeType) {
     if (id != null) {
         parent.layer.open({
-            title: "入账",
+            title: feeType+ "入账",
             offset: 'auto',
             skin: 'demo-class',
             type: 2,
@@ -164,7 +164,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/IndustryCustomerRecorded/GetListWithPager',
-        colNames: ['操作', '审核状态','客户全称', '车辆数', '应收金额（元）', '所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人',"审核状态备注"],
+        colNames: ['操作', '审核状态','客户全称', '车辆数', '应收金额（元）', '所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人',"审核状态备注","费用类型"],
         colModel: [
             { name: 'All', index: 'All', width: 250, frozen: false, sortable: false },
             { name: 'entryAuditState', index: 'entryAuditState', width: 130, hidden: common.fieldVisible('AuditState') },
@@ -185,6 +185,7 @@ $(document).ready(function () {
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 110, hidden: common.fieldVisible('BelongingBusiness') },
            
             { name: 'entryAuditStateRemarks', index: 'entryAuditStateRemarks', width: 350, hidden: common.fieldVisible('EntryAuditStateRemarks') },
+            { name: 'feeType', index: 'feeType', width: 350, hidden: common.fieldVisible('FeeType'), hidden: true },
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
@@ -193,6 +194,7 @@ $(document).ready(function () {
                 var id = ids.split("|");
                 var entryAuditState = allRowsInGrid[i].entryAuditState;
                 var costomerUnit = allRowsInGrid[i].costomerUnit;
+                var feeType = allRowsInGrid[i].feeType;
                 var all = "";
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
@@ -210,7 +212,7 @@ $(document).ready(function () {
                 }
                 else {
                    
-                    all += "<a onclick=\"entryModel('" + id + "')\" style='color:#337ab7;margin-left:15px'>入账</a>";
+                    all += "<a onclick=\"entryModel('" + id + "','" + feeType + "')\" style='color:#337ab7;margin-left:15px'>入账</a>";
                     
                 }
                /* if (auditState == "已入账,未审核") {

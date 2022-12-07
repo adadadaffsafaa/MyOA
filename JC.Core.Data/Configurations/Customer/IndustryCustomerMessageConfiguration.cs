@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace JC.Core.Data.Configurations.Customer
 {
-    class IndustryCustomerMessageConfiguration
+    public class IndustryCustomerMessageConfiguration : IEntityTypeConfiguration<IndustryCustomerMessageEntity>
     {
         public void Configure(EntityTypeBuilder<IndustryCustomerMessageEntity> builder)
         {

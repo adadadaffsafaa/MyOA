@@ -316,7 +316,21 @@ namespace JC.Core.Web.Controllers.Customer
         public async Task<IActionResult> CustomerEntry(IndustryCustomerRecordedFilters filters)
         {
             filters.Updater = User.Identity.GetLoginUserName();
+            filters.Creator = User.Identity.GetLoginUserName();
             var result = await _industryCustomerRecordedService.StorageCustomerEntryMessage(filters);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 查询行业客户入账明细集合
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("行业客户信息-查询行业客户入账明细集合")]
+        public async Task<IActionResult> GetRecordedDetailsList(IndustryCustomerRecordedFilters filters)
+        {
+            var result = await _industryCustomerRecordedService.GetRecordedDetailsList(filters);
             return Json(result);
         }
 
