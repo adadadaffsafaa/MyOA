@@ -2858,7 +2858,13 @@ namespace JC.Core.Services.AppServices.Install
             return await _context.SaveChangesAsync() > 0;
         }
 
-        public async Task<bool> checkBasicInformation(string carNum, string equipmentID)
+        /// <summary>
+        /// 检查是否已存在车牌号和终端ID都相同的基础资料数据
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="equipmentID">终端ID</param>
+        /// <returns></returns>
+        public async Task<bool> CheckBasicInformation(string carNum, string equipmentID)
         {
             var entity = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && x.CarNum.Equals(carNum) && x.TerminalID.Equals(equipmentID));
             if (null != entity)

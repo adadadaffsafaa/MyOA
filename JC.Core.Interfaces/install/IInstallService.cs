@@ -121,6 +121,12 @@ namespace JC.Core.Interfaces.Install
         /// <returns></returns>
         Task<bool> InitInstallAbnormal(string id);
 
-        Task<bool> checkBasicInformation(string carNum ,string equipmentID);
+        /// <summary>
+        /// 检查是否已存在车牌号和终端ID都相同的基础资料数据
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="equipmentID">终端ID</param>
+        /// <returns></returns>
+        Task<bool> CheckBasicInformation(string carNum ,string equipmentID);
     }
 }

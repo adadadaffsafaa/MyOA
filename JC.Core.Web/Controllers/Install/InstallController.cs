@@ -885,12 +885,18 @@ namespace JC.Core.Web.Controllers
             return Json(result);
         }
 
+        /// <summary>
+        /// 检查是否已存在车牌号和终端ID都相同的基础资料数据
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="equipmentID">终端ID</param>
+        /// <returns></returns>
         [HttpPost]
         [IgnoreRightFilter]
         [Description("协调审核-校验基础信息")]
         public async Task<IActionResult> IsRepeatBasicInformation(string carNum , string equipmentID)
         {
-            var flag = await _InstallService.checkBasicInformation(carNum,equipmentID);
+            var flag = await _InstallService.CheckBasicInformation(carNum,equipmentID);
             return flag ? Json("yes") : Json("no");
         }
 
