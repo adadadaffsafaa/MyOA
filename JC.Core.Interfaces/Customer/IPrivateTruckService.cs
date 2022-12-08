@@ -28,9 +28,9 @@ namespace JC.Core.Interfaces
         /// <summary>
         /// 查询批量跟进车辆信息
         /// </summary>
-        /// <param name="allFollowIdArrays">批量跟进所选id数组</param>
+        /// <param name="batchFollowIdArrays">批量跟进所选id数组</param>
         /// <returns></returns>
-        Task<PrivateTruckFollowDto> FindAllFollowAsync(string[] allFollowIdArrays);
+        Task<PrivateTruckFollowDto> FindBatchFollowAsync(string[] batchFollowIdArrays);
 
 
         /// <summary>
@@ -45,7 +45,7 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="dto">批量跟进数据</param>
         /// <returns></returns>
-        Task<bool> StorageAllFollowData(PrivateTruckFollowDto dto);
+        Task<bool> StorageBatchFollowData(PrivateTruckFollowDto dto);
 
         /// <summary>
         /// 超期与跟进状态

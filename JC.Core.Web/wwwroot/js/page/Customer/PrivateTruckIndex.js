@@ -68,15 +68,15 @@ function followModel(id) {
     }
 }
 
-$("#btnAllFollow").click(function (e) {
+$("#btnBatchFollow").click(function (e) {
 
     var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
     if (batchEditDatas.Len > 0 && batchEditDatas.Data.length>0) {
         $.ajax({
             type: 'POST',
-            url: '/PrivateTruck/GetAllFollowFiled',	//这是后端接口的url
+            url: '/PrivateTruck/GetBatchFollowFiled',	//这是后端接口的url
             traditional: true,
-            data: { allFollowIdArrays: batchEditDatas.Data },
+            data: { batchFollowIdArrays: batchEditDatas.Data },
             dataType: 'json',
             success: function (res) {
                 parent.layer.open({
@@ -84,16 +84,16 @@ $("#btnAllFollow").click(function (e) {
                     offset: 'auto',
                     skin: 'demo-class',
                     type: 2,
-                    content: ['/PrivateTruck/AllFollow'],
+                    content: ['/PrivateTruck/BatchFollow'],
                     closeBtn: 1,
                     area: ['55%', '80%'],
                     success: function (dom) {
                         var iframe = $(dom[0]).find("iframe").eq(0).contents();
-                        iframe.find("#AllFollowCarNum").val(res.allFollowCarNum);
-                        iframe.find("#AllFollowTerminalID").val(res.allFollowTerminalID);
+                        iframe.find("#BatchFollowCarNum").val(res.batchFollowCarNum);
+                        iframe.find("#BatchFollowTerminalID").val(res.batchFollowTerminalID);
                         iframe.find("#ContactMode").val(res.contactMode);
                         iframe.find("#UseState").val(res.useState);
-                        iframe.find("#AllFollowIdArrays").val(res.allFollowIdArrays);
+                        iframe.find("#BatchFollowIdArrays").val(res.batchFollowIdArrays);
                     }
                 });
             }

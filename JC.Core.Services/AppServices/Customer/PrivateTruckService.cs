@@ -126,26 +126,26 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 查询批量跟进车辆信息
         /// </summary>
-        /// <param name="allFollowIdArrays">批量跟进所选id数组</param>
+        /// <param name="batchFollowIdArrays">批量跟进所选id数组</param>
         /// <returns></returns>
-        public async Task<PrivateTruckFollowDto> FindAllFollowAsync(string[] allFollowIdArrays)
+        public async Task<PrivateTruckFollowDto> FindBatchFollowAsync(string[] batchFollowIdArrays)
         {
-            string allFollowTerminalID="", allFollowCarNum="";
+            string batchFollowTerminalID = "", batchFollowCarNum = "";
 
-            var entity = await _context.BasicInformation.Where(u => allFollowIdArrays.Contains(u.Id)).ToListAsync();
+            var entity = await _context.BasicInformation.Where(u => batchFollowIdArrays.Contains(u.Id)).ToListAsync();
 
             foreach (var item in entity)
             {
-                allFollowCarNum = item.CarNum + ","+ allFollowCarNum;
-                allFollowTerminalID = item.TerminalID + "," + allFollowTerminalID;
+                batchFollowCarNum = item.CarNum + ","+ batchFollowCarNum;
+                batchFollowTerminalID = item.TerminalID + "," + batchFollowTerminalID;
             }
 
             var ptfd = new PrivateTruckFollowDto()
             {
                 UseState="在网",
-                AllFollowCarNum =allFollowCarNum.Remove(allFollowCarNum.LastIndexOf(","), 1),
-                AllFollowTerminalID = allFollowTerminalID.Remove(allFollowTerminalID.LastIndexOf(","), 1),
-                AllFollowIdArrays = allFollowIdArrays,
+                BatchFollowCarNum = batchFollowCarNum.Remove(batchFollowCarNum.LastIndexOf(","), 1),
+                BatchFollowTerminalID = batchFollowTerminalID.Remove(batchFollowTerminalID.LastIndexOf(","), 1),
+                BatchFollowIdArrays = batchFollowIdArrays,
 
             };
 
@@ -308,7 +308,7 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="dto">批量跟进数据</param>
         /// <returns></returns>
-        public async Task<bool> StorageAllFollowData(PrivateTruckFollowDto dto)
+        public async Task<bool> StorageBatchFollowData(PrivateTruckFollowDto dto)
         {
             var boolFlag = false;
             List<PrivateTruckChangeContentEntity> privateTruckChangeContentEntityList = new();
@@ -319,7 +319,7 @@ namespace JC.Core.Services.AppServices
                 {
                     string modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " " + dto.FollowCondition + Environment.NewLine;
                    
-                    foreach(var item in dto.AllFollowIdArrays)
+                    foreach(var item in dto.BatchFollowIdArrays)
                     {
                         PrivateTruckChangeContentEntity privatetruckchangecontentEntity = new()
                         {
@@ -334,7 +334,7 @@ namespace JC.Core.Services.AppServices
                     _context.PrivateTruckChangeContent.AddRange(privateTruckChangeContentEntityList);
                 }
 
-                var queryBasicInformationList = await _context.BasicInformation.Where(x => dto.AllFollowIdArrays.Contains(x.Id)).ToListAsync();
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => dto.BatchFollowIdArrays.Contains(x.Id)).ToListAsync();
                 if (queryBasicInformationList.Count>0)
                 {
                     foreach (var item in queryBasicInformationList)
