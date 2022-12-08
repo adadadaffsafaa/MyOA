@@ -100,6 +100,45 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
+        /// 批量跟进
+        /// </summary>
+        /// <returns></returns>
+        [Description("个人货车-批量跟进")]
+        public IActionResult AllFollow()
+        {
+            return View(new PrivateTruckFollowDto());
+        }
+
+
+        /// <summary>
+        /// 返回批量跟进车辆信息
+        /// </summary>
+        /// <param name="allFollowIdArrays">批量跟进所选id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("个人货车-查询批量跟进车辆信息")]
+        public async Task<IActionResult> GetAllFollowFiled(string[] allFollowIdArrays)
+        {
+            var entity = await _privateTruckService.FindAllFollowAsync(allFollowIdArrays).ConfigureAwait(false);
+            return Json(entity);
+        }
+
+        /// <summary>
+        /// 存储批量跟进数据
+        /// </summary>
+        /// <param name="dto">批量跟进数据</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("个人货车-存储批量跟进数据")]
+        public async Task<IActionResult> StorageAllFollowData(PrivateTruckFollowDto dto)
+        {
+            dto.Updater = User.Identity.Name;
+            dto.UpdateTime = DateTime.Now;
+            var result = await _privateTruckService.StorageAllFollowData(dto).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
         /// 确认跟进
         /// </summary>
         /// <param name="dto"></param>

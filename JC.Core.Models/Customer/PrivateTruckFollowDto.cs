@@ -12,16 +12,34 @@ namespace JC.Core.Models
         public String Id { get; set; }
 
         /// <summary>
+        /// 批量跟进id数组
+        /// </summary>
+        [Display(Name = "批量跟进id数组")]
+        public String[] AllFollowIdArrays { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         [Display(Name = "车牌号")]
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 批量跟进车牌号
+        /// </summary>
+        [Display(Name = "批量跟进车牌号")]
+        public string AllFollowCarNum { get; set; }
+
+        /// <summary>
         /// 车载号
         /// </summary>
         [Display(Name = "车载号")]
         public string TerminalID { get; set; }
+
+        /// <summary>
+        /// 批量跟进车载号
+        /// </summary>
+        [Display(Name = "批量跟进车载号")]
+        public string AllFollowTerminalID { get; set; }
 
         /// <summary>
         /// 车主联系方式

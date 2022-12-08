@@ -26,11 +26,26 @@ namespace JC.Core.Interfaces
         Task<PrivateTruckFollowDto> FindAsync(string id);
 
         /// <summary>
+        /// 查询批量跟进车辆信息
+        /// </summary>
+        /// <param name="allFollowIdArrays">批量跟进所选id数组</param>
+        /// <returns></returns>
+        Task<PrivateTruckFollowDto> FindAllFollowAsync(string[] allFollowIdArrays);
+
+
+        /// <summary>
         /// 编辑储存
         /// </summary>
         /// <param name="dto">模型</param>
         /// <returns></returns>
         Task<bool> UpdateAsync(PrivateTruckFollowDto dto);
+
+        /// <summary>
+        /// 存储批量跟进数据
+        /// </summary>
+        /// <param name="dto">批量跟进数据</param>
+        /// <returns></returns>
+        Task<bool> StorageAllFollowData(PrivateTruckFollowDto dto);
 
         /// <summary>
         /// 超期与跟进状态

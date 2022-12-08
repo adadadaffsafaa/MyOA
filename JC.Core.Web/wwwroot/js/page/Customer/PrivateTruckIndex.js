@@ -68,6 +68,42 @@ function followModel(id) {
     }
 }
 
+$("#btnAllFollow").click(function (e) {
+
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    if (batchEditDatas.Len > 0 && batchEditDatas.Data.length>0) {
+        $.ajax({
+            type: 'POST',
+            url: '/PrivateTruck/GetAllFollowFiled',	//这是后端接口的url
+            traditional: true,
+            data: { allFollowIdArrays: batchEditDatas.Data },
+            dataType: 'json',
+            success: function (res) {
+                parent.layer.open({
+                    title: "批量跟进",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/PrivateTruck/AllFollow'],
+                    closeBtn: 1,
+                    area: ['55%', '80%'],
+                    success: function (dom) {
+                        var iframe = $(dom[0]).find("iframe").eq(0).contents();
+                        iframe.find("#AllFollowCarNum").val(res.allFollowCarNum);
+                        iframe.find("#AllFollowTerminalID").val(res.allFollowTerminalID);
+                        iframe.find("#ContactMode").val(res.contactMode);
+                        iframe.find("#UseState").val(res.useState);
+                        iframe.find("#AllFollowIdArrays").val(res.allFollowIdArrays);
+                    }
+                });
+            }
+        });
+
+    } else {
+        parent.layer.alert("请选择你要跟进的车辆");
+    }
+});
+
 function historyModel(id) {
     if (id != null) {
         parent.layer.open({

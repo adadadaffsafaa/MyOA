@@ -8,6 +8,7 @@ using JC.Core.Models;
 using JC.Core.Models.Filters;
 using JctsSafe.Core.Infrastructure.Utilities;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -120,6 +121,35 @@ namespace JC.Core.Services.AppServices
             });
 
             return dto;
+        }
+
+        /// <summary>
+        /// 查询批量跟进车辆信息
+        /// </summary>
+        /// <param name="allFollowIdArrays">批量跟进所选id数组</param>
+        /// <returns></returns>
+        public async Task<PrivateTruckFollowDto> FindAllFollowAsync(string[] allFollowIdArrays)
+        {
+            string allFollowTerminalID="", allFollowCarNum="";
+
+            var entity = await _context.BasicInformation.Where(u => allFollowIdArrays.Contains(u.Id)).ToListAsync();
+
+            foreach (var item in entity)
+            {
+                allFollowCarNum = item.CarNum + ","+ allFollowCarNum;
+                allFollowTerminalID = item.TerminalID + "," + allFollowTerminalID;
+            }
+
+            var ptfd = new PrivateTruckFollowDto()
+            {
+                UseState="在网",
+                AllFollowCarNum =allFollowCarNum.Remove(allFollowCarNum.LastIndexOf(","), 1),
+                AllFollowTerminalID = allFollowTerminalID.Remove(allFollowTerminalID.LastIndexOf(","), 1),
+                AllFollowIdArrays = allFollowIdArrays,
+
+            };
+
+            return ptfd;
         }
 
         /// <summary>
@@ -264,6 +294,60 @@ namespace JC.Core.Services.AppServices
                     basicInformation.MoveCompany = dto.MoveCompany;
 
                     _context.BasicInformation.Update(basicInformation);
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 存储批量跟进数据
+        /// </summary>
+        /// <param name="dto">批量跟进数据</param>
+        /// <returns></returns>
+        public async Task<bool> StorageAllFollowData(PrivateTruckFollowDto dto)
+        {
+            var boolFlag = false;
+            List<PrivateTruckChangeContentEntity> privateTruckChangeContentEntityList = new();
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                if (dto.FollowCondition != null)
+                {
+                    string modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " " + dto.FollowCondition + Environment.NewLine;
+                   
+                    foreach(var item in dto.AllFollowIdArrays)
+                    {
+                        PrivateTruckChangeContentEntity privatetruckchangecontentEntity = new()
+                        {
+                            Id = Guid.NewGuid().ToString("N"),
+                            BasicInformationId = item,
+                            Creator = dto.Updater,
+                            CreateDateTime = DateTime.Now,
+                            ModifiedContent = modifiedContent
+                        };
+                        privateTruckChangeContentEntityList.Add(privatetruckchangecontentEntity);
+                    }
+                    _context.PrivateTruckChangeContent.AddRange(privateTruckChangeContentEntityList);
+                }
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => dto.AllFollowIdArrays.Contains(x.Id)).ToListAsync();
+                if (queryBasicInformationList.Count>0)
+                {
+                    foreach (var item in queryBasicInformationList)
+                    {
+                        item.ContactMode = dto.ContactMode;
+                        item.NextFollowTime = dto.NextFollowTime;
+                        item.UseState = dto.UseState;
+                        item.Updater = dto.Updater;
+                        item.UpdateTime = DateTime.Now;
+                        item.EndFollowTime = DateTime.Now;
+                        item.MoveCompany = dto.MoveCompany;
+                    }
+                    _context.BasicInformation.UpdateRange(queryBasicInformationList);
                 }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
