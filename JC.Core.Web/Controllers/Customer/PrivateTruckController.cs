@@ -104,7 +104,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// </summary>
         /// <returns></returns>
         [Description("个人货车-批量跟进")]
-        public IActionResult AllFollow()
+        public IActionResult BatchFollow()
         {
             return View(new PrivateTruckFollowDto());
         }
@@ -113,13 +113,13 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 返回批量跟进车辆信息
         /// </summary>
-        /// <param name="allFollowIdArrays">批量跟进所选id数组</param>
+        /// <param name="batchFollowIdArrays">批量跟进所选id数组</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("个人货车-查询批量跟进车辆信息")]
-        public async Task<IActionResult> GetAllFollowFiled(string[] allFollowIdArrays)
+        public async Task<IActionResult> GetBatchFollowFiled(string[] batchFollowIdArrays)
         {
-            var entity = await _privateTruckService.FindAllFollowAsync(allFollowIdArrays).ConfigureAwait(false);
+            var entity = await _privateTruckService.FindBatchFollowAsync(batchFollowIdArrays).ConfigureAwait(false);
             return Json(entity);
         }
 
@@ -130,11 +130,11 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("个人货车-存储批量跟进数据")]
-        public async Task<IActionResult> StorageAllFollowData(PrivateTruckFollowDto dto)
+        public async Task<IActionResult> StorageBatchFollowData(PrivateTruckFollowDto dto)
         {
             dto.Updater = User.Identity.Name;
             dto.UpdateTime = DateTime.Now;
-            var result = await _privateTruckService.StorageAllFollowData(dto).ConfigureAwait(false);
+            var result = await _privateTruckService.StorageBatchFollowData(dto).ConfigureAwait(false);
             return Json(result);
         }
 

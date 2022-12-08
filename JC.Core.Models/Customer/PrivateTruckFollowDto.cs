@@ -15,7 +15,7 @@ namespace JC.Core.Models
         /// 批量跟进id数组
         /// </summary>
         [Display(Name = "批量跟进id数组")]
-        public String[] AllFollowIdArrays { get; set; }
+        public String[] BatchFollowIdArrays { get; set; }
 
         /// <summary>
         /// 车牌号
@@ -27,7 +27,7 @@ namespace JC.Core.Models
         /// 批量跟进车牌号
         /// </summary>
         [Display(Name = "批量跟进车牌号")]
-        public string AllFollowCarNum { get; set; }
+        public string BatchFollowCarNum { get; set; }
 
         /// <summary>
         /// 车载号
@@ -39,7 +39,7 @@ namespace JC.Core.Models
         /// 批量跟进车载号
         /// </summary>
         [Display(Name = "批量跟进车载号")]
-        public string AllFollowTerminalID { get; set; }
+        public string BatchFollowTerminalID { get; set; }
 
         /// <summary>
         /// 车主联系方式
