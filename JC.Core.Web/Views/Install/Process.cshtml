@@ -477,7 +477,6 @@
             var xtynExamine = "";
             var carnum = "";
             for (var i = 0; i < ids.length; i++) {
-                //debugger
                 var id = ids[i];
                 var aaa = id.split("|");
                 var rowData = $("#table_list").jqGrid('getRowData', aaa);
@@ -658,7 +657,6 @@
             var carnum = "";
 
             for (var i = 0; i < ids.length; i++) {
-                debugger
                 var id = ids[i];
                 var aaa = id.split("|");
                 var rowData = $("#table_list").jqGrid('getRowData', aaa);
@@ -784,7 +782,6 @@
                     }
                 },
                 error: function () {
-                    debugger
                     $("#btnUpload").show();
                     $("#btnUpload1").hide();
                     alert("文件上传错误");
@@ -850,7 +847,6 @@
                 gridComplete: function () {
                     var ids = jQuery("#table_list").jqGrid('getDataIDs');
                     for (var i = 0; i < ids.length; i++) {
-                        //debugger
                         var id = ids[i];
                         var aaa = id.split("|");
                         var select = "";
@@ -861,7 +857,6 @@
 
                         select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
 
-                        debugger;
                         var rowData = $("#table_list").jqGrid('getRowData', aaa);
                         var ISPlatform = rowData["ynPlatformNameHY"];
 
