@@ -1373,17 +1373,13 @@ namespace JC.Core.Services.AppServices.Install
             {
                 var entity = _context.Install.FirstOrDefault(u => u.Id == dto.Id);
                 entity.Iscomplete = dto.Iscomplete;
+
                 //【是否结单业务】：结单将数据添加到【财务管理-基础资料】
                 if (dto.Iscomplete == "是")
                 {
                     entity.Coordinate = username;
                     entity.JdDistributeLeafletsTime = DateTime.Now;
-                    //本来只有安装单进入基础资料表
-                    //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
-                    //if (entity.InstallationMode == "移装" || entity.InstallationMode == "平移" || entity.InstallationMode == "安装" || entity.InstallationMode == "对接+新安装" || entity.InstallationMode == "对接")
-                    //    await AddDateToBasicInformation(dto, username, entity);
-                    //else
-                    //    await AddFinanceOtherTasks(dto, username, entity);
+                    await CompleteAddDateToBasicInformation(entity, dto.Id, username);
                 }
 
                 if (dto.followup != null)
@@ -1403,6 +1399,41 @@ namespace JC.Core.Services.AppServices.Install
                 transaction.Commit();
             }
             return boolFlag;
+        }
+
+        /// <summary>
+        /// 新装结单=>结单后将数据添加到基础资料表
+        /// </summary>
+        /// <param name="entity">新装表Entity</param>
+        /// <param name="installId">新装表关联id</param>
+        /// <param name="username">当前登录用户名</param>
+        /// <returns></returns>
+        public async Task CompleteAddDateToBasicInformation(InstallEntity entity, string installId, string username)
+        {
+            var quertCksiminfoList = await _context.CKSIMInfo.Where(u => u.InstallID == installId && !u.IsDeleted).ToListAsync();
+
+            if (quertCksiminfoList.Count > 0)
+            {
+                //查询仓库表的车辆跟sim集合
+                var cksiminfoCarNumList = quertCksiminfoList.Select(x => x.CarNum).ToList();
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && cksiminfoCarNumList.Contains(x.CarNum)).ToListAsync();
+
+                foreach (var item in quertCksiminfoList)
+                {
+                    var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.CarNum == item.CarNum && x.TerminalID == item.EquipmentID);
+
+                    if (queryBasicInformation == null)
+                    {
+                        InstallCKSIMInfoDto installCKSIMInfoDto = new();
+
+                        //本来只有安装单进入基础资料表
+                        //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
+                        if (entity.InstallationMode == "移装" || entity.InstallationMode == "平移" || entity.InstallationMode == "安装" || entity.InstallationMode == "对接+新安装" || entity.InstallationMode == "对接")
+                            await AddDateToBasicInformation(username, entity, item, installCKSIMInfoDto);
+                    }
+                }
+            }
         }
 
         /// <summary>
