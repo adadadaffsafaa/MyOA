@@ -76,7 +76,7 @@ function btnEntry() {
     entryMoney = entryMoney.replace(regex, "");
 
     if (!re.test(entryMoney)) {
-        layer.msg("请输入数子");
+        layer.msg("请输入数字");
         return false;
     } else if (entryMoney == 0) {
         layer.msg("入账金额不能为0");
@@ -135,7 +135,12 @@ $(document).ready(function () {
                         //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
                         item[key] = (item[key] == "null" || item[key] == null) ? "" : item[key];
                         if (key == "entryMoney" || key == "entryTime" || key == "entryType" || key == "entryBusiness" || key == "creator" || key == "createDateTime") {
-                            str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + item[key] + "</td>";
+                            if (key === "entryTime") {
+                                let entryTime = /\d{4}-\d{1,2}-\d{1,2}/g.exec(item[key])[0];
+                                str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + entryTime + "</td>";
+                            } else {
+                                str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + item[key] + "</td>";
+                            }
                         }
                     }
                     str += "</tr>";

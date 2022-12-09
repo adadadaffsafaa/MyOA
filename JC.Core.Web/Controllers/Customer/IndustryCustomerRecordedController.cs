@@ -315,8 +315,9 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("行业客户信息-确认客户信息入账")]
         public async Task<IActionResult> CustomerEntry(IndustryCustomerRecordedFilters filters)
         {
-            filters.Updater = User.Identity.GetLoginUserName();
-            filters.Creator = User.Identity.GetLoginUserName();
+            var loginUserName = User.Identity.GetLoginUserName();
+            filters.Updater = loginUserName;
+            filters.Creator = loginUserName;
             var result = await _industryCustomerRecordedService.StorageCustomerEntryMessage(filters);
             return Json(result);
         }

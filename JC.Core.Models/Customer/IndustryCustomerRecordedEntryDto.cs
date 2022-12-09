@@ -124,7 +124,6 @@ namespace JC.Core.Models.Customer
         [Display(Name = "已收金额")]
         public decimal ReceivedMoney { get; set; }
 
-
         /// <summary>
         /// 待收金额
         /// </summary>

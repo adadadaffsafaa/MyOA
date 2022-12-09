@@ -16,6 +16,7 @@ using System.Data;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using static log4net.Appender.RollingFileAppender;
 
 namespace JC.Core.Services.AppServices.Customer
 {
@@ -213,8 +214,7 @@ namespace JC.Core.Services.AppServices.Customer
 
             //求出已入账的总金额
             decimal entryMoneySum = quereyIndustryRecordedDetails.Sum(x => x.EntryMoney);
-
-
+            
             //根据入账id查询客户车辆的信息
             var queryIndustryCustomerMessage = (from s in _context.IndustryCustomerMessage
                                      where s.IndustryCustomerAccountId == queryIndustryCustomerAccountId && !s.IsDeleted
@@ -255,11 +255,13 @@ namespace JC.Core.Services.AppServices.Customer
             //根据入账id分组只取第一条达到去重的效果
             var queryGroup = query.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
 
-            IndustryCustomerRecordedEntryDto icre = new();
-            icre.CostomerUnit = queryGroup.Select(x=>x.CostomerUnit).FirstOrDefault();
-            icre.FeeType = queryGroup.Select(x => x.FeeType).FirstOrDefault();
-            icre.ReceivablesMoney = queryGroup.Select(x => x.ReceivablesMoney).FirstOrDefault();
-            icre.MemberShipGroup = queryGroup.Select(x => x.MemberShipGroup).FirstOrDefault();
+            IndustryCustomerRecordedEntryDto icre = new()
+            {
+                CostomerUnit = queryGroup.Select(x => x.CostomerUnit).FirstOrDefault(),
+                FeeType = queryGroup.Select(x => x.FeeType).FirstOrDefault(),
+                ReceivablesMoney = queryGroup.Select(x => x.ReceivablesMoney).FirstOrDefault(),
+                MemberShipGroup = queryGroup.Select(x => x.MemberShipGroup).FirstOrDefault()
+            };
             icre.FeeType = queryGroup.Select(x => x.FeeType).FirstOrDefault();
             icre.IndustryCustomerAccountId = queryGroup.Select(x => x.IndustryCustomerAccountId).FirstOrDefault();
             icre.CarCount = queryGroup.Select(x => x.CarCount).FirstOrDefault();
@@ -474,10 +476,11 @@ namespace JC.Core.Services.AppServices.Customer
             //行业客户信息表的id数组
             int i = 0;
             decimal receivablesMoney = 0;
+            var currentTime = DateTime.Now;
             foreach (var item in customerArray)
             {
                 receivablesMoney += item.Money;
-                item.CreateDateTime = DateTime.Now;
+                item.CreateDateTime = currentTime;
                 idArray[i] = item.Id;
                 i += 1;
             }
@@ -542,7 +545,6 @@ namespace JC.Core.Services.AppServices.Customer
                         ent.IsDeleted = true;
                         ent.Updater = customerArray[0].Creator.ToString();
                         ent.UpdateTime = customerArray[0].CreateDateTime;
-                       
                     }
                 }
                 _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
@@ -561,18 +563,20 @@ namespace JC.Core.Services.AppServices.Customer
         {
             var industryCustomerMessage = await _context.IndustryCustomerMessage.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.Id);
 
-            IndustryCustomerRecordedEditFiledDto icmed = new();
-            icmed.Id = industryCustomerMessage?.Id;
-            icmed.CarNum = industryCustomerMessage?.CarNum;
-            icmed.TerminalID = industryCustomerMessage?.TerminalID;
-            icmed.MotorCade = filters.MotorCade;
-            icmed.Month = filters.Month;
-            icmed.ServiceBeginTime = filters.ServiceBeginTime;
-            icmed.ServiceEndTime = filters.ServiceEndTime;
-            icmed.ServiceFee = filters.ServiceFee;
-            icmed.InstallFee = filters.InstallFee;
-            icmed.Money = filters.Money;
-            icmed.Remarks = filters.Remarks;
+            IndustryCustomerRecordedEditFiledDto icmed = new()
+            {
+                Id = industryCustomerMessage?.Id,
+                CarNum = industryCustomerMessage?.CarNum,
+                TerminalID = industryCustomerMessage?.TerminalID,
+                MotorCade = filters.MotorCade,
+                Month = filters.Month,
+                ServiceBeginTime = filters.ServiceBeginTime,
+                ServiceEndTime = filters.ServiceEndTime,
+                ServiceFee = filters.ServiceFee,
+                InstallFee = filters.InstallFee,
+                Money = filters.Money,
+                Remarks = filters.Remarks
+            };
             return icmed;
         }
 
@@ -696,16 +700,16 @@ namespace JC.Core.Services.AppServices.Customer
         {
             using (var transaction = _context.Database.BeginTransaction())
             {
-
+                var currentTime = DateTime.Now;
                 var industryRecordedDetailsEntity = new IndustryRecordedDetailsEntity()
                 {
                     EntryType = filters.EntryType,
-                    EntryTime = DateTime.Now,
-                    EntryMoney = filters.EntryMoney??0,
+                    EntryTime = currentTime,
+                    EntryMoney = filters.EntryMoney ?? 0,
                     EntryBusinessId = filters.EntryBusinessId,
                     EntryBusiness = filters.EntryBusiness,
                     IndustryCustomerAccountId = filters.IndustryCustomerAccountId,
-                    Creator=filters.Creator,
+                    Creator = filters.Creator,
                 };
                 industryRecordedDetailsEntity.Init();
                 _context.IndustryRecordedDetails.Add(industryRecordedDetailsEntity);
@@ -725,7 +729,7 @@ namespace JC.Core.Services.AppServices.Customer
                         ent.DetailAuditState = "金额未审核";
                         //当前修改人跟创建人为同一个
                         ent.Updater = filters.Updater;
-                        ent.UpdateTime = DateTime.Now;
+                        ent.UpdateTime = currentTime;
                         ent.EntryAuditStateRemarks = " ";
                         ent.EntryBusinessId = filters.EntryBusinessId;
                     }
@@ -740,12 +744,13 @@ namespace JC.Core.Services.AppServices.Customer
         /// <summary>
         /// 行业信息入账-删除
         /// </summary>
-        /// <param name=""></param>
+        /// <param name="id">id</param>
+        /// <param name="updater">更新人</param>
         /// <returns></returns>
         public async Task<bool> DeleteEntry(string id, string updater)
         {
             var boolFlag = false;
-
+            var updateTime = DateTime.Now;
             var IndustryCustomerAccountId = _context.IndustryCustomerMessage.FirstOrDefault(x => id == x.Id).IndustryCustomerAccountId;
 
             var entity = _context.IndustryCustomerMessage.Where(item => IndustryCustomerAccountId == item.IndustryCustomerAccountId && !item.IsDeleted).ToList();
@@ -753,7 +758,7 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 a.IsDeleted = true;
                 a.Updater = updater;
-                a.UpdateTime = DateTime.Now;
+                a.UpdateTime = updateTime;
             }
             boolFlag = await _context.SaveChangesAsync() > 0;
 
@@ -786,21 +791,21 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(queryIndustryCustomerAccountId) && !x.IsDeleted).ToList();
                 var queryIndustryRecordedDetails = _context.IndustryRecordedDetails.Where(x => x.IndustryCustomerAccountId.Equals(queryIndustryCustomerAccountId) && !x.IsDeleted).ToList();
-
+                var updateTime = DateTime.Now;
                 //修改数据库数据状态
                 foreach (var ent in queryIndustryCustomerMessage)
                 {
                     ent.EntryAuditState = "未入账";
                     //当前修改人跟创建人为同一个
                     ent.Updater = updater;
-                    ent.UpdateTime = DateTime.Now;
+                    ent.UpdateTime = updateTime;
                 }
-                foreach (var ent in queryIndustryRecordedDetails)
+                foreach (var industryRecordedDetails in queryIndustryRecordedDetails)
                 {
-                    ent.IsDeleted = true;
+                    industryRecordedDetails.IsDeleted = true;
                     //当前修改人跟创建人为同一个
-                    ent.Updater = updater;
-                    ent.UpdateTime = DateTime.Now;
+                    industryRecordedDetails.Updater = updater;
+                    industryRecordedDetails.UpdateTime = updateTime;
                 }
                 _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
                 _context.IndustryRecordedDetails.UpdateRange(queryIndustryRecordedDetails);

@@ -444,19 +444,27 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         public async Task<bool> BouncedExplainAsync(string entryAuditStateRemarks, string industryCustomerAccountId, string updater)
         {
-
             using (var transaction = _context.Database.BeginTransaction())
             {
-                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) && !x.IsDeleted).ToList();
+                var updateTime = DateTime.Now;
+                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId)).ToList();
+                var queryIndustryRecordedDetails = _context.IndustryRecordedDetails.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId)).ToList();
                 //修改行业客户信息表的车辆审核状态
                 foreach (var ent in queryIndustryCustomerMessage)
                 {
                     ent.Updater = updater;
-                    ent.UpdateTime = DateTime.Now;
+                    ent.UpdateTime = updateTime;
                     ent.EntryAuditState = "退回";
-                    ent.EntryAuditStateRemarks = updater + "在" + string.Format("{0:g}", DateTime.Now) + "退回该数据，理由：" + entryAuditStateRemarks;
+                    ent.EntryAuditStateRemarks = updater + "在" + string.Format("{0:g}", updateTime) + "退回该数据，理由：" + entryAuditStateRemarks;
+                }
+                foreach (var industryRecordedDetails in queryIndustryRecordedDetails)
+                {
+                    industryRecordedDetails.IsDeleted = true;
+                    industryRecordedDetails.Updater = updater;
+                    industryRecordedDetails.UpdateTime = updateTime;
                 }
                 _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
+                _context.IndustryRecordedDetails.UpdateRange(queryIndustryRecordedDetails);
                 transaction.Commit();
             }
 
