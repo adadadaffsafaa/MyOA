@@ -276,6 +276,14 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/PrivateTruckBatchFollow.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/Customer/PrivateTruckBatchFollow.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Customer/CustomerArchives.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",

@@ -1,5 +1,6 @@
 ﻿var followRight = $("#FollowRight").val();
 var historyRight = $("#HistoryRight").val();
+var batchFollowRight = $("#BatchFollowRight").val();
 
 $('#NextTimePayDateStart').datetimepicker({
     format: 'yyyy-mm-dd',
@@ -69,7 +70,10 @@ function followModel(id) {
 }
 
 $("#btnBatchFollow").click(function (e) {
-
+    if (batchFollowRight === "'False'") {
+        layer.msg("没有操作权限,需要请联系管理员！");
+        return false;
+    }
     var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
     if (batchEditDatas.Len > 0 && batchEditDatas.Data.length>0) {
         $.ajax({
@@ -86,7 +90,7 @@ $("#btnBatchFollow").click(function (e) {
                     type: 2,
                     content: ['/PrivateTruck/BatchFollow'],
                     closeBtn: 1,
-                    area: ['55%', '80%'],
+                    area: ['55%', '70%'],
                     success: function (dom) {
                         var iframe = $(dom[0]).find("iframe").eq(0).contents();
                         iframe.find("#BatchFollowCarNum").val(res.batchFollowCarNum);

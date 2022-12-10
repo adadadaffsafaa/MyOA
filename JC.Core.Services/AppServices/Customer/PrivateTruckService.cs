@@ -146,7 +146,6 @@ namespace JC.Core.Services.AppServices
                 BatchFollowCarNum = batchFollowCarNum.Remove(batchFollowCarNum.LastIndexOf(","), 1),
                 BatchFollowTerminalID = batchFollowTerminalID.Remove(batchFollowTerminalID.LastIndexOf(","), 1),
                 BatchFollowIdArrays = batchFollowIdArrays,
-
             };
 
             return ptfd;
@@ -311,13 +310,14 @@ namespace JC.Core.Services.AppServices
         public async Task<bool> StorageBatchFollowData(PrivateTruckFollowDto dto)
         {
             var boolFlag = false;
+            var currentTime = DateTime.Now;
             List<PrivateTruckChangeContentEntity> privateTruckChangeContentEntityList = new();
 
             using (var transaction = _context.Database.BeginTransaction())
             {
                 if (dto.FollowCondition != null)
                 {
-                    string modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " " + dto.FollowCondition + Environment.NewLine;
+                    string modifiedContent = currentTime.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " " + dto.FollowCondition + Environment.NewLine;
                    
                     foreach(var item in dto.BatchFollowIdArrays)
                     {
@@ -326,7 +326,7 @@ namespace JC.Core.Services.AppServices
                             Id = Guid.NewGuid().ToString("N"),
                             BasicInformationId = item,
                             Creator = dto.Updater,
-                            CreateDateTime = DateTime.Now,
+                            CreateDateTime = currentTime,
                             ModifiedContent = modifiedContent
                         };
                         privateTruckChangeContentEntityList.Add(privatetruckchangecontentEntity);
@@ -339,12 +339,11 @@ namespace JC.Core.Services.AppServices
                 {
                     foreach (var item in queryBasicInformationList)
                     {
-                        item.ContactMode = dto.ContactMode;
                         item.NextFollowTime = dto.NextFollowTime;
                         item.UseState = dto.UseState;
                         item.Updater = dto.Updater;
-                        item.UpdateTime = DateTime.Now;
-                        item.EndFollowTime = DateTime.Now;
+                        item.UpdateTime = currentTime;
+                        item.EndFollowTime = currentTime;
                         item.MoveCompany = dto.MoveCompany;
                     }
                     _context.BasicInformation.UpdateRange(queryBasicInformationList);

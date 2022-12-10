@@ -39,9 +39,10 @@ namespace JC.Core.Web.Controllers.Customer
             var userId = User.Identity.GetLoginUserId();
             var followRight = _userService.HasRightAsync(userId, "/PrivateTruck/Follow").Result;
             var historyRight = _userService.HasRightAsync(userId, "/PrivateTruck/History").Result;
-
+            var batchFollowRight = _userService.HasRightAsync(userId, "/PrivateTruck/BatchFollow").Result;
             @ViewBag.FollowRight = followRight;
             @ViewBag.HistoryRight = historyRight;
+            @ViewBag.BatchFollowRight = batchFollowRight;
 
             return View();
         }

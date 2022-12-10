@@ -26,7 +26,7 @@ namespace JC.Core.Models
         /// <summary>
         /// 批量跟进车牌号
         /// </summary>
-        [Display(Name = "批量跟进车牌号")]
+        [Display(Name = "跟进车牌号")]
         public string BatchFollowCarNum { get; set; }
 
         /// <summary>
@@ -38,7 +38,7 @@ namespace JC.Core.Models
         /// <summary>
         /// 批量跟进车载号
         /// </summary>
-        [Display(Name = "批量跟进车载号")]
+        [Display(Name = "跟进车载号")]
         public string BatchFollowTerminalID { get; set; }
 
         /// <summary>
