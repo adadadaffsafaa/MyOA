@@ -1425,7 +1425,10 @@ namespace JC.Core.Services.AppServices.Install
 
                     if (queryBasicInformation == null)
                     {
-                        InstallCKSIMInfoDto installCKSIMInfoDto = new();
+                        InstallCKSIMInfoDto installCKSIMInfoDto = new()
+                        {
+                            Costomerunit = entity.Costomerunit
+                        };
 
                         //本来只有安装单进入基础资料表
                         //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
@@ -1535,7 +1538,7 @@ namespace JC.Core.Services.AppServices.Install
         /// 新装结单--安装模式为移装、平移、安装、对接+新安装、对接的数据，添加到基础资料表
         /// </summary>
         /// <returns></returns>
-        public async Task AddDateToBasicInformation(string username, InstallEntity entity, CKSIMInfoEntity CKSIMInfo, InstallCKSIMInfoDto installCKSIMInfoDto )
+        public async Task AddDateToBasicInformation(string username, InstallEntity entity, CKSIMInfoEntity CKSIMInfo, InstallCKSIMInfoDto installCKSIMInfoDto)
         {
             var basicInformationEntity = await _context.BasicInformation.OrderByDescending(u => u.CreateDateTime).FirstOrDefaultAsync(u => !u.IsDeleted && u.CostomerUnit == entity.Costomerunit);
             
@@ -1585,7 +1588,7 @@ namespace JC.Core.Services.AppServices.Install
                     departmentName = departmentsEntity.Name;
             }
 
-            BasicInformationAddDto basicInformationAddDto = new BasicInformationAddDto
+            BasicInformationAddDto basicInformationAddDto = new()
             {
                 Id = installCKSIMInfoDto.BasicInformationId,
                 Creator = username,
@@ -1637,7 +1640,7 @@ namespace JC.Core.Services.AppServices.Install
             _context.BasicInformation.Add(basicInformation);
             if (basicInformation.IsOnAccount)
             {
-                InstallAccountAddDto installAccountAddDto = new InstallAccountAddDto
+                InstallAccountAddDto installAccountAddDto = new()
                 {
                     Id = installCKSIMInfoDto.InstallAccountId,
                     Creator = username,
