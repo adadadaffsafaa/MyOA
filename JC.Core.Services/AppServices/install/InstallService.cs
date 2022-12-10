@@ -316,6 +316,7 @@ namespace JC.Core.Services.AppServices.Install
             entity.CostomerName = dto.CostomerName;
             entity.ContactTel = dto.ContactTel;
             entity.VehicleOwnerTel = dto.VehicleOwnerTel;
+            entity.VehicleContact = dto.VehicleOwnerTel;
             entity.Costomerunit = dto.Costomerunit;
             entity.InstallArea = dto.InstallArea;
             entity.xJAreaName = dto.xJAreaName;
@@ -341,7 +342,6 @@ namespace JC.Core.Services.AppServices.Install
             entity.SubjectionMotorcade = dto.SubjectionMotorcade;
             entity.PlanInstalledQuantity = dto.PlanInstalledQuantity;
             entity.PlatformRequirement = dto.PlatformRequirement;
-            entity.VehicleContact = dto.VehicleContact;
             entity.ServiceFee = dto.ServiceFee;//服务费
             entity.ServiceFeeUnit = dto.ServiceFeeUnit;//服务费单位
             entity.PaymentMode = dto.PaymentMode;//缴费方式

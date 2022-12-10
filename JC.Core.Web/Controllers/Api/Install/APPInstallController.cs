@@ -5331,6 +5331,7 @@ namespace JC.Core.Web.Controllers.Api
                 NewAccount = dto.newaccount,
                 JoinAccount = dto.joinaccount,
                 VehicleContact = dto.vehiclecontact,
+                VehicleOwnerTel = dto.vehiclecontact,
                 JoinPlatform = dto.joinplatform,
                 SubjectionMotorcade = dto.subjectionmotorcade,
                 FrameNumber = dto.framenumber,
@@ -5459,6 +5460,7 @@ namespace JC.Core.Web.Controllers.Api
             entity.NewAccount = dto.newaccount;
             entity.JoinAccount = dto.joinaccount;
             entity.VehicleContact = dto.vehiclecontact;
+            entity.VehicleOwnerTel = dto.vehiclecontact;
             entity.JoinPlatform = dto.joinplatform;
             entity.SubjectionMotorcade = dto.subjectionmotorcade;
             entity.FrameNumber = dto.framenumber;
