@@ -105,6 +105,11 @@ namespace JC.Core.Models.Filters.Customer
         public string Remarks { get; set; }
 
         /// <summary>
+        /// 批量编辑所选车辆
+        /// </summary>
+        public string BatchRemarks { get; set; }
+
+        /// <summary>
         /// 车队名
         /// </summary>
         public string MotorCade { get; set; }

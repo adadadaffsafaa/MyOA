@@ -326,20 +326,21 @@ var com = {
                 idArray[k] = idArray[k].replace(/(\s*$)/g, "");
             }
             //批量编辑的备注
-            var Remarks = "";
+            var  batchRemarks = "";
             //批量编辑的车辆数
             var sum = 0;
             //批量编辑选择车辆的车牌号字符串
-            var CarNum = "";
+            var carNum = "";
             arrayIndustryCarRecorded.forEach(function (item) {
                 for (var j = 0; j < idArray.length; j++) {
                     if (idArray[j] == item.Id) {
-                        CarNum = item.CarNum + CarNum;
+                        carNum = item.CarNum +","+ carNum;
                         sum += 1;
                     }
                 }
             })
-            Remarks = "此次批量操作了" + sum + "辆车；【" + CarNum + "】";
+            carNum = carNum.substring(0, carNum.lastIndexOf(','));
+            batchRemarks = "此次批量操作了" + sum + "辆车：【" + carNum + "】";
             layer.open({
                 title: "批量编辑",
                 type: 2,
@@ -347,7 +348,7 @@ var com = {
                 content: ['/IndustryCustomerRecorded/AllEditPage'],
                 success: function (dom) {
                     var a = $(dom[0]).find("iframe").eq(0).contents();
-                    a.find("#Remarks").val(Remarks);
+                    a.find("#BatchRemarks").val(batchRemarks);
                 },
                 btn: ['保存', '返回'],
                 yes: function (index) {
@@ -361,6 +362,7 @@ var com = {
                     obj.ServiceFee = res["ServiceFee"];
                     obj.InstallFee = res["InstallFee"];
                     obj.Money = res["Money"];
+                    obj.Remarks = res["Remarks"];
 
                     //最后关闭弹出层
                     layer.close(index);
@@ -394,6 +396,9 @@ var com = {
                                     }
                                     if (obj.Money != 0 && obj.Money != "") {
                                         item.Money = obj.Money;
+                                    }
+                                    if (obj.Remarks != "") {
+                                        item.Remarks = obj.Remarks;
                                     }
                                 }
                             }
