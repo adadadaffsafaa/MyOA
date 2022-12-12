@@ -438,6 +438,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/PrivateTruckBatchFollow.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/PrivateTruckBatchFollow.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",
