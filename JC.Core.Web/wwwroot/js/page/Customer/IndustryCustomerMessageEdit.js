@@ -386,7 +386,7 @@ var com = {
         layer.open({
             title: "修改",
             type: 2,
-            area: ['70%', '80%'],
+            area: ['70%', '75%'],
             content: ['/IndustryCustomerMessage/EditPage?Id=' + id + '&CarNum=' + CarNum + '&TerminalID=' + TerminalID+ '&MotorCade=' + MotorCade + '&Month=' + Month + '&ServiceBeginTime=' + ServiceBeginTime + '&ServiceEndTime=' + ServiceEndTime + '&ServiceFee=' + ServiceFee + '&InstallFee=' + InstallFee + '&Money=' + Money + '&Remarks=' + Remarks],
             btn: ['保存', '返回'],
             yes: function (index) {
@@ -457,18 +457,19 @@ var com = {
             }
             var Remarks = "";
             var sum = 0;
-            var CarNum = "";
+            var carNum = "";
             //获取本地的数组
             arrayIndustryCarMessage = JSON.parse(localStorage.getItem("arrayIndustryCarMessage"));
             arrayIndustryCarMessage.forEach(function (item) {
                 for (var j = 0; j < idArray.length; j++) {
                     if (idArray[j] == item.Id) {
-                        CarNum = item.CarNum + CarNum;
+                        carNum = item.CarNum+"," + carNum;
                         sum += 1;
                     }
                 }
             })
-            Remarks = "此次批量操作了" + sum + "辆车；【" + CarNum + "】";
+            carNum = carNum.substring(0, carNum.lastIndexOf(','));
+            Remarks = "此次批量操作了" + sum + "辆车；【" + carNum + "】";
             layer.open({
                 title: "批量编辑",
                 type: 2,

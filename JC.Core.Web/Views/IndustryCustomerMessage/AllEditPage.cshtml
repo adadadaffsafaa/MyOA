@@ -17,14 +17,14 @@
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content" style="width:98%">
-            <div class="row" style="margin-top: 40px">
+            <div class="row" style="margin-top: 30px">
                 <div class="form-group" style="margin-left: 50px">
-                    <label class="col-sm-2 control-label">车队名<span class="red">*</span>:</label>
+                    <label class="col-sm-2 control-label">车队名 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.MotorCade, new { @class = "form-control ", placeholder = "车队名" })
                         @Html.ValidationMessageFor(m => m.MotorCade)
                     </div>
-                    <label class="col-sm-2 control-label">月份<span class="red">*</span>:</label>
+                    <label class="col-sm-2 control-label">月份 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.Month, new { @class = "form-control ", placeholder = "月份" })
                         @Html.ValidationMessageFor(m => m.Month)
@@ -34,12 +34,12 @@
 
             <div class="row" style="margin-top: 40px">
                 <div class="form-group" style="margin-left: 50px">
-                    <label class="col-sm-2 control-label">服务起始时间<span class="red">*</span>:</label>
+                    <label class="col-sm-2 control-label">服务起始时间 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.ServiceBeginTime, new { @class = "form-control", placeholder = "服务起始时间" })
                         @Html.ValidationMessageFor(m => m.ServiceBeginTime)
                     </div>
-                    <label class="col-sm-2 control-label">服务截至时间<span class="red">*</span>:</label>
+                    <label class="col-sm-2 control-label">服务截至时间 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.ServiceEndTime, new { @class = "form-control ", placeholder = "服务截至时间" })
                         @Html.ValidationMessageFor(m => m.ServiceEndTime)
@@ -48,12 +48,12 @@
             </div>
             <div class="row" style="margin-top: 40px">
                 <div class="form-group" style="margin-left: 50px">
-                    <label class="col-sm-2 control-label">服务费/年<span class="red">*</span>:</label>
+                    <label class="col-sm-2 control-label">服务费/年 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.ServiceFee, new { @class = "form-control", placeholder = "服务费/年" })
                         @Html.ValidationMessageFor(m => m.ServiceFee)
                     </div>
-                    <label class="col-sm-2 control-label">设备费/年<span class="red">*</span>:</label>
+                    <label class="col-sm-2 control-label">设备费/年 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.InstallFee, new { @class = "form-control", placeholder = "设备费/年" })
                         @Html.ValidationMessageFor(m => m.InstallFee)
@@ -62,7 +62,7 @@
             </div>
             <div class="row" style="margin-top: 40px">
                 <div class="form-group" style="margin-left: 50px">
-                    <label class="col-sm-2 control-label">金额<span class="red">*</span>:</label>
+                    <label class="col-sm-2 control-label">金额 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.Money, new { @class = "form-control", placeholder = "金额" })
                         @Html.ValidationMessageFor(m => m.Money)
@@ -71,7 +71,7 @@
             </div>
             <div class="row" style="margin-top: 40px">
                 <div class="form-group" style="margin-left: 50px">
-                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Remarks)</label>
+                    <label class="col-sm-2 control-label">所选车辆信息 :</label>
                     <div class="col-sm-10">
                         @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "备注", rows = "7", disabled = "disabled" })
                         @Html.ValidationMessageFor(m => m.Remarks)
