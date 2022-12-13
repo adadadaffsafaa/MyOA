@@ -10,9 +10,9 @@ namespace JC.Core.Models.Filters.Customer
         public string Id { get; set; }
 
         /// <summary>
-        /// 所选车辆主键id字符串
+        /// 所选车辆主键id数组
         /// </summary>
-        public string SelectedIdArray { get; set; }
+        public string[] SelectedIdArray { get; set; }
 
         /// <summary>
         /// 批量主键id字符串

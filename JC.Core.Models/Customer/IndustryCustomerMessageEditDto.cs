@@ -26,7 +26,7 @@ namespace JC.Core.Models.Customer
         /// 所选车辆主键数组
         /// </summary>
         [Display(Name = "所选车辆主键数组")]
-        public String SelectedIdArray { get; set; }
+        public String[] SelectedIdArray { get; set; }
 
         /// <summary>
         /// 客户名称

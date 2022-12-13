@@ -40,7 +40,7 @@ namespace JC.Core.Interfaces.Customer
         /// <param name="costomerUnit">客户全称</param>
         /// <param name="feeType">回款类型</param>
         /// <returns></returns>
-        Task<IndustryCustomerMessageAllCarFiledDto> FindSelectedCar(string ids, string costomerUnit, string feeType);
+        Task<IndustryCustomerMessageAllCarFiledDto> FindSelectedCar(string[] ids, string costomerUnit, string feeType);
 
         /// <summary>
         /// 查看编辑车辆信息

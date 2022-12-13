@@ -361,11 +361,9 @@ namespace JC.Core.Services.AppServices.Customer
         /// <param name="costomerUnit">客户全称</param>
         /// <param name="feeType">回款类型</param>
         /// <returns></returns>
-        public async Task<IndustryCustomerMessageAllCarFiledDto> FindSelectedCar(string ids, string costomerUnit, string feeType)
+        public async Task<IndustryCustomerMessageAllCarFiledDto> FindSelectedCar(string[] ids, string costomerUnit, string feeType)
         {
-            //将json字符串转化成数组
-            var IdArray = JsonConvert.DeserializeObject<List<String>>(ids);
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(costomerUnit) && IdArray.Contains(x.Id) && x.CarType == "行业车" && !x.IsDeleted);
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(costomerUnit) && ids.Contains(x.Id) && x.CarType == "行业车" && !x.IsDeleted);
             var queryCustomerArchives = _context.CustomerArchives.Where(x => !x.IsDeleted);
 
             //查询每个客户下的车辆数
@@ -448,9 +446,7 @@ namespace JC.Core.Services.AppServices.Customer
             var queryCustomerArchives = _context.CustomerArchives.Where(x => x.CustomerUnit == filters.CostomerUnit && !x.IsDeleted);
             if (filters.SelectedIdArray != null)
             {
-                //将json字符串转化成数组
-                var SelectedIdArray = JsonConvert.DeserializeObject<List<String>>(filters.SelectedIdArray);
-                queryBasicInformation = queryBasicInformation.Where(x => SelectedIdArray.Contains(x.Id));
+                queryBasicInformation = queryBasicInformation.Where(x => filters.SelectedIdArray.Contains(x.Id));
             }
 
             //基础资料表与分组数据联查，给基础资料数据赋值上车辆数
@@ -589,9 +585,7 @@ namespace JC.Core.Services.AppServices.Customer
             var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit == filters.CostomerUnit && !x.IsDeleted);
             if (filters.SelectedIdArray != null)
             {
-                //将json字符串转化成数组
-                var SelectedIdArray = JsonConvert.DeserializeObject<List<String>>(filters.SelectedIdArray);
-                queryBasicInformation = queryBasicInformation.Where(x => SelectedIdArray.Contains(x.Id));
+                queryBasicInformation = queryBasicInformation.Where(x => filters.SelectedIdArray.Contains(x.Id));
             }
             var query = queryBasicInformation.Select(x => new IndustryCustomerMessageEditDto
             {

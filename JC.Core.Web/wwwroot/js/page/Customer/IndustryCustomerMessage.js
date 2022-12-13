@@ -94,7 +94,7 @@ function allCarFiled() {
 function selectedCarFiled() {
     var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
     var costomerUnit = $("#CostomerUnit").val();
-    var idsArray = JSON.stringify(batchEditDatas.Data);
+    var idsArray = batchEditDatas.Data;
     var feeType = $("#FeeType").val();
     if (batchEditDatas.Len > 0 && idsArray.length > 0) {
         $.ajax({

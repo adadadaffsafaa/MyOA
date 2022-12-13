@@ -241,7 +241,7 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("查看所选车辆生成付款申请信息")]
-        public async Task<IActionResult> GetSelectedCarFiled(string ids, string costomerUnit, string feeType)
+        public async Task<IActionResult> GetSelectedCarFiled(string[] ids, string costomerUnit, string feeType)
         {
             var result = await _industryCustomerMessageService.FindSelectedCar(ids, costomerUnit, feeType).ConfigureAwait(false);
             result.BusinessContacts = User.Identity.GetLoginUserName();

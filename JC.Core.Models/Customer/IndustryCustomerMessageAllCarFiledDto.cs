@@ -17,10 +17,10 @@ namespace JC.Core.Models.Customer
         public string Id { get; set; }
 
         /// <summary>
-        /// 所选车辆主键字符串
+        /// 所选车辆主键数组
         /// </summary>
         [Display(Name = "主键数组")]
-        public string SelectedIdArray { get; set; }
+        public string[] SelectedIdArray { get; set; }
 
 
         /// <summary>
