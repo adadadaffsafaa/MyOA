@@ -8,20 +8,28 @@ namespace JC.Core.Interfaces.Api.Cost
     public interface ICostService
     {
         /// <summary>
-        /// 获取选定月份近三月的安装未回款
+        /// 获取选定月份近三月的安装未回款车辆数
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<decimal> GetLastThreeMonthsInstallUnCollectedAsync(string dateStr, string[] belongingBusinessIdArray);
+        Task<int> GetLastThreeMonthsInstallUnCollectedCarCountAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
-        /// 获取选定月份近三月的安装未回款车辆总数
+        /// 获取选定月份近三月的安装未回款总金额
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<int> GetCarNumberWithinThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray);
+        Task<decimal> GetLastThreeMonthsInstallUnCollectedAmountAsync(string dateStr, string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取选定月份超三月的安装未回款车辆数
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<int> GetMoreThanThreeMonthsInstallUnCollectedCarCountAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 获取选定月份超三月的安装未回款总金额
@@ -29,61 +37,53 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<decimal> GetMoreThanThreeMonthsInstallUnCollectedAsync(string dateStr, string[] belongingBusinessIdArray);
+        Task<decimal> GetMoreThanThreeMonthsInstallUnCollectedAmountAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
-        /// 获取选定月份超三月的安装未回款车辆总数
+        /// 获取选定月份服务费到期客户数
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<int> GetCarNumberThreeMonthsAgoAsync(string dateStr, string[] belongingBusinessIdArray);
+        Task<int> GetThisMonthCustomerCountAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
-        /// 获取选定月份该月到期服务费的总金额
+        /// 获取选定月份服务费到期总金额
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<decimal> GetTotalServiceFreeCurrentMothsAsync(string dateStr, string[] belongingBusinessIdArray);
+        Task<decimal> GetThisMonthServiceFeeAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
-        /// 获取选定月份该月服务费到期的客户总数
+        /// 获取选定月份近三月内服务费到期客户数
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<int> GetCustomerNumberThisMonthAsync(string dateStr, string[] belongingBusinessIdArray);
+        Task<int> GetLastThreeMonthsCustomerCountAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
-        /// 获取选定日期服务费差三个月到期的总金额
+        /// 获取选定月份近三月内到期服务费总额
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<decimal> GetTotalServiceFeeAfterThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray);
+        Task<decimal> GetLastThreeMonthsServiceFeeAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
-        /// 获取选定日期服务费差三个月到期的总客户数
-        /// </summary>
-        /// <param name="dateStr">日期字符串</param>
-        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <returns></returns>
-        Task<int> GetCustomerNumberAfterThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray);
-
-        /// <summary>
-        /// 获取选定月份服务费超期未缴费的总金额
+        /// 获取当前服务费已到期的客户数
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<decimal> GetTotalServiceFeeExpireAsync(string[] belongingBusinessIdArray);
+        Task<int> GetExpireCustomerCountAsync(string[] belongingBusinessIdArray);
 
         /// <summary>
-        /// 获取选定月份服务费超期未缴费的客户数
+        /// 获取当前服务费已到期的总金额
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<int> GetExpireCustomerNumberAsync(string[] belongingBusinessIdArray);
+        Task<decimal> GetExpireServiceFeeAsync(string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 获取登录用户所属小组名下该月的回款总金额
@@ -91,17 +91,44 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<decimal> GetPaymentCollectedAsync(string dateStr, string[] belongingBusinessIdArray);
+        Task<decimal> GetCollectionAmountAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
-        /// 获取登录用户所属小组，各业务员名下的服务费到期与安装费未回款数量
+        /// 获取登录用户所属小组，各业务员名下的服务费到期客户数和安装未回款车辆数
         /// </summary>
-        /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<List<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取该业务员所有的服务费超期数据
+        /// </summary>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<List<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray);
+        Task<PagedResult<AppCarCostInformationDto>> GetExpireServiceFeeDataByBelongingBusinessIdAsync(string belongingBusinessId, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 获取该业务员所有的安装费超期数据
+        /// </summary>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<AppCarCostInformationDto>> GetExpireInstallFeeDataByBelongingBusinessIdAsync(string belongingBusinessId, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 获取该业务员所属小组成员的车辆信息
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="costType">费用类型</param>
+        /// <param name="dateType">时间类型（近三月、超三月、本月、已到期）</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<AppCarCostInformationDto>> GetCarInformationListAsync(string dateStr, string[] belongingBusinessIdArray, string costType, string dateType, string carNum, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取该业务员名下该月的服务费超期或安装未回款车辆信息
@@ -123,37 +150,36 @@ namespace JC.Core.Interfaces.Api.Cost
         Task<AppCarCostInformationDto> GetCarInformationAsync(string costType, string id);
 
         /// <summary>
-        /// 获取该业务员名下该月的服务费超期或安装未回款车辆信息，根据客户显示
+        /// 获取该业务员小组的服务费车辆信息，按客户分类显示
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="costType">费用类型</param>
+        /// <param name="dateType">时间类型（本月、近三月、已到期）</param>
         /// <param name="costomerUnit">客户单位</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<AppCarCostInformationDto>> GetCarInformationWithinThisMonthByCustomerUnitAsync(string dateStr, string[] belongingBusinessIdArray, string costType, string costomerUnit, int pageIndex, int pageSize);
-
-        /// <summary>
-        /// 获取该客户名下所有车辆明细
-        /// </summary>
-        /// <param name="costType">费用类型</param>
-        /// <param name="costomerUnit">客户单位</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
-        /// <returns></returns>
-        Task<PagedResult<AppCarCostInformationDto>> GetCarInformationWithinThisCustomerUnitAsync(string costType, string costomerUnit, int pageIndex, int pageSize);
+        Task<PagedResult<AppCarCostInformationDto>> GetServiceFeeBasicInformationByCustomerUnitAsync(string dateStr, string[] belongingBusinessIdArray, string dateType, string costomerUnit, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取该客户名下超期车辆明细
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
-        /// <param name="costType">费用类型</param>
+        /// <param name="costomerUnit">客户单位</param>
+        /// <param name="dateType">时间类型（本月、近三月、已到期）</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInformationByCustomerUnitAsync(string dateStr, string costomerUnit, string dateType, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 获取该客户名下所有车辆明细
+        /// </summary>
         /// <param name="costomerUnit">客户单位</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInformationWithinThisCustomerAsync(string dateStr, string costType, string costomerUnit, int pageIndex, int pageSize);
+        Task<PagedResult<AppCarCostInformationDto>> GetCarInformationByCustomerUnitAsync(string costomerUnit, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取近三月安装未回款车辆信息

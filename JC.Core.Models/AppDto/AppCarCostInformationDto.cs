@@ -1,13 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace JC.Core.Models
 {
-    /// <summary>
+	/// <summary>
 	/// 费用接口Dto
 	/// </summary>
-    public class AppCarCostInformationDto
+	public class AppCarCostInformationDto
 	{
 		/// <summary>
 		/// ID
@@ -105,10 +103,16 @@ namespace JC.Core.Models
 		[Display(Name = "第一签约时间")]
 		public string FirstSigningTime { get; set; }
 
-		/// <summary>
-		/// 服务费
-		/// </summary>
-		[Display(Name = "服务费")]
+        /// <summary>
+        /// 费用类型
+        /// </summary>
+        [Display(Name = "费用类型")]
+        public string CostType { get; set; }
+
+        /// <summary>
+        /// 服务费
+        /// </summary>
+        [Display(Name = "服务费")]
 		public string ServiceFee { get; set; }
 
 		/// <summary>
@@ -154,15 +158,15 @@ namespace JC.Core.Models
 		public string CarCount { get; set; }
 
 		/// <summary>
-		/// 服务费超期车辆数
+		/// 服务费超期客户数
 		/// </summary>
-		[Display(Name = "服务费车辆数")]
-		public string ExpireServiceFeeCarCount { get; set; }
+		[Display(Name = "服务费超期客户数")]
+		public string ServiceFeeExpireCostomerUnitCount { get; set; }
 
 		/// <summary>
 		/// 新装未回款车辆数
 		/// </summary>
-		[Display(Name = "车辆数")]
-		public string ExpireInstallFeeCarCount { get; set; }
+		[Display(Name = "新装未回款车辆数")]
+		public string InstallFeeExpireCarCount { get; set; }
 	}
 }

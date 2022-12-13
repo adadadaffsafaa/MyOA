@@ -6,6 +6,11 @@
     public class ApiFilters : BaseFilter
     {
         /// <summary>
+        /// 所属业务员Id
+        /// </summary>
+        public string BelongingBusinessId { get; set; }
+
+        /// <summary>
         /// 所属业务员Ids
         /// </summary>
         public string[] BelongingBusinessIdArray { get; set; }
@@ -19,6 +24,11 @@
         /// 费用类型（安装费或服务费）
         /// </summary>
         public string CostType { get; set; }
+
+        /// <summary>
+        /// 时间类型（近三月、超三月、本月、已到期）
+        /// </summary>
+        public string DateType { get; set; }
 
         /// <summary>
         /// 主键

@@ -5,6 +5,7 @@ using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Api.Cost;
 using JC.Core.Models;
 using Microsoft.EntityFrameworkCore;
+using NPOI.OpenXmlFormats.Wordprocessing;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,73 +23,64 @@ namespace JC.Core.Services.AppServices.Api.Cost
         }
 
         /// <summary>
-        /// 获取选定月份近三月的安装未回款总金额
-        /// </summary>
-        /// <param name="dateStr">日期字符串</param>
-        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <returns></returns>
-        public async Task<decimal> GetLastThreeMonthsInstallUnCollectedAsync(string dateStr, string[] belongingBusinessIdArray)
-        {
-            decimal? totalInsatllFeeWithinThreeMonths = 0;//近三月未安装未回款总金额
-
-            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                var dateTime = DateTime.Parse(dateStr);
-
-                var endDate = dateTime.AddMonths(-3);
-
-                var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate < dateTime && x.InstallDate >= endDate && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
-
-                totalInsatllFeeWithinThreeMonths = installAccountList.Sum(x => x.NotReceivedAmount);
-            }
-
-            return totalInsatllFeeWithinThreeMonths == null ? 0 : (decimal)totalInsatllFeeWithinThreeMonths;
-        }
-
-        /// <summary>
         /// 获取选定月份近三月的安装未回款车辆数
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<int> GetCarNumberWithinThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<int> GetLastThreeMonthsInstallUnCollectedCarCountAsync(string dateStr, string[] belongingBusinessIdArray)
         {
-            int carNumberWithinThreeMonths = 0; //近三月未回安装费的车辆数
+            int count = 0; //近三月未回安装费的车辆数
 
-            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                var dateTime = DateTime.Parse(dateStr);
+            List<InstallAccountEntity> installAccountList = new();
 
-                var endDate = dateTime.AddMonths(-3);
+            installAccountList = await GetLastThreeMonthsInstallAccountListAsync(dateStr, belongingBusinessIdArray, installAccountList);
 
-                var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate < dateTime && x.InstallDate >= endDate && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+            if (installAccountList.Count > 0)
+                count = installAccountList.Count;
 
-                carNumberWithinThreeMonths = installAccountList.Count;
-            }
-
-            return carNumberWithinThreeMonths;
+            return count;
         }
 
         /// <summary>
-        /// 选定月份超过三月的安装未回款总金额
+        /// 获取选定月份近三月的安装未回款总金额
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<decimal> GetMoreThanThreeMonthsInstallUnCollectedAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<decimal> GetLastThreeMonthsInstallUnCollectedAmountAsync(string dateStr, string[] belongingBusinessIdArray)
         {
-            decimal? totalInsatllFeeThreeMonthsAgo = 0;//超过三月的安装未回款总额
+            decimal? amount = 0;//近三月未安装未回款总金额
 
+            List<InstallAccountEntity> installAccountList = new();
+
+            installAccountList = await GetLastThreeMonthsInstallAccountListAsync(dateStr, belongingBusinessIdArray, installAccountList);
+
+            if (installAccountList.Count > 0)
+                amount = installAccountList.Sum(x => x.NotReceivedAmount);
+
+            return amount == null ? 0 : (decimal)amount;
+        }
+
+        /// <summary>
+        /// 获取选定月份近三月的安装未回款数据
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="installAccountList">初始化新装挂账列表</param>
+        /// <returns></returns>
+        private async Task<List<InstallAccountEntity>> GetLastThreeMonthsInstallAccountListAsync(string dateStr, string[] belongingBusinessIdArray, List<InstallAccountEntity> installAccountList)
+        {
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                var dateTime = DateTime.Parse(dateStr).AddMonths(-3);
+                var endDate = DateTime.Parse(dateStr);
 
-                var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate < dateTime && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                var startDate = endDate.AddMonths(-3);
 
-                totalInsatllFeeThreeMonthsAgo = installAccountList.Sum(x => x.NotReceivedAmount);
+                installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.InstallDate >= startDate && x.InstallDate < endDate).ToListAsync();
             }
 
-            return totalInsatllFeeThreeMonthsAgo == null ? 0 : (decimal)totalInsatllFeeThreeMonthsAgo;
+            return installAccountList;
         }
 
         /// <summary>
@@ -97,158 +89,235 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<int> GetCarNumberThreeMonthsAgoAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<int> GetMoreThanThreeMonthsInstallUnCollectedCarCountAsync(string dateStr, string[] belongingBusinessIdArray)
         {
-            int carNumberThreeMonthsAgo = 0; //超三月未回安转费的车辆数
+            int count = 0; //超三月未回安转费的车辆数
 
+            List<InstallAccountEntity> installAccountList = new();
+
+            installAccountList = await GetMoreThanThreeMonthsInstallAccountListAsync(dateStr, belongingBusinessIdArray, installAccountList);
+
+            if (installAccountList.Count > 0)
+                count = installAccountList.Count;
+
+            return count;
+        }
+
+        /// <summary>
+        /// 选定月份超过三月的安装未回款总金额
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        public async Task<decimal> GetMoreThanThreeMonthsInstallUnCollectedAmountAsync(string dateStr, string[] belongingBusinessIdArray)
+        {
+            decimal? amount = 0;//超过三月的安装未回款总额
+
+            List<InstallAccountEntity> installAccountList = new();
+
+            installAccountList = await GetMoreThanThreeMonthsInstallAccountListAsync(dateStr, belongingBusinessIdArray, installAccountList);
+
+            if (installAccountList.Count > 0)
+                amount = installAccountList.Sum(x => x.NotReceivedAmount);
+
+            return amount == null ? 0 : (decimal)amount;
+        }
+
+        /// <summary>
+        /// 获取选定月份超三月的安装未回款数据
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="installAccountList">初始化新装挂账列表</param>
+        /// <returns></returns>
+        private async Task<List<InstallAccountEntity>> GetMoreThanThreeMonthsInstallAccountListAsync(string dateStr, string[] belongingBusinessIdArray, List<InstallAccountEntity> installAccountList)
+        {
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 var dateTime = DateTime.Parse(dateStr).AddMonths(-3);
 
-                var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate < dateTime && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
-
-                carNumberThreeMonthsAgo = installAccountList.Count;
+                installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.InstallDate < dateTime).ToListAsync();
             }
 
-            return carNumberThreeMonthsAgo;
+            return installAccountList;
         }
 
         /// <summary>
-        /// 获取选定月份该月到期服务费的总金额
+        /// 获取选定月份服务费到期客户数
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<decimal> GetTotalServiceFreeCurrentMothsAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<int> GetThisMonthCustomerCountAsync(string dateStr, string[] belongingBusinessIdArray)
         {
-            decimal? totalServiceFreeCurrentMoths = 0; //本月到期服务费总金额
+            int count = 0; //该月到期的客户数
 
-            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                var dateTime = DateTime.Parse(dateStr);
+            List<BasicInformationEntity> basicInformationList = new();
 
-                var nextMonth = dateTime.AddMonths(1);
+            basicInformationList = await GetThisMonthBasicInformationListAsync(dateStr, belongingBusinessIdArray, basicInformationList);
 
-                var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && dateTime <= x.NextTimePayDate && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+            if (basicInformationList.Count > 0)
+                count = basicInformationList.GroupBy(x => x.CostomerUnit).Count();
 
-                totalServiceFreeCurrentMoths = basicInformationList.Sum(x => x.InstallFee);
-            }
-
-            return totalServiceFreeCurrentMoths == null ? 0 : (decimal)totalServiceFreeCurrentMoths;
+            return count;
         }
 
         /// <summary>
-        /// 获取选定月份该月到期的客户总数
+        /// 获取选定月份服务费到期总金额
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<int> GetCustomerNumberThisMonthAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<decimal> GetThisMonthServiceFeeAsync(string dateStr, string[] belongingBusinessIdArray)
         {
-            int customerNumberThisMonth = 0; //该月到期的客户数
+            decimal? amount = 0; //本月到期服务费总金额
 
-            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                var dateTime = DateTime.Parse(dateStr);
+            List<BasicInformationEntity> basicInformationList = new();
 
-                var nextMonth = dateTime.AddMonths(1);
+            basicInformationList = await GetThisMonthBasicInformationListAsync(dateStr, belongingBusinessIdArray, basicInformationList);
 
-                var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && dateTime <= x.NextTimePayDate && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+            if (basicInformationList.Count > 0)
+                amount = basicInformationList.Sum(x => x.ServiceFee);
 
-                customerNumberThisMonth = basicInformationList.GroupBy(x => x.CostomerUnit).Count();
-            }
-
-            return customerNumberThisMonth;
+            return amount == null ? 0 : (decimal)amount;
         }
 
         /// <summary>
-        /// 获取选定日期服务费差三个月到期的总金额
+        /// 获取选定月份基础资料数据
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="basicInformationList">初始化基础信息列表</param>
+        /// <returns></returns>
+        private async Task<List<BasicInformationEntity>> GetThisMonthBasicInformationListAsync(string dateStr, string[] belongingBusinessIdArray, List<BasicInformationEntity> basicInformationList)
+        {
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                var startDate = DateTime.Parse(dateStr);
+
+                var endDate = startDate.AddMonths(1);
+
+                basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate).ToListAsync();
+            }
+
+            return basicInformationList;
+        }
+
+        /// <summary>
+        /// 获取选定月份近三月内服务费到期客户数
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<decimal> GetTotalServiceFeeAfterThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<int> GetLastThreeMonthsCustomerCountAsync(string dateStr, string[] belongingBusinessIdArray)
         {
-            decimal? totalServiceFreeAfterThreeMonths = 0; //三月内到期的应收服务费总数
+            int count = 0; //拥有差三月服务费到期车辆的客户数
 
-            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                var dateTime = DateTime.Parse(dateStr).AddMonths(1);
+            List<BasicInformationEntity> basicInformationList = new();
 
-                var afterThreeMonthsDate = dateTime.AddMonths(3);
+            basicInformationList = await GetLastThreeMonthsBasicInformationListAsync(dateStr, belongingBusinessIdArray, basicInformationList);
 
-                var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < afterThreeMonthsDate && x.NextTimePayDate >= dateTime && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+            if (basicInformationList.Count > 0)
+                count = basicInformationList.GroupBy(x => x.CostomerUnit).Count();
 
-                totalServiceFreeAfterThreeMonths = basicInformationList.Sum(x => x.InstallFee);
-            }
-
-            return totalServiceFreeAfterThreeMonths == null ? 0 : (decimal)totalServiceFreeAfterThreeMonths;
+            return count;
         }
 
         /// <summary>
-        /// 获取选定日期服务费差三个月到期的总客户数
+        /// 获取选定月份近三月内到期服务费总额
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<int> GetCustomerNumberAfterThreeMonthsAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<decimal> GetLastThreeMonthsServiceFeeAsync(string dateStr, string[] belongingBusinessIdArray)
         {
-            int carNumberThreeMonthsAgo = 0; //拥有差三月服务费到期车辆的客户数
+            decimal? amount = 0; //三月内到期的应收服务费总数
 
-            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                var dateTime = DateTime.Parse(dateStr).AddMonths(1);
+            List<BasicInformationEntity> basicInformationList = new();
 
-                var afterThreeMonthsDate = dateTime.AddMonths(3);
+            basicInformationList = await GetLastThreeMonthsBasicInformationListAsync(dateStr, belongingBusinessIdArray, basicInformationList);
 
-                var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < afterThreeMonthsDate && x.NextTimePayDate >= dateTime && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+            if (basicInformationList.Count > 0)
+                amount = basicInformationList.Sum(x => x.ServiceFee);
 
-                carNumberThreeMonthsAgo = basicInformationList.GroupBy(x => x.CostomerUnit).Count();
-            }
-
-            return carNumberThreeMonthsAgo;
+            return amount == null ? 0 : (decimal)amount;
         }
 
         /// <summary>
-        /// 获取服务费超期未缴费的总金额
+        /// 获取选定月份近三月内基础资料数据
         /// </summary>
+        /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="basicInformationList">初始化基础信息列表</param>
         /// <returns></returns>
-        public async Task<decimal> GetTotalServiceFeeExpireAsync(string[] belongingBusinessIdArray)
+        private async Task<List<BasicInformationEntity>> GetLastThreeMonthsBasicInformationListAsync(string dateStr, string[] belongingBusinessIdArray, List<BasicInformationEntity> basicInformationList)
         {
-            decimal? totalServiceFeeExpire = 0; //服务费超期总金额
-
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                var dateTimeStr = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
+                var startDate = DateTime.Parse(dateStr);
 
-                var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < dateTimeStr && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                var endDate = startDate.AddMonths(3);
 
-                totalServiceFeeExpire = basicInformationList.Sum(x => x.InstallFee);
+                basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate).ToListAsync();
             }
 
-            return totalServiceFeeExpire == null ? 0 : (decimal)totalServiceFeeExpire;
+            return basicInformationList;
         }
 
         /// <summary>
-        /// 获取服务费超期未缴费的客户数
+        /// 获取当前服务费已到期的客户数
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<int> GetExpireCustomerNumberAsync(string[] belongingBusinessIdArray)
+        public async Task<int> GetExpireCustomerCountAsync(string[] belongingBusinessIdArray)
         {
-            int expireCustomerNumber = 0; //服务费超期总客户数
+            int count = 0; //服务费超期总客户数
 
+            List<BasicInformationEntity> basicInformationList = new();
+
+            basicInformationList = await GetExpireBasicInformationListAsync(belongingBusinessIdArray, basicInformationList);
+
+            if (basicInformationList.Count > 0)
+                count = basicInformationList.GroupBy(x => x.CostomerUnit).Count();
+
+            return count;
+        }
+
+        /// <summary>
+        /// 获取当前服务费已到期的总金额
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        public async Task<decimal> GetExpireServiceFeeAsync(string[] belongingBusinessIdArray)
+        {
+            decimal? amount = 0; //服务费超期总金额
+
+            List<BasicInformationEntity> basicInformationList = new();
+
+            basicInformationList = await GetExpireBasicInformationListAsync(belongingBusinessIdArray, basicInformationList);
+
+            if (basicInformationList.Count > 0)
+                amount = basicInformationList.Sum(x => x.ServiceFee);
+
+            return amount == null ? 0 : (decimal)amount;
+        }
+
+        /// <summary>
+        /// 获取服务费已到期的基础资料数据
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="basicInformationList">初始化基础信息列表</param>
+        /// <returns></returns>
+        private async Task<List<BasicInformationEntity>> GetExpireBasicInformationListAsync(string[] belongingBusinessIdArray, List<BasicInformationEntity> basicInformationList)
+        {
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                var dateTimeStr = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
-                
-                var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < dateTimeStr && !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
-                expireCustomerNumber = basicInformationList.GroupBy(x => x.CostomerUnit).Count();
+                basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate < currentDate).ToListAsync();
             }
 
-            return expireCustomerNumber;
+            return basicInformationList;
         }
 
         /// <summary>
@@ -257,56 +326,191 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<decimal> GetPaymentCollectedAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<decimal> GetCollectionAmountAsync(string dateStr, string[] belongingBusinessIdArray)
         {
-            var dateTime = DateTime.Parse(dateStr);
+            var startDate = DateTime.Parse(dateStr);
 
-            var nextMonth = dateTime.AddMonths(1);
+            var endDate = startDate.AddMonths(1);
 
-            decimal? paymentCollectedThisMonths = await _context.Collection.Where(x => x.EntryDate >= dateTime && x.EntryDate < nextMonth && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && !x.IsDeleted).SumAsync(x => x.EntryAmount);
+            decimal? amount = await _context.Collection.Where(x => !x.IsDeleted && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.EntryDate >= startDate && x.EntryDate < endDate).SumAsync(x => x.EntryAmount);
 
-            return paymentCollectedThisMonths == null ? 0 : (decimal)paymentCollectedThisMonths;
+            return amount == null ? 0 : (decimal)amount;
         }
 
         /// <summary>
-        /// 获取登录用户所属小组，各业务员名下的服务费到期与安装费未回款数量
+        /// 获取登录用户所属小组，各业务员名下的服务费到期客户数和安装未回款车辆数
         /// </summary>
-        /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<List<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string[] belongingBusinessIdArray)
         {
-            var selectTimes = DateTime.Parse(dateStr);
+            var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
-            var nextMonth = selectTimes.AddMonths(1);
+            var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate < currentDate).ToListAsync();
 
-            var belongingBusinessIdArr = belongingBusinessIdArray;
+            var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.InstallDate < currentDate).ToListAsync();
 
-            var basicInformationList = await _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && selectTimes <= x.NextTimePayDate && belongingBusinessIdArr.Contains(x.BelongingBusinessId) && !x.IsDeleted && x.CarType == "行业车").ToListAsync();
+            var usersList = await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
 
-            var installAccountList = await _context.InstallAccount.Where(x => x.InstallDate < nextMonth && x.InstallDate >= selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArr.Contains(x.BelongingBusinessId)).ToListAsync();
+            List<AppCarCostInformationDto> appCarCostInformationList = new();
 
-            var usersList = await _context.Users.Where(x => belongingBusinessIdArr.Contains(x.Id)).ToListAsync();
-
-            List<AppCarCostInformationDto> appCarCostInformationList = new List<AppCarCostInformationDto>();
-
-            foreach (var item in belongingBusinessIdArr)
+            foreach (var belongingBusinessId in belongingBusinessIdArray)
             {
-                var serviceCount = basicInformationList.Where(x => x.BelongingBusinessId == item).ToList().GroupBy(x => x.CostomerUnit).Select(x => x.First()).Count().ToString();
-                var belongingBusiness = usersList.FirstOrDefault(x => x.Id == item).RealName;
-                var installCount = installAccountList.Where(x => x.BelongingBusinessId == item).Count().ToString();
+                var costomerUnitCount = basicInformationList.Where(x => x.BelongingBusinessId == belongingBusinessId).ToList().GroupBy(x => x.CostomerUnit).Select(x => x.First()).Count().ToString();
+                var belongingBusiness = usersList.FirstOrDefault(x => x.Id == belongingBusinessId)?.RealName;
+                var installCount = installAccountList.Where(x => x.BelongingBusinessId == belongingBusinessId).Count().ToString();
 
-                AppCarCostInformationDto appCarCostInformationDto = new AppCarCostInformationDto
+                AppCarCostInformationDto appCarCostInformationDto = new()
                 {
-                    ExpireServiceFeeCarCount = serviceCount,
-                    ExpireInstallFeeCarCount = installCount,
+                    ServiceFeeExpireCostomerUnitCount = costomerUnitCount,
+                    InstallFeeExpireCarCount = installCount,
                     BelongingBusiness = belongingBusiness,
+                    BelongingBusinessId = belongingBusinessId,
                 };
 
                 appCarCostInformationList.Add(appCarCostInformationDto);
             }
 
             return appCarCostInformationList;
+        }
+
+        /// <summary>
+        /// 获取该业务员所有的服务费超期数据
+        /// </summary>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireServiceFeeDataByBelongingBusinessIdAsync(string belongingBusinessId, int pageIndex, int pageSize)
+        {
+            PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
+
+            var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
+
+            var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && belongingBusinessId.Equals(x.BelongingBusinessId) && x.NextTimePayDate < currentDate).OrderBy(x => x.CostomerUnit);
+
+            appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
+            {
+                Id = x.Id,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                CostType = "服务费",
+                NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+            }).PagingAsync(pageIndex, pageSize);
+
+            return appCarCostInformationSelect;
+        }
+
+        /// <summary>
+        /// 获取该业务员所有的安装费超期数据
+        /// </summary>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireInstallFeeDataByBelongingBusinessIdAsync(string belongingBusinessId, int pageIndex, int pageSize)
+        {
+            PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
+
+            var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
+
+            var installAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && belongingBusinessId.Equals(x.BelongingBusinessId) && x.InstallDate < currentDate);
+
+            appCarCostInformationSelect = await installAccount.Select(x => new AppCarCostInformationDto
+            {
+                Id = x.Id,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                CostType = "安装费",
+                InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
+            }).PagingAsync(pageIndex, pageSize);
+
+            return appCarCostInformationSelect;
+        }
+
+        /// <summary>
+        /// 获取该业务员所属小组成员的车辆信息
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="costType">费用类型</param>
+        /// <param name="dateType">时间类型（近三月、超三月、本月、已到期）</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<AppCarCostInformationDto>> GetCarInformationListAsync(string dateStr, string[] belongingBusinessIdArray, string costType, string dateType, string carNum, int pageIndex, int pageSize)
+        {
+            PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
+
+            var startDate = DateTime.Parse(dateStr);
+
+            var endDate = startDate.AddMonths(1);
+
+            if (costType == "服务费")
+            {
+                var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+
+                if (dateType == "本月")
+                {
+                    queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate);
+                }
+                else if (dateType == "近三月")
+                {
+                    endDate = startDate.AddMonths(3);
+                    queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate);
+                }
+                else if (dateType == "已到期")
+                {
+                    var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
+                    queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate < currentDate);
+                }
+
+                if (!string.IsNullOrEmpty(carNum))
+                {
+                    queryBasicInformation = queryBasicInformation.Where(x => x.CarNum == carNum);
+                }
+
+                appCarCostInformationSelect = await queryBasicInformation.Select(x => new AppCarCostInformationDto
+                {
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    CostomerUnit = x.CostomerUnit,
+                    CostType = "服务费",
+                    NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+                }).PagingAsync(pageIndex, pageSize);
+            }
+            else if (costType == "安装费")
+            {
+                var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+
+                if (dateType == "近三月")
+                {
+                    endDate = DateTime.Parse(dateStr);
+                    startDate = endDate.AddMonths(-3);
+                    queryInstallAccount = queryInstallAccount.Where(x => x.InstallDate >= startDate && x.InstallDate < endDate);
+                }
+                else if (dateType == "超三月")
+                {
+                    var dateTime = DateTime.Parse(dateStr).AddMonths(-3);
+                    queryInstallAccount = queryInstallAccount.Where(x => x.InstallDate < dateTime);
+                }
+
+                if (!string.IsNullOrEmpty(carNum))
+                {
+                    queryInstallAccount = queryInstallAccount.Where(x => x.CarNum == carNum);
+                }
+
+                appCarCostInformationSelect = await queryInstallAccount.Select(x => new AppCarCostInformationDto
+                {
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    CostomerUnit = x.CostomerUnit,
+                    CostType = "安装费",
+                    NextTimePayDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"), //用NextTimePayDate来接收InstallDate，方便前端处理数据
+                }).PagingAsync(pageIndex, pageSize);
+            }
+
+            return appCarCostInformationSelect;
         }
 
         /// <summary>
@@ -449,103 +653,71 @@ namespace JC.Core.Services.AppServices.Api.Cost
         }
 
         /// <summary>
-        /// 获取该业务员名下该月的服务费超期或安装未回款车辆信息，根据客户显示
+        /// 获取该业务员小组的服务费车辆信息，按客户分类显示
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="costType">费用类型</param>
+        /// <param name="dateType">时间类型（本月、近三月、已到期）</param>
         /// <param name="costomerUnit">单位名称</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCarCostInformationDto>> GetCarInformationWithinThisMonthByCustomerUnitAsync(string dateStr, string[] belongingBusinessIdArray, string costType, string costomerUnit, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetServiceFeeBasicInformationByCustomerUnitAsync(string dateStr, string[] belongingBusinessIdArray, string dateType, string costomerUnit, int pageIndex, int pageSize)
         {
             var count = 0;
 
             IEnumerable<AppCarCostInformationDto> appCarCostInformationSelect = null;
 
-            var selectTimes = DateTime.Parse(dateStr);
+            var startDate = DateTime.Parse(dateStr);
 
-            var nextMonth = selectTimes.AddMonths(1);
+            var endDate = startDate.AddMonths(1);
 
-            if (costType == "服务费")
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+
+            if (dateType == "本月")
             {
-                var basicInformationEntities = _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && selectTimes <= x.NextTimePayDate && !x.IsDeleted && x.CarType == "行业车" && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
-
-                if (!string.IsNullOrEmpty(costomerUnit))
-                {
-                    basicInformationEntities = basicInformationEntities.Where(x => x.CostomerUnit == costomerUnit);
-                }
-
-                var basicInformationList = await basicInformationEntities.ToListAsync();
-
-                var basicInformation = basicInformationList.OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
-
-                var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-
-                foreach (var item in basicInformation)
-                {
-                    if (item.NextTimePayDate == null)
-                    {
-                        var FirstExpireTime = basicInformationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
-
-                        item.NextTimePayDate = FirstExpireTime.Select(x => x.NextTimePayDate).FirstOrDefault();
-                    }
-                }
-
-                count = basicInformation.Count();
-
-                appCarCostInformationSelect = basicInformation.Select(x => new AppCarCostInformationDto
-                {
-                    Id = x.Id,
-                    CostomerUnit = x.CostomerUnit,
-                    CarNum = x.CarNum,
-                    NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
-                    CarCount = basicInformationList.Where(a => a.CostomerUnit == x.CostomerUnit).Count().ToString(),
-                }).Skip(skip).Take(pageSize);
+                queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate);
             }
-            else if (costType == "安装费")
+            else if (dateType == "近三月")
             {
-                var installAccountEntities = _context.InstallAccount.Where(x => x.InstallDate < nextMonth && x.InstallDate >= selectTimes && !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
-
-                if (!string.IsNullOrEmpty(costomerUnit))
-                {
-                    installAccountEntities = installAccountEntities.Where(x => x.CostomerUnit == costomerUnit);
-                }
-
-                var installAccountList = await installAccountEntities.ToListAsync();
-
-                var installAccount = installAccountList.GroupBy(x => x.CostomerUnit).Select(x => x.First());
-
-                foreach (var item in installAccount)
-                {
-                    if (item.InstallDate == null)
-                    {
-                        var FirstExpireTime = installAccountList.Where(x => x.CostomerUnit == item.CostomerUnit && x.InstallDate != null).OrderBy(x => x.InstallDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
-
-                        item.InstallDate = FirstExpireTime.Select(x => x.InstallDate).FirstOrDefault();
-                    }
-                }
-
-                var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-
-                foreach (var item in installAccount)
-                {
-                    if (item.InstallDate == null)
-                    {
-                        var FirstExpireTime = installAccountList.Where(x => x.CostomerUnit == item.CostomerUnit && x.InstallDate != null).OrderBy(x => x.InstallDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
-
-                        item.InstallDate = FirstExpireTime.Select(x => x.InstallDate).FirstOrDefault();
-                    }
-                }
-
-                appCarCostInformationSelect = installAccount.Select(x => new AppCarCostInformationDto
-                {
-                    Id = x.Id,
-                    CostomerUnit = x.CostomerUnit,
-                    CarNum = x.CarNum,
-                    InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
-                    CarCount = installAccountList.Where(a => a.CostomerUnit == x.CostomerUnit).Count().ToString(),
-                }).Skip(skip).Take(pageSize);
+                endDate = startDate.AddMonths(3);
+                queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate);
             }
+            else if (dateType == "已到期")
+            {
+                var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
+                queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate < currentDate);
+            }
+
+            if (!string.IsNullOrEmpty(costomerUnit))
+            {
+                queryBasicInformation = queryBasicInformation.Where(x => x.CostomerUnit == costomerUnit);
+            }
+
+            var basicInformationList = await queryBasicInformation.ToListAsync();
+
+            var basicInformation = basicInformationList.OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
+
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+            foreach (var item in basicInformation)
+            {
+                if (item.BelongingBusiness == null)
+                {
+                    item.BelongingBusiness = basicInformationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.BelongingBusiness != null).Select(x=>x.BelongingBusiness).FirstOrDefault();
+                }
+            }
+
+            count = basicInformation.Count();
+
+            appCarCostInformationSelect = basicInformation.Select(x => new AppCarCostInformationDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                BelongingBusiness = x.BelongingBusiness,
+                NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+                CarCount = basicInformationList.Where(a => a.CostomerUnit == x.CostomerUnit).Count().ToString(),
+            }).Skip(skip).Take(pageSize);
 
             return new PagedResult<AppCarCostInformationDto>
             {
@@ -557,47 +729,52 @@ namespace JC.Core.Services.AppServices.Api.Cost
         }
 
         /// <summary>
-        /// 获取该客户名下所有车辆明细
+        /// 获取该客户名下超期车辆明细
         /// </summary>
-        /// <param name="costType">费用类型</param>
+        /// <param name="dateStr">日期字符串</param>
         /// <param name="costomerUnit">单位名称</param>
+        /// <param name="dateType">时间类型（本月、近三月、已到期）</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCarCostInformationDto>> GetCarInformationWithinThisCustomerUnitAsync(string costType, string costomerUnit, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInformationByCustomerUnitAsync(string dateStr, string costomerUnit, string dateType, int pageIndex, int pageSize)
         {
+            var startDate = DateTime.Parse(dateStr);
+
+            var endDate = startDate.AddMonths(1);
+
             var count = 0;
 
             PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
 
-            if (costType == "服务费")
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
+
+            if (dateType == "本月")
             {
-                var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
-
-                count = basicInformation.Count();
-
-                appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
-                {
-                    Id = x.Id,
-                    CostomerUnit = x.CostomerUnit,
-                    CarNum = x.CarNum,
-                    NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
-                    ServiceFee = x.ServiceFee.ToString(),
-                }).PagingAsync(pageIndex, pageSize);
+                queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate);
             }
-            else if (costType == "安装费")
+            else if (dateType == "近三月")
             {
-                var installAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.CostomerUnit == costomerUnit);
-
-                count = installAccount.Count();
-
-                appCarCostInformationSelect = await installAccount.Select(x => new AppCarCostInformationDto
-                {
-                    Id = x.Id,
-                    CostomerUnit = x.CostomerUnit,
-                    CarNum = x.CarNum,
-                    InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
-                    InstallFee = x.InstallFee.ToString(),
-                }).PagingAsync(pageIndex, pageSize);
+                endDate = startDate.AddMonths(3);
+                queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate);
             }
+            else if (dateType == "已到期")
+            {
+                var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
+                queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate < currentDate);
+            }
+
+            count = queryBasicInformation.Count();
+
+            queryBasicInformation = queryBasicInformation.OrderBy(x => x.NextTimePayDate);
+
+            appCarCostInformationSelect = await queryBasicInformation.Select(x => new AppCarCostInformationDto
+            {
+                Id = x.Id,
+                CarNum = x.CarNum,
+                ServiceFee = x.ServiceFee.ToString(),
+                NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+            }).PagingAsync(pageIndex, pageSize);
 
             return new PagedResult<AppCarCostInformationDto>
             {
@@ -609,52 +786,29 @@ namespace JC.Core.Services.AppServices.Api.Cost
         }
 
         /// <summary>
-        /// 获取该客户名下超期车辆明细
+        /// 获取该客户名下所有车辆明细
         /// </summary>
-        /// <param name="dateStr">日期字符串</param>
-        /// <param name="costType">费用类型</param>
         /// <param name="costomerUnit">单位名称</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInformationWithinThisCustomerAsync(string dateStr, string costType, string costomerUnit, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetCarInformationByCustomerUnitAsync(string costomerUnit, int pageIndex, int pageSize)
         {
-            var selectTimes = DateTime.Parse(dateStr);
-
-            var nextMonth = selectTimes.AddMonths(1);
-
             var count = 0;
 
             PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
 
-            if (costType == "服务费")
+            var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit).OrderBy(x=>x.NextTimePayDate);
+
+            count = basicInformation.Count();
+
+            appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
             {
-                var basicInformation = _context.BasicInformation.Where(x => x.NextTimePayDate < nextMonth && selectTimes <= x.NextTimePayDate && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
-
-                count = basicInformation.Count();
-
-                appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
-                {
-                    Id = x.Id,
-                    CostomerUnit = x.CostomerUnit,
-                    CarNum = x.CarNum,
-                    NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
-                    ServiceFee = x.ServiceFee.ToString(),
-                }).PagingAsync(pageIndex, pageSize);
-            }
-            else if (costType == "安装费")
-            {
-                var installAccount = _context.InstallAccount.Where(x => x.InstallDate < nextMonth && selectTimes <= x.InstallDate && !x.IsDeleted && x.PaymentState != "已回款" && x.CostomerUnit == costomerUnit);
-
-                count = installAccount.Count();
-
-                appCarCostInformationSelect = await installAccount.Select(x => new AppCarCostInformationDto
-                {
-                    Id = x.Id,
-                    CostomerUnit = x.CostomerUnit,
-                    CarNum = x.CarNum,
-                    InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
-                    InstallFee = x.InstallFee.ToString(),
-                }).PagingAsync(pageIndex, pageSize);
-            }
+                Id = x.Id,
+                CarNum = x.CarNum,
+                ServiceFee = x.ServiceFee.ToString(),
+                NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+            }).PagingAsync(pageIndex, pageSize);
 
             return new PagedResult<AppCarCostInformationDto>
             {
