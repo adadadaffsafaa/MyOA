@@ -462,7 +462,7 @@ function EditIndustryCustomerMessageQuery(id, MotorCade, Month, ServiceBeginTime
     layer.open({
         title: "修改",
         type: 2,
-        area: ['70%', '80%'],
+        area: ['70%', '74%'],
         content: ['/IndustryCustomerRecorded/EditPage?Id=' + id + '&MotorCade=' + MotorCade + '&Month=' + Month + '&ServiceBeginTime=' + ServiceBeginTime + '&ServiceEndTime=' + ServiceEndTime + '&ServiceFee=' + ServiceFee + '&InstallFee=' + InstallFee + '&Money=' + Money + '&Remarks=' + Remarks],
         btn: ['保存', '返回'],
         yes: function (index) {

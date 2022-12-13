@@ -20,12 +20,12 @@
         <div class="ibox-content" style="width:98%">
             <div class="row">
                 <div class="form-group" style="margin-left: 100px">
-                    <label class="col-sm-1 control-label">客户全称<span class="red">*</span>:</label>
+                    <label class="col-sm-1 control-label">客户全称 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.CostomerUnit, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "客户全称" })
                         @Html.ValidationMessageFor(m => m.CostomerUnit)
                     </div>
-                    <label class="col-sm-1 control-label">所属集团<span class="red">*</span>:</label>
+                    <label class="col-sm-1 control-label" style="margin-left: 60px ">所属集团 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.MemberShipGroup, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "所属集团" })
                         @Html.ValidationMessageFor(m => m.MemberShipGroup)
@@ -35,12 +35,12 @@
 
             <div class="row" style="margin-top: 30px">
                 <div class="form-group" style="margin-left: 100px">
-                    <label class="col-sm-1 control-label">客户类型<span class="red">*</span>:</label>
+                    <label class="col-sm-1 control-label">客户类型 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.CostomerType, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "客户类型" })
                         @Html.ValidationMessageFor(m => m.CostomerType)
                     </div>
-                    <label class="col-sm-1 control-label">所选车辆数<span class="red">*</span>:</label>
+                    <label class="col-sm-1 control-label" style="margin-left: 60px ">所选车辆数 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.CarCount, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车辆数" })
                         @Html.ValidationMessageFor(m => m.CarCount)
@@ -49,7 +49,7 @@
             </div>
             <div class="row" style="margin-top: 40px">
                 <div class="form-group" style="margin-left: 100px">
-                    <label class="col-sm-1 control-label">@Html.LabelFor(m => m.SelectedCarMessage)<span class="red">*</span>:</label>
+                    <label class="col-sm-1 control-label">@Html.LabelFor(m => m.SelectedCarMessage) :</label>
                     <div class="col-sm-10">
                         @Html.TextAreaFor(m => m.SelectedCarMessage, new { @class = "form-control text-background-color", placeholder = "所选车辆信息", rows = "7", disabled = "disabled" })
                         @Html.ValidationMessageFor(m => m.SelectedCarMessage)
@@ -58,12 +58,12 @@
             </div>
             <div class="row" style="margin-top: 30px">
                 <div class="form-group" style="margin-left: 100px">
-                    <label class="col-sm-1 control-label">费用类型<span class="red">*</span>:</label>
+                    <label class="col-sm-1 control-label">费用类型 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.FeeType, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "费用类型" })
                         @Html.ValidationMessageFor(m => m.FeeType)
                     </div>
-                    <label class="col-sm-1 control-label">应收金额<span class="red">*</span>:</label>
+                    <label class="col-sm-1 control-label" style="margin-left: 60px">应收金额<span class="red">*</span>:</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.Money, new { @class = "form-control", placeholder = "请输入小数点，例如1.0或者1.00" })
                         @Html.ValidationMessageFor(m => m.Money)
