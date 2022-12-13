@@ -64,7 +64,7 @@ function editFiledModel(id) {
             skin: 'demo-class',
             type: 2,
             content: ['/IndustryCustomerRecorded/EditFiled?id=' + id],
-            area: ['90%', '85%'],
+            area: ['90%', '80%'],
             closeBtn: 1,
             success: function (data) {
                 localStorage.removeItem("arrayIndustryCarRecorded");
