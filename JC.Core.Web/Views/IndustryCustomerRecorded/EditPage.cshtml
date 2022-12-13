@@ -17,7 +17,7 @@
     <div class="wrapper wrapper-content">
         <div class="ibox float-e-margins">
             <div class="ibox-content" style="width:98%">
-                <div class="row" style="margin-top: 30px">
+                <div class="row" style="margin-top: 20px">
                     <div class="form-group" style="margin-left: 50px">
                         <label class="col-sm-2 control-label">车牌号 :</label>
                         <div class="col-sm-4">
@@ -31,7 +31,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="row" style="margin-top: 40px">
+                <div class="row" style="margin-top: 20px">
                     <div class="form-group" style="margin-left: 50px">
                         <label class="col-sm-2 control-label">车队名 :</label>
                         <div class="col-sm-4">
@@ -46,7 +46,7 @@
                     </div>
                 </div>
 
-                <div class="row" style="margin-top: 40px">
+                <div class="row" style="margin-top: 20px">
                     <div class="form-group" style="margin-left: 50px">
                         <label class="col-sm-2 control-label">服务起始时间 :</label>
                         <div class="col-sm-4">
@@ -60,7 +60,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="row" style="margin-top: 40px">
+                <div class="row" style="margin-top: 20px">
                     <div class="form-group" style="margin-left: 50px">
                         <label class="col-sm-2 control-label">服务费/年 :</label>
                         <div class="col-sm-4">
@@ -74,16 +74,20 @@
                         </div>
                     </div>
                 </div>
-                <div class="row" style="margin-top: 40px">
+                <div class="row" style="margin-top: 20px">
                     <div class="form-group" style="margin-left: 50px">
                         <label class="col-sm-2 control-label">金额 :</label>
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.Money, new { @class = "form-control", placeholder = "金额" })
                             @Html.ValidationMessageFor(m => m.Money)
                         </div>
+                    </div>
+                </div>
+                <div class="row" style="margin-top: 20px">
+                    <div class="form-group" style="margin-left: 50px">
                         <label class="col-sm-2 control-label">备注 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.Remarks, new { @class = "form-control", placeholder = "备注" })
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "备注",rows = "5", })
                             @Html.ValidationMessageFor(m => m.Remarks)
                         </div>
                     </div>
