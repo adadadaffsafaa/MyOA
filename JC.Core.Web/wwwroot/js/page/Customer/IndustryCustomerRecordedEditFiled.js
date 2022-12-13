@@ -239,6 +239,10 @@ var com = {
                 var field = res["Field"];
                 var separator = res["Separator"];
                 var content = res["Content"];
+                content = content.replace(/\ +/g, "");
+                //去掉回车换行        
+                content = content.replace(/[\r\n]/g, "");
+                var contentArray = content.split(separator);
 
                 //最后关闭弹出层
                 layer.close(index);
@@ -247,18 +251,12 @@ var com = {
                 $("#J_TbData").remove();
                 $("#J_Table").append('<tbody  id="J_TbData"></tbody >');
 
+                //过滤掉批量查询条件后的车辆信息数组
+                var allSelectArray = [];
+
                 if (field == "车牌") {
-                    content = content.replace(/\ +/g, "");
-                    //去掉回车换行        
-                    content = content.replace(/[\r\n]/g, "");
-                    var contentArray = content.split(separator);
-
-                    //过滤掉批量查询条件后的车辆信息数组
-                    var allSelectArray = [];
-
-                    //对车牌号码跟车载号进行过滤
-                    for (var i = 1; i < contentArray.length; i++) {
-                        contentArray[i] = separator + contentArray[i];
+                    //对车牌号码进行过滤
+                    for (var i = 0; i < contentArray.length; i++) {
                         arrayIndustryCarRecorded.forEach(function (a) {
                             if (contentArray.length > 0) {
                                 if (a.CarNum != null && a.CarNum == contentArray[i]) {
@@ -267,43 +265,23 @@ var com = {
                             }
                         })
                     }
-                    //调用生成表单的方法，参数为车辆信息数组
-                    var str = GetStr(allSelectArray);
-                    //将创建好的内容放入tbody标签内
-                    $("#J_TbData").html(str);
                 } else if (field == "车载") {
-                    content = content.replace(/\ +/g, "");
-                    //去掉回车换行        
-                    content = content.replace(/[\r\n]/g, "");
-                    if (separator > 0)
-                        var arrlist = [];
-                    for (var i = 0; i < content.length; i += separator) {
-                        if ((content.length - i) > separator)//如果是，就截取
-                        {
-                            arrlist.push(content.substr(i, separator));
-                        }
-                        else {
-                            arrlist.push(content.substr(i));//如果不是，就截取最后剩下的那部分
-                        }
-                    }
-
-                    var allSelectArray = [];
-
-                    for (var i = 0; i < arrlist.length; i++) {
+                    //对车载号进行过滤
+                    for (var i = 0; i < contentArray.length; i++) {
                         arrayIndustryCarRecorded.forEach(function (a) {
-                            if (arrlist.length > 0) {
-                                if (a.TerminalID != null && a.TerminalID == arrlist[i]) {
+                            if (contentArray.length > 0) {
+                                if (a.TerminalID != null && a.TerminalID == contentArray[i]) {
                                     allSelectArray.push(a);
                                 }
                             }
                         })
                     }
+                }
                     //调用生成表单的方法，参数为车辆信息数组
                     var str = GetStr(allSelectArray);
                     //将创建好的内容放入tbody标签内
                     $("#J_TbData").html(str);
                 }
-            }
         });
     },
     //批量编辑操作，获取批量编辑后的数据以及动态生成查询后的数据表格,将可以编辑的字段数据传入页面展示
