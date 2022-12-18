@@ -44,5 +44,10 @@
         /// 客户单位
         /// </summary>
         public string CostomerUnit { get; set; }
+
+        /// <summary>
+        /// 前端传过来的搜索值
+        /// </summary>
+        public string SearchValue { get; set; }
     }
 }
