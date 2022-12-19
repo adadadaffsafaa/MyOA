@@ -671,11 +671,11 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="belongingBusinessId">所属业务员Id</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="dateType">时间类型（本月、近三月、已到期）</param>
-        /// <param name="costomerUnit">单位名称</param>
+        /// <param name="searchValue">前端传过来的搜索值</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCarCostInformationDto>> GetServiceFeeBasicInformationByCustomerUnitAsync(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string costomerUnit, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetServiceFeeBasicInformationByCustomerUnitAsync(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string searchValue, int pageIndex, int pageSize)
         {
             var count = 0;
 
@@ -695,9 +695,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
             {
                 queryBasicInformation = queryBasicInformation.Where(x => x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
             }
-            if (!string.IsNullOrEmpty(costomerUnit))
+            if (!string.IsNullOrEmpty(searchValue))
             {
-                queryBasicInformation = queryBasicInformation.Where(x => x.CostomerUnit.Contains(costomerUnit));
+                queryBasicInformation = queryBasicInformation.Where(x => x.CarNum.Contains(searchValue) || x.CostomerUnit.Contains(searchValue));
             }
 
             if (dateType == "本月")

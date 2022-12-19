@@ -163,11 +163,11 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="belongingBusinessId">所属业务员Id</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="dateType">时间类型（本月、近三月、已到期）</param>
-        /// <param name="costomerUnit">客户单位</param>
+        /// <param name="searchValue">前端传过来的搜索值</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<AppCarCostInformationDto>> GetServiceFeeBasicInformationByCustomerUnitAsync(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string costomerUnit, int pageIndex, int pageSize);
+        Task<PagedResult<AppCarCostInformationDto>> GetServiceFeeBasicInformationByCustomerUnitAsync(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string searchValue, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取该客户名下超期车辆明细

@@ -259,7 +259,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetServiceFeeBasicInformationByCustomerUnit([FromBody] ApiFilters apiFilters)
         {
-            var carInformationWithinThisMonthByCustomerUnit = await _costService.GetServiceFeeBasicInformationByCustomerUnitAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId, apiFilters.BelongingBusinessIdArray, apiFilters.DateType, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
+            var carInformationWithinThisMonthByCustomerUnit = await _costService.GetServiceFeeBasicInformationByCustomerUnitAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId, apiFilters.BelongingBusinessIdArray, apiFilters.DateType, apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
 
             return Json(carInformationWithinThisMonthByCustomerUnit);
         }
