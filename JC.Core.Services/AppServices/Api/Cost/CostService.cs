@@ -1002,6 +1002,43 @@ namespace JC.Core.Services.AppServices.Api.Cost
         }
 
         /// <summary>
+        /// 获取车辆数据
+        /// </summary>
+        /// <param name="searchValue">前端传过来的搜索值</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<AppCarCostInformationDto>> GetVehicleListAsync(string searchValue, int pageIndex, int pageSize)
+        {
+            var count = 0;
+
+            PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = new();
+
+            if (!string.IsNullOrEmpty(searchValue))
+            {
+                var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarNum == searchValue);
+
+                count = queryBasicInformation.Count();
+
+                appCarCostInformationSelect = await queryBasicInformation.Select(x => new AppCarCostInformationDto
+                {
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    CostomerUnit = x.CostomerUnit,
+                    NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
+                }).PagingAsync(pageIndex, pageSize);
+            }
+
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect.rows,
+                records = count,
+                page = pageIndex,
+                pagesize = pageSize,
+            };
+        }
+
+        /// <summary>
         /// 获取近三月安装未回款车辆信息
         /// </summary>
         /// <param name="dateStr">日期字符串</param>

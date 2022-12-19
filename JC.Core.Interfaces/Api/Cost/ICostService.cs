@@ -216,6 +216,15 @@ namespace JC.Core.Interfaces.Api.Cost
         Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInstallAccountByCustomerUnitAsync(string dateStr, string costomerUnit, string belongingBusinessId, string dateType, int pageIndex, int pageSize);
 
         /// <summary>
+        /// 获取车辆数据
+        /// </summary>
+        /// <param name="searchValue">前端传过来的搜索值</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<AppCarCostInformationDto>> GetVehicleListAsync(string searchValue, int pageIndex, int pageSize);
+
+        /// <summary>
         /// 获取近三月安装未回款车辆信息
         /// </summary>
         /// <param name="dateStr">日期字符串</param>

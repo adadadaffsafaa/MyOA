@@ -317,6 +317,19 @@ namespace JC.Core.Web.Controllers.Api.Cost
         }
 
         /// <summary>
+        /// 获取车辆数据
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetVehicleList([FromBody] ApiFilters apiFilters)
+        {
+            var vehicleList = await _costService.GetVehicleListAsync(apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
+
+            return Json(vehicleList);
+        }
+
+        /// <summary>
         /// 获取近三月安装未回款车辆信息
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
