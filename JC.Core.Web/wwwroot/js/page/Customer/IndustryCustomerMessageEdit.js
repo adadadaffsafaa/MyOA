@@ -312,8 +312,6 @@ var com = {
                 content = content.replace(/\ +/g, "");
                 //去掉回车换行        
                 content = content.replace(/[\r\n]/g, "");
-                var contentArray = content.split(separator);
-
 
                 //最后关闭弹出层
                 layer.close(index);
@@ -325,6 +323,15 @@ var com = {
                 //过滤掉批量查询条件后的车辆信息数组
                 var allSelectArray = [];
                 if (field == "车牌") {
+
+                    //将车牌号按分隔符分割出车牌数组
+                    content = content.substring(1, content.length);
+                    var sArray = content.split(separator);
+                    var contentArray = new Array(sArray.length);
+                    for (var i = 0; i < sArray.length; i++) {
+                        contentArray[i] = separator + sArray[i];
+                    }
+
                     //对车牌号码进行过滤
                     for (var i = 0; i < contentArray.length; i++) {
                         arrayIndustryCarMessage.forEach(function (a) {
@@ -336,6 +343,22 @@ var com = {
                         })
                     }
                 } else if (field == "车载") {
+
+                    //将车载字符串按照指定长度分割
+                    if (separator > 0) {
+                        var contentArray = new Array();
+                    }
+                    for (var i = 0; i < content.length; i +=  parseInt(separator))
+                    {
+                        if ((content.length - i) > separator)//如果是，就截取
+                        {
+                            contentArray.push(content.substr(i, separator));
+                        }
+                        else {
+                            contentArray.push(content.substring(i));//如果不是，就截取最后剩下的那部分
+                        }
+                    }
+        
                     //对车载号进行过滤
                     for (var i = 0; i < contentArray.length; i++) {
                         arrayIndustryCarMessage.forEach(function (a) {

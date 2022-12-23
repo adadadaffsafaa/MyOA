@@ -78,21 +78,19 @@ namespace JC.Core.Web.Filters
                 var content = filters.Content;
                 if (field == "车牌")
                 {
+                    content = content.Substring(1, content.Length - 1);
                     string[] sArray = content.Split(separator);
                     filters.CarNumArray = new string[sArray.Length];
                     for (int i = 0; i < sArray.Length; i++)
                     {
-                        filters.CarNumArray[i] = sArray[i];
+                        filters.CarNumArray[i] = separator + sArray[i];
                     }
                 }
                 else
                 {
-                    string[] sArray = content.Split(separator);
-                    filters.TerminalIDArray = new string[sArray.Length];
-                    for (int i = 0; i < sArray.Length; i++)
-                    {
-                        filters.TerminalIDArray[i] = sArray[i];
-                    }
+                    int n = Convert.ToInt32(separator);
+                    if (n > 0)
+                        filters.TerminalIDArray = (string[])StringExtension.GetSeparateSubString(content, n).ToArray(typeof(string));
                 }
             }
         }
