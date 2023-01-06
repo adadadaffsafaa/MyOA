@@ -37,66 +37,65 @@ namespace JC.Core.Services.AppServices.Finance
         /// <param name="id">id</param>
         /// <param name="updater">修改人</param>
         /// <returns></returns>
-        public async Task<bool> AuditAsync(string id ,string updater)
+        public async Task<bool> AuditAsync(string id, string updater)
         {
             var boolFlag = false;
 
             //查出当前入账id
-            var industryCustomerAccountId = _context.IndustryCustomerMessage.Where(x=>x.Id==id).Select(x=>x.IndustryCustomerAccountId).FirstOrDefault();
+            var industryCustomerAccountId = _context.IndustryCustomerMessage.Where(x => x.Id == id).Select(x => x.IndustryCustomerAccountId).FirstOrDefault();
 
             var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) && !x.IsDeleted);
-            var queryBasicInformation = _context.BasicInformation.Where(x=>!x.IsDeleted);
+            var basicinformationIds = queryIndustryCustomerMessage.Select(x => x.BasicinformationId).ToList();
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && basicinformationIds.Contains(x.Id));
             var queryList = await (from m in queryIndustryCustomerMessage
-                               join b in queryBasicInformation on m.BasicinformationId equals b.Id
-                               select new CollectionEntity
-                               {
-                                   BasicInformationId = m.BasicinformationId,
-                                   CostomerUnit = m.CostomerUnit,
-                                   MotorCade = m.MotorCade,
-                                   CarNum = m.CarNum,
-                                   SelfMadeNumber = m.SelfMadeNumber,
-                                   TerminalID = m.TerminalID,
-                                   EntryBusiness = m.EntryBusiness,
-                                   FirstSigner = m.FirstSigner,
-                                   FirstSigningTime = m.FirstSigningTime,
-                                   ReceivableAmount = m.ReceivablesMoney,
-                                   EntryAmount = m.Money,
-                                   EntryDate = m.EntryTime,
-                                   EntryType = m.EntryType,
-                                   CostType = m.FeeType,
-                                   NextTimePayDate = m.ServiceEndTime,
-                                   ThisTimePayDate = m.ServiceBeginTime,
-                                   Remarks = m.Remarks,
-                                   CreateDateTime = m.CreateDateTime,
-                                   Creator = m.Creator,
-                                   Updater = m.Updater,
-                                   UpdateTime = m.UpdateTime,
-                                   IsDeleted = m.IsDeleted,
-                                   InstallAccountId = m.InstallAccountId,
-                                   EquipmentName = b.EquipmentName,
-                                   InstallDate = b.InstallDate,
-                                   DepartmentId = b.DepartmentId,
-                                   DepartmentName = b.DepartmentName,
-                                   BusinessId = b.BusinessId,
-                                   Business = b.Business,
-                                   EntryBusinessId = b.EntryBusinessId,
-                                   FirstSignerId = b.FirstSignerId,
-                                   MarketFee = b.MarketFee,
-                                   InstallId = b.InstallId,
-                                   IndustryCustomerAccountId = m.IndustryCustomerAccountId,
-                                   InstallFee = m.InstallFee,
-                               }).ToListAsync();
+                                   join b in queryBasicInformation on m.BasicinformationId equals b.Id
+                                   select new CollectionEntity
+                                   {
+                                       BasicInformationId = m.BasicinformationId,
+                                       CostomerUnit = m.CostomerUnit,
+                                       MotorCade = m.MotorCade,
+                                       CarNum = m.CarNum,
+                                       SelfMadeNumber = m.SelfMadeNumber,
+                                       TerminalID = m.TerminalID,
+                                       EntryBusiness = m.EntryBusiness,
+                                       FirstSigner = m.FirstSigner,
+                                       FirstSigningTime = m.FirstSigningTime,
+                                       ReceivableAmount = m.ReceivablesMoney,
+                                       EntryAmount = m.Money,
+                                       EntryDate = m.EntryTime,
+                                       EntryType = m.EntryType,
+                                       CostType = m.FeeType,
+                                       NextTimePayDate = m.ServiceEndTime,
+                                       ThisTimePayDate = m.ServiceBeginTime,
+                                       Remarks = m.Remarks,
+                                       CreateDateTime = m.CreateDateTime,
+                                       Creator = m.Creator,
+                                       Updater = m.Updater,
+                                       UpdateTime = m.UpdateTime,
+                                       IsDeleted = m.IsDeleted,
+                                       InstallAccountId = m.InstallAccountId,
+                                       EquipmentName = b.EquipmentName,
+                                       InstallDate = b.InstallDate,
+                                       DepartmentId = b.DepartmentId,
+                                       DepartmentName = b.DepartmentName,
+                                       BusinessId = b.BusinessId,
+                                       Business = b.Business,
+                                       EntryBusinessId = b.EntryBusinessId,
+                                       FirstSignerId = b.FirstSignerId,
+                                       MarketFee = b.MarketFee,
+                                       InstallId = b.InstallId,
+                                       IndustryCustomerAccountId = m.IndustryCustomerAccountId,
+                                       InstallFee = m.InstallFee,
+                                   }).ToListAsync();
 
-            var basicInformationIds = queryList.Select(x => x.BasicInformationId).ToList();
             using (var transaction = _context.Database.BeginTransaction())
             {
-                var basicInformationList = await _context.BasicInformation.Where(item => !item.IsDeleted && basicInformationIds.Contains(item.Id)).ToListAsync();
                 foreach (var collection in queryList)
                 {
                     #region 使用回款表，经测试使用无Bug问题后，再删除
                     collection.OldId = Guid.NewGuid().ToString("N"); //回款表的 OldId，是 ServiceFeeRecords 或是 InstallPayment 的表Id
                     #endregion
-                    var basicInformation = basicInformationList.FirstOrDefault(x => x.Id == collection.BasicInformationId);
+                    var basicInformation = queryBasicInformation.FirstOrDefault(x => x.Id == collection.BasicInformationId);
                     if (collection.CostType == "服务费")
                     {
                         #region 使用回款表，经测试使用无Bug问题后，再删除
@@ -126,7 +125,7 @@ namespace JC.Core.Services.AppServices.Finance
                     ent.EntryAuditStateRemarks = "该客户于" + string.Format("{0:g}", DateTime.Now) + "由" + updater + "已审核";
                 }
                 _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
-                boolFlag=await _context.SaveChangesAsync() > 0;
+                boolFlag = await _context.SaveChangesAsync() > 0;
                 transaction.Commit();
             }
             return boolFlag;
