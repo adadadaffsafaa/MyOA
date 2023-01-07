@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace JC.Core.Services.AppServices.Finance
@@ -55,6 +56,7 @@ namespace JC.Core.Services.AppServices.Finance
                                        CostomerUnit = m.CostomerUnit,
                                        MotorCade = m.MotorCade,
                                        CarNum = m.CarNum,
+                                       CarNum_query = m.CarNum == null ? "" : Regex.Replace(m.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
                                        SelfMadeNumber = m.SelfMadeNumber,
                                        TerminalID = m.TerminalID,
                                        EntryBusiness = m.EntryBusiness,
@@ -115,14 +117,16 @@ namespace JC.Core.Services.AppServices.Finance
                         #endregion
                     }
                 }
+
+                var currentTime = DateTime.Now;
                 //修改行业客户信息表的车辆审核状态
                 foreach (var ent in queryIndustryCustomerMessage)
                 {
                     ent.Updater = updater;
-                    ent.UpdateTime = DateTime.Now;
+                    ent.UpdateTime = currentTime;
                     ent.EntryAuditState = "已审核";
                     ent.DetailAuditState = "未审核";
-                    ent.EntryAuditStateRemarks = "该客户于" + string.Format("{0:g}", DateTime.Now) + "由" + updater + "已审核";
+                    ent.EntryAuditStateRemarks = "该客户于" + string.Format("{0:g}", currentTime) + "由" + updater + "已审核";
                 }
                 _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
                 boolFlag = await _context.SaveChangesAsync() > 0;
@@ -143,6 +147,7 @@ namespace JC.Core.Services.AppServices.Finance
                 CostomerUnit = collection.CostomerUnit,
                 MotorCade = collection.MotorCade,
                 CarNum = collection.CarNum,
+                CarNum_query = collection.CarNum_query,
                 SelfMadeNumber = collection.SelfMadeNumber,
                 TerminalID = collection.TerminalID,
                 EntryBusiness = collection.EntryBusiness,
@@ -186,6 +191,7 @@ namespace JC.Core.Services.AppServices.Finance
                 CostomerUnit = collection.CostomerUnit,
                 MotorCade = collection.MotorCade,
                 CarNum = collection.CarNum,
+                CarNum_query = collection.CarNum_query,
                 SelfMadeNumber = collection.SelfMadeNumber,
                 TerminalID = collection.TerminalID,
                 EntryBusiness = collection.EntryBusiness,
@@ -237,6 +243,7 @@ namespace JC.Core.Services.AppServices.Finance
                 CostomerUnit = collection.CostomerUnit,
                 MotorCade = collection.MotorCade,
                 CarNum = collection.CarNum,
+                CarNum_query = collection.CarNum_query,
                 SelfMadeNumber = collection.SelfMadeNumber,
                 TerminalID = collection.TerminalID,
                 EntryBusiness = collection.EntryBusiness,
@@ -279,6 +286,7 @@ namespace JC.Core.Services.AppServices.Finance
                 CostomerUnit = collection.CostomerUnit,
                 MotorCade = collection.MotorCade,
                 CarNum = collection.CarNum,
+                CarNum_query = collection.CarNum_query,
                 SelfMadeNumber = collection.SelfMadeNumber,
                 TerminalID = collection.TerminalID,
                 EntryBusiness = collection.EntryBusiness,
