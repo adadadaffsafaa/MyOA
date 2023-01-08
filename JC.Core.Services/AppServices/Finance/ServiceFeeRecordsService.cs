@@ -17,6 +17,7 @@ using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
 using JC.Core.Data.Entity.Finance;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using JC.Core.Models.Finance;
 
 namespace JC.Core.Services.AppServices
 {
@@ -483,7 +484,7 @@ namespace JC.Core.Services.AppServices
                         entity.UpdateTime = updateTime;
                         entity.ThisTimePayDate = entity.ThisTimePayDate == null ? _serviceFeeBatchPaymentService.GetLastTimePayDate(entity.BatchId, entity.NextTimePayDate) : entity.ThisTimePayDate;
                         entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了审核】";
-                        var basicInformationEntity = _context.BasicInformation.FirstOrDefault(u => !u.IsDeleted && u.Id == entity.BasicInformationId);
+                        var basicInformationEntity = basicInformationList.FirstOrDefault(u => !u.IsDeleted && u.Id == entity.BasicInformationId);
                         if (null != basicInformationEntity)
                         {
                             basicInformationEntity.SelfMadeNumber = entity.SelfMadeNumber;
@@ -1315,6 +1316,7 @@ namespace JC.Core.Services.AppServices
                 EntryDate = x.EntryDate,
                 EntryType = x.EntryType,
                 CostType = x.CostType,
+                ThisTimePayDate = x.ThisTimePayDate,
                 NextTimePayDate = x.NextTimePayDate,
                 PreferentialAmount = x.PreferentialAmount,
                 PreferentialMonths = x.PreferentialMonths,
@@ -1406,6 +1408,7 @@ namespace JC.Core.Services.AppServices
             dt.Columns.Add("入账金额", typeof(string));
             dt.Columns.Add("入账时间", typeof(string));
             dt.Columns.Add("入账方式", typeof(string));
+            dt.Columns.Add("本次应缴费时间", typeof(string));
             dt.Columns.Add("下次缴费时间", typeof(string));
             dt.Columns.Add("市场费", typeof(string));
 
@@ -1423,6 +1426,7 @@ namespace JC.Core.Services.AppServices
                 row["入账金额"] = ve.EntryAmount;
                 row["入账时间"] = ve.EntryDate == null ? "" : Convert.ToDateTime(ve.EntryDate).ToString("yyyy-MM-dd");
                 row["入账方式"] = ve.EntryType;
+                row["本次应缴费时间"] = ve.ThisTimePayDate == null ? "" : Convert.ToDateTime(ve.ThisTimePayDate).ToString("yyyy-MM-dd");
                 row["下次缴费时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
                 row["市场费"] = ve.MarketFee;
                 dt.Rows.Add(row);
@@ -1476,6 +1480,7 @@ namespace JC.Core.Services.AppServices
                             EntryDate = s.EntryDate,
                             EntryType = s.EntryType,
                             CostType = s.CostType,
+                            ThisTimePayDate = s.ThisTimePayDate,
                             NextTimePayDate = s.NextTimePayDate,
                             PreferentialAmount = s.PreferentialAmount,
                             PreferentialMonths = s.PreferentialMonths,
@@ -1926,6 +1931,26 @@ namespace JC.Core.Services.AppServices
                     entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
                 }
             }
+        }
+
+        /// <summary>
+        /// 入账日期和本次应缴费日期对比
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        public async Task<ContrastEntryDataDto> EntryDateAndThisTimePayDateContrastAsync(string id)
+        {
+
+            ContrastEntryDataDto contrastEntryDataDto = new();
+            var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == id);
+            if (null != entity)
+            {
+                contrastEntryDataDto.EntryDate = entity.EntryDate != null ? Convert.ToDateTime(entity.EntryDate).ToString("yyyy-MM-dd") : "";
+                contrastEntryDataDto.ThisTimePayDate = entity.ThisTimePayDate != null ? Convert.ToDateTime(entity.ThisTimePayDate).ToString("yyyy-MM-dd") : "";
+                contrastEntryDataDto.IsSame = contrastEntryDataDto.EntryDate == contrastEntryDataDto.ThisTimePayDate;
+            }
+
+            return contrastEntryDataDto;
         }
     }
 }

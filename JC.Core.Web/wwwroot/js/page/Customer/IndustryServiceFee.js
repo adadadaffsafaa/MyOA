@@ -241,6 +241,7 @@ function Exprot() { //导出
     filters.CheckStatus = $("#CheckStatus").val();
     filters.EntryAmount = $("#EntryAmount").val() == "" ? 0 : $("#EntryAmount").val();
     filters.EntryType = $("#EntryTypeName").val();
+    filters.IndustryCustomerAccountId = $("#Id").val();
 
     filters.Field = $("#Field").val();
     filters.Separator = $("#Separator").val();
@@ -507,7 +508,7 @@ $(document).ready(function () {
         frozen: true,
         url: '/ServiceFeeRecords/GetListWithPager?industryCustomerAccountId=' + industryCustomerAccountId,
         //排序如下：单位、车牌、车载号、安装日期、入账业务员、费用类型、入账金额、入账时间、入账方式、下次缴费时间，
-        colNames: ['查看', '审核', '审核状态', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '下次缴费时间', '市场费', '优惠金额', '优惠月数', '主键', '基础资料表Id', '是否可以取消入账', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '隶属车队', '备注'],
+        colNames: ['查看', '审核', '审核状态', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '本次应缴费时间', '下次缴费时间', '市场费', '优惠金额', '优惠月数', '主键', '基础资料表Id', '是否可以取消入账', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '隶属车队', '备注'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, frozen: true, sortable: false },
             { name: 'Check', index: 'Check', width: 80, frozen: true, sortable: false },
@@ -531,9 +532,16 @@ $(document).ready(function () {
                 width: 100,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
-                hidden: common.fieldVisible('entryDate')
+                hidden: common.fieldVisible('EntryDate')
             },
             { name: 'entryType', index: 'entryType', width: 150, hidden: common.fieldVisible('EntryType') },
+            {
+                name: 'thisTimePayDate',
+                index: 'thisTimePayDate',
+                width: 110,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+            },
             {
                 name: 'nextTimePayDate',
                 index: 'nextTimePayDate',

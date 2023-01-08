@@ -277,12 +277,30 @@ $("#btnSave").click(function () {
 $("#btnCheck").click(function () {
     var id = $("#Id").val();
     var arr = common.GetSelected(id);
-    parent.layer.confirm("确认要审核这条数据？", function () {
+    $.ajax({
+        url: "/ServiceFeeRecords/EntryDateAndThisTimePayDateContrast",
+        type: "POST",
+        dataType: "json",
+        data: JSON.stringify(id),
+        contentType: "application/json, charset=utf-8",
+        success: function (result) {
+            if (result.isSame === true) {
+                Check("确认要审核这条数据？", JSON.stringify(arr.Data))
+            }
+            else {
+                Check("入账时间【" + result.entryDate + "】" + "和本次应缴费时间【" + result.thisTimePayDate + "】不一致，是否继续审核？", JSON.stringify(arr.Data))
+            }
+        }
+    });
+});
+
+function Check(message,data) {
+    parent.layer.confirm(message, function () {
         $.ajax({
             url: "/ServiceFeeRecords/Check",
             type: "POST",
             dataType: "json",
-            data: JSON.stringify(arr.Data),
+            data: data,
             contentType: "application/json, charset=utf-8",
             success: function (res) {
                 if (res != "ok" && res != "no") {
@@ -299,4 +317,4 @@ $("#btnCheck").click(function () {
             }
         });
     });
-});
+}

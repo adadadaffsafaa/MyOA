@@ -473,6 +473,7 @@ function Exprot() { //导出
     filters.CheckStatus = $("#CheckStatus").val();
     filters.EntryAmount = $("#EntryAmount").val() == "" ? 0 : $("#EntryAmount").val();
     filters.EntryType = $("#EntryTypeName").val();
+    filters.IndustryCustomerAccountId = $("#Id").val();
 
     filters.Field = $("#Field").val();
     filters.Separator = $("#Separator").val();
