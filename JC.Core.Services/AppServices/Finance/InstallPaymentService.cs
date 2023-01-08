@@ -18,6 +18,7 @@ using Jcts.Core.Infrastructure.Utilities;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using JC.Core.Data.Entity.Finance;
+using JC.Core.Models.Finance;
 
 namespace JC.Core.Services.AppServices
 {
@@ -1683,6 +1684,29 @@ namespace JC.Core.Services.AppServices
                     entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
                 }
             }
+        }
+
+        /// <summary>
+        /// 入账日期和本次应缴费日期对比
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        public async Task<ContrastEntryDataDto> EntryDateAndThisTimePayDateContrastAsync(string id)
+        {
+            ContrastEntryDataDto contrastEntryDataDto = new();
+            var entity = await _context.InstallPayment.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == id);
+            if (null != entity)
+            {
+                var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == entity.BasicInformationId);
+                if (null != basicInformation)
+                {
+                    contrastEntryDataDto.EntryDate = entity.EntryDate != null ? Convert.ToDateTime(entity.EntryDate).ToString("yyyy-MM-dd") : "";
+                    contrastEntryDataDto.ThisTimePayDate = basicInformation.NextTimePayDate != null ? Convert.ToDateTime(basicInformation.NextTimePayDate).ToString("yyyy-MM-dd") : "";
+                    contrastEntryDataDto.IsSame = contrastEntryDataDto.EntryDate == contrastEntryDataDto.ThisTimePayDate;
+                }
+            }
+
+            return contrastEntryDataDto;
         }
     }
 }

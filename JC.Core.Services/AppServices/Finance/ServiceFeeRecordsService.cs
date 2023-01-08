@@ -1940,7 +1940,6 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<ContrastEntryDataDto> EntryDateAndThisTimePayDateContrastAsync(string id)
         {
-
             ContrastEntryDataDto contrastEntryDataDto = new();
             var entity = await _context.ServiceFeeRecords.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == id);
             if (null != entity)

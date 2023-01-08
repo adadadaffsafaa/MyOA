@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Finance;
+using JC.Core.Models.Finance;
 
 namespace JC.Core.Interfaces
 {
@@ -141,5 +142,12 @@ namespace JC.Core.Interfaces
         /// <param name="updater">更新人</param>
         /// <returns></returns>
         Task<bool> BackCheckAsync(InstallPaymentUpdateDto dto, string updater);
+
+        /// <summary>
+        /// 入账日期和本次应缴费日期对比
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        Task<ContrastEntryDataDto> EntryDateAndThisTimePayDateContrastAsync(string id);
     }
 }
