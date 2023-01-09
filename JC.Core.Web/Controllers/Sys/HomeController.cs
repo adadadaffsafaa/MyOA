@@ -63,7 +63,6 @@ namespace JC.Core.Web.Controllers
             _hostEnvironment = hostEnvironment;
             _codeGenertor = codeGenertor;
             _esUserContext = esUserContext;
-            //log.Error("home ctor error");
             _InstallService = _InstallSvc;
             _cksiminfoService = cksiminfoSvc;
             _platformService = platformService;
@@ -348,6 +347,5 @@ namespace JC.Core.Web.Controllers
             string rs = JsonHelper.GetJson(rsObj);
             return rs;
         }
-
     }
 }
