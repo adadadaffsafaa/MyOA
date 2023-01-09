@@ -547,7 +547,7 @@ namespace JC.Core.Web.Finance.Controllers
         /// <returns></returns>
         [HttpPost]
         [IgnoreRightFilter]
-        [Description("服务费收款记录控制器--入账日期和本次应缴费日期对比")]
+        [Description("新装回款控制器--入账日期和本次应缴费日期对比")]
         public async Task<IActionResult> EntryDateAndThisTimePayDateContrast([FromBody] string id)
         {
             var result = await _installPaymentService.EntryDateAndThisTimePayDateContrastAsync(id);
