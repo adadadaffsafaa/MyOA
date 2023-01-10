@@ -1,27 +1,8 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using AutoMapper;
-using JC.CoreInterfaces;
-using JC.Core.Models;
-using JC.Core.Models.Filters;
+﻿using System.Threading.Tasks;
 using JC.Core.Web.Filters;
-using JC.Core.Web.Models;
 using Microsoft.AspNetCore.Mvc;
-using JC.Core.Infrastructure.Extentions;
 using Microsoft.AspNetCore.Authorization;
-using System;
-using HanSa.Core.Models.Sys;
-using JC.Core.Infrastructure;
 using System.ComponentModel;
-using JC.Core.Data;
-using Microsoft.EntityFrameworkCore;
-using JC.Core.Models.Filters.XJData;
-using JC.Core.Interfaces.Sys;
-using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
-using JC.Core.Data.Entity.XJData;
-using JC.Core.Models.logging;
 using JC.Core.Models.Filters.Install;
 using JC.Core.Interfaces.CKSIMInfo;
 using JC.Core.Interfaces.Install;
@@ -34,21 +15,11 @@ namespace JC.Core.Web.Controllers
     [Authorize]
     public class HistoryInstallController : Controller
     {
-       
-        private readonly IMapper _mapper;
-        private readonly MySQLContext _context;
-        private readonly IUserService _userService;
-        private readonly ISysService _sysService;
         private readonly IInstallCarService _installCarService;
         private readonly IInstallService _InstallService;
 
-        public HistoryInstallController(IMapper mapper, MySQLContext context, IUserService userSvc, ISysService sysService, IInstallCarService installCarSvc, IInstallService _InstallSvc)
+        public HistoryInstallController(IInstallCarService installCarSvc, IInstallService _InstallSvc)
         {
-           
-            _mapper = mapper;
-            _context = context;
-            _userService = userSvc;
-            _sysService = sysService;
             _InstallService = _InstallSvc;
             _installCarService = installCarSvc;
         }
@@ -62,8 +33,6 @@ namespace JC.Core.Web.Controllers
         {
             return View();
         }
-
-
 
         /// <summary>
         /// 查看
@@ -103,7 +72,6 @@ namespace JC.Core.Web.Controllers
             return Json(result);
         }
 
-
         /// <summary>
         /// 导出excel
         /// </summary>
@@ -116,7 +84,5 @@ namespace JC.Core.Web.Controllers
 
             return Json(data);
         }
-
-
     }
 }

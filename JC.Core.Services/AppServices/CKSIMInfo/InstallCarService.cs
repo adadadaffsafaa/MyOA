@@ -271,12 +271,12 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             return resultStr;
         }
 
-            /// <summary>
-            /// 分页搜索
-            /// </summary>
-            /// <param name="filters">查询过滤参数</param>
-            /// <returns></returns>
-            public async Task<PagedResult<InstallDto>> SearchAsynchistory(InstallFilters filters)
+        /// <summary>
+        /// 分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<InstallDto>> SearchAsynchistory(InstallFilters filters)
         {
             if (filters == null)
                 return new PagedResult<InstallDto>(1, 0);
@@ -302,14 +302,11 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
 
             if (filters.installArea.IsNotBlank())
             {
-                //query = query.Where(x => x.InstallArea.Contains(filters.installArea));
                 var type_areaName = await _context.DistributionArea.FirstOrDefaultAsync(m => m.Id == filters.installArea);
                 query = query.Where(x => x.InstallArea.Contains(type_areaName.AreaName));
             }
             if (filters.ptStartTime != null)
             {
-
-                //query = query.Where(x => DateTime.Parse(x.StartInstallationTime.Value.ToString("yyyy-MM-dd")) >= filters.startInstallationTime);
                 query = query.Where(x => x.PtStartTime >= filters.ptStartTime);
             }
             if (filters.ptStartTime_end != null)
@@ -319,8 +316,6 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                 aa = aa.AddHours(23);
                 aa = aa.AddMinutes(59);
                 aa = aa.AddSeconds(59);
-
-                //query = query.Where(x => DateTime.Parse(x.StartInstallationTime.Value.ToString("yyyy-MM-dd")) <= aa);
                 query = query.Where(x => x.PtStartTime <= aa);
             }
             if (filters.ordertime != null)
@@ -334,8 +329,6 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                 aa = aa.AddHours(23);
                 aa = aa.AddMinutes(59);
                 aa = aa.AddSeconds(59);
-
-
                 query = query.Where(x => x.Ordertime <= aa);
             }
 
@@ -382,7 +375,6 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                 FrameNumber = x.FrameNumber,
                 PlanInstalledQuantity = x.PlanInstalledQuantity,
                 StartInstallationTime = x.StartInstallationTime,
-
                 Ordertime = x.Ordertime,
                 Ordertimestring = Convert.ToDateTime(x.Ordertime).ToString("yyyy-MM-dd"),//下单时间string
                 followup = x.followup,
@@ -424,54 +416,27 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             dto.InstallArea = installentity.InstallArea;
             dto.InstallAddress = installentity.InstallAddress;
             dto.CostomerType = installentity.CostomerType;
-            //dto.Equipment = installentity.Equipment;
-            //dto.RegularAccessories = installentity.RegularAccessories;
-            //dto.CameraAccessories = installentity.CameraAccessories;
-            //dto.StorageAccessories = installentity.StorageAccessories;
-            //dto.EquipmentNumber = installentity.EquipmentNumber;
-            //dto.RegularAccessoriesNumber = installentity.RegularAccessoriesNumber;
-            //dto.CameraAccessoriesNumber = installentity.CameraAccessoriesNumber;
-            //dto.StorageAccessoriesNumber = installentity.StorageAccessoriesNumber;
             dto.InstallationMode = installentity.InstallationMode;
             dto.InstallationStandard = installentity.InstallationStandard;
             dto.SiteRequirements = installentity.SiteRequirements;
             dto.CustomerPayment = installentity.CustomerPayment;
             dto.Attention = installentity.Attention;
-
-
             dto.NewAndOldCostomer = installentity.NewAndOldCostomer;
             dto.NewAccount = installentity.NewAccount;
             dto.JoinAccount = installentity.JoinAccount;
             dto.JoinPlatform = installentity.JoinPlatform;
             dto.SubjectionMotorcade = installentity.SubjectionMotorcade;
-
             dto.PlanInstalledQuantity = installentity.PlanInstalledQuantity;
-            //entity.StartInstallationTime = dto.StartInstallationTime;
-            //entity.StartInstallationTimestring = dto.StartInstallationTimestring;
-
             dto.PlatformRequirement = installentity.PlatformRequirement;
             dto.VehicleContact = installentity.VehicleContact;
             dto.followup = installentity.followup;
             dto.Historicalfollowup = installentity.Historicalfollowup;
-            //entity.IsStock = dto.IsStock;
-            //entity.IsdistributeLeaflets = dto.IsdistributeLeaflets;
-            //entity.OnThePlatform = dto.OnThePlatform;
-
-
-
-
-
-
-
             dto.PlannedInstallationTimeString = installentity.PlannedInstallationTime != null ? Convert.ToDateTime(installentity.PlannedInstallationTime).ToString("yyyy-MM-dd") : "";
             dto.CarNum = cksiminfoentity.CarNum;
             dto.EquipmentID = cksiminfoentity.EquipmentID;
             dto.SimNumber = cksiminfoentity.SimNumber;
             dto.OilNeedle = cksiminfoentity.OilNeedle;
             dto.FrameNumber = cksiminfoentity.FrameNumber;
-            //dto.Equipment = cksiminfoentity.Equipment;
-            //dto.Equipment = cksiminfoentity.Equipment;
-            //dto.Equipment = cksiminfoentity.Equipment;
             dto.OaOperator = installentity.OaOperator;
             dto.XTYNExamine = cksiminfoentity.XTYNExamine;
             dto.Ordertimestring = installentity.Ordertime != null ? Convert.ToDateTime(installentity.Ordertime).ToString("yyyy-MM-dd") : "";
@@ -501,8 +466,6 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             dto.CKStorageAccessoriesNumber = cksiminfoentity.StorageAccessoriesNumber;
             dto.PTRemarks = installentity.PTRemarks;
             dto.PtOperator = cksiminfoentity.PtOperator;
-
-
 
             //-------读取配件表为查询数据来源------
             var partsSB = _context.parts.Where(x => !x.IsDeleted && x.InstallID == id && x.PartsType == "设备").ToList();
@@ -549,7 +512,6 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             dto.StorageAccessories = CCPJName;
             dto.StorageAccessoriesNumber = CCPJNum;
 
-
             return dto;
         }
 
@@ -559,7 +521,6 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
         /// <param name="filter">查询条件</param>
         public async Task<bool> ImportExcel(InstallFilters filters)
         {
-
             var query = _context.Install.Where(item => !item.IsDeleted && item.Iscomplete == "是");
 
             if (filters.bussiness.IsNotBlank())
@@ -582,7 +543,6 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
 
             if (filters.installArea.IsNotBlank())
             {
-
                 var type_areaName = await _context.DistributionArea.FirstOrDefaultAsync(m => m.Id == filters.installArea);
                 query = query.Where(x => x.InstallArea.Contains(type_areaName.AreaName));
             }
@@ -597,8 +557,6 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                 aa = aa.AddHours(23);
                 aa = aa.AddMinutes(59);
                 aa = aa.AddSeconds(59);
-
-
                 query = query.Where(x => x.PtStartTime <= aa);
             }
             if (filters.ordertime != null)
@@ -612,8 +570,6 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                 aa = aa.AddHours(23);
                 aa = aa.AddMinutes(59);
                 aa = aa.AddSeconds(59);
-
-
                 query = query.Where(x => x.Ordertime <= aa);
             }
 
@@ -632,12 +588,8 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             dt.Columns.Add("开始安装时间", typeof(string));
             dt.Columns.Add("跟进历史情况", typeof(string));
 
-
-
-
             foreach (InstallEntity ve in query)
             {
-
                 //添加Excel值
                 DataRow row = dt.NewRow();
                 row["上平台"] = ve.OnThePlatform;
@@ -669,11 +621,10 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                     row["开始安装时间"] = "";
                 row["跟进历史情况"] = ve.Historicalfollowup;
 
-
                 dt.Rows.Add(row);
             }
             //IO文件流
-            var path = Directory.GetCurrentDirectory() + "\\wwwroot\\UploadFile\\历史安装任务资料.xls";
+            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "历史安装任务资料.xls";
             //引用样式
             ExcelHelper eh = new ExcelHelper(path);
             var sheetname = "历史安装任务资料";//title
@@ -687,7 +638,6 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             else
             {
                 return true;
-
             }
         }
 
