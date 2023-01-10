@@ -1616,7 +1616,7 @@ namespace JC.Core.Web.Controllers
                                 TerminalID = item1["TERMINALS_ID"].ToString(),//终端ID
                                 SimID = item1["SIM_ID"].ToString(),//Sim卡号
                                 CarNum = item1["DISPLAY_NAME"].ToString(),//车牌号
-                                CarNumber = "",//自编号
+                                CarNumber = item1["SELF_MADE_NUMBER"].ToString(),//自编号
                                 MotorCadeInfoId = query_XJData.CarAbnormal.FirstOrDefault().MotorCadeInfoId, //所属车队ID
                                 CBLId = "",//车百路平台车辆ID                                     
                                 YNAbnormal = "是",//是否异常
@@ -1802,7 +1802,7 @@ namespace JC.Core.Web.Controllers
                             entity_CarAbnormal.TerminalID = item1["TERMINALS_ID"].ToString();//终端ID
                             entity_CarAbnormal.SimID = item1["SIM_ID"].ToString();//Sim卡号
                             entity_CarAbnormal.CarNum = item1["DISPLAY_NAME"].ToString();//车牌号
-                            entity_CarAbnormal.CarNumber = "";//自编号
+                            entity_CarAbnormal.CarNumber = item1["SELF_MADE_NUMBER"].ToString();//自编号
                             entity_CarAbnormal.MotorCadeInfoId = query_Motorcade.Id;//所属车队ID
 
                             entity_CarAbnormal.CBLId = "";//车百路平台车辆ID
@@ -1834,7 +1834,7 @@ namespace JC.Core.Web.Controllers
                                 TerminalID = item1["TERMINALS_ID"].ToString(),//终端ID
                                 SimID = item1["SIM_ID"].ToString(),//Sim卡号
                                 CarNum = item1["DISPLAY_NAME"].ToString(),//车牌号
-                                CarNumber = "",//自编号
+                                CarNumber = item1["SELF_MADE_NUMBER"].ToString(), //自编号
                                 MotorCadeInfoId = query_Motorcade.Id, //所属车队ID
                                 CBLId = "",//车百路平台车辆ID                                     
                                 YNAbnormal = YNAbnormal,//是否异常
@@ -1963,7 +1963,7 @@ namespace JC.Core.Web.Controllers
                                     TerminalID = item1["TERMINALS_ID"].ToString(),//终端ID
                                     SimID = item1["SIM_ID"].ToString(),//Sim卡号
                                     CarNum = item1["DISPLAY_NAME"].ToString(),//车牌号
-                                    CarNumber = "",//自编号
+                                    CarNumber = item1["SELF_MADE_NUMBER"].ToString(),//自编号
                                     MotorCadeInfoId = item_MotorCode.Id, //所属车队ID
                                     CBLId = "",//车百路平台车辆ID                                     
                                     YNAbnormal = "是",//是否异常
@@ -2149,7 +2149,7 @@ namespace JC.Core.Web.Controllers
                                 entity_CarAbnormal.TerminalID = item1["TERMINALS_ID"].ToString();//终端ID
                                 entity_CarAbnormal.SimID = item1["SIM_ID"].ToString();//Sim卡号
                                 entity_CarAbnormal.CarNum = item1["DISPLAY_NAME"].ToString();//车牌号
-                                entity_CarAbnormal.CarNumber = "";//自编号
+                                entity_CarAbnormal.CarNumber = item1["SELF_MADE_NUMBER"].ToString();//自编号
                                 entity_CarAbnormal.MotorCadeInfoId = item_MotorCode.Id;//所属车队ID
 
                                 entity_CarAbnormal.CBLId = "";//车百路平台车辆ID
@@ -2181,7 +2181,7 @@ namespace JC.Core.Web.Controllers
                                     TerminalID = item1["TERMINALS_ID"].ToString(),//终端ID
                                     SimID = item1["SIM_ID"].ToString(),//Sim卡号
                                     CarNum = item1["DISPLAY_NAME"].ToString(),//车牌号
-                                    CarNumber = "",//自编号
+                                    CarNumber = item1["SELF_MADE_NUMBER"].ToString(),//自编号
                                     MotorCadeInfoId = query_XJData.MotorCadeid, //所属车队ID
                                     CBLId = "",//车百路平台车辆ID                                     
                                     YNAbnormal = YNAbnormal,//是否异常
