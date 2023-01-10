@@ -597,7 +597,7 @@ namespace JC.Core.Services.AppServices.Customer
                 if (customerArray != null)
                 {
                     //前端数组的id数组
-                    string[] idArray = new string[customerArray.Count()];
+                    string[] idArray = new string[customerArray.Count];
                     int i = 0;
                     foreach (var item in customerArray)
                     {
@@ -633,7 +633,6 @@ namespace JC.Core.Services.AppServices.Customer
                 dt.Columns.Add("车队", typeof(string));
                 dt.Columns.Add("车牌号", typeof(string));
                 dt.Columns.Add("终端Id", typeof(string));
-                dt.Columns.Add("车载号", typeof(string));
                 dt.Columns.Add("服务起始时间", typeof(string));
                 dt.Columns.Add("服务截止时间", typeof(string));
                 dt.Columns.Add("月份", typeof(string));
@@ -650,8 +649,7 @@ namespace JC.Core.Services.AppServices.Customer
                     row["序号"] = num;
                     row["车队"] = ve.MotorCade;
                     row["车牌号"] = ve.CarNum;
-                    row["终端Id"] = ve.MotorCade;
-                    row["车载号"] = ve.TerminalID;
+                    row["终端Id"] = ve.TerminalID;
                     row["服务起始时间"] = ve.ServiceBeginTime == null ? "" : Convert.ToDateTime(ve.ServiceBeginTime).ToString("yyyy-MM-dd");
                     row["服务截止时间"] = ve.ServiceEndTime == null ? "" : Convert.ToDateTime(ve.ServiceEndTime).ToString("yyyy-MM-dd");
                     row["月份"] = ve.Month;
