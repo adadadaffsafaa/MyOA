@@ -23,6 +23,11 @@ namespace JC.Core.Models.Filters.Customer
         public string CostomerType { get; set; }
 
         /// <summary>
+        /// 回款类型
+        /// </summary>
+        public string FeeType { get; set; }
+
+        /// <summary>
         /// 明细审核状态
         /// </summary>
         public string DetailAuditState { get; set; }
@@ -51,6 +56,16 @@ namespace JC.Core.Models.Filters.Customer
         /// 入账时间
         /// </summary>
         public DateTime EntryTime { get; set; }
+
+        /// <summary>
+        /// 起始入账时间
+        /// </summary>
+        public DateTime? StartEntryTime { get; set; }
+
+        /// <summary>
+        /// 截止入账时间
+        /// </summary>
+        public DateTime? EndEntryTime { get; set; }
 
         /// <summary>
         /// 入账金额

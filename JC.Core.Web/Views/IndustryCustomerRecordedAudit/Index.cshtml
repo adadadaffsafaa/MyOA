@@ -56,54 +56,88 @@
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content">
-                <div id="SelectDiv" class="text">
-                    <table>
-                        <tr>
-                            <td align="right">
-                                客户全称
-                            </td>
-                            <td>
-                                <select id="CostomerUnit" style="width:300px" name="CustomerUnit" class="form-control"></select>
-                                <input id="CostomerUnitName" name="CostomerUnitName" type="hidden" value="">
-                            </td>
-                            <td align="right">客户类型</td>
-                            <td>
-                                <select id="CostomerType" style="width:200px" name="CostomerType" class="form-control" placeholder=""></select>
-                                <input id="CostomerTypeName" name="CostomerTypeName" type="hidden" value="">
-                            </td>
-                            <td align="right">
-                                审核状态
-                            </td>
-                            <td>
-                                <select id="DetailAuditState" name="DetailAuditState" class="form-control">
-                                    <option value="全部">全部</option>
-                                    <option value="已审核">已审核</option>
-                                    <option value="未审核">未审核</option>
-                                    <option value="部分未审核">部分未审核</option>
-                                    <option value="金额未审核">金额未审核</option>
-                                </select>
-                            </td>
-                            <td>
-                                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
-                                <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
-                            </td>
-                            <td style="display: none;">
-                                <input id="AuditRight" name="AuditRight" hidden="hidden" value="'@ViewBag.AuditRight'" />
-                                <input id="CancelAuditRight" name="CancelAuditRight" hidden="hidden" value="'@ViewBag.CancelAuditRight'" />
-                                <input id="BouncedRight" name="BouncedRight" hidden="hidden" value="'@ViewBag.BouncedRight'" />
-                                <input id="ExportRight" name="ExportRight" hidden="hidden" value="'@ViewBag.ExportRight'" />
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                <div class="mb15"></div>
-                <div class="jqGrid_wrapper">
-                    <table id="table_list"></table>
-                    <div id="pager_list"></div>
-                </div>
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
             </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right">
+                            客户全称
+                        </td>
+                        <td>
+                            <select id="CostomerUnit" style="width:230px" name="CustomerUnit" class="form-control"></select>
+                            <input id="CostomerUnitName" name="CostomerUnitName" type="hidden" value="">
+                        </td>
+                        <td align="right">客户类型</td>
+                        <td>
+                            <select id="CostomerType" style="width:180px" name="CostomerType" class="form-control" placeholder=""></select>
+                            <input id="CostomerTypeName" name="CostomerTypeName" type="hidden" value="">
+                        </td>
+                        <td align="right">回款类型</td>
+                        <td>
+                            <select id="FeeType" style="width: 180px" name="FeeType" class="form-control" placeholder=""></select>
+                            <input id="FeeTypeName" name="FeeTypeName" type="hidden" value="">
+                        </td>
+                        <td align="right">
+                            审核状态
+                        </td>
+                        <td>
+                            <select id="DetailAuditState" name="DetailAuditState" class="form-control">
+                                <option value="全部">全部</option>
+                                <option value="已审核">已审核</option>
+                                <option value="未审核">未审核</option>
+                                <option value="部分未审核">部分未审核</option>
+                                <option value="金额未审核">金额未审核</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right">
+                            入账方式
+                        </td>
+                        <td>
+                            <select id="EntryType" style="width: 230px" name="EntryType" class="form-control" placeholder=""></select>
+                            <input id="EntryTypeName" name="EntryTypeName" type="hidden" value="">
+                        </td>
+                        <td align="right">
+                            入账业务员
+                        </td>
+                        <td>
+                            <select id="EntryBusinessId" style="width: 180px" name="EntryBusinessId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td>
+                            入账时间
+                        </td>
+                        <td>
+                            <input id="StartEntryTime" type="text" style="width: 180px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndEntryTime" type="text" style="width: 180px" class="input form-control" />
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+            <input id="AuditRight" name="AuditRight" hidden="hidden" value="'@ViewBag.AuditRight'" />
+            <input id="CancelAuditRight" name="CancelAuditRight" hidden="hidden" value="'@ViewBag.CancelAuditRight'" />
+            <input id="BouncedRight" name="BouncedRight" hidden="hidden" value="'@ViewBag.BouncedRight'" />
+            <input id="ExportRight" name="ExportRight" hidden="hidden" value="'@ViewBag.ExportRight'" />
         </div>
+    </div>
 </div>
+
 @section scripts
 {
 <environment names="Development">

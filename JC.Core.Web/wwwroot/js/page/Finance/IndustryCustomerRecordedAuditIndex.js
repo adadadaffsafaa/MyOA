@@ -3,6 +3,15 @@ var cancelAuditRight = $("#CancelAuditRight").val();
 var bouncedRight = $("#BouncedRight").val();
 var exportRight = $("#ExportRight").val();
 
+$("#Select").click(function (e) {
+    if ($("#SelectDiv").attr("style") == "display: none;") {
+        $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
+    } else {
+        $("#table_list").setGridHeight($(window).height() * 0.7);
+    }
+    $("#SelectDiv").toggle();
+});
+
 $('#CostomerUnit').select2({
     placeholder: "",
     allowClear: true,
@@ -39,16 +48,92 @@ $("#CostomerType").on("change", function (e) {
     }
 });
 
+$('#FeeType').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypesCustomer?a=回款类型',
+        dataType: 'json'
+    }
+});
+
+$("#FeeType").on("change", function (e) {
+    var feeType = $(this).val();
+    if (feeType != "" && feeType != null) {
+        $("#FeeTypeName").val($("#FeeType").select2("data")[0].text);
+    } else {
+        $("#FeeTypeName").val("");
+    }
+});
+
+$('#EntryType').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes?q=入账方式',
+        dataType: 'json'
+    }
+});
+
+$("#EntryType").on("change", function (e) {
+    var entryType = $(this).val();
+    if (entryType != "" && entryType != null) {
+        $("#EntryTypeName").val($("#EntryType").select2("data")[0].text);
+    }
+    else {
+        $("#EntryTypeName").val("");
+    }
+});
+
+$('#EntryBusinessId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_UserExt',
+        dataType: 'json'
+    }
+});
+
+$('#StartEntryTime').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#EndEntryTime').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
 function searchData() {
     var json = filterJson();
     XPage.Search(json);
+    document.getElementById("Select").click();
 }
 
 function filterJson() {
     return {
         CostomerUnit: $("#CostomerUnitName").val(),
         CostomerType: $("#CostomerTypeName").val(),
+        FeeType: $("#FeeTypeName").val(),
         DetailAuditState: $("#DetailAuditState").val(),
+        EntryType: $("#EntryTypeName").val(),
+        EntryBusinessId: $("#EntryBusinessId").val(),
+        StartEntryTime: $("#StartEntryTime").val(),
+        EndEntryTime: $("#EndEntryTime").val()
     };
 }
 
@@ -211,7 +296,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/IndustryCustomerRecordedAudit/GetListWithPager',
-        colNames: ['金额审核', '明细审核', '客户全称', '客户类型','回款类型', '入账车辆总数', '入账总金额（元）', '入账业务员','入账时间','入账方式', "审核状态备注", '行业入账ID'],
+        colNames: ['金额审核', '明细审核', '客户全称', '客户类型','回款类型', '入账车辆总数', '入账总金额（元）', '入账业务员','入账时间','入账方式','下次缴费时间','审核状态备注', '行业入账ID'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
             { name: 'detailAuditState', index: 'detailAuditState', width: 130, hidden: common.fieldVisible('DetailAuditState') },
@@ -230,6 +315,14 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('EntryTime')
             },
             { name: 'entryType', index: 'entryType', width: 100, hidden: common.fieldVisible('EntryType') },
+            {
+                name: 'serviceEndTime',
+                index: 'serviceEndTime',
+                width: 100,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('ServiceEndTime')
+            },
             { name: 'entryAuditStateRemarks', index: 'entryAuditStateRemarks', width: 300, hidden: common.fieldVisible('EntryAuditStateRemarks') },
             { name: 'industryCustomerAccountId', index: 'industryCustomerAccountId', width: 180, hidden: true },
         ], gridComplete: function () {

@@ -483,7 +483,7 @@ namespace JC.Core.Services.AppServices.Finance
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        public async  Task<PagedResult<IndustryCustomerMessageDto>> SearchAsync(IndustryCustomerRecordedFilters filters)
+        public async Task<PagedResult<IndustryCustomerMessageDto>> SearchAsync(IndustryCustomerRecordedFilters filters)
         {
             var queryIndustryCustomerMessage = QueryFilterData(filters);
 
@@ -492,12 +492,12 @@ namespace JC.Core.Services.AppServices.Finance
                                 group b by new { b.IndustryCustomerAccountId } into grp
                                 select new
                                 {
-                                     EntryMoney=grp.Sum(x => x.Money),
-                                     grp.Key.IndustryCustomerAccountId,
-                                     CarCount = grp.Count(),
-                                 };
+                                    EntryMoney = grp.Sum(x => x.Money),
+                                    grp.Key.IndustryCustomerAccountId,
+                                    CarCount = grp.Count(),
+                                };
 
-            var query = await (from m in queryIndustryCustomerMessage.OrderBy(x => x.FirstSigningTime)
+            var query = await (from m in queryIndustryCustomerMessage.OrderBy(x => x.EntryTime)
                                join c in queryCarCount on m.IndustryCustomerAccountId equals c.IndustryCustomerAccountId
                                select new
                                {
@@ -507,6 +507,7 @@ namespace JC.Core.Services.AppServices.Finance
                                    c.EntryMoney,
                                    m.EntryType,
                                    m.EntryTime,
+                                   m.ServiceEndTime,
                                    m.EntryBusiness,
                                    m.EntryAuditState,
                                    m.EntryAuditStateRemarks,
@@ -521,19 +522,20 @@ namespace JC.Core.Services.AppServices.Finance
 
             var queryList = queryGroup.Select(x => new IndustryCustomerMessageDto
             {
-                Id=x.Id,
-                CostomerUnit=x.CostomerUnit,
-                FeeType=x.FeeType,
-                CostomerType=x.CostomerType,
-                EntryMoney=x.EntryMoney,
-                EntryType=x.EntryType,
-                EntryTime=x.EntryTime,
-                EntryBusiness=x.EntryBusiness,
-                EntryAuditState=x.EntryAuditState,
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                FeeType = x.FeeType,
+                CostomerType = x.CostomerType,
+                EntryMoney = x.EntryMoney,
+                EntryType = x.EntryType,
+                EntryTime = x.EntryTime,
+                ServiceEndTime = x.ServiceEndTime,
+                EntryBusiness = x.EntryBusiness,
+                EntryAuditState = x.EntryAuditState,
                 DetailAuditState = x.DetailAuditState,
-                EntryAuditStateRemarks =x.EntryAuditStateRemarks,
-                CarCount=x.CarCount,
-                IndustryCustomerAccountId=x.IndustryCustomerAccountId,
+                EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                CarCount = x.CarCount,
+                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
             }).Skip(skip).Take(filters.rows).ToList();
 
             return new PagedResult<IndustryCustomerMessageDto>
@@ -565,7 +567,7 @@ namespace JC.Core.Services.AppServices.Finance
                                     CarCount = grp.Count(),
                                 };
 
-            var query = await (from m in queryIndustryCustomerMessage.OrderBy(x => x.FirstSigningTime)
+            var query = await (from m in queryIndustryCustomerMessage.OrderBy(x => x.EntryTime)
                                join c in queryCarCount on m.IndustryCustomerAccountId equals c.IndustryCustomerAccountId
                                select new
                                {
@@ -575,6 +577,7 @@ namespace JC.Core.Services.AppServices.Finance
                                    c.EntryMoney,
                                    m.EntryType,
                                    m.EntryTime,
+                                   m.ServiceEndTime,
                                    m.EntryBusiness,
                                    m.EntryAuditState,
                                    m.EntryAuditStateRemarks,
@@ -596,6 +599,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryMoney = x.EntryMoney,
                 EntryType = x.EntryType,
                 EntryTime = x.EntryTime,
+                ServiceEndTime = x.ServiceEndTime,
                 EntryBusiness = x.EntryBusiness,
                 EntryAuditState = x.EntryAuditState,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
@@ -614,6 +618,7 @@ namespace JC.Core.Services.AppServices.Finance
             dt.Columns.Add("入账业务员", typeof(string));
             dt.Columns.Add("入账时间", typeof(string));
             dt.Columns.Add("入账方式", typeof(string));
+            dt.Columns.Add("下次缴费时间", typeof(string));
             dt.Columns.Add("审核状态备注", typeof(string));
 
             foreach (IndustryCustomerMessageDto ve in queryData)
@@ -627,8 +632,8 @@ namespace JC.Core.Services.AppServices.Finance
                 row["入账业务员"] = ve.EntryBusiness;
                 row["入账时间"] = ve.EntryTime == null ? "" : Convert.ToDateTime(ve.EntryTime).ToString("yyyy-MM-dd");
                 row["入账方式"] = ve.EntryType;
+                row["下次缴费时间"] = ve.ServiceEndTime == null ? "" : Convert.ToDateTime(ve.ServiceEndTime).ToString("yyyy-MM-dd");
                 row["审核状态备注"] = ve.EntryAuditStateRemarks;
-
                 dt.Rows.Add(row);
             }
             var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "行业客户入账审核.xls";
@@ -665,6 +670,11 @@ namespace JC.Core.Services.AppServices.Finance
                 query = query.Where(x => x.CostomerType.Equals(filters.CostomerType));
             }
 
+            if (filters.FeeType.IsNotBlank())
+            {
+                query = query.Where(x => x.FeeType.Equals(filters.FeeType));
+            }
+
             if (filters.DetailAuditState.IsNotBlank() && filters.DetailAuditState != "全部")
             {
                 query = query.Where(x => x.DetailAuditState == filters.DetailAuditState);
@@ -672,6 +682,25 @@ namespace JC.Core.Services.AppServices.Finance
             else
             {
                 query = query.Where(x => x.DetailAuditState != "已审核");
+            }
+
+            if (filters.EntryType.IsNotBlank())
+            {
+                query = query.Where(x => x.EntryType == filters.EntryType);
+            }
+
+            if (filters.EntryBusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.EntryBusinessId == filters.EntryBusinessId);
+            }
+
+            if (filters.StartEntryTime != null)
+            {
+                query = query.Where(x => x.EntryTime.Value >= filters.StartEntryTime);
+            }
+            if (filters.EndEntryTime != null)
+            {
+                query = query.Where(x => x.EntryTime.Value <= filters.EndEntryTime);
             }
 
             return query;
