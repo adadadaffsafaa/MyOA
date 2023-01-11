@@ -50,6 +50,54 @@ $('#EndFollowTimeEnd').datetimepicker({
     forceParse: 0
 });
 
+$('#NextFollowTimeStart').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#NextFollowTimeEnd').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#LicenseExpirationTimeStart').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#LicenseExpirationTimeEnd').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
 function followModel(id) {
     if (id != null) {
         parent.layer.open({
@@ -181,7 +229,11 @@ function filterJson() {
         NextTimePayDateStart: $("#NextTimePayDateStart").val(),
         NextTimePayDateEnd: $("#NextTimePayDateEnd").val(),
         EndFollowTimeStart: $("#EndFollowTimeStart").val(),
-        EndFollowTimeEnd: $("#EndFollowTimeEnd").val()
+        EndFollowTimeEnd: $("#EndFollowTimeEnd").val(),
+        NextFollowTimeStart: $("#NextFollowTimeStart").val(),
+        NextFollowTimeEnd: $("#NextFollowTimeEnd").val(),
+        LicenseExpirationTimeStart: $("#LicenseExpirationTimeStart").val(),
+        LicenseExpirationTimeEnd: $("#LicenseExpirationTimeEnd").val()
     };
 }
 
@@ -208,7 +260,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/PrivateTruck/GetListWithPager',
-        colNames: ['跟进', '查看历史', '跟进状态', '最后跟进时间', '客户全称', '客户类型', '车牌号', '车载号', '车主联系方式', '下次缴费时间', '最后开证明时间', '最后回款时间', '使用状态', '最近三次跟进状态','最近三次跟进状态缩写','下次跟进时间'],
+        colNames: ['跟进', '查看历史', '跟进状态', '最后跟进时间', '客户全称', '客户类型', '车牌号', '车载号', '车主联系方式', '下次缴费时间', '最后开证明时间', '最后回款时间', '使用状态', '最近三次跟进状态', '最近三次跟进状态缩写', '下次跟进时间', '行驶证到期时间'],
         colModel: [
             { name: 'follow', index: 'follow', width: 50, frozen: true, sortable: false },
             { name: 'history', index: 'history', width: 100, frozen: true, sortable: false },
@@ -260,6 +312,14 @@ $(document).ready(function () {
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('NextFollowTime')
+            },
+            {
+                name: 'licenseExpirationTime',
+                index: 'licenseExpirationTime',
+                width: 132,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('LicenseExpirationTime')
             },
         ],
         gridComplete: function () {

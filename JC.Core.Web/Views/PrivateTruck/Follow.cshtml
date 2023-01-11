@@ -76,7 +76,10 @@
                         <div class="col-sm-4">
                             <input id="NextFollowTime" name="NextFollowTime" class="form-control" value="@Model.NextFollowTimeStr" />
                         </div>
-                        
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.LicenseExpirationTime)</label>
+                        <div class="col-sm-4">
+                            <input id="LicenseExpirationTime" name="LicenseExpirationTime" class="form-control" value="@Model.LicenseExpirationTimeStr" />
+                        </div>
                     </div>
                 </div>
                 <div class="row">

@@ -357,6 +357,12 @@ namespace JC.Core.Data.Entity
         public DateTime? EndCertifyTime { get; set; }
 
         /// <summary>
+        /// 行驶证到期时间
+        /// </summary>
+        [Description("行驶证到期时间")]
+        public DateTime? LicenseExpirationTime { get; set; }
+
+        /// <summary>
         /// 转入公司
         /// </summary>
         [Description("转入公司")]

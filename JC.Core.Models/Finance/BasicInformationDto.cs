@@ -340,6 +340,12 @@ namespace JC.Core.Models
         public DateTime? EndCertifyTime { get; set; }
 
         /// <summary>
+        /// 行驶证到期时间
+        /// </summary>
+        [Display(Name = "行驶证到期时间")]
+        public DateTime? LicenseExpirationTime { get; set; }
+
+        /// <summary>
         /// 跟进状态
         /// </summary>
         [Display(Name = "跟进状态")]

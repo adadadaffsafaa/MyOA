@@ -96,6 +96,7 @@ namespace JC.Core.Web.Controllers.Customer
                 entity.NextTimePayDateStr = entity.NextTimePayDate == null ? "" : Convert.ToDateTime(entity.NextTimePayDate).ToString("yyyy-MM-dd");
                 entity.EndCertifyTimeStr = entity.EndCertifyTime == null ? "" : Convert.ToDateTime(entity.EndCertifyTime).ToString("yyyy-MM-dd");
                 entity.LastPayDateStr = entity.LastPayDate == null ? "" : Convert.ToDateTime(entity.LastPayDate).ToString("yyyy-MM-dd");
+                entity.LicenseExpirationTimeStr = entity.LicenseExpirationTime == null ? "" : Convert.ToDateTime(entity.LicenseExpirationTime).ToString("yyyy-MM-dd");
             }
             return View(entity);
         }

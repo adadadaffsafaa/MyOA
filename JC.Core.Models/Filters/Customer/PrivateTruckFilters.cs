@@ -57,5 +57,25 @@ namespace JC.Core.Models.Filters
         /// 最后跟进时间（截止）
         /// </summary>
         public DateTime? EndFollowTimeEnd { get; set; }
+
+        /// <summary>
+        /// 下次跟进时间（开始）
+        /// </summary>
+        public DateTime? NextFollowTimeStart { get; set; }
+
+        /// <summary>
+        /// 下次跟进时间（截止）
+        /// </summary>
+        public DateTime? NextFollowTimeEnd { get; set; }
+
+        /// <summary>
+        /// 行驶证到期时间（开始）
+        /// </summary>
+        public DateTime? LicenseExpirationTimeStart { get; set; }
+
+        /// <summary>
+        /// 行驶证到期时间（截止）
+        /// </summary>
+        public DateTime? LicenseExpirationTimeEnd { get; set; }
     }
 }

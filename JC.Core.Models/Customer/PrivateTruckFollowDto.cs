@@ -108,6 +108,18 @@ namespace JC.Core.Models
         public String LastPayDateStr { get; set; }
 
         /// <summary>
+        /// 行驶证到期时间
+        /// </summary>
+        [Display(Name = "行驶证到期时间")]
+        public DateTime? LicenseExpirationTime { get; set; }
+
+        /// <summary>
+        /// 行驶证到期时间字符串格式 yyyy-MM-dd
+        /// </summary>
+        [Display(Name = "行驶证到期时间字符串")]
+        public String LicenseExpirationTimeStr { get; set; }
+
+        /// <summary>
         /// 使用状态（在网、退网、暂停、退网）
         /// </summary>
         [Display(Name = "使用状态（在网、退网、暂停、报废）")]

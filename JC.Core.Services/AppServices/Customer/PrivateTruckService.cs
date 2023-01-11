@@ -82,6 +82,7 @@ namespace JC.Core.Services.AppServices
                 EndCertifyTime = x.EndCertifyTime,
                 EndFollowTime = x.EndFollowTime,
                 NextFollowTime = x.NextFollowTime,
+                LicenseExpirationTime = x.LicenseExpirationTime,
             }).Skip((filters.page - 1) * filters.rows).Take(filters.rows).ToList();
 
             foreach (var basicInformation in data)
@@ -93,7 +94,7 @@ namespace JC.Core.Services.AppServices
             return new PagedResult<BasicInformationDto>
             {
                 rows = data,
-                records = queryList.Count(),
+                records = queryList.Count,
                 page = filters.page,
                 pagesize = filters.rows
             };
@@ -217,6 +218,24 @@ namespace JC.Core.Services.AppServices
                     query = query.Where(x => x.EndFollowTime.Value <= DateTime.Parse(filters.EndFollowTimeEnd.ToString()).AddHours(23).AddMinutes(59).AddSeconds(59));
                 }
 
+                if (filters.NextFollowTimeStart != null)
+                {
+                    query = query.Where(x => x.NextFollowTime.Value >= filters.NextFollowTimeStart);
+                }
+                if (filters.NextFollowTimeEnd != null)
+                {
+                    query = query.Where(x => x.NextFollowTime.Value <= filters.NextFollowTimeEnd);
+                }
+
+                if (filters.LicenseExpirationTimeStart != null)
+                {
+                    query = query.Where(x => x.LicenseExpirationTime.Value >= filters.LicenseExpirationTimeStart);
+                }
+                if (filters.LicenseExpirationTimeEnd != null)
+                {
+                    query = query.Where(x => x.LicenseExpirationTime.Value <= filters.LicenseExpirationTimeEnd);
+                }
+
                 if (filters.FollowState.IsNotBlank())
                 {
                     if (filters.FollowState == "超期")
@@ -286,6 +305,7 @@ namespace JC.Core.Services.AppServices
                 {
                     basicInformation.ContactMode = dto.ContactMode;
                     basicInformation.NextFollowTime = dto.NextFollowTime;
+                    basicInformation.LicenseExpirationTime = dto.LicenseExpirationTime;
                     basicInformation.UseState = dto.UseState;
                     basicInformation.Updater = dto.Updater;
                     basicInformation.UpdateTime = DateTime.Now;
