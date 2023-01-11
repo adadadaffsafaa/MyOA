@@ -26,7 +26,7 @@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerUnit)<span class="red">*</span></label>
                         <div class="col-sm-4 input-group">
-                            @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control text-background-color", disabled = "disabled",  placeholder = "客户单位" })
+                            @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "客户单位" })
                             @Html.ValidationMessageFor(m => m.CustomerUnit)
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MemberShipGroup)</label>
@@ -79,7 +79,7 @@
                         @Html.HiddenFor(m => m.FirstSignerId)
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigner)<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            <select id="FirstSigner" name="FirstSigner" class="form-control">
+                            <select id="FirstSigner" name="FirstSigner" class="form-control" disabled="disabled">
                                 @if (Model.FirstSigner != null)
                                 {
                                     <option value="@Model.FirstSigner" selected="selected">@Model.FirstSigner</option>
@@ -89,8 +89,9 @@
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigningTime)<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            <input id="FirstSigningTime" name="FirstSigningTime" class="form-control" value="@Model.FirstSigningTimeStr" />
+                            <input id="FirstSigningTime" name="FirstSigningTime" class="form-control" disabled="disabled" style="background-color: #e5e6e7" value="@Model.FirstSigningTimeStr" />
                         </div>
+                        @Html.HiddenFor(m => m.FirstSigningTimeStr)
                     </div>
                 </div>
                 <div class="row">
@@ -113,6 +114,7 @@
                     <button class="btn btn-info" type="button" id="btnSave"><i class="fa fa-floppy-o"></i>保 存</button>
                     <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
                 </div>
+                <input id="FirstSignerRight" name="FirstSignerRight" hidden="hidden" value="'@ViewBag.FirstSignerRight'" />
             }
         </div>
     </div>
@@ -135,4 +137,12 @@
         <script src="~/js/base.min.js" asp-append-version="true"></script>
         <script src="~/js/page/Customer/CustomerArchives.min.js" asp-append-version="true"></script>
     </environment>
+    <script>
+        var firstSignerRight = $("#FirstSignerRight").val();
+        if (firstSignerRight == "'True'") {
+            $("#FirstSigner").prop('disabled', '');
+            $("#FirstSigningTime").prop('disabled', '');
+            common.SetBackGroundColor("FirstSigningTime", "#FFFFFF");
+        }
+    </script> 
 }

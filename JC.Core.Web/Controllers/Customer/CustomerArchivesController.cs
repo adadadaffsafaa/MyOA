@@ -24,12 +24,14 @@ namespace JC.Core.Web.Controllers.Customer
     {
         private readonly ICustomerArchivesService _customerarchivesService;
         private readonly IUserService _userService;
+        private readonly IRoleService _roleService;
         private readonly IMapper _mapper;
 
-        public CustomerArchivesController(ICustomerArchivesService customerArchivesService , IUserService userService, IMapper mapper)
+        public CustomerArchivesController(ICustomerArchivesService customerArchivesService , IUserService userService, IRoleService roleService, IMapper mapper)
         {
             _customerarchivesService = customerArchivesService;
             _userService = userService;
+            _roleService = roleService;
             _mapper = mapper;
         }
 
@@ -140,6 +142,9 @@ namespace JC.Core.Web.Controllers.Customer
             dto.FirstSignerExt = dto.FirstSigner;
             dto.BelongingBusinessExt = dto.BelongingBusiness;
             dto.FirstSigningTimeStr = dto.FirstSigningTime == null ? "" : Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd");
+            var userId = User.Identity.GetLoginUserId();
+            bool result = await _roleService.IsPossessRoleNameAsync(userId, "人事专员").ConfigureAwait(false);
+            @ViewBag.FirstSignerRight = result;
             return View(dto);
         }
 
@@ -157,6 +162,7 @@ namespace JC.Core.Web.Controllers.Customer
             {
                 dto.BelongingBusiness = dto.BelongingBusinessExt;
                 dto.FirstSigner = dto.FirstSignerExt;
+                dto.FirstSigningTime = dto.FirstSigningTime == null ? (string.IsNullOrWhiteSpace(dto.FirstSigningTimeStr) ? null : Convert.ToDateTime(dto.FirstSigningTimeStr)) : dto.FirstSigningTime;
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
                 var result = await _customerarchivesService.UpdateAsync(dto).ConfigureAwait(false);

@@ -239,8 +239,14 @@ namespace JC.Core.Services.AppServices
 
             if (dto.MemberShipGroup != entity.MemberShipGroup)
             {
-                modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“所属集团” " + " ，由 “" + entity.MemberShipGroup + "” 变更为 “" + dto.MemberShipGroup + "”" + Environment.NewLine;
-                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
+                // 处理null和""
+                dto.MemberShipGroup = string.IsNullOrWhiteSpace(dto.MemberShipGroup) ? "" : dto.MemberShipGroup;
+                entity.MemberShipGroup = string.IsNullOrWhiteSpace(entity.MemberShipGroup) ? "" : entity.MemberShipGroup;
+                if (dto.MemberShipGroup != entity.MemberShipGroup)
+                {
+                    modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“所属集团” " + " ，由 “" + entity.MemberShipGroup + "” 变更为 “" + dto.MemberShipGroup + "”" + Environment.NewLine;
+                    customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
+                }
             }
 
             if (dto.Principal != entity.Principal)
@@ -269,8 +275,13 @@ namespace JC.Core.Services.AppServices
 
             if (dto.FirstSigningTime != entity.FirstSigningTime)
             {
-                modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“第一签约人” " + " ，由 “" + Convert.ToDateTime(entity.FirstSigningTime).ToString("yyyy-MM-dd") + "” 变更为 “" + Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd") + "”" + Environment.NewLine;
-                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
+                var dtoFirstSigningTime = dto.FirstSigningTime == null ? null : Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd");
+                var entityFirstSigningTime = entity.FirstSigningTime == null ? null : Convert.ToDateTime(entity.FirstSigningTime).ToString("yyyy-MM-dd");
+                if (dtoFirstSigningTime != entityFirstSigningTime)
+                {
+                    modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“第一签约时间” " + " ，由 “" + Convert.ToDateTime(entity.FirstSigningTime).ToString("yyyy-MM-dd") + "” 变更为 “" + Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd") + "”" + Environment.NewLine;
+                    customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
+                }
             }
 
             if (dto.BelongingBusiness != entity.BelongingBusiness)
