@@ -1588,6 +1588,14 @@ namespace JC.Core.Services.AppServices.Install
                     departmentName = departmentsEntity.Name;
             }
 
+            DateTime? installTime = CKSIMInfo.installTime;
+
+            // 如果安装时间为空且不需要技服现场安装，将协调审核时间赋予安装时间
+            if (CKSIMInfo.installTime == null && entity.YNTechnologyScene == false && CKSIMInfo.ShCompleteTime != null)
+            {
+                installTime = Convert.ToDateTime(Convert.ToDateTime(CKSIMInfo.ShCompleteTime).ToString("yyyy-MM-dd"));
+            }
+
             BasicInformationAddDto basicInformationAddDto = new()
             {
                 Id = installCKSIMInfoDto.BasicInformationId,
@@ -1605,7 +1613,7 @@ namespace JC.Core.Services.AppServices.Install
                 FrameNumber = CKSIMInfo.FrameNumber,
                 MotorCade = entity.SubjectionMotorcade,
                 EquipmentName = CKSIMInfo.CKSimEquipment,
-                InstallDate = CKSIMInfo.installTime,
+                InstallDate = installTime,
                 DepartmentId = departmentId,
                 DepartmentName = departmentName,
                 BusinessId = businessId,
@@ -1617,7 +1625,7 @@ namespace JC.Core.Services.AppServices.Install
                 FirstSigningTime = firstSigningTime,
                 PlatformType = entity.PlatformName,
                 ThisTimePayDate = null,
-                NextTimePayDate = CKSIMInfo.installTime,
+                NextTimePayDate = installTime,
                 LastPayDate = null,
                 UseState = "在网",
                 UseStateDate = null,
