@@ -702,7 +702,7 @@ namespace JC.Core.Services.AppServices.Customer
                 var industryRecordedDetailsEntity = new IndustryRecordedDetailsEntity()
                 {
                     EntryType = filters.EntryType,
-                    EntryTime = currentTime,
+                    EntryTime = filters.EntryTime,
                     EntryMoney = filters.EntryMoney ?? 0,
                     EntryBusinessId = filters.EntryBusinessId,
                     EntryBusiness = filters.EntryBusiness,
