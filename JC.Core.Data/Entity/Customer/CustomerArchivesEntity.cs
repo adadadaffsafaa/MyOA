@@ -91,5 +91,27 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("原始表Id")]
         public int OriginalTableId { get; set; }
+
+        /// <summary>
+        /// 是否意向
+        /// 0为行业客户，1为意向客户
+        /// </summary>
+        [Description("是否意向")]
+        public bool IsIntention { get; set; }
+
+        /// <summary>
+        /// 客户级别
+        /// 0为普通客户，1为VIP客户
+        /// </summary>
+        [Description("客户级别")]
+        [MaxLength(2)]
+        public int CustomerLevel { get; set; }
+
+        /// <summary>
+        /// 下次跟进提醒期限
+        /// </summary>
+        [Description("下次跟进提醒期限")]
+        [MaxLength(2)]
+        public int NextFollowRemindTerm { get; set; }
     }
 }

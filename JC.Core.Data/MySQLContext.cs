@@ -696,6 +696,16 @@ namespace JC.Core.Data
         /// 实体类--行业入账表 
         /// </summary>
         public DbSet<IndustryRecordedDetailsEntity> IndustryRecordedDetails { get; set; }
+
+        /// <summary>
+        /// 实体类--客户跟进记录表 
+        /// </summary>
+        public DbSet<CustomerFollowRecordEntity> CustomerFollowRecord { get; set; }
+
+        /// <summary>
+        /// 实体类--客户联系表 
+        /// </summary>
+        public DbSet<CustomerContactEntity> CustomerContact { get; set; }
         #endregion
     }
 }

@@ -64,6 +64,7 @@ using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Services.AppServices.Api.DingTalk;
 using JC.Core.Interfaces.Api.Cost;
 using JC.Core.Services.AppServices.Api.Cost;
+using JC.Core.Interfaces.Api.FollowUp;
 
 namespace JC.Core.Web
 {
@@ -393,6 +394,8 @@ namespace JC.Core.Web
             services.AddScoped<IDingTalkService, DingTalkService>();
 
             services.AddScoped<ICostService, CostService>();
+
+            services.AddScoped<IFollowUpService, FollowUpService>();
 
             //´úÂëÉú³ÉÆ÷
             services.AddScoped<ICodeGenertor, CodeGenerator>();
