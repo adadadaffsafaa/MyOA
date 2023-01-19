@@ -12,10 +12,8 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.Id).HasMaxLength(36).ValueGeneratedNever();
             builder.Property(e => e.CreateDateTime);
             builder.Property(e => e.Creator);
-            builder.Property(e => e.CreatorId);
             builder.Property(e => e.UpdateTime);
             builder.Property(e => e.Updater);
-            builder.Property(e => e.UpdaterId);
             builder.Property(e => e.IsDeleted);
             builder.Property(e => e.CustomerArchivesId);
             builder.Property(e => e.LastFollowUpDate);
