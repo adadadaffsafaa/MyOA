@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System;
 using System.ComponentModel.DataAnnotations;
-
 namespace JC.Core.Models
 {
     public class CustomerArchivesAddDto
@@ -120,6 +119,24 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "更新时间")]
         public DateTime? UpdateTime { get; set; }
+
+        /// <summary>
+        /// 是否意向
+        /// </summary>
+        [Display(Name = "是否意向")]
+        public bool IsIntention { get; set; }
+
+        /// <summary>
+        /// 客户级别
+        /// </summary>
+        [Display(Name = "客户级别")]
+        public int CustomerLevel { get; set; }
+
+        /// <summary>
+        /// 下次跟进提醒期限
+        /// </summary>
+        [Display(Name = "下次跟进提醒期限")]
+        public int NextFollowRemindTerm { get; set; } = 5;
 
     }
 }

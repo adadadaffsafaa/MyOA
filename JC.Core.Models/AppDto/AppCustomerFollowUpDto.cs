@@ -1,0 +1,101 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+
+namespace JC.Core.Models.AppDto
+{
+    /// <summary>
+	/// 客户跟进Dto
+	/// </summary>
+    public class AppCustomerFollowUpDto
+    {
+		/// <summary>
+		/// ID
+		/// </summary>
+		[Display(Name = "主键"), Required]
+		public string Id { get; set; }
+
+        /// <summary>
+        /// 客户名称
+        /// </summary>
+        [Display(Name = "客户名称"), Required]
+        public string CustomerUnit { get; set; }
+
+        /// <summary>
+        /// 客户档案Id
+        /// </summary>
+        [Display(Name = "客户档案Id"), Required]
+        public string CustomerArchivesId { get; set; }
+
+        /// <summary>
+        ///  上次跟进时间
+        /// </summary>
+        [Display(Name = "上次跟进时间"), Required]
+        public DateTime? LastFollowUpDate { get; set; }
+
+        /// <summary>
+        ///  上次跟进时间字符串
+        /// </summary>
+        [Display(Name = "上次跟进时间字符串"), Required]
+        public string LastFollowUpDateStr { get; set; }
+
+        /// <summary>
+        ///  下次跟进时间
+        /// </summary>
+        [Display(Name = "下次跟进时间"), Required]
+        public DateTime? NextFollowUpDate { get; set; }
+
+        /// <summary>
+        ///  下次跟进时间字符串
+        /// </summary>
+        [Display(Name = "下次跟进时间字符串"), Required]
+        public string NextFollowUpDateStr { get; set; }
+
+        /// <summary>
+        ///  客户联系表id
+        /// </summary>
+        [Display(Name = "客户联系表id"), Required]
+        public string CustomerContactId { get; set; }
+
+        /// <summary>
+        ///  跟进类型
+        /// </summary>
+        [Display(Name = "跟进类型"), Required]
+        public string FollowUpType { get; set; }
+
+        /// <summary>
+        ///  跟进描述
+        /// </summary>
+        [Display(Name = "跟进描述"), Required]
+        public string FollowUpDescription { get; set; }
+
+        /// <summary>
+        ///  地址
+        /// </summary>
+        [Display(Name = "地址"), Required]
+        public string Address { get; set; }
+
+        /// <summary>
+        ///  跟进人
+        /// </summary>
+        [Display(Name = "跟进人"), Required]
+        public string FollowUpPerson { get; set; }
+
+        /// <summary>
+        ///  车辆数
+        /// </summary>
+        [Display(Name = "车辆数"), Required]
+        public int CarNum { get; set; }
+
+        /// <summary>
+        ///  下次缴费时间
+        /// </summary>
+        [Display(Name = "下次缴费时间"), Required]
+        public DateTime? NextTimePayDate { get; set; }
+
+        /// <summary>
+        ///  下次缴费时间字符串
+        /// </summary>
+        [Display(Name = "下次缴费时间字符串"), Required]
+        public string NextTimePayDateStr { get; set; }
+    }
+}

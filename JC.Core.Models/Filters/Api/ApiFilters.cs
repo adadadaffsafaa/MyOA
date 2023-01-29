@@ -49,5 +49,15 @@
         /// 前端传过来的搜索值
         /// </summary>
         public string SearchValue { get; set; }
+
+        /// <summary>
+        /// 跟进的类型(超三个月，超三个月VIP，预约已到期，预约即将到期)
+        /// </summary>
+        public string FollowUpType { get; set; }
+
+        /// <summary>
+        /// 客户的类型（行业，意向）
+        /// </summary>
+        public string CustomerType { get; set; }
     }
 }

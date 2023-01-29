@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using JC.Core.Infrastructure;
+using JC.Core.Models.AppDto;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.Api.FollowUp
@@ -12,56 +10,83 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// 获取行业客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<int> GetIndustryCustomerCount(string[] belongingBusinessIdArray);
+        Task<int> GetIndustryCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取意向客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<int> GetIntentionCustomerCount(string[] belongingBusinessIdArray);
+        Task<int> GetIntentionCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取超过三个月待跟进的行业客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<int> GetMoreThanTrimesterWaitFollowUpIndustryCustomerCount(string[] belongingBusinessIdArray);
+        Task<int> GetMoreThanTrimesterWaitFollowUpIndustryCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取超过三个月待跟进的行业Vip客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<int> GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerCount(string[] belongingBusinessIdArray);
+        Task<int> GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取预约到期的行业客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<int> GetReservationExpireIndustryCustomerCount(string[] belongingBusinessIdArray);
+        Task<int> GetReservationExpireIndustryCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取预约即将到期的行业客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<int> GetReservationWillExpireIndustryCustomerCount(string[] belongingBusinessIdArray);
+        Task<int> GetReservationWillExpireIndustryCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取预约到期的意向客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<int> GetReservationExpireIntentionCustomerCount(string[] belongingBusinessIdArray);
+        Task<int> GetReservationExpireIntentionCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取预约即将到期的意向客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<int> GetReservationWillExpireIntentionCustomerCount(string[] belongingBusinessIdArray);
+        Task<int> GetReservationWillExpireIntentionCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 获取客户数据列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="customerType">客户类型</param>
+        /// <param name="followUpType">跟进类型</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<AppCustomerFollowUpDto>> GetCustomerDataList(string[] belongingBusinessIdArray,string customerType,string followUpType, int pageIndex, int pageSize);
     }
 }
