@@ -294,7 +294,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                     {
                         var queryCustomerFollowRecord = queryCustomerFollowRecordList.OrderByDescending(x => x.NextFollowUpDate).FirstOrDefault();
 
-                        if (queryCustomerFollowRecord.LastFollowUpDate.Value.AddMonths(3) > DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate < DateTime.Now)
+                        if (queryCustomerFollowRecord.NextFollowUpDate < DateTime.Now)
                         {
                             customerArchivesList.Add(item);
                         }
@@ -359,7 +359,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                     {
                         var queryCustomerFollowRecord = queryCustomerFollowRecordList.OrderByDescending(x => x.NextFollowUpDate).FirstOrDefault();
 
-                        if (queryCustomerFollowRecord.LastFollowUpDate.Value.AddMonths(3) > DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate > DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate.Value.AddDays(-item.NextFollowRemindTerm) < DateTime.Now)
+                        if (queryCustomerFollowRecord.NextFollowUpDate > DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate.Value.AddDays(-item.NextFollowRemindTerm) < DateTime.Now)
                         {
                             customerArchivesList.Add(item);
                         }
@@ -424,14 +424,10 @@ namespace JC.Core.Interfaces.Api.FollowUp
                     {
                         var queryCustomerFollowRecord = queryCustomerFollowRecordList.OrderByDescending(x => x.NextFollowUpDate).FirstOrDefault();
 
-                        if (queryCustomerFollowRecord.LastFollowUpDate.Value.AddMonths(3) > DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate < DateTime.Now)
+                        if (queryCustomerFollowRecord.NextFollowUpDate < DateTime.Now)
                         {
                             customerArchivesList.Add(item);
                         }
-                    }
-                    else //不存在跟进记录的意向客户数据
-                    {
-                        customerArchivesList.Add(item);
                     }
                 }
             }
@@ -494,7 +490,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                     {
                         var queryCustomerFollowRecord = queryCustomerFollowRecordList.OrderByDescending(x => x.NextFollowUpDate).FirstOrDefault();
 
-                        if (queryCustomerFollowRecord.LastFollowUpDate.Value.AddMonths(3) > DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate > DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate.Value.AddDays(-item.NextFollowRemindTerm) < DateTime.Now)
+                        if (queryCustomerFollowRecord.NextFollowUpDate > DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate.Value.AddDays(-item.NextFollowRemindTerm) < DateTime.Now)
                         {
                             customerArchivesList.Add(item);
                         }
