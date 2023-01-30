@@ -125,7 +125,7 @@ function addModel() {
         type: 2,
         content: ['/CustomerArchives/Add'],
         shadeClose: true,
-        area: ['70%', '65%'],
+        area: ['80%', '65%'],
         closeBtn: 1,
         end: function () {
             $("#table_list").trigger("reloadGrid");

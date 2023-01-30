@@ -48,6 +48,19 @@
         return false;
     }
 
+    var nextFollowRemindTerm = $("#NextFollowRemindTerm").val();
+    if (common.isEmpty(nextFollowRemindTerm)) {
+        layer.msg("下次跟进提醒的期限不能为空");
+        return false;
+    } else if (parseInt(nextFollowRemindTerm) < 0) {
+        layer.msg("下次跟进提醒的期限不能小于零");
+        return false;
+    } else if (parseInt(nextFollowRemindTerm) == 0) {
+        layer.msg("下次跟进提醒的期限不能等于零");
+        return false;
+    }
+    
+
     CustomerArchivesAdd();
 });
 
