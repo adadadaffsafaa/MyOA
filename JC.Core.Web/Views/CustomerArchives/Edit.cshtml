@@ -24,6 +24,37 @@
                 @Html.HiddenFor(m => m.Id)
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.IsIntention)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <table>
+                                <tr>
+                                    <td>
+                                        @Html.RadioButtonFor(n => n.IsIntention, false, new { @class = "input-group1" }) 行业客户
+                                    </td>
+                                    <td style="padding-left: 40px;">
+                                        @Html.RadioButtonFor(n => n.IsIntention, true, new { @class = "input-group2" }) 意向客户
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerLevel)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <table>
+                                <tr>
+                                    <td>
+                                        @Html.RadioButtonFor(n => n.CustomerLevel, "0", new { @class = "input-group1" }) 普通客户
+                                    </td>
+                                    <td style="padding-left: 40px;">
+                                        @Html.RadioButtonFor(n => n.CustomerLevel, "1", new { @class = "input-group2" }) VIP客户
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerUnit)<span class="red">*</span></label>
                         <div class="col-sm-4 input-group">
                             @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "客户单位" })
@@ -107,6 +138,11 @@
                             </select>
                         </div>
                         @Html.HiddenFor(m => m.BelongingBusinessExt)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextFollowRemindTerm)（日）<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.NextFollowRemindTerm, new { @class = "form-control", placeholder = "下次跟进提醒的期限(日)" })
+                            @Html.ValidationMessageFor(m => m.NextFollowRemindTerm)
+                        </div>
                     </div>
                 </div>
                 <div style="margin-bottom:165px;"></div>
