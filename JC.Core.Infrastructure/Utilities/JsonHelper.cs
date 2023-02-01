@@ -15,8 +15,8 @@ namespace HanSa.Core.Infrastructure.Utilities
         /// <returns>对象实体集合</returns>
         public static List<T> DeserializeJsonToList<T>(string json) where T : class
         {
-            Newtonsoft.Json.JsonSerializer serializer = new Newtonsoft.Json.JsonSerializer();
-            StringReader sr = new StringReader(json);
+            JsonSerializer serializer = new();
+            StringReader sr = new(json);
             object o = serializer.Deserialize(new JsonTextReader(sr), typeof(List<T>));
             List<T> list = o as List<T>;
             return list;
@@ -37,6 +37,24 @@ namespace HanSa.Core.Infrastructure.Utilities
             catch (Exception ex)
             {
                 throw ex;
+            }
+        }
+
+        /// <summary>
+        /// 对象序列化
+        /// </summary>
+        /// <param name="obj">对象</param>
+        /// <param name="isUseTextJson">是否使用textjson</param>
+        /// <returns>返回json字符串</returns>
+        public static string ObjToJson(object obj, bool isUseTextJson = false)
+        {
+            if (isUseTextJson)
+            {
+                return System.Text.Json.JsonSerializer.Serialize(obj);
+            }
+            else
+            {
+                return JsonConvert.SerializeObject(obj);
             }
         }
     }

@@ -1,4 +1,6 @@
-﻿namespace JC.Core.Interfaces.Api.DingTalk
+﻿using JC.Core.Infrastructure.Utilities;
+
+namespace JC.Core.Interfaces.Api.DingTalk
 {
     public interface IDingTalkService
     {
@@ -8,6 +10,20 @@
         /// <returns></returns>
         string GetDingTalkAccessToken();
 
+        /// <summary>
+        /// 获取钉钉 Ticket
+        /// </summary>
+        /// <returns></returns>
+        string GetDingTalkTicket();
+
+        /// <summary>
+        /// 获取给UI使用的钉钉信息包
+        /// </summary>
+        /// <param name="agentId">agentId</param>
+        /// <param name="ticket">ticket</param>
+        /// <param name="url">当前网页的URL，不包含#及其后面部分</param>
+        /// <returns></returns>
+        DingTalkUiPackage GetDingTalkUiPackage(string agentId, string ticket, string url);
 
         /// <summary>
         /// 获取钉钉用户id

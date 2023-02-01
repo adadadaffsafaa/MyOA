@@ -9,5 +9,10 @@
         /// 钉钉免登授权码
         /// </summary>
         public string Code { get; set; }
+
+        /// <summary>
+        /// 当前网页的URL，不包含#及其后面部分
+        /// </summary>
+        public string Url { get; set; }
     }
 }

@@ -1,9 +1,12 @@
-﻿using JC.Core.Interfaces;
+﻿using HanSa.Core.Infrastructure.Utilities;
+using JC.Core.Infrastructure.Utilities;
+using JC.Core.Interfaces;
 using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.DingTalk;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
+using log4net;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,12 +23,33 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         private readonly IUserService _userService;
         private readonly IDingTalkService _dingTalkService;
         private readonly IUsersGroupRelationService _usersGroupRelationService;
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, typeof(DingTalkController).Name);
 
         public DingTalkController(IUserService userSvc, IDingTalkService dingTalkService, IUsersGroupRelationService usersGroupRelationService)
         {
             _userService = userSvc;
             _dingTalkService = dingTalkService;
             _usersGroupRelationService = usersGroupRelationService;
+        }
+
+        /// <summary>
+        /// 获取给UI使用的JSSDK信息包
+        /// </summary>
+        /// <param name="ddApiFilters">钉钉H5页面的参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public string GetJSSDKConfig([FromBody] DDApiFilters ddApiFilters)
+        {
+            log.Info("url:" + ddApiFilters.Url);
+            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+            log.Info("agentId:" + agentId);
+            var ticket = _dingTalkService.GetDingTalkTicket();
+            log.Info("ticket:" + ticket);
+            var jssdkUiPackage = _dingTalkService.GetDingTalkUiPackage(agentId, ticket, ddApiFilters.Url);
+            var rsObj = new { success = true, data = jssdkUiPackage };
+            var configData = JsonHelper.ObjToJson(rsObj);
+            log.Info("configData:" + configData);
+            return configData;
         }
 
         /// <summary>
