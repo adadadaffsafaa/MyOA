@@ -90,9 +90,10 @@ namespace JC.Core.Infrastructure.Utilities
             string plain = "jsapi_ticket=" + ticket + "&noncestr=" + noncestr + "&timestamp=" + timeStamp + "&url=" + DecodeUrl(url);
             try
             {
-                MD5 md5 = new MD5CryptoServiceProvider();
-                byte[] encryptedBytes = md5.ComputeHash(Encoding.UTF8.GetBytes(plain));
-                string ret = ByteToHex(encryptedBytes);
+                SHA256Managed sha256 = new();
+                byte[] SHA256Data = Encoding.UTF8.GetBytes(plain);
+                byte[] by = sha256.ComputeHash(SHA256Data);
+                string ret = ByteToHex(by);
                 return ret;
             }
             catch (Exception e)
