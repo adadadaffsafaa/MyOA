@@ -12,6 +12,15 @@
         }
 
         /// <summary>
+        /// 钉钉CorpId
+        /// </summary>
+        public string CorpId
+        {
+            get;
+            set;
+        }
+
+        /// <summary>
         /// 时间戳
         /// </summary>
         public string TimeStamp
@@ -38,9 +47,10 @@
             set;
         }
 
-        public DingTalkUiPackage(string agentId, string timeStamp, string nonceStr, string signature)
+        public DingTalkUiPackage(string agentId,string corpId, string timeStamp, string nonceStr, string signature)
         {
             AgentId = agentId;
+            CorpId = corpId;
             TimeStamp = timeStamp;
             NonceStr = nonceStr;
             Signature = signature;

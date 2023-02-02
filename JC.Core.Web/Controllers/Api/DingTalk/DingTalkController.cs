@@ -42,10 +42,11 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         {
             log.Info("url:" + ddApiFilters.Url);
             string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+            string corpId = Appsettings.app(new string[] { "DingTalkSetting", "CorpId" }).ObjToString();
             log.Info("agentId:" + agentId);
             var ticket = _dingTalkService.GetDingTalkTicket();
             log.Info("ticket:" + ticket);
-            var jssdkUiPackage = _dingTalkService.GetDingTalkUiPackage(agentId, ticket, ddApiFilters.Url);
+            var jssdkUiPackage = _dingTalkService.GetDingTalkUiPackage(agentId, corpId, ticket, ddApiFilters.Url);
             var rsObj = new { success = true, data = jssdkUiPackage };
             var configData = JsonHelper.ObjToJson(rsObj);
             log.Info("configData:" + configData);

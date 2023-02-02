@@ -2,7 +2,6 @@
 using DingTalk.Api.Request;
 using DingTalk.Api.Response;
 using System;
-using System.Collections;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -51,15 +50,16 @@ namespace JC.Core.Infrastructure.Utilities
         /// 获取给UI使用的钉钉信息包
         /// </summary>
         /// <param name="agentId">agentId</param>
+        /// <param name="corpId">corpId</param>
         /// <param name="ticket">ticket</param>
         /// <param name="url">当前网页的URL，不包含#及其后面部分</param>
         /// <returns></returns>
-        public static DingTalkUiPackage GetDingTalkUiPackage(string agentId, string ticket, string url)
+        public static DingTalkUiPackage GetDingTalkUiPackage(string agentId, string corpId, string ticket, string url)
         {
             string timeStamp = GetTimeStamp();
             string noncestr = GetNoncestr();
             string signature = GetSignature(ticket, noncestr, timeStamp, url);
-            return new DingTalkUiPackage(agentId, timeStamp, noncestr, signature);
+            return new DingTalkUiPackage(agentId, corpId, timeStamp, noncestr, signature);
         }
 
         /// <summary>

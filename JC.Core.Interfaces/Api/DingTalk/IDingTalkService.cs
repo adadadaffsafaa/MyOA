@@ -20,10 +20,11 @@ namespace JC.Core.Interfaces.Api.DingTalk
         /// 获取给UI使用的钉钉信息包
         /// </summary>
         /// <param name="agentId">agentId</param>
+        /// <param name="corpId">corpId</param>
         /// <param name="ticket">ticket</param>
         /// <param name="url">当前网页的URL，不包含#及其后面部分</param>
         /// <returns></returns>
-        DingTalkUiPackage GetDingTalkUiPackage(string agentId, string ticket, string url);
+        DingTalkUiPackage GetDingTalkUiPackage(string agentId, string corpId, string ticket, string url);
 
         /// <summary>
         /// 获取钉钉用户id
