@@ -2,6 +2,7 @@
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.Api.DingTalk;
+using JC.Core.Models.AppDto;
 using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.DingTalk;
 using JC.Core.Web.Filters;
@@ -54,21 +55,24 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         }
 
         /// <summary>
-        /// 根据免登授权码读取当前用户小组业务员Id集
+        /// 根据免登授权码读取当前用户Id以及小组业务员Id集
         /// </summary>
         /// <param name="ddApiFilters">钉钉H5页面的参数集</param>
         /// <returns></returns>
         [HttpPost]
         public async Task<IActionResult> GetBelongingBusinessIds([FromBody] DDApiFilters ddApiFilters)
         {
-            List<string> belongingBusinessIdList = new();
+            AppUserDto appUserDto = new AppUserDto();
             var accessToken = _dingTalkService.GetDingTalkAccessToken();
             var dUserId = _dingTalkService.GetDingTalkUserId(ddApiFilters.Code, accessToken);
             var user = await _userService.FindByDUserIdAsync(dUserId);
-            if (null != user)
-                belongingBusinessIdList = await GetBelongingBusinessIdList(user.Id);
-            return Json(belongingBusinessIdList);
+            if (null != user) {
+                appUserDto.UserId = user.Id;
+                appUserDto.BelongingBusinessIdList = await GetBelongingBusinessIdList(user.Id);
+            }
+            return Json(appUserDto);
         }
+
 
         /// <summary>
         /// 获取小组所属业务员Id集
