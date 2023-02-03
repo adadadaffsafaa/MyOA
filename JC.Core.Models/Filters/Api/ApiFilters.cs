@@ -53,11 +53,66 @@
         /// <summary>
         /// 跟进的类型(超三个月，超三个月VIP，预约已到期，预约即将到期)
         /// </summary>
-        public string FollowUpType { get; set; }
+        public string FollowUpTimeScope { get; set; }
 
         /// <summary>
         /// 客户的类型（行业，意向）
         /// </summary>
         public string CustomerType { get; set; }
+
+        /// <summary>
+        /// 客户档案id
+        /// </summary>
+        public string CustomerArchivesId { get; set; }
+
+        /// <summary>
+        /// 跟进人
+        /// </summary>
+        public string FollowUpPerson { get; set; }
+
+        /// <summary>
+        /// 客户联系人
+        /// </summary>
+        public string ContactPerson { get; set; }
+
+        /// <summary>
+        /// 客户名称
+        /// </summary>
+        public string CustomerUnit { get; set; }
+
+        /// <summary>
+        /// 客户联系电话
+        /// </summary>
+        public string ContactNumber { get; set; }
+
+        /// <summary>
+        /// 跟进类型
+        /// </summary>
+        public string FollowUpType { get; set; }
+
+        /// <summary>
+        /// 上次跟进时间
+        /// </summary>
+        public string LastFollowUpDate { get; set; }
+
+        /// <summary>
+        /// 下次跟进时间
+        /// </summary>
+        public string NextFollowUpDate { get; set; }
+
+        /// <summary>
+        /// 地址
+        /// </summary>
+        public string Address { get; set; }
+
+        /// <summary>
+        /// 跟进描述
+        /// </summary>
+        public string FollowUpDescription { get; set; }
+
+        /// <summary>
+        /// 字典名称
+        /// </summary>
+        public string Typegroupname { get; set; }
     }
 }

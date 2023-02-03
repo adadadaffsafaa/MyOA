@@ -1,7 +1,10 @@
 ﻿using JC.Core.Interfaces.Api.FollowUp;
+using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Api;
 using JC.Core.Web.Filters;
+using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Api.FollowUp
@@ -10,10 +13,12 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
     public class FollowUpController : Controller
     {
         private readonly IFollowUpService _followUpService;
+        private readonly ITypeGroupService _typeGroupService;
 
-        public FollowUpController(IFollowUpService followUpService)
+        public FollowUpController(IFollowUpService followUpService, ITypeGroupService typeGroupService)
         {
             _followUpService = followUpService;
+            _typeGroupService = typeGroupService;
         }
 
         /// <summary>
@@ -128,9 +133,58 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         [HttpPost]
         public async Task<IActionResult> GetCustomerDataList([FromBody] ApiFilters apiFilters)
         {
-            var customerDataList = await _followUpService.GetCustomerDataList(apiFilters.BelongingBusinessIdArray,apiFilters.CustomerType,apiFilters.FollowUpType, apiFilters.page, apiFilters.rows);
+            var customerDataList = await _followUpService.GetCustomerDataList(apiFilters.BelongingBusinessIdArray,apiFilters.CustomerType,apiFilters.FollowUpTimeScope, apiFilters.page, apiFilters.rows);
 
             return Json(customerDataList);
+        }
+
+        /// <summary>
+        /// 获取客户联系信息列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCustomerContactList([FromBody] ApiFilters apiFilters)
+        {
+            var customerDataList = await _followUpService.GetCustomerContactList(apiFilters.CustomerArchivesId);
+
+            return Json(customerDataList);
+        }
+
+        /// <summary>
+        /// 获取树
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<ActionResult> GetTypes([FromBody] ApiFilters apiFilters)
+        {
+            var filter = new BaseFilter
+            {
+                page = 1,
+                rows = 1000,
+            };
+            var result = await _typeGroupService.Search(filter, apiFilters.Typegroupname);
+
+            var depts = new
+            {
+                results = result.rows.Select(x => new { id = x.Id, text = x.TypeName })
+            };
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 添加客户跟进记录
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> AddFollowUpRecord([FromBody] ApiFilters apiFilters)
+        {
+
+            var result = await _followUpService.AddFollowUpRecord(apiFilters);
+
+            return Json(result);
         }
 
     }

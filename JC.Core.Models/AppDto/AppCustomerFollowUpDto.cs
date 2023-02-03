@@ -97,5 +97,18 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "下次缴费时间字符串"), Required]
         public string NextTimePayDateStr { get; set; }
+
+        /// <summary>
+        ///  联系人电话
+        /// </summary>
+        [Display(Name = "联系人电话"), Required]
+        public string ContactNumber { get; set; }
+
+        /// <summary>
+        ///  联系人
+        /// </summary>
+        [Display(Name = "联系人"), Required]
+        public string ContactPerson { get; set; }
+
     }
 }
