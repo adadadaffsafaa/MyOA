@@ -22,6 +22,13 @@ namespace JC.Core.Data.Entity.Customer
         public string CustomerContactId { get; set; }
 
         /// <summary>
+        /// 跟进人id
+        /// </summary>
+        [Description("跟进人id")]
+        public string FollowUpPersonId { get; set; }
+
+
+        /// <summary>
         /// 客户名称
         /// </summary>
         [Description("客户名称")]

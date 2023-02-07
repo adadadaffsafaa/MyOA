@@ -16,14 +16,15 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.Updater);
             builder.Property(e => e.IsDeleted);
             builder.Property(e => e.CustomerArchivesId);
-            builder.Property(e => e.LastFollowUpDate);
-            builder.Property(e => e.NextFollowUpDate);
-            builder.Property(e => e.CustomerName);
             builder.Property(e => e.CustomerContactId);
+            builder.Property(e => e.FollowUpPersonId);
+            builder.Property(e => e.CustomerName);
+            builder.Property(e => e.FollowUpPerson);
             builder.Property(e => e.FollowUpType);
+            builder.Property(e => e.LastFollowUpDate); 
+            builder.Property(e => e.NextFollowUpDate);
             builder.Property(e => e.FollowUpDescription);
             builder.Property(e => e.Address);
-            builder.Property(e => e.FollowUpPerson);
         }
     }
 }

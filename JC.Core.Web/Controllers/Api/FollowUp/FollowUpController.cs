@@ -139,6 +139,19 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         }
 
         /// <summary>
+        /// 获取客户名下职称列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetProFessionalTitlesList([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _followUpService.GetProFessionalTitlesList(apiFilters.CustomerArchivesId);
+
+            return Json(proFessionalTitlesList);
+        }
+
+        /// <summary>
         /// 获取客户联系信息列表
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
@@ -146,8 +159,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         [HttpPost]
         public async Task<IActionResult> GetCustomerContactList([FromBody] ApiFilters apiFilters)
         {
-            var customerDataList = await _followUpService.GetCustomerContactList(apiFilters.CustomerArchivesId);
-
+            var customerDataList = await _followUpService.GetCustomerContactList(apiFilters.CustomerArchivesId,apiFilters.ProFessionalTitles);
             return Json(customerDataList);
         }
 
@@ -183,6 +195,48 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         {
 
             var result = await _followUpService.AddFollowUpRecord(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 根据客户档案id获取跟进记录列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetFollowupList([FromBody] ApiFilters apiFilters)
+        {
+
+            var result = await _followUpService.GetFollowupList(apiFilters.CustomerArchivesId, apiFilters.page, apiFilters.rows);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 根据客户档案id获取客户档案数据
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCustomerArchives([FromBody] ApiFilters apiFilters)
+        {
+
+            var result = await _followUpService.GetCustomerArchives(apiFilters.CustomerArchivesId);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 根据客户名称获取车辆信息
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarMessage([FromBody] ApiFilters apiFilters)
+        {
+
+            var result = await _followUpService.GetCarMessage(apiFilters.CustomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(result);
         }

@@ -1,4 +1,5 @@
-﻿using JC.Core.Infrastructure;
+﻿using JC.Core.Data.Entity;
+using JC.Core.Infrastructure;
 using JC.Core.Models.AppDto;
 using JC.Core.Models.Filters.Api;
 using System.Collections.Generic;
@@ -92,11 +93,19 @@ namespace JC.Core.Interfaces.Api.FollowUp
         Task<PagedResult<AppCustomerFollowUpDto>> GetCustomerDataList(string[] belongingBusinessIdArray,string customerType,string followUpTimeScope, int pageIndex, int pageSize);
 
         /// <summary>
-        /// 获取客户联系人列表
+        /// 获取客户名下职称列表
         /// </summary>
         /// <param name="customerArchivesId">客户档案id</param>
         /// <returns></returns>
-        Task<List<AppCustomerFollowUpDto>> GetCustomerContactList(string customerArchivesId);
+        Task<List<string>> GetProFessionalTitlesList(string customerArchivesId);
+
+        /// <summary>
+        /// 获取客户联系人列表
+        /// </summary>
+        /// <param name="customerArchivesId">客户档案id</param>
+        /// <param name="proFessionalTitles">职称</param>
+        /// <returns></returns>
+        Task<List<AppCustomerFollowUpDto>> GetCustomerContactList(string customerArchivesId,string proFessionalTitles);
 
         /// <summary>
         /// 获取客户联系人列表
@@ -104,5 +113,31 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="apiFilters">api参数集</param>
         /// <returns></returns>
         Task<bool> AddFollowUpRecord(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取跟进记录列表
+        /// </summary>
+        /// <param name="customerArchivesId">客户档案id</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<AppCustomerFollowUpDto>> GetFollowupList(string customerArchivesId, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 获取客户档案数据
+        /// </summary>
+        /// <param name="customerArchivesId">客户档案id</param>
+        /// <returns></returns>
+        Task<CustomerArchivesEntity> GetCustomerArchives(string customerArchivesId);
+
+        /// <summary>
+        /// 获取车辆信息
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<AppCustomerFollowUpDto>> GetCarMessage(string customerUnit, int pageIndex, int pageSize);
+
     }
 }

@@ -66,9 +66,14 @@
         public string CustomerArchivesId { get; set; }
 
         /// <summary>
-        /// 跟进人
+        /// 跟进人Id
         /// </summary>
-        public string FollowUpPerson { get; set; }
+        public string FollowUpPersonId { get; set; }
+
+        /// <summary>
+        /// 拜访对像（职称）
+        /// </summary>
+        public string ProFessionalTitles { get; set; }
 
         /// <summary>
         /// 客户联系人

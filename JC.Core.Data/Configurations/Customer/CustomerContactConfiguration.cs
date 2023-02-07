@@ -16,6 +16,7 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.Updater);
             builder.Property(e => e.IsDeleted);
             builder.Property(e => e.CustomerArchivesId);
+            builder.Property(e => e.ProFessionalTitles);
             builder.Property(e => e.ContactPerson);
             builder.Property(e => e.ContactNumber);
         }

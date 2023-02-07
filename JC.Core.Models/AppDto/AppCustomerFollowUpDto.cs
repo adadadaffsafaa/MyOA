@@ -84,7 +84,7 @@ namespace JC.Core.Models.AppDto
         ///  车辆数
         /// </summary>
         [Display(Name = "车辆数"), Required]
-        public int CarNum { get; set; }
+        public int CarNumber { get; set; }
 
         /// <summary>
         ///  下次缴费时间
@@ -109,6 +109,18 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "联系人"), Required]
         public string ContactPerson { get; set; }
+
+        /// <summary>
+        ///  车牌号
+        /// </summary>
+        [Display(Name = "车牌号"), Required]
+        public string CarNum { get; set; }
+
+        /// <summary>
+        ///  金额
+        /// </summary>
+        [Display(Name = "金额"), Required]
+        public string Money { get; set; }
 
     }
 }

@@ -15,6 +15,13 @@ namespace JC.Core.Data.Entity.Customer
         /// </summary>
         [Description("客户档案id")]
         public string CustomerArchivesId { get; set; }
+
+        /// <summary>
+        ///  职称
+        /// </summary>
+        [Description("职称")]
+        public string ProFessionalTitles { get; set; }
+
         /// <summary>
         ///  联系人
         /// </summary>
