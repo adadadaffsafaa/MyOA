@@ -267,5 +267,19 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
             return Json(result);
         }
 
+        /// <summary>
+        /// 获取回款记录列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCollectMoneyRecordingList([FromBody] ApiFilters apiFilters)
+        {
+
+            var result = await _followUpService.GetCollectMoneyRecordingList(apiFilters.CustomerUnit, apiFilters.page, apiFilters.rows);
+
+            return Json(result);
+        }
+
     }
 }

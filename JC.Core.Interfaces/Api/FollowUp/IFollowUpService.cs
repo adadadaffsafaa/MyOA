@@ -1,6 +1,8 @@
 ﻿using JC.Core.Data.Entity;
 using JC.Core.Infrastructure;
+using JC.Core.Models;
 using JC.Core.Models.AppDto;
+using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Api;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -128,7 +130,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         Task<List<AppCustomerFollowUpDto>> GetCustomerContactList(string customerArchivesId,string proFessionalTitles);
 
         /// <summary>
-        /// 获取客户联系人列表
+        /// 添加客户跟进记录
         /// </summary>
         /// <param name="apiFilters">api参数集</param>
         /// <returns></returns>
@@ -148,7 +150,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// </summary>
         /// <param name="customerArchivesId">客户档案id</param>
         /// <returns></returns>
-        Task<CustomerArchivesEntity> GetCustomerArchives(string customerArchivesId);
+        Task<CustomerArchivesDto> GetCustomerArchives(string customerArchivesId);
 
         /// <summary>
         /// 获取车辆信息
@@ -159,5 +161,13 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <returns></returns>
         Task<PagedResult<AppCustomerFollowUpDto>> GetCarMessage(string customerUnit, int pageIndex, int pageSize);
 
+        /// <summary>
+        /// 获取回款记录列表
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<RecordEntryIndustryDto>> GetCollectMoneyRecordingList(string customerUnit, int pageIndex, int pageSize);
     }
 }

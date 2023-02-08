@@ -1,8 +1,12 @@
-﻿using JC.Core.Data;
+﻿using AutoMapper;
+using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Customer;
 using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Extentions;
+using JC.Core.Models;
 using JC.Core.Models.AppDto;
+using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Api;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -15,10 +19,12 @@ namespace JC.Core.Interfaces.Api.FollowUp
     public class FollowUpService : IFollowUpService
     {
         private readonly MySQLContext _context;
+        private readonly IMapper _mapper;
 
-        public FollowUpService(MySQLContext context)
+        public FollowUpService(MySQLContext context,IMapper mapper)
         {
             _context = context;
+            _mapper = mapper;
         }
 
         /// <summary>
@@ -1008,16 +1014,21 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// </summary>
         /// <param name="customerArchivesId">客户档案id</param>
         /// <returns></returns>
-        public async Task<CustomerArchivesEntity> GetCustomerArchives(string customerArchivesId)
+        public async Task<CustomerArchivesDto> GetCustomerArchives(string customerArchivesId)
         {
             CustomerArchivesEntity customerArchivesEntity = new();
+            CustomerArchivesDto customerArchivesDto = new();
 
             if (customerArchivesId != null)
             {
-                customerArchivesEntity =  _context.CustomerArchives.Where(x => !x.IsDeleted && x.Id == customerArchivesId).FirstOrDefault();
+               var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.Id == customerArchivesId).ToListAsync();
+               customerArchivesEntity= queryCustomerArchivesList.FirstOrDefault();
+               customerArchivesDto = _mapper.Map<CustomerArchivesEntity, CustomerArchivesDto>(customerArchivesEntity);
+               customerArchivesDto.IsIntentionStr = customerArchivesDto.IsIntention ? "意向客户" : "行业客户";
+               customerArchivesDto.CustomerLevelStr = customerArchivesDto.CustomerLevel == 0 ? "普通客户" : "VIP客户";
             }
 
-            return customerArchivesEntity;
+            return customerArchivesDto;
         }
 
         /// <summary>
@@ -1035,6 +1046,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
             {
                 basicInformationEntityList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == customerUnit).ToListAsync();
             }
+
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
             var appCustomerFollowUpDtoSelect = basicInformationEntityList.Select(x => new AppCustomerFollowUpDto
@@ -1042,14 +1054,65 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 CarNum = x.CarNum,
                 NextTimePayDateStr = x.NextTimePayDate.Value.ToString("yyyy-MM-dd"),
                 Money = x.ServiceFee.ToString(),
-            }).ToList().Skip(skip).Take(pageSize);
+            }).Skip(skip).Take(pageSize).ToList();
 
             return new PagedResult<AppCustomerFollowUpDto>
             {
-                rows = appCustomerFollowUpDtoSelect.ToList(),
+                rows = appCustomerFollowUpDtoSelect,
                 records = basicInformationEntityList.Count(),
                 page = pageIndex,
                 pagesize = pageSize,
+            };
+        }
+
+        /// <summary>
+        /// 获取回款记录列表
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<RecordEntryIndustryDto>> GetCollectMoneyRecordingList(string customerUnit, int pageIndex, int pageSize)
+        {
+
+           var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(it =>it.CostomerUnit == customerUnit &&  it.CarType == "行业车").ToListAsync();
+
+           var queryRecordEntryIndustry = _context.RecordEntryIndustry.Where(x=>x.CostomerUnit == customerUnit).OrderByDescending(x => x.EntryDate);
+
+           // 对数据进行分组，得到入账总金额
+           var queryEntryAmounts = from r in queryRecordEntryFoundationList
+                                   group r by new { r.CostomerUnit, r.CostType, r.IndustryCustomerAccountId } into grp
+                                   select new
+                                   {
+                                       grp.Key.IndustryCustomerAccountId,
+                                       grp.Key.CostType,
+                                       grp.Key.CostomerUnit,
+                                       EntryAmounts = grp.Sum(t => t.EntryAmount),
+                                   };
+
+            //分页
+            var queryList =await queryRecordEntryIndustry.Select(x => new RecordEntryIndustryDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CostType = x.CostType,
+                EntryAmounts = x.EntryAmounts,
+                EntryDateStr = x.EntryDate.Value.ToString("yyyy-MM-dd"),
+                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
+            }).PagingAsync(pageIndex, pageSize);
+
+            //循环集合，依次给数据赋值入账总金额
+            foreach (var item in queryList.rows)
+            {
+                item.EntryAmounts = queryEntryAmounts.FirstOrDefault(a => a.CostomerUnit == item.CostomerUnit && a.IndustryCustomerAccountId == item.IndustryCustomerAccountId && a.CostType == item.CostType).EntryAmounts;
+            }
+
+            return new PagedResult<RecordEntryIndustryDto>
+            {
+                rows = queryList.rows,
+                records = queryRecordEntryIndustry.Count(),
+                page = pageIndex,
+                pagesize = pageSize
             };
         }
     }

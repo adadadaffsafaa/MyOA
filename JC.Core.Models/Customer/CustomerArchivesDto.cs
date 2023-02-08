@@ -108,6 +108,12 @@ namespace JC.Core.Models
         public DateTime CreateDateTime { get; set; } = DateTime.Now;
 
         /// <summary>
+        /// 创建人
+        /// </summary>
+        [Display(Name = "创建人")]
+        public String Creator { get; set; }
+
+        /// <summary>
         /// 主键
         /// </summary>
         [Display(Name = "主键")]
@@ -127,15 +133,29 @@ namespace JC.Core.Models
 
         /// <summary>
         /// 是否意向
+        /// 0为行业客户，1为意向客户
         /// </summary>
         [Display(Name = "是否意向")]
         public bool IsIntention { get; set; }
 
         /// <summary>
+        /// 是否意向字符串
+        /// </summary>
+        [Display(Name = "是否意向字符串")]
+        public string IsIntentionStr { get; set; }
+
+        /// <summary>
         /// 客户级别
+        /// 0为普通客户，1为VIP客户
         /// </summary>
         [Display(Name = "客户级别")]
         public int CustomerLevel { get; set; }
+
+        /// <summary>
+        /// 客户级别字符串
+        /// </summary>
+        [Display(Name = "客户级别字符串")]
+        public string CustomerLevelStr { get; set; }
 
         /// <summary>
         /// 下次跟进提醒期限

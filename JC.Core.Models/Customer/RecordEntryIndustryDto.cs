@@ -76,5 +76,11 @@ namespace JC.Core.Models.Customer
         /// </summary>
         [Display(Name = "入账时间")]
         public DateTime? EntryDate { get; set; }
+
+        /// <summary>
+        /// 入账时间字符串
+        /// </summary>
+        [Display(Name = "入账时间字符串")]
+        public string EntryDateStr { get; set; }
     }
 }
