@@ -126,7 +126,20 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         }
 
         /// <summary>
-        /// 获取客户数据列表
+        /// 获取业务员跟进客户的数量集合
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetBelongingBusinessFollowUpCustomerCountList([FromBody] ApiFilters apiFilters)
+        {
+            var count = await _followUpService.GetBelongingBusinessFollowUpCustomerCountList(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.page, apiFilters.rows);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 获取小组业务员下指定类型的客户数据
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
         /// <returns></returns>
@@ -134,6 +147,19 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         public async Task<IActionResult> GetCustomerDataList([FromBody] ApiFilters apiFilters)
         {
             var customerDataList = await _followUpService.GetCustomerDataList(apiFilters.BelongingBusinessIdArray,apiFilters.CustomerType,apiFilters.FollowUpTimeScope, apiFilters.page, apiFilters.rows);
+
+            return Json(customerDataList);
+        }
+
+        /// <summary>
+        /// 获取单个业务员下所有待跟进跟预约已到期的客户数据
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetAllCustomerDataList([FromBody] ApiFilters apiFilters)
+        {
+            var customerDataList = await _followUpService.GetAllCustomerDataList(apiFilters.BelongingBusinessId, apiFilters.DateStr, apiFilters.page, apiFilters.rows);
 
             return Json(customerDataList);
         }

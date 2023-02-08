@@ -122,5 +122,47 @@ namespace JC.Core.Models.AppDto
         [Display(Name = "金额"), Required]
         public string Money { get; set; }
 
+        /// <summary>
+        ///  业务员id
+        /// </summary>
+        [Display(Name = "业务员id"), Required]
+        public string BelongingBusinessId { get; set; }
+
+        /// <summary>
+        ///  业务员名称
+        /// </summary>
+        [Display(Name = "业务员名称"), Required]
+        public string BelongingBusinessName { get; set; }
+
+        /// <summary>
+        ///  日期字符串
+        /// </summary>
+        [Display(Name = "日期字符串"), Required]
+        public string DateStr { get; set; }
+
+        /// <summary>
+        ///  行业待跟进客户数量
+        /// </summary>
+        [Display(Name = "行业待跟进客户数量"), Required]
+        public string IndustryWaitFollowUpCount { get; set; }
+
+        /// <summary>
+        ///  行业已跟进客户数量
+        /// </summary>
+        [Display(Name = "行业已跟进客户数量"), Required]
+        public string IndustryAlReadyFollowUpCount { get; set; }
+
+        /// <summary>
+        ///  意向待跟进客户数量
+        /// </summary>
+        [Display(Name = "意向待跟进客户数量"), Required]
+        public string IntentionWaitFollowUpCount { get; set; }
+
+        /// <summary>
+        ///  意向已跟进客户数量
+        /// </summary>
+        [Display(Name = "意向已跟进客户数量"), Required]
+        public string IntentionAlReadyFollowUpCount { get; set; }
+
     }
 }

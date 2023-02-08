@@ -82,7 +82,17 @@ namespace JC.Core.Interfaces.Api.FollowUp
         Task<int> GetReservationWillExpireIntentionCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize);
 
         /// <summary>
-        /// 获取客户数据列表
+        /// 获取业务员跟进客户的数量集合
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<List<AppCustomerFollowUpDto>> GetBelongingBusinessFollowUpCustomerCountList(string dateStr, string[] belongingBusinessIdArray, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 获取小组业务员下指定类型的客户数据列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="customerType">客户类型</param>
@@ -91,6 +101,16 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
         Task<PagedResult<AppCustomerFollowUpDto>> GetCustomerDataList(string[] belongingBusinessIdArray,string customerType,string followUpTimeScope, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 获取单个业务员下所有待跟进跟预约已到期的客户数据
+        /// </summary>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="dateStr">时间字符串</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<AppCustomerFollowUpDto>> GetAllCustomerDataList( string belongingBusinessId, string dateStr, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取客户名下职称列表

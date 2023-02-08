@@ -357,7 +357,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 {
                     var queryCustomerFollowRecord = queryCustomerFollowRecordList.Where(x => x.CustomerArchivesId == item.Id).FirstOrDefault();
 
-                    if (queryCustomerFollowRecord != null)
+                    if (queryCustomerFollowRecord != null && item.NextFollowRemindTerm > 0)
                     {
                         if (queryCustomerFollowRecord.NextFollowUpDate > DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate.Value.AddDays(-item.NextFollowRemindTerm) < DateTime.Now)
                         {
@@ -486,7 +486,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 {
                     var queryCustomerFollowRecord = queryCustomerFollowRecordList.Where(x => x.CustomerArchivesId == item.Id).FirstOrDefault();
 
-                    if (queryCustomerFollowRecord != null)
+                    if (queryCustomerFollowRecord != null && item.NextFollowRemindTerm>0)
                     {
                         if (queryCustomerFollowRecord.NextFollowUpDate > DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate.Value.AddDays(-item.NextFollowRemindTerm) < DateTime.Now)
                         {
@@ -514,7 +514,157 @@ namespace JC.Core.Interfaces.Api.FollowUp
         }
 
         /// <summary>
-        /// 获取客户数据列表
+        /// 获取业务员跟进客户的数量集合
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param> 
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<List<AppCustomerFollowUpDto>> GetBelongingBusinessFollowUpCustomerCountList(string dateStr, string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        {
+            dateStr = dateStr.Replace(" ", "");  
+            var endDate = DateTime.Parse(dateStr);
+            List<AppCustomerFollowUpDto> appCustomerFollowUpDtoList = new();
+            var queryUsers = _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToList();
+
+            //超三个月待跟进的行业客户数据
+            var moreThanTrimesterIndustryCustomerList = await GetMoreThanTrimesterAllWaitFollowUpIndustryOrIntentionCustomerListAsync(belongingBusinessIdArray, false);
+            //预约已到期的行业客户数据
+            var reservationExpireIndustryCustomerList = await GetAllReservationExpireIndustryOrIntentionCustomerListAsync(belongingBusinessIdArray, false);
+
+            //超三个月待跟进的意向客户数据
+            var moreThanTrimesterIntentionCustomerList = await GetMoreThanTrimesterAllWaitFollowUpIndustryOrIntentionCustomerListAsync(belongingBusinessIdArray, true);
+            //预约已到期的意向客户数据
+            var reservationExpireIntentionCustomerList = await GetAllReservationExpireIndustryOrIntentionCustomerListAsync(belongingBusinessIdArray, true);
+
+            //当前月份已跟进的行业客户数据
+            var currentMonthAlReadyFollowUpIndustryCustomerList =  await GetCurrentMonthAlReadyFollowUpIndustryOrIntentionCustomerListAsync(belongingBusinessIdArray, false, endDate);
+            
+            //当前月份已跟进的意向客户数据
+            var currentMonthAlReadyFollowUpIntentionCustomerList =  await GetCurrentMonthAlReadyFollowUpIndustryOrIntentionCustomerListAsync(belongingBusinessIdArray, true, endDate);
+
+            foreach (var item in belongingBusinessIdArray)
+            {
+                //超三个月待跟进的行业客户数量
+                var moreThanTrimesterIndustryCustomerCount = moreThanTrimesterIndustryCustomerList.Where(x => x.BelongingBusinessId == item).Count();
+                //预约已到期的行业客户数量
+                var reservationExpireIndustryCustomerCount = reservationExpireIndustryCustomerList.Where(x => x.BelongingBusinessId == item).Count();
+
+                //超三个月待跟进的意向客户数量
+                var moreThanTrimesterIntentionCustomerCount = moreThanTrimesterIntentionCustomerList.Where(x => x.BelongingBusinessId == item).Count();
+                //预约已到期的意向客户数量
+                var reservationExpireIntentionCustomerCount = reservationExpireIntentionCustomerList.Where(x => x.BelongingBusinessId == item).Count();
+
+                //当前月份已跟进的行业客户数量
+                var currentMonthAlReadyFollowUpIndustryCustomerCount = currentMonthAlReadyFollowUpIndustryCustomerList.Where(x => x.BelongingBusinessId == item).Count();
+                
+                //当前月份已跟进的意向客户数量
+                var currentMonthAlReadyFollowUpIntentionCustomerCount = currentMonthAlReadyFollowUpIntentionCustomerList.Where(x => x.BelongingBusinessId == item).Count();
+
+                AppCustomerFollowUpDto appCustomerFollowUpDto = new();
+                appCustomerFollowUpDto.BelongingBusinessId = item;
+                appCustomerFollowUpDto.BelongingBusinessName = queryUsers.Where(x => x.Id == item).FirstOrDefault().RealName;
+                appCustomerFollowUpDto.IndustryWaitFollowUpCount = (moreThanTrimesterIndustryCustomerCount + reservationExpireIndustryCustomerCount).ToString();
+                appCustomerFollowUpDto.IntentionWaitFollowUpCount = (moreThanTrimesterIntentionCustomerCount + reservationExpireIntentionCustomerCount).ToString();
+                appCustomerFollowUpDto.IndustryAlReadyFollowUpCount = currentMonthAlReadyFollowUpIndustryCustomerCount.ToString();
+                appCustomerFollowUpDto.IntentionAlReadyFollowUpCount = currentMonthAlReadyFollowUpIntentionCustomerCount.ToString();
+                appCustomerFollowUpDto.DateStr = dateStr;
+                appCustomerFollowUpDtoList.Add(appCustomerFollowUpDto);
+            }
+
+            return appCustomerFollowUpDtoList;
+        }
+
+        /// <summary>
+        /// 返回业务员下全部超三个月待跟进的行业或者意向客户数据
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">业务员id数组</param>
+        /// <param name="isIntention">是否意向</param>
+        /// <returns></returns>
+        private async Task<List<CustomerArchivesEntity>> GetMoreThanTrimesterAllWaitFollowUpIndustryOrIntentionCustomerListAsync(string[] belongingBusinessIdArray, bool isIntention)
+        {
+            List<CustomerArchivesEntity> customerArchivesList = new();
+            var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.IsIntention == isIntention && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+            var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
+            var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
+
+            foreach (var item in queryCustomerArchivesListAsync)
+            {
+                var queryCustomerFollowRecord = queryCustomerFollowRecordList.Where(x => x.CustomerArchivesId == item.Id).FirstOrDefault();
+
+                if (queryCustomerFollowRecord != null)
+                {
+                    if (queryCustomerFollowRecord.LastFollowUpDate.Value.AddMonths(3) < DateTime.Now)
+                    {
+                        customerArchivesList.Add(item);
+                    }
+                }
+                else if(!isIntention)
+                {
+                    customerArchivesList.Add(item);
+                }
+            }
+            return customerArchivesList;
+        }
+
+        /// <summary>
+        /// 返回业务员下全部预约已到期并且上次跟进时间未超过三个月的行业或者意向客户数据
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">业务员id数组</param>
+        /// <param name="isIntention">是否意向</param>
+        /// <returns></returns>
+        private async Task<List<CustomerArchivesEntity>> GetAllReservationExpireIndustryOrIntentionCustomerListAsync(string[] belongingBusinessIdArray, bool isIntention)
+        {
+            List<CustomerArchivesEntity> customerArchivesList = new();
+            var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.IsIntention == isIntention && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+            var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
+            var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
+
+            foreach (var item in queryCustomerArchivesListAsync)
+            {
+                var queryCustomerFollowRecord = queryCustomerFollowRecordList.Where(x => x.CustomerArchivesId == item.Id).FirstOrDefault();
+
+                if (queryCustomerFollowRecord != null)
+                {
+                    if (queryCustomerFollowRecord.LastFollowUpDate.Value.AddMonths(3) >= DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate < DateTime.Now)
+                    {
+                        customerArchivesList.Add(item);
+                    }
+                }
+            }
+            return customerArchivesList;
+        }
+
+        /// <summary>
+        /// 返回业务员下当前月份已跟进的行业或者意向客户数据
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">业务员id数组</param>
+        /// <param name="isIntention">是否意向</param>
+        /// <param name="endDate">当前月份</param>
+        /// <returns></returns>
+        private async Task<List<CustomerArchivesEntity>> GetCurrentMonthAlReadyFollowUpIndustryOrIntentionCustomerListAsync(string[] belongingBusinessIdArray, bool isIntention, DateTime endDate)
+        {
+            List<CustomerArchivesEntity> customerArchivesList = new();
+            var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.IsIntention == isIntention && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+            var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
+            var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
+
+            foreach (var item in queryCustomerArchivesListAsync)
+            {
+                var queryCustomerFollowRecord = queryCustomerFollowRecordList.Where(x => x.CustomerArchivesId == item.Id && x.LastFollowUpDate > endDate && x.LastFollowUpDate < endDate.AddMonths(1)).FirstOrDefault();
+
+                if (queryCustomerFollowRecord != null)
+                {
+                    customerArchivesList.Add(item);
+
+                }
+            }
+            return customerArchivesList;
+        }
+
+        /// <summary>
+        /// 获取小组业务员下指定类型的客户数据列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="customerType">客户类型</param>
@@ -568,8 +718,6 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             var queryCustomerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
 
-            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-
             foreach (var item in customerListPagedResult.rows)
             {
                 item.CarNumber = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).GroupBy(x => x.CarNum).Count();
@@ -599,6 +747,95 @@ namespace JC.Core.Interfaces.Api.FollowUp
             };
         }
 
+
+        /// <summary>
+        /// 获取单个业务员下所有待跟进跟预约已到期的客户数据
+        /// </summary>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="dateStr">时间字符串</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<AppCustomerFollowUpDto>> GetAllCustomerDataList(string belongingBusinessId, string dateStr, int pageIndex, int pageSize)
+        {
+            List<CustomerArchivesEntity> customerArchivesList = new();
+            List<string> customerUnitList = new();
+            var endDate = DateTime.Parse(dateStr);
+
+            var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted  && x.BelongingBusinessId == belongingBusinessId).ToListAsync();
+            var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
+            var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
+
+            foreach (var item in queryCustomerArchivesListAsync)
+            {
+                var queryCustomerFollowRecord = queryCustomerFollowRecordList.Where(x => x.CustomerArchivesId == item.Id).FirstOrDefault();
+
+                if (queryCustomerFollowRecord != null)
+                {
+                    //要获取的数据：1.没有跟进记录的客户数据(非意向客户    )
+                    //              2.超过三个月未跟进的客户数据
+                    //              3.预约已到期并且上次跟进时间未超过三个月的客户数据
+                    if (queryCustomerFollowRecord.LastFollowUpDate.Value.AddMonths(3) < DateTime.Now )
+                    {
+                        customerArchivesList.Add(item);
+
+                    }else if (queryCustomerFollowRecord.NextFollowUpDate < DateTime.Now)
+                    {
+                        customerArchivesList.Add(item);
+                    }
+                }
+                else if(item.IsIntention == false)
+                {
+                    customerArchivesList.Add(item);
+                }
+            }
+
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+            var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
+            {
+                CustomerArchivesId = x.Id,
+                CustomerUnit = x.CustomerUnit,
+            }).Skip(skip).Take(pageSize).ToList();
+
+            //获取分页的客户名称集合
+            foreach (var item in appCustomerFollowUpDtoSelect)
+            {
+                customerUnitList.Add(item.CustomerUnit);
+            }
+
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && customerUnitList.Contains(x.CostomerUnit)).ToListAsync();
+
+            foreach (var item in appCustomerFollowUpDtoSelect)
+            {
+                item.CarNumber = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).GroupBy(x => x.CarNum).Count();
+
+                //查出下次缴费时间最小并且非空的数据
+                var queeryBasicInformation = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit && x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).FirstOrDefault();
+                if (queeryBasicInformation != null)
+                {
+                    item.NextTimePayDateStr = queeryBasicInformation.NextTimePayDate.Value.ToString("yyyy-MM-dd");
+                }
+
+                //查出上次跟进时间最大的数据
+                var queeryCustomerFollowRecord = queryCustomerFollowRecordListAsync.Where(x => x.CustomerArchivesId == item.CustomerArchivesId).OrderByDescending(x => x.LastFollowUpDate).FirstOrDefault();
+                if (queeryCustomerFollowRecord != null)
+                {
+                    item.LastFollowUpDateStr = queeryCustomerFollowRecord.LastFollowUpDate.Value.ToString("yyyy-MM-dd");
+                    item.NextFollowUpDateStr = queeryCustomerFollowRecord.NextFollowUpDate.Value.ToString("yyyy-MM-dd");
+                }
+            }
+
+            return new PagedResult<AppCustomerFollowUpDto>
+            {
+                rows = appCustomerFollowUpDtoSelect,
+                records = customerArchivesList.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
+
+
+        }
         /// <summary>
         /// 获取客户名下职称列表
         /// </summary>
@@ -743,7 +980,11 @@ namespace JC.Core.Interfaces.Api.FollowUp
                     appCustomerFollowUpDto.LastFollowUpDateStr = item.LastFollowUpDate.Value.ToString("yyyy-MM-dd");
                     appCustomerFollowUpDto.FollowUpType = item.FollowUpType;
                     appCustomerFollowUpDto.FollowUpDescription = item.FollowUpDescription;
-                    appCustomerFollowUpDto.ContactPerson = queryCustomerContactList.Where(x=>x.Id == item.CustomerContactId).FirstOrDefault().ContactPerson;
+                    var queryCustomerContact = queryCustomerContactList.Where(x => x.Id == item.CustomerContactId).FirstOrDefault();
+                    if (queryCustomerContact != null)
+                    {
+                        appCustomerFollowUpDto.ContactPerson = queryCustomerContact.ContactPerson;
+                    }        
                     appCustomerFollowUpDto.FollowUpPerson = item.FollowUpPerson;
                     appCustomerFollowUpDtoList.Add(appCustomerFollowUpDto);
                 }
