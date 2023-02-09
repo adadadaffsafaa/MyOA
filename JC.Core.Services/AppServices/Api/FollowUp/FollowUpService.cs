@@ -778,7 +778,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCustomerFollowUpDto>> GetAllCustomerDataList(string belongingBusinessId, string dateStr, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCustomerFollowUpDto>> GetAllAwaitCustomerDataList(string belongingBusinessId, string dateStr, int pageIndex, int pageSize)
         {
             List<CustomerArchivesEntity> customerArchivesList = new();
             List<string> customerUnitList = new();
@@ -794,7 +794,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
                 if (queryCustomerFollowRecord != null)
                 {
-                    //要获取的数据：1.没有跟进记录的客户数据(非意向客户    )
+                    //要获取的数据：1.没有跟进记录的客户数据(非意向客户)
                     //              2.超过三个月未跟进的客户数据
                     //              3.预约已到期并且上次跟进时间未超过三个月的客户数据
                     if (queryCustomerFollowRecord.LastFollowUpDate.Value.AddMonths(3) < DateTime.Now )
@@ -858,6 +858,83 @@ namespace JC.Core.Interfaces.Api.FollowUp
             };
         }
 
+        /// <summary>
+        /// 获取单个业务员下所有待跟进跟预约已到期的客户数据
+        /// </summary>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="dateStr">时间字符串</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<AppCustomerFollowUpDto>> GetAllAlreadyCustomerDataList(string belongingBusinessId, string dateStr, int pageIndex, int pageSize)
+        {
+            List<CustomerArchivesEntity> customerArchivesList = new();
+            List<string> customerUnitList = new();
+            var endDate = DateTime.Parse(dateStr);
+
+            var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.BelongingBusinessId == belongingBusinessId).ToListAsync();
+            var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
+            var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
+
+            foreach (var item in queryCustomerArchivesListAsync)
+            {
+                var queryCustomerFollowRecord = queryCustomerFollowRecordList.Where(x => x.CustomerArchivesId == item.Id).FirstOrDefault();
+
+                if (queryCustomerFollowRecord != null)
+                {
+                    //要获取的数据：1.当月有跟进记录的客户数据
+                    if (queryCustomerFollowRecord.LastFollowUpDate > endDate && queryCustomerFollowRecord.LastFollowUpDate< endDate.AddMonths(1))
+                    {
+                        customerArchivesList.Add(item);
+                    }
+                }
+            }
+
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+            var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
+            {
+                BelongingBusinessName = x.BelongingBusiness,
+                CustomerArchivesId = x.Id,
+                CustomerUnit = x.CustomerUnit,
+            }).Skip(skip).Take(pageSize).ToList();
+
+            //获取分页的客户名称集合
+            foreach (var item in appCustomerFollowUpDtoSelect)
+            {
+                customerUnitList.Add(item.CustomerUnit);
+            }
+
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && customerUnitList.Contains(x.CostomerUnit)).ToListAsync();
+
+            foreach (var item in appCustomerFollowUpDtoSelect)
+            {
+                item.CarNumber = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).GroupBy(x => x.CarNum).Count();
+
+                //查出下次缴费时间最小并且非空的数据
+                var queeryBasicInformation = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit && x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).FirstOrDefault();
+                if (queeryBasicInformation != null)
+                {
+                    item.NextTimePayDateStr = queeryBasicInformation.NextTimePayDate.Value.ToString("yyyy-MM-dd");
+                }
+
+                //查出上次跟进时间最大的数据
+                var queeryCustomerFollowRecord = queryCustomerFollowRecordListAsync.Where(x => x.CustomerArchivesId == item.CustomerArchivesId).OrderByDescending(x => x.LastFollowUpDate).FirstOrDefault();
+                if (queeryCustomerFollowRecord != null)
+                {
+                    item.LastFollowUpDateStr = queeryCustomerFollowRecord.LastFollowUpDate.Value.ToString("yyyy-MM-dd");
+                    item.NextFollowUpDateStr = queeryCustomerFollowRecord.NextFollowUpDate.Value.ToString("yyyy-MM-dd");
+                }
+            }
+
+            return new PagedResult<AppCustomerFollowUpDto>
+            {
+                rows = appCustomerFollowUpDtoSelect,
+                records = customerArchivesList.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
+        }
         /// <summary>
         /// 获取客户名称列表
         /// </summary>
