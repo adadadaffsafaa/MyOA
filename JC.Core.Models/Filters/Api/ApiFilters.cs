@@ -51,7 +51,7 @@
         public string SearchValue { get; set; }
 
         /// <summary>
-        /// 跟进的类型(超三个月，超三个月VIP，预约已到期，预约即将到期)
+        /// 跟进的类型(全部，超三个月，超三个月VIP，预约已到期，预约即将到期)
         /// </summary>
         public string FollowUpTimeScope { get; set; }
 

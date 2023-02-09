@@ -63,6 +63,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
             {
+                BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
             }).Skip(skip).Take(pageSize);
@@ -112,6 +113,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
             {
+                BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
             }).Skip(skip).Take(pageSize);
@@ -180,6 +182,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
             {
+                BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
             }).Skip(skip).Take(pageSize);
@@ -249,6 +252,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
             {
+                BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
             }).Skip(skip).Take(pageSize);
@@ -313,6 +317,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
             {
+                BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
             }).Skip(skip).Take(pageSize);
@@ -377,6 +382,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
             {
+                BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
             }).Skip(skip).Take(pageSize);
@@ -441,6 +447,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
             {
+                BelongingBusinessName =x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
             }).Skip(skip).Take(pageSize);
@@ -809,6 +816,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
             {
+                BelongingBusinessName=x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
             }).Skip(skip).Take(pageSize).ToList();
