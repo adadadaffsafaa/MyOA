@@ -701,6 +701,10 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 {
                     customerListPagedResult = await GetReservationWillExpireIndustryCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize);
                 }
+                else if(followUpTimeScope == "全部")
+                {
+                    customerListPagedResult = await GetIndustryCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize);
+                }
             }
             else
             {
@@ -712,6 +716,11 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 {
                     customerListPagedResult = await GetReservationWillExpireIntentionCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize);
                 }
+                else if (followUpTimeScope == "全部")
+                {
+                    customerListPagedResult = await GetIntentionCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize);
+                }
+
             }
 
             //获取分页的客户名称集合
