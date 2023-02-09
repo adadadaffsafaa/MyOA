@@ -165,6 +165,19 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         }
 
         /// <summary>
+        /// 获取客户名称列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCustomerUnitList([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _followUpService.GetCustomerUnitList(apiFilters.BelongingBusinessIdArray);
+
+            return Json(proFessionalTitlesList);
+        }
+
+        /// <summary>
         /// 获取客户名下职称列表
         /// </summary>
         /// <param name="apiFilters">API参数集</param>

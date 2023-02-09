@@ -63,7 +63,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
             {
-                BelongingBusinessName = x.BelongingBusiness,
+                BelongingBusinessName = x.BelongingBusiness,    
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
             }).Skip(skip).Take(pageSize);
@@ -856,9 +856,32 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 page = pageIndex,
                 pagesize = pageSize,
             };
-
-
         }
+
+        /// <summary>
+        /// 获取客户名称列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">业务员数组</param>
+        /// <returns></returns>
+        public async Task<List<AppCustomerFollowUpDto>> GetCustomerUnitList(string[] belongingBusinessIdArray)
+        {
+            List<AppCustomerFollowUpDto> customerUnitList = new();
+
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                var queryCustomerArchives = await _context.CustomerArchives.Where(x =>!x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                foreach (var item in queryCustomerArchives) {
+                    AppCustomerFollowUpDto appCustomerFollowUpDto = new();
+                    appCustomerFollowUpDto.CustomerUnit = item.CustomerUnit;
+                    appCustomerFollowUpDto.CustomerArchivesId = item.Id;
+                    customerUnitList.Add(appCustomerFollowUpDto);
+                }
+               
+            }
+
+            return customerUnitList;
+        }
+
         /// <summary>
         /// 获取客户名下职称列表
         /// </summary>
@@ -870,7 +893,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             if (customerArchivesId != null)
             {
-                var queryCustomerContact = await _context.CustomerContact.Where(x => x.CustomerArchivesId == customerArchivesId && !x.IsDeleted).ToListAsync();
+                var queryCustomerContact = await _context.CustomerContact.Where(x => !x.IsDeleted && x.CustomerArchivesId == customerArchivesId ).ToListAsync();
 
                 proFessionalTitlesList = queryCustomerContact.GroupBy(x => x.ProFessionalTitles).Select(x=>x.Key).ToList();
 

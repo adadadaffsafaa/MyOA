@@ -122,6 +122,13 @@ namespace JC.Core.Interfaces.Api.FollowUp
         Task<List<string>> GetProFessionalTitlesList(string customerArchivesId);
 
         /// <summary>
+        /// 获取客户名称列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">业务员数组</param>
+        /// <returns></returns>
+        Task<List<AppCustomerFollowUpDto>> GetCustomerUnitList(string[] belongingBusinessIdArray);
+
+        /// <summary>
         /// 获取客户联系人列表
         /// </summary>
         /// <param name="customerArchivesId">客户档案id</param>
