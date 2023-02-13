@@ -1161,7 +1161,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             if (customerUnit != null)
             {
-                basicInformationEntityList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == customerUnit).ToListAsync();
+                basicInformationEntityList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == customerUnit && x.CarType == "行业车").ToListAsync();
             }
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
