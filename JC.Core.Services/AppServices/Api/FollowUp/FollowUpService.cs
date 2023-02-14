@@ -539,7 +539,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
             dateStr = dateStr.Replace(" ", "");  
             var endDate = DateTime.Parse(dateStr);
             List<AppCustomerFollowUpDto> appCustomerFollowUpDtoList = new();
-            var queryUsers = _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToList();
+            var queryUsersList = _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToList();
 
             //超三个月待跟进的行业客户数据
             var moreThanTrimesterIndustryCustomerList = await GetMoreThanTrimesterAllWaitFollowUpIndustryOrIntentionCustomerListAsync(belongingBusinessIdArray, false);
@@ -577,7 +577,11 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
                 AppCustomerFollowUpDto appCustomerFollowUpDto = new();
                 appCustomerFollowUpDto.BelongingBusinessId = item;
-                appCustomerFollowUpDto.BelongingBusinessName = queryUsers.Where(x => x.Id == item).FirstOrDefault().RealName;
+                var queryUsers = queryUsersList.Where(x => x.Id == item).FirstOrDefault();
+                if(queryUsers != null)
+                {
+                    appCustomerFollowUpDto.BelongingBusinessName = queryUsers.RealName;
+                }
                 appCustomerFollowUpDto.IndustryWaitFollowUpCount = (moreThanTrimesterIndustryCustomerCount + reservationExpireIndustryCustomerCount).ToString();
                 appCustomerFollowUpDto.IntentionWaitFollowUpCount = (moreThanTrimesterIntentionCustomerCount + reservationExpireIntentionCustomerCount).ToString();
                 appCustomerFollowUpDto.IndustryAlReadyFollowUpCount = currentMonthAlReadyFollowUpIndustryCustomerCount.ToString();

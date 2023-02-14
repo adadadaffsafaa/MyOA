@@ -4,6 +4,7 @@ using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Api.Cost;
 using JC.Core.Models;
+using JC.Core.Models.Customer;
 using Microsoft.EntityFrameworkCore;
 using NPOI.OpenXmlFormats.Wordprocessing;
 using System;
@@ -322,20 +323,61 @@ namespace JC.Core.Services.AppServices.Api.Cost
         }
 
         /// <summary>
-        /// 获取登录用户所属小组名下该月的回款总金额
+        /// 获取登录用户所属小组名下该月的入账总金额
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<decimal> GetCollectionAmountAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<decimal> GetRecordedAmountAsync(string dateStr, string[] belongingBusinessIdArray)
+        {
+            var startDate = DateTime.Parse(dateStr);
+
+            var endDate = startDate.AddMonths(1);
+            
+            decimal? amount = await _context.RecordEntryFoundation.Where(it =>belongingBusinessIdArray.Contains(it.BelongingBusinessId) && it.CarType == "行业车" && it.EntryDate >= startDate && it.EntryDate < endDate).SumAsync(x=>x.EntryAmount);
+
+            return amount == null ? 0 : (decimal)amount;
+        }
+
+        /// <summary>
+        /// 获取登录用户所属小组名下各业务员该月的入账金额
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        public async Task<List<RecordEntryFoundationDto>> GetbelongingBusinessIdRecordedAmountListAsync(string dateStr, string[] belongingBusinessIdArray)
         {
             var startDate = DateTime.Parse(dateStr);
 
             var endDate = startDate.AddMonths(1);
 
-            decimal? amount = await _context.Collection.Where(x => !x.IsDeleted && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.EntryDate >= startDate && x.EntryDate < endDate).SumAsync(x => x.EntryAmount);
+            List<RecordEntryFoundationDto> recordEntryFoundationList = new(); 
 
-            return amount == null ? 0 : (decimal)amount;
+            var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(it => belongingBusinessIdArray.Contains(it.BelongingBusinessId) && it.CarType == "行业车" && it.EntryDate >= startDate && it.EntryDate < endDate).ToListAsync();
+            var queryUsersList = await _context.Users.Where(x => !x.IsDeleted).ToListAsync();
+            foreach (var item in belongingBusinessIdArray)
+            {
+                var queryRecordEntryFoundation = queryRecordEntryFoundationList.Where(x => x.BelongingBusinessId == item);
+                RecordEntryFoundationDto recordEntryFoundationDto = new();
+
+                if (queryRecordEntryFoundation.ToList().Count > 0)
+                {
+                    decimal? entryAmount = queryRecordEntryFoundation.Sum(x => x.EntryAmount);
+                    recordEntryFoundationDto.EntryAmount = (entryAmount == null ? 0 : (decimal)entryAmount);
+                    recordEntryFoundationDto.EntryBusiness = queryRecordEntryFoundation.FirstOrDefault().EntryBusiness;
+                    recordEntryFoundationDto.EntryBusinessId = item;
+                }
+                else
+                {
+                    recordEntryFoundationDto.EntryAmount = 0 ;
+                    recordEntryFoundationDto.EntryBusiness = queryUsersList.Where(x=>x.Id==item).FirstOrDefault().RealName;
+                    recordEntryFoundationDto.EntryBusinessId = item;
+                }
+                recordEntryFoundationList.Add(recordEntryFoundationDto);
+
+            }
+
+            return recordEntryFoundationList;
         }
 
         /// <summary>

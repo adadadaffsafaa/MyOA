@@ -1,5 +1,6 @@
 ﻿using JC.Core.Infrastructure;
 using JC.Core.Models;
+using JC.Core.Models.Customer;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -86,12 +87,20 @@ namespace JC.Core.Interfaces.Api.Cost
         Task<decimal> GetExpireServiceFeeAsync(string[] belongingBusinessIdArray);
 
         /// <summary>
-        /// 获取登录用户所属小组名下该月的回款总金额
+        /// 获取登录用户所属小组名下该月的入账总金额
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<decimal> GetCollectionAmountAsync(string dateStr, string[] belongingBusinessIdArray);
+        Task<decimal> GetRecordedAmountAsync(string dateStr, string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取登录用户所属小组名下各业务该月的入账金额列表
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<List<RecordEntryFoundationDto>> GetbelongingBusinessIdRecordedAmountListAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 获取登录用户所属小组，各业务员名下的服务费到期客户数和安装未回款车辆数

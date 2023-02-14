@@ -58,6 +58,12 @@ namespace JC.Core.Models.Customer
         public String EntryBusiness { get; set; }
 
         /// <summary>
+        /// 入账业务员Id
+        /// </summary>
+        [Display(Name = "入账业务员Id")]
+        public String EntryBusinessId { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         [Display(Name = "车牌号")]

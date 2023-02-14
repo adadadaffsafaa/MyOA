@@ -147,16 +147,29 @@ namespace JC.Core.Web.Controllers.Api.Cost
         }
 
         /// <summary>
-        /// 获取登录用户所属小组名下该月的回款总金额
+        /// 获取登录用户所属小组名下该月的入账总金额
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> GetCollectionAmount([FromBody] ApiFilters apiFilters)
+        public async Task<IActionResult> GetRecordedAmount([FromBody] ApiFilters apiFilters)
         {
-            var amount = await _costService.GetCollectionAmountAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+            var amount = await _costService.GetRecordedAmountAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
 
             return Json(amount);
+        }
+
+        /// <summary>
+        /// 获取登录用户所属小组名下各业务员该月的入账金额列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetbelongingBusinessIdRecordedAmountList([FromBody] ApiFilters apiFilters)
+        {
+            var belongingBusinessRecordEntryList = await _costService.GetbelongingBusinessIdRecordedAmountListAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+
+            return Json(belongingBusinessRecordEntryList);
         }
 
         /// <summary>
