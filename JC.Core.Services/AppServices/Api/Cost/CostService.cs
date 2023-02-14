@@ -381,6 +381,80 @@ namespace JC.Core.Services.AppServices.Api.Cost
         }
 
         /// <summary>
+        /// 获取用户该月的入账客户列表
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessId">业务员Id</param>
+        /// <returns></returns>
+        public async Task<PagedResult<RecordEntryIndustryDto>> GetbelongingBusinessIdRecordedCustomerListAsync(string dateStr, string belongingBusinessId, int pageIndex, int pageSize)
+        {
+            var startDate = DateTime.Parse(dateStr);
+
+            var endDate = startDate.AddMonths(1);
+
+            //查询入账记录查询基础数据
+            var queryRecordEntryFoundationList =await _context.RecordEntryFoundation.Where(it =>it.BelongingBusinessId == belongingBusinessId && it.CarType == "行业车" && it.EntryDate >= startDate && it.EntryDate < endDate).ToListAsync();
+
+            //查询入账记录查询行业表数据
+            var queryRecordEntryIndustryList =await _context.RecordEntryIndustry.Where(x=>x.BelongingBusinessId == belongingBusinessId).ToListAsync();
+
+            //对过滤后的数据进行分组，得到入账总金额
+            var queryEntryAmounts = from r in queryRecordEntryFoundationList
+                                    group r by new { r.CostomerUnit, r.CostType, r.IndustryCustomerAccountId } into grp
+                                    select new
+                                    {
+                                        grp.Key.IndustryCustomerAccountId,
+                                        grp.Key.CostType,
+                                        grp.Key.CostomerUnit,
+                                        EntryAmounts = grp.Sum(t => t.EntryAmount),
+                                    };
+
+            var queryFromList = from a in queryRecordEntryIndustryList
+                        from r in queryEntryAmounts 
+                        where a.CostomerUnit ==r.CostomerUnit && a.IndustryCustomerAccountId == r.IndustryCustomerAccountId && a.CostType == r.CostType
+                        select new
+                        {
+                            a.CostomerUnit,
+                            a.EntryBusiness,
+                            a.CarSum,
+                            a.IndustryCustomerAccountId,
+                            a.CostType,
+                            r.EntryAmounts,
+                        };
+
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+            //分页
+            var queryList = queryFromList.Select(x => new RecordEntryIndustryDto
+            {
+                CostomerUnit = x.CostomerUnit,
+                EntryAmounts = x.EntryAmounts,
+                EntryBusiness = x.EntryBusiness,
+                CarSum = x.CarSum,
+                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
+                CostType =x.CostType,
+            }).Skip(skip).Take(pageSize).ToList();
+
+            foreach(var item in queryList)
+            {
+               var queryRecordEntryFoundation = queryRecordEntryFoundationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).FirstOrDefault();
+               if(queryRecordEntryFoundation != null)
+                {
+                    item.EntryDateStr = queryRecordEntryFoundation.EntryDate.Value.ToString("yyyy-MM-dd");
+                }
+            }
+
+            return new PagedResult<RecordEntryIndustryDto>
+            {
+                rows = queryList,
+                records = queryRecordEntryIndustryList.Count(),
+                page = pageIndex,
+                pagesize = pageSize
+            };
+
+        }
+
+        /// <summary>
         /// 获取登录用户所属小组，各业务员名下的服务费到期客户数和安装未回款车辆数
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>

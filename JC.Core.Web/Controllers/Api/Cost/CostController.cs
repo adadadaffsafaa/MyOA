@@ -173,6 +173,20 @@ namespace JC.Core.Web.Controllers.Api.Cost
         }
 
         /// <summary>
+        /// 获取业务员该月的入账客户列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetbelongingBusinessIdRecordedCustomerList([FromBody] ApiFilters apiFilters)
+        {
+            var belongingBusinessRecordEntryList = await _costService.GetbelongingBusinessIdRecordedCustomerListAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId,apiFilters.page,apiFilters.rows);
+
+            return Json(belongingBusinessRecordEntryList);
+        }
+
+
+        /// <summary>
         /// 获取登录用户所属小组，各业务员名下的服务费到期客户数和安装未回款车辆数
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
