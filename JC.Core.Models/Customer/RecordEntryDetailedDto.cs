@@ -38,10 +38,22 @@ namespace JC.Core.Models.Customer
         public DateTime? EntryDate { get; set; }
 
         /// <summary>
+        /// 入账时间字符串
+        /// </summary>
+        [Display(Name = "入账时间字符串")]
+        public string EntryDateStr { get; set; }
+
+        /// <summary>
         /// 下次缴费时间
         /// </summary>
         [Display(Name = "下次缴费时间")]
         public DateTime? NextTimePayDate { get; set; }
+
+        /// <summary>
+        /// 下次缴费时间字符串
+        /// </summary>
+        [Display(Name = "下次缴费时间字符串")]
+        public string NextTimePayDateStr { get; set; }
 
         /// <summary>
         /// 入账业务员

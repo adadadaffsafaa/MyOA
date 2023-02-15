@@ -113,11 +113,9 @@ namespace JC.Core.Services.AppServices.Customer
                 CostomerUnit = x.CostomerUnit,
                 CustomerType = x.CustomerType,
                 CostType = x.CostType,
-                EntryBusiness = x.EntryBusiness,
                 EntryAmounts = x.EntryAmounts,
                 CarSum = x.CarSum,
                 IndustryCustomerAccountId = x.IndustryCustomerAccountId,
-                EntryDate = x.EntryDate,
             }).PagingAsync(filters.page, filters.rows);
 
             //循环集合，依次给数据赋值入账车辆数
@@ -126,6 +124,12 @@ namespace JC.Core.Services.AppServices.Customer
                 var entryCarNumList = queryRecordEntryFoundation.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).ToList();
                 item.EntryCarNum = entryCarNumList.GroupBy(a => new { a.CarNum }).Select(b => b.First()).Count().ToString();
                 item.EntryAmounts = queryEntryAmounts.FirstOrDefault(a => a.CostomerUnit == item.CostomerUnit && a.IndustryCustomerAccountId == item.IndustryCustomerAccountId && a.CostType == item.CostType).EntryAmounts;
+                var recordEntryFoundation = queryRecordEntryFoundationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).FirstOrDefault();
+                if (recordEntryFoundation != null)
+                {
+                    item.EntryDate = recordEntryFoundation.EntryDate;
+                    item.EntryBusiness = recordEntryFoundation.EntryBusiness;
+                }
             }
 
             return new PagedResult<RecordEntryIndustryDto>

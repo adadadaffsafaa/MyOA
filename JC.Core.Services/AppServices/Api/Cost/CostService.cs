@@ -385,6 +385,8 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessId">业务员Id</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
         public async Task<PagedResult<RecordEntryIndustryDto>> GetbelongingBusinessIdRecordedCustomerListAsync(string dateStr, string belongingBusinessId, int pageIndex, int pageSize)
         {
@@ -411,11 +413,10 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var queryFromList = from a in queryRecordEntryIndustryList
                         from r in queryEntryAmounts 
-                        where a.CostomerUnit ==r.CostomerUnit && a.IndustryCustomerAccountId == r.IndustryCustomerAccountId && a.CostType == r.CostType
+                        where a.CostomerUnit ==r.CostomerUnit && a.IndustryCustomerAccountId == r.IndustryCustomerAccountId && a.CostType == r.CostType 
                         select new
                         {
                             a.CostomerUnit,
-                            a.EntryBusiness,
                             a.CarSum,
                             a.IndustryCustomerAccountId,
                             a.CostType,
@@ -429,7 +430,6 @@ namespace JC.Core.Services.AppServices.Api.Cost
             {
                 CostomerUnit = x.CostomerUnit,
                 EntryAmounts = x.EntryAmounts,
-                EntryBusiness = x.EntryBusiness,
                 CarSum = x.CarSum,
                 IndustryCustomerAccountId = x.IndustryCustomerAccountId,
                 CostType =x.CostType,
@@ -437,10 +437,15 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             foreach(var item in queryList)
             {
-               var queryRecordEntryFoundation = queryRecordEntryFoundationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).FirstOrDefault();
-               if(queryRecordEntryFoundation != null)
+                var entryCarNumList = queryRecordEntryFoundationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).ToList();
+                item.EntryCarNum = entryCarNumList.GroupBy(a => new { a.CarNum }).Select(b => b.First()).Count().ToString();
+
+                var queryRecordEntryFoundation = queryRecordEntryFoundationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).FirstOrDefault();
+                if(queryRecordEntryFoundation != null)
                 {
                     item.EntryDateStr = queryRecordEntryFoundation.EntryDate.Value.ToString("yyyy-MM-dd");
+                    item.EntryBusiness = queryRecordEntryFoundation.EntryBusiness;
+                    item.EntryType = queryRecordEntryFoundation.EntryType;
                 }
             }
 
@@ -454,6 +459,46 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
         }
 
+        /// <summary>
+        /// 获取客户该批次的车辆明细列表
+        /// </summary>
+        /// <param name="industryCustomerAccountId">入账id</param>
+        /// <param name="costomerUnit">客户名称</param>
+        /// <param name="costType">费用类型</param>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<RecordEntryDetailedDto>> GetRecordedCustomerDetailedListAsync(string industryCustomerAccountId, string costomerUnit, string costType,string dateStr, int pageIndex, int pageSize)
+        {
+            var startDate = DateTime.Parse(dateStr);
+
+            var endDate = startDate.AddMonths(1);
+
+            industryCustomerAccountId = ( industryCustomerAccountId == "null" ? null : industryCustomerAccountId);
+
+            var queryRecordEntryFoundationList = _context.RecordEntryFoundation.Where(item => item.CostomerUnit == costomerUnit && item.IndustryCustomerAccountId == industryCustomerAccountId && item.CostType == costType && item.CarType == "行业车" && item.EntryDate >= startDate && item.EntryDate < endDate);
+
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+            var queryList = await queryRecordEntryFoundationList.Select(x => new RecordEntryDetailedDto
+            {
+                Id = x.Id,
+                CarNum = x.CarNum,
+                NextTimePayDateStr = x.NextTimePayDate.Value.ToString("yyyy-MM-dd"),
+                EntryDateStr = x.EntryDate.Value.ToString("yyyy-MM-dd"),
+                EntryBusiness = x.EntryBusiness,
+                EntryAmount = x.EntryAmount,
+            }).Skip(skip).Take(pageSize).ToListAsync();
+
+            return new PagedResult<RecordEntryDetailedDto>
+            {
+                rows = queryList,
+                records = queryRecordEntryFoundationList.Count(),
+                page = pageIndex,
+                pagesize = pageSize
+            };
+        }
         /// <summary>
         /// 获取登录用户所属小组，各业务员名下的服务费到期客户数和安装未回款车辆数
         /// </summary>

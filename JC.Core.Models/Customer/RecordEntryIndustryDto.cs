@@ -48,6 +48,12 @@ namespace JC.Core.Models.Customer
         public string EntryBusiness { get; set; }
 
         /// <summary>
+        /// 入账方式
+        /// </summary>
+        [Display(Name = "入账方式")]
+        public string EntryType { get; set; }
+
+        /// <summary>
         /// 费用类型
         /// </summary>
         [Display(Name = "费用类型")]

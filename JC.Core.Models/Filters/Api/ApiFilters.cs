@@ -119,5 +119,11 @@
         /// 字典名称
         /// </summary>
         public string Typegroupname { get; set; }
+
+        /// <summary>
+        /// 入账id
+        /// </summary>
+        public string IndustryCustomerAccountId { get; set; }
+
     }
 }

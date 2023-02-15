@@ -113,6 +113,18 @@ namespace JC.Core.Interfaces.Api.Cost
         Task<PagedResult<RecordEntryIndustryDto>> GetbelongingBusinessIdRecordedCustomerListAsync(string dateStr, string belongingBusinessId, int pageIndex, int pageSize);
 
         /// <summary>
+        /// 获取客户该批次的车辆明细列表
+        /// </summary>
+        /// <param name="industryCustomerAccountId">入账id</param>
+        /// <param name="costomerUnit">客户名称</param>
+        /// <param name="costType">费用类型</param>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<RecordEntryDetailedDto>> GetRecordedCustomerDetailedListAsync(string industryCustomerAccountId, string costomerUnit,string costType, string dateStr, int pageIndex, int pageSize);
+
+        /// <summary>
         /// 获取登录用户所属小组，各业务员名下的服务费到期客户数和安装未回款车辆数
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
