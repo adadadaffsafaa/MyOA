@@ -186,6 +186,20 @@ namespace JC.Core.Web.Controllers.Api.Cost
         }
 
         /// <summary>
+        /// 获取业务员该月的个人货车入账客户列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetbelongingBusinessIdPersonalRecordedCustomerList([FromBody] ApiFilters apiFilters)
+        {
+            var belongingBusinessRecordEntryList = await _costService.GetbelongingBusinessIdPersonalRecordedCustomerListAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId, apiFilters.page, apiFilters.rows);
+
+            return Json(belongingBusinessRecordEntryList);
+        }
+
+
+        /// <summary>
         /// 获取客户该批次的车辆明细列表
         /// </summary>
         /// <param name="apiFilters">API参数集</param>

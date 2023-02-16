@@ -34,6 +34,12 @@ namespace JC.Core.Models.Customer
         public decimal? EntryAmount { get; set; }
 
         /// <summary>
+        /// 个人货车入账金额
+        /// </summary>
+        [Display(Name = "个人货车入账金额")]
+        public decimal? PersonalEntryAmount { get; set; }
+
+        /// <summary>
         /// 客户类型
         /// </summary>
         [Display(Name = "客户类型")]
@@ -104,6 +110,12 @@ namespace JC.Core.Models.Customer
         /// </summary>
         [Display(Name = "所属业务员id")]
         public String BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 所属业务员Name
+        /// </summary>
+        [Display(Name = "所属业务员Name")]
+        public String BelongingBusinessName { get; set; }
 
     }
 }
