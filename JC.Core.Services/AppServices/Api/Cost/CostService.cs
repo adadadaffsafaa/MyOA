@@ -471,7 +471,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             return new PagedResult<RecordEntryIndustryDto>
             {
                 rows = queryList,
-                records = queryRecordEntryIndustryList.Count(),
+                records = queryFromList.Count(),
                 page = pageIndex,
                 pagesize = pageSize
             };
