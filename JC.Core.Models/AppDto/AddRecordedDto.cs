@@ -1,0 +1,34 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace JC.Core.Models.AppDto
+{
+    /// <summary>
+	/// 添加入账Dto
+	/// </summary>
+    public class AddRecordedDto
+    {
+        /// <summary>
+		/// ID
+		/// </summary>
+		[Display(Name = "主键"), Required]
+        public string Id { get; set; }
+
+        /// <summary>
+        /// 客户名称
+        /// </summary>
+        [Display(Name = "客户名称"), Required]
+        public string CustomerUnit { get; set; }
+
+        /// <summary>
+        /// 车牌号
+        /// </summary>
+        [Display(Name = "车牌号"), Required]
+        public string CarNum { get; set; }
+
+        /// <summary>
+        /// 车载号
+        /// </summary>
+        [Display(Name = "车载号"), Required]
+        public string TerminalID { get; set; }
+    }
+}

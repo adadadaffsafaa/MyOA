@@ -1,0 +1,47 @@
+﻿using JC.Core.Interfaces.Api.Rrcorded;
+using JC.Core.Models.Filters.Api;
+using JC.Core.Web.Filters;
+using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
+
+namespace JC.Core.Web.Controllers.Api.Rrcorded
+{
+    [IgnoreRightFilter]
+    public class RrcordedController : Controller
+    {
+        private readonly IRrcordedService _rrcordedService;
+
+        public RrcordedController(IRrcordedService rrcordedService)
+        {
+            _rrcordedService = rrcordedService;
+        }
+
+        /// <summary>
+        /// 获取客户名称列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCustomerUnitList([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _rrcordedService.GetCustomerUnitListAsync(apiFilters.BelongingBusinessIdArray);
+
+            return Json(proFessionalTitlesList);
+        }
+
+        /// <summary>
+        /// 获取客户车牌跟车载号列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCustomerUnitCarNumAndTerminalIDList([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _rrcordedService.GetCustomerUnitCarNumAndTerminalIDListAsync(apiFilters.CustomerUnit);
+
+            return Json(proFessionalTitlesList);
+        }
+
+
+    }
+}
