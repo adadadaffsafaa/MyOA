@@ -30,5 +30,17 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "车载号"), Required]
         public string TerminalID { get; set; }
+
+        /// <summary>
+        /// 入账业务员
+        /// </summary>
+        [Display(Name = "入账业务员"), Required]
+        public string EntryBusiness { get; set; }
+
+        /// <summary>
+        /// 入账业务员Id
+        /// </summary>
+        [Display(Name = "入账业务员Id"), Required]
+        public string EntryBusinessId { get; set; }
     }
 }

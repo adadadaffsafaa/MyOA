@@ -21,21 +21,17 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         /// <summary>
         /// 获取客户名称列表
         /// </summary>
-        /// <param name="belongingBusinessIdArray">业务员数组</param>
         /// <returns></returns>
-        public async Task<List<AddRecordedDto>> GetCustomerUnitListAsync(string[] belongingBusinessIdArray)
+        public async Task<List<AddRecordedDto>> GetCustomerUnitListAsync()
         {
             List<AddRecordedDto> addRecordedDtoList = new();
 
-            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            var queryBasicInformationList =( await _context.BasicInformation.Where(x => !x.IsDeleted  && x.CarType == "个人车辆").ToListAsync()).GroupBy(x => x.CostomerUnit).Select(x => x.First());
+            foreach (var item in queryBasicInformationList)
             {
-                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.CarType == "个人车辆").ToListAsync();
-                foreach (var item in queryBasicInformationList)
-                {
-                    AddRecordedDto addRecordedDto = new();
-                    addRecordedDto.CustomerUnit = item.CostomerUnit;
-                    addRecordedDtoList.Add(addRecordedDto);
-                }
+                AddRecordedDto addRecordedDto = new();
+                addRecordedDto.CustomerUnit = item.CostomerUnit;
+                addRecordedDtoList.Add(addRecordedDto);
             }
 
             return addRecordedDtoList;
@@ -50,7 +46,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         {
             List<AddRecordedDto> addRecordedDtoList = new();
 
-            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && customerUnit == x.CostomerUnit && x.CarType == "个人车辆").ToListAsync();
+            var queryBasicInformationList = (await _context.BasicInformation.Where(x => !x.IsDeleted && customerUnit == x.CostomerUnit && x.CarType == "个人车辆").ToListAsync()).GroupBy(x => x.CarNum).Select(x => x.First());
             
             foreach (var item in queryBasicInformationList)
             {
@@ -60,6 +56,30 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 addRecordedDtoList.Add(addRecordedDto);
             }
 
+            return addRecordedDtoList;
+        }
+
+        /// <summary>
+        /// 获取入账业务员列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">业务员数组</param>
+        /// <returns></returns>
+        public async Task<List<AddRecordedDto>> GetEntryBusinessListAsync(string[] belongingBusinessIdArray)
+        {
+            List<AddRecordedDto> addRecordedDtoList = new();
+
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                var queryUsersList = await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
+                foreach(var item in queryUsersList)
+                {
+                    AddRecordedDto addRecordedDto = new();
+                    addRecordedDto.EntryBusiness = item.RealName;
+                    addRecordedDto.EntryBusinessId = item.Id;
+                    addRecordedDtoList.Add(addRecordedDto);
+                }
+
+            }
             return addRecordedDtoList;
         }
     }

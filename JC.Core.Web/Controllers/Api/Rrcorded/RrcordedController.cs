@@ -19,12 +19,11 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         /// <summary>
         /// 获取客户名称列表
         /// </summary>
-        /// <param name="apiFilters">API参数集</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> GetCustomerUnitList([FromBody] ApiFilters apiFilters)
+        public async Task<IActionResult> GetCustomerUnitList()
         {
-            var proFessionalTitlesList = await _rrcordedService.GetCustomerUnitListAsync(apiFilters.BelongingBusinessIdArray);
+            var proFessionalTitlesList = await _rrcordedService.GetCustomerUnitListAsync();
 
             return Json(proFessionalTitlesList);
         }
@@ -42,6 +41,17 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
             return Json(proFessionalTitlesList);
         }
 
+        /// <summary>
+        /// 获取入账业务员列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetEntryBusinessList([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _rrcordedService.GetEntryBusinessListAsync(apiFilters.BelongingBusinessIdArray);
 
+            return Json(proFessionalTitlesList);
+        }
     }
 }
