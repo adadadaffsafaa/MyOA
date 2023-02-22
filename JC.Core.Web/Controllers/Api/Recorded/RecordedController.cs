@@ -9,11 +9,11 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
     [IgnoreRightFilter]
     public class RecordedController : Controller
     {
-        private readonly IRecordedService _rrcordedService;
+        private readonly IRecordedService _recordedService;
 
-        public RecordedController(IRecordedService rrcordedService)
+        public RecordedController(IRecordedService recordedService)
         {
-            _rrcordedService = rrcordedService;
+            _recordedService = recordedService;
         }
 
         /// <summary>
@@ -23,7 +23,7 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         [HttpPost]
         public async Task<IActionResult> GetCustomerUnitList()
         {
-            var proFessionalTitlesList = await _rrcordedService.GetCustomerUnitListAsync();
+            var proFessionalTitlesList = await _recordedService.GetCustomerUnitListAsync();
 
             return Json(proFessionalTitlesList);
         }
@@ -36,7 +36,7 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         [HttpPost]
         public async Task<IActionResult> GetCustomerUnitCarNumAndTerminalIDList([FromBody] ApiFilters apiFilters)
         {
-            var proFessionalTitlesList = await _rrcordedService.GetCustomerUnitCarNumAndTerminalIDListAsync(apiFilters.CustomerUnit);
+            var proFessionalTitlesList = await _recordedService.GetCustomerUnitCarNumAndTerminalIDListAsync(apiFilters.CustomerUnit);
 
             return Json(proFessionalTitlesList);
         }
@@ -49,7 +49,20 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         [HttpPost]
         public async Task<IActionResult> GetEntryBusinessList([FromBody] ApiFilters apiFilters)
         {
-            var proFessionalTitlesList = await _rrcordedService.GetEntryBusinessListAsync(apiFilters.BelongingBusinessIdArray);
+            var proFessionalTitlesList = await _recordedService.GetEntryBusinessListAsync(apiFilters.BelongingBusinessIdArray);
+
+            return Json(proFessionalTitlesList);
+        }
+
+        /// <summary>
+        /// 新增入账
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> AddEntry([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _recordedService.AddEntry(apiFilters);
 
             return Json(proFessionalTitlesList);
         }

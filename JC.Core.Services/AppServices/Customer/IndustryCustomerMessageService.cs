@@ -205,7 +205,7 @@ namespace JC.Core.Services.AppServices.Customer
             }
             if (filters.FilterBasicInformationId && !string.IsNullOrWhiteSpace(filters.IndustryCustomerAccountId))
             {
-                filters.BasicInformationIdArray = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId.Equals(filters.IndustryCustomerAccountId)).Select(x=>x.BasicinformationId).ToArray();
+                filters.BasicInformationIdArray = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == "PC端" && x.IndustryCustomerAccountId.Equals(filters.IndustryCustomerAccountId)).Select(x=>x.BasicinformationId).ToArray();
                 if (null != filters.BasicInformationIdArray && !filters.BasicInformationIdArray.Any(x => string.IsNullOrEmpty(x)))
                     query = query.Where(x => !filters.BasicInformationIdArray.Contains(x.Id));
             }
@@ -275,7 +275,7 @@ namespace JC.Core.Services.AppServices.Customer
 
             if (!string.IsNullOrWhiteSpace(filters.IndustryCustomerAccountId))
             {
-                filters.BasicInformationIdArray = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.CostomerUnit.Equals(filters.CostomerUnit) && x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId)
+                filters.BasicInformationIdArray = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == "PC端" && x.CostomerUnit.Equals(filters.CostomerUnit) && x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId)
                     .Select(x => x.BasicinformationId).ToArray();
             }
 
@@ -718,7 +718,7 @@ namespace JC.Core.Services.AppServices.Customer
 
             var queryCount = industryCustomerMessageList.Count; // 现在新添加的
             // 原有的
-            var industryCustomerMessageCount = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId.Equals(filters.IndustryCustomerAccountId)).CountAsync();
+            var industryCustomerMessageCount = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted  && x.DataSource == "PC端" && x.IndustryCustomerAccountId.Equals(filters.IndustryCustomerAccountId)).CountAsync();
             queryCount += industryCustomerMessageCount; // 现在添加的+原有的
 
             //应收金额除于总车辆得到平均每辆车的金额
@@ -786,7 +786,7 @@ namespace JC.Core.Services.AppServices.Customer
             bool flag = false;
             try
             {
-                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.CostomerUnit.Equals(costomerUnit) && !x.IsDeleted && x.IndustryCustomerAccountId == industryCustomerAccountId);
+                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.CostomerUnit.Equals(costomerUnit) && !x.IsDeleted && x.DataSource == "PC端" && x.IndustryCustomerAccountId == industryCustomerAccountId);
                 if (allArray != null)
                 {
                     //前端数组的id数组
@@ -963,7 +963,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public bool GetExistRequestList(string costomerUnit)
         {
-            var query = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.CostomerUnit == costomerUnit && x.EntryAuditState != "已审核").ToList();
+            var query = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == "PC端" && x.CostomerUnit == costomerUnit && x.EntryAuditState != "已审核").ToList();
 
             return query.Count > 0 ? false : true;
         }

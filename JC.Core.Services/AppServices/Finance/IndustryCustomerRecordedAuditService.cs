@@ -5,6 +5,7 @@ using JC.Core.Data.Entity.Finance;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Finance;
+using JC.Core.Models;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Customer;
 using Jcts.Core.Infrastructure.Utilities;
@@ -664,7 +665,10 @@ namespace JC.Core.Services.AppServices.Finance
             {
                 query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
             }
-
+            if (filters.PersonalCostomerUnit.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerUnit.Contains(filters.PersonalCostomerUnit));
+            }
             if (filters.CostomerType.IsNotBlank())
             {
                 query = query.Where(x => x.CostomerType.Equals(filters.CostomerType));

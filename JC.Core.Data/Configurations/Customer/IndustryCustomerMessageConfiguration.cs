@@ -55,6 +55,8 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.InstallAccountId);
             builder.Property(e => e.EntryBusinessId);
             builder.Property(e => e.FirstSignerId);
+            builder.Property(e => e.DataSource);
+            builder.Property(e => e.IsNotInvoice);
             builder.ToTable("IndustryCustomerMessage");
         }
     }

@@ -310,5 +310,22 @@ namespace JC.Core.Web.Controllers
             };
             return Json(depts);
         }
+
+        /// <summary>
+        /// 获取树-个人客户单位
+        /// </summary>
+        /// <param name="q">查询关键字</param>
+        /// <returns></returns>
+        [HttpGet, IgnoreRightFilter]
+        public async Task<ActionResult> GetTypes_PersonalCustomer(string q)
+        {
+            var result = await _TypeGroupService.Search_PersonalCustomerUnit(q);
+
+            var depts = new
+            {
+                results = result.Select(x => new { Id = x.Id, text = x.CustomerUnit, principal = x.Principal, principalPhone = x.PrincipalPhone, customerType = x.CustomerType })
+            };
+            return Json(depts);
+        }
     }
 }

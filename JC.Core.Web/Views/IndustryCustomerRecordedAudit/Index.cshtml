@@ -64,11 +64,18 @@
                 <table>
                     <tr>
                         <td align="right">
-                            客户全称
+                            行业客户全称
                         </td>
                         <td>
                             <select id="CostomerUnit" style="width:230px" name="CustomerUnit" class="form-control"></select>
                             <input id="CostomerUnitName" name="CostomerUnitName" type="hidden" value="">
+                        </td>
+                        <td align="right">
+                            个人客户全称
+                        </td>
+                        <td>
+                            <select id="PersonalCostomerUnit" style="width:230px" name="PersonalCustomerUnit" class="form-control"></select>
+                            <input id="PersonalCostomerUnitName" name="PersonalCostomerUnitName" type="hidden" value="">
                         </td>
                         <td align="right">客户类型</td>
                         <td>
@@ -80,11 +87,13 @@
                             <select id="FeeType" style="width: 180px" name="FeeType" class="form-control" placeholder=""></select>
                             <input id="FeeTypeName" name="FeeTypeName" type="hidden" value="">
                         </td>
+                    </tr>
+                    <tr>
                         <td align="right">
                             审核状态
                         </td>
                         <td>
-                            <select id="DetailAuditState" name="DetailAuditState" class="form-control">
+                            <select id="DetailAuditState" style="width:230px" name="DetailAuditState" class="form-control">
                                 <option value="全部">全部</option>
                                 <option value="已审核">已审核</option>
                                 <option value="未审核">未审核</option>
@@ -92,8 +101,6 @@
                                 <option value="金额未审核">金额未审核</option>
                             </select>
                         </td>
-                    </tr>
-                    <tr>
                         <td align="right">
                             入账方式
                         </td>
@@ -107,17 +114,19 @@
                         <td>
                             <select id="EntryBusinessId" style="width: 180px" name="EntryBusinessId" class="form-control" placeholder=""></select>
                         </td>
-                        <td>
+                    </tr>
+                    <tr>
+                        <td align="right">
                             入账时间
                         </td>
                         <td>
-                            <input id="StartEntryTime" type="text" style="width: 180px" class="input form-control" />
+                            <input id="StartEntryTime" type="text" style="width: 230px" class="input form-control" />
                         </td>
                         <td style="text-align:center">
                             至
                         </td>
                         <td>
-                            <input id="EndEntryTime" type="text" style="width: 180px" class="input form-control" />
+                            <input id="EndEntryTime" type="text" style="width: 230px" class="input form-control" />
                         </td>
                         <td>
                             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>

@@ -10,6 +10,7 @@ using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Finance

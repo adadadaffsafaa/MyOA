@@ -1067,6 +1067,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
                 CustomerFollowRecordEntity customerFollowRecordEntity = new();
                 customerFollowRecordEntity.Init();
+                customerFollowRecordEntity.Id = apiFilters.Id;
                 customerFollowRecordEntity.Creator = usersName;
                 customerFollowRecordEntity.CustomerArchivesId = apiFilters.CustomerArchivesId;
                 customerFollowRecordEntity.CustomerContactId = customerContactId;

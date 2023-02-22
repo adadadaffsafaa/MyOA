@@ -4,6 +4,7 @@ using JC.Core.Models.Filters.Api;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -235,6 +236,15 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
                 results = result.rows.Select(x => new { id = x.Id, text = x.TypeName })
             };
             return Json(result);
+        }
+
+        /// <summary>
+        /// 获取自动生成id
+        /// </summary>
+        /// <returns></returns>
+        public ActionResult GetGuid()
+        {
+            return Json(Guid.NewGuid().ToString("N"));
         }
 
         /// <summary>

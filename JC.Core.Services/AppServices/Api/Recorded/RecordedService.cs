@@ -1,6 +1,9 @@
 ﻿using JC.Core.Data;
+using JC.Core.Data.Entity;
+using JC.Core.Data.Entity.Customer;
 using JC.Core.Interfaces.Api.Rrcorded;
 using JC.Core.Models.AppDto;
+using JC.Core.Models.Filters.Api;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -81,6 +84,107 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
 
             }
             return addRecordedDtoList;
+        }
+
+        /// <summary>
+        /// 新增入账
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        public async Task<bool> AddEntry(ApiFilters apiFilters)
+        {
+            var queryIndustryCustomerMessageList =await _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId == apiFilters.Id).ToListAsync();
+            
+            //防止在页面点击多次添加
+            if (queryIndustryCustomerMessageList.Count == 0 ) {
+                var entryDate = DateTime.Parse(apiFilters.EntryDate);
+                var carNumArray = apiFilters.CarNumArrayStr.Split(",");
+                var terminalIDArray = apiFilters.TerminalIDArrayStr.Split(",");
+                var industryCustomerAccountId = apiFilters.Id;
+                var entryMoney = Convert.ToDecimal(apiFilters.EntryMoney);
+                var carSum = Convert.ToDecimal(apiFilters.CarSum);
+
+                //计算单辆车的服务费或者安装费
+                decimal installFee = 0.00M;
+                decimal serviceFee = 0.00M;
+                decimal remainderMoney = 0.00M;
+                if (apiFilters.FeeType == "安装费")
+                {
+                    installFee = Math.Floor(entryMoney / carSum);
+                    remainderMoney = entryMoney - (carSum * installFee);//求出剩余的金额
+                }
+                else
+                {
+                    serviceFee = Math.Floor(entryMoney / carSum);
+                    remainderMoney = entryMoney - (carSum * serviceFee);//求出剩余的金额
+                }
+
+
+                List<IndustryCustomerMessageEntity> industryCustomerMessageEntityList = new();
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == apiFilters.CustomerUnit && x.CarType == "个人车辆").ToListAsync();
+
+
+                for (var i = 0; i < carNumArray.Length; i++)
+                {
+                    var queryBasicInformation = queryBasicInformationList.Where(x => x.CarNum == carNumArray[i] && x.TerminalID == terminalIDArray[i]).FirstOrDefault();
+
+                    IndustryCustomerMessageEntity industryCustomerMessageEntity = new();
+                    industryCustomerMessageEntity.Init();
+                    industryCustomerMessageEntity.CostomerUnit = apiFilters.CustomerUnit;
+                    industryCustomerMessageEntity.EntryBusiness = apiFilters.EntryBusiness;
+                    industryCustomerMessageEntity.EntryBusinessId = apiFilters.EntryBusinessId;
+                    industryCustomerMessageEntity.EntryType = apiFilters.EntryType;
+                    industryCustomerMessageEntity.FeeType = apiFilters.FeeType;
+                    industryCustomerMessageEntity.EntryMoney = entryMoney;
+                    industryCustomerMessageEntity.EntryTime = entryDate;
+                    industryCustomerMessageEntity.InstallFee = installFee;
+                    industryCustomerMessageEntity.ServiceFee = serviceFee;
+                    industryCustomerMessageEntity.Money = installFee > 0 ? installFee : serviceFee;
+                    industryCustomerMessageEntity.Month = "12";
+                    industryCustomerMessageEntity.TerminalID = terminalIDArray[i];
+                    industryCustomerMessageEntity.CarNum = carNumArray[i];
+                    industryCustomerMessageEntity.DetailAuditState = "金额未审核";
+                    industryCustomerMessageEntity.EntryAuditState = "已入账,未审核";
+                    industryCustomerMessageEntity.IndustryCustomerAccountId = industryCustomerAccountId;
+                    industryCustomerMessageEntity.DataSource = "钉钉";
+                    industryCustomerMessageEntity.IsNotInvoice = apiFilters.IsNotInvoice == "是" ? true : false;
+                    industryCustomerMessageEntity.BasicinformationId = queryBasicInformation.Id;
+                    industryCustomerMessageEntity.BelongingBusiness = queryBasicInformation.BelongingBusiness;
+                    industryCustomerMessageEntity.BelongingBusinessId = queryBasicInformation.BelongingBusinessId;
+                    industryCustomerMessageEntity.CostomerType = queryBasicInformation.CostomerType;
+                    industryCustomerMessageEntity.FirstSigner = queryBasicInformation.FirstSigner;
+                    industryCustomerMessageEntity.FirstSignerId = queryBasicInformation.FirstSignerId;
+                    industryCustomerMessageEntity.FirstSigningTime = queryBasicInformation.FirstSigningTime;
+                    industryCustomerMessageEntity.MotorCade = queryBasicInformation.MotorCade;
+                    industryCustomerMessageEntity.SelfMadeNumber = queryBasicInformation.SelfMadeNumber;
+                    industryCustomerMessageEntity.ServiceBeginTime = queryBasicInformation.NextTimePayDate;
+                    industryCustomerMessageEntity.ServiceEndTime = queryBasicInformation.NextTimePayDate.Value.AddYears(1);
+                    industryCustomerMessageEntity.State = (queryBasicInformation.NextTimePayDate < DateTime.Now || queryBasicInformation.NextTimePayDate == null) ? "已过期" : queryBasicInformation.NextTimePayDate > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期";
+                    industryCustomerMessageEntity.UseState = queryBasicInformation.UseState;
+
+                    //当金额有余数时将余数加到最后一辆车上
+                    if (i == carNumArray.Length - 1 && remainderMoney > 0)
+                    {
+                        industryCustomerMessageEntity.Money += remainderMoney;
+
+                        if (apiFilters.FeeType == "安装费")
+                        {
+                            industryCustomerMessageEntity.InstallFee += remainderMoney;
+                        }
+                        else
+                        {
+                            industryCustomerMessageEntity.ServiceFee += remainderMoney;
+                        }
+                    }
+
+                    industryCustomerMessageEntityList.Add(industryCustomerMessageEntity);
+                }
+
+                _context.IndustryCustomerMessage.AddRange(industryCustomerMessageEntityList);
+            }
+            return await _context.SaveChangesAsync() > 0;
+
         }
     }
 }

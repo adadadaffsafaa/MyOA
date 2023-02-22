@@ -1,6 +1,8 @@
 ﻿using JC.Core.Infrastructure;
+using JC.Core.Models;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Customer;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.Finance

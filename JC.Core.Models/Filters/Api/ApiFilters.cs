@@ -125,5 +125,54 @@
         /// </summary>
         public string IndustryCustomerAccountId { get; set; }
 
+        /// <summary>
+        /// 车牌号数组字符串
+        /// </summary>
+        public string CarNumArrayStr { get; set; }
+
+        /// <summary>
+        /// 车载号数组字符串
+        /// </summary>
+        public string TerminalIDArrayStr { get; set; }
+
+        /// <summary>
+        /// 车辆数
+        /// </summary>
+        public string CarSum { get; set; }
+
+        /// <summary>
+        /// 费用类型
+        /// </summary>
+        public string FeeType { get; set; }
+
+        /// <summary>
+        /// 入账金额
+        /// </summary>
+        public string EntryMoney { get; set; }
+
+        /// <summary>
+        /// 入账方式
+        /// </summary>
+        public string EntryType { get; set; }
+
+        /// <summary>
+        /// 入账时间
+        /// </summary>
+        public string EntryDate { get; set; }
+
+        /// <summary>
+        /// 入账业务员
+        /// </summary>
+        public string EntryBusiness { get; set; }
+
+        /// <summary>
+        /// 入账业务员Id
+        /// </summary>
+        public string EntryBusinessId { get; set; }
+
+        /// <summary>
+        /// 是否开票
+        /// </summary>
+        public string IsNotInvoice { get; set; }
     }
 }

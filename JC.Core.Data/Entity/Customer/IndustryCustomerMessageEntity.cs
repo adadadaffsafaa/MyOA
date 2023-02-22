@@ -218,5 +218,17 @@ namespace JC.Core.Data.Entity.Customer
         /// </summary>
         [Description("新装表ID")]
         public string InstallAccountId { get; set; }
+
+        /// <summary>
+        /// 数据来源
+        /// </summary>
+        [Description("数据来源")]
+        public string DataSource { get; set; }
+
+        /// <summary>
+        /// 是否开票
+        /// </summary>
+        [Description("是否开票")]
+        public bool IsNotInvoice { get; set; }
     }
 }

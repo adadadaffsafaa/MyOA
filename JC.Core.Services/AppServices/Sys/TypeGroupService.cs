@@ -354,5 +354,24 @@ namespace JC.CoreServices.AppServices
             }).ToListAsync();
         }
 
+        /// <summary>
+        /// 获取个人客户单位
+        /// </summary>
+        /// <param name="typegroupname"></param>
+        /// <returns></returns>
+        public async Task<List<CustomerArchivesDto>> Search_PersonalCustomerUnit(string typegroupname)
+        {
+            var queryBasicInformationList =await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆")
+                .WhereIf(typegroupname.IsNotBlank(), x => x.CostomerUnit.Contains(typegroupname)).ToListAsync();
+
+            var query = queryBasicInformationList.GroupBy(x => x.CostomerUnit).Select(x => x.First());
+
+            return query.Select(x => new CustomerArchivesDto
+            {
+                Id = x.Id,
+                CustomerUnit = x.CostomerUnit,
+            }).ToList();
+        }
+
     }
 }

@@ -141,6 +141,7 @@ namespace JC.Core.Web.Controllers.Customer
                 item.BasicinformationId = item.Id;
                 item.Id = Guid.NewGuid().ToString("N");
                 item.EntryAuditState = "未入账";
+                item.DataSource = "PC端";
                 item.IndustryCustomerAccountId = industryCustomerAccountId;
             }
             var result = await _industryCustomerMessageService.StorageCustomerArray(customerArray).ConfigureAwait(false);

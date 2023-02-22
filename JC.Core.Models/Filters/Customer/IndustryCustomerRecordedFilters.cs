@@ -13,6 +13,11 @@ namespace JC.Core.Models.Filters.Customer
         public string CostomerUnit { get; set; }
 
         /// <summary>
+        /// 个人客户单位
+        /// </summary>
+        public string PersonalCostomerUnit { get; set; }
+
+        /// <summary>
         /// 入账Id
         /// </summary>
         public string IndustryCustomerAccountId { get; set; }
