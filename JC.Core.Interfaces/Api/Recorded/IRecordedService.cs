@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.Api.Rrcorded
 {
-    public interface IRrcordedService
+    public interface IRecordedService
     {
         /// <summary>
         /// 获取客户名称列表

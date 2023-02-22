@@ -9,11 +9,11 @@ using System.Threading.Tasks;
 
 namespace JC.Core.Services.AppServices.Api.Rrcorded
 {
-    public class RrcordedService : IRrcordedService
+    public class RecordedService : IRecordedService
     {
         private readonly MySQLContext _context;
 
-        public RrcordedService(MySQLContext context)
+        public RecordedService(MySQLContext context)
         {
             _context = context;
         }

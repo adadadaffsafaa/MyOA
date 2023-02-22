@@ -7,11 +7,11 @@ using System.Threading.Tasks;
 namespace JC.Core.Web.Controllers.Api.Rrcorded
 {
     [IgnoreRightFilter]
-    public class RrcordedController : Controller
+    public class RecordedController : Controller
     {
-        private readonly IRrcordedService _rrcordedService;
+        private readonly IRecordedService _rrcordedService;
 
-        public RrcordedController(IRrcordedService rrcordedService)
+        public RecordedController(IRecordedService rrcordedService)
         {
             _rrcordedService = rrcordedService;
         }

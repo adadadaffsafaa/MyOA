@@ -399,7 +399,7 @@ namespace JC.Core.Web
 
             services.AddScoped<IFollowUpService, FollowUpService>();
 
-            services.AddScoped<IRrcordedService, RrcordedService>();
+            services.AddScoped<IRecordedService, RecordedService>();
 
             //´úÂëÉú³ÉÆ÷
             services.AddScoped<ICodeGenertor, CodeGenerator>();
