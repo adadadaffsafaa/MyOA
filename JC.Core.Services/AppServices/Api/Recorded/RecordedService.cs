@@ -1,8 +1,10 @@
 ﻿using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Customer;
+using JC.Core.Infrastructure;
 using JC.Core.Interfaces.Api.Rrcorded;
 using JC.Core.Models.AppDto;
+using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Api;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -184,6 +186,47 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 _context.IndustryCustomerMessage.AddRange(industryCustomerMessageEntityList);
             }
             return await _context.SaveChangesAsync() > 0;
+
+        }
+
+        /// <summary>
+        /// 获取入账明细列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">业务员数组</param>
+        /// <returns></returns>
+        public async Task<PagedResult<IndustryCustomerMessageDto>> GetRecordedDetailsListAsync(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        {
+            List<IndustryCustomerMessageEntity> industryCustomerMessageEntityList = new();
+
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                industryCustomerMessageEntityList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == "钉钉" && belongingBusinessIdArray.Contains(x.EntryBusinessId)).ToListAsync();
+                
+            }
+
+            var queryCustomerMessageEntityList = industryCustomerMessageEntityList.GroupBy(x => x.IndustryCustomerAccountId).Select(x=>x.First()).ToList();
+
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+            var appCustomerFollowUpDtoSelect = queryCustomerMessageEntityList.Select(x => new IndustryCustomerMessageDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                EntryMoney = x.EntryMoney,
+                EntryTimeStr = x.EntryTime.Value.ToString("yyyy-MM-dd"),
+                CarCount = industryCustomerMessageEntityList.Where(y => y.IndustryCustomerAccountId == x.IndustryCustomerAccountId).Count(),
+                EntryBusiness = x.EntryBusiness,
+                EntryAuditState = x.EntryAuditState,
+                EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+            }).Skip(skip).Take(pageSize);
+
+            return new PagedResult<IndustryCustomerMessageDto>
+            {
+                rows = appCustomerFollowUpDtoSelect.ToList(),
+                records = queryCustomerMessageEntityList.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
 
         }
     }

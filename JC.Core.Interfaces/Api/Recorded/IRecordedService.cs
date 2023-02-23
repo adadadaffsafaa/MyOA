@@ -1,4 +1,6 @@
-﻿using JC.Core.Models.AppDto;
+﻿using JC.Core.Infrastructure;
+using JC.Core.Models.AppDto;
+using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Api;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -33,5 +35,12 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         /// <param name="apiFilters">API参数集</param>
         /// <returns></returns>
         Task<bool> AddEntry(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取入账明细列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">业务员数组</param>
+        /// <returns></returns>
+        Task<PagedResult<IndustryCustomerMessageDto>> GetRecordedDetailsListAsync(string[] belongingBusinessIdArray, int pageIndex, int pageSize);
     }
 }

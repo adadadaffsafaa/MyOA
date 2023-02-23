@@ -66,5 +66,18 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
 
             return Json(proFessionalTitlesList);
         }
+
+        /// <summary>
+        /// 返回入账明细列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetRecordedDetailsList([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _recordedService.GetRecordedDetailsListAsync(apiFilters.BelongingBusinessIdArray, apiFilters.page, apiFilters.rows);
+
+            return Json(proFessionalTitlesList);
+        }
     }
 }
