@@ -26,6 +26,20 @@
     .ui-pg-input {
         text-align: center;
     }
+
+    .a {
+        text-decoration: none;
+        color: red;
+        font-size: 18px;
+    }
+
+    /* 状态三: 鼠标划过(停留)的链接(默认红色) */
+    a:hover {
+        text-decoration: none;
+        color: blue;
+    }
+
+    
 </style>
 
 <div class="wrapper wrapper-content">
@@ -53,6 +67,7 @@
                 <span align="right">
                     &nbsp;客户全称&nbsp;:&nbsp; @Model.CostomerUnit
                     &nbsp;车辆数&nbsp;:&nbsp; @Model.CarSum
+                    <a style="display: none;" class="a" id="aSearch">&nbsp;异常车辆数&nbsp;:&nbsp; <font id="AbnormalCarSum" color="red" size="4" face="宋体">0辆</font> </a>
                 </span>
             </div>
             <div id="SelectDiv" style="display: none;">

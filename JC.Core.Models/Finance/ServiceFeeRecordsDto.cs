@@ -223,6 +223,12 @@ namespace JC.Core.Models
         public String IndustryCustomerAccountId { get; set; }
 
         /// <summary>
+        /// 异常车辆数
+        /// </summary>
+        [Display(Name = "异常车辆数")]
+        public String AbnormalCarSum { get; set; }
+
+        /// <summary>
         /// 创建日期
         /// </summary>
         [Display(Name = "创建日期")]

@@ -118,5 +118,10 @@ namespace JC.Core.Models.Filters
         /// 行业入账ID
         /// </summary>
         public string IndustryCustomerAccountId { get; set; }
+
+        /// <summary>
+        /// 异常车辆查询
+        /// </summary>
+        public bool QueryAbnormalCarSum { get; set; } = false;
     }
 }

@@ -74,6 +74,7 @@ function getJsonData() {
         CheckStatus: $("#CheckStatus").val(),
         EntryAmount: $("#EntryAmount").val() == "" ? 0 : $("#EntryAmount").val(),
         EntryType: $("#EntryTypeName").val(),
+        QueryAbnormalCarSum: false,
         Field: "",
         Separator: "",
         Content: ""
@@ -81,6 +82,21 @@ function getJsonData() {
 
     return json;
 }
+
+//查询异常车辆
+$("#aSearch").click(function (e) {
+    var json = getJson();
+    XPage.Search(json);
+});
+
+function getJson() {
+    var json = {
+        QueryAbnormalCarSum: true,
+    };
+
+    return json;
+}
+
 
 function selectModel(id) {
     if (id != null) {
@@ -508,11 +524,12 @@ $(document).ready(function () {
         frozen: true,
         url: '/ServiceFeeRecords/GetListWithPager?industryCustomerAccountId=' + industryCustomerAccountId,
         //排序如下：单位、车牌、车载号、安装日期、入账业务员、费用类型、入账金额、入账时间、入账方式、下次缴费时间，
-        colNames: ['查看', '审核', '审核状态', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '本次应缴费时间', '下次缴费时间', '市场费', '优惠金额', '优惠月数', '主键', '基础资料表Id', '是否可以取消入账', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '隶属车队', '备注'],
+        colNames: ['查看', '审核', '审核状态', '异常车辆数', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '本次应缴费时间', '下次缴费时间', '市场费', '优惠金额', '优惠月数', '主键', '基础资料表Id', '是否可以取消入账', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '隶属车队', '备注'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, frozen: true, sortable: false },
             { name: 'Check', index: 'Check', width: 80, frozen: true, sortable: false },
             { name: 'checkStatus', index: 'checkStatus', width: 80, frozen: true, sortable: false },
+            { name: 'abnormalCarSum', index: 'abnormalCarSum', width: 120, frozen: true, hidden: common.fieldVisible('AbnormalCarSum'), hidden: true },
             { name: 'carNum', index: 'carNum', width: 120, frozen: true, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 150, frozen: true, hidden: common.fieldVisible('TerminalID') },
             {
@@ -586,6 +603,16 @@ $(document).ready(function () {
         ],
         gridComplete: function () {
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
+            if (allRowsInGrid.length > 0) {
+                document.getElementById('AbnormalCarSum').innerHTML = allRowsInGrid[0].abnormalCarSum + "辆";
+                if (allRowsInGrid[0].abnormalCarSum != "0" && $("#aSearch").attr("style") == "display: none;") {
+                    $("#aSearch").toggle();
+                }
+            } else {
+                if ($("#aSearch").attr("style") != "display: none;") {
+                    $("#aSearch").toggle();
+                }
+            }
             for (i = 0; i < allRowsInGrid.length; i++) {
                 var id = allRowsInGrid[i].id;
                 var checkStatus = allRowsInGrid[i].checkStatus;
