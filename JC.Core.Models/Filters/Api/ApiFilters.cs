@@ -131,9 +131,19 @@
         public string CarNumArrayStr { get; set; }
 
         /// <summary>
+        /// 车牌号数组
+        /// </summary>
+        public string[] CarNumArray { get; set; }
+
+        /// <summary>
         /// 车载号数组字符串
         /// </summary>
         public string TerminalIDArrayStr { get; set; }
+
+        /// <summary>
+        /// 车载号数组
+        /// </summary>
+        public string[] TerminalIDArray { get; set; }
 
         /// <summary>
         /// 车辆数
@@ -174,5 +184,10 @@
         /// 是否开票
         /// </summary>
         public string IsNotInvoice { get; set; }
+
+        /// <summary>
+        /// 用户id
+        /// </summary>
+        public string UserId { get; set; }
     }
 }

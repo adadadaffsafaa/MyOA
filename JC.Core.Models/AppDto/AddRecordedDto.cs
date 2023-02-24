@@ -42,5 +42,37 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "入账业务员Id"), Required]
         public string EntryBusinessId { get; set; }
+
+        /// <summary>
+        /// 费用类型
+        /// </summary>
+        [Display(Name = "费用类型"), Required]
+        public string FeeType { get; set; }
+
+        /// <summary>
+        /// 入账金额
+        /// </summary>
+        [Display(Name = "入账金额"), Required]
+        public string EntryMoney { get; set; }
+
+
+        /// <summary>
+        /// 入账方式
+        /// </summary>
+        [Display(Name = "入账方式"), Required]
+        public string EntryType { get; set; }
+
+        /// <summary>
+        /// 入账时间字符串
+        /// </summary>
+        [Display(Name = "入账时间字符串"), Required]
+        public string EntryDateStr { get; set; }
+
+        /// <summary>
+        /// 是否开票
+        /// </summary>
+        [Display(Name = "是否开票"), Required]
+        public string IsNotInvoice { get; set; }
+
     }
 }

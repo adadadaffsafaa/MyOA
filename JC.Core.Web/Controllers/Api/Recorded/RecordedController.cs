@@ -68,6 +68,19 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         }
 
         /// <summary>
+        /// 更新入账
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> EditEntry([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _recordedService.EditEntry(apiFilters);
+
+            return Json(proFessionalTitlesList);
+        }
+
+        /// <summary>
         /// 返回入账明细列表
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
@@ -76,6 +89,32 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         public async Task<IActionResult> GetRecordedDetailsList([FromBody] ApiFilters apiFilters)
         {
             var proFessionalTitlesList = await _recordedService.GetRecordedDetailsListAsync(apiFilters.BelongingBusinessIdArray, apiFilters.page, apiFilters.rows);
+
+            return Json(proFessionalTitlesList);
+        }
+
+        /// <summary>
+        /// 返回之前入账的客户车牌号以及车载号列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetOldCustomerUnitCarNumAndTerminalIDList([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _recordedService.GetOldCustomerUnitCarNumAndTerminalIDListAsync(apiFilters.CustomerUnit,apiFilters.IndustryCustomerAccountId);
+
+            return Json(proFessionalTitlesList);
+        }
+
+        /// <summary>
+        /// 返回之前客户入账的信息
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetOldCustomerUnitRecordedMessage([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _recordedService.GetOldCustomerUnitRecordedMessageAsync(apiFilters.CustomerUnit, apiFilters.IndustryCustomerAccountId);
 
             return Json(proFessionalTitlesList);
         }

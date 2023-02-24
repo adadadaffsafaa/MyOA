@@ -23,6 +23,22 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         Task<List<AddRecordedDto>> GetCustomerUnitCarNumAndTerminalIDListAsync(string customerUnit);
 
         /// <summary>
+        /// 获取之前入账的客户车牌号跟车载号列表
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="industryCustomerAccountId">入账id</param>
+        /// <returns></returns>
+        Task<List<AddRecordedDto>> GetOldCustomerUnitCarNumAndTerminalIDListAsync(string customerUnit, string industryCustomerAccountId);
+
+        /// <summary>
+        /// 返回之前客户入账的信息
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="industryCustomerAccountId">入账id</param>
+        /// <returns></returns>
+        Task<AddRecordedDto> GetOldCustomerUnitRecordedMessageAsync(string customerUnit, string industryCustomerAccountId);
+
+        /// <summary>
         /// 获取入账业务员列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员数组</param>
@@ -37,10 +53,21 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         Task<bool> AddEntry(ApiFilters apiFilters);
 
         /// <summary>
+        /// 新增入账
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        Task<bool> EditEntry(ApiFilters apiFilters);
+
+        /// <summary>
         /// 获取入账明细列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员数组</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
         Task<PagedResult<IndustryCustomerMessageDto>> GetRecordedDetailsListAsync(string[] belongingBusinessIdArray, int pageIndex, int pageSize);
+
+        
     }
 }
