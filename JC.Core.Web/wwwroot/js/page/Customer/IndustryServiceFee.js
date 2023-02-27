@@ -604,7 +604,7 @@ $(document).ready(function () {
         gridComplete: function () {
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
             if (allRowsInGrid.length > 0) {
-                document.getElementById('AbnormalCarSum').innerHTML = allRowsInGrid[0].abnormalCarSum + "辆";
+                document.getElementById('AbnormalCarSum').innerHTML = allRowsInGrid[0].abnormalCarSum;
                 if (allRowsInGrid[0].abnormalCarSum != "0" && $("#aSearch").attr("style") == "display: none;") {
                     $("#aSearch").toggle();
                 }
