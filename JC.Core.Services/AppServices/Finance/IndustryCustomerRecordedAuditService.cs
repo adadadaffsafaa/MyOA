@@ -241,7 +241,8 @@ namespace JC.Core.Services.AppServices.Finance
             _context.InstallPayment.Add(new InstallPaymentEntity
             {
                 BasicInformationId = collection.BasicInformationId,
-                CostomerUnit = collection.CostomerUnit,
+                //去掉客户名称中的空格、回车、tab以及空行
+                CostomerUnit = collection.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                 MotorCade = collection.MotorCade,
                 CarNum = collection.CarNum,
                 CarNum_query = collection.CarNum_query,
