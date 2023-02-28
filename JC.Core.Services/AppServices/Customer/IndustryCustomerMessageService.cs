@@ -615,6 +615,11 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public async Task<bool> StorageCustomerArray(List<IndustryCustomerMessageEntity> customerArray)
         {
+            foreach(var item in customerArray)
+            {
+                //去掉客户名称中的空格、回车、tab以及空行
+                item.CostomerUnit = item.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
+            }
             _context.IndustryCustomerMessage.AddRange(customerArray);
             return await _context.SaveChangesAsync() > 0;
         }
@@ -689,7 +694,8 @@ namespace JC.Core.Services.AppServices.Customer
                 CreateDateTime = createDateTime,
                 BasicinformationId = x.Id,
                 EntryAuditState = "未入账",
-                CostomerUnit = filters.CostomerUnit,
+                //去掉客户名称中的空格、回车、tab以及空行
+                CostomerUnit = filters.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                 FeeType = filters.FeeType,
                 IndustryCustomerAccountId = filters.IndustryCustomerAccountId,
                 BusinessContacts = creator,

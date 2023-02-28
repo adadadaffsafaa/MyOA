@@ -148,7 +148,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
 
                 apiFilters.CarNumArray = apiFilters.CarNumArrayStr.Split(",");
                 apiFilters.TerminalIDArray = apiFilters.TerminalIDArrayStr.Split(",");
-
+                
                 var industryCustomerMessageEntityList =await AddEntryData(apiFilters);
 
                 _context.IndustryCustomerMessage.AddRange(industryCustomerMessageEntityList);
@@ -203,7 +203,8 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
 
                 IndustryCustomerMessageEntity industryCustomerMessageEntity = new();
                 industryCustomerMessageEntity.Init();
-                industryCustomerMessageEntity.CostomerUnit = apiFilters.CustomerUnit;
+                //去掉客户名称中的空格、回车、tab以及空行
+                industryCustomerMessageEntity.CostomerUnit = apiFilters.CustomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
                 industryCustomerMessageEntity.EntryBusiness = apiFilters.EntryBusiness;
                 industryCustomerMessageEntity.EntryBusinessId = apiFilters.EntryBusinessId;
                 industryCustomerMessageEntity.EntryType = apiFilters.EntryType;
