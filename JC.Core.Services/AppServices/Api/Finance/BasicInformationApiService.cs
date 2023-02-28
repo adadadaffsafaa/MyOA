@@ -1486,7 +1486,8 @@ namespace JC.Core.Services.AppServices.Finance
                 BasicInformationId = basicInformationEntity.Id,
                 InstallId = basicInformationEntity.InstallId,
                 BatchId = "",
-                CostomerUnit = custfinaRecordsEntity.CostomerUnit,
+                //去掉客户名称中的空格、回车、tab以及空行
+                CostomerUnit = custfinaRecordsEntity.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                 MotorCade = serviceFeeDataApiEntity.MotorCade,
                 CarNum = basicInformationEntity.CarNum,
                 CarNum_query = basicInformationEntity.CarNum_query,

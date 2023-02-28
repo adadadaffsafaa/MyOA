@@ -49,6 +49,10 @@ namespace JC.Core.Services.AppServices
         public async Task<string> AddAsync(ServiceFeeRecordsAddDto servicefeerecords)
         {
             var entity = _mapper.Map<ServiceFeeRecordsAddDto, ServiceFeeRecordsEntity>(servicefeerecords);
+
+            //去掉客户名称中的空格、回车、tab以及空行
+            entity.CostomerUnit = entity.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
+
             _context.ServiceFeeRecords.Add(entity);
 
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;

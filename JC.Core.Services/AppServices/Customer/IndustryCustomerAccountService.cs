@@ -446,7 +446,8 @@ namespace JC.Core.Services.AppServices
                                     BasicInformationId = item.BasicInformationId,
                                     InstallId = item.Id,
                                     BatchId = entityId,
-                                    CostomerUnit = dto.CustomerUnit,
+                                    //去掉客户名称中的空格、回车、tab以及空行
+                                    CostomerUnit = dto.CustomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                                     MotorCade = item.MotorCade,
                                     CarNum = item.CarNum,
                                     CarNum_query = item.CarNum == null ? "" : Regex.Replace(item.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
