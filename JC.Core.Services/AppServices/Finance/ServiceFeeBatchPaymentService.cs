@@ -434,7 +434,7 @@ namespace JC.Core.Services.AppServices
                 BasicInformationId = basicInformation.Id,
                 InstallId = basicInformation.InstallId,
                 BatchId = batchId,
-                CostomerUnit = basicInformation.CostomerUnit,
+                CostomerUnit = basicInformation.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                 MotorCade = basicInformation.MotorCade,
                 CarNum = basicInformation.CarNum,
                 CarNum_query = basicInformation.CarNum_query,

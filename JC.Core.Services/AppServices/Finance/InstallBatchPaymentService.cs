@@ -293,7 +293,7 @@ namespace JC.Core.Services.AppServices
                 BasicInformationId = entity.BasicInformationId,
                 InstallId = entity.InstallId,
                 BatchId = entityId,
-                CostomerUnit = entity.CostomerUnit,
+                CostomerUnit = entity.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                 MotorCade = entity.MotorCade,
                 CarNum = entity.CarNum,
                 CarNum_query = entity.CarNum == null ? "" : Regex.Replace(entity.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),

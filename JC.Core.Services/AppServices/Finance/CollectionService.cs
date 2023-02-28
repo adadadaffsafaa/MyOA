@@ -101,7 +101,7 @@ namespace JC.Core.Services.AppServices.Finance
                 BasicInformationId = x.BasicInformationId,
                 InstallId = x.InstallId,
                 BatchId = x.BatchId,
-                CostomerUnit = x.CostomerUnit,
+                CostomerUnit = x.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                 MotorCade = x.MotorCade,
                 CarNum = x.CarNum,
                 CarNum_query = x.CarNum_query,

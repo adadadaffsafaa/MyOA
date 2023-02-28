@@ -189,7 +189,7 @@ namespace JC.Core.Services.AppServices.Finance
             _context.Collection.Add(new CollectionEntity
             {
                 BasicInformationId = collection.BasicInformationId,
-                CostomerUnit = collection.CostomerUnit,
+                CostomerUnit = collection.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                 MotorCade = collection.MotorCade,
                 CarNum = collection.CarNum,
                 CarNum_query = collection.CarNum_query,
@@ -284,7 +284,7 @@ namespace JC.Core.Services.AppServices.Finance
             _context.Collection.Add(new CollectionEntity
             {
                 BasicInformationId = collection.BasicInformationId,
-                CostomerUnit = collection.CostomerUnit,
+                CostomerUnit = collection.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                 MotorCade = collection.MotorCade,
                 CarNum = collection.CarNum,
                 CarNum_query = collection.CarNum_query,
