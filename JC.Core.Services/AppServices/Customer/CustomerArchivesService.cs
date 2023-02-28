@@ -77,7 +77,7 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<string> AddAsync(CustomerArchivesAddDto customerArchives)
         {
-            customerArchives.CustomerUnit = customerArchives.CustomerUnit.Replace(" ", "");
+            customerArchives.CustomerUnit = customerArchives.CustomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
             if (_context.CustomerArchives.Any(u => !u.IsDeleted && u.CustomerUnit == customerArchives.CustomerUnit))
             {
                 return "exist";
