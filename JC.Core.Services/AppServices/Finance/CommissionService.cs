@@ -44,6 +44,10 @@ namespace JC.Core.Services.AppServices
         public async Task<string> AddAsync(CommissionAddDto commission)
         {
             var entity = _mapper.Map<CommissionAddDto, CommissionEntity>(commission);
+
+            //去掉客户名称中的空格、回车、tab以及空行
+            commission.CostomerUnit = commission.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
+
             _context.Commission.Add(entity);
 
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
@@ -641,7 +645,8 @@ namespace JC.Core.Services.AppServices
                         CostType = "安装费",
                         DepartmentId = entity.DepartmentId,
                         DepartmentName = entity.DepartmentName,
-                        CostomerUnit = entity.CostomerUnit,
+                        //去掉客户名称中的空格、回车、tab以及空行
+                        CostomerUnit = entity.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                         CarNum = entity.CarNum,
                         CarNum_query = entity.CarNum == null ? "" : Regex.Replace(entity.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
                         BusinessId = entity.BusinessId,
@@ -724,7 +729,8 @@ namespace JC.Core.Services.AppServices
                         CostType = "安装费",
                         DepartmentId = entity.DepartmentId,
                         DepartmentName = entity.DepartmentName,
-                        CostomerUnit = entity.CostomerUnit,
+                        //去掉客户名称中的空格、回车、tab以及空行
+                        CostomerUnit = entity.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                         CarNum = entity.CarNum,
                         CarNum_query = entity.CarNum == null ? "" : Regex.Replace(entity.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
                         BusinessId = entity.BusinessId,
@@ -883,7 +889,8 @@ namespace JC.Core.Services.AppServices
                 CostType = "服务费",
                 DepartmentId = entity.DepartmentId,
                 DepartmentName = entity.DepartmentName,
-                CostomerUnit = entity.CostomerUnit,
+                //去掉客户名称中的空格、回车、tab以及空行
+                CostomerUnit = entity.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                 CarNum = entity.CarNum,
                 CarNum_query = entity.CarNum == null ? "" : Regex.Replace(entity.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
                 TerminalID = entity.TerminalID,
@@ -940,7 +947,8 @@ namespace JC.Core.Services.AppServices
                 CostType = "服务费",
                 DepartmentId = entity.DepartmentId,
                 DepartmentName = entity.DepartmentName,
-                CostomerUnit = entity.CostomerUnit,
+                //去掉客户名称中的空格、回车、tab以及空行
+                CostomerUnit = entity.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                 CarNum = entity.CarNum,
                 CarNum_query = entity.CarNum == null ? "" : Regex.Replace(entity.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
                 TerminalID = entity.TerminalID,
