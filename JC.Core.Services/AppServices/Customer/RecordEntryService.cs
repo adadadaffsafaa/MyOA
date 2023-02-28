@@ -1045,7 +1045,8 @@ namespace JC.Core.Services.AppServices.Customer
                                        {
                                            Id = i.Id,
                                            EntryDate = i.EntryDate,
-                                           CostomerUnit = i.CostomerUnit,
+                                           //去掉客户名称中的空格、回车、tab以及空行
+                                           CostomerUnit = i.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                                            EntryAmount = i.EntryAmount,
                                            CustomerType = b.CostomerType,
                                            CarType = b.CarType,
@@ -1068,7 +1069,8 @@ namespace JC.Core.Services.AppServices.Customer
                                           {
                                               Id = s.Id,
                                               EntryDate = s.EntryDate,
-                                              CostomerUnit = s.CostomerUnit,
+                                              //去掉客户名称中的空格、回车、tab以及空行
+                                              CostomerUnit = s.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                                               EntryAmount = s.EntryAmount,
                                               BelongingBusinessId = b.BelongingBusinessId,
                                               CustomerType = b.CostomerType,
