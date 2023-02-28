@@ -1606,7 +1606,8 @@ namespace JC.Core.Services.AppServices.Install
                 CarNum_query = CKSIMInfo.CarNum == null ? "" : Regex.Replace(CKSIMInfo.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
                 SecondCarNum = CKSIMInfo.SecondCarNum,
                 SelfMadeNumber = CKSIMInfo.SelfNumbering,
-                CostomerUnit = entity.Costomerunit,
+                //去掉客户名称中的空格、回车、tab以及空行
+                CostomerUnit = entity.Costomerunit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                 CostomerType = entity.CostomerType,
                 SimID = CKSIMInfo.SimNumber,
                 TerminalID = CKSIMInfo.EquipmentID,

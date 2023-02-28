@@ -2213,8 +2213,8 @@ namespace JC.Core.Services.AppServices
                                 sptBasicInformation.CheckStatus = "未审核";
                                 sptBasicInformation.Init();
 
-
-
+                                //去掉客户名称中的空格、回车、tab以及空行
+                                sptBasicInformation.CostomerUnit = sptBasicInformation.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
                                 await _context.BasicInformation.AddAsync(sptBasicInformation);
 
                                 //sptGPSInfo.CarInfoID = spt.Id;
