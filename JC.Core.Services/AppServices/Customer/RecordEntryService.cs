@@ -834,7 +834,8 @@ namespace JC.Core.Services.AppServices.Customer
                                            join t in queryTotal on r.CostomerUnit equals t.CostomerUnit
                                            select new RecordEntryIndustryEntity
                                            {
-                                               CostomerUnit = r.CostomerUnit,
+                                               //去掉客户名称中的空格、回车、tab以及空行
+                                               CostomerUnit = r.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                                                Id = r.Id,
                                                CostType = r.CostType,
                                                CustomerType = r.CostomerType,
