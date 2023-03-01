@@ -53,11 +53,20 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         Task<bool> AddEntry(ApiFilters apiFilters);
 
         /// <summary>
-        /// 新增入账
+        /// 更新入账
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
         /// <returns></returns>
         Task<bool> EditEntry(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 取消入账
+        /// </summary>
+        /// <param name="userId">用户id</param>
+        /// <param name="costomerUnit">客户名称</param>
+        /// <param name="industryCustomerAccountId">入账id</param>
+        /// <returns></returns>
+        Task<bool> CancelRecorded(string userId, string costomerUnit, string industryCustomerAccountId);
 
         /// <summary>
         /// 获取入账明细列表

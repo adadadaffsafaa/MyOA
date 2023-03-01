@@ -373,6 +373,41 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         }
 
         /// <summary>
+        /// 取消入账
+        /// </summary>
+        /// <param name="userId">用户id</param>
+        /// <param name="costomerUnit">客户名称</param>
+        /// <param name="industryCustomerAccountId">入账id</param>
+        /// <returns></returns>
+        public async Task<bool> CancelRecorded(string userId, string costomerUnit, string industryCustomerAccountId)
+        {
+            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == "钉钉" && x.CostomerUnit == costomerUnit && x.IndustryCustomerAccountId == industryCustomerAccountId).ToListAsync();
+            
+            var queryUsers = await _context.Users.Where(x => !x.IsDeleted && x.Id == userId).FirstOrDefaultAsync();
+            
+            string usersName = "";
+            
+            if(queryUsers != null)
+            {
+                usersName = queryUsers.RealName;
+            }
+            
+            foreach(var item in queryIndustryCustomerMessageList)
+            {
+                item.Updater = usersName;
+                item.UpdateTime = DateTime.Now;
+                item.IsDeleted = true;
+            }
+            
+            if (queryIndustryCustomerMessageList.Count > 0)
+            {
+                _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessageList);
+            }
+           
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
         /// 获取入账明细列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员数组</param>

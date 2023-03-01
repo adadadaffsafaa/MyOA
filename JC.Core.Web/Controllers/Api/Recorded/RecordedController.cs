@@ -68,6 +68,19 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         }
 
         /// <summary>
+        /// 取消入账
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> CancelRecorded([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _recordedService.CancelRecorded(apiFilters.UserId, apiFilters.CostomerUnit, apiFilters.IndustryCustomerAccountId);
+
+            return Json(proFessionalTitlesList);
+        }
+
+        /// <summary>
         /// 更新入账
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
