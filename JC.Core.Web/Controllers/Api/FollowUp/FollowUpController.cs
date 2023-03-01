@@ -225,7 +225,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         public async Task<ActionResult> GetTypes([FromBody] ApiFilters apiFilters)
         {
             var filter = new BaseFilter
-            {
+            {   
                 page = 1,
                 rows = 1000,
             };
@@ -235,6 +235,19 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
             {
                 results = result.rows.Select(x => new { id = x.Id, text = x.TypeName })
             };
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取用户列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<ActionResult> GetUsersList()
+        {
+            var result = await _followUpService.GetUsersListAsync();
+
             return Json(result);
         }
 
@@ -316,6 +329,22 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
 
             return Json(result);
         }
+
+        /// <summary>
+        /// 添加客户
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> AddCustomerArchives([FromBody] ApiFilters apiFilters)
+        {
+
+            var result = await _followUpService.AddCustomerArchives(apiFilters);
+
+            return Json(result);
+        }
+
+
 
     }
 }

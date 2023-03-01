@@ -147,6 +147,12 @@ namespace JC.Core.Interfaces.Api.FollowUp
         Task<List<AppCustomerFollowUpDto>> GetCustomerContactList(string customerArchivesId,string proFessionalTitles);
 
         /// <summary>
+        /// 获取用户列表
+        /// </summary>
+        /// <returns></returns>
+        Task<List<UserDto>> GetUsersListAsync();
+
+        /// <summary>
         /// 添加客户跟进记录
         /// </summary>
         /// <param name="apiFilters">api参数集</param>
@@ -186,5 +192,12 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
         Task<PagedResult<RecordEntryIndustryDto>> GetCollectMoneyRecordingList(string customerUnit, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 添加客户
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        Task<bool> AddCustomerArchives(ApiFilters apiFilters);
     }
 }

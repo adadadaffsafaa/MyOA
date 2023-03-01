@@ -189,5 +189,63 @@
         /// 用户id
         /// </summary>
         public string UserId { get; set; }
+
+        /// <summary>
+        /// 负责人
+        /// </summary>
+        public string Principal { get; set; }
+
+        /// <summary>
+        /// 负责人电话
+        /// </summary>
+        public string PrincipalPhone { get; set; }
+
+        /// <summary>
+        /// 负责人职务
+        /// </summary>
+        public string PrincipalDuty { get; set; }
+
+        /// <summary>
+        /// 第一签约人id
+        /// </summary>
+        public string FirstSignerId { get; set; }
+
+        /// <summary>
+        /// 第一签约人
+        /// </summary>
+        public string FirstSigner { get; set; }
+
+        /// <summary>
+        /// 第一签约人时间
+        /// </summary>
+        public string FirstSigningTime { get; set; }
+
+
+        /// <summary>
+        /// 所属集团
+        /// </summary>
+        public string MemberShipGroup { get; set; }
+
+
+        /// <summary>
+        /// 所属业务员
+        /// </summary>
+        public string BelongingBusiness { get; set; }
+
+        /// <summary>
+        /// 下次跟进提醒期限
+        /// </summary>
+        public string NextFollowRemindTerm { get; set; }
+
+
+        /// <summary>
+        /// 客户级别
+        /// </summary>
+        public string CustomerLevel { get; set; }
+
+        /// <summary>
+        /// 客户分类
+        /// </summary>
+        public string IsIntention { get; set; }
     }
 }

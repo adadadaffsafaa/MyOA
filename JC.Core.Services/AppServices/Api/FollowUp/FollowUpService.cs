@@ -21,7 +21,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
 
-        public FollowUpService(MySQLContext context,IMapper mapper)
+        public FollowUpService(MySQLContext context, IMapper mapper)
         {
             _context = context;
             _mapper = mapper;
@@ -63,7 +63,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
             {
-                BelongingBusinessName = x.BelongingBusiness,    
+                BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
             }).Skip(skip).Take(pageSize);
@@ -447,7 +447,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
             {
-                BelongingBusinessName =x.BelongingBusiness,
+                BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
             }).Skip(skip).Take(pageSize);
@@ -499,7 +499,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 {
                     var queryCustomerFollowRecord = queryCustomerFollowRecordList.Where(x => x.CustomerArchivesId == item.Id).FirstOrDefault();
 
-                    if (queryCustomerFollowRecord != null && item.NextFollowRemindTerm>0)
+                    if (queryCustomerFollowRecord != null && item.NextFollowRemindTerm > 0)
                     {
                         if (queryCustomerFollowRecord.NextFollowUpDate > DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate.Value.AddDays(-item.NextFollowRemindTerm) < DateTime.Now)
                         {
@@ -536,7 +536,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <returns></returns>
         public async Task<List<AppCustomerFollowUpDto>> GetBelongingBusinessFollowUpCustomerCountList(string dateStr, string[] belongingBusinessIdArray, int pageIndex, int pageSize)
         {
-            dateStr = dateStr.Replace(" ", "");  
+            dateStr = dateStr.Replace(" ", "");
             var endDate = DateTime.Parse(dateStr);
             List<AppCustomerFollowUpDto> appCustomerFollowUpDtoList = new();
             var queryUsersList = _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToList();
@@ -552,10 +552,10 @@ namespace JC.Core.Interfaces.Api.FollowUp
             var reservationExpireIntentionCustomerList = await GetAllReservationExpireIndustryOrIntentionCustomerListAsync(belongingBusinessIdArray, true);
 
             //当前月份已跟进的行业客户数据
-            var currentMonthAlReadyFollowUpIndustryCustomerList =  await GetCurrentMonthAlReadyFollowUpIndustryOrIntentionCustomerListAsync(belongingBusinessIdArray, false, endDate);
-            
+            var currentMonthAlReadyFollowUpIndustryCustomerList = await GetCurrentMonthAlReadyFollowUpIndustryOrIntentionCustomerListAsync(belongingBusinessIdArray, false, endDate);
+
             //当前月份已跟进的意向客户数据
-            var currentMonthAlReadyFollowUpIntentionCustomerList =  await GetCurrentMonthAlReadyFollowUpIndustryOrIntentionCustomerListAsync(belongingBusinessIdArray, true, endDate);
+            var currentMonthAlReadyFollowUpIntentionCustomerList = await GetCurrentMonthAlReadyFollowUpIndustryOrIntentionCustomerListAsync(belongingBusinessIdArray, true, endDate);
 
             foreach (var item in belongingBusinessIdArray)
             {
@@ -571,14 +571,14 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
                 //当前月份已跟进的行业客户数量
                 var currentMonthAlReadyFollowUpIndustryCustomerCount = currentMonthAlReadyFollowUpIndustryCustomerList.Where(x => x.BelongingBusinessId == item).Count();
-                
+
                 //当前月份已跟进的意向客户数量
                 var currentMonthAlReadyFollowUpIntentionCustomerCount = currentMonthAlReadyFollowUpIntentionCustomerList.Where(x => x.BelongingBusinessId == item).Count();
 
                 AppCustomerFollowUpDto appCustomerFollowUpDto = new();
                 appCustomerFollowUpDto.BelongingBusinessId = item;
                 var queryUsers = queryUsersList.Where(x => x.Id == item).FirstOrDefault();
-                if(queryUsers != null)
+                if (queryUsers != null)
                 {
                     appCustomerFollowUpDto.BelongingBusinessName = queryUsers.RealName;
                 }
@@ -617,7 +617,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                         customerArchivesList.Add(item);
                     }
                 }
-                else if(!isIntention)
+                else if (!isIntention)
                 {
                     customerArchivesList.Add(item);
                 }
@@ -712,7 +712,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 {
                     customerListPagedResult = await GetReservationWillExpireIndustryCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize);
                 }
-                else if(followUpTimeScope == "全部")
+                else if (followUpTimeScope == "全部")
                 {
                     customerListPagedResult = await GetIndustryCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize);
                 }
@@ -788,7 +788,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
             List<string> customerUnitList = new();
             var endDate = DateTime.Parse(dateStr);
 
-            var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted  && x.BelongingBusinessId == belongingBusinessId).ToListAsync();
+            var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.BelongingBusinessId == belongingBusinessId).ToListAsync();
             var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
             var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
 
@@ -801,16 +801,17 @@ namespace JC.Core.Interfaces.Api.FollowUp
                     //要获取的数据：1.没有跟进记录的客户数据(非意向客户)
                     //              2.超过三个月未跟进的客户数据
                     //              3.预约已到期并且上次跟进时间未超过三个月的客户数据
-                    if (queryCustomerFollowRecord.LastFollowUpDate.Value.AddMonths(3) < DateTime.Now )
+                    if (queryCustomerFollowRecord.LastFollowUpDate.Value.AddMonths(3) < DateTime.Now)
                     {
                         customerArchivesList.Add(item);
 
-                    }else if (queryCustomerFollowRecord.NextFollowUpDate < DateTime.Now)
+                    }
+                    else if (queryCustomerFollowRecord.NextFollowUpDate < DateTime.Now)
                     {
                         customerArchivesList.Add(item);
                     }
                 }
-                else if(item.IsIntention == false)
+                else if (item.IsIntention == false)
                 {
                     customerArchivesList.Add(item);
                 }
@@ -820,7 +821,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
             {
-                BelongingBusinessName=x.BelongingBusiness,
+                BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
             }).Skip(skip).Take(pageSize).ToList();
@@ -887,7 +888,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 if (queryCustomerFollowRecord != null)
                 {
                     //要获取的数据：1.当月有跟进记录的客户数据
-                    if (queryCustomerFollowRecord.LastFollowUpDate > endDate && queryCustomerFollowRecord.LastFollowUpDate< endDate.AddMonths(1))
+                    if (queryCustomerFollowRecord.LastFollowUpDate > endDate && queryCustomerFollowRecord.LastFollowUpDate < endDate.AddMonths(1))
                     {
                         customerArchivesList.Add(item);
                     }
@@ -950,14 +951,15 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                var queryCustomerArchives = await _context.CustomerArchives.Where(x =>!x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
-                foreach (var item in queryCustomerArchives) {
+                var queryCustomerArchives = await _context.CustomerArchives.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                foreach (var item in queryCustomerArchives)
+                {
                     AppCustomerFollowUpDto appCustomerFollowUpDto = new();
                     appCustomerFollowUpDto.CustomerUnit = item.CustomerUnit;
                     appCustomerFollowUpDto.CustomerArchivesId = item.Id;
                     customerUnitList.Add(appCustomerFollowUpDto);
                 }
-               
+
             }
 
             return customerUnitList;
@@ -974,9 +976,9 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             if (customerArchivesId != null)
             {
-                var queryCustomerContact = await _context.CustomerContact.Where(x => !x.IsDeleted && x.CustomerArchivesId == customerArchivesId ).ToListAsync();
+                var queryCustomerContact = await _context.CustomerContact.Where(x => !x.IsDeleted && x.CustomerArchivesId == customerArchivesId).ToListAsync();
 
-                proFessionalTitlesList = queryCustomerContact.GroupBy(x => x.ProFessionalTitles).Select(x=>x.Key).ToList();
+                proFessionalTitlesList = queryCustomerContact.GroupBy(x => x.ProFessionalTitles).Select(x => x.Key).ToList();
 
             }
 
@@ -1027,15 +1029,15 @@ namespace JC.Core.Interfaces.Api.FollowUp
                     usersName = queryUsers.RealName;
                 }
 
-                var queryCustomerContactList = _context.CustomerContact.Where(x => !x.IsDeleted && x.CustomerArchivesId == apiFilters.CustomerArchivesId && x.ProFessionalTitles == apiFilters.ProFessionalTitles ).ToList();
-                if (queryCustomerContactList.Count >0) //该客户下已存在相同职称
+                var queryCustomerContactList = _context.CustomerContact.Where(x => !x.IsDeleted && x.CustomerArchivesId == apiFilters.CustomerArchivesId && x.ProFessionalTitles == apiFilters.ProFessionalTitles).ToList();
+                if (queryCustomerContactList.Count > 0) //该客户下已存在相同职称
                 {
                     var queryCustomerContact = queryCustomerContactList.Where(x => x.ContactPerson == apiFilters.ContactPerson).FirstOrDefault();
                     if (queryCustomerContact != null)
                     {
                         customerContactId = queryCustomerContact.Id;
                         if (queryCustomerContact.ContactNumber != apiFilters.ContactNumber)//职称下已存在该联系人并且电话发生改变，就进行更新电话操作
-                        { 
+                        {
                             queryCustomerContact.Updater = usersName;
                             queryCustomerContact.UpdateTime = DateTime.Now;
                             queryCustomerContact.ContactNumber = apiFilters.ContactNumber;
@@ -1100,11 +1102,11 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             if (customerArchivesId != null)
             {
-                var queryCustomerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.CustomerArchivesId == customerArchivesId).OrderByDescending(x=>x.LastFollowUpDate).ToListAsync();
+                var queryCustomerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.CustomerArchivesId == customerArchivesId).OrderByDescending(x => x.LastFollowUpDate).ToListAsync();
                 var queryCustomerContactList = await _context.CustomerContact.Where(x => !x.IsDeleted && x.CustomerArchivesId == customerArchivesId).ToListAsync();
-                foreach(var item in queryCustomerFollowRecordList)
+                foreach (var item in queryCustomerFollowRecordList)
                 {
-                    AppCustomerFollowUpDto appCustomerFollowUpDto =new();
+                    AppCustomerFollowUpDto appCustomerFollowUpDto = new();
                     appCustomerFollowUpDto.LastFollowUpDateStr = item.LastFollowUpDate.Value.ToString("yyyy-MM-dd");
                     appCustomerFollowUpDto.FollowUpType = item.FollowUpType;
                     appCustomerFollowUpDto.FollowUpDescription = item.FollowUpDescription;
@@ -1112,7 +1114,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                     if (queryCustomerContact != null)
                     {
                         appCustomerFollowUpDto.ContactPerson = queryCustomerContact.ContactPerson;
-                    }        
+                    }
                     appCustomerFollowUpDto.FollowUpPerson = item.FollowUpPerson;
                     appCustomerFollowUpDtoList.Add(appCustomerFollowUpDto);
                 }
@@ -1120,7 +1122,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
-            var appCustomerFollowUpDtoSelect = appCustomerFollowUpDtoList.Select(x=>x).Skip(skip).Take(pageSize);
+            var appCustomerFollowUpDtoSelect = appCustomerFollowUpDtoList.Select(x => x).Skip(skip).Take(pageSize);
 
             return new PagedResult<AppCustomerFollowUpDto>
             {
@@ -1143,11 +1145,11 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             if (customerArchivesId != null)
             {
-               var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.Id == customerArchivesId).ToListAsync();
-               customerArchivesEntity= queryCustomerArchivesList.FirstOrDefault();
-               customerArchivesDto = _mapper.Map<CustomerArchivesEntity, CustomerArchivesDto>(customerArchivesEntity);
-               customerArchivesDto.IsIntentionStr = customerArchivesDto.IsIntention ? "意向客户" : "行业客户";
-               customerArchivesDto.CustomerLevelStr = customerArchivesDto.CustomerLevel == 0 ? "普通客户" : "VIP客户";
+                var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.Id == customerArchivesId).ToListAsync();
+                customerArchivesEntity = queryCustomerArchivesList.FirstOrDefault();
+                customerArchivesDto = _mapper.Map<CustomerArchivesEntity, CustomerArchivesDto>(customerArchivesEntity);
+                customerArchivesDto.IsIntentionStr = customerArchivesDto.IsIntention ? "意向客户" : "行业客户";
+                customerArchivesDto.CustomerLevelStr = customerArchivesDto.CustomerLevel == 0 ? "普通客户" : "VIP客户";
             }
 
             return customerArchivesDto;
@@ -1197,23 +1199,23 @@ namespace JC.Core.Interfaces.Api.FollowUp
         public async Task<PagedResult<RecordEntryIndustryDto>> GetCollectMoneyRecordingList(string customerUnit, int pageIndex, int pageSize)
         {
 
-           var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(it =>it.CostomerUnit == customerUnit &&  it.CarType == "行业车").ToListAsync();
+            var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(it => it.CostomerUnit == customerUnit && it.CarType == "行业车").ToListAsync();
 
-           var queryRecordEntryIndustry = _context.RecordEntryIndustry.Where(x=>x.CostomerUnit == customerUnit).OrderByDescending(x => x.EntryDate);
+            var queryRecordEntryIndustry = _context.RecordEntryIndustry.Where(x => x.CostomerUnit == customerUnit).OrderByDescending(x => x.EntryDate);
 
-           // 对数据进行分组，得到入账总金额
-           var queryEntryAmounts = from r in queryRecordEntryFoundationList
-                                   group r by new { r.CostomerUnit, r.CostType, r.IndustryCustomerAccountId } into grp
-                                   select new
-                                   {
-                                       grp.Key.IndustryCustomerAccountId,
-                                       grp.Key.CostType,
-                                       grp.Key.CostomerUnit,
-                                       EntryAmounts = grp.Sum(t => t.EntryAmount),
-                                   };
+            // 对数据进行分组，得到入账总金额
+            var queryEntryAmounts = from r in queryRecordEntryFoundationList
+                                    group r by new { r.CostomerUnit, r.CostType, r.IndustryCustomerAccountId } into grp
+                                    select new
+                                    {
+                                        grp.Key.IndustryCustomerAccountId,
+                                        grp.Key.CostType,
+                                        grp.Key.CostomerUnit,
+                                        EntryAmounts = grp.Sum(t => t.EntryAmount),
+                                    };
 
             //分页
-            var queryList =await queryRecordEntryIndustry.Select(x => new RecordEntryIndustryDto
+            var queryList = await queryRecordEntryIndustry.Select(x => new RecordEntryIndustryDto
             {
                 Id = x.Id,
                 CostomerUnit = x.CostomerUnit,
@@ -1236,6 +1238,67 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 page = pageIndex,
                 pagesize = pageSize
             };
+        }
+
+        /// <summary>
+        /// 获取客户用户列表列表
+        /// </summary>
+        /// <returns></returns>
+        public async Task<List<UserDto>> GetUsersListAsync()
+        {
+            List<UserDto> userDtoList = new();
+
+            var queryUsersLIst =await _context.Users.Where(x => !x.IsDeleted).ToListAsync();
+
+            foreach (var item in queryUsersLIst)
+            {
+                UserDto userDto = new();
+                userDto.Id = item.Id;
+                userDto.RealName = item.RealName;
+                userDtoList.Add(userDto);
+            }
+
+            return userDtoList;
+
+        }
+
+        /// <summary>
+        /// 添加客户
+        /// </summary>
+        /// <param name="apiFilters">api参数集</param>
+        /// <returns></returns>
+        public async Task<bool> AddCustomerArchives(ApiFilters apiFilters)
+        {
+            var queryUser =await _context.Users.Where(x => x.Id == apiFilters.UserId).FirstOrDefaultAsync();
+            var userName = "";
+            if(queryUser != null)
+            {
+                userName = queryUser.RealName;
+            }
+            
+            CustomerArchivesEntity customerArchivesEntity = new();
+            customerArchivesEntity.Init();
+            customerArchivesEntity.Id = apiFilters.Id;
+            customerArchivesEntity.Creator = userName;
+            customerArchivesEntity.CustomerUnit = apiFilters.CustomerUnit;
+            customerArchivesEntity.MemberShipGroup = apiFilters.MemberShipGroup;
+            customerArchivesEntity.CustomerType = apiFilters.CustomerType;
+            customerArchivesEntity.Principal = apiFilters.Principal;
+            customerArchivesEntity.PrincipalPhone = apiFilters.PrincipalPhone;
+            customerArchivesEntity.PrincipalDuty = apiFilters.PrincipalDuty;
+            customerArchivesEntity.FirstSignerId = apiFilters.FirstSignerId;
+            customerArchivesEntity.FirstSigner = apiFilters.FirstSigner;
+            customerArchivesEntity.BelongingBusinessId = apiFilters.BelongingBusinessId;
+            customerArchivesEntity.BelongingBusiness = apiFilters.BelongingBusiness;
+            customerArchivesEntity.FirstSigningTime = Convert.ToDateTime(apiFilters.FirstSigningTime);
+            customerArchivesEntity.IsIntention = apiFilters.IsIntention == "意向客户";
+            customerArchivesEntity.CustomerLevel = apiFilters.CustomerLevel == "普通客户" ? 0 : 1 ;
+            customerArchivesEntity.NextFollowRemindTerm = Convert.ToInt32(apiFilters.NextFollowRemindTerm);
+
+            _context.CustomerArchives.Add(customerArchivesEntity);
+
+            return await _context.SaveChangesAsync() > 0;
+
         }
     }
 }
