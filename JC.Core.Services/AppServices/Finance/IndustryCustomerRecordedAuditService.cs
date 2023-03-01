@@ -669,7 +669,7 @@ namespace JC.Core.Services.AppServices.Finance
             {
                 query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
             }
-            if (filters.IsNotInvoice != "全部")
+            if (filters.IsNotInvoice.IsNotBlank() && filters.IsNotInvoice != "全部")
             {
                 var isNotInvoice = filters.IsNotInvoice == "是";
                 query = query.Where(x => x.IsNotInvoice == isNotInvoice);

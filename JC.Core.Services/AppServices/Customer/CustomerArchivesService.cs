@@ -186,12 +186,12 @@ namespace JC.Core.Services.AppServices
             {
                 query = query.Where(x => x.CustomerUnit != null && x.CustomerUnit.Contains(filters.CustomerUnit));
             }
-            if (filters.IsIntention.IsNotBlank())
+            if (filters.IsIntention.IsNotBlank() && filters.IsIntention != "全部")
             {
                 var isIntention = filters.IsIntention == "意向客户" ;
                 query = query.Where(x => x.CustomerUnit != null && x.IsIntention == isIntention);
             }
-            if (filters.CustomerLevel.IsNotBlank())
+            if (filters.CustomerLevel.IsNotBlank() && filters.CustomerLevel != "全部")
             {
                 var customerLevel = filters.CustomerLevel == "普通客户" ? 0 : 1;
                 query = query.Where(x => x.CustomerUnit != null && x.CustomerLevel == customerLevel);
