@@ -165,6 +165,8 @@ function searchData() {
         FirstSignerId: $("#FirstSignerId").val(),
         StartFirstSigningTime: $("#StartFirstSigningTime").val(),
         EndFirstSigningTime: $("#EndFirstSigningTime").val(),
+        IsIntention: $("#IsIntention").val(),
+        CustomerLevel: $("#CustomerLevel").val(),
     };
     XPage.Search(json);
     document.getElementById("Select").click();
@@ -178,12 +180,14 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/CustomerArchives/GetListWithPager',
-        colNames: ['查看', '编辑', '客户单位', '所属集团', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '所属业务员'],
+        colNames: ['查看', '编辑', '客户单位', '所属集团','客户分类','客户级别', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '所属业务员'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, frozen: true, sortable: false },
             { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'memberShipGroup', index: 'memberShipGroup', width: 180, hidden: common.fieldVisible('MemberShipGroup') },
+            { name: 'isIntentionStr', index: 'isIntentionStr', width: 120, hidden: common.fieldVisible('IsIntentionStr') },
+            { name: 'customerLevelStr', index: 'customerLevelStr', width: 120, hidden: common.fieldVisible('CustomerLevelStr') },
             { name: 'customerType', index: 'customerType', width: 120, hidden: common.fieldVisible('CustomerType') },
             { name: 'principal', index: 'principal', width: 120, hidden: common.fieldVisible('Principal') },
             { name: 'principalPhone', index: 'principalPhone', width: 120, hidden: common.fieldVisible('PrincipalPhone') },

@@ -47,6 +47,8 @@ namespace JC.Core.Services.AppServices
             {
                 CustomerUnit = x.CustomerUnit,
                 MemberShipGroup = x.MemberShipGroup,
+                CustomerLevelStr=x.CustomerLevel == 0 ? "普通客户" : "VIP客户",
+                IsIntentionStr=x.IsIntention == true ? "意向客户" : "行业客户",
                 CustomerType = x.CustomerType,
                 Principal = x.Principal,
                 PrincipalDuty = x.PrincipalDuty,
@@ -125,6 +127,8 @@ namespace JC.Core.Services.AppServices
             var entity = await _context.CustomerArchives.FirstOrDefaultAsync(u => u.Id == id);
             var customerArchivesChangeContent = _context.CustomerArchivesChangeContent.Where(x => id.Contains(x.CustomerArchivesId)).OrderByDescending(x=>x.CreateDateTime);
             var dto = _mapper.Map<CustomerArchivesEntity, CustomerArchivesDto>(entity);
+            dto.IsIntentionStr = dto.IsIntention == true ? "意向客户" : "行业客户";
+            dto.CustomerLevelStr = dto.CustomerLevel == 0 ? "普通客户" : "VIP客户";
             customerArchivesChangeContent.ForEach(item =>
             {
                 dto.ModifiedContents += item.ModifiedContent;
@@ -181,6 +185,16 @@ namespace JC.Core.Services.AppServices
             if (filters.CustomerUnit.IsNotBlank())
             {
                 query = query.Where(x => x.CustomerUnit != null && x.CustomerUnit.Contains(filters.CustomerUnit));
+            }
+            if (filters.IsIntention.IsNotBlank())
+            {
+                var isIntention = filters.IsIntention == "意向客户" ;
+                query = query.Where(x => x.CustomerUnit != null && x.IsIntention == isIntention);
+            }
+            if (filters.CustomerLevel.IsNotBlank())
+            {
+                var customerLevel = filters.CustomerLevel == "普通客户" ? 0 : 1;
+                query = query.Where(x => x.CustomerUnit != null && x.CustomerLevel == customerLevel);
             }
             if (filters.MemberShipGroup.IsNotBlank())
             {

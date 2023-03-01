@@ -10,6 +10,16 @@ namespace JC.Core.Models.Filters
         public string CustomerUnit { get; set; }
 
         /// <summary>
+        /// 客户分类
+        /// </summary>
+        public string IsIntention { get; set; }
+
+        /// <summary>
+        /// 客户级别
+        /// </summary>
+        public string CustomerLevel { get; set; }
+
+        /// <summary>
         /// 所属集团
         /// </summary>
         public string MemberShipGroup { get; set; }
