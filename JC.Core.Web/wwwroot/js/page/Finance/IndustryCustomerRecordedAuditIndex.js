@@ -152,7 +152,8 @@ function filterJson() {
         EntryType: $("#EntryTypeName").val(),
         EntryBusinessId: $("#EntryBusinessId").val(),
         StartEntryTime: $("#StartEntryTime").val(),
-        EndEntryTime: $("#EndEntryTime").val()
+        EndEntryTime: $("#EndEntryTime").val(),
+        IsNotInvoice: $("#IsNotInvoice").val()
     };
 }
 
@@ -315,11 +316,12 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/IndustryCustomerRecordedAudit/GetListWithPager',
-        colNames: ['金额审核', '明细审核', '客户全称', '客户类型','回款类型', '入账车辆总数', '入账总金额（元）', '入账业务员','入账时间','入账方式','下次缴费时间','审核状态备注', '行业入账ID'],
+        colNames: ['金额审核', '明细审核', '客户全称','是否开票', '客户类型','回款类型', '入账车辆总数', '入账总金额（元）', '入账业务员','入账时间','入账方式','下次缴费时间','审核状态备注', '行业入账ID'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
             { name: 'detailAuditState', index: 'detailAuditState', width: 130, hidden: common.fieldVisible('DetailAuditState') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 300, hidden: common.fieldVisible('CostomerUnit') },
+            { name: 'isNotInvoiceStr', index: 'isNotInvoiceStr', width: 100, hidden: common.fieldVisible('IsNotInvoiceStr') },
             { name: 'costomerType', index: 'costomerType', width: 300, hidden: common.fieldVisible('CostomerType') },
             { name: 'feeType', index: 'feeType', width: 100, hidden: common.fieldVisible('FeeType') },
             { name: 'carCount', index: 'carCount', width: 120, hidden: common.fieldVisible('CarCount') },

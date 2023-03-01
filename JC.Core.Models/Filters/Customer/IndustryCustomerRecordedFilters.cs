@@ -18,6 +18,11 @@ namespace JC.Core.Models.Filters.Customer
         public string PersonalCostomerUnit { get; set; }
 
         /// <summary>
+        /// 是否开票
+        /// </summary>
+        public string IsNotInvoice { get; set; }
+
+        /// <summary>
         /// 入账Id
         /// </summary>
         public string IndustryCustomerAccountId { get; set; }

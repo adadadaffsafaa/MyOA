@@ -506,6 +506,7 @@ namespace JC.Core.Services.AppServices.Finance
                                {
                                    m.Id,
                                    m.CostomerUnit,
+                                   m.IsNotInvoice,
                                    m.FeeType,
                                    c.EntryMoney,
                                    m.EntryType,
@@ -527,6 +528,7 @@ namespace JC.Core.Services.AppServices.Finance
             {
                 Id = x.Id,
                 CostomerUnit = x.CostomerUnit,
+                IsNotInvoiceStr = x.IsNotInvoice == true ? "是" : "否",
                 FeeType = x.FeeType,
                 CostomerType = x.CostomerType,
                 EntryMoney = x.EntryMoney,
@@ -666,6 +668,11 @@ namespace JC.Core.Services.AppServices.Finance
             if (filters.CostomerUnit.IsNotBlank())
             {
                 query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.IsNotInvoice != "全部")
+            {
+                var isNotInvoice = filters.IsNotInvoice == "是";
+                query = query.Where(x => x.IsNotInvoice == isNotInvoice);
             }
             if (filters.PersonalCostomerUnit.IsNotBlank())
             {
