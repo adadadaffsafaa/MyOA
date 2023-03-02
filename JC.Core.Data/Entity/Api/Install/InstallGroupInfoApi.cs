@@ -16,6 +16,11 @@
         public string shouquanid { get; set; }
 
         /// <summary>
+        /// 业务员id
+        /// </summary>
+        public string bussinessId { get; set; }
+
+        /// <summary>
         /// 已安装车辆数
         /// </summary>
         public int installcars { get; set; }

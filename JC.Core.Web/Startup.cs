@@ -67,6 +67,8 @@ using JC.Core.Services.AppServices.Api.Cost;
 using JC.Core.Interfaces.Api.FollowUp;
 using JC.Core.Services.AppServices.Api.Rrcorded;
 using JC.Core.Interfaces.Api.Rrcorded;
+using JC.Core.Interfaces.Api.InstallManage;
+using JC.Core.Services.AppServices.Api.InstallManage;
 
 namespace JC.Core.Web
 {
@@ -400,6 +402,8 @@ namespace JC.Core.Web
             services.AddScoped<IFollowUpService, FollowUpService>();
 
             services.AddScoped<IRecordedService, RecordedService>();
+
+            services.AddScoped<IInstallManageService, InstallManageService>();
 
             //´úÂëÉú³ÉÆ÷
             services.AddScoped<ICodeGenertor, CodeGenerator>();
