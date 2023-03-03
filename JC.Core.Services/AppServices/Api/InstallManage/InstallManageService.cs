@@ -56,7 +56,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryInstallList = await _context.Install.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BusinessId) && x.Iscomplete != "是").ToListAsync();
+                var queryUsers =await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).Select(x => x.RealName).ToListAsync();
+                queryInstallList = await _context.Install.Where(x => !x.IsDeleted && queryUsers.Contains(x.Bussiness) && x.Iscomplete != "是").ToListAsync();
 
                 if (startDateStr != "" && endDateStr != "")
                 {
@@ -215,7 +216,9 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryInstallList = await _context.Install.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BusinessId) && x.Iscomplete != "是" && x.PlannedInstallationTime.Value.AddMonths(1) < DateTime.Now).ToListAsync();
+                var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).Select(x => x.RealName).ToListAsync();
+
+                queryInstallList = await _context.Install.Where(x => !x.IsDeleted && queryUsers.Contains(x.Bussiness) && x.Iscomplete != "是" && x.PlannedInstallationTime.Value.AddMonths(1) < DateTime.Now).ToListAsync();
             }
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
@@ -359,7 +362,9 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryInstallList = await _context.Install.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BusinessId) && x.Iscomplete == "是" ).ToListAsync();
+                var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).Select(x => x.RealName).ToListAsync();
+
+                queryInstallList = await _context.Install.Where(x => !x.IsDeleted && queryUsers.Contains(x.Bussiness) && x.Iscomplete == "是" ).ToListAsync();
                 if (startDateStr != "" && endDateStr != "")
                 {
                     var startDate = DateTime.Parse(startDateStr);
@@ -517,7 +522,9 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             List<CKSIMInfoEntity> queryCKSIMInfoList = new();
             if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryInstallList = await _context.Install.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BusinessId)).ToListAsync();
+                var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).Select(x => x.RealName).ToListAsync();
+
+                queryInstallList = await _context.Install.Where(x => !x.IsDeleted && queryUsers.Contains(x.Bussiness)).ToListAsync();
                 if (startDateStr != "" && endDateStr != "")
                 {
                     var startDate = DateTime.Parse(startDateStr);
@@ -619,7 +626,9 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryMaintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Bussiness) && x.IsOver == "未完成").ToListAsync();
+                var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).Select(x => x.RealName).ToListAsync();
+
+                queryMaintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && queryUsers.Contains(x.Bussiness) && x.IsOver == "未完成").ToListAsync();
                 if (startDateStr != "" && endDateStr != "")
                 {
                     var startDate = DateTime.Parse(startDateStr);
@@ -741,7 +750,9 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryMaintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Bussiness) && x.IsOver == "未完成" && x.AbnormalTime.Value.AddDays(15) < DateTime.Now).ToListAsync();
+                var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).Select(x => x.RealName).ToListAsync();
+
+                queryMaintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && queryUsers.Contains(x.Bussiness) && x.IsOver == "未完成" && x.AbnormalTime.Value.AddDays(15) < DateTime.Now).ToListAsync();
             }
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
@@ -826,9 +837,12 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             List<InstallEntity> queryInstallList = new();
             List<CKSIMInfoEntity> queryCKSIMInfoList = new();
             List<InstallGroupInfoApi> installGroupInfoApiList = new();
+            var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
+
             if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                queryInstallList = await _context.Install.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BusinessId)).ToListAsync();
+                var queryUsersName = queryUsers.Select(x => x.RealName).ToList();
+                queryInstallList = await _context.Install.Where(x => !x.IsDeleted && queryUsersName.Contains(x.Bussiness)).ToListAsync();
                 if (startDateStr != "" && endDateStr != "")
                 {
                     var startDate = DateTime.Parse(startDateStr);
@@ -853,7 +867,6 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                              i.BusinessId,
                              c
                          });
-            var queryUsers =await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
 
             foreach (var item in belongingBusinessIdArray)
             {
