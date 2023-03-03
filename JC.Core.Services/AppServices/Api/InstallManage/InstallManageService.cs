@@ -864,17 +864,18 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                          join c in queryCKSIMInfoList on i.Id equals c.InstallID
                          select new 
                          {
-                             i.BusinessId,
+                             i.Bussiness,
                              c
                          });
 
             foreach (var item in belongingBusinessIdArray)
             {
+                var RealName = queryUsers.Where(x => x.Id == item).FirstOrDefault().RealName;
                 InstallGroupInfoApi installGroupInfoApiEntity = new InstallGroupInfoApi
                 {
-                    name = queryUsers.Where(x=>x.Id == item).FirstOrDefault().RealName,
+                    name = RealName,
                     bussinessId = item,
-                    installcars = query.Where(x => x.BusinessId == item).Count()
+                    installcars = query.Where(x => x.Bussiness == RealName).Count()
                 };
 
                 installGroupInfoApiList.Add(installGroupInfoApiEntity);
