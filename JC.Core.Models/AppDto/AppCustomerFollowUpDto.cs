@@ -105,6 +105,12 @@ namespace JC.Core.Models.AppDto
         public string ContactNumber { get; set; }
 
         /// <summary>
+        ///  拜访对象
+        /// </summary>
+        [Display(Name = "拜访对象"), Required]
+        public string ProFessionalTitles { get; set; }
+
+        /// <summary>
         ///  联系人
         /// </summary>
         [Display(Name = "联系人"), Required]

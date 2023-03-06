@@ -147,7 +147,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         [HttpPost]
         public async Task<IActionResult> GetCustomerDataList([FromBody] ApiFilters apiFilters)
         {
-            var customerDataList = await _followUpService.GetCustomerDataList(apiFilters.BelongingBusinessIdArray,apiFilters.CustomerType,apiFilters.FollowUpTimeScope, apiFilters.page, apiFilters.rows);
+            var customerDataList = await _followUpService.GetCustomerDataList(apiFilters.BelongingBusinessIdArray,apiFilters.CustomerType,apiFilters.FollowUpTimeScope,apiFilters.SearchValue ,apiFilters.page, apiFilters.rows);
 
             return Json(customerDataList);
         }
@@ -160,7 +160,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         [HttpPost]
         public async Task<IActionResult> GetAllAwaitCustomerDataList([FromBody] ApiFilters apiFilters)
         {
-            var customerDataList = await _followUpService.GetAllAwaitCustomerDataList(apiFilters.BelongingBusinessId, apiFilters.DateStr, apiFilters.page, apiFilters.rows);
+            var customerDataList = await _followUpService.GetAllAwaitCustomerDataList(apiFilters.BelongingBusinessId, apiFilters.DateStr,apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
 
             return Json(customerDataList);
         }
@@ -173,7 +173,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         [HttpPost]
         public async Task<IActionResult> GetAllAlreadyCustomerDataList([FromBody] ApiFilters apiFilters)
         {
-            var customerDataList = await _followUpService.GetAllAlreadyCustomerDataList(apiFilters.BelongingBusinessId, apiFilters.DateStr, apiFilters.page, apiFilters.rows);
+            var customerDataList = await _followUpService.GetAllAlreadyCustomerDataList(apiFilters.BelongingBusinessId, apiFilters.DateStr, apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
 
             return Json(customerDataList);
         }

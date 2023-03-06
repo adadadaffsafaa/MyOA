@@ -400,14 +400,15 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
 
         /// <summary>
-        /// 获取用户该月的入账客户列表
+        /// 获取用户该月的行业入账客户列表
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessId">业务员Id</param>
+        /// <param name="searchValue">查询条件</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<RecordEntryIndustryDto>> GetbelongingBusinessIdRecordedCustomerListAsync(string dateStr, string belongingBusinessId, int pageIndex, int pageSize)
+        public async Task<PagedResult<RecordEntryIndustryDto>> GetbelongingBusinessIdRecordedCustomerListAsync(string dateStr, string belongingBusinessId, string searchValue, int pageIndex, int pageSize)
         {
             var startDate = DateTime.Parse(dateStr);
 
@@ -415,6 +416,10 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             //查询入账记录查询基础数据
             var queryRecordEntryFoundationList =await _context.RecordEntryFoundation.Where(it =>it.BelongingBusinessId == belongingBusinessId && it.CarType == "行业车" && it.EntryDate >= startDate && it.EntryDate < endDate).ToListAsync();
+            if (!string.IsNullOrEmpty(searchValue))
+            {
+                queryRecordEntryFoundationList = queryRecordEntryFoundationList.Where(x => x.CostomerUnit.Contains(searchValue)).ToList();
+            }
 
             //查询入账记录查询行业表数据
             var queryRecordEntryIndustryList =await _context.RecordEntryIndustry.Where(x=>x.BelongingBusinessId == belongingBusinessId).ToListAsync();
@@ -486,7 +491,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<RecordEntryVehicleDto>> GetbelongingBusinessIdPersonalRecordedCustomerListAsync(string dateStr, string belongingBusinessId, int pageIndex, int pageSize)
+        public async Task<PagedResult<RecordEntryVehicleDto>> GetbelongingBusinessIdPersonalRecordedCustomerListAsync(string dateStr, string belongingBusinessId, string searchValue, int pageIndex, int pageSize)
         {
             var startDate = DateTime.Parse(dateStr);
 
@@ -494,6 +499,10 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             //个人货车入账
             var queryPersonalRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(item => belongingBusinessId==item.BelongingBusinessId && item.CarType == "个人车辆" && item.EntryDate >= startDate && item.EntryDate < endDate).ToListAsync();
+            if (!string.IsNullOrEmpty(searchValue))
+            {
+                queryPersonalRecordEntryFoundationList = queryPersonalRecordEntryFoundationList.Where(x => x.CostomerUnit.Contains(searchValue)).ToList();
+            }
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 

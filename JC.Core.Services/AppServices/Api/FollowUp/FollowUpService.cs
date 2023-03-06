@@ -138,7 +138,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         {
             int count = 0; //超过三个月待跟进的行业客户数量
 
-            count = (await GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize)).records;
+            count = (await GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(belongingBusinessIdArray,"", pageIndex, pageSize)).records;
 
             return count;
         }
@@ -147,16 +147,22 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// 获取超过三个月待跟进的行业客户数据
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="searchValue">查询条件</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppCustomerFollowUpDto>> GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        private async Task<PagedResult<AppCustomerFollowUpDto>> GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(string[] belongingBusinessIdArray,string searchValue, int pageIndex, int pageSize)
         {
             List<CustomerArchivesEntity> customerArchivesList = new();
 
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && !x.IsIntention && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                if (!string.IsNullOrEmpty(searchValue))
+                {
+                    queryCustomerArchivesListAsync = queryCustomerArchivesListAsync.Where(x => x.CustomerUnit.Contains(searchValue) || x.BelongingBusiness.Contains(searchValue)).ToList();
+                }
+
                 var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
                 var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
 
@@ -207,7 +213,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         {
             int count = 0; //超过三个月待跟进的行业Vip客户数量
 
-            count = (await GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize)).records;
+            count = (await GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(belongingBusinessIdArray, "", pageIndex, pageSize)).records;
 
             return count;
         }
@@ -219,13 +225,18 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppCustomerFollowUpDto>> GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        private async Task<PagedResult<AppCustomerFollowUpDto>> GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize)
         {
             List<CustomerArchivesEntity> customerArchivesList = new();
 
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && !x.IsIntention && x.CustomerLevel == 1 && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                if (!string.IsNullOrEmpty(searchValue))
+                {
+                    queryCustomerArchivesListAsync = queryCustomerArchivesListAsync.Where(x => x.CustomerUnit.Contains(searchValue) || x.BelongingBusiness.Contains(searchValue)).ToList();
+                }
+
                 var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
                 var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
 
@@ -277,7 +288,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         {
             int count = 0; //预约到期的行业客户数量
 
-            count = (await GetReservationExpireIndustryCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize)).records;
+            count = (await GetReservationExpireIndustryCustomerListAsync(belongingBusinessIdArray,"", pageIndex, pageSize)).records;
 
             return count;
         }
@@ -289,13 +300,18 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppCustomerFollowUpDto>> GetReservationExpireIndustryCustomerListAsync(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        private async Task<PagedResult<AppCustomerFollowUpDto>> GetReservationExpireIndustryCustomerListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize)
         {
             List<CustomerArchivesEntity> customerArchivesList = new();
 
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && !x.IsIntention && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                if (!string.IsNullOrEmpty(searchValue))
+                {
+                    queryCustomerArchivesListAsync = queryCustomerArchivesListAsync.Where(x => x.CustomerUnit.Contains(searchValue) || x.BelongingBusiness.Contains(searchValue)).ToList();
+                }
+
                 var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
                 var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
 
@@ -342,7 +358,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         {
             int count = 0; //预约到期的行业客户数量
 
-            count = (await GetReservationWillExpireIndustryCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize)).records;
+            count = (await GetReservationWillExpireIndustryCustomerListAsync(belongingBusinessIdArray, "", pageIndex, pageSize)).records;
 
             return count;
         }
@@ -354,13 +370,18 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppCustomerFollowUpDto>> GetReservationWillExpireIndustryCustomerListAsync(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        private async Task<PagedResult<AppCustomerFollowUpDto>> GetReservationWillExpireIndustryCustomerListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize)
         {
             List<CustomerArchivesEntity> customerArchivesList = new();
 
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && !x.IsIntention && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                if (!string.IsNullOrEmpty(searchValue))
+                {
+                    queryCustomerArchivesListAsync = queryCustomerArchivesListAsync.Where(x => x.CustomerUnit.Contains(searchValue) || x.BelongingBusiness.Contains(searchValue)).ToList();
+                }
+
                 var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
                 var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
 
@@ -407,7 +428,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         {
             int count = 0; //预约到期的意向客户数量
 
-            count = (await GetReservationExpireIntentionCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize)).records;
+            count = (await GetReservationExpireIntentionCustomerListAsync(belongingBusinessIdArray, "", pageIndex, pageSize)).records;
 
             return count;
         }
@@ -419,13 +440,18 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppCustomerFollowUpDto>> GetReservationExpireIntentionCustomerListAsync(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        private async Task<PagedResult<AppCustomerFollowUpDto>> GetReservationExpireIntentionCustomerListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize)
         {
             List<CustomerArchivesEntity> customerArchivesList = new();
 
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.IsIntention && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                if (!string.IsNullOrEmpty(searchValue))
+                {
+                    queryCustomerArchivesListAsync = queryCustomerArchivesListAsync.Where(x => x.CustomerUnit.Contains(searchValue) || x.BelongingBusiness.Contains(searchValue)).ToList();
+                }
+
                 var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
                 var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
 
@@ -473,7 +499,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         {
             int count = 0; //预约到期的意向客户数量
 
-            count = (await GetReservationWillExpireIntentionCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize)).records;
+            count = (await GetReservationWillExpireIntentionCustomerListAsync(belongingBusinessIdArray, "", pageIndex, pageSize)).records;
 
             return count;
         }
@@ -485,13 +511,18 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppCustomerFollowUpDto>> GetReservationWillExpireIntentionCustomerListAsync(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        private async Task<PagedResult<AppCustomerFollowUpDto>> GetReservationWillExpireIntentionCustomerListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize)
         {
             List<CustomerArchivesEntity> customerArchivesList = new();
 
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.IsIntention && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                if (!string.IsNullOrEmpty(searchValue))
+                {
+                    queryCustomerArchivesListAsync = queryCustomerArchivesListAsync.Where(x => x.CustomerUnit.Contains(searchValue) || x.BelongingBusiness.Contains(searchValue)).ToList();
+                }
+
                 var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
                 var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
 
@@ -686,10 +717,11 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="customerType">客户类型</param>
         /// <param name="followUpTimeScope">跟进类型</param>
+        /// <param name="searchValue">查询条件</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCustomerFollowUpDto>> GetCustomerDataList(string[] belongingBusinessIdArray, string customerType, string followUpTimeScope, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCustomerFollowUpDto>> GetCustomerDataList(string[] belongingBusinessIdArray, string customerType, string followUpTimeScope, string searchValue, int pageIndex, int pageSize)
         {
             PagedResult<AppCustomerFollowUpDto> customerListPagedResult = new PagedResult<AppCustomerFollowUpDto>();
             List<string> customerUnitList = new();
@@ -698,19 +730,19 @@ namespace JC.Core.Interfaces.Api.FollowUp
             {
                 if (followUpTimeScope == "超三个月")
                 {
-                    customerListPagedResult = await GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize);
+                    customerListPagedResult = await GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(belongingBusinessIdArray,searchValue, pageIndex, pageSize);
                 }
                 else if (followUpTimeScope == "超三个月VIP")
                 {
-                    customerListPagedResult = await GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize);
+                    customerListPagedResult = await GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
                 }
                 else if (followUpTimeScope == "预约已到期")
                 {
-                    customerListPagedResult = await GetReservationExpireIndustryCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize);
+                    customerListPagedResult = await GetReservationExpireIndustryCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
                 }
                 else if (followUpTimeScope == "预约即将到期")
                 {
-                    customerListPagedResult = await GetReservationWillExpireIndustryCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize);
+                    customerListPagedResult = await GetReservationWillExpireIndustryCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
                 }
                 else if (followUpTimeScope == "全部")
                 {
@@ -721,11 +753,11 @@ namespace JC.Core.Interfaces.Api.FollowUp
             {
                 if (followUpTimeScope == "预约已到期")
                 {
-                    customerListPagedResult = await GetReservationExpireIntentionCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize);
+                    customerListPagedResult = await GetReservationExpireIntentionCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
                 }
                 else if (followUpTimeScope == "预约即将到期")
                 {
-                    customerListPagedResult = await GetReservationWillExpireIntentionCustomerListAsync(belongingBusinessIdArray, pageIndex, pageSize);
+                    customerListPagedResult = await GetReservationWillExpireIntentionCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
                 }
                 else if (followUpTimeScope == "全部")
                 {
@@ -779,16 +811,22 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// </summary>
         /// <param name="belongingBusinessId">所属业务员Id</param>
         /// <param name="dateStr">时间字符串</param>
+        /// <param name="searchValue">查询条件</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCustomerFollowUpDto>> GetAllAwaitCustomerDataList(string belongingBusinessId, string dateStr, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCustomerFollowUpDto>> GetAllAwaitCustomerDataList(string belongingBusinessId, string dateStr, string searchValue, int pageIndex, int pageSize)
         {
             List<CustomerArchivesEntity> customerArchivesList = new();
             List<string> customerUnitList = new();
             var endDate = DateTime.Parse(dateStr);
 
             var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.BelongingBusinessId == belongingBusinessId).ToListAsync();
+            if (!string.IsNullOrEmpty(searchValue))
+            {
+                queryCustomerArchivesListAsync = queryCustomerArchivesListAsync.Where(x => x.CustomerUnit.Contains(searchValue)).ToList();
+            }
+
             var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
             var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
 
@@ -868,16 +906,22 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// </summary>
         /// <param name="belongingBusinessId">所属业务员Id</param>
         /// <param name="dateStr">时间字符串</param>
+        /// <param name="searchValue">查询条件</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCustomerFollowUpDto>> GetAllAlreadyCustomerDataList(string belongingBusinessId, string dateStr, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCustomerFollowUpDto>> GetAllAlreadyCustomerDataList(string belongingBusinessId, string dateStr, string searchValue, int pageIndex, int pageSize)
         {
             List<CustomerArchivesEntity> customerArchivesList = new();
             List<string> customerUnitList = new();
             var endDate = DateTime.Parse(dateStr);
 
             var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.BelongingBusinessId == belongingBusinessId).ToListAsync();
+            if (!string.IsNullOrEmpty(searchValue))
+            {
+                queryCustomerArchivesListAsync = queryCustomerArchivesListAsync.Where(x => x.CustomerUnit.Contains(searchValue)).ToList();
+            }
+
             var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
             var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
 
@@ -1114,6 +1158,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                     if (queryCustomerContact != null)
                     {
                         appCustomerFollowUpDto.ContactPerson = queryCustomerContact.ContactPerson;
+                        appCustomerFollowUpDto.ProFessionalTitles = queryCustomerContact.ProFessionalTitles;
                     }
                     appCustomerFollowUpDto.FollowUpPerson = item.FollowUpPerson;
                     appCustomerFollowUpDtoList.Add(appCustomerFollowUpDto);

@@ -107,20 +107,22 @@ namespace JC.Core.Interfaces.Api.Cost
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessId">业务员Id</param>
+        /// <param name="searchValue">查询条件</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<RecordEntryIndustryDto>> GetbelongingBusinessIdRecordedCustomerListAsync(string dateStr, string belongingBusinessId, int pageIndex, int pageSize);
+        Task<PagedResult<RecordEntryIndustryDto>> GetbelongingBusinessIdRecordedCustomerListAsync(string dateStr, string belongingBusinessId,string searchValue, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取用户该月的个人货车入账客户列表
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessId">业务员Id</param>
+        /// <param name="searchValue">查询条件</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<RecordEntryVehicleDto>> GetbelongingBusinessIdPersonalRecordedCustomerListAsync(string dateStr, string belongingBusinessId, int pageIndex, int pageSize);
+        Task<PagedResult<RecordEntryVehicleDto>> GetbelongingBusinessIdPersonalRecordedCustomerListAsync(string dateStr, string belongingBusinessId, string searchValue, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取客户该批次的车辆明细列表

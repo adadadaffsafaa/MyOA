@@ -180,7 +180,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetbelongingBusinessIdRecordedCustomerList([FromBody] ApiFilters apiFilters)
         {
-            var belongingBusinessRecordEntryList = await _costService.GetbelongingBusinessIdRecordedCustomerListAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId,apiFilters.page,apiFilters.rows);
+            var belongingBusinessRecordEntryList = await _costService.GetbelongingBusinessIdRecordedCustomerListAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId,apiFilters.SearchValue,apiFilters.page,apiFilters.rows);
 
             return Json(belongingBusinessRecordEntryList);
         }
@@ -193,7 +193,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetbelongingBusinessIdPersonalRecordedCustomerList([FromBody] ApiFilters apiFilters)
         {
-            var belongingBusinessRecordEntryList = await _costService.GetbelongingBusinessIdPersonalRecordedCustomerListAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId, apiFilters.page, apiFilters.rows);
+            var belongingBusinessRecordEntryList = await _costService.GetbelongingBusinessIdPersonalRecordedCustomerListAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId,apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
 
             return Json(belongingBusinessRecordEntryList);
         }
