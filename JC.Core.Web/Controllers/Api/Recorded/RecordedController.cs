@@ -101,7 +101,7 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         [HttpPost]
         public async Task<IActionResult> GetRecordedDetailsList([FromBody] ApiFilters apiFilters)
         {
-            var proFessionalTitlesList = await _recordedService.GetRecordedDetailsListAsync(apiFilters.BelongingBusinessIdArray, apiFilters.page, apiFilters.rows);
+            var proFessionalTitlesList = await _recordedService.GetRecordedDetailsListAsync(apiFilters.BelongingBusinessIdArray, apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
 
             return Json(proFessionalTitlesList);
         }

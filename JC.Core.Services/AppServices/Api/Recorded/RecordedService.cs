@@ -411,15 +411,21 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         /// 获取入账明细列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员数组</param>
+        /// <param name="searchValue">查询条件</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<IndustryCustomerMessageDto>> GetRecordedDetailsListAsync(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        public async Task<PagedResult<IndustryCustomerMessageDto>> GetRecordedDetailsListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize)
         {
             List<IndustryCustomerMessageEntity> industryCustomerMessageEntityList = new();
 
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 industryCustomerMessageEntityList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == "钉钉" && belongingBusinessIdArray.Contains(x.EntryBusinessId)).ToListAsync();
-                
+                if (!string.IsNullOrEmpty(searchValue))
+                {
+                    industryCustomerMessageEntityList = industryCustomerMessageEntityList.Where(x => x.CostomerUnit.Contains(searchValue) || x.State.Contains(searchValue)).ToList();
+                }
             }
 
             var queryCustomerMessageEntityList = industryCustomerMessageEntityList.GroupBy(x => x.IndustryCustomerAccountId).Select(x=>x.First()).ToList();

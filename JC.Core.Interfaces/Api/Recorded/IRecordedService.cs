@@ -72,10 +72,11 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         /// 获取入账明细列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员数组</param>
+        /// <param name="searchValue">查询条件</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<IndustryCustomerMessageDto>> GetRecordedDetailsListAsync(string[] belongingBusinessIdArray, int pageIndex, int pageSize);
+        Task<PagedResult<IndustryCustomerMessageDto>> GetRecordedDetailsListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize);
 
         
     }
