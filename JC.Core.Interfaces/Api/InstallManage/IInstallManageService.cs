@@ -1,4 +1,5 @@
 ﻿using JC.Core.Data.Entity.Api.Install;
+using JC.Core.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -78,9 +79,17 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="startDateStr">开始时间字符串</param>
         /// <param name="endDateStr">结束时间字符串</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
         Task<List<InstallGroupInfoApi>> GetBelongingBusinessInstallCarSumList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr);
+
+        /// <summary>
+        /// 获取所有用户信息
+        /// </summary>
+        Task<List<UserDto>> GetBusinessNameList();
+
+        /// <summary>
+        /// 获取所有客户信息
+        /// </summary>
+        Task<List<CustomerArchivesDto>> GetCustomerUnitList();
     }
 }

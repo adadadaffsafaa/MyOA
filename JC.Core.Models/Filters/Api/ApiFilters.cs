@@ -20,16 +20,6 @@
         /// </summary>
         public string DateStr { get; set; }
 
-        /// <summary>
-        /// 开始日期字符串(只含年月)
-        /// </summary>
-        public string StartDateStr { get; set; }
-
-
-        /// <summary>
-        /// 结束日期字符串(只含年月)
-        /// </summary>
-        public string EndDateStr { get; set; }
 
         /// <summary>
         /// 费用类型（安装费或服务费）

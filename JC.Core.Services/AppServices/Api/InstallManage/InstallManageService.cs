@@ -4,6 +4,7 @@ using JC.Core.Data.Entity.Install;
 using JC.Core.Data.Entity.XJData;
 using JC.Core.Infrastructure;
 using JC.Core.Interfaces.Api.InstallManage;
+using JC.Core.Models;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -904,6 +905,40 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             return "计划(" + planInstallCount + ")     派单(" + distributeLeafletsCount + ")     安装(" + InstallCount + ")";
         }
 
-        
+        /// <summary>
+        /// 获取所有用户信息
+        /// </summary>
+        public async Task<List<UserDto>> GetBusinessNameList()
+        {
+            List<UserDto> userDtoList = new();
+            var queryUserList = await _context.Users.Where(x => !x.IsDeleted).ToListAsync();
+            foreach (var item in queryUserList)
+            {
+                UserDto userDto = new();
+                userDto.Id = item.Id;
+                userDto.RealName = item.RealName;
+                userDtoList.Add(userDto);
+            }
+
+            return userDtoList;
+        }
+
+        /// <summary>
+        /// 获取所有客户信息
+        /// </summary>
+        public async Task<List<CustomerArchivesDto>> GetCustomerUnitList()
+        {
+            List<CustomerArchivesDto> customerArchivesDtoList = new();
+            var queryUserList = await _context.CustomerArchives.Where(x => !x.IsDeleted).ToListAsync();
+            foreach (var item in queryUserList)
+            {
+                CustomerArchivesDto customerArchivesDto = new();
+                customerArchivesDto.Id = item.Id;
+                customerArchivesDto.CustomerUnit = item.CustomerUnit;
+                customerArchivesDtoList.Add(customerArchivesDto);
+            }
+
+            return customerArchivesDtoList;
+        }
     }
 }
