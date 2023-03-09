@@ -105,9 +105,22 @@ namespace JC.Core.Services.AppServices.Customer
                                        grp.Key.CostomerUnit,
                                        EntryCarNum = grp.Count(t => t.EntryAmount != 0).ToString(),
                                    };
+            var query = from r in queryRecordEntryIndustry
+                        join q in queryEntryAmounts on r.CostomerUnit equals q.CostomerUnit
+                        where r.IndustryCustomerAccountId == q.IndustryCustomerAccountId && r.CostType == q.CostType
+                        select new
+                        {
+                            r.Id,
+                            r.CostomerUnit,
+                            r.CustomerType,
+                            r.CostType,
+                            r.CarSum,
+                            r.IndustryCustomerAccountId,
+                            q.EntryAmounts,
+                        };
 
             //分页
-            var queryList = await queryRecordEntryIndustry.Select(x => new RecordEntryIndustryDto
+            var queryList = await query.Select(x => new RecordEntryIndustryDto
             {
                 Id = x.Id,
                 CostomerUnit = x.CostomerUnit,
@@ -123,11 +136,6 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 var entryCarNumList = queryRecordEntryFoundation.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).ToList();
                 item.EntryCarNum = entryCarNumList.GroupBy(a => new { a.CarNum }).Select(b => b.First()).Count().ToString();
-                var entryAmounts = queryEntryAmounts.FirstOrDefault(a => a.CostomerUnit == item.CostomerUnit && a.IndustryCustomerAccountId == item.IndustryCustomerAccountId && a.CostType == item.CostType);
-                if (entryAmounts!=null)
-                {
-                    item.EntryAmounts = entryAmounts.EntryAmounts;
-                }
                 var recordEntryFoundation = queryRecordEntryFoundationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).FirstOrDefault();
                 if (recordEntryFoundation != null)
                 {
@@ -139,7 +147,7 @@ namespace JC.Core.Services.AppServices.Customer
             return new PagedResult<RecordEntryIndustryDto>
             {
                 rows = queryList.rows,
-                records = queryRecordEntryIndustry.Count(),
+                records = query.Count(),
                 page = filters.page,
                 pagesize = filters.rows
             };
@@ -595,8 +603,23 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.EntryDate <= filters.EndEntryDate);
             }
+            //对过滤后的数据进行分组，得到入账总金额
+            var queryRecordEntryFoundationGroup = from r in queryRecordEntryFoundation
+                                                  where r.CarType == "行业车"
+                                                  group r by new { r.CostomerUnit, r.CostType, r.IndustryCustomerAccountId } into grp
+                                                  select new
+                                                  {
+                                                      grp.Key.IndustryCustomerAccountId,
+                                                      grp.Key.CostType,
+                                                      grp.Key.CostomerUnit,
+                                                  };
 
-            var queryIndustryCount = await queryRecordEntryIndustry.CountAsync();
+            var queryList = from r in queryRecordEntryIndustry
+                            join q in queryRecordEntryFoundationGroup on r.CostomerUnit equals q.CostomerUnit
+                            where r.IndustryCustomerAccountId == q.IndustryCustomerAccountId && r.CostType == q.CostType
+                            select new { r };
+
+            var queryIndustryCount = await queryList.CountAsync();
             var queryFoundationCount = await queryRecordEntryFoundation.Where(it => it.CarType == "个人车辆").CountAsync();
 
             return queryIndustryCount.ToString() + ";" + queryFoundationCount.ToString();
