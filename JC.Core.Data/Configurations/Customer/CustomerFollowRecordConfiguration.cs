@@ -25,6 +25,7 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.NextFollowUpDate);
             builder.Property(e => e.FollowUpDescription);
             builder.Property(e => e.Address);
+            builder.Property(e => e.DataSource);
         }
     }
 }

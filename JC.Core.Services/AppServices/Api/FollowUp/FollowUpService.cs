@@ -3,6 +3,7 @@ using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Customer;
 using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Models;
 using JC.Core.Models.AppDto;
@@ -1108,6 +1109,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
                     customerContactEntity.ProFessionalTitles = apiFilters.ProFessionalTitles;
                     customerContactEntity.ContactPerson = apiFilters.ContactPerson;
                     customerContactEntity.ContactNumber = apiFilters.ContactNumber;
+                    //数据来源：钉钉微应用
+                    customerContactEntity.DataSource = DataSourceType.DingTalk;
                     _context.CustomerContact.Add(customerContactEntity);
                 }
 
@@ -1125,7 +1128,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 customerFollowRecordEntity.NextFollowUpDate = Convert.ToDateTime(apiFilters.NextFollowUpDate);
                 customerFollowRecordEntity.Address = apiFilters.Address;
                 customerFollowRecordEntity.FollowUpDescription = apiFilters.FollowUpDescription;
-
+                //数据来源：钉钉微应用
+                customerFollowRecordEntity.DataSource = DataSourceType.DingTalk;
                 _context.CustomerFollowRecord.Add(customerFollowRecordEntity);
 
                 transaction.Commit();

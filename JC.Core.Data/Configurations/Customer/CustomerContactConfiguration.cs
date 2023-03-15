@@ -19,6 +19,7 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.ProFessionalTitles);
             builder.Property(e => e.ContactPerson);
             builder.Property(e => e.ContactNumber);
+            builder.Property(e => e.DataSource);
         }
     }
 }

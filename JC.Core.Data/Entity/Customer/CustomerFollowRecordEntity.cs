@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JC.Core.Infrastructure.Enums;
+using System;
 using System.ComponentModel;
 
 namespace JC.Core.Data.Entity.Customer
@@ -69,5 +70,11 @@ namespace JC.Core.Data.Entity.Customer
         /// </summary>
         [Description("地址")]
         public string Address { get; set; }
+
+        /// <summary>
+        /// 数据来源
+        /// </summary>
+        [Description("数据来源")]
+        public DataSourceType DataSource { get; set; }
     }
 }

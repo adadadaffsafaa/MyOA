@@ -1,4 +1,5 @@
 ﻿
+using JC.Core.Infrastructure.Enums;
 using System.ComponentModel;
 
 
@@ -34,6 +35,12 @@ namespace JC.Core.Data.Entity.Customer
         [Description("联系人电话")]
         public string ContactNumber { get; set; }
 
-        
+        /// <summary>
+        /// 数据来源
+        /// </summary>
+        [Description("数据来源")]
+        public DataSourceType DataSource { get; set; }
+
+
     }
 }
