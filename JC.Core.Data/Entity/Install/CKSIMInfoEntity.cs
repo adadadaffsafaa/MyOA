@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JC.Core.Infrastructure.Enums;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Text;
@@ -452,6 +453,12 @@ namespace JC.Core.Data.Entity.XJData
         /// </summary>
         [Description("货运图片")]
         public string Image { get; set; }
+
+        /// <summary>
+        /// 数据来源
+        /// </summary>
+        [Description("数据来源")]
+        public DataSourceType DataSource { get; set; }
 
         ////_________________表关联________________
         ///// <summary>

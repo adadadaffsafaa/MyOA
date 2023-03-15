@@ -4,6 +4,7 @@ using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Install;
 using JC.Core.Data.Entity.XJData;
+using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.CKSIMInfo;
@@ -707,6 +708,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
                     }
@@ -772,6 +776,9 @@ namespace JC.Core.Web.Controllers.Api
                         entity_parts.Init();
 
                         IDList.Add(entity_parts.Id);
+
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
 
                         _context.parts.Add(entity_parts);
                     }
@@ -841,6 +848,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
 
@@ -869,6 +879,10 @@ namespace JC.Core.Web.Controllers.Api
                         };
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
+
                         _context.parts.Add(entity_parts);
 
                         //存到主表
@@ -946,6 +960,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
                     }
@@ -1012,6 +1029,9 @@ namespace JC.Core.Web.Controllers.Api
 
                         IDList.Add(entity_parts.Id);
 
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
+
                         _context.parts.Add(entity_parts);
                     }
 
@@ -1076,6 +1096,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
 
@@ -1105,6 +1128,10 @@ namespace JC.Core.Web.Controllers.Api
                         };
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
+
                         _context.parts.Add(entity_parts);
 
                         //存到主表
@@ -1182,6 +1209,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
                     }
@@ -1248,6 +1278,9 @@ namespace JC.Core.Web.Controllers.Api
 
                         IDList.Add(entity_parts.Id);
 
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
+
                         _context.parts.Add(entity_parts);
                     }
 
@@ -1312,6 +1345,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
 
@@ -1341,6 +1377,9 @@ namespace JC.Core.Web.Controllers.Api
                         };
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
 
                         _context.parts.Add(entity_parts);
 
@@ -1559,6 +1598,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
                     }
@@ -1624,6 +1666,9 @@ namespace JC.Core.Web.Controllers.Api
                         entity_parts.Init();
 
                         IDList.Add(entity_parts.Id);
+
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
 
                         _context.parts.Add(entity_parts);
                     }
@@ -1693,6 +1738,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
 
@@ -1721,6 +1769,10 @@ namespace JC.Core.Web.Controllers.Api
                         };
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
+
                         _context.parts.Add(entity_parts);
 
                         //存到主表
@@ -1798,6 +1850,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
                     }
@@ -1864,6 +1919,9 @@ namespace JC.Core.Web.Controllers.Api
 
                         IDList.Add(entity_parts.Id);
 
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
+
                         _context.parts.Add(entity_parts);
                     }
 
@@ -1928,6 +1986,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
 
@@ -1957,6 +2018,10 @@ namespace JC.Core.Web.Controllers.Api
                         };
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
+
                         _context.parts.Add(entity_parts);
 
                         //存到主表
@@ -2034,6 +2099,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
                     }
@@ -2100,6 +2168,9 @@ namespace JC.Core.Web.Controllers.Api
 
                         IDList.Add(entity_parts.Id);
 
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
+
                         _context.parts.Add(entity_parts);
                     }
 
@@ -2164,6 +2235,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
 
@@ -2193,6 +2267,9 @@ namespace JC.Core.Web.Controllers.Api
                         };
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
 
                         _context.parts.Add(entity_parts);
 
@@ -2503,6 +2580,9 @@ namespace JC.Core.Web.Controllers.Api
 
                     IDList.Add(entity_parts.Id);
 
+                    //数据来源：客户管理系统
+                    entity_parts.DataSource = DataSourceType.CustomerManage;
+
                     _context.parts.Add(entity_parts);
                 }
 
@@ -2541,6 +2621,9 @@ namespace JC.Core.Web.Controllers.Api
                     entity_parts.Init();
 
                     IDList.Add(entity_parts.Id);
+
+                    //数据来源：客户管理系统
+                    entity_parts.DataSource = DataSourceType.CustomerManage;
 
                     _context.parts.Add(entity_parts);
                 }
@@ -2581,6 +2664,9 @@ namespace JC.Core.Web.Controllers.Api
 
                     IDList.Add(entity_parts.Id);
 
+                    //数据来源：客户管理系统
+                    entity_parts.DataSource = DataSourceType.CustomerManage;
+
                     _context.parts.Add(entity_parts);
                 }
 
@@ -2597,6 +2683,9 @@ namespace JC.Core.Web.Controllers.Api
                 entity.StorageAccessoriesNumber = dto.StorageAccessoriesNumber;
             }
 
+
+            //数据来源：客户管理系统
+            entity.DataSource = DataSourceType.CustomerManage;
 
             //添加到仓库sim卡表
             _context.CKSIMInfo.Add(entity);
@@ -2689,6 +2778,9 @@ namespace JC.Core.Web.Controllers.Api
 
                     IDList.Add(entity_parts.Id);
 
+                    //数据来源：客户管理系统
+                    entity_parts.DataSource = DataSourceType.CustomerManage;
+
                     _context.parts.Add(entity_parts);
                 }
 
@@ -2727,6 +2819,9 @@ namespace JC.Core.Web.Controllers.Api
                     entity_parts.Init();
 
                     IDList.Add(entity_parts.Id);
+
+                    //数据来源：客户管理系统
+                    entity_parts.DataSource = DataSourceType.CustomerManage;
 
                     _context.parts.Add(entity_parts);
                 }
@@ -2767,6 +2862,9 @@ namespace JC.Core.Web.Controllers.Api
 
                     IDList.Add(entity_parts.Id);
 
+                    //数据来源：客户管理系统
+                    entity_parts.DataSource = DataSourceType.CustomerManage;
+
                     _context.parts.Add(entity_parts);
                 }
 
@@ -2784,8 +2882,11 @@ namespace JC.Core.Web.Controllers.Api
             }
             #endregion
 
+            //数据来源：客户管理系统
+            entity.DataSource = DataSourceType.CustomerManage;
+
             //添加到仓库sim卡表
-             _context.CKSIMInfo.Add(entity);
+            _context.CKSIMInfo.Add(entity);
             /*对于技服在现场加装车辆并结单的情况，则先进行“安装车辆”添加到仓库sim卡表，再进行安装数量判断，
              否则会出现“已安装车辆”大于 设备数量/计划安装数，安装数量正常的情况（2020/3/28 lxw注释）*/
 
@@ -3251,6 +3352,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
                     }
@@ -3316,6 +3420,9 @@ namespace JC.Core.Web.Controllers.Api
                         entity_parts.Init();
 
                         IDList.Add(entity_parts.Id);
+
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
 
                         _context.parts.Add(entity_parts);
                     }
@@ -3385,6 +3492,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
 
@@ -3413,6 +3523,10 @@ namespace JC.Core.Web.Controllers.Api
                         };
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
+
                         _context.parts.Add(entity_parts);
 
                         //存到主表
@@ -3490,6 +3604,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
                     }
@@ -3556,6 +3673,9 @@ namespace JC.Core.Web.Controllers.Api
 
                         IDList.Add(entity_parts.Id);
 
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
+
                         _context.parts.Add(entity_parts);
                     }
 
@@ -3620,6 +3740,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
 
@@ -3649,6 +3772,10 @@ namespace JC.Core.Web.Controllers.Api
                         };
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
+
                         _context.parts.Add(entity_parts);
 
                         //存到主表
@@ -3726,6 +3853,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
                     }
@@ -3792,6 +3922,9 @@ namespace JC.Core.Web.Controllers.Api
 
                         IDList.Add(entity_parts.Id);
 
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
+
                         _context.parts.Add(entity_parts);
                     }
 
@@ -3856,6 +3989,9 @@ namespace JC.Core.Web.Controllers.Api
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：客户管理系统
+                            entity_parts.DataSource = DataSourceType.CustomerManage;
+
                             _context.parts.Add(entity_parts);
                         }
 
@@ -3885,6 +4021,9 @@ namespace JC.Core.Web.Controllers.Api
                         };
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：客户管理系统
+                        entity_parts.DataSource = DataSourceType.CustomerManage;
 
                         _context.parts.Add(entity_parts);
 
@@ -5107,7 +5246,9 @@ namespace JC.Core.Web.Controllers.Api
                 XTYNExamine = GetXTYNExamine(dto.ontheplatform, dto.yntechnologyscene, item.carInfoiscomplete),
                 YNPlatform = "否",
                 installLevel = "立即",
-                installTime = Convert.ToDateTime(DateTime.Now.Date.ToString("yyyy-MM-dd HH:mm:ss"))
+                installTime = Convert.ToDateTime(DateTime.Now.Date.ToString("yyyy-MM-dd HH:mm:ss")),
+                //数据来源：客户管理系统
+                DataSource = DataSourceType.CustomerManage,
             };
 
             _context.CKSIMInfo.Add(cksiminfo);
@@ -5226,6 +5367,8 @@ namespace JC.Core.Web.Controllers.Api
                     PaymentMode = entity.PaymentMode,//缴费方式
                     InstallFee = entity.InstallFee,//安装费
                     CarType = entity.CarType,
+                    //数据来源：客户管理系统
+                    DataSource = DataSourceType.CustomerManage,
                 });
             }
             catch (Exception ex)
@@ -5287,8 +5430,10 @@ namespace JC.Core.Web.Controllers.Api
                             InstallID = installEntity.Id,
                             PartsName = item.partsname,
                             PartsNum = item.partsnum,
-                            PartsType = item.partstype
-                        });
+                            PartsType = item.partstype,
+                            //数据来源：客户管理系统
+                            DataSource = DataSourceType.CustomerManage,
+                    });
                     }
                 }
             }
@@ -5417,6 +5562,8 @@ namespace JC.Core.Web.Controllers.Api
                 installEntity.PlatformName = "";
                 installEntity.PlatformRequirement = null;
             }
+            //数据来源：客户管理系统
+            installEntity.DataSource = DataSourceType.CustomerManage;
 
             _context.Install.Add(installEntity);
             return installEntity;

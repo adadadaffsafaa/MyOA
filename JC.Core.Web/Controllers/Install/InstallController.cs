@@ -31,6 +31,7 @@ using JC.Core.Models.XJData;
 using HanSa.Core.Infrastructure.Utilities;
 using JC.Core.Data.Entity;
 using System.Collections;
+using JC.Core.Infrastructure.Enums;
 
 namespace JC.Core.Web.Controllers
 {
@@ -750,6 +751,9 @@ namespace JC.Core.Web.Controllers
                         entity.YNPlatform = "否";//是否上平台
                         entity.installLevel = "立即";//安装等级
                         entity.installTime = Convert.ToDateTime(DateTime.Now.Date.ToString("yyyy-MM-dd HH:mm:ss"));//安装时间为当天
+                        
+                        //数据来源：PC端
+                        entity.DataSource = DataSourceType.PC;
 
                         _context.CKSIMInfo.Add(entity);
                     }

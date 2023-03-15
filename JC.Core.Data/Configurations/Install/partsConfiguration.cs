@@ -22,6 +22,7 @@ namespace JC.Core.Data.Configurations.XJData
             builder.Property(e => e.Creator);
             builder.Property(e => e.Updater);
             builder.Property(e => e.UpdateTime);
+            builder.Property(e => e.DataSource);
 
             builder.ToTable("parts");
         }

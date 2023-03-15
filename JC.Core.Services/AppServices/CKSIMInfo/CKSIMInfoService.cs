@@ -17,6 +17,7 @@ using JC.Core.Data.Entity.XJData;
 using Microsoft.AspNetCore.Http;
 using System.Data;
 using Jcts.Core.Infrastructure.Utilities;
+using JC.Core.Infrastructure.Enums;
 
 namespace JC.Core.Services.AppServices.CKSIMInfo
 {
@@ -51,7 +52,8 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             entity.YNPlatform = "否";
             entity.XTYNExamine = "未审核";
             entity.CkCompleteTime = DateTime.Now;
-
+            //数据来源：PC端
+            entity.DataSource = DataSourceType.PC;
             _context.CKSIMInfo.Add(entity);
             var count = await _context.SaveChangesAsync();
 
@@ -691,7 +693,8 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                         sptCKSIMInfo.CkOperator = username;
                         sptCKSIMInfo.CkCompleteTime = DateTime.Now;
                         sptCKSIMInfo.Init();
-
+                        //数据来源：PC端
+                        sptCKSIMInfo.DataSource = DataSourceType.PC;
                         CKSIMInfoEntitys.Add(sptCKSIMInfo);
 
 

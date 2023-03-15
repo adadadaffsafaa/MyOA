@@ -131,5 +131,18 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
 
             return Json(count);
         }
+
+        /// <summary>
+        /// 添加安装单
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> AddInstallForm([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.AddInstallForm(apiInstallFormFilters);
+
+            return Json(count);
+        }
     }
 }

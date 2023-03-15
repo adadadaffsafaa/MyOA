@@ -1,5 +1,6 @@
 ﻿using JC.Core.Data.Entity.Api.Install;
 using JC.Core.Models;
+using JC.Core.Models.Filters.Api;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -91,5 +92,12 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// 获取所有客户信息
         /// </summary>
         Task<List<CustomerArchivesDto>> GetCustomerUnitList();
+
+        /// <summary>
+        /// 添加安装单
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        Task<bool> AddInstallForm(ApiInstallFormFilters apiInstallFormFilters);
     }
 }

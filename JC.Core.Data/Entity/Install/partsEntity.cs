@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JC.Core.Infrastructure.Enums;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Text;
@@ -40,6 +41,12 @@ namespace JC.Core.Data.Entity.Install
         /// </summary>
         [Description("仓库Sim卡车辆关联ID")]
         public string CKSimInfoID { get; set; }
+
+        /// <summary>
+        /// 数据来源
+        /// </summary>
+        [Description("数据来源")]
+        public DataSourceType DataSource { get; set; }
 
     }
 }

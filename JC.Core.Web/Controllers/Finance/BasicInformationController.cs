@@ -376,6 +376,8 @@ namespace JC.Core.Web.Finance.Controllers
                 dto.BelongingBusiness = dto.BelongingBusinessExt;
                 dto.Creator = User.Identity.Name;
                 dto.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
+                //去掉客户名称中的空格、回车、tab以及空行
+                dto.CostomerUnit = dto.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
                 var result = await _basicinformationService.AddAsync(dto).ConfigureAwait(false);
                 if (result.IsNotBlank())
                     return Json(result);

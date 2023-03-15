@@ -1,14 +1,22 @@
 ﻿using JC.Core.Data;
+using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Api.Install;
 using JC.Core.Data.Entity.Install;
 using JC.Core.Data.Entity.XJData;
 using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Enums;
+using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Api.InstallManage;
 using JC.Core.Models;
+using JC.Core.Models.AppDto;
+using JC.Core.Models.Filters.Api;
+using log4net;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace JC.Core.Services.AppServices.Api.InstallManage
@@ -16,6 +24,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
     public class InstallManageService : IInstallManageService
     {
         private readonly MySQLContext _context;
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         public InstallManageService(MySQLContext context)
         {
@@ -940,5 +949,351 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             return customerArchivesDtoList;
         }
+
+        /// <summary>
+        /// 添加安装单
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        public async Task<bool> AddInstallForm(ApiInstallFormFilters apiInstallFormFilters)
+        {
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var installEntity = await AddInstallEntity(apiInstallFormFilters);
+                if (installEntity.Id != null)
+                {
+                    var entities = _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id);
+                    entities.ForEach(item => item.IsDeleted = true);
+
+                    if (apiInstallFormFilters.EquipmentNameStr != "" && apiInstallFormFilters.EquipmentNumStr != "")
+                    {
+                        AddPartsEntity(installEntity, "设备", apiInstallFormFilters.EquipmentNameStr, apiInstallFormFilters.EquipmentNumStr);
+                    }
+                    if (apiInstallFormFilters.RoutineFittingsNameStr != "" && apiInstallFormFilters.RoutineFittingsNumStr != "")
+                    {
+                        AddPartsEntity(installEntity, "常规配件", apiInstallFormFilters.RoutineFittingsNameStr, apiInstallFormFilters.RoutineFittingsNumStr);
+                    }
+                    if (apiInstallFormFilters.CameraFittingsNameStr != "" && apiInstallFormFilters.CameraFittingsNumStr != "")
+                    {
+                        AddPartsEntity(installEntity, "摄像头配件", apiInstallFormFilters.CameraFittingsNameStr, apiInstallFormFilters.CameraFittingsNumStr);
+                    }
+                    if (apiInstallFormFilters.StorageFittingsNameStr != "" && apiInstallFormFilters.StorageFittingsNumStr != "")
+                    {
+                        AddPartsEntity(installEntity, "存储配件", apiInstallFormFilters.StorageFittingsNameStr, apiInstallFormFilters.StorageFittingsNumStr);
+                    }
+
+                    await AddCKSIMInfo(apiInstallFormFilters, installEntity);
+                }
+                transaction.Commit();
+            }
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 添加新装单
+        /// </summary>
+        /// <param name="api">API参数集</param>
+        /// <returns></returns>
+        private async Task<InstallEntity> AddInstallEntity(ApiInstallFormFilters api)
+        {
+            var queryInstallList = await _context.Install.Where(x => x.Id == api.Id && !x.IsDeleted).ToListAsync();
+            InstallEntity installEntity = new();
+            if (queryInstallList.Count == 0)
+            {
+                var queryUsers = await _context.Users.Where(x => x.Id == api.UserId).FirstOrDefaultAsync();
+                string usersName = "";
+                if (queryUsers != null)
+                {
+                    usersName = queryUsers.RealName;
+                }
+
+                installEntity.Bussiness = api.Business;
+                installEntity.BusinessId = api.BusinessId;
+                installEntity.CostomerName = api.CostomerName;
+                installEntity.ContactTel = api.ContactTel;
+                installEntity.Costomerunit = api.CustomerUnit;
+                installEntity.InstallArea = api.InstallArea;
+                installEntity.InstallAddress = api.InstallAddress;
+                installEntity.CostomerType = api.CostomerType;
+                installEntity.InstallationMode = api.InstallAtionMode;
+                installEntity.InstallationStandard = api.InstallAtionStandard;
+                installEntity.SiteRequirements = api.SiteRequireMents;
+                installEntity.CustomerPayment = api.CustomerPayment;
+                if (!string.IsNullOrEmpty(api.CollectingAmount) && !string.IsNullOrEmpty(api.CollectingAmount))
+                {
+                    installEntity.CollectingAmount = Convert.ToDecimal(api.CollectingAmount);
+                }
+                installEntity.IsTakeProve = api.IsTakeProve == "是";
+                installEntity.IsTakeContract = api.IsTakeContract == "是";
+                installEntity.IsNeedTurnTheNet = api.IsNeedTurnThenet == "是";
+                installEntity.IsCollectFreightInfo = api.IsCollectFreightInfo == "是";
+                installEntity.PlannedInstallationTime = Convert.ToDateTime(api.PlannedInstallAtionTime);
+                installEntity.InstalledQuantity = Convert.ToInt32(api.InstallEdQuanTity);
+                installEntity.Attention = api.Attention;
+                installEntity.OnThePlatform = api.OnthePlatform;
+                installEntity.ServiceFee = Convert.ToDecimal(api.ServiceFee);
+                installEntity.ServiceFeeUnit = api.ServiceFeeUnit;
+                installEntity.PaymentMode = api.PayMentMode;
+                installEntity.InstallFee = Convert.ToDecimal(api.InstallFee);
+                installEntity.YNTechnologyScene = api.YnTechnologyScene == "是" ;
+                installEntity.YNCKStockUp = api.YnckStockUp == "是";
+                installEntity.CarType = api.CarType;
+                installEntity.Init();
+                installEntity.Id = api.Id;
+                installEntity.OaOperator = usersName;
+                installEntity.Creator = usersName;
+                installEntity.Ordertime = installEntity.CreateDateTime;
+                installEntity.BusinessId = api.UserId;
+                installEntity.IsStock = "未备货";
+                installEntity.IsdistributeLeaflets = "否";
+                //新增单时初始化状态为“未阅”
+                installEntity.YNConsult = "未阅";
+                //默认数量正常
+                installEntity.NumberYNAbnormal = "数量正常";
+                //数据来源：钉钉系统
+                installEntity.DataSource = DataSourceType.DingTalk;
+
+                var area = await _context.DistributionArea.FirstOrDefaultAsync(x => x.AreaName == installEntity.InstallArea);
+                if (area != null)
+                {
+                    installEntity.xJAreaName = area.XJAreaName;
+                }
+
+                //是否上平台
+                if (installEntity.OnThePlatform == "是")
+                {
+                    installEntity.NewAndOldCostomer = api.NewAndOldCostomer;
+                    installEntity.NewAccount = api.NewAccount;
+                    installEntity.SubjectionMotorcade = api.SubjectionMotoRcade;
+                    installEntity.VehicleContact = api.VehicleContact;
+                    installEntity.PlatformName = api.PlatFormName;
+                    installEntity.PlatformRequirement = api.PlatformRequirement;
+                }
+
+
+                _context.Install.Add(installEntity);
+            }
+            return installEntity;
+        }
+
+        /// <summary>
+        /// 添加新装单的配件
+        /// </summary>
+        /// <param name="partsType">配件类型</param>
+        /// <param name="nameStr">配件名字字符串</param>
+        /// <param name="numStr">配件数量字符串</param>
+        /// <returns></returns>
+
+        private void AddPartsEntity(InstallEntity installEntity, string partsType, string nameStr, string numStr)
+        {
+
+            var nameStrArray = nameStr.Split(",");
+            var numStrArray = numStr.Split(",");
+
+            List<partsEntity> partsEntityList = new();
+
+            if (installEntity.YNCKStockUp)
+            {
+                for (var i=0;i<nameStrArray.Length; i++)
+                {
+                    partsEntity parts = new();
+                    parts.Init();
+                    parts.Creator = installEntity.Creator;
+                    parts.InstallID = installEntity.Id;
+                    parts.PartsName = nameStrArray[i];
+                    parts.PartsNum = numStrArray[i];
+                    parts.PartsType = partsType;
+                    parts.DataSource = DataSourceType.DingTalk;
+
+                    partsEntityList.Add(parts);
+                }
+                 _context.parts.AddRange(partsEntityList);
+            }
+        }
+
+        /// <summary>
+        /// 添加CKSIMInfo
+        /// </summary>
+        /// <param name="api">API参数集</param>
+        /// <param name="installEntity">新装单数据</param>
+        /// <returns></returns>
+        private async Task AddCKSIMInfo(ApiInstallFormFilters api, InstallEntity installEntity)
+        {
+            var usedCarArray = api.UsedCarStr.Split(",");
+            var carNumArray = api.CarNumStr.Split(",");
+            var ownerPhoneArray = api.OwnerPhoneStr.Split(",");
+            var frameNumBerArray = api.FrameNumBerStr.Split(",");
+            var equipmentIdArray = api.EquipmentIdStr.Split(",");
+            var carInfoiscompleteArray = api.CarInfoiscompleteStr.Split(",");
+            var zlsfbqArray = api.ZlsfbqStr.Split(",");
+
+            List<CKSIMInfoEntity> cKSIMInfoEntityList = new();
+
+            for (var i = 0; i < usedCarArray.Length; i++)
+            {
+                CKSIMInfoEntity cksiminfo = new();
+                cksiminfo.Init();
+                cksiminfo.Creator = installEntity.Creator;
+                cksiminfo.InstallID = installEntity.Id;
+                cksiminfo.UsedCar = usedCarArray[i] == "空" ? "" : usedCarArray[i];
+                cksiminfo.CarNum = carNumArray[i] == "空" ? "" : carNumArray[i];
+                cksiminfo.OwnerPhone = ownerPhoneArray[i] == "空" ? "" : ownerPhoneArray[i];
+                cksiminfo.FrameNumber = frameNumBerArray[i] == "空" ? "" : frameNumBerArray[i];
+                cksiminfo.EquipmentID = equipmentIdArray[i] == "空" ? "" : equipmentIdArray[i];
+                cksiminfo.CarInfoISComplete = carInfoiscompleteArray[i] == "是";
+                cksiminfo.ZLSFBQ = zlsfbqArray[i] == "是";
+                cksiminfo.JFSFWCAZ = "未完成";
+                cksiminfo.JSYNComplete = "未结单";
+                cksiminfo.XTYNExamine = GetXTYNExamine(api.OnthePlatform, api.YnTechnologyScene, carInfoiscompleteArray[i]);
+                cksiminfo.YNPlatform = "否";
+                cksiminfo.installLevel = "立即";
+                cksiminfo.installTime = Convert.ToDateTime(DateTime.Now.Date.ToString("yyyy-MM-dd HH:mm:ss"));
+                cksiminfo.DataSource = DataSourceType.DingTalk;
+
+                cKSIMInfoEntityList.Add(cksiminfo);
+            }
+
+            if (cKSIMInfoEntityList.Count > 0)
+            {
+                _context.CKSIMInfo.AddRange(cKSIMInfoEntityList);
+            }
+
+            var basicInformationEntity = await _context.BasicInformation.OrderByDescending(u => u.CreateDateTime).FirstOrDefaultAsync(u => !u.IsDeleted && u.CostomerUnit == installEntity.Costomerunit);
+            var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == installEntity.Bussiness); //获取业务负责人在用户表中的实体数据
+            var departmentsEntityList =await _context.Departments.Where(x => !x.IsDeleted).ToListAsync();
+
+            List<BasicInformationEntity> basicInformationEntityList = new();
+            foreach (var item in cKSIMInfoEntityList)
+            {
+                if (item.XTYNExamine == "已审核")
+                {
+                    //安装模式是移装、平移、安装、对接+新安装、对接都进基础资料表
+                    if (installEntity.InstallationMode == "移装" || installEntity.InstallationMode == "平移" || installEntity.InstallationMode == "安装" || installEntity.InstallationMode == "对接+新安装" || installEntity.InstallationMode == "对接")
+                    {
+                        var basicInformation = AddDateToBasicInformation(basicInformationEntity, userEntity, departmentsEntityList, installEntity, item);
+                        basicInformationEntityList.Add(basicInformation);
+                    }
+                }
+            }
+
+            if (basicInformationEntityList.Count > 0)
+            {
+                _context.BasicInformation.AddRange(basicInformationEntityList);
+            }
+        }
+
+        /// <summary>
+        /// 新装结单--安装模式为移装、平移、安装、对接+新安装、对接的数据，添加到基础资料表
+        /// </summary>
+        /// <param name="basicInformationEntity">基础资料数据</param>
+        /// <param name="userEntity">用户表数据</param>
+        /// <param name="departmentsEntityList">公司表数据</param>
+        /// <param name="installEntity">新装单数据</param>
+        /// <param name="CKSIMInfo">仓库SIM数据</param>
+        /// <returns></returns>
+        private BasicInformationEntity AddDateToBasicInformation(BasicInformationEntity basicInformationEntity, UserEntity userEntity, List<DepartmentEntity> departmentsEntityList, InstallEntity installEntity, CKSIMInfoEntity CKSIMInfo)
+        {
+            BasicInformationEntity basicInformation = new();
+            try
+            {
+                string firstSignerId = null; //第一签约人ID
+                string departmentId = null; //部门ID
+                string departmentName = null; //部门名称
+                string businessId = null; //业务负责人ID
+                string business = installEntity.Bussiness; //业务负责人姓名
+
+                if (null != userEntity)
+                {
+                    businessId = userEntity.Id;
+                    departmentId = userEntity.DepartmentId;
+                }
+
+                //第一签约人默认为安装任务中业务负责人、第一签约时默认间为此任务中安装日期
+                firstSignerId = businessId;
+                string firstSigner = installEntity.Bussiness; //第一签约人姓名
+                DateTime? firstSigningTime = installEntity.PlannedInstallationTime; //第一签约时间
+
+                //客户单位在基础资料中若存在且安装单为行业车，则获取此条数据的第一签约人ID、第一签约人姓名、第一签约时间
+                if (null != basicInformationEntity && installEntity.CarType == "行业车")
+                {
+                    firstSignerId = basicInformationEntity.FirstSignerId;
+                    firstSigner = basicInformationEntity.FirstSigner;
+                    firstSigningTime = basicInformationEntity.FirstSigningTime;
+                }
+
+                if (!string.IsNullOrEmpty(departmentId))
+                {
+                    var departmentsEntity = departmentsEntityList.FirstOrDefault(x => x.Id == departmentId);
+                    if (null != departmentsEntity)
+                        departmentName = departmentsEntity.Name;
+                }
+
+                basicInformation.Init();
+                basicInformation.Creator = installEntity.Creator;
+                basicInformation.InstallId = installEntity.Id;
+                basicInformation.CKSIMInfoId = CKSIMInfo.Id;
+                basicInformation.CarNum = CKSIMInfo.CarNum;
+                basicInformation.CarNum_query = CKSIMInfo.CarNum == null ? "" : Regex.Replace(CKSIMInfo.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
+                basicInformation.SecondCarNum = CKSIMInfo.SecondCarNum;
+                basicInformation.SelfMadeNumber = CKSIMInfo.SelfNumbering;
+                //去掉客户名称中的空格、回车、tab以及空行
+                basicInformation.CostomerUnit = installEntity.Costomerunit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
+                basicInformation.CostomerType = installEntity.CostomerType;
+                basicInformation.SimID = CKSIMInfo.SimNumber;
+                basicInformation.TerminalID = CKSIMInfo.EquipmentID;
+                basicInformation.FrameNumber = CKSIMInfo.FrameNumber;
+                basicInformation.MotorCade = installEntity.SubjectionMotorcade;
+                basicInformation.EquipmentName = CKSIMInfo.CKSimEquipment;
+                basicInformation.InstallDate = CKSIMInfo.installTime;
+                basicInformation.DepartmentId = departmentId;
+                basicInformation.DepartmentName = departmentName;
+                basicInformation.BusinessId = businessId;
+                basicInformation.Business = business;
+                basicInformation.EntryBusinessId = businessId;
+                basicInformation.EntryBusiness = business;
+                basicInformation.FirstSignerId = firstSignerId;
+                basicInformation.FirstSigner = firstSigner;
+                basicInformation.FirstSigningTime = firstSigningTime;
+                basicInformation.PlatformType = installEntity.PlatformName;
+                basicInformation.ThisTimePayDate = null;
+                basicInformation.NextTimePayDate = firstSigningTime;
+                basicInformation.LastPayDate = null;
+                basicInformation.UseState = "在网";
+                basicInformation.UseStateDate = null;
+                basicInformation.ContactMode = null;
+                basicInformation.MarketFee = null;
+                basicInformation.IsRead = false;
+                basicInformation.Remarks = "";
+                basicInformation.InstallationMode = installEntity.InstallationMode;//安装模式
+                basicInformation.ServiceFee = installEntity.ServiceFee;//服务费
+                basicInformation.ServiceFeeUnit = installEntity.ServiceFeeUnit;//服务费单位
+                basicInformation.PaymentMode = installEntity.PaymentMode;//缴费方式
+                basicInformation.InstallFee = installEntity.InstallFee;//安装费
+                basicInformation.CarType = installEntity.CarType;
+                basicInformation.DataSource = DataSourceType.DingTalk;
+            }
+            catch (Exception ex)
+            {
+                log.Error("新装自动流转到基础资料：" + ex.Message);
+            }
+
+            return basicInformation;
+        }
+
+        /// <summary>
+        /// 获取协调审核状态
+        /// </summary>
+        /// <param name="onthePlatform">是否上平台</param>
+        /// <param name="ynTechnologyScene">是否需要技术到现场</param>
+        /// <param name="carInfoiscomplete">车辆资料是否齐全</param>
+        /// <returns></returns>
+        private static string GetXTYNExamine(string onthePlatform, string ynTechnologyScene, string carInfoiscomplete)
+        {
+            if (onthePlatform == "是" && ynTechnologyScene == "否" && carInfoiscomplete == "是")
+                return "已审核";
+
+            return "未审核";
+        }
+
     }
 }

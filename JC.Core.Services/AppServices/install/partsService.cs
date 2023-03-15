@@ -14,6 +14,7 @@ using System.Text;
 using System.Threading.Tasks;
 using JC.Core.Interfaces.Install;
 using JC.Core.Data.Entity.Install;
+using JC.Core.Infrastructure.Enums;
 
 namespace JC.Core.Services.AppServices.Install
 {
@@ -42,6 +43,8 @@ namespace JC.Core.Services.AppServices.Install
         {
             var entity = _mapper.Map<partsAddDto, partsEntity>(parts);
             entity.Init();
+            //数据来源：客户管理系统
+            entity.DataSource = DataSourceType.CustomerManage;
             _context.parts.Add(entity);
 
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;

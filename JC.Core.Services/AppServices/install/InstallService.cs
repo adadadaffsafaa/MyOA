@@ -23,6 +23,7 @@ using System.Data;
 using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
 using System.Text.RegularExpressions;
+using JC.Core.Infrastructure.Enums;
 
 namespace JC.Core.Services.AppServices.Install
 {
@@ -112,6 +113,10 @@ namespace JC.Core.Services.AppServices.Install
                             //var x = _partsService.AddAsync(Dto);
                             var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                             entity_parts.Init();
+
+                            //数据来源：PC端
+                            entity_parts.DataSource = DataSourceType.PC;
+
                             _context.parts.Add(entity_parts);
 
                             SBID += entity_parts.Id + ",";
@@ -160,6 +165,10 @@ namespace JC.Core.Services.AppServices.Install
                             //var x = _partsService.AddAsync(Dto);
                             var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                             entity_parts.Init();
+
+                            //数据来源：PC端
+                            entity_parts.DataSource = DataSourceType.PC;
+
                             _context.parts.Add(entity_parts);
 
                             CGID += entity_parts.Id + ",";
@@ -178,6 +187,10 @@ namespace JC.Core.Services.AppServices.Install
                         //var x = _partsService.AddAsync(Dto);
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：PC端
+                        entity_parts.DataSource = DataSourceType.PC;
+
                         _context.parts.Add(entity_parts);
 
                         CGID += entity_parts.Id + ",";
@@ -206,6 +219,10 @@ namespace JC.Core.Services.AppServices.Install
                             //var x = _partsService.AddAsync(Dto);
                             var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                             entity_parts.Init();
+
+                            //数据来源：PC端
+                            entity_parts.DataSource = DataSourceType.PC;
+
                             _context.parts.Add(entity_parts);
 
                             SXTID += entity_parts.Id + ",";
@@ -223,6 +240,10 @@ namespace JC.Core.Services.AppServices.Install
                         //var x = _partsService.AddAsync(Dto);
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：PC端
+                        entity_parts.DataSource = DataSourceType.PC;
+
                         _context.parts.Add(entity_parts);
 
                         SXTID += entity_parts.Id + ",";
@@ -251,6 +272,10 @@ namespace JC.Core.Services.AppServices.Install
                             //var x = _partsService.AddAsync(Dto);
                             var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                             entity_parts.Init();
+
+                            //数据来源：PC端
+                            entity_parts.DataSource = DataSourceType.PC;
+
                             _context.parts.Add(entity_parts);
 
                             CCID += entity_parts.Id + ",";
@@ -268,6 +293,10 @@ namespace JC.Core.Services.AppServices.Install
                         //var x = _partsService.AddAsync(Dto);
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：PC端
+                        entity_parts.DataSource = DataSourceType.PC;
+
                         _context.parts.Add(entity_parts);
 
                         CCID += entity_parts.Id + ",";
@@ -284,6 +313,9 @@ namespace JC.Core.Services.AppServices.Install
             {
                 install.PlatformName = "";
             }
+
+            //数据来源：PC端
+            entity.DataSource = DataSourceType.PC;
 
             _context.Install.Add(entity);
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
@@ -403,6 +435,9 @@ namespace JC.Core.Services.AppServices.Install
 
                                 IDList.Add(entity_parts.Id);
 
+                                //数据来源：PC端
+                                entity_parts.DataSource = DataSourceType.PC;
+
                                 _context.parts.Add(entity_parts);
                             }
                         }
@@ -469,6 +504,9 @@ namespace JC.Core.Services.AppServices.Install
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：PC端
+                            entity_parts.DataSource = DataSourceType.PC;
+
                             _context.parts.Add(entity_parts);
                         }
 
@@ -533,6 +571,9 @@ namespace JC.Core.Services.AppServices.Install
 
                                 IDList.Add(entity_parts.Id);
 
+                                //数据来源：PC端
+                                entity_parts.DataSource = DataSourceType.PC;
+
                                 _context.parts.Add(entity_parts);
 
                             }
@@ -561,6 +602,10 @@ namespace JC.Core.Services.AppServices.Install
                             };
                             var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                             entity_parts.Init();
+
+                            //数据来源：PC端
+                            entity_parts.DataSource = DataSourceType.PC;
+
                             _context.parts.Add(entity_parts);
 
                             //存到主表
@@ -639,6 +684,9 @@ namespace JC.Core.Services.AppServices.Install
 
                                 IDList.Add(entity_parts.Id);
 
+                                //数据来源：PC端
+                                entity_parts.DataSource = DataSourceType.PC;
+
                                 _context.parts.Add(entity_parts);
                             }
                         }
@@ -704,6 +752,9 @@ namespace JC.Core.Services.AppServices.Install
                             entity_parts.Init();
 
                             IDList.Add(entity_parts.Id);
+
+                            //数据来源：PC端
+                            entity_parts.DataSource = DataSourceType.PC;
 
                             _context.parts.Add(entity_parts);
                         }
@@ -773,6 +824,9 @@ namespace JC.Core.Services.AppServices.Install
 
                                 IDList.Add(entity_parts.Id);
 
+                                //数据来源：PC端
+                                entity_parts.DataSource = DataSourceType.PC;
+
                                 _context.parts.Add(entity_parts);
                             }
 
@@ -801,6 +855,10 @@ namespace JC.Core.Services.AppServices.Install
                             };
                             var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                             entity_parts.Init();
+
+                            //数据来源：PC端
+                            entity_parts.DataSource = DataSourceType.PC;
+
                             _context.parts.Add(entity_parts);
 
                             //存到主表
@@ -878,6 +936,9 @@ namespace JC.Core.Services.AppServices.Install
 
                                 IDList.Add(entity_parts.Id);
 
+                                //数据来源：PC端
+                                entity_parts.DataSource = DataSourceType.PC;
+
                                 _context.parts.Add(entity_parts);
                             }
                         }
@@ -944,6 +1005,9 @@ namespace JC.Core.Services.AppServices.Install
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：PC端
+                            entity_parts.DataSource = DataSourceType.PC;
+
                             _context.parts.Add(entity_parts);
                         }
 
@@ -1008,6 +1072,9 @@ namespace JC.Core.Services.AppServices.Install
 
                                 IDList.Add(entity_parts.Id);
 
+                                //数据来源：PC端
+                                entity_parts.DataSource = DataSourceType.PC;
+
                                 _context.parts.Add(entity_parts);
                             }
 
@@ -1037,6 +1104,10 @@ namespace JC.Core.Services.AppServices.Install
                             };
                             var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                             entity_parts.Init();
+
+                            //数据来源：PC端
+                            entity_parts.DataSource = DataSourceType.PC;
+
                             _context.parts.Add(entity_parts);
 
                             //存到主表
@@ -1114,6 +1185,9 @@ namespace JC.Core.Services.AppServices.Install
 
                                 IDList.Add(entity_parts.Id);
 
+                                //数据来源：PC端
+                                entity_parts.DataSource = DataSourceType.PC;
+
                                 _context.parts.Add(entity_parts);
                             }
                         }
@@ -1180,6 +1254,9 @@ namespace JC.Core.Services.AppServices.Install
 
                             IDList.Add(entity_parts.Id);
 
+                            //数据来源：PC端
+                            entity_parts.DataSource = DataSourceType.PC;
+
                             _context.parts.Add(entity_parts);
                         }
 
@@ -1244,6 +1321,9 @@ namespace JC.Core.Services.AppServices.Install
 
                                 IDList.Add(entity_parts.Id);
 
+                                //数据来源：PC端
+                                entity_parts.DataSource = DataSourceType.PC;
+
                                 _context.parts.Add(entity_parts);
                             }
 
@@ -1273,6 +1353,9 @@ namespace JC.Core.Services.AppServices.Install
                             };
                             var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                             entity_parts.Init();
+
+                            //数据来源：PC端
+                            entity_parts.DataSource = DataSourceType.PC;
 
                             _context.parts.Add(entity_parts);
 
@@ -1646,6 +1729,10 @@ namespace JC.Core.Services.AppServices.Install
             };
 
             var basicInformation = _mapper.Map<BasicInformationAddDto, BasicInformationEntity>(basicInformationAddDto);
+
+            //数据来源：PC端
+            basicInformation.DataSource = DataSourceType.PC;
+
             _context.BasicInformation.Add(basicInformation);
             if (basicInformation.IsOnAccount)
             {

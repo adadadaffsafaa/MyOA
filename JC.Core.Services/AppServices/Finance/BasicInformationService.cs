@@ -21,6 +21,7 @@ using log4net;
 using JC.Core.Infrastructure.Utilities;
 using System.Text.RegularExpressions;
 using JC.Core.Data.Entity.Finance;
+using JC.Core.Infrastructure.Enums;
 
 namespace JC.Core.Services.AppServices
 {
@@ -56,6 +57,10 @@ namespace JC.Core.Services.AppServices
             using (var transaction = _context.Database.BeginTransaction())
             {
                 var entity = _mapper.Map<BasicInformationAddDto, BasicInformationEntity>(basicinformation);
+
+                //数据来源：PC端
+                entity.DataSource = DataSourceType.PC;
+
                 _context.BasicInformation.Add(entity);
                 id = entity.Id;
                 if (!string.IsNullOrEmpty(id) && entity.IsOnAccount)
@@ -114,7 +119,8 @@ namespace JC.Core.Services.AppServices
                 entity.InstallationMode = dto.InstallationMode;
                 entity.SecondCarNum = dto.SecondCarNum;
                 entity.SelfMadeNumber = dto.SelfMadeNumber;
-                entity.CostomerUnit = dto.CostomerUnit;
+                //去掉客户名称中的空格、回车、tab以及空行
+                entity.CostomerUnit = dto.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
                 entity.CostomerType = dto.CostomerType;
                 entity.SimID = dto.SimID;
                 entity.TerminalID = dto.TerminalID;
@@ -2212,9 +2218,13 @@ namespace JC.Core.Services.AppServices
                                 sptBasicInformation.Creator = username;
                                 sptBasicInformation.CheckStatus = "未审核";
                                 sptBasicInformation.Init();
-
+                                
                                 //去掉客户名称中的空格、回车、tab以及空行
                                 sptBasicInformation.CostomerUnit = sptBasicInformation.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
+
+                                //数据来源：PC端
+                                sptBasicInformation.DataSource = DataSourceType.PC;
+
                                 await _context.BasicInformation.AddAsync(sptBasicInformation);
 
                                 //sptGPSInfo.CarInfoID = spt.Id;

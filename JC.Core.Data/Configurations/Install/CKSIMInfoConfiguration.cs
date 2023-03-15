@@ -21,6 +21,7 @@ namespace JC.Core.Data.Configurations.XJData
             builder.Property(e => e.Creator);
             builder.Property(e => e.Updater);
             builder.Property(e => e.UpdateTime);
+            builder.Property(e => e.DataSource);
 
             //实体中继承baseEntity的字段
             //builder.HasOne(e => e.install).WithMany(e => e.CKSIMInfo).HasForeignKey(e => e.InstallID);//一对多

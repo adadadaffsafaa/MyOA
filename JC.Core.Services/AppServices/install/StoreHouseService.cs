@@ -17,6 +17,7 @@ using JC.Core.Data.Entity.XJData;
 using JC.Core.Models;
 using JC.Core.Models.parts;
 using JC.Core.Data.Entity.Install;
+using JC.Core.Infrastructure.Enums;
 
 namespace JC.Core.Services.AppServices.Install
 {
@@ -86,6 +87,10 @@ namespace JC.Core.Services.AppServices.Install
                         //var x = _partsService.AddAsync(Dto);
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：PC端
+                        entity_parts.DataSource = DataSourceType.PC;
+
                         _context.parts.Add(entity_parts);
                     }
                 }
@@ -102,6 +107,10 @@ namespace JC.Core.Services.AppServices.Install
                     
                     var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                     entity_parts.Init();
+
+                    //数据来源：PC端
+                    entity_parts.DataSource = DataSourceType.PC;
+
                     _context.parts.Add(entity_parts);
                 }
             }
@@ -128,6 +137,10 @@ namespace JC.Core.Services.AppServices.Install
                         //var x = _partsService.AddAsync(Dto);
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：PC端
+                        entity_parts.DataSource = DataSourceType.PC;
+
                         _context.parts.Add(entity_parts);
                     }
                 }
@@ -144,6 +157,10 @@ namespace JC.Core.Services.AppServices.Install
                     //var x = _partsService.AddAsync(Dto);
                     var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                     entity_parts.Init();
+
+                    //数据来源：PC端
+                    entity_parts.DataSource = DataSourceType.PC;
+
                     _context.parts.Add(entity_parts);
                 }
             }
@@ -168,6 +185,10 @@ namespace JC.Core.Services.AppServices.Install
                         //var x = _partsService.AddAsync(Dto);
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：PC端
+                        entity_parts.DataSource = DataSourceType.PC;
+
                         _context.parts.Add(entity_parts);
                     }
                 }
@@ -183,6 +204,10 @@ namespace JC.Core.Services.AppServices.Install
                     //var x = _partsService.AddAsync(Dto);
                     var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                     entity_parts.Init();
+
+                    //数据来源：PC端
+                    entity_parts.DataSource = DataSourceType.PC;
+
                     _context.parts.Add(entity_parts);
                 }
             }
@@ -207,6 +232,10 @@ namespace JC.Core.Services.AppServices.Install
                         //var x = _partsService.AddAsync(Dto);
                         var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                         entity_parts.Init();
+
+                        //数据来源：PC端
+                        entity_parts.DataSource = DataSourceType.PC;
+
                         _context.parts.Add(entity_parts);
                     }
                 }
@@ -222,11 +251,18 @@ namespace JC.Core.Services.AppServices.Install
                     //var x = _partsService.AddAsync(Dto);
                     var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                     entity_parts.Init();
+
+                    //数据来源：PC端
+                    entity_parts.DataSource = DataSourceType.PC;
+
                     _context.parts.Add(entity_parts);
                 }
             }
 
             #endregion
+
+            //数据来源：PC端
+            entity.DataSource = DataSourceType.PC;
 
             _context.Install.Add(entity);
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
