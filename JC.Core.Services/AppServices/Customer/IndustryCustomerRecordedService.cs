@@ -2,6 +2,7 @@
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Customer;
 using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Customer;
@@ -51,14 +52,14 @@ namespace JC.Core.Services.AppServices.Customer
             if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
             {
                 //查询行业客户信息数据
-                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => item.DataSource == "PC端" && !item.IsDeleted && item.EntryAuditState!="已审核");
+                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => item.DataSource == DataSourceType.PC && !item.IsDeleted && item.EntryAuditState!="已审核");
 
             }
             //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
             else
             {
                 //查询行业客户信息数据
-                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => item.DataSource == "PC端" && !item.IsDeleted && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.EntryAuditState != "已审核");
+                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => item.DataSource == DataSourceType.PC && !item.IsDeleted && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.EntryAuditState != "已审核");
             }
 
             //对行业客户信息数据进行过滤
@@ -139,7 +140,7 @@ namespace JC.Core.Services.AppServices.Customer
         {
             //查询行业客户信息表里面对应母表传过来的Id的客户名称
             var queryCostomerUnit = (from s in _context.IndustryCustomerMessage
-                                     where s.Id == id && !s.IsDeleted && s.DataSource == "PC端"
+                                     where s.Id == id && !s.IsDeleted && s.DataSource == DataSourceType.PC
                                      select new { 
                                          s.CostomerUnit,
                                          s.FeeType,
@@ -149,7 +150,7 @@ namespace JC.Core.Services.AppServices.Customer
                                      }).ToList();
 
             var queryCarCount = from b in _context.IndustryCustomerMessage
-                                where b.IndustryCustomerAccountId == queryCostomerUnit.Select(x=>x.IndustryCustomerAccountId).FirstOrDefault() && b.DataSource == "PC端"
+                                where b.IndustryCustomerAccountId == queryCostomerUnit.Select(x=>x.IndustryCustomerAccountId).FirstOrDefault() && b.DataSource == DataSourceType.PC
                                 group b by new { b.IndustryCustomerAccountId } into grp
                                 select new
                                 {
@@ -179,7 +180,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public List<IndustryCustomerMessageDto> GetPaymentFiledList(string industryCustomerAccountId)
         {
-            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted  && x.DataSource == "PC端" && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) );
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted  && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) );
 
             var queryList = queryIndustryCustomerMessage.Select(x => new IndustryCustomerMessageDto
             {
@@ -217,7 +218,7 @@ namespace JC.Core.Services.AppServices.Customer
             
             //根据入账id查询客户车辆的信息
             var queryIndustryCustomerMessage = (from s in _context.IndustryCustomerMessage
-                                     where s.IndustryCustomerAccountId == queryIndustryCustomerAccountId && !s.IsDeleted && s.DataSource == "PC端"
+                                     where s.IndustryCustomerAccountId == queryIndustryCustomerAccountId && !s.IsDeleted && s.DataSource == DataSourceType.PC
                                                 select new
                                      {
                                          s.CostomerUnit,
@@ -286,7 +287,7 @@ namespace JC.Core.Services.AppServices.Customer
 
             //根据入账id查询客户车辆的信息
             var queryIndustryCustomerMessage = (from s in _context.IndustryCustomerMessage
-                                                where s.IndustryCustomerAccountId == IndustryCustomerAccountId && !s.IsDeleted && s.DataSource == "PC端"
+                                                where s.IndustryCustomerAccountId == IndustryCustomerAccountId && !s.IsDeleted && s.DataSource == DataSourceType.PC
                                                 select new
                                                 {
                                                     s.IndustryCustomerAccountId,
@@ -352,7 +353,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public List<IndustryCustomerMessageDto> FindFiledCar(IndustryCustomerMessageEditFilters filters)
         {
-            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == "PC端" && x.IndustryCustomerAccountId.Equals(filters.IndustryCustomerAccountId) );
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId.Equals(filters.IndustryCustomerAccountId) );
             var querySum = from i in queryIndustryCustomerMessage
                            group i by new { i.IndustryCustomerAccountId } into grp
                            select new
@@ -486,7 +487,7 @@ namespace JC.Core.Services.AppServices.Customer
             }
             using (var transaction = _context.Database.BeginTransaction())
             {
-                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == "PC端" && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) ).ToList();
+                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) ).ToList();
                 foreach (var ent in queryIndustryCustomerMessage)
                 {
                     if (idArray.Contains(ent.Id)) { 
@@ -559,7 +560,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public async Task<IndustryCustomerRecordedEditFiledDto> FindReviseCar(IndustryCustomerMessageEditFilters filters)
         {
-            var industryCustomerMessage = await _context.IndustryCustomerMessage.FirstOrDefaultAsync(x => !x.IsDeleted && x.DataSource == "PC端" && x.Id == filters.Id);
+            var industryCustomerMessage = await _context.IndustryCustomerMessage.FirstOrDefaultAsync(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.Id == filters.Id);
 
             IndustryCustomerRecordedEditFiledDto icmed = new()
             {
@@ -590,7 +591,7 @@ namespace JC.Core.Services.AppServices.Customer
             bool flag = false;
             try
             {
-                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == "PC端" && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId));
+                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId));
 
                 if (customerArray != null)
                 {
@@ -713,7 +714,7 @@ namespace JC.Core.Services.AppServices.Customer
                 var isBool = (filters.EntryMoney + filters.ReceivedMoney) == filters.ReceivablesMoney;
                 if (isBool)
                 {
-                    var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == "PC端" && x.IndustryCustomerAccountId.Equals(filters.IndustryCustomerAccountId) ).ToList();
+                    var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId.Equals(filters.IndustryCustomerAccountId) ).ToList();
                     foreach (var ent in queryIndustryCustomerMessage)
                     {
                         ent.CostomerUnit = filters.CostomerUnit;
@@ -749,7 +750,7 @@ namespace JC.Core.Services.AppServices.Customer
             var updateTime = DateTime.Now;
             var IndustryCustomerAccountId = _context.IndustryCustomerMessage.FirstOrDefault(x => id == x.Id).IndustryCustomerAccountId;
 
-            var entity = _context.IndustryCustomerMessage.Where(item => !item.IsDeleted && item.DataSource == "PC端" && IndustryCustomerAccountId == item.IndustryCustomerAccountId  ).ToList();
+            var entity = _context.IndustryCustomerMessage.Where(item => !item.IsDeleted && item.DataSource == DataSourceType.PC && IndustryCustomerAccountId == item.IndustryCustomerAccountId  ).ToList();
             foreach (var a in entity)
             {
                 a.IsDeleted = true;
@@ -785,7 +786,7 @@ namespace JC.Core.Services.AppServices.Customer
 
             using (var transaction = _context.Database.BeginTransaction())
             {
-                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x =>!x.IsDeleted && x.DataSource == "PC端" && x.IndustryCustomerAccountId.Equals(queryIndustryCustomerAccountId) ).ToList();
+                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x =>!x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId.Equals(queryIndustryCustomerAccountId) ).ToList();
                 var queryIndustryRecordedDetails = _context.IndustryRecordedDetails.Where(x =>!x.IsDeleted  && x.IndustryCustomerAccountId.Equals(queryIndustryCustomerAccountId) ).ToList();
                 var updateTime = DateTime.Now;
                 //修改数据库数据状态

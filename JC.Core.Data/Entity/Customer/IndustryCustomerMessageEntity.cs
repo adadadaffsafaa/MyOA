@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JC.Core.Infrastructure.Enums;
+using System;
 using System.ComponentModel;
 
 namespace JC.Core.Data.Entity.Customer
@@ -223,7 +224,7 @@ namespace JC.Core.Data.Entity.Customer
         /// 数据来源
         /// </summary>
         [Description("数据来源")]
-        public string DataSource { get; set; }
+        public DataSourceType DataSource { get; set; }
 
         /// <summary>
         /// 是否开票

@@ -2,6 +2,7 @@
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Customer;
 using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Enums;
 using JC.Core.Interfaces.Api.Rrcorded;
 using JC.Core.Models.AppDto;
 using JC.Core.Models.Customer;
@@ -74,7 +75,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         {
             List<AddRecordedDto> addRecordedDtoList = new();
 
-            var queryIndustryCustomerMessageList =await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == "钉钉" && x.CostomerUnit == customerUnit && x.IndustryCustomerAccountId == industryCustomerAccountId).ToListAsync();
+            var queryIndustryCustomerMessageList =await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.DingTalk && x.CostomerUnit == customerUnit && x.IndustryCustomerAccountId == industryCustomerAccountId).ToListAsync();
 
             foreach (var item in queryIndustryCustomerMessageList)
             {
@@ -96,7 +97,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         public async Task<AddRecordedDto> GetOldCustomerUnitRecordedMessageAsync(string customerUnit, string industryCustomerAccountId)
         {
 
-            var queryIndustryCustomerMessage =(await  _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == "钉钉" && x.CostomerUnit == customerUnit && x.IndustryCustomerAccountId == industryCustomerAccountId).ToListAsync()).FirstOrDefault();
+            var queryIndustryCustomerMessage =(await  _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.DingTalk && x.CostomerUnit == customerUnit && x.IndustryCustomerAccountId == industryCustomerAccountId).ToListAsync()).FirstOrDefault();
 
             AddRecordedDto addRecordedDto = new();
             addRecordedDto.EntryDateStr = queryIndustryCustomerMessage.EntryTime.Value.ToString("yyyy-MM-dd");
@@ -220,7 +221,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 industryCustomerMessageEntity.DetailAuditState = "金额未审核";
                 industryCustomerMessageEntity.EntryAuditState = "已入账,未审核";
                 industryCustomerMessageEntity.IndustryCustomerAccountId = industryCustomerAccountId;
-                industryCustomerMessageEntity.DataSource = "钉钉";
+                industryCustomerMessageEntity.DataSource = DataSourceType.DingTalk;
                 industryCustomerMessageEntity.IsNotInvoice = apiFilters.IsNotInvoice == "是";
                 industryCustomerMessageEntity.BasicinformationId = queryBasicInformation.Id;
                 industryCustomerMessageEntity.BelongingBusiness = queryBasicInformation.BelongingBusiness;
@@ -381,7 +382,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         /// <returns></returns>
         public async Task<bool> CancelRecorded(string userId, string costomerUnit, string industryCustomerAccountId)
         {
-            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == "钉钉" && x.CostomerUnit == costomerUnit && x.IndustryCustomerAccountId == industryCustomerAccountId).ToListAsync();
+            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.DingTalk && x.CostomerUnit == costomerUnit && x.IndustryCustomerAccountId == industryCustomerAccountId).ToListAsync();
             
             var queryUsers = await _context.Users.Where(x => !x.IsDeleted && x.Id == userId).FirstOrDefaultAsync();
             
@@ -421,7 +422,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
 
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                industryCustomerMessageEntityList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == "钉钉" && belongingBusinessIdArray.Contains(x.EntryBusinessId)).ToListAsync();
+                industryCustomerMessageEntityList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.DingTalk && belongingBusinessIdArray.Contains(x.EntryBusinessId)).ToListAsync();
                 if (!string.IsNullOrEmpty(searchValue))
                 {
                     industryCustomerMessageEntityList = industryCustomerMessageEntityList.Where(x => x.CostomerUnit.Contains(searchValue) || x.EntryAuditState.Contains(searchValue)).ToList();

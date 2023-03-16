@@ -1,4 +1,5 @@
 ﻿using JC.Core.Data.Entity.Customer;
+using JC.Core.Infrastructure.Enums;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.Customer;
 using JC.Core.Models.Customer;
@@ -141,7 +142,7 @@ namespace JC.Core.Web.Controllers.Customer
                 item.BasicinformationId = item.Id;
                 item.Id = Guid.NewGuid().ToString("N");
                 item.EntryAuditState = "未入账";
-                item.DataSource = "PC端";
+                item.DataSource = DataSourceType.PC;
                 item.IndustryCustomerAccountId = industryCustomerAccountId;
             }
             var result = await _industryCustomerMessageService.StorageCustomerArray(customerArray).ConfigureAwait(false);
