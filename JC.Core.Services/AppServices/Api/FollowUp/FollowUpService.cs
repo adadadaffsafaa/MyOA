@@ -392,7 +392,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
                     if (queryCustomerFollowRecord != null && item.NextFollowRemindTerm > 0)
                     {
-                        if (queryCustomerFollowRecord.NextFollowUpDate > DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate.Value.AddDays(-item.NextFollowRemindTerm) < DateTime.Now)
+                        if (queryCustomerFollowRecord.NextFollowUpDate >= DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate.Value.AddDays(-item.NextFollowRemindTerm) <= DateTime.Now)
                         {
                             customerArchivesList.Add(item);
                         }
@@ -533,7 +533,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
                     if (queryCustomerFollowRecord != null && item.NextFollowRemindTerm > 0)
                     {
-                        if (queryCustomerFollowRecord.NextFollowUpDate > DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate.Value.AddDays(-item.NextFollowRemindTerm) < DateTime.Now)
+                        if (queryCustomerFollowRecord.NextFollowUpDate >= DateTime.Now && queryCustomerFollowRecord.NextFollowUpDate.Value.AddDays(-item.NextFollowRemindTerm) <= DateTime.Now)
                         {
                             customerArchivesList.Add(item);
                         }

@@ -296,7 +296,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 decimal remainderMoney = 0.00M;
 
                 //当车辆数跟入账金额不相等时才重新计算费用
-                if (entryMoney != queryIndustryCustomerMessageList.FirstOrDefault().EntryMoney && carSum != queryIndustryCustomerMessageList.Count())
+                if (entryMoney != queryIndustryCustomerMessageList.FirstOrDefault().EntryMoney || carSum != queryIndustryCustomerMessageList.Count())
                 {
 
                     if (apiFilters.FeeType == "安装费")
