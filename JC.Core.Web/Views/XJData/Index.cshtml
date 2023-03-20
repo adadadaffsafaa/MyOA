@@ -54,6 +54,26 @@
     .layui-form-checked i, .layui-form-checked:hover i {
         height: 30px;
     }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
 </style>
 <div class="clear"></div>
 <div class="wrapper-content">
@@ -64,14 +84,14 @@
             <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
             <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot1()"><i class="fa fa-upload"></i> 导出</button>
             @*<button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
-            <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
-        </button>*@
-            
-               
-                    <input type="radio" checked="checked" id="OderByCD" name="OderBy" title="车队巡检模式">
-                    <input type="radio" id="OderByZH" name="OderBy" title="账号巡检模式">
-               
-           
+                <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
+            </button>*@
+
+
+            <input type="radio" checked="checked" id="OderByCD" name="OderBy" title="车队巡检模式">
+            <input type="radio" id="OderByZH" name="OderBy" title="账号巡检模式">
+
+
         </div>
 
         <div id="SelectDiv" style="display: none;">
@@ -117,9 +137,9 @@
                     </td>
 
                     @*<td align="right"> 巡检区域：</td>
-                <td>
-                    <select id="xJAreaName" style="width:150px" name="xJAreaName" class="form-control" placeholder=""></select>
-                </td>*@
+                    <td>
+                        <select id="xJAreaName" style="width:150px" name="xJAreaName" class="form-control" placeholder=""></select>
+                    </td>*@
 
                     <td align="right"> 是否超期：</td>
                     <td>
@@ -135,7 +155,7 @@
                     </td>
                 </tr>
             </table>
-        </div>        
+        </div>
         <div class="ThreeUpdate">
             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;本次巡检时间：<font id="bcxjsj" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;总车辆数：<font id="SumNum" style="color:#f00;">59</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;正常车辆数：<font id="NormalNum" style="color:#f00;">57</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;异常车辆数：<font id="AbnormalNum" style="color:#f00;">2</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;异常未处理：<font id="ProcessNum" style="color:#f00;">2</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;需要维护：<font id="NeedMaintainNum" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;未安排维护：<font id="NoMaintinaNum" style="color:#f00;"></font>
         </div>
@@ -147,6 +167,9 @@
             @*列表按账号进行显示*@
             <table id="table_list_one" style="text-align:center"></table>
             <div id="pager_list_one"></div>
+        </div>
+        <div id="loading" style="display:none">
+            <img src="~/img/loading.gif">
         </div>
     </div>
 </div>
@@ -438,27 +461,41 @@
          //查看
         function selectModel(ID) {
             if (ID != null) {
-                //获得车队下所有车辆
+                $('#loading').show();
+                layer.msg("数据正在获取中...");
+                //执行列表前先更新车队下的车辆为最新数据
                 $.ajax({
-                    url: "/XJData/GetMotorCadeName?id=" + ID,    //请求的url地址
+                    url: "/XJData/Update_Motorcader_Car?id=" + ID,    //请求的url地址
                     dataType: "json",   //返回格式为json
-                    async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                    async: true,//请求是否异步，默认为异步，这也是ajax重要特性  改成false 加载慢，但数据会是最新的
                     //data: { "id": "value" },    //参数值
-                    type: "GET",   //请求方式
+                    type: "Post",   //请求方式
                     success: function (req) {
                         //请求成功时处理
-                        console.log("返回的数据：" + req);
-
-                        parent.layer.open({
-                            title: req + "【所有车辆】数据",
-                            offset: 'auto',
-                            skin: 'demo-class',
-                            type: 2,
-                            content: ['/CarAbnormal/Index?id=' + ID],
-                            area: ['90%', '95%'],
-                            end: function () {
-                                jQuery("#table_list").trigger("reloadGrid");
-                            }
+                        console.log("是否成功：" + req);
+                        $('#loading').hide();
+                        //获得车队下所有车辆
+                        $.ajax({
+                            url: "/XJData/GetMotorCadeName?id=" + ID,    //请求的url地址
+                            dataType: "json",   //返回格式为json
+                            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                            //data: { "id": "value" },    //参数值
+                            type: "GET",   //请求方式
+                            success: function (req) {
+                                //请求成功时处理
+                                console.log("返回的数据：" + req);
+                                parent.layer.open({
+                                    title: req + "【所有车辆】数据",
+                                    offset: 'auto',
+                                    skin: 'demo-class',
+                                    type: 2,
+                                    content: ['/CarAbnormal/Index?id=' + ID],
+                                    area: ['90%', '95%'],
+                                    end: function () {
+                                        jQuery("#table_list").trigger("reloadGrid");
+                                    }
+                                });
+                            },
                         });
                     },
                 });
@@ -470,30 +507,47 @@
         //Grid2查看：查看账号下所有车辆
         function selectModel_GroupBy(ID) {
             if (ID != null) {
-                //获得账号下所有车俩
+                $('#loading').show();
+                layer.msg("数据正在获取中...");
+                //执行列表前先更新巡检用户下的所有车辆为最新数据
                 $.ajax({
-                    url: "/XJData/GetCostomerName_GroupBy?id=" + ID,    //请求的url地址
+                    url: "/XJData/Update_XJUser_Car?id=" + ID,    //请求的url地址
                     dataType: "json",   //返回格式为json
-                    async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                    async: true,//请求是否异步，默认为异步，这也是ajax重要特性  改成false 加载慢，但数据会是最新的
                     //data: { "id": "value" },    //参数值
-                    type: "GET",   //请求方式
+                    type: "Post",   //请求方式
                     success: function (req) {
                         //请求成功时处理
-                        console.log("返回的数据：" + req);
+                        console.log("是否成功：" + req);
+                        $('#loading').hide();
 
-                        parent.layer.open({
-                            title: req + "【所有车辆】",
-                            offset: 'auto',
-                            skin: 'demo-class',
-                            type: 2,
-                            content: ['/XJData/Index_XJDataGroupBy?id=' + ID],
-                            area: ['90%', '95%'],
-                            end: function () {
-                                jQuery("#table_list").trigger("reloadGrid");
-                            }
+                        //获得账号下所有车俩
+                        $.ajax({
+                            url: "/XJData/GetCostomerName_GroupBy?id=" + ID,    //请求的url地址
+                            dataType: "json",   //返回格式为json
+                            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                            //data: { "id": "value" },    //参数值
+                            type: "GET",   //请求方式
+                            success: function (req) {
+                                //请求成功时处理
+                                console.log("返回的数据：" + req);
+
+                                parent.layer.open({
+                                    title: req + "【所有车辆】",
+                                    offset: 'auto',
+                                    skin: 'demo-class',
+                                    type: 2,
+                                    content: ['/XJData/Index_XJDataGroupBy?id=' + ID],
+                                    area: ['90%', '95%'],
+                                    end: function () {
+                                        jQuery("#table_list").trigger("reloadGrid");
+                                    }
+                                });
+                            },
                         });
                     },
                 });
+                
             } else {
                 alert("请选择查看的数据！");
             }
@@ -502,61 +556,88 @@
         //查看车队下的异常车辆表1
         $('.jqGrid_wrapper').on('click', '*[aria-describedby=table_list_abnormalNum] .error', function () {
             var id = $(this).parents('.jqgrow').attr('id');
-                $.ajax({
-                    url: "/XJData/GetMotorCadeName?id=" + id,    //请求的url地址
-                    dataType: "json",   //返回格式为json
-                    async: true,//请求是否异步，默认为异步，这也是ajax重要特性
-                    //data: { "id": "value" },    //参数值
-                    type: "GET",   //请求方式
-                    success: function (req) {
-                        //请求成功时处理
-                        console.log("返回的异常车队：" + req);
-
-                        //获得车队中异常车辆
-                        parent.layer.open({
-                            title: req +"【异常车辆】数据",
-                            offset: 'auto',
-                            skin: 'demo-class',
-                            type: 2,
-                            content: ['/CarAbnormal/SelectCarAbnormal?id=' + id],
-                            area: ['90%', '95%'],
-                            end: function () {
-                                jQuery("#table_list").trigger("reloadGrid");
-                            }
-                        });
-                    },
-                });
-
+            $('#loading').show();
+            layer.msg("数据正在获取中...");
+            //执行列表前先更新车队下的车辆为最新数据
+            $.ajax({
+                url: "/XJData/Update_Motorcader_Car?id=" + id,    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                //data: { "id": "value" },    //参数值
+                type: "Post",   //请求方式
+                success: function (req) {
+                    //请求成功时处理
+                    console.log("是否成功：" + req);
+                    $('#loading').hide();
+                    $.ajax({
+                        url: "/XJData/GetMotorCadeName?id=" + id,    //请求的url地址
+                        dataType: "json",   //返回格式为json
+                        async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                        //data: { "id": "value" },    //参数值
+                        type: "GET",   //请求方式
+                        success: function (req) {
+                            //请求成功时处理
+                            console.log("返回的异常车队：" + req);
+                            //获得车队中异常车辆
+                            parent.layer.open({
+                                title: req +"【异常车辆】数据",
+                                offset: 'auto',
+                                skin: 'demo-class',
+                                type: 2,
+                                content: ['/CarAbnormal/SelectCarAbnormal?id=' + id],
+                                area: ['90%', '95%'],
+                                end: function () {
+                                    jQuery("#table_list").trigger("reloadGrid");
+                                }
+                            });
+                        },
+                    });
+                },
             });
+        });
 
         //查看车队下的异常车辆表2
         $('.jqGrid_wrapper').on('click', '*[aria-describedby=table_list_one_abnormalNum] .error', function () {
             var id = $(this).parents('.jqgrow').attr('id');
+            $('#loading').show();
+            layer.msg("数据正在获取中...");
+            //执行列表前先更新车队下的车辆为最新数据
             $.ajax({
-                url: "/XJData/GetMotorCadeName?id=" + id,    //请求的url地址
+                url: "/XJData/Update_Motorcader_Car?id=" + id,    //请求的url地址
                 dataType: "json",   //返回格式为json
                 async: true,//请求是否异步，默认为异步，这也是ajax重要特性
                 //data: { "id": "value" },    //参数值
-                type: "GET",   //请求方式
+                type: "Post",   //请求方式
                 success: function (req) {
                     //请求成功时处理
-                    console.log("返回的异常车队：" + req);
+                    console.log("是否成功：" + req);
+                    $('#loading').hide();
+                    $.ajax({
+                        url: "/XJData/GetMotorCadeName?id=" + id,    //请求的url地址
+                        dataType: "json",   //返回格式为json
+                        async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                        //data: { "id": "value" },    //参数值
+                        type: "GET",   //请求方式
+                        success: function (req) {
+                            //请求成功时处理
+                            console.log("返回的异常车队：" + req);
 
-                    //获得车队中异常车辆
-                    parent.layer.open({
-                        title: req + "【异常车辆】数据",
-                        offset: 'auto',
-                        skin: 'demo-class',
-                        type: 2,
-                        content: ['/CarAbnormal/SelectCarAbnormal?id=' + id],
-                        area: ['90%', '95%'],
-                        end: function () {
-                            jQuery("#table_list_one").trigger("reloadGrid");
-                        }
+                            //获得车队中异常车辆
+                            parent.layer.open({
+                                title: req + "【异常车辆】数据",
+                                offset: 'auto',
+                                skin: 'demo-class',
+                                type: 2,
+                                content: ['/CarAbnormal/SelectCarAbnormal?id=' + id],
+                                area: ['90%', '95%'],
+                                end: function () {
+                                    jQuery("#table_list_one").trigger("reloadGrid");
+                                }
+                            });
+                        },
                     });
                 },
             });
-
         });
 
 

@@ -32,6 +32,25 @@
     .ui-helper-hidden-accessible {
         display: none
     }
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
 </style>
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
@@ -39,7 +58,7 @@
             <div class="tool-div">
                 <div class="tool-div">
                     <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
-                    <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+                    <button class="btn btn-info" type="button" onClick="refresh()"><img src="~/images/icon_sx.png">刷新</button>
                     <button type="button" class="btn btn-info " onclick="AllProcess()"><i class="fa fa-paste"></i> 批量处理</button>
                     <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
                     <button id="normalRegister" type="button" class="btn btn-info" onclick="Register()"><i class="fa fa-pencil-square"></i> 无异常登记</button>
@@ -72,13 +91,13 @@
                             </td>
 
                             @*<td align="right"> 是否处理：</td>
-                                <td>
-                                    <select id="processFlg" style="width:150px" name="processFlg" class="form-control" placeholder="">
-                                        <option value="" selected="selected"></option>
-                                        <option value="未处理">未处理</option>
-                                        <option value="已处理">已处理</option>
-                                    </select>
-                                </td>*@
+                        <td>
+                            <select id="processFlg" style="width:150px" name="processFlg" class="form-control" placeholder="">
+                                <option value="" selected="selected"></option>
+                                <option value="未处理">未处理</option>
+                                <option value="已处理">已处理</option>
+                            </select>
+                        </td>*@
                             <td><button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button></td>
                         </tr>
                     </table>
@@ -94,7 +113,7 @@
                 账号：<font id="loginName" style="color:#f00;">asd</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                 客户：<font id="CostomerName" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                 @*车队：<font id="MotorCadeName" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                联系人：<font id="Contacts" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*@
+            联系人：<font id="Contacts" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*@
                 老板：<font id="BossTel" style="color:#f00;"></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                 @*业务：<font id="Business" style="color:#f00;"></font>*@
             </div>
@@ -103,6 +122,9 @@
             <div class="jqGrid_wrapper">
                 <table id="table_list"></table>
                 <div id="pager_list"></div>
+            </div>
+            <div id="loading" style="display:none">
+                <img src="~/img/loading.gif">
             </div>
         </div>
     </div>
@@ -299,6 +321,26 @@
 
         }
 
+        function refresh() { //刷新
+            $('#loading').show();
+            layer.msg("数据正在获取中...");
+            //刷新页面时先更新车队下的车辆为最新数据
+            var ID = $("#XJDataID").val();
+            $.ajax({
+                url: "/XJData/Update_Motorcader_Car?id=" + ID,    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性  改成false 加载慢，但数据会是最新的
+                //data: { "id": "value" },    //参数值
+                type: "Post",   //请求方式
+                success: function (req) {
+                    //请求成功时处理
+                    console.log("是否成功：" + req);
+                    $('#loading').hide();
+                    document.location.reload();
+                },
+            })
+        }
+
         function searchData() { //搜索
             var json = {
                 keywords: $("#txtSearchKey").val(),
@@ -312,18 +354,6 @@
 
         $(document).ready(function () {
             var ID = $("#XJDataID").val();
-            //每次进入列表时，执行列表前先更新巡检用户下的所有车辆为最新数据
-            $.ajax({
-                url: "/XJData/Update_XJUser_Car?id=" + ID,    //请求的url地址
-                dataType: "json",   //返回格式为json
-                async: true,//请求是否异步，默认为异步，这也是ajax重要特性  改成false 加载慢，但数据会是最新的
-                //data: { "id": "value" },    //参数值
-                type: "Post",   //请求方式
-                success: function (req) {
-                    //请求成功时处理
-                    console.log("是否成功：" + req);
-                },
-            });
             var config = {
                 title: '车辆数据列表',
                 url: '@Url.Action("GetListWithPager_groupByData")/' + ID,
