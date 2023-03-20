@@ -163,7 +163,6 @@
                         success: function (data) {
                             console.log(data);
                             if (data == true) {
-                                debugger
                                 $("#table_list").trigger("reloadGrid");
                             } else {
                                 alert("此数据已审核！");
@@ -189,7 +188,6 @@
                 content: ['/admCar/Add'],
                 area: ['40%', '40%'],
                 end: function () {
-                    debugger
                     $("#table_list").trigger("reloadGrid");
                 }
 
@@ -206,7 +204,6 @@
                     content: ['/admCar/Edit?id=' + ID],
                     area: ['40%', '40%'],
                     end: function () {
-                        debugger
                         $("#table_list").trigger("reloadGrid");
                     }
 

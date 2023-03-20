@@ -396,7 +396,6 @@
                     success: function (data) {
                         console.log("最新车队信息："+data);
                         console.log("车队最新信息" + data.rows.length);
-                        debugger;
                         jQuery("#table_list").jqGrid("clearGridData");
                         i = 1;
                         addRowData();
@@ -406,7 +405,6 @@
                             addRowData();
 
                         }
-                        debugger
                         var rowIds = $("#table_list").getDataIDs();
                         for (var i = 0; i < rowIds.length; i++) {
                             $("#table_list").jqGrid("editRow", rowIds[i]);

@@ -321,7 +321,6 @@
         });
 
         $("#IsMaintain").change(function () {
-            debugger
             var post = "";
             post = $('#IsMaintain').val(); console.log(post)
             if (post == "未安排") {
@@ -464,7 +463,6 @@
             console.log("提交校验");
             var aaa = $("#thisDriverTel").val();
             console.log(aaa);
-            debugger
             if ($("#thisDriverTel").val() == "" || $("#thisDriverTel").val() == null || $("#thisDriverTel").val() == "undefined") {
                 alert("请选择联系电话")
                 return false;

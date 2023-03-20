@@ -223,7 +223,6 @@
                 btn: ['确定', '关闭'],
                 yes: function (index, layero) {
                     //do something
-                    debugger
                     var res = parent.window["layui-layer-iframe" + index].callbackdata();
                     var length = 0;
                     if (res.length > 0) {
@@ -279,7 +278,6 @@
         function GetDataLog(ID, CarNum) {
 
             var rowData = $("#table_list").jqGrid('getRowData', ID);
-            debugger
             //var ids = jQuery("#table_list").jqGrid('getDataIDs');
             CarNum = rowData.costomerName;
             console.log("车牌：" + CarNum);
@@ -340,7 +338,6 @@
                 gridComplete: function () {
                     var ids = jQuery("#table_list").jqGrid('getDataIDs');
                     for (var i = 0; i < ids.length; i++) {
-                        debugger
                         var id = ids[i];
                         console.log("id====="+id);
                         var aaa = id.split("|");

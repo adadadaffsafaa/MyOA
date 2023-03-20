@@ -237,7 +237,6 @@
 
         function onblur_ss() {
             var DepartmentID = $('#DepartmentId').val();
-            debugger
             //请求AJAX查询部门
             $.ajax({
                 url: "/Department/SelectDepartment?DepartmentID=" + DepartmentID,    //请求的url地址

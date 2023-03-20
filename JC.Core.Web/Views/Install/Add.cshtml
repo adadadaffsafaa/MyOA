@@ -1538,7 +1538,6 @@
         //点击添加行事件
         function AddModel() {
                         //往列表中添加行
-                        debugger;
                         var ids = $("#table_list").jqGrid('getDataIDs');
                         console.log("ids==" + ids.length);
 
@@ -1571,7 +1570,6 @@
         //批量导入事件（先加到列表中，提交时列表一起提交）
         $("#btnUp").click(function () {
             layer.msg("批量导入正在处理，请先使用正常添加按钮...");
-            debugger;
             $("#btnUpload1").show();
             $("#btnUpload").hide();
             var height = $(window).height();
@@ -1678,7 +1676,6 @@
 
 
         function mvalue(elem, operation, value) {
-            debugger
             if (operation === 'get')
             {
                 return $(elem).find('input').val() || '';
@@ -1746,7 +1743,6 @@
 
         //列表赋值
         function getJQAllData() {
-            //debugger;
             //拿到grid对象
             var obj = $("#table_list");
             //获取grid表中所有的rowid值
@@ -1772,8 +1768,6 @@
                     newData.CarInfoISComplete = $("#" + rowIds[i] + "_CarInfoISComplete").val();//车辆资料是否齐全
                     newData.ZLSFBQ = $("#" + rowIds[i] + "_ZLSFBQ").val();//货运资料是否齐全
 
-
-                    //debugger;
 
 
                     $("#table_list").jqGrid("setRowData", rowIds[i], newData);

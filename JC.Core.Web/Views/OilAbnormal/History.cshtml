@@ -305,7 +305,6 @@
                     { name: 'motorCadeName', index: 'motorCadeName', width: 150 },
                     {
                         name: 'hndleType', index: 'handleType', width: 70, formatter: function (cellvalue, options, rowObject) {
-                            debugger
                             var temp;
                             if (rowObject["handleType"] == 0) { temp = "未处理"; }
                             if (rowObject["handleType"] == 1) { temp = "等待回复"; }
@@ -325,7 +324,6 @@
                 gridComplete: function () {
                     var ids = jQuery("#table_list").jqGrid('getDataIDs');
                     for (var i = 0; i < ids.length; i++) {
-                        debugger
                         var id = ids[i];
                         console.log("id====="+id);
                         var aaa = id.split("|");

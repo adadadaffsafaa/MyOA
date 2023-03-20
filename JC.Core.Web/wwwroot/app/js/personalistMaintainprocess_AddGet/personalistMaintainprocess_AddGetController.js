@@ -92,7 +92,6 @@ define(["app", "js/personalistMaintainprocess_AddGet/personalistMaintainprocess_
         var ddr = $("#ThisContact").find("option:selected").val();
         var ddt = $("#thisDriverTel").val();
         if (ddr == "") {
-            debugger;
             app.f7.dialog.alert("本次联系人不可为空!");
         } else if (ddt == "") {
             app.f7.dialog.alert("联系人电话不可为空!");

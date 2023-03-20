@@ -212,7 +212,6 @@
                 console.log(data.id);
                 $("#CostomerName").val("");
                 $("#CBL_AccountId").val(data.id);
-                debugger
                 //校验用户
                 //获取用户信息
                 $.ajax({
@@ -220,7 +219,6 @@
                     dataType: "json",
                     async: false,
                     success: function (data) {
-                        debugger
                         console.log(data);
                         console.log(data.rows[0].USER_NICKNAME);
                         $("#CostomerName").val(data.rows[0].USER_NICKNAME);
@@ -601,7 +599,6 @@
             //初始化一个数组arrayData容器，用来存放rowData
             var arrayData = new Array();
             if (rowIds.length > 0) {
-                debugger
                 for (var i = 0; i < rowIds.length; i++) {
 
                     var newData = new Object();

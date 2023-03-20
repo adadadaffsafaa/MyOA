@@ -1108,7 +1108,6 @@ define(["app", "js/InstallDetails/InstallDetailsView", "jquery"], function (app,
                     },
                     success: function (data, status, xhr) {
                         console.log("项目负责人修改成功" + data);
-                        debugger;
                         if (data > 0) {
                             app.f7.dialog.alert("修改成功!");//提示框
 

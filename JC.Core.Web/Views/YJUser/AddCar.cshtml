@@ -230,7 +230,6 @@
                 data: { "val": simid },    //参数值
                 type: "GET",   //请求方式
                 success: function (req) {
-                    debugger
                     var arr = req.split("|");
                     $("#carnum").val(arr[1]);
                     $("#TerminalId").val(arr[0]);
@@ -239,7 +238,6 @@
                     $("#CBLMotorcadeId").val(arr[3]);
                 },
                 error: function () {
-                    debugger
                     alret("当前接口调用失败，请稍后再试");
                 }
             });
@@ -313,7 +311,6 @@
                 data: { "val": carnum },    //参数值
                 type: "GET",   //请求方式
                 success: function (req) {
-                    debugger
                     var arr = req.split("|");
                     $("#simid").val(arr[1]);
                     $("#TerminalId").val(arr[0]);
@@ -322,7 +319,6 @@
                     $("#CBLMotorcadeId").val(arr[3]);
                 },
                 error: function () {
-                    debugger
                     alret("当前接口调用失败，请稍后再试");
                 }
             });

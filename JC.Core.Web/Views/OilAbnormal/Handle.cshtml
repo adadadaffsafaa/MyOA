@@ -242,7 +242,6 @@
         }
 
         $(document).ready(function () {
-            debugger
              // 百度地图API功能
             var map = new BMap.Map("allmap");
             //map.enableScrollWheelZoom(true);
@@ -251,7 +250,6 @@
             var geoc = new BMap.Geocoder();
 
             geoc.getLocation(point, function (rs) {
-                debugger
                 var addComp = rs.addressComponents;
                 address = addComp.province + addComp.city + addComp.district + addComp.street + addComp.streetNumber;
                 console.log(address);
@@ -261,7 +259,6 @@
         });
 
     function checkData() {
-        debugger
         console.log("提交校验");
         var type = $("#HandleTypestring").val();
         if (type != "系统误报")

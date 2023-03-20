@@ -373,7 +373,6 @@ define(["app", "js/InstallStatementDetails/InstallStatementDetailsView", "jquery
                         $("#JFSFWCAZ").append("<option selected='selected' value='未完成'>未完成</option>");
                     }
 
-                    debugger;
                     //客服情况为“技服代收”时，显示是否收款字段(加载)
                     if (JSON.parse(data).customerPayment == "技服代收") {
                         //为技服代收时，显示

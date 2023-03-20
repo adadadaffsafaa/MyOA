@@ -237,7 +237,6 @@
                 data: { "val": simid },    //参数值
                 type: "GET",   //请求方式
                 success: function (req) {
-                    debugger
                     var arr = req.split("|");
                     $("#carnum").val(arr[1]);
                     $("#TerminalId").val(arr[0]);
@@ -257,7 +256,6 @@
                 data: { "val": carnum },    //参数值
                 type: "GET",   //请求方式
                 success: function (req) {
-                    debugger
                     var arr = req.split("|");
                     $("#simid").val(arr[1]);
                     $("#TerminalId").val(arr[0]);

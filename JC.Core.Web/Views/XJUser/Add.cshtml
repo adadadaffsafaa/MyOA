@@ -251,7 +251,6 @@
                                                 //过滤重复车队
                                                 var newArr = RemoveArr(res.value);
                                                 console.log(newArr);
-                                                debugger
                                                 jQuery("#table_list").jqGrid("clearGridData");
                                                 i = 1;
                                                 addRowData();
@@ -562,7 +561,6 @@
 
         //选区域
         function chooseArea(rowid, elemId) {
-            debugger
             parent.layer.open({
                 type: 2,
                 title: '所属区域',
@@ -571,7 +569,6 @@
                 btn: ['确定', '关闭'],
                 yes: function (index, layero) {
                     //do something
-                    debugger
                     var res =parent.window["layui-layer-iframe" + index].callbackdata();
                     //打印返回的值，看是否有我们想返回的值。
                     if (typeof (res) != "undefined") {

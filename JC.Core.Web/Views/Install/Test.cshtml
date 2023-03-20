@@ -148,11 +148,9 @@
         //获得冻结列的行高,获得不冻结列的行高
         //将两者进行比较，如果 不冻结的列高 > 冻结的列，则给冻结列重新赋行高，让其同等高
         function hackHeight(listId) {
-            debugger;
             $('table_list_frozen tr').slice(1).each(function () {
 
                 var rowId = $(this).attr('id');
-                debugger;
                 var frozenTdHeight = parseFloat($('td:first', this).height());
                 var normalHeight = parseFloat($(listId + ' #' + $(this).attr('id')).find('td:first').height());
 

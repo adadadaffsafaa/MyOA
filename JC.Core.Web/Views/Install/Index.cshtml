@@ -562,7 +562,6 @@
                 gridComplete: function () {
                     var ids = jQuery("#table_list").jqGrid('getDataIDs');
                     for (var i = 0; i < ids.length; i++) {
-                        //debugger
                         var id = ids[i];
                         var aaa = id.split("|");
                         var select = "";
@@ -576,7 +575,6 @@
                             //动态显示列头
                             $("#table_list").setGridParam().hideCol("Select");
                         }
-                        //debugger;
                         //var id = $("#table_list").jqGrid('getGridParam', 'selrow');//根据点击行获得点击行的id（id为jsonReader: {id: "id" },）
                         var rowData = $("#table_list").jqGrid("getRowData", id);//根据上面的id获得本行的所有数据
                         var val = rowData["ynConsult"]; //获得制定列的值 （auditStatus 为colModel的name）

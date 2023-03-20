@@ -399,7 +399,6 @@
                             addRowData();
 
                         }
-                        debugger
                         var rowIds = $("#table_list").getDataIDs();
                         for (var i = 0; i < rowIds.length; i++) {
                             $("#table_list").jqGrid("editRow", rowIds[i]);
@@ -440,7 +439,6 @@
         }
 
         function celem(value, options) {
-            debugger
             var rowid = options.rowId;
             var isneedle = $("#isneedle" + rowid).val();
             //alert(isneedle);
@@ -455,7 +453,6 @@
 
         //选油针是否安装
         function zelem(value, options) {
-            debugger
             var rowid = options.rowId;
             var html = '<div><input type="button" style="color:lightseagreen" id="yjcar' + rowid + '" class="input form-control" value="点击选择" onclick=\'chooseneedle("' + rowid + '","' + options.id + '")\' />';
             html += '</div>';
@@ -556,7 +553,6 @@
 
         //油检车辆选择
         function chooseneedle(rowid, elemId) {
-            debugger
             var rowData = $("#table_list").jqGrid('getRowData', rowid);
             var yjloginname = $("#CBLId").val();
             var yjuserid = $("#AddId").val();
@@ -568,7 +564,6 @@
                 btn: ['确定', '关闭'],
                 yes: function (index, layero) {
                     //do something
-                    debugger
                     var res = parent.window["layui-layer-iframe" + index].callbackdata();
                     var length = 0;
                     if (res.length > 0) {

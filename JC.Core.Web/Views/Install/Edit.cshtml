@@ -1067,7 +1067,6 @@
         //------------------------常规配件---------------------------------
         //添加行
         function insert_row() {
-            debugger
             var tables = $('#addDIV');
             var addtr = $("<div class='form-group rep' id='HDiv" + numCGPJ + "' name='HDiv'>" +
                 "<label class='col-sm-2 control-label'>常规配件：</label>" +
@@ -1439,7 +1438,6 @@
                 gridComplete: function () {
                     var ids = jQuery("#table_list").jqGrid('getDataIDs');
                     for (var i = 0; i < ids.length; i++) {
-                        //debugger
                         var id = ids[i];
                         var aaa = id.split("|");
                         var select = "";

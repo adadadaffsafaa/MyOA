@@ -775,7 +775,6 @@ define(["app", "js/InstallAddDetails/InstallAddDetailsView", "jquery", "/js/plug
         var car = $("#CarNum").val();//车牌
         var FrameNumber = $("#FrameNumber").val();//车架号
         var EquipmentID = $("#EquipmentID").val();
-        debugger;
         if (car == "" && FrameNumber == "") {
             app.f7.dialog.alert("车牌或车架号不能为空");
         }else if (EquipmentID == null) {

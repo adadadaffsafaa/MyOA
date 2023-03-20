@@ -369,7 +369,6 @@ define(["app", "js/InstallAbnormalRegistration/InstallAbnormalRegistrationView",
         upload_id = '#Image';
         preview_id = '#customer_image';
         var fileName = $('#Image').val();
-        debugger
         var $upload = document.querySelector(upload_id);
         var $preview = document.querySelector(preview_id);
         var arr = $upload.files;

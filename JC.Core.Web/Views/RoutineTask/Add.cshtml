@@ -256,7 +256,6 @@
             console.log("这是上传的格式文件：" + document.getElementById("Enclosure").value);
             $("#" + previewId).attr("name", obj[0].url);
             }).on('filesuccessremove', function (event, data, previewId, id) {
-                debugger
                 var url = $('#' + data).attr("name")
                 console.log(url);
                 var allurl = $('#Enclosure').val();
@@ -276,7 +275,6 @@
                 }
                 document.getElementById("Enclosure").value = newurl;
             }).on('filecleared', function (event) {
-                debugger
                 document.getElementById("Enclosure").value = "";
             }).on('filebatchselected', function (event, files) {//选中文件事件
                 $(this).fileinput("upload");

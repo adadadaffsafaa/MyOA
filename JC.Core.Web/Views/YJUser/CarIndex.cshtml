@@ -249,7 +249,6 @@
         }
         function xgclxx()
         {
-            debugger
             var ids = $("#table_list").jqGrid('getGridParam', 'selarrrow');
             if (ids.length > 0) {
                 parent.layer.open({
@@ -261,7 +260,6 @@
                     btn: ['确定', '取消'],
                     area: ['80%', '50%'],
                     yes: function (index, layero) {
-                        debugger
                         //contentsfwyz = layero.find("iframe")[0].contentWindow.$("#IsNeedle").val();
                         //contentsfwbc = layero.find("iframe")[0].contentWindow.$("#IsPumpCar").val();
                         contentchang = layero.find("iframe")[0].contentWindow.$("#TankLong").val();
@@ -412,7 +410,6 @@
 
                     //var ids = jQuery("#table_list").jqGrid('getDataIDs');
                     for (var i = 0; i < ids.length; i++) {
-                        debugger
                         var id = ids[i];
                         console.log("id====="+id);
                         var aaa = id.split("|");
@@ -495,7 +492,6 @@
                 btn: ['确定', '取消'],
                 area: ['80%', '50%'],
                 yes: function (index, layero) {
-                    debugger
                     contentsfwyz = layero.find("iframe")[0].contentWindow.$("#IsNeedle").val();
                     contentyzgao = layero.find("iframe")[0].contentWindow.$("#OilNeedleHigh").val();
                     contentsfwbc = layero.find("iframe")[0].contentWindow.$("#IsPumpCar").val();

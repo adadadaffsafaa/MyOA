@@ -996,7 +996,6 @@
 
 
         $("#IsMaintain").change(function () {
-            debugger
             var post = "";
             post = $('#IsMaintain').val(); console.log(post)
             if (post == "未安排") {
@@ -1054,7 +1053,6 @@
 
         //技服是否完成
         $("#IsOver").change(function () {
-            debugger
             var post = "";
             post = $('#IsOver').val(); console.log(post)
             if (post == "已完成") {
@@ -1239,7 +1237,6 @@
         //根据联系人获取联系人电话
         function GetTelNumber(value) {
             var id = $("#CarAbnormal").val();
-            debugger
             if (id = "undefined") {
                 id = $("#CarNum").val();
             }
@@ -1469,7 +1466,6 @@
             var aaa = $("#thisDriverTel").val();
             var troubleMess = $("#troubleMess").val();//故障描述
             console.log(aaa);
-            debugger
             if ($("#thisDriverTel").val() == "" || $("#thisDriverTel").val() == null || $("#thisDriverTel").val() == "undefined") {
                 alert("请选择联系电话")
                 return false;

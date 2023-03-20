@@ -400,7 +400,6 @@
                         imgarr2[i] = "http://" + window.location.host + imgarr2[i];//拼接路径
                         console.log("拼接好的显示的URL路径：" + imgarr2[i]);
                         initialPreview2.push(imgarr2[i]);
-                        debugger
                         var type = aaa.split(".");
                         var length = type.length; //获取已"."分隔后的数组长度，type[length - 1] 表示取最后一个，最后一个才是图片类型名称；
                         var suffixName = type[length - 1]; //文件后缀名
@@ -454,7 +453,6 @@
             }
             console.log("拼接好的URL：" + document.getElementById("Enclosure").value);
             }).on('filepredelete', function (event, key) {
-                debugger
                 var url = key;
                 console.log(url);
                 var allurl = $('#Enclosure').val();
@@ -475,7 +473,6 @@
 
                 document.getElementById("Enclosure").value = newurl;
             }).on('filesuccessremove', function (event, data, previewId, id) {
-                debugger
                 var url = $('#' + data).attr("name")
                 console.log(url);
                 var allurl = $('#Enclosure').val();

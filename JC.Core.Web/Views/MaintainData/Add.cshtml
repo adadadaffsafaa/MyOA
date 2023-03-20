@@ -728,7 +728,6 @@
 
 
         $("#IsMaintain").change(function () {
-            debugger
             var post = "";
             post = $('#IsMaintain').val(); console.log(post)
             if (post == "已安排") {
@@ -831,7 +830,6 @@
                             data: $('#FromAddMaintainData').serialize(),
                             success: function (result) {
                                 //请求成功时处理
-                                debugger
                                 console.log("返回值：" + result);
                                 $.ajax({
                                     url: '/MaintainData/GetMaintainDta_ID?id=' + result,    //请求的url地址
@@ -840,7 +838,6 @@
                                     type: "GET",   //请求方式
                                     success: function (req) {
                                         //请求成功时处理
-                                        debugger
                                         console.log("查询返回值：" + req);
                                         if (req == "是") {
                                             //当已经状态为已经结单时，将此条数据删除
@@ -881,7 +878,6 @@
           //根据联系人获取联系人电话
         function GetTelNumber(value) {
             var id = $("#CarNum").val();
-            debugger
             $.ajax({
                 url: "/XJData/GetTelNumber?id=" + id + "&value=" + value,    //请求的url地址
                 dataType: "json",   //返回格式为json
@@ -903,7 +899,6 @@
 
         //技服是否完成
         $("#IsOver").change(function () {
-            debugger
             var post = "";
             post = $('#IsOver').val(); console.log(post)
             if (post == "已完成") {
@@ -1137,7 +1132,6 @@
                                 data: { "CarNum": carnum },    //参数值
                                 type: "GET",   //请求方式
                                 success: function (req) {
-                                    debugger
                                     var arr = req.split("|");
                                     //var simid = arr[1];
                                     //var TerminalId = arr[0];
@@ -1159,7 +1153,6 @@
                                     document.getElementById("TJ-box").removeAttribute("disabled");//去掉不可点击
                                 },
                                 error: function () {
-                                    debugger
                                     alret("当前接口调用失败，请稍后再试");
                                 }
                             });
