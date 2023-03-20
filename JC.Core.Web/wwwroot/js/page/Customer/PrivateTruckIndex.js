@@ -304,55 +304,36 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/PrivateTruck/GetListWithPager',
-        colNames: ['跟进', '查看历史', '跟进状态', '最后跟进时间', '客户全称', '客户类型', '车牌号', '车载号', '车主联系方式', '下次缴费时间', '最后开证明时间', '最后回款时间', '使用状态', '最近三次跟进状态', '最近三次跟进状态缩写', '下次跟进时间', '行驶证到期时间'],
+        colNames: ['跟进', '查看历史', '最后跟进时间', '客户全称', '车牌号', '车载号', '车主联系方式', '下次缴费时间', '最近三次跟进状态', '最近三次跟进状态缩写', '下次跟进时间', '行驶证到期时间', '跟进状态', '客户类型', '最后开证明时间', '最后回款时间', '使用状态'],
         colModel: [
             { name: 'follow', index: 'follow', width: 50, frozen: true, sortable: false },
-            { name: 'history', index: 'history', width: 100, frozen: true, sortable: false },
-            { name: 'followState', index: 'followState', width: 100, sortable: false, hidden: common.fieldVisible('FollowState') },
+            { name: 'history', index: 'history', width: 80, frozen: true, sortable: false },
             {
                 name: 'endFollowTime',
                 index: 'endFollowTime',
-                width: 132,
+                width: 110,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('EndFollowTime')
             },
             { name: 'costomerUnit', index: 'costomerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
-            { name: 'costomerType', index: 'costomerType', width: 180, hidden: common.fieldVisible('CustomerType') },
-            { name: 'carNum', index: 'carNum', width: 180, hidden: common.fieldVisible('CarNum') },
-            { name: 'terminalID', index: 'terminalID', width: 180, hidden: common.fieldVisible('TerminalID') },
-            { name: 'contactMode', index: 'contactMode', width: 180, hidden: common.fieldVisible('ContactMode') },
+            { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
+            { name: 'terminalID', index: 'terminalID', width: 140, hidden: common.fieldVisible('TerminalID') },
+            { name: 'contactMode', index: 'contactMode', width: 160, hidden: common.fieldVisible('ContactMode') },
             {
                 name: 'nextTimePayDate',
                 index: 'nextTimePayDate',
-                width: 132,
+                width: 110,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('NextTimePayDate')
             },
-            {
-                name: 'endCertifyTime',
-                index: 'endCertifyTime',
-                width: 145,
-                formatter: "date",
-                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
-                hidden: common.fieldVisible('EndCertifyTime')
-            },
-            {
-                name: 'lastPayDate',
-                index: 'lastPayDate',
-                width: 132,
-                formatter: "date",
-                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
-                hidden: common.fieldVisible('LastPayDate')
-            },
-            { name: 'useState', index: 'useState', width: 100, hidden: common.fieldVisible('UseState') },
             { name: 'followRecord', index: 'followRecord', width: 180, sortable: false, hidden: common.fieldVisible('FollowRecord') },
             { name: 'followRecordExt', index: 'followRecordExt', width: 180, sortable: false, hidden: true },
             {
                 name: 'nextFollowTime',
                 index: 'nextFollowTime',
-                width: 132,
+                width: 110,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('NextFollowTime')
@@ -360,11 +341,31 @@ $(document).ready(function () {
             {
                 name: 'licenseExpirationTime',
                 index: 'licenseExpirationTime',
-                width: 132,
+                width: 110,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('LicenseExpirationTime')
             },
+            { name: 'followState', index: 'followState', width: 80, sortable: false, hidden: common.fieldVisible('FollowState') },
+            { name: 'costomerType', index: 'costomerType', width: 180, hidden: common.fieldVisible('CustomerType') },
+            {
+                name: 'endCertifyTime',
+                index: 'endCertifyTime',
+                width: 110,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('EndCertifyTime')
+            },
+            {
+                name: 'lastPayDate',
+                index: 'lastPayDate',
+                width: 110,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('LastPayDate')
+            },
+            { name: 'useState', index: 'useState', width: 80, hidden: common.fieldVisible('UseState') },
+           
         ],
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
