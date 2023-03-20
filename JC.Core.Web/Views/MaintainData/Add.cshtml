@@ -16,6 +16,9 @@
 
 
 <style>
+    .box-content_b {
+        padding-top:10px;
+    }
     .form-group .input-group {
         padding-left: 15px;
         padding-right: 15px;
@@ -97,8 +100,6 @@
                         @Html.TextBoxFor(m => m.MotorCadeTel, new { @class = "form-control", placeholder = "" })
                         @Html.ValidationMessageFor(m => m.MotorCadeTel)
                     </div>
-                </div>
-                <div class="form-group">
                     <label class="col-sm-2 control-label">老板电话：</label>
                     <div class="col-sm-3">
                         @Html.TextBoxFor(m => m.BossTel, new { @class = "form-control", placeholder = "" })
@@ -110,6 +111,11 @@
                     <div class="col-sm-3">
                         @Html.TextBoxFor(m => m.DriverTel, new { @class = "form-control", placeholder = "" })
                         @Html.ValidationMessageFor(m => m.DriverTel)
+                    </div>
+                    <label class="col-sm-2 control-label">技术建议：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.TechnicalProposal, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.TechnicalProposal)
                     </div>
                 </div>
                 <div class="form-group">
@@ -172,14 +178,9 @@
                         <span asp-validation-for="maintainMess"></span>
                     </div>
                 </div>
+
                 <div class="form-group">
-                    <label class="col-sm-2 control-label">技术建议：</label>
-                    <div class="col-sm-8">
-                        @Html.TextBoxFor(m => m.TechnicalProposal, new { @class = "form-control", placeholder = "" })
-                        @Html.ValidationMessageFor(m => m.TechnicalProposal)
-                    </div>
-                </div>
-                <div class="form-group">
+
                     <label class="col-sm-2 control-label">是否人为破坏：</label>
                     <div class="col-sm-3">
                         <select id="YNArtificialDestruction" name="YNArtificialDestruction" class="form-control" onchange="PhotographURL_(this.value)">
@@ -203,13 +204,14 @@
                             }
                         </select>
                     </div>
-                </div>
-                <div class="form-group" id="PhotographURL_" hidden>
-                    <label class="col-sm-2 control-label">拍照留证：</label>
-                    <div class="col-sm-3">
-                        <input style="border:solid 1px;color:black" asp-for="PhotographURL" id="PhotographURL" name="PhotographURL" type="text" class="input form-control" placeholder="描述......" />
+                    <div id="PhotographURL_" hidden>
+                        <label class="col-sm-2 control-label">拍照留证：</label>
+                        <div class="col-sm-3">
+                            <input style="border:solid 1px;color:black" asp-for="PhotographURL" id="PhotographURL" name="PhotographURL" type="text" class="input form-control" placeholder="描述......" />
+                        </div>
                     </div>
                 </div>
+                
                 <div class="form-group">
                     <label class="col-sm-2 control-label">是否更换配件：</label>
                     <div class="col-sm-3">
