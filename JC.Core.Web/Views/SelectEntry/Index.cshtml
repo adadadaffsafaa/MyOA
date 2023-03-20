@@ -81,13 +81,19 @@
                             入账日期
                         </td>
                         <td>
-                            <input id="StartEntryDate" type="text" style="width:200px" class="input form-control" />
+                            <input id="StartEntryDate" type="text" style="width: 150px" class="input form-control" />
                         </td>
                         <td style="text-align:center">
                             至
                         </td>
                         <td>
-                            <input id="EndEntryDate" type="text" style="width:200px" class="input form-control" />
+                            <input id="EndEntryDate" type="text" style="width: 150px" class="input form-control" />
+                        </td>
+                        <td>
+                            <button id="onEndEntryMonth" class="btn btn btn-info" type="button"> 上月 </button>
+                        </td>
+                        <td>
+                            <button id="rootEndEntryMonth" class="btn btn btn-info" type="button"> 本月</button>
                         </td>
                     </tr>
                     <tr><td height="10px"></td> </tr>
@@ -102,13 +108,13 @@
                         </td>
                         <td align="right">入账业务员</td>
                         <td>
-                            <select id="EntryBusiness" style="width:200px" name="EntryBusiness" class="form-control" placeholder=""></select>
+                            <select id="EntryBusiness" style="width: 150px" name="EntryBusiness" class="form-control" placeholder=""></select>
                         </td>
                         <td align="right">
                             客户单位
                         </td>
                         <td>
-                            <input style="width:200px;" id="CostomerUnit" name="CostomerUnit" type="text" class="input form-control" placeholder="" />
+                            <input style="width: 150px;" id="CostomerUnit" name="CostomerUnit" type="text" class="input form-control" placeholder="" />
                         </td>
                         <td>
                             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
@@ -151,6 +157,28 @@
                 url: '/Department/GetDepartments',
                 dataType: 'json'
             }
+        });
+
+        //入账时间上月时间
+        $("#onEndEntryMonth").click(function () {
+            var onEndEntryDate = new Date();
+            onEndEntryFullYear = onEndEntryDate.getFullYear(),
+            onEndEntryMont = onEndEntryDate.getMonth();
+            var onEndEntryFirstDay = new Date(onEndEntryFullYear, onEndEntryMont - 1, 1).format('yyyy-MM-dd');
+            var onEndEntryLastDay = new Date(onEndEntryFullYear, onEndEntryMont, 0).format('yyyy-MM-dd');
+            $("#StartEntryDate").val(onEndEntryFirstDay);
+            $("#EndEntryDate").val(onEndEntryLastDay);
+
+        });
+        //入账时间本月时间
+        $("#rootEndEntryMonth").click(function () {
+            var rootEndEntryDate = new Date();
+            rootEndEntryFullYear = rootEndEntryDate.getFullYear(),
+            rootEndEntryMont = rootEndEntryDate.getMonth();
+            var rootEndEntryFirstDay = new Date(rootEndEntryFullYear, rootEndEntryMont, 1).format('yyyy-MM-dd');
+            var rootEndEntryLastDay = new Date(rootEndEntryFullYear, rootEndEntryMont + 1, 0).format('yyyy-MM-dd');
+            $("#StartEntryDate").val(rootEndEntryFirstDay);
+            $("#EndEntryDate").val(rootEndEntryLastDay);
         });
 
         $('#Business').select2({

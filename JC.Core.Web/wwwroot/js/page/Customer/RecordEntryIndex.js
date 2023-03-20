@@ -19,6 +19,28 @@ $("#CustomerType").on("change", function (e) {
     }
 });
 
+//回款时间上月时间
+$("#onMonth").click(function () {
+    var onDate = new Date();
+    onFullYear = onDate.getFullYear(),
+    onMont = onDate.getMonth();
+    var onFirstDay = new Date(onFullYear, onMont - 1, 1).format('yyyy-MM-dd');
+    var onLastDay = new Date(onFullYear, onMont, 0).format('yyyy-MM-dd');
+    $("#StartEntryDate").val(onFirstDay);
+    $("#EndEntryDate").val(onLastDay);
+   
+});
+//回款时间本月时间
+$("#rootMonth").click(function () {
+    var rootDate = new Date();
+    rootFullYear = rootDate.getFullYear(),
+    rootMont = rootDate.getMonth();
+    var rootFirstDay = new Date(rootFullYear, rootMont, 1).format('yyyy-MM-dd');
+    var rootLastDay = new Date(rootFullYear, rootMont + 1, 0).format('yyyy-MM-dd');
+    $("#StartEntryDate").val(rootFirstDay);
+    $("#EndEntryDate").val(rootLastDay);
+});
+
 $('#StartEntryDate').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',

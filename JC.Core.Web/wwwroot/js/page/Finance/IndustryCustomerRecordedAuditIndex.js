@@ -11,7 +11,28 @@ $("#Select").click(function (e) {
     }
     $("#SelectDiv").toggle();
 });
+``
+//入账时间上月时间
+$("#onEndEntryMonth").click(function () {
+    var onEndEntryDate = new Date();
+    onEndEntryFullYear = onEndEntryDate.getFullYear(),
+    onEndEntryMont = onEndEntryDate.getMonth();
+    var onEndEntryFirstDay = new Date(onEndEntryFullYear, onEndEntryMont - 1, 1).format('yyyy-MM-dd');
+    var onEndEntryLastDay = new Date(onEndEntryFullYear, onEndEntryMont, 0).format('yyyy-MM-dd');
+    $("#StartEntryTime").val(onEndEntryFirstDay);
+    $("#EndEntryTime").val(onEndEntryLastDay);
 
+});
+//入账时间本月时间
+$("#rootEndEntryMonth").click(function () {
+    var rootEndEntryDate = new Date();
+    rootEndEntryFullYear = rootEndEntryDate.getFullYear(),
+    rootEndEntryMont = rootEndEntryDate.getMonth();
+    var rootEndEntryFirstDay = new Date(rootEndEntryFullYear, rootEndEntryMont, 1).format('yyyy-MM-dd');
+    var rootEndEntryLastDay = new Date(rootEndEntryFullYear, rootEndEntryMont + 1, 0).format('yyyy-MM-dd');
+    $("#StartEntryTime").val(rootEndEntryFirstDay);
+    $("#EndEntryTime").val(rootEndEntryLastDay);
+});
 $('#CostomerUnit').select2({
     placeholder: "",
     allowClear: true,

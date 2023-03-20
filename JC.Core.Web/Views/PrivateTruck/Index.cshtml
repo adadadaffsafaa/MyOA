@@ -75,7 +75,7 @@
                             <td>
                                 <input style="width:200px;" id="CostomerUnit" name="CostomerUnit" type="text" class="input form-control" placeholder="" />
                             </td>
-                            <td>
+                            <td  align="right">
                                 最后跟进时间
                             </td>
                             <td>
@@ -86,26 +86,6 @@
                             </td>
                             <td>
                                 <input id="EndFollowTimeEnd" type="text" style="width:120px" class="input form-control" />
-                            </td>
-                            <td align="right">
-                                车牌
-                            </td>
-                            <td>
-                                <input style="width:180px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
-                            </td>
-                            <td align="right">
-                                车载号
-                            </td>
-                            <td>
-                                <input style="width:180px;" id="TerminalID" name="TerminalID" type="text" class="input form-control" placeholder="" />
-                            </td>
-                        </tr>
-                        <tr>
-                            <td align="right">
-                                车主联系方式
-                            </td>
-                            <td>
-                                <input style="width:200px;" id="ContactMode" name="ContactMode" type="text" class="input form-control" placeholder="" />
                             </td>
                             <td align="right">
                                 下次缴费时间
@@ -119,17 +99,49 @@
                             <td>
                                 <input id="NextTimePayDateEnd" type="text" style="width:120px" class="input form-control" />
                             </td>
+                            <td>
+                                <button id="onNextTimePayMonth" class="btn btn btn-info" type="button"> 上月 </button>
+                            </td>
+                            <td>
+                                <button id="rootNextTimePayMonth" class="btn btn btn-info" type="button"> 本月</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td align="right">
+                                车主联系方式
+                            </td>
+                            <td>
+                                <input style="width:200px;" id="ContactMode" name="ContactMode" type="text" class="input form-control" placeholder="" />
+                            </td>
+                            <td align="right">
+                                车牌
+                            </td>
+                            <td>
+                                <input style="width: 120px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                            </td>
+                            <td align="right">
+                                车载号
+                            </td>
+                            <td>
+                                <input style="width: 120px;" id="TerminalID" name="TerminalID" type="text" class="input form-control" placeholder="" />
+                            </td>
                             <td align="right">
                                 下次跟进时间
                             </td>
                             <td>
-                                <input id="NextFollowTimeStart" type="text" style="width:180px" class="input form-control" />
+                                <input id="NextFollowTimeStart" type="text" style="width: 120px" class="input form-control" />
                             </td>
                             <td style="text-align:center">
                                 至
                             </td>
                             <td>
-                                <input id="NextFollowTimeEnd" type="text" style="width:180px" class="input form-control" />
+                                <input id="NextFollowTimeEnd" type="text" style="width: 120px" class="input form-control" />
+                            </td>
+                            <td>
+                                <button id="onNextFollowMonth" class="btn btn btn-info" type="button"> 上月 </button>
+                            </td>
+                            <td>
+                                <button id="rootNextFollowMonth" class="btn btn btn-info" type="button"> 本月</button>
                             </td>
                         </tr>
                         <tr>

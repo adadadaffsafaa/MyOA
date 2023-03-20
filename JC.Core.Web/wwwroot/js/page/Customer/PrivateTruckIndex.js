@@ -14,6 +14,50 @@ $('#NextTimePayDateStart').datetimepicker({
     forceParse: 0
 });
 
+//下次缴费时间上月时间
+$("#onNextTimePayMonth").click(function () {
+    var onNextTimePayDate = new Date();
+    onNextTimePayFullYear = onNextTimePayDate.getFullYear(),
+    onNextTimePayMont = onNextTimePayDate.getMonth();
+    var onNextTimePayFirstDay = new Date(onNextTimePayFullYear, onNextTimePayMont - 1, 1).format('yyyy-MM-dd');
+    var onNextTimePayLastDay = new Date(onNextTimePayFullYear, onNextTimePayMont, 0).format('yyyy-MM-dd');
+    $("#NextTimePayDateStart").val(onNextTimePayFirstDay);
+    $("#NextTimePayDateEnd").val(onNextTimePayLastDay);
+
+});
+//下次缴费时间本月时间
+$("#rootNextTimePayMonth").click(function () {
+    var rootNextTimePayDate = new Date();
+    rootNextTimePayFullYear = rootNextTimePayDate.getFullYear(),
+    rootNextTimePayMont = rootNextTimePayDate.getMonth();
+    var rootNextTimePayFirstDay = new Date(rootNextTimePayFullYear, rootNextTimePayMont, 1).format('yyyy-MM-dd');
+    var rootNextTimePayLastDay = new Date(rootNextTimePayFullYear, rootNextTimePayMont + 1, 0).format('yyyy-MM-dd');
+    $("#NextTimePayDateStart").val(rootNextTimePayFirstDay);
+    $("#NextTimePayDateEnd").val(rootNextTimePayLastDay);
+});
+
+//下次跟进时间上月时间
+$("#onNextFollowMonth").click(function () {
+    var onNextFollowDate = new Date();
+    onNextFollowFullYear = onNextFollowDate.getFullYear(),
+    onNextFollowMont = onNextFollowDate.getMonth();
+    var onNextFollowFirstDay = new Date(onNextFollowFullYear, onNextFollowMont - 1, 1).format('yyyy-MM-dd');
+    var onNextFollowLastDay = new Date(onNextFollowFullYear, onNextFollowMont, 0).format('yyyy-MM-dd');
+    $("#NextFollowTimeStart").val(onNextFollowFirstDay);
+    $("#NextFollowTimeEnd").val(onNextFollowLastDay);
+
+});
+//下次跟进时间本月时间
+$("#rootNextFollowMonth").click(function () {
+    var rootNextFollowDate = new Date();
+    rootNextFollowFullYear = rootNextFollowDate.getFullYear(),
+    rootNextFollowMont = rootNextFollowDate.getMonth();
+    var rootNextFollowFirstDay = new Date(rootNextFollowFullYear, rootNextFollowMont, 1).format('yyyy-MM-dd');
+    var rootNextFollowLastDay = new Date(rootNextFollowFullYear, rootNextFollowMont + 1, 0).format('yyyy-MM-dd');
+    $("#NextFollowTimeStart").val(rootNextFollowFirstDay);
+    $("#NextFollowTimeEnd").val(rootNextFollowLastDay);
+});
+
 $('#NextTimePayDateEnd').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
