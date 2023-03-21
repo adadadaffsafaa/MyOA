@@ -70,7 +70,7 @@
                         <tr>
                             <td align="right">客户全称</td>
                             <td>
-                                <input id="CostomerUnit" style="width:300px" name="CostomerUnit" type="text" class="input form-control" placeholder="输入客户全称" />
+                                <input id="CostomerUnit" style="width:270px" name="CostomerUnit" type="text" class="input form-control" placeholder="输入客户全称" />
                             </td>
                             <td align="right">客户类型</td>
                             <td>
@@ -95,35 +95,50 @@
                             <td>
                                 <button id="rootMonth" class="btn btn btn-info" type="button"> 本月</button>
                             </td>
+                        </tr>
+                        <tr>
+                            <td align="right">
+                                所属业务员
+                            </td>
+                            <td>
+                                <select id="BelongingBusinessId" style="width: 270px" name="BelongingBusinessId" type="text" class="input form-control" placeholder=""></select>
+                            </td>
+                            <td align="right">
+                                入账业务员
+                            </td>
+                            <td>
+                                <select id="EntryBusinessId" style="width: 200px" name="EntryBusinessId" type="text" class="input form-control" placeholder=""></select>
+                            </td>
                             <td>
                                 <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
                             </td>
                         </tr>
                     </table>
                 </div>
-                <div id="SelectsDiv"　class="text" style="display: none; margin-bottom: 10px">
-                    <table>
-                        <tr>
-                            <td align="right">　车牌号　</td>
-                            <td>
-                                <input style="width:200px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
-                            </td>
-                            <td align="right">　车载号　</td>
-                            <td>
-                                <input style="width:200px;" id="TerminalID" name="TerminalID" type="text" class="input form-control" placeholder="" />
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                <div class="mb15"></div>
-                <div id="jqGrid_wrapper" class="jqGrid_wrapper">
-                    <table id="table_list"></table>
-                    <div id="pager_list"></div>
-                </div>
-                <input id="IndustryRight" name="IndustryRight" hidden="hidden" value="' @ViewBag.IndustryRight'" />
-                <input id="PersonalRight" name="PersonalRight" hidden="hidden" value="'@ViewBag.PersonalRight'" />
-                <input id="Filter" name="Filter" hidden="hidden" value="" />
-                <input id="CarType" name="CarType" hidden="hidden" value="" />
+                
+                    <div id="SelectsDiv" 　class="text" style="display: none; margin-bottom: 10px">
+                        <table>
+                            <tr>
+                                <td align="right">　车牌号　</td>
+                                <td>
+                                    <input style="width:200px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                                </td>
+                                <td align="right">　车载号　</td>
+                                <td>
+                                    <input style="width:200px;" id="TerminalID" name="TerminalID" type="text" class="input form-control" placeholder="" />
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="mb15"></div>
+                    <div id="jqGrid_wrapper" class="jqGrid_wrapper">
+                        <table id="table_list"></table>
+                        <div id="pager_list"></div>
+                    </div>
+                    <input id="IndustryRight" name="IndustryRight" hidden="hidden" value="' @ViewBag.IndustryRight'" />
+                    <input id="PersonalRight" name="PersonalRight" hidden="hidden" value="'@ViewBag.PersonalRight'" />
+                    <input id="Filter" name="Filter" hidden="hidden" value="" />
+                    <input id="CarType" name="CarType" hidden="hidden" value="" />
             </div>
         </div>
     </div>

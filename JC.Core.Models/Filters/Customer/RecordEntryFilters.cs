@@ -44,5 +44,17 @@ namespace JC.Core.Models.Filters.Customer
         /// 所属业务员Id数组
         /// </summary>
         public string[] BelongingBusinessIdArray { get; set; }
+
+
+        /// <summary>
+        /// 入账业务员id
+        /// </summary>
+        public string EntryBusinessId { get; set; }
+
+
+        /// <summary>
+        /// 所属业务员id
+        /// </summary>
+        public string BelongingBusinessId { get; set; }
     }
 }

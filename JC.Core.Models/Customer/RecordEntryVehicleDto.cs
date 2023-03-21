@@ -57,6 +57,12 @@ namespace JC.Core.Models.Customer
         public string EntryBusiness { get; set; }
 
         /// <summary>
+        /// 所属业务员
+        /// </summary>
+        [Display(Name = "所属业务员")]
+        public string BelongingBusiness { get; set; }
+
+        /// <summary>
         /// 入账方式
         /// </summary>
         [Display(Name = "入账方式")]

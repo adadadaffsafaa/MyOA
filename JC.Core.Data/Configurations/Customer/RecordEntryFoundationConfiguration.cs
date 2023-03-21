@@ -22,11 +22,13 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.CreateDateTime);
             builder.Property(e => e.CostType);
             builder.Property(e => e.EntryBusiness);
+            builder.Property(e => e.EntryBusinessId);
             builder.Property(e => e.TerminalID);
             builder.Property(e => e.EntryType);
             builder.Property(e => e.SelfMadeNumber);
             builder.Property(e => e.ReceivablesTime);
             builder.Property(e => e.NextTimePayDate);
+            builder.Property(e => e.BelongingBusiness);
             builder.Property(e => e.BelongingBusinessId);
             builder.Property(e => e.CarType);
             builder.ToTable("RecordEntryFoundation");

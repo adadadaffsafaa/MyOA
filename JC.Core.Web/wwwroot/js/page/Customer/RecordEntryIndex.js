@@ -65,6 +65,24 @@ $('#EndEntryDate').datetimepicker({
     forceParse: 0
 });
 
+$('#BelongingBusinessId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_UserExt',
+        dataType: 'json'
+    }
+});
+
+$('#EntryBusinessId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_UserExt',
+        dataType: 'json'
+    }
+});
+
 function searchData() {
     var json = filterJson();
     XPage.Search(json);
@@ -94,7 +112,10 @@ function filterJson() {
         CarType: $("#CarType").val(),
         Filter: $("#Filter").val(),
         CarNum : $("#CarNum").val(),
-        TerminalID : $("#TerminalID").val(),
+        TerminalID: $("#TerminalID").val(),
+        BelongingBusinessId: $("#BelongingBusinessId").val(),
+        EntryBusinessId: $("#EntryBusinessId").val(),
+
     };
 }
 
@@ -220,7 +241,7 @@ function filter(url, Iselectbol, Pselectbol) {
             autoScroll: false,
             frozen: true,
             url: url,
-            colNames: ['客户全称', '客户类型', '回款类型', '车辆总数', '入账车辆总数', '入账总金额', '入账时间','入账业务员', '入账金额', '车牌号', '车载号', '入账时间', '入账方式'],
+            colNames: ['客户全称', '客户类型', '回款类型', '车辆总数', '入账车辆总数', '入账总金额', '入账时间','入账业务员', '入账金额', '车牌号', '车载号', '入账时间', '入账方式','所属业务员'],
             colModel: [
                 { name: 'costomerUnit', index: 'costomerUnit', width: 310, hidden: common.fieldVisible('CostomerUnit') },
                 { name: 'customerType', index: 'customerType', width: 180, hidden: common.fieldVisible('CustomerType') },
@@ -251,6 +272,7 @@ function filter(url, Iselectbol, Pselectbol) {
                     hidden: Pselectbol
                 },
                 { name: 'entryType', index: 'entryType', width: 180, hidden: common.fieldVisible('EntryType'), hidden: Pselectbol },
+                { name: 'belongingBusiness', index: 'belongingBusiness', width: 180, hidden: common.fieldVisible('BelongingBusiness') },
             ],
             subGrid: Pselectbol, // (1)开启子表格支持
             subGridRowExpanded: function (id, row_id) {  // (2)子表格容器的id和需要展开子表格的行id，将传入此事件函数

@@ -76,6 +76,14 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.EntryDate <= filters.EndEntryDate);
             }
+            if (filters.EntryBusinessId != null)
+            {
+                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.EntryBusinessId == filters.EntryBusinessId);
+            }
+            if (filters.BelongingBusinessId != null)
+            {
+                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
+            }
 
             queryRecordEntryIndustry = queryRecordEntryIndustry.OrderByDescending(x => x.UpdateTime);
 
@@ -141,6 +149,7 @@ namespace JC.Core.Services.AppServices.Customer
                 {
                     item.EntryDate = recordEntryFoundation.EntryDate;
                     item.EntryBusiness = recordEntryFoundation.EntryBusiness;
+                    item.BelongingBusiness = recordEntryFoundation.BelongingBusiness;
                 }
             }
 
@@ -306,6 +315,14 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.TerminalID == filters.TerminalID);
             }
+            if (filters.EntryBusinessId.IsNotBlank())
+            {
+                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.EntryBusinessId == filters.EntryBusinessId);
+            }
+            if (filters.BelongingBusinessId.IsNotBlank())
+            {
+                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
+            }
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
@@ -321,6 +338,7 @@ namespace JC.Core.Services.AppServices.Customer
                 EntryBusiness = s.EntryBusiness,
                 CostType = s.CostType,
                 CustomerType = s.CustomerType,
+                BelongingBusiness=s.BelongingBusiness,
             }).Skip(skip).Take(filters.rows).ToListAsync();
 
             return new PagedResult<RecordEntryVehicleDto>
@@ -1077,10 +1095,12 @@ namespace JC.Core.Services.AppServices.Customer
                                            EntryAmount = i.EntryAmount,
                                            CustomerType = b.CostomerType,
                                            CarType = b.CarType,
+                                           BelongingBusiness=b.BelongingBusiness,
                                            BelongingBusinessId = b.BelongingBusinessId,
                                            CreateDateTime = i.CreateDateTime,
                                            CostType = i.CostType,
                                            EntryBusiness = i.EntryBusiness,
+                                           EntryBusinessId=i.EntryBusinessId,
                                            CarNum = i.CarNum,
                                            TerminalID = i.TerminalID,
                                            EntryType = i.EntryType,
@@ -1099,12 +1119,14 @@ namespace JC.Core.Services.AppServices.Customer
                                               //去掉客户名称中的空格、回车、tab以及空行
                                               CostomerUnit = s.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
                                               EntryAmount = s.EntryAmount,
+                                              BelongingBusiness = b.BelongingBusiness,
                                               BelongingBusinessId = b.BelongingBusinessId,
                                               CustomerType = b.CostomerType,
                                               CarType = b.CarType,
                                               CreateDateTime = s.CreateDateTime,
                                               CostType = s.CostType,
                                               EntryBusiness = s.EntryBusiness,
+                                              EntryBusinessId = s.EntryBusinessId,
                                               CarNum = s.CarNum,
                                               TerminalID = s.TerminalID,
                                               EntryType = s.EntryType,

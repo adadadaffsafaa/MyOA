@@ -64,6 +64,12 @@ namespace JC.Core.Data.Entity.Customer
         public string EntryBusiness { get; set; }
 
         /// <summary>
+        /// 入账业务员id
+        /// </summary>
+        [Description("入账业务员id")]
+        public string EntryBusinessId { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         [Description("车牌号")]
@@ -98,6 +104,12 @@ namespace JC.Core.Data.Entity.Customer
         /// </summary>
         [Description("下次缴费时间")]
         public DateTime? NextTimePayDate { get; set; }
+
+        /// <summary>
+        /// 所属业务员
+        /// </summary>
+        [Description("所属业务员")]
+        public string BelongingBusiness { get; set; }
 
         /// <summary>
         /// 所属业务员id
