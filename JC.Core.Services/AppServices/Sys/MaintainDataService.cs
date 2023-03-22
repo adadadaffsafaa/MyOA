@@ -388,19 +388,19 @@ namespace JC.CoreServices.AppServices
         {
             var entity = _mapper.Map<MaintainDataAddDto, MaintainDataEntity>(dto);
 
+            //初始化实体
+            entity.Init();
+            var UserID = dto.UserID;
+            var entity_User = await _context.Users.FirstOrDefaultAsync(u => u.Id == UserID);
+            entity.Creator = entity_User.RealName;
+            entity.Recorder = entity_User.RealName;
+
             var entity_CarAbnormal = await _context.CarAbnormal.FirstOrDefaultAsync(u => u.CarNum == dto.CarNum);
             //判断车辆是否参加了巡检
             if (entity_CarAbnormal != null)
             {
                 var entity_MotorCadeInfo = await _context.MotorCadeInfo.FirstOrDefaultAsync(u => u.Id == entity_CarAbnormal.MotorCadeInfoId);
                 var entity_XJUser = await _context.XJUser.FirstOrDefaultAsync(u => u.Id == entity_MotorCadeInfo.XJUserId);
-
-                //初始化实体
-                entity.Init();
-
-                var UserID = dto.UserID;
-                var entity_User = await _context.Users.FirstOrDefaultAsync(u => u.Id == UserID);
-
 
                 //entity.CarAbnormal_ID = entity_CarAbnormal.Id;
                 entity.IsMaintain = dto.IsMaintain;//是否安排维护
@@ -413,7 +413,6 @@ namespace JC.CoreServices.AppServices
                     entity.IsOver = "未完成";//技术是否完成
                 }
 
-                entity.Creator = entity_User.RealName;//下单人
                 entity.Area = dto.Area;//区域
                 entity.CarNumber = dto.CarNumber;//自编号
                 entity.AbnormalTime = dto.AbnormalTime;//异常时间
@@ -634,11 +633,6 @@ namespace JC.CoreServices.AppServices
                     CostomerName = json3["data"][0]["CUSTOMER_NAME"].ToString();
 
                     //_________________________________________________________
-                    //初始化实体
-                    entity.Init();
-
-                    var UserID = dto.UserID;
-                    var entity_User = await _context.Users.FirstOrDefaultAsync(u => u.Id == UserID);
 
                     //entity.CarAbnormal_ID = entity_CarAbnormal.Id;
                     entity.IsMaintain = dto.IsMaintain;//是否安排维护
@@ -838,11 +832,6 @@ namespace JC.CoreServices.AppServices
                 else
                 {
                     //车不在巡检中，也不在车百路中
-                    //初始化实体
-                    entity.Init();
-
-                    var UserID = dto.UserID;
-                    var entity_User = await _context.Users.FirstOrDefaultAsync(u => u.Id == UserID);
 
                     //entity.CarAbnormal_ID = entity_CarAbnormal.Id;
                     entity.IsMaintain = dto.IsMaintain;//是否安排维护
