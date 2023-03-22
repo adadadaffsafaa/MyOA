@@ -10,6 +10,7 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using JC.Core.Data.Entity.Customer;
+using JctsSafe.Core.Infrastructure.Utilities;
 
 namespace JC.Core.Services.AppServices.Customer
 {
@@ -91,31 +92,19 @@ namespace JC.Core.Services.AppServices.Customer
 
             var queryRecordEntryFoundationList = await queryRecordEntryFoundation.ToListAsync();
 
-            //去掉客户单位下重复的车辆，用于统计入账车辆数
-            var queryRecordEntryFoundationCarNumList = queryRecordEntryFoundationList.GroupBy(x => new { x.CarNum }).Select(x => x.First());
-
             //对过滤后的数据进行分组，得到入账总金额
             var queryEntryAmounts = from r in queryRecordEntryFoundation
-                                    group r by new { r.CostomerUnit, r.CostType, r.IndustryCustomerAccountId } into grp
+                                    group r by new { r.CostomerUnit, r.CostType, r.IndustryCustomerAccountId,r.EntryDate} into grp
                                     select new
                                     {
                                         grp.Key.IndustryCustomerAccountId,
                                         grp.Key.CostType,
                                         grp.Key.CostomerUnit,
+                                        grp.Key.EntryDate,
                                         EntryAmounts = grp.Sum(t => t.EntryAmount),
                                     };
 
-            //对过滤后的数据进行分组，得到入账总车辆
-            var queryEntryCarNum = from r in queryRecordEntryFoundationCarNumList
-                                   group r by new { r.CostomerUnit, r.CostType, r.IndustryCustomerAccountId } into grp
-                                   select new
-                                   {
-                                       grp.Key.IndustryCustomerAccountId,
-                                       grp.Key.CostType,
-                                       grp.Key.CostomerUnit,
-                                       EntryCarNum = grp.Count(t => t.EntryAmount != 0).ToString(),
-                                   };
-            var query = from r in queryRecordEntryIndustry
+            var query =await (from r in queryRecordEntryIndustry
                         join q in queryEntryAmounts on r.CostomerUnit equals q.CostomerUnit
                         where r.IndustryCustomerAccountId == q.IndustryCustomerAccountId && r.CostType == q.CostType
                         select new
@@ -127,29 +116,43 @@ namespace JC.Core.Services.AppServices.Customer
                             r.CarSum,
                             r.IndustryCustomerAccountId,
                             q.EntryAmounts,
-                        };
+                            q.EntryDate,
+                        }).ToListAsync();
+            if (filters.sidx.IsNotBlank())
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    query = query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+                else
+                {
+                    query = query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+            }
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
             //分页
-            var queryList = await query.Select(x => new RecordEntryIndustryDto
+            var queryList = query.Select(x => new RecordEntryIndustryDto
             {
                 Id = x.Id,
                 CostomerUnit = x.CostomerUnit,
                 CustomerType = x.CustomerType,
                 CostType = x.CostType,
                 EntryAmounts = x.EntryAmounts,
+                EntryDate=x.EntryDate,
                 CarSum = x.CarSum,
                 IndustryCustomerAccountId = x.IndustryCustomerAccountId,
-            }).PagingAsync(filters.page, filters.rows);
+            }).Skip(skip).Take(filters.rows).ToList();
 
             //循环集合，依次给数据赋值入账车辆数
-            foreach (var item in queryList.rows)
+            foreach (var item in queryList)
             {
-                var entryCarNumList = queryRecordEntryFoundation.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).ToList();
+                var entryCarNumList = queryRecordEntryFoundationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).ToList();
                 item.EntryCarNum = entryCarNumList.GroupBy(a => new { a.CarNum }).Select(b => b.First()).Count().ToString();
+
                 var recordEntryFoundation = queryRecordEntryFoundationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).FirstOrDefault();
                 if (recordEntryFoundation != null)
                 {
-                    item.EntryDate = recordEntryFoundation.EntryDate;
                     item.EntryBusiness = recordEntryFoundation.EntryBusiness;
                     item.BelongingBusiness = recordEntryFoundation.BelongingBusiness;
                 }
@@ -157,7 +160,7 @@ namespace JC.Core.Services.AppServices.Customer
 
             return new PagedResult<RecordEntryIndustryDto>
             {
-                rows = queryList.rows,
+                rows = queryList,
                 records = query.Count(),
                 page = filters.page,
                 pagesize = filters.rows
@@ -329,8 +332,21 @@ namespace JC.Core.Services.AppServices.Customer
             }
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+            var queryRecordEntryFoundationList =await queryRecordEntryFoundation.ToListAsync();
 
-            IEnumerable<RecordEntryVehicleDto> queryList = await queryRecordEntryFoundation.Select(s => new RecordEntryVehicleDto
+            if (filters.sidx.IsNotBlank())
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    queryRecordEntryFoundationList = queryRecordEntryFoundationList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+                else
+                {
+                    queryRecordEntryFoundationList = queryRecordEntryFoundationList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+            }
+
+            IEnumerable<RecordEntryVehicleDto> queryList =  queryRecordEntryFoundationList.Select(s => new RecordEntryVehicleDto
             {
                 Id = s.Id,
                 CostomerUnit = s.CostomerUnit,
@@ -343,12 +359,12 @@ namespace JC.Core.Services.AppServices.Customer
                 CostType = s.CostType,
                 CustomerType = s.CustomerType,
                 BelongingBusiness=s.BelongingBusiness,
-            }).Skip(skip).Take(filters.rows).ToListAsync();
+            }).Skip(skip).Take(filters.rows).ToList();
 
             return new PagedResult<RecordEntryVehicleDto>
             {
                 rows = queryList.ToList(),
-                records = queryRecordEntryFoundation.Count(),
+                records = queryRecordEntryFoundationList.Count(),
                 page = filters.page,
                 pagesize = filters.rows
             };
