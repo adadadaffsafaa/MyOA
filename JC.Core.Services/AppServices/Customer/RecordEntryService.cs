@@ -78,11 +78,13 @@ namespace JC.Core.Services.AppServices.Customer
             }
             if (filters.EntryBusinessId != null)
             {
-                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.EntryBusinessId == filters.EntryBusinessId);
+                var users =await _context.Users.Where(x => x.Id == filters.EntryBusinessId).FirstOrDefaultAsync();
+                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.EntryBusiness == users.RealName);
             }
             if (filters.BelongingBusinessId != null)
             {
-                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
+                var users = await _context.Users.Where(x => x.Id == filters.BelongingBusinessId).FirstOrDefaultAsync();
+                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.BelongingBusiness == users.RealName);
             }
 
             queryRecordEntryIndustry = queryRecordEntryIndustry.OrderByDescending(x => x.UpdateTime);
@@ -317,11 +319,13 @@ namespace JC.Core.Services.AppServices.Customer
             }
             if (filters.EntryBusinessId.IsNotBlank())
             {
-                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.EntryBusinessId == filters.EntryBusinessId);
+                var users = await _context.Users.Where(x => x.Id == filters.EntryBusinessId).FirstOrDefaultAsync();
+                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.EntryBusiness == users.RealName);
             }
             if (filters.BelongingBusinessId.IsNotBlank())
             {
-                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
+                var users = await _context.Users.Where(x => x.Id == filters.BelongingBusinessId).FirstOrDefaultAsync();
+                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.BelongingBusiness == users.RealName);
             }
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
