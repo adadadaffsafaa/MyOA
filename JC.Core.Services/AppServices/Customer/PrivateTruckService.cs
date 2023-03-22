@@ -184,6 +184,10 @@ namespace JC.Core.Services.AppServices
                 {
                     query = query.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum));
                 }
+                if (filters.CostomerType.IsNotBlank())
+                {
+                    query = query.Where(x => x.CarNum != null && x.CostomerType == filters.CostomerType);
+                }
 
                 if (filters.TerminalID.IsNotBlank())
                 {
@@ -378,11 +382,16 @@ namespace JC.Core.Services.AppServices
 
         /// <summary>
         /// 各类个人货车各类状态数量
-        /// </summary>
+        /// </summary>        
+        /// <param name="costomerType">客户类型</param>
         /// <returns></returns>
-        public async Task<string> TruckCategoryCount()
+        public async Task<string> TruckCategoryCount(string costomerType)
         {
             var allTruck = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆").ToListAsync(); //所有个人车辆
+            if (costomerType.IsNotBlank())
+            {
+                allTruck = allTruck.Where(x => x.CarNum != null && x.CostomerType == costomerType).ToList();
+            }
             var allTruckCount = allTruck.Count;
             var exceedCount = allTruck.Where(x => x.UseState == "在网" && (x.NextFollowTime < DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")) || x.NextFollowTime == null)).Count(); //超期未跟进数量
             var willThreeMonthCount = allTruck.Where(x => x.UseState == "在网" && x.NextTimePayDate > DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")) && x.NextTimePayDate <= DateTime.Parse(DateTime.Now.AddMonths(3).ToString("yyyy-MM-dd"))).Count(); // 近三月到期数量

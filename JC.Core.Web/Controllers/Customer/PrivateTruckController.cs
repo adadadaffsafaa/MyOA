@@ -164,10 +164,11 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 各类个人货车数量
         /// </summary>
+        /// <param name="costomerType">客户类型</param>
         /// <returns></returns>
-        public async Task<IActionResult> FollowStates()
+        public async Task<IActionResult> FollowStates(string costomerType)
         {
-            var carNum = await _privateTruckService.TruckCategoryCount();
+            var carNum = await _privateTruckService.TruckCategoryCount(costomerType);
             return Json(carNum);
         }
     }

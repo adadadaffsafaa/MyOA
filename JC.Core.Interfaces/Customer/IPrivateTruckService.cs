@@ -50,7 +50,8 @@ namespace JC.Core.Interfaces
         /// <summary>
         /// 超期与跟进状态
         /// </summary>
+        /// <param name="costomerType">客户类型</param>
         /// <returns></returns>
-        Task<string> TruckCategoryCount();
+        Task<string> TruckCategoryCount(string costomerType);
     }
 }

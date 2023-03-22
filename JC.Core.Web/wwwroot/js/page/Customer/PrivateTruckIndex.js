@@ -58,6 +58,24 @@ $("#rootNextFollowMonth").click(function () {
     $("#NextFollowTimeEnd").val(rootNextFollowLastDay);
 });
 
+$('#CostomerType').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypesCustomer?a=客户类型',
+        dataType: 'json'
+    }
+});
+
+$("#CostomerType").on("change", function (e) {
+    var costomerType = $(this).val();
+    if (costomerType != "" && costomerType != null) {
+        $("#CostomerTypeName").val($("#CostomerType").select2("data")[0].text);
+    } else {
+        $("#CostomerTypeName").val("");
+    }
+});
+
 $('#NextTimePayDateEnd').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
@@ -232,6 +250,7 @@ $("#Select").click(function (e) {
 function searchData() {
     var json = filterJson();
     XPage.Search(json);
+    followStates();
 }
 
 // 全部
@@ -277,25 +296,37 @@ function filterJson() {
         NextFollowTimeStart: $("#NextFollowTimeStart").val(),
         NextFollowTimeEnd: $("#NextFollowTimeEnd").val(),
         LicenseExpirationTimeStart: $("#LicenseExpirationTimeStart").val(),
-        LicenseExpirationTimeEnd: $("#LicenseExpirationTimeEnd").val()
+        LicenseExpirationTimeEnd: $("#LicenseExpirationTimeEnd").val(),
+        CostomerType: $("#CostomerTypeName").val(),
     };
+}
+
+function followStates() {
+
+    var costomerType = $("#CostomerTypeName").val();
+    $.ajax({
+        url: "/PrivateTruck/FollowStates?costomerType=" + costomerType,    //请求的url地址
+        dataType: "json",   //返回格式为json
+        async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+        type: "GET",   //请求方式
+        success: function (req) {
+            var arr = req.split(";");
+            $("#fontAllTruck").text(arr[0]);
+            $("#fontExceed").text(arr[1]);
+            $("#fontWillThreeMonth").text(arr[2]);
+            $("#fontQuit").text(arr[3]);
+        },
+    });
 }
 
 $(document).ready(function () {
 
-        $.ajax({
-            url: "/PrivateTruck/FollowStates",    //请求的url地址
-            dataType: "json",   //返回格式为json
-            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
-            type: "GET",   //请求方式
-            success: function (req) {
-                var arr = req.split(";");
-                $("#fontAllTruck").text(arr[0]);
-                $("#fontExceed").text(arr[1]);
-                $("#fontWillThreeMonth").text(arr[2]);
-                $("#fontQuit").text(arr[3]);
-            },
-        });
+    //客户类型默认是普通物流货运车
+    var option = new Option('普通物流货运车', true);
+    $("#CostomerType").append(option);
+    $("#CostomerType").trigger('change')
+
+    followStates();
 
     var config = {
         title: '列表',

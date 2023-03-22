@@ -39,6 +39,12 @@ namespace JC.Core.Models.Filters
         public string CostomerUnit { get; set; }
 
         /// <summary>
+        /// 客户类型
+        /// 默认是普通物流货运车
+        /// </summary>
+        public string CostomerType { get; set; } = "普通物流货运车";
+
+        /// <summary>
         /// 下次缴费时间（开始）
         /// </summary>
         public DateTime? NextTimePayDateStart { get; set; }
