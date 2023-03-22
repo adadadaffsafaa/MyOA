@@ -88,24 +88,14 @@ namespace JC.Core.Services.AppServices.Customer
                 queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.BelongingBusiness == users.RealName);
             }
 
-            queryRecordEntryIndustry = queryRecordEntryIndustry.OrderByDescending(x => x.UpdateTime);
+            var queryRecordEntryIndustryList =await queryRecordEntryIndustry.OrderByDescending(x => x.UpdateTime).ToListAsync();
 
             var queryRecordEntryFoundationList = await queryRecordEntryFoundation.ToListAsync();
 
-            //对过滤后的数据进行分组，得到入账总金额
-            var queryEntryAmounts = from r in queryRecordEntryFoundation
-                                    group r by new { r.CostomerUnit, r.CostType, r.IndustryCustomerAccountId,r.EntryDate} into grp
-                                    select new
-                                    {
-                                        grp.Key.IndustryCustomerAccountId,
-                                        grp.Key.CostType,
-                                        grp.Key.CostomerUnit,
-                                        grp.Key.EntryDate,
-                                        EntryAmounts = grp.Sum(t => t.EntryAmount),
-                                    };
-
-            var query =await (from r in queryRecordEntryIndustry
-                        join q in queryEntryAmounts on r.CostomerUnit equals q.CostomerUnit
+            var queryRecordEntryFoundationGroupBy = queryRecordEntryFoundationList.GroupBy(x => new { x.CostomerUnit, x.CostType, x.IndustryCustomerAccountId }).Select(x=>x.First()).ToList();
+            
+            var query = (from r in queryRecordEntryIndustryList
+                        join q in queryRecordEntryFoundationGroupBy on r.CostomerUnit equals q.CostomerUnit
                         where r.IndustryCustomerAccountId == q.IndustryCustomerAccountId && r.CostType == q.CostType
                         select new
                         {
@@ -115,9 +105,11 @@ namespace JC.Core.Services.AppServices.Customer
                             r.CostType,
                             r.CarSum,
                             r.IndustryCustomerAccountId,
-                            q.EntryAmounts,
+                            q.EntryBusiness,
                             q.EntryDate,
-                        }).ToListAsync();
+                            q.BelongingBusiness,
+                        }).ToList();
+
             if (filters.sidx.IsNotBlank())
             {
                 if (filters.sord.Equals("asc"))
@@ -138,8 +130,9 @@ namespace JC.Core.Services.AppServices.Customer
                 CostomerUnit = x.CostomerUnit,
                 CustomerType = x.CustomerType,
                 CostType = x.CostType,
-                EntryAmounts = x.EntryAmounts,
-                EntryDate=x.EntryDate,
+                EntryDate = x.EntryDate,
+                BelongingBusiness = x.BelongingBusiness,
+                EntryBusiness = x.EntryBusiness,
                 CarSum = x.CarSum,
                 IndustryCustomerAccountId = x.IndustryCustomerAccountId,
             }).Skip(skip).Take(filters.rows).ToList();
@@ -149,13 +142,8 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 var entryCarNumList = queryRecordEntryFoundationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).ToList();
                 item.EntryCarNum = entryCarNumList.GroupBy(a => new { a.CarNum }).Select(b => b.First()).Count().ToString();
+                item.EntryAmounts = entryCarNumList.Sum(a => a.EntryAmount );
 
-                var recordEntryFoundation = queryRecordEntryFoundationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).FirstOrDefault();
-                if (recordEntryFoundation != null)
-                {
-                    item.EntryBusiness = recordEntryFoundation.EntryBusiness;
-                    item.BelongingBusiness = recordEntryFoundation.BelongingBusiness;
-                }
             }
 
             return new PagedResult<RecordEntryIndustryDto>
