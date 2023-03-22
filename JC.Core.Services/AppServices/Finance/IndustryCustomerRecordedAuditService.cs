@@ -9,6 +9,7 @@ using JC.Core.Models;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Customer;
 using Jcts.Core.Infrastructure.Utilities;
+using JctsSafe.Core.Infrastructure.Utilities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -500,7 +501,7 @@ namespace JC.Core.Services.AppServices.Finance
                                     CarCount = grp.Count(),
                                 };
 
-            var query = await (from m in queryIndustryCustomerMessage.OrderBy(x => x.EntryTime)
+            var query = await (from m in queryIndustryCustomerMessage
                                join c in queryCarCount on m.IndustryCustomerAccountId equals c.IndustryCustomerAccountId
                                select new
                                {
@@ -520,6 +521,22 @@ namespace JC.Core.Services.AppServices.Finance
                                    m.IndustryCustomerAccountId,
                                    c.CarCount,
                                }).ToListAsync();
+
+            if (filters.sidx.IsNotBlank())
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    query = query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+                else
+                {
+                    query = query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+            }
+            else
+            {
+                query = query.OrderBy(x => x.EntryTime).ToList();
+            }
 
             var queryGroup = query.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
