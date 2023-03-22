@@ -418,9 +418,15 @@ namespace JC.Core.Models
 		public String OnThePlatform { get; set; }
 
 		/// <summary>
-		/// 平台备注
+		/// 新平台备注
 		/// </summary>
-		[Display(Name = "平台备注")]
+		[Display(Name = "新平台备注")]
+		public String NewPTRemarks { get; set; }
+
+		/// <summary>
+		/// 历史平台备注
+		/// </summary>
+		[Display(Name = "历史平台备注")]
 		public String PTRemarks { get; set; }
 
 		/// <summary>

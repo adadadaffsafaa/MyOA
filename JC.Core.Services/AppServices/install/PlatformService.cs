@@ -1221,9 +1221,9 @@ namespace JC.Core.Services.AppServices.Install
                 if (installentity != null)
                 {
                     installentity.PtStartTime = DateTime.Now;
-                    if (dto.PTRemarks != null)
+                    if ( !string.IsNullOrWhiteSpace(dto.NewPTRemarks))
                     {
-                        installentity.PTRemarks = dto.PTRemarks + "-" + dto.PtOperator + "-" + DateTime.Now + "\r\n";
+                        installentity.PTRemarks =  dto.NewPTRemarks + "-" + dto.PtOperator + "-" + DateTime.Now + "\r\n" + installentity.PTRemarks;
                     }
 /*                    var entitys = _context.CKSIMInfo.Where(u => u.InstallID == installentity.Id);
                     int i = 0;
