@@ -201,5 +201,12 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="apiFilters">API参数集</param>
         /// <returns></returns>
         Task<bool> AddCustomerArchives(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 返回该客户名称是否已经存在客户档案里面了
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <returns></returns>
+        Task<bool> GetIsAlreadyAlreadyCustomerUnit(string customerUnit);
     }
 }

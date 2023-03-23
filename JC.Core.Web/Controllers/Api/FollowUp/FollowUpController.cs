@@ -344,7 +344,19 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
             return Json(result);
         }
 
+        /// <summary>
+        /// 查询该客户名称是否已经存在客户档案里面
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetIsAlreadyAlreadyCustomerUnit([FromBody] ApiFilters apiFilters)
+        {
 
+            var result = await _followUpService.GetIsAlreadyAlreadyCustomerUnit(apiFilters.CustomerUnit);
+
+            return Json(result);
+        }
 
     }
 }

@@ -1324,30 +1324,58 @@ namespace JC.Core.Interfaces.Api.FollowUp
             {
                 userName = queryUser.RealName;
             }
-            
-            CustomerArchivesEntity customerArchivesEntity = new();
-            customerArchivesEntity.Init();
-            customerArchivesEntity.Id = apiFilters.Id;
-            customerArchivesEntity.Creator = userName;
-            customerArchivesEntity.CustomerUnit = apiFilters.CustomerUnit;
-            customerArchivesEntity.MemberShipGroup = apiFilters.MemberShipGroup;
-            customerArchivesEntity.CustomerType = apiFilters.CustomerType;
-            customerArchivesEntity.Principal = apiFilters.Principal;
-            customerArchivesEntity.PrincipalPhone = apiFilters.PrincipalPhone;
-            customerArchivesEntity.PrincipalDuty = apiFilters.PrincipalDuty;
-            customerArchivesEntity.FirstSignerId = apiFilters.FirstSignerId;
-            customerArchivesEntity.FirstSigner = apiFilters.FirstSigner;
-            customerArchivesEntity.BelongingBusinessId = apiFilters.BelongingBusinessId;
-            customerArchivesEntity.BelongingBusiness = apiFilters.BelongingBusiness;
-            customerArchivesEntity.FirstSigningTime = Convert.ToDateTime(apiFilters.FirstSigningTime);
-            customerArchivesEntity.IsIntention = apiFilters.IsIntention == "意向客户";
-            customerArchivesEntity.CustomerLevel = apiFilters.CustomerLevel == "普通客户" ? 0 : 1 ;
-            customerArchivesEntity.NextFollowRemindTerm = Convert.ToInt32(apiFilters.NextFollowRemindTerm);
 
-            _context.CustomerArchives.Add(customerArchivesEntity);
+            //判断客户名称是否已经存在客户档案里边了
+            var customerArchives =await _context.CustomerArchives.Where(x => x.CustomerUnit == apiFilters.CustomerUnit && !x.IsDeleted).FirstOrDefaultAsync();
+
+            if (customerArchives == null)
+            {
+                CustomerArchivesEntity customerArchivesEntity = new();
+                customerArchivesEntity.Init();
+                customerArchivesEntity.Id = apiFilters.Id;
+                customerArchivesEntity.Creator = userName;
+                customerArchivesEntity.CustomerUnit = apiFilters.CustomerUnit;
+                customerArchivesEntity.MemberShipGroup = apiFilters.MemberShipGroup;
+                customerArchivesEntity.CustomerType = apiFilters.CustomerType;
+                customerArchivesEntity.Principal = apiFilters.Principal;
+                customerArchivesEntity.PrincipalPhone = apiFilters.PrincipalPhone;
+                customerArchivesEntity.PrincipalDuty = apiFilters.PrincipalDuty;
+                customerArchivesEntity.FirstSignerId = apiFilters.FirstSignerId;
+                customerArchivesEntity.FirstSigner = apiFilters.FirstSigner;
+                customerArchivesEntity.BelongingBusinessId = apiFilters.BelongingBusinessId;
+                customerArchivesEntity.BelongingBusiness = apiFilters.BelongingBusiness;
+                customerArchivesEntity.FirstSigningTime = Convert.ToDateTime(apiFilters.FirstSigningTime);
+                customerArchivesEntity.IsIntention = apiFilters.IsIntention == "意向客户";
+                customerArchivesEntity.CustomerLevel = apiFilters.CustomerLevel == "普通客户" ? 0 : 1;
+                customerArchivesEntity.NextFollowRemindTerm = Convert.ToInt32(apiFilters.NextFollowRemindTerm);
+
+                _context.CustomerArchives.Add(customerArchivesEntity);
+            }
 
             return await _context.SaveChangesAsync() > 0;
 
+        }
+
+        /// <summary>
+        /// 返回该客户名称是否已经存在客户档案里面了
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <returns></returns>
+        public async Task<bool> GetIsAlreadyAlreadyCustomerUnit(string customerUnit)
+        {
+            var isAlreadyAlreadyCustomerUnit = false;
+
+            if (!string.IsNullOrWhiteSpace(customerUnit))
+            {
+                var customerArchives =await _context.CustomerArchives.Where(x => x.CustomerUnit == customerUnit && !x.IsDeleted).FirstOrDefaultAsync();
+                if (customerArchives == null)
+                {
+                    isAlreadyAlreadyCustomerUnit = true;
+                }
+
+            }
+
+            return isAlreadyAlreadyCustomerUnit;
         }
     }
 }
