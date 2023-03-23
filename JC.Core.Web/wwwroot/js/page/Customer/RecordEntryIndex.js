@@ -19,6 +19,15 @@ $("#CustomerType").on("change", function (e) {
     }
 });
 
+//更新时间
+$("#changeDate").click(function () {
+    $.ajax({
+        url: '/RecordEntry/ChangeDate',
+        success: function (data) {
+        }
+    });
+});
+
 //回款时间上月时间
 $("#onMonth").click(function () {
     var onDate = new Date();

@@ -73,5 +73,12 @@ namespace JC.Core.Interfaces.Customer
         /// </summary>
         /// <returns></returns>
         Task<bool> InitRecordEntryFoundationData();
+
+
+        /// <summary>
+        /// 更新时间
+        /// </summary>
+        /// <returns></returns>
+        Task<bool> ChangeDate();
     }
 }
