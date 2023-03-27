@@ -47,13 +47,24 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         /// 获取客户车牌号跟车载号列表
         /// </summary>
         /// <param name="customerUnit">客户名称</param>
+        /// <param name="feeType">费用类型</param>
         /// <returns></returns>
-        public async Task<List<AddRecordedDto>> GetCustomerUnitCarNumAndTerminalIDListAsync(string customerUnit)
+        public async Task<List<AddRecordedDto>> GetCustomerUnitCarNumAndTerminalIDListAsync(string customerUnit,string feeType)
         {
             List<AddRecordedDto> addRecordedDtoList = new();
 
             var queryBasicInformationList = (await _context.BasicInformation.Where(x => !x.IsDeleted && customerUnit == x.CostomerUnit && x.CarType == "个人车辆").ToListAsync()).GroupBy(x => x.CarNum).Select(x => x.First());
-            
+
+            //判断当前客户下的车辆是安装费还是服务费
+            if (feeType == "安装费")
+            {
+                //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
+                queryBasicInformationList = from b in queryBasicInformationList
+                                            join a in _context.InstallAccount on b.Id equals a.BasicInformationId
+                                            where !a.IsDeleted && a.CostomerUnit.Equals(customerUnit)
+                                            select b;
+            }
+
             foreach (var item in queryBasicInformationList)
             {
                 AddRecordedDto addRecordedDto = new();
