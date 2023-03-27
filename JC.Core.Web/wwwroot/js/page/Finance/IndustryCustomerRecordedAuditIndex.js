@@ -87,23 +87,6 @@ $("#CostomerType").on("change", function (e) {
     }
 });
 
-$('#FeeType').select2({
-    placeholder: "",
-    allowClear: true,
-    ajax: {
-        url: '/TypeGroup/GetTypesCustomer?a=回款类型',
-        dataType: 'json'
-    }
-});
-
-$("#FeeType").on("change", function (e) {
-    var feeType = $(this).val();
-    if (feeType != "" && feeType != null) {
-        $("#FeeTypeName").val($("#FeeType").select2("data")[0].text);
-    } else {
-        $("#FeeTypeName").val("");
-    }
-});
 
 $('#EntryType').select2({
     placeholder: "",
@@ -168,7 +151,7 @@ function filterJson() {
         CostomerUnit: $("#CostomerUnitName").val(),
         PersonalCostomerUnit: $("#PersonalCostomerUnitName").val(),
         CostomerType: $("#CostomerTypeName").val(),
-        FeeType: $("#FeeTypeName").val(),
+        FeeType: $("#FeeType").val(),
         DetailAuditState: $("#DetailAuditState").val(),
         EntryType: $("#EntryTypeName").val(),
         EntryBusinessId: $("#EntryBusinessId").val(),

@@ -112,7 +112,10 @@ namespace JC.Core.Services.AppServices.Finance
                     else if (collection.CostType == "安装费")
                     {
                         #region 使用回款表，经测试使用无Bug问题后，再删除
+                        //添加新装回款记录
                         AddInstallPayment(collection);
+                        //更新新装挂账记录为已收款
+                        UpdaterInstallAccount(collection,updater);
                         #endregion
                         #region 使用回款表后，需要走的逻辑
                         // AddInstallCollection(collection, basicInformation);
@@ -278,6 +281,27 @@ namespace JC.Core.Services.AppServices.Finance
         }
 
         /// <summary>
+        /// 更新新装挂账表数据为已收款
+        /// </summary>
+        /// <param name="collection">回款表实体数据</param>
+        /// <param name="updater">更新人</param>
+        private void UpdaterInstallAccount(CollectionEntity collection,string updater)
+        {
+            var entity = _context.InstallAccount.FirstOrDefault(item => !item.IsDeleted && collection.InstallAccountId == item.Id);
+            if(entity != null)
+            {
+                entity.PaymentState = "已回款";
+                entity.ReceivedAmount = collection.InstallFee;
+                entity.BusinessId = collection.BusinessId;
+                entity.Business = collection.Business;
+                entity.EntryBusinessId = collection.EntryBusinessId;
+                entity.EntryBusiness = collection.EntryBusiness;
+                entity.Updater = updater;
+                entity.UpdateTime = DateTime.Now;
+                entity.NotReceivedAmount = 0;
+            }
+        }
+        /// <summary>
         /// 填充回款表新装费数据
         /// </summary>
         /// <param name="collection">回款表实体数据</param>
@@ -338,6 +362,7 @@ namespace JC.Core.Services.AppServices.Finance
         {
 
             var industryCustomerAccountId = _context.IndustryCustomerMessage.Where(s => s.Id == id).Select(x=>x.IndustryCustomerAccountId).FirstOrDefault();
+            var InstallAccountIdList = _context.IndustryCustomerMessage.Where(s => s.IndustryCustomerAccountId == industryCustomerAccountId).Select(x=>x.InstallAccountId).ToList();
 
             //将行业信息表中该入帐单的车辆数据查出来
             var queryIndustryCustomerMessage =await _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) && !x.IsDeleted && x.EntryAuditState== "已审核").ToListAsync();
@@ -370,6 +395,17 @@ namespace JC.Core.Services.AppServices.Finance
                     if (queryInstallPayment.Any(x => x.CheckStatus == "已审核"))
                     {
                         return false;
+                    }
+
+                    var queryInstallAccountList = await _context.InstallAccount.Where(x => InstallAccountIdList.Contains(x.Id) && !x.IsDeleted).ToListAsync();
+
+                    foreach(var item in queryInstallAccountList)
+                    {
+                        item.NotReceivedAmount = item.ReceivedAmount;
+                        item.ReceivedAmount = 0;
+                        item.UpdateTime = DateTime.Now;
+                        item.Updater = updater;
+                        item.PaymentState = "未回款";
                     }
 
                     //删除新装回款表里的数据
@@ -700,7 +736,7 @@ namespace JC.Core.Services.AppServices.Finance
                 query = query.Where(x => x.CostomerType.Equals(filters.CostomerType));
             }
 
-            if (filters.FeeType.IsNotBlank())
+            if (filters.FeeType.IsNotBlank() && filters.FeeType != "全部")
             {
                 query = query.Where(x => x.FeeType.Equals(filters.FeeType));
             }
