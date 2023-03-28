@@ -1157,33 +1157,5 @@ namespace JC.Core.Services.AppServices.Customer
 
             return await _context.SaveChangesAsync() > 0;
         }
-
-        // <summary>
-        /// 更新时间
-        /// </summary>
-        /// <returns></returns>
-        public async Task<bool> ChangeDate()
-        {
-            var basicInformationList =await _context.BasicInformation.Where(x => !x.IsDeleted && x.InstallDate == Convert.ToDateTime("2000-01-01") && x.TerminalID.Contains("0139")).ToListAsync();
-
-            List<BasicInformationEntity> basicInformationEntityList = new();
-            foreach (var item in basicInformationList)
-            {
-                if (item.TerminalID.Substring(0, 4) == "0139")
-                {
-                    if (Convert.ToInt32(item.TerminalID.Substring(6, 2)) <= 12 && Convert.ToInt32(item.TerminalID.Substring(8, 2)) <= 31)
-                    {
-                        string dateString = "20" + item.TerminalID.Substring(4, 2) + "-" + item.TerminalID.Substring(6, 2) + "-" + item.TerminalID.Substring(8, 2);
-                        item.InstallDate = Convert.ToDateTime(dateString);
-                        item.FirstSigningTime = Convert.ToDateTime(dateString);
-                        basicInformationEntityList.Add(item);
-                    }
-                }
-            }
-
-            _context.BasicInformation.UpdateRange(basicInformationEntityList);
-
-            return await _context.SaveChangesAsync() > 0;
-        }
     }
 }

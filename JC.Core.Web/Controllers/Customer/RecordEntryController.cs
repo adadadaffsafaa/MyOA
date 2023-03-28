@@ -100,18 +100,6 @@ namespace JC.Core.Web.Controllers.Customer
             return Json(result);
         }
 
-        /// <summary>
-        /// 更新时间
-        /// </summary>
-        /// <returns></returns>
-        [Description("更新时间")]
-        public async Task<IActionResult> ChangeDate()
-        {
-
-            var result =await _recordEntryService.ChangeDate().ConfigureAwait(false);
-            return Json(result);
-        }
-
         // <summary>
         /// 车辆明细
         /// </summary>
