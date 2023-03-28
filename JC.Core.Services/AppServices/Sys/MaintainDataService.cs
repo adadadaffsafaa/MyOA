@@ -392,8 +392,12 @@ namespace JC.CoreServices.AppServices
             entity.Init();
             var UserID = dto.UserID;
             var entity_User = await _context.Users.FirstOrDefaultAsync(u => u.Id == UserID);
-            entity.Creator = entity_User.RealName;
-            entity.Recorder = entity_User.RealName;
+            if (entity_User != null)
+            {
+                entity.Creator = entity_User.RealName;
+                entity.Recorder = entity_User.RealName;
+            }
+           
 
             var entity_CarAbnormal = await _context.CarAbnormal.FirstOrDefaultAsync(u => u.CarNum == dto.CarNum);
             //判断车辆是否参加了巡检

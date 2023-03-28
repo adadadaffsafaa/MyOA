@@ -351,7 +351,12 @@ namespace JC.Core.Services.AppServices.YJData
                                 };
                                 var entity_MaintainDataDto = _mapper.Map<MaintainDataAddDto, MaintainDataEntity>(MaintainDataDto);
                                 entity_MaintainDataDto.Init();
-                                _context.MaintainData.Add(entity_MaintainDataDto);
+                                if (entity_User != null)
+                                {
+                                    entity_MaintainDataDto.Creator = entity_User.RealName;
+                                    entity_MaintainDataDto.Recorder = entity_User.RealName;
+                                }
+                            _context.MaintainData.Add(entity_MaintainDataDto);
                             }
                             else
                             {
