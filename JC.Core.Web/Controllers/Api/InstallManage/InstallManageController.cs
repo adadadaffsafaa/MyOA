@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Api.InstallManage
 {
+    /// <summary>
+    /// 钉钉安装管理
+    /// </summary>
     [IgnoreRightFilter]
     public class InstallManageController : Controller
     {
@@ -109,7 +112,20 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         }
 
         /// <summary>
-        /// 获取所有用户信息
+        /// 添加安装单-获取用户名称
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetUsersName([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.GetUsersName(apiInstallFormFilters.UserId);
+
+            return Json(count);
+        }
+
+
+        /// <summary>
+        /// 添加安装单-获取所有用户信息
         /// </summary>
         /// <returns></returns>
         [HttpPost]
@@ -121,7 +137,7 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         }
 
         /// <summary>
-        /// 获取所有客户信息
+        /// 添加安装单-获取所有客户信息
         /// </summary>
         /// <returns></returns>
         [HttpPost]
@@ -133,7 +149,7 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         }
 
         /// <summary>
-        /// 添加安装单
+        /// 添加安装单数据
         /// </summary>
         /// <param name="apiInstallFormFilters">API参数集</param>
         /// <returns></returns>
@@ -141,6 +157,70 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         public async Task<IActionResult> AddInstallForm([FromBody] ApiInstallFormFilters apiInstallFormFilters)
         {
             var count = await _installManageService.AddInstallForm(apiInstallFormFilters);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 添加维护单-查询异常车辆集合
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarNumList([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.GetCarNumList(apiInstallFormFilters.CarNumStr,apiInstallFormFilters.CustomerUnit);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 添加维护单-查询异常车辆的客户集合
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCostomerNameList()
+        {
+            var count = await _installManageService.GetCostomerNameList();
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 添加维护单-异常车牌号对应联系人的联系电话
+        /// </summary>
+        /// <param name="apiInstallFormFilters">APi参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetThisDriverTel([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.GetThisDriverTel(apiInstallFormFilters.CarNumStr, apiInstallFormFilters.ThisContact);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 添加维护单-该车辆是否已经存在维护单了
+        /// </summary>
+        /// <param name="apiInstallFormFilters">APi参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> CarNumIsExistMainTainFormParams([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.CarNumIsExistMainTainFormParams(apiInstallFormFilters.CarNumStr);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 添加维护单数据
+        /// </summary>
+        /// <param name="apiInstallFormFilters">APi参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> AddMainTainForm([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.AddMainTainForm(apiInstallFormFilters);
 
             return Json(count);
         }

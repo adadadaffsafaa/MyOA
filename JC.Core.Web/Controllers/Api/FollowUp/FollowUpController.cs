@@ -10,6 +10,9 @@ using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Api.FollowUp
 {
+     /// <summary>
+     /// 钉钉客户跟进
+     /// </summary>
     [IgnoreRightFilter]
     public class FollowUpController : Controller
     {

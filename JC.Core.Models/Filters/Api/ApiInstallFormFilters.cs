@@ -284,5 +284,25 @@ namespace JC.Core.Models.Filters.Api
         /// </summary>
         public string ZlsfbqStr { get; set; }
 
+        /// <summary>
+        /// 本次联系人
+        /// </summary>
+        public string ThisContact { get; set; }
+
+        /// <summary>
+        /// 本次联系电话
+        /// </summary>
+        public string ThisDriverTel { get; set; }
+
+        /// <summary>
+        /// 异常类型
+        /// </summary>
+        public string AbnormalType { get; set; }
+
+        /// <summary>
+        /// 备注
+        /// </summary>
+        public string Remarks { get; set; }
+
     }
 }

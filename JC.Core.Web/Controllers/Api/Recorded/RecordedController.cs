@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Api.Rrcorded
 {
+    /// <summary>
+    /// 钉钉入账管理
+    /// </summary>
     [IgnoreRightFilter]
     public class RecordedController : Controller
     {

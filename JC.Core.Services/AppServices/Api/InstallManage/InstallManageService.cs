@@ -915,7 +915,23 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
-        /// 获取所有用户信息
+        /// 添加安装单-获取当前登录用户
+        /// <param name="userId">用户id</param>
+        /// </summary>
+        public async Task<string> GetUsersName(string userId)
+        {
+            string userName = "";
+            var queryUsers = await _context.Users.Where(x => !x.IsDeleted && x.Id == userId).FirstOrDefaultAsync();
+
+            if(queryUsers != null)
+            {
+                userName = queryUsers.RealName;
+            }
+            return userName;
+        }
+
+        /// <summary>
+        /// 添加安装单-获取所有用户信息
         /// </summary>
         public async Task<List<UserDto>> GetBusinessNameList()
         {
@@ -933,7 +949,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
-        /// 获取所有客户信息
+        /// 添加安装单-获取所有客户信息
         /// </summary>
         public async Task<List<CustomerArchivesDto>> GetCustomerUnitList()
         {
@@ -990,7 +1006,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
-        /// 添加新装单
+        /// 添加安装单-添加新装单
         /// </summary>
         /// <param name="api">API参数集</param>
         /// <returns></returns>
@@ -1077,7 +1093,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
-        /// 添加新装单的配件
+        /// 添加安装单-添加新装单的配件
         /// </summary>
         /// <param name="partsType">配件类型</param>
         /// <param name="nameStr">配件名字字符串</param>
@@ -1112,7 +1128,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
-        /// 添加CKSIMInfo
+        /// 添加安装单-添加CKSIMInfo
         /// </summary>
         /// <param name="api">API参数集</param>
         /// <param name="installEntity">新装单数据</param>
@@ -1183,7 +1199,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
-        /// 新装结单--安装模式为移装、平移、安装、对接+新安装、对接的数据，添加到基础资料表
+        /// 添加安装单-新装结单--安装模式为移装、平移、安装、对接+新安装、对接的数据，添加到基础资料表
         /// </summary>
         /// <param name="basicInformationEntity">基础资料数据</param>
         /// <param name="userEntity">用户表数据</param>
@@ -1281,7 +1297,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
-        /// 获取协调审核状态
+        /// 添加安装单-获取协调审核状态
         /// </summary>
         /// <param name="onthePlatform">是否上平台</param>
         /// <param name="ynTechnologyScene">是否需要技术到现场</param>
@@ -1295,5 +1311,212 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             return "未审核";
         }
 
+        /// <summary>
+        /// 添加维护单-查询异常车辆集合
+        /// </summary>        
+        /// <param name="carNumStr">车牌号字符串</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// <returns></returns>
+        public async Task<List<MaintainDataDto>> GetCarNumList(string carNumStr, string customerUnit)
+        {
+            List<string> motorCadeInfoIdList =new();
+            List<string> xJUserIdList = new();
+            List<MaintainDataDto> maintainDataDtoList = new();
+
+            var carAbnormalList = await _context.CarAbnormal.Where(x => !x.IsDeleted ).Select(x=> new { x.CarNum,x.MotorCadeInfoId}).ToListAsync();
+
+            if (carNumStr.IsNotBlank())
+            {
+                carAbnormalList = carAbnormalList.Where(x => x.CarNum.Contains(carNumStr)).ToList();
+            }
+
+            foreach(var item in carAbnormalList)
+            {
+                motorCadeInfoIdList.Add(item.MotorCadeInfoId);
+            }
+
+            var motorCadeInfoList = await _context.MotorCadeInfo.Where(x => !x.IsDeleted && motorCadeInfoIdList.Contains(x.Id)).Select(x=> new {x.Id,x.XJUserId }).ToListAsync();
+
+            foreach (var item in motorCadeInfoList)
+            {   
+                xJUserIdList.Add(item.XJUserId);
+            }
+
+            var xJUserList = await _context.XJUser.Where(x => !x.IsDeleted && xJUserIdList.Contains(x.Id)).Select(x=>new {x.Id,x.CostomerName }).ToListAsync();
+
+            foreach(var item in carAbnormalList)
+            {
+                var motorCadeInfo = motorCadeInfoList.Where(x => x.Id == item.MotorCadeInfoId).FirstOrDefault();
+                var xJUser = xJUserList.Where(x => x.Id == motorCadeInfo.XJUserId).FirstOrDefault();
+                MaintainDataDto maintainDataDto = new();
+                maintainDataDto.CarNum = item.CarNum;
+                if(xJUser != null)
+                {
+                    maintainDataDto.CostomerName = xJUser.CostomerName;
+                }
+                if (customerUnit.IsNotBlank() ) //用于前端选择客户后，筛选出该客户名称下的车牌
+                {
+                    if (maintainDataDto.CostomerName == customerUnit)
+                    {
+                        maintainDataDtoList.Add(maintainDataDto);
+                    }
+                }
+                else //前端没有选择客户时，查出所有车牌
+                {
+                    maintainDataDtoList.Add(maintainDataDto);
+                }
+            }
+
+            return maintainDataDtoList;
+
+        }
+
+        /// <summary>
+        /// 添加维护单-查询异常车辆的客户集合
+        /// </summary>        
+        /// <returns></returns>
+        public async Task<List<MaintainDataDto>> GetCostomerNameList()
+        {
+            List<string> motorCadeInfoIdList = new();
+            List<string> xJUserIdList = new();
+            List<MaintainDataDto> maintainDataDtoList = new();
+
+            var carAbnormalList = await _context.CarAbnormal.Where(x => !x.IsDeleted).Select(x => new { x.MotorCadeInfoId }).ToListAsync();
+
+            foreach (var item in carAbnormalList)
+            {
+                motorCadeInfoIdList.Add(item.MotorCadeInfoId);
+            }
+
+            var motorCadeInfoList = await _context.MotorCadeInfo.Where(x => !x.IsDeleted && motorCadeInfoIdList.Contains(x.Id)).Select(x => new { x.Id, x.XJUserId }).ToListAsync();
+
+            foreach (var item in motorCadeInfoList)
+            {
+                xJUserIdList.Add(item.XJUserId);
+            }
+
+            var xJUserList = await _context.XJUser.Where(x => !x.IsDeleted && xJUserIdList.Contains(x.Id)).Select(x => new { x.Id, x.CostomerName }).ToListAsync();
+
+            foreach (var item in carAbnormalList)
+            {
+                var motorCadeInfo = motorCadeInfoList.Where(x => x.Id == item.MotorCadeInfoId).FirstOrDefault();
+                var xJUser = xJUserList.Where(x => x.Id == motorCadeInfo.XJUserId).FirstOrDefault();
+                MaintainDataDto maintainDataDto = new();
+                if (xJUser != null)
+                {
+                    maintainDataDto.CostomerName = xJUser.CostomerName;
+                }
+                maintainDataDtoList.Add(maintainDataDto);
+            }
+
+            maintainDataDtoList = maintainDataDtoList.GroupBy(x => x.CostomerName).Select(x => x.First()).ToList();
+
+            return maintainDataDtoList;
+
+        }
+
+        /// <summary>
+        ///// 添加维护单-异常车牌号对应联系人的联系电话
+        /// </summary>
+        /// <param name="carNumStr">车牌号字符串</param>
+        /// <param name="thisContact">本次联系人</param>
+        /// <returns></returns>
+        public async Task<string> GetThisDriverTel(string carNumStr,string thisContact)
+        {
+            var queryList_CarAbnormal =await _context.CarAbnormal.Where(item => !item.IsDeleted && item.CarNum == carNumStr).FirstOrDefaultAsync();
+
+            List<MaintainDataDto> maintainDataDtoList = new();
+            //电话号码
+            var TelNumber = "";
+            if (queryList_CarAbnormal == null)
+            {
+                //当手机为空时，返回空字符串即可。
+                TelNumber = "";
+
+            }
+            else
+            {
+                var queryList__MotorCadeInfo =await _context.MotorCadeInfo.Where(item => !item.IsDeleted && item.Id == queryList_CarAbnormal.MotorCadeInfoId).FirstOrDefaultAsync();
+                var queryList__XJUser =await _context.XJUser.Where(item => !item.IsDeleted && item.Id == queryList__MotorCadeInfo.XJUserId).FirstOrDefaultAsync();
+                var queryList__CarInfo =await _context.CarInfo.Where(item => !item.IsDeleted && item.CarNum == queryList_CarAbnormal.CarNum).FirstOrDefaultAsync();
+
+                //进行标识判断
+                if (thisContact == "车队")
+                {
+                    if (queryList__MotorCadeInfo != null)
+                    {
+                        TelNumber = queryList__MotorCadeInfo.MotorCadeTel;
+                    }
+                }
+                if (thisContact == "老板")
+                {
+                    if (queryList__XJUser != null)
+                    {
+                        TelNumber = queryList__XJUser.BossTel;
+                    }
+                }
+                if (thisContact == "司机")
+                {
+                    if (queryList__CarInfo != null)
+                    {
+                        TelNumber = queryList__CarInfo.DriverTel;
+                    }
+                }
+            }
+
+            return TelNumber;
+        }
+
+        /// <summary>
+        /// 添加维护单-该车辆是否已经存在维护单了
+        /// </summary>
+        /// <param name="carNumStr">车牌号字符串</param>
+        /// <returns></returns>
+        public async Task<bool> CarNumIsExistMainTainFormParams(string carNumStr)
+        {
+            bool isCarNum = false;
+
+            var queryMaintainData = await _context.MaintainData.Where(x => !x.IsDeleted && x.CarNum == carNumStr).FirstOrDefaultAsync();
+
+            if(queryMaintainData != null)
+            {
+                isCarNum = true;
+            }
+
+            return isCarNum;
+        }
+
+        /// <summary>
+        /// 添加维护单
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        public async Task<bool> AddMainTainForm(ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var queryMaintainData = await _context.MaintainData.Where(x => !x.IsDeleted && x.Id == apiInstallFormFilters.Id).FirstOrDefaultAsync();
+
+            if (queryMaintainData == null) //防止重复点击多次导致添加多个单
+            {
+                var queryUsers = await _context.Users.Where(x =>!x.IsDeleted && x.Id == apiInstallFormFilters.UserId).FirstOrDefaultAsync();
+                MaintainDataEntity maintainDataEntity = new();
+                maintainDataEntity.Init();
+                maintainDataEntity.Id = apiInstallFormFilters.Id;
+                if(queryUsers != null)
+                {
+                    maintainDataEntity.Creator = queryUsers.RealName;
+                    maintainDataEntity.Recorder = queryUsers.RealName;
+                }
+                maintainDataEntity.CarNum = apiInstallFormFilters.CarNumStr;
+                maintainDataEntity.CostomerName = apiInstallFormFilters.CustomerUnit;
+                maintainDataEntity.thisDriverTel = apiInstallFormFilters.ThisDriverTel;
+                maintainDataEntity.ThisContact = apiInstallFormFilters.ThisContact;
+                maintainDataEntity.AbnormalType = apiInstallFormFilters.AbnormalType;
+                maintainDataEntity.Remarks = apiInstallFormFilters.Remarks;
+                maintainDataEntity.RecorderTime = DateTime.Now.ToString();
+                await _context.MaintainData.AddAsync(maintainDataEntity);
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
     }
 }

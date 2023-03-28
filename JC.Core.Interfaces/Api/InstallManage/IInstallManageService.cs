@@ -84,12 +84,18 @@ namespace JC.Core.Interfaces.Api.InstallManage
         Task<List<InstallGroupInfoApi>> GetBelongingBusinessInstallCarSumList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr);
 
         /// <summary>
-        /// 获取所有用户信息
+        /// 添加安装单-获取当前登录用户
+        /// <param name="userId">用户id</param>
+        /// </summary>
+        Task<string> GetUsersName(string userId);
+
+        /// <summary>
+        /// 添加安装单-获取所有用户信息
         /// </summary>
         Task<List<UserDto>> GetBusinessNameList();
 
         /// <summary>
-        /// 获取所有客户信息
+        /// 添加安装单-获取所有客户信息
         /// </summary>
         Task<List<CustomerArchivesDto>> GetCustomerUnitList();
 
@@ -99,5 +105,39 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="apiInstallFormFilters">API参数集</param>
         /// <returns></returns>
         Task<bool> AddInstallForm(ApiInstallFormFilters apiInstallFormFilters);
+
+        /// <summary>
+        /// 添加维护单-查询异常车辆集合
+        /// <param name="carNumStr">车牌号字符串</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// </summary>
+        Task<List<MaintainDataDto>> GetCarNumList(string carNumStr, string customerUnit);
+
+        /// <summary>
+        /// 添加维护单-查询异常车辆的客户集合
+        /// </summary>
+        Task<List<MaintainDataDto>> GetCostomerNameList();
+
+        /// <summary>
+        /// 添加维护单-异常车牌号对应联系人的联系电话
+        /// </summary>
+        /// <param name="carNumStr">车牌号字符串</param>
+        /// <param name="thisContact">本次联系人</param>
+        /// <returns></returns>
+        Task<string> GetThisDriverTel(string carNumStr,string thisContact);
+
+        /// <summary>
+        /// 添加维护单-该车辆是否已经存在维护单了
+        /// </summary>
+        /// <param name="carNumStr">车牌号字符串</param>
+        /// <returns></returns>
+        Task<bool> CarNumIsExistMainTainFormParams(string carNumStr);
+
+        /// <summary>
+        /// 添加维护单
+        /// </summary>
+        /// <param name="apiInstallFormFilters">api参数集</param>
+        /// <returns></returns>
+        Task<bool> AddMainTainForm(ApiInstallFormFilters apiInstallFormFilters);
     }
 }
