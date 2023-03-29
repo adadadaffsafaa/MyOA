@@ -485,70 +485,83 @@ namespace JC.Core.Services.AppServices.Customer
                 idArray[i] = item.Id;
                 i += 1;
             }
-            using (var transaction = _context.Database.BeginTransaction())
+          
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId.Equals( industryCustomerAccountId )).ToList();
+
+            foreach (var ent in queryIndustryCustomerMessage)
             {
-                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) ).ToList();
-                foreach (var ent in queryIndustryCustomerMessage)
-                {
-                    if (idArray.Contains(ent.Id)) { 
-                        foreach (var item in customerArray)
-                        {
-                            //将数据库里已经存在的车辆信息进行更改
-                            if (item.Id.Equals(ent.Id))
-                            {
-                                ent.Id = item.Id;
-                                ent.CostomerUnit = item.CostomerUnit;
-                                ent.State = item.State;
-                                ent.MemberShipGroup = item.MemberShipGroup;
-                                ent.CostomerType = item.CostomerType;
-                                ent.FirstSigner = item.FirstSigner;
-                                ent.FirstSigningTime = item.FirstSigningTime;
-                                ent.BelongingBusiness = item.BelongingBusiness;
-                                ent.CarNum = item.CarNum;
-                                ent.SelfMadeNumber = item.SelfMadeNumber;
-                                ent.TerminalID = item.TerminalID;
-                                ent.UseState = item.UseState;
-                                ent.MotorCade = item.MotorCade;
-                                ent.ServiceBeginTime = item.ServiceBeginTime;
-                                ent.ServiceEndTime = item.ServiceEndTime;
-                                ent.Month = item.Month;
-                                ent.InstallFee = item.InstallFee;
-                                ent.ServiceFee = item.ServiceFee;
-                                ent.Money = item.Money;
-                                ent.Remarks = item.Remarks;
-                                ent.FeeType = item.FeeType;
-                                ent.ServiceBeginTime = item.ServiceBeginTime;
-                                ent.ReceivablesMoney = receivablesMoney;
-                                ent.BusinessContacts = item.BusinessContacts;
-                                ent.BelongingBusinessId = item.BelongingBusinessId;
-                                ent.BasicinformationId = item.BasicinformationId;
-                                ent.EntryType = item.EntryType;
-                                ent.EntryTime = item.EntryTime;
-                                ent.EntryMoney = item.EntryMoney;
-                                ent.EntryBusiness = item.EntryBusiness;
-                                ent.EntryAuditStateRemarks = item.EntryAuditStateRemarks;
-                                ent.IndustryCustomerAccountId = industryCustomerAccountId;
-                                ent.InstallAccountId = item.InstallAccountId;
-                                ent.EntryBusinessId = item.EntryBusinessId;
-                                ent.CreateDateTime = item.CreateDateTime;
-                                ent.Creator = item.Creator;
-                                //当前修改人跟创建人为同一个
-                                ent.Updater = item.Creator;
-                                ent.UpdateTime = item.CreateDateTime;
-                            }
-                        }
-                    }
-                    else
+                if (idArray.Contains(ent.Id)) {
+
+                    var item = customerArray.Where(x => x.Id == ent.Id).FirstOrDefault();
+                    //将数据库里已经存在的车辆信息进行更改
+                    if (item.Id.Equals(ent.Id))
                     {
-                        //将前端操作删除的对数据库的数据进行逻辑删除
-                        ent.IsDeleted = true;
-                        ent.Updater = customerArray[0].Creator.ToString();
-                        ent.UpdateTime = customerArray[0].CreateDateTime;
+                        ent.Id = item.Id;
+                        ent.CostomerUnit = item.CostomerUnit;
+                        ent.State = item.State;
+                        ent.MemberShipGroup = item.MemberShipGroup;
+                        ent.CostomerType = item.CostomerType;
+                        ent.FirstSigner = item.FirstSigner;
+                        ent.FirstSigningTime = item.FirstSigningTime;
+                        ent.BelongingBusiness = item.BelongingBusiness;
+                        ent.CarNum = item.CarNum;
+                        ent.SelfMadeNumber = item.SelfMadeNumber;
+                        ent.TerminalID = item.TerminalID;
+                        ent.UseState = item.UseState;
+                        ent.MotorCade = item.MotorCade;
+                        ent.ServiceBeginTime = item.ServiceBeginTime;
+                        ent.ServiceEndTime = item.ServiceEndTime;
+                        ent.Month = item.Month;
+                        ent.InstallFee = item.InstallFee;
+                        ent.ServiceFee = item.ServiceFee;
+                        ent.Money = item.Money;
+                        ent.Remarks = item.Remarks;
+                        ent.FeeType = item.FeeType;
+                        ent.ServiceBeginTime = item.ServiceBeginTime;
+                        ent.ReceivablesMoney = receivablesMoney;
+                        ent.BusinessContacts = item.BusinessContacts;
+                        ent.BelongingBusinessId = item.BelongingBusinessId;
+                        ent.BasicinformationId = item.BasicinformationId;
+                        ent.EntryType = item.EntryType;
+                        ent.EntryTime = item.EntryTime;
+                        ent.EntryMoney = item.EntryMoney;
+                        ent.EntryBusiness = item.EntryBusiness;
+                        ent.EntryAuditStateRemarks = item.EntryAuditStateRemarks;
+                        ent.IndustryCustomerAccountId = industryCustomerAccountId;
+                        ent.InstallAccountId = item.InstallAccountId;
+                        ent.EntryBusinessId = item.EntryBusinessId;
+                        ent.CreateDateTime = item.CreateDateTime;
+                        ent.Creator = item.Creator;
+                        //当前修改人跟创建人为同一个
+                        ent.Updater = item.Creator;
+                        ent.UpdateTime = item.CreateDateTime;
                     }
+                    
                 }
-                _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
-                transaction.Commit();
+                else
+                {
+                    //将前端操作删除的对数据库的数据进行逻辑删除
+                    ent.IsDeleted = true;
+                    ent.Updater = customerArray[0].Creator.ToString();
+                    ent.UpdateTime = customerArray[0].CreateDateTime;
+                }
             }
+            var queryIndustryCustomerMessageIdArray = queryIndustryCustomerMessage.Select(x => x.Id).ToArray();//查出存在数据库数据的ID
+
+            idArray = idArray.Where(x => !queryIndustryCustomerMessageIdArray.Contains(x)).ToArray();//查出前端返回的数组id里不存在数据库数据的ID（既新增的数据id）
+            var industryCustomerMessageEntityList = customerArray.Where(x => !queryIndustryCustomerMessageIdArray.Contains(x.Id)).ToList();//查出前端返回的数组id里不存在数据库里的数据（既新增的数据id）
+            foreach(var item in industryCustomerMessageEntityList)
+            {
+                item.CreateDateTime = DateTime.Now;
+                item.Id = Guid.NewGuid().ToString("N");
+                item.EntryAuditState = "未入账";
+                item.DataSource = DataSourceType.PC;
+                item.IndustryCustomerAccountId = industryCustomerAccountId;
+            }
+
+            //对新增的数据进行添加到库
+            _context.IndustryCustomerMessage.AddRange(industryCustomerMessageEntityList);
+             
 
             return await _context.SaveChangesAsync() > 0;
         }
