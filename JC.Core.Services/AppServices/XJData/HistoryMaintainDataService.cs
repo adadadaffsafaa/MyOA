@@ -173,117 +173,73 @@ namespace JC.Core.Services.AppServices.XJData
                 query = query.Where(x => x.AbnormalType.Contains(filters.AbnormalType));
             }
 
+
+           
             if (String.IsNullOrEmpty(filters.sidx))
             {
-                return await query.OrderByDescending(x => x.CreateDateTime)
-                .Select(x => new HistoryMaintainDataDto
-                {
-                    CostomerName = x.CostomerName,
-                    CostomerType = x.CostomerType,
-                    Area = x.Area,
-                    MotorCadeName = x.MotorCadeName,
-                    MotorCadeTel = x.MotorCadeTel,
-                    BossTel = x.BossTel,
-                    Bussiness = x.Bussiness,
-                    CarNum = x.CarNum,
-                    CarNumber = x.CarNumber,
-                    DriverTel = x.DriverTel,
-                    CostomerLevel = x.CostomerLevel,
-                    AbnormalType = x.AbnormalType,
-
-                    AbnormalTimeString = (x.AbnormalTime != null) ? Convert.ToDateTime(x.AbnormalTime).ToString("yyyy-MM-dd HH:mm:ss") : "",
-                    MaintainDateString = (x.MaintainDate != null) ? Convert.ToDateTime(x.MaintainDate).ToString("yyyy-MM-dd") : "",
-
-                    MaintainDate = x.MaintainDate,
-                    MaintainMatter = x.MaintainMatter,
-                    troubleMess = x.troubleMess,
-                    maintainMess = x.maintainMess,
-                    ProcessMess = x.ProcessMess,
-                    DutyMan = x.DutyMan,
-                    WorkMan = x.WorkMan,
-                    WorkMan1 = x.WorkMan1,
-                    IsSign = x.IsSign,
-                    Remarks = x.Remarks,
-                    Id = x.Id
-
-
-                }).PagingAsync(filters.page, filters.rows);
+                query =  query.OrderByDescending(x => x.CreateDateTime);
             }
             else
             {
                 if (filters.sord.Equals("asc"))
                 {
-                    return await query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
-                    .Select(x => new HistoryMaintainDataDto
-                    {
-                        CostomerName = x.CostomerName,
-                        CostomerType = x.CostomerType,
-                        Area = x.Area,
-                        MotorCadeName = x.MotorCadeName,
-                        MotorCadeTel = x.MotorCadeTel,
-                        BossTel = x.BossTel,
-                        Bussiness = x.Bussiness,
-                        CarNum = x.CarNum,
-                        CarNumber = x.CarNumber,
-                        DriverTel = x.DriverTel,
-                        AbnormalType = x.AbnormalType,
-                        AbnormalTime = x.AbnormalTime,
-                        //MaintainDate=x.MaintainDate,
-                        AbnormalTimeString = (x.AbnormalTime != null) ? Convert.ToDateTime(x.AbnormalTime).ToString("yyyy-MM-dd HH:mm:ss") : "",
-                        MaintainDateString = (x.MaintainDate != null) ? Convert.ToDateTime(x.MaintainDate).ToString("yyyy-MM-dd") : "",
-                        MaintainMatter = x.MaintainMatter,
-                        troubleMess = x.troubleMess,
-                        maintainMess = x.maintainMess,
-                        ProcessMess = x.ProcessMess,
-                        DutyMan = x.DutyMan,
-                        WorkMan = x.WorkMan,
-                        WorkMan1 = x.WorkMan1,
-                        IsSign = x.IsSign,
-                        Remarks = x.Remarks,
-
-                        Id = x.Id
-
-
-
-                    }).PagingAsync(filters.page, filters.rows);
+                    query =  query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
                 }
                 else
                 {
-                    return await query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
-                    .Select(x => new HistoryMaintainDataDto
-                    {
-                        CostomerName = x.CostomerName,
-                        CostomerType = x.CostomerType,
-                        Area = x.Area,
-                        MotorCadeName = x.MotorCadeName,
-                        MotorCadeTel = x.MotorCadeTel,
-                        BossTel = x.BossTel,
-                        Bussiness = x.Bussiness,
-                        CarNum = x.CarNum,
-                        CarNumber = x.CarNumber,
-                        DriverTel = x.DriverTel,
-                        AbnormalType = x.AbnormalType,
-                        AbnormalTime = x.AbnormalTime,
-                        //MaintainDate=x.MaintainDate,
-                        AbnormalTimeString = (x.AbnormalTime != null) ? Convert.ToDateTime(x.AbnormalTime).ToString("yyyy-MM-dd HH:mm:ss") : "",
-                        MaintainDateString = (x.MaintainDate != null) ? Convert.ToDateTime(x.MaintainDate).ToString("yyyy-MM-dd") : "",
-                        MaintainMatter = x.MaintainMatter,
-                        troubleMess = x.troubleMess,
-                        maintainMess = x.maintainMess,
-                        ProcessMess = x.ProcessMess,
-                        DutyMan = x.DutyMan,
-                        WorkMan = x.WorkMan,
-                        WorkMan1 = x.WorkMan1,
-                        IsSign = x.IsSign,
-                        Remarks = x.Remarks,
-                        Id = x.Id,
-
-
-
-                    }).PagingAsync(filters.page, filters.rows);
+                    query = query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
                 }
-
             }
+            var queryList = await query.Select(x => new HistoryMaintainDataDto
+            {
+                CostomerName = x.CostomerName,
+                CostomerType = x.CostomerType,
+                Area = x.Area,
+                MotorCadeName = x.MotorCadeName,
+                MotorCadeTel = x.MotorCadeTel,
+                BossTel = x.BossTel,
+                Bussiness = x.Bussiness,
+                CarNum = x.CarNum,
+                CarNumber = x.CarNumber,
+                DriverTel = x.DriverTel,
+                AbnormalType = x.AbnormalType,
+                AbnormalTime = x.AbnormalTime,
+                //MaintainDate=x.MaintainDate,
+                AbnormalTimeString = (x.AbnormalTime != null) ? Convert.ToDateTime(x.AbnormalTime).ToString("yyyy-MM-dd HH:mm:ss") : "",
+                MaintainDateString = (x.MaintainDate != null) ? Convert.ToDateTime(x.MaintainDate).ToString("yyyy-MM-dd") : "",
+                MaintainMatter = x.MaintainMatter,
+                troubleMess = x.troubleMess,
+                maintainMess = x.maintainMess,
+                ProcessMess = x.ProcessMess,
+                DutyMan = x.DutyMan,
+                WorkMan = x.WorkMan,
+                WorkMan1 = x.WorkMan1,
+                IsSign = x.IsSign,
+                Remarks = x.Remarks,
+                Id = x.Id,
+
+            }).PagingAsync(filters.page, filters.rows);
+
+            //维护跟进情况超过三条时，只展示三条
+            foreach (var item in queryList.rows)
+            {
+                if (item.maintainMess != null)
+                {
+                    var maintainMessString = "";
+                    var maintainMessArray = item.maintainMess.Split("\n");
+                    var max = 3;
+                    if (maintainMessArray.Length < 3)
+                    {
+                        max = maintainMessArray.Length;
+                    }
+                    for (var i = 0; i < max; i++)
+                    {
+                        maintainMessString = maintainMessArray[i] + maintainMessString;
+                    }
+                    item.maintainMess = maintainMessString;
+                }
+            }
+            return queryList;
         }
 
 
