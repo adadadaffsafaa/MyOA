@@ -688,7 +688,7 @@ namespace JC.Core.Services.AppServices.Sys
                                 Remarks = ""//备注
                             };
 
-                            var abnormalentity = await _context.CarAbnormal.FirstOrDefaultAsync(x => !x.IsDeleted && x.CarNum == terminalsModel.DISPLAY_NAME.ToString());
+                            var abnormalentity =  abnormalList.FirstOrDefault(x => !x.IsDeleted && x.CarNum == terminalsModel.DISPLAY_NAME.ToString());
                             if (abnormalentity != null) { CarAbnormal.FollowUp = abnormalentity.FollowUp; }
                             returnlist.Add(CarAbnormal);
                         }
