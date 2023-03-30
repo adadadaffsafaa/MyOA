@@ -46,15 +46,19 @@ namespace JC.Core.Services.AppServices
             if (filters == null)
                 return new PagedResult<SelectEntryDto>(1, 0);
 
-            var query_InstallPayment = from i in _context.InstallPayment
-                                       join b in _context.InstallAccount on i.InstallAccountId equals b.Id
-                                       where !i.IsDeleted && !b.IsDeleted
-                                       select i;
+            /* var query_InstallPayment = from i in _context.InstallPayment
+                                        join b in _context.InstallAccount on i.InstallAccountId equals b.Id
+                                        where !i.IsDeleted && !b.IsDeleted
+                                        select i;*/
 
-            var query_ServiceFeeRecords = from s in _context.ServiceFeeRecords
+            var query_InstallPayment = _context.InstallPayment.Where(x => !x.IsDeleted);
+
+            /*var query_ServiceFeeRecords = from s in _context.ServiceFeeRecords
                                           join b in _context.BasicInformation on s.BasicInformationId equals b.Id
                                           where !s.IsDeleted && !b.IsDeleted
-                                          select s;
+                                          select s;*/
+
+            var query_ServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted);
 
             if (filters.CarNum.IsNotBlank())
             {
