@@ -90,6 +90,8 @@ namespace JC.Core.Services.AppServices.Finance
                                        InstallId = b.InstallId,
                                        IndustryCustomerAccountId = m.IndustryCustomerAccountId,
                                        InstallFee = m.InstallFee,
+                                       PreferentialAmount = m.PreferentialAmount,
+                                       PreferentialMonths = m.PreferentialMonths,
                                    }).ToListAsync();
 
             using (var transaction = _context.Database.BeginTransaction())
@@ -180,7 +182,10 @@ namespace JC.Core.Services.AppServices.Finance
                 FirstSignerId = collection.FirstSignerId,
                 MarketFee = collection.MarketFee,
                 InstallId = collection.InstallId,
-                IndustryCustomerAccountId = collection.IndustryCustomerAccountId
+                IndustryCustomerAccountId = collection.IndustryCustomerAccountId,
+                PreferentialAmount=collection.PreferentialAmount,
+                PreferentialMonths=collection.PreferentialMonths,
+
             });
         }
 
@@ -257,6 +262,8 @@ namespace JC.Core.Services.AppServices.Finance
                 FirstSigner = collection.FirstSigner,
                 FirstSigningTime = collection.FirstSigningTime,
                 EntryAmount = collection.EntryAmount,
+                PreferentialAmount = collection.PreferentialAmount,
+                PreferentialMonths = collection.PreferentialMonths,
                 EntryDate = collection.EntryDate,
                 EntryType = collection.EntryType,
                 CostType = collection.CostType,
@@ -276,7 +283,7 @@ namespace JC.Core.Services.AppServices.Finance
                 FirstSignerId = collection.FirstSignerId,
                 MarketFee = collection.MarketFee,
                 InstallAccountId = collection.InstallAccountId,
-                IndustryCustomerAccountId = collection.IndustryCustomerAccountId
+                IndustryCustomerAccountId = collection.IndustryCustomerAccountId,
             });
         }
 
@@ -537,7 +544,7 @@ namespace JC.Core.Services.AppServices.Finance
                                     CarCount = grp.Count(),
                                 };
 
-            var query = await (from m in queryIndustryCustomerMessage
+             var query = await (from m in queryIndustryCustomerMessage
                                join c in queryCarCount on m.IndustryCustomerAccountId equals c.IndustryCustomerAccountId
                                select new
                                {
@@ -593,6 +600,9 @@ namespace JC.Core.Services.AppServices.Finance
                 DetailAuditState = x.DetailAuditState,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 CarCount = x.CarCount,
+                //查出该笔入帐单下的优惠总金额跟优惠总月数
+                PreferentialAmount= queryIndustryCustomerMessage.Where(y=>y.IndustryCustomerAccountId == x.IndustryCustomerAccountId).Sum(y=>y.PreferentialAmount),
+                PreferentialMonths= queryIndustryCustomerMessage.Where(y=>y.IndustryCustomerAccountId == x.IndustryCustomerAccountId).Sum(y=>y.PreferentialMonths),
                 IndustryCustomerAccountId = x.IndustryCustomerAccountId,
             }).Skip(skip).Take(filters.rows).ToList();
 

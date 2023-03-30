@@ -202,6 +202,12 @@ namespace JC.Core.Data.Entity
         public decimal? PreferentialAmount { get; set; } = 0;
 
         /// <summary>
+        /// 优惠月数（默认0）
+        /// </summary>
+        [Description("优惠月数")]
+        public int PreferentialMonths { get; set; } = 0;
+
+        /// <summary>
         /// 是否异常（默认false）
         /// </summary>
         [Description("是否异常")]

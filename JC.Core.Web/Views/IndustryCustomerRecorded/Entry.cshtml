@@ -72,12 +72,12 @@
             </div>
             <div class="row" style="margin-top: 30px">
                 <div class="form-group" style="margin-left: 30px">
-                    <label class="col-sm-2 control-label">共优惠金额(元):</label>
+                    <label class="col-sm-2 control-label">优惠总金额(元):</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.PreferentialAmount, new { @class = "form-control  text-background-color", disabled = "disabled" ,placeholder = "入账金额(元)" })
                         @Html.ValidationMessageFor(m => m.PreferentialAmount)
                     </div>
-                    <label class="col-sm-2 control-label">共优惠月数:</label>
+                    <label class="col-sm-2 control-label">优惠总月数:</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.PreferentialMonths, new { @class = "form-control  text-background-color", disabled = "disabled", placeholder = "入账时间" })
                         @Html.ValidationMessageFor(m => m.PreferentialMonths)

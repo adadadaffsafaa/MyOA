@@ -1246,6 +1246,7 @@ namespace JC.Core.Services.AppServices
                 EntryType = x.EntryType,
                 CostType = x.CostType,
                 PreferentialAmount = x.PreferentialAmount,
+                PreferentialMonths = x.PreferentialMonths,
                 IndustryCustomerAccountId = x.IndustryCustomerAccountId,
                 IsAbnormal = x.IsAbnormal,
                 MarketFee = x.MarketFee,
@@ -1322,6 +1323,7 @@ namespace JC.Core.Services.AppServices
             dt.Columns.Add("入账方式", typeof(string));
             dt.Columns.Add("下次缴费时间", typeof(string));
             dt.Columns.Add("优惠金额", typeof(string));
+            dt.Columns.Add("优惠月数", typeof(string));
             dt.Columns.Add("市场费", typeof(string));
             dt.Columns.Add("备注", typeof(string));
 
@@ -1347,6 +1349,7 @@ namespace JC.Core.Services.AppServices
                 row["入账方式"] = item.EntryType;
                 row["下次缴费时间"] = item.NextTimePayDate == null ? "" : Convert.ToDateTime(item.NextTimePayDate).ToString("yyyy-MM-dd");
                 row["优惠金额"] = item.PreferentialAmount;
+                row["优惠月数"] = item.PreferentialMonths;
                 row["市场费"] = item.MarketFee;
                 row["备注"] = item.Remarks;
 

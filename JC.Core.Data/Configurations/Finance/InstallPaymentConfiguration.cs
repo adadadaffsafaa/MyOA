@@ -39,6 +39,7 @@ namespace JC.Core.Data.Configurations.Finance
 			builder.Property(e => e.EntryType);
 			builder.Property(e => e.CostType);
 			builder.Property(e => e.PreferentialAmount);
+			builder.Property(e => e.PreferentialMonths);
 			builder.Property(e => e.IsAbnormal);
 			builder.Property(e => e.MarketFee);
 			builder.Property(e => e.IndustryCustomerAccountId);

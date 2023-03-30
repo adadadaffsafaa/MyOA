@@ -516,7 +516,7 @@ $(document).ready(function () {
         frozen: true,
         url: '/InstallPayment/GetListWithPager?industryCustomerAccountId=' + industryCustomerAccountId,
         //排序如下：单位、车牌、车载号、安装日期、入账业务员、费用类型、入账金额、入账时间、入账方式、下次缴费时间
-        colNames: ['查看', '审核', '审核状态', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '下次缴费时间', '安装费', '隶属车队', '主键', '新装挂账表Id', '基础资料表Id', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '优惠金额', '市场费', '备注', '行业入账ID'],
+        colNames: ['查看', '审核', '审核状态', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '下次缴费时间', '安装费', '隶属车队', '主键', '新装挂账表Id', '基础资料表Id', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '优惠金额', '优惠月数', '市场费', '备注', '行业入账ID'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, frozen: true, sortable: false },
             { name: 'Check', index: 'Check', width: 80, frozen: true, sortable: false },
@@ -574,6 +574,7 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('FirstSigningTime')
             },
             { name: 'preferentialAmount', index: 'preferentialAmount', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('PreferentialAmount') },
+            { name: 'preferentialMonths', index: 'preferentialMonths', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('PreferentialMonths') },
             { name: 'marketFee', index: 'marketFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('MarketFee') },
             { name: 'remarks', index: 'remarks', width: 300, hidden: common.fieldVisible('Remarks') },
             { name: 'industryCustomerAccountId', index: 'industryCustomerAccountId', width: 60, hidden: true }

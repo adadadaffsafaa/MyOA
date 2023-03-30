@@ -168,6 +168,12 @@ namespace JC.Core.Models
         public decimal? PreferentialAmount { get; set; }
 
         /// <summary>
+        /// 优惠月数
+        /// </summary>
+        [Display(Name = "优惠月数")]
+        public int PreferentialMonths { get; set; }
+
+        /// <summary>
         /// 是否异常（默认false）
         /// </summary>
         [Display(Name = "是否异常")]
