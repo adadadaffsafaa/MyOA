@@ -293,7 +293,6 @@ function batch() {
             data: JSON.stringify(batchMarketFeeDatas.Data),
             contentType: "application/json, charset=utf-8",
             success: function (res) {
-                debugger;
                 if (common.isString(res)) {
                     parent.layer.msg("操作失败：" + res, { icon: 2 });
                 } else {
