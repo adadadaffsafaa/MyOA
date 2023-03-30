@@ -231,6 +231,8 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 industryCustomerMessageEntity.EntryBusinessId = apiFilters.EntryBusinessId;
                 industryCustomerMessageEntity.EntryType = apiFilters.EntryType;
                 industryCustomerMessageEntity.FeeType = apiFilters.FeeType;
+                industryCustomerMessageEntity.PreferentialAmount = Convert.ToDecimal(apiFilters.PreferentialAmount);
+                industryCustomerMessageEntity.PreferentialMonths = Convert.ToInt32(apiFilters.PreferentialMonths);
                 industryCustomerMessageEntity.EntryMoney = entryMoney;
                 industryCustomerMessageEntity.EntryTime = entryDate;
                 industryCustomerMessageEntity.InstallFee = installFee;

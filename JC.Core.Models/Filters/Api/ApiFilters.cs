@@ -248,5 +248,15 @@
         /// 客户分类
         /// </summary>
         public string IsIntention { get; set; }
+
+        /// <summary>
+        /// 优惠金额
+        /// </summary>
+        public string PreferentialAmount { get; set; }
+
+        /// <summary>
+        /// 优惠月份
+        /// </summary>
+        public string PreferentialMonths { get; set; }
     }
 }
