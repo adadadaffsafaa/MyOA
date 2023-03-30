@@ -485,6 +485,8 @@ namespace JC.Core.Services.AppServices.Customer
                 Money = 0,
                 InstallFee = 0,
                 ServiceFee = 0,
+                PreferentialMonths = 0,
+                PreferentialAmount = 0,
                 CostomerUnit = x.CostomerUnit,
                 State = (x.NextTimePayDate < DateTime.Now || x.NextTimePayDate == null) ? "已过期" : x.NextTimePayDate > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期",
                 MemberShipGroup = x.MemberShipGroup,
@@ -825,6 +827,8 @@ namespace JC.Core.Services.AppServices.Customer
                     Remarks = x.Remarks,
                     ReceivablesMoney = x.ReceivablesMoney,
                     BusinessContacts = x.BusinessContacts,
+                    PreferentialAmount = x.PreferentialAmount,
+                    PreferentialMonths = x.PreferentialMonths,
                 });
 
                 //添加Excel列头
@@ -840,6 +844,8 @@ namespace JC.Core.Services.AppServices.Customer
                 dt.Columns.Add("服务费/年", typeof(string));
                 dt.Columns.Add("设备费/年", typeof(string));
                 dt.Columns.Add("金额", typeof(string));
+                dt.Columns.Add("优惠金额", typeof(string));
+                dt.Columns.Add("优惠月份", typeof(string));
                 dt.Columns.Add("备注", typeof(string));
 
                 int num = 1;
@@ -854,9 +860,11 @@ namespace JC.Core.Services.AppServices.Customer
                     row["服务起始时间"] = ve.ServiceBeginTime == null ? "" : Convert.ToDateTime(ve.ServiceBeginTime).ToString("yyyy-MM-dd");
                     row["服务截止时间"] = ve.ServiceEndTime == null ? "" : Convert.ToDateTime(ve.ServiceEndTime).ToString("yyyy-MM-dd");
                     row["月份"] = ve.Month;
-                    row["服务费/年"] = String.Format("{0:N2}", ve.ServiceFee); ;
-                    row["设备费/年"] = String.Format("{0:N2}", ve.InstallFee); ;
-                    row["金额"] = String.Format("{0:N2}", ve.Money); ;
+                    row["服务费/年"] = String.Format("{0:N2}", ve.ServiceFee); 
+                    row["设备费/年"] = String.Format("{0:N2}", ve.InstallFee); 
+                    row["金额"] = String.Format("{0:N2}", ve.Money); 
+                    row["优惠金额"] = String.Format("{0:N2}", ve.PreferentialAmount); 
+                    row["优惠月份"] = String.Format("{0:N2}", ve.PreferentialMonths); 
                     row["备注"] = ve.Remarks;
                     dt.Rows.Add(row);
                     num += 1;

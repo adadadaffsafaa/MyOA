@@ -378,7 +378,7 @@ var com = {
         });
     },
     //编辑操作，获取编辑后的数据以及动态生成查询后的数据表格,将可以编辑的字段数据传入页面展示
-    EditIndustryCustomerMessageQuery: function (id, MotorCade, Month, ServiceBeginTime, ServiceEndTime, ServiceFee, InstallFee, Money, Remarks, CarNum, TerminalID) {
+    EditIndustryCustomerMessageQuery: function (id, MotorCade, Month, ServiceBeginTime, ServiceEndTime, ServiceFee, InstallFee, Money, Remarks, CarNum, TerminalID, PreferentialAmount, PreferentialMonths) {
 
         //将空值null转为空白字符串
         MotorCade = (MotorCade == "null" || MotorCade == null) ? "" : MotorCade;
@@ -391,7 +391,7 @@ var com = {
             title: "修改",
             type: 2,
             area: ['70%', '75%'],
-            content: ['/IndustryCustomerMessage/EditPage?Id=' + id + '&CarNum=' + CarNum + '&TerminalID=' + TerminalID+ '&MotorCade=' + MotorCade + '&Month=' + Month + '&ServiceBeginTime=' + ServiceBeginTime + '&ServiceEndTime=' + ServiceEndTime + '&ServiceFee=' + ServiceFee + '&InstallFee=' + InstallFee + '&Money=' + Money + '&Remarks=' + Remarks],
+            content: ['/IndustryCustomerMessage/EditPage?Id=' + id + '&CarNum=' + CarNum + '&TerminalID=' + TerminalID + '&MotorCade=' + MotorCade + '&Month=' + Month + '&ServiceBeginTime=' + ServiceBeginTime + '&ServiceEndTime=' + ServiceEndTime + '&ServiceFee=' + ServiceFee + '&InstallFee=' + InstallFee + '&Money=' + Money + '&Remarks=' + Remarks + '&PreferentialAmount=' + PreferentialAmount + '&PreferentialMonths=' + PreferentialMonths],
             btn: ['保存', '返回'],
             yes: function (index) {
                 //当点击‘确定’按钮的时候，获取弹出层返回的值
@@ -405,6 +405,8 @@ var com = {
                 obj.ServiceFee = res["ServiceFee"];
                 obj.InstallFee = res["InstallFee"];
                 obj.Money = res["Money"];
+                obj.PreferentialAmount = res["PreferentialAmount"];
+                obj.PreferentialMonths = res["PreferentialMonths"];
                 obj.Remarks = res["Remarks"];
 
                 //最后关闭弹出层
@@ -418,14 +420,16 @@ var com = {
                     if (obj.Id != "") {
                         if (item.Id != null && item.Id == obj.Id) {
                             item.Id = obj.Id;
-                            item.MotorCade=obj.MotorCade;
-                            item.ServiceBeginTime=obj.ServiceBeginTime;
-                            item.ServiceEndTime=obj.ServiceEndTime;
-                            item.Month=obj.Month;
-                            item.ServiceFee=obj.ServiceFee;
-                            item.InstallFee=obj.InstallFee;
-                            item.Money=obj.Money;
-                            item.Remarks=obj.Remarks;
+                            item.MotorCade = obj.MotorCade;
+                            item.ServiceBeginTime = obj.ServiceBeginTime;
+                            item.ServiceEndTime = obj.ServiceEndTime;
+                            item.Month = obj.Month;
+                            item.ServiceFee = obj.ServiceFee;
+                            item.InstallFee = obj.InstallFee;
+                            item.Money = obj.Money;
+                            item.PreferentialAmount = obj.PreferentialAmount;
+                            item.PreferentialMonths = obj.PreferentialMonths;
+                            item.Remarks = obj.Remarks;
                         }
                     }
                 })
@@ -473,7 +477,7 @@ var com = {
                 }
             })
             carNum = carNum.substring(0, carNum.lastIndexOf(','));
-            Remarks = "此次批量操作了" + sum + "辆车；【" + carNum + "】";
+            showRemarks = "此次批量操作了" + sum + "辆车；【" + carNum + "】";
             layer.open({
                 title: "批量编辑",
                 type: 2,
@@ -481,7 +485,7 @@ var com = {
                 content: ['/IndustryCustomerMessage/AllEditPage'],
                 success: function (dom) {
                     var a = $(dom[0]).find("iframe").eq(0).contents();
-                    a.find("#Remarks").val(Remarks);
+                    a.find("#ShowRemarks").val(showRemarks);
                 },
                 btn: ['保存', '返回'],
                 yes: function (index) {
@@ -494,7 +498,11 @@ var com = {
                     obj.Month = res["Month"];
                     obj.ServiceFee = res["ServiceFee"];
                     obj.InstallFee = res["InstallFee"];
+                    obj.PreferentialAmount = res["PreferentialAmount"];
+                    obj.PreferentialMonths = res["PreferentialMonths"];
                     obj.Money = res["Money"];
+                    obj.Remarks = res["Remarks"];
+
 
                     //最后关闭弹出层
                     layer.close(index);
@@ -526,8 +534,17 @@ var com = {
                                     if (obj.InstallFee != "") {
                                         item.InstallFee = obj.InstallFee;
                                     }
+                                    if (obj.PreferentialAmount != 0 && obj.PreferentialAmount != "") {
+                                        item.PreferentialAmount = obj.PreferentialAmount;
+                                    }
+                                    if (obj.PreferentialMonths != 0 && obj.PreferentialMonths != "") {
+                                        item.PreferentialMonths = obj.PreferentialMonths;
+                                    }
                                     if (obj.Money != 0 && obj.Money != "") {
                                         item.Money = obj.Money;
+                                    }
+                                    if (obj.Remarks != 0 && obj.Remarks != "") {
+                                        item.Remarks = obj.Remarks;
                                     }
                                 }
                             }
@@ -645,7 +662,7 @@ function previews() {
             for (var key in a) {
                 //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
                 a[key] = (a[key] == "null" ||a[key] == null) ? "" : a[key];
-                if (key == "MotorCade" || key == "CarNum" || key == "TerminalID" || key == "ServiceBeginTime" || key == "ServiceEndTime" || key == "Month" || key == "InstallFee" || key == "ServiceFee" || key == "Money" || key == "Remarks") {
+                if (key == "MotorCade" || key == "CarNum" || key == "TerminalID" || key == "ServiceBeginTime" || key == "ServiceEndTime" || key == "Month" || key == "InstallFee" || key == "ServiceFee" || key == "PreferentialAmount" || key == "PreferentialMonths" || key == "Money" || key == "Remarks") {
                     str += "<td style='height: 35px;text-align: center; border:1px solid #dedede; '>" + a[key] + "</td>";
                 }
             }
@@ -806,20 +823,20 @@ function payFiled() {
     }
 }
 
-function editKey(id, number) {
+function editKey(id, key) {
     var nowKey = $("#" + number).text();
     arrayIndustryCarMessage = JSON.parse(localStorage.getItem("arrayIndustryCarMessage"));
     arrayIndustryCarMessage.forEach(function (item) {
         if (id != "") {
             if (item.Id != null && item.Id == id) {
-                var i = number % 10
-                if (i == 3) {
+
+                if (key == "ServiceBeginTime") {
                     item.ServiceBeginTime = nowKey;
                 }
-                if (i == 4) {
+                if (key == "ServiceEndTime") {
                     item.ServiceEndTime = nowKey;
                 }
-                if (i == 5) {
+                if (ikey == "Month") {
                     item.Month = nowKey;
                 }
             }
@@ -835,7 +852,7 @@ function editKey(id, number) {
     $("#J_TbData").html(str);
 };
 
-function editTime(id, number) {
+function editTime(id, key) {
     var nowKey = $("#" + number).text();
     //判断数字
 
@@ -871,14 +888,13 @@ function editTime(id, number) {
     arrayIndustryCarMessage.forEach(function (item) {
         if (id != "") {
             if (item.Id != null && item.Id == id) {
-                var i = number % 10
-                if (i == 3) {
+                if (key == "ServiceBeginTime") {
                     item.ServiceBeginTime = nowKey;
                 }
-                if (i == 4) {
+                if (key == "ServiceEndTime") {
                     item.ServiceEndTime = nowKey;
                 }
-                if (i == 5) {
+                if (key == "Month") {
                     item.Month = nowKey;
                 }
             }
@@ -925,6 +941,8 @@ function GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray)
                 obj.ServiceFee = element.serviceFee;
                 obj.InstallFee = element.installFee;
                 obj.Money = element.money;
+                obj.PreferentialAmount = element.preferentialAmount;
+                obj.PreferentialMonths = element.preferentialMonths;
                 obj.Remarks = element.remarks;
                 obj.Id = element.id;
                 obj.CostomerUnit = element.costomerUnit;
@@ -959,16 +977,16 @@ function GetStr(arrayIndustryCarMessage) {
         str += "<tr >";
         str += " <td style=' width: 40px; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '><input name='ic'  type='checkbox' style='margin-left:14px' value='" + a.Id + " '></td>";
         str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5'>" + sum + "</td>";
-        str += " <td  style=' width: 40px; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '><a name='btn_del' style=' width: 40px;color: #2300ff;margin-left:20px' onclick=del('" + a.Id + "')>删除</a><a name='btn_modify' style=' width: 40px;color: #2300ff;margin-left:20px' onclick=com.EditIndustryCustomerMessageQuery('" + a.Id + "','" + a.MotorCade + "','" + a.Month + "','" + a.ServiceBeginTime + "','" + a.ServiceEndTime + "','" + a.ServiceFee + "','" + a.InstallFee + "','" + a.Money + "','" + a.Remarks + "','" + a.CarNum + "','" + a.TerminalID + "')>修改</a></td>";
+        str += " <td  style=' width: 40px; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '><a name='btn_del' style=' width: 40px;color: #2300ff;margin-left:20px' onclick=del('" + a.Id + "')>删除</a><a name='btn_modify' style=' width: 40px;color: #2300ff;margin-left:20px' onclick=com.EditIndustryCustomerMessageQuery('" + a.Id + "','" + a.MotorCade + "','" + a.Month + "','" + a.ServiceBeginTime + "','" + a.ServiceEndTime + "','" + a.ServiceFee + "','" + a.InstallFee + "','" + a.Money + "','" + a.Remarks + "','" + a.CarNum + "','" + a.TerminalID + "','" + a.PreferentialAmount + "','" + a.PreferentialMonths + "')>修改</a></td>";
         for (var key in a) {
             //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
             a[key] = (a[key] == "null" ||a[key] == null) ? "" : a[key];
-            if (key == "MotorCade" || key == "CarNum" || key == "TerminalID" || key == "ServiceBeginTime" || key == "ServiceEndTime" || key == "Month" || key == "InstallFee" || key == "ServiceFee" || key == "Money" || key == "Remarks") {
-                if (number % 10 == 3 || number % 10 == 4) {
-                    str += "<td id='" + number + "' style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 'contentEditable='true' onblur=editTime('" + a.Id + "','" + number + "')>" + a[key] + "</td>";
-                } else if (number % 10 == 5)
+            if (key == "MotorCade" || key == "CarNum" || key == "TerminalID" || key == "ServiceBeginTime" || key == "ServiceEndTime" || key == "Month" || key == "InstallFee" || key == "ServiceFee" || key == "Money" || key == "PreferentialAmount" || key == "PreferentialMonths" || key == "Remarks" ) {
+                if (key == "ServiceBeginTime" || key == "ServiceEndTime" ) {
+                    str += "<td id='" + number + "' style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 'contentEditable='true' onblur=editTime('" + a.Id + "','" + key + "')>" + a[key] + "</td>";
+                } else if (key == "Month")
                 {
-                    str += "<td id='" + number + "' style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 'contentEditable='true' onblur=editKey('" + a.Id + "','" + number + "')>" + a[key] + "</td>";
+                    str += "<td id='" + number + "' style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 'contentEditable='true' onblur=editKey('" + a.Id + "','" + key + "')>" + a[key] + "</td>";
                 } else {
                     str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
                 }

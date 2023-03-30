@@ -143,6 +143,18 @@ namespace JC.Core.Data.Entity.Customer
         public decimal ReceivablesMoney { get; set; }
 
         /// <summary>
+        /// 优惠金额（默认0）
+        /// </summary>
+        [Description("优惠金额")]
+        public decimal? PreferentialAmount { get; set; } = 0;
+
+        /// <summary>
+        /// 优惠月数（默认0）
+        /// </summary>
+        [Description("优惠月数")]
+        public int PreferentialMonths { get; set; } = 0;
+
+        /// <summary>
         /// 业务联系人
         /// </summary>
         [Description("业务联系人")]

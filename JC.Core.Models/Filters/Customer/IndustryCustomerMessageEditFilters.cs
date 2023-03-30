@@ -105,6 +105,11 @@ namespace JC.Core.Models.Filters.Customer
         public string Remarks { get; set; }
 
         /// <summary>
+        /// 展示备注
+        /// </summary>
+        public string ShowRemarks { get; set; }
+
+        /// <summary>
         /// 批量编辑所选车辆
         /// </summary>
         public string BatchRemarks { get; set; }
@@ -158,6 +163,16 @@ namespace JC.Core.Models.Filters.Customer
         /// 是否批量查询
         /// </summary>
         public string Batch { get; set; }
+
+        /// <summary>
+        /// 优惠金额（默认0）
+        /// </summary>
+        public decimal? PreferentialAmount { get; set; } = 0;
+
+        /// <summary>
+        /// 优惠月数（默认0）
+        /// </summary>
+        public int PreferentialMonths { get; set; } = 0;
 
         /// <summary>
         /// 字段

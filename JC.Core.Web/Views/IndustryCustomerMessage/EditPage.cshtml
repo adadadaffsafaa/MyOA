@@ -31,7 +31,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="row" style="margin-top: 40px">
+                <div class="row" style="margin-top: 30px">
                     <div class="form-group" style="margin-left: 50px">
                         <label class="col-sm-2 control-label">车队名 :</label>
                         <div class="col-sm-4">
@@ -46,7 +46,7 @@
                     </div>
                 </div>
 
-                <div class="row" style="margin-top: 40px">
+                <div class="row" style="margin-top: 30px">
                     <div class="form-group" style="margin-left: 50px">
                         <label class="col-sm-2 control-label">服务起始时间 :</label>
                         <div class="col-sm-4">
@@ -60,7 +60,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="row" style="margin-top: 40px">
+                <div class="row" style="margin-top: 30px">
                     <div class="form-group" style="margin-left: 50px">
                         <label class="col-sm-2 control-label">服务费/年 :</label>
                         <div class="col-sm-4">
@@ -74,7 +74,21 @@
                         </div>
                     </div>
                 </div>
-                <div class="row" style="margin-top: 40px">
+                <div class="row" style="margin-top: 30px">
+                    <div class="form-group" style="margin-left: 50px">
+                        <label class="col-sm-2 control-label">优惠金额 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.PreferentialAmount, new { @class = "form-control", placeholder = "金额" })
+                            @Html.ValidationMessageFor(m => m.PreferentialAmount)
+                        </div>
+                        <label class="col-sm-2 control-label">优惠月份 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.PreferentialMonths, new { @class = "form-control", placeholder = "备注" })
+                            @Html.ValidationMessageFor(m => m.PreferentialMonths)
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin-top: 30px">
                     <div class="form-group" style="margin-left: 50px">
                         <label class="col-sm-2 control-label">金额 :</label>
                         <div class="col-sm-4">
@@ -138,6 +152,8 @@
                     ServiceEndTime: $('#ServiceEndTime').val(),
                     ServiceFee: $('#ServiceFee').val(),
                     InstallFee: $('#InstallFee').val(),
+                    PreferentialAmount: $('#PreferentialAmount').val(),
+                    PreferentialMonths: $('#PreferentialMonths').val(),
                     Money: $('#Money').val(),
                     Remarks: $('#Remarks').val(),
 
