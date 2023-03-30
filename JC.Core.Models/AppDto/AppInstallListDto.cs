@@ -39,6 +39,12 @@ namespace JC.Core.Models
         public String ContactsPhone { get; set; }
 
         /// <summary>
+        /// 业务负责人
+        /// </summary>
+        [Display(Name = "业务负责人")]
+        public String Bussiness { get; set; }
+
+        /// <summary>
         /// 是否是项目负责人
         /// </summary>
         [Display(Name = "是否是项目负责人标识")]

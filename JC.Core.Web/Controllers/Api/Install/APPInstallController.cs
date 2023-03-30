@@ -308,6 +308,7 @@ namespace JC.Core.Web.Controllers.Api
                         InstallDto.StartInstallationTime = Convert.ToDateTime(item_.StartInstallationTime).ToString("yyyy-MM-dd");
                         InstallDto.CostomerName = item_.CostomerName;//客户名称
                         InstallDto.ContactsPhone = item_.ContactTel;//联系人电话
+                        InstallDto.Bussiness = item_.Bussiness;//业务负责人
                         InstallDto.VehicleOwnerTel = item_.VehicleOwnerTel;//安装电话
                         InstallDto.ContactTel = item_.ContactTel;//负责人电话
                         InstallDto.InstallAdress = item_.InstallAddress;//安装地址
@@ -436,6 +437,7 @@ namespace JC.Core.Web.Controllers.Api
                         InstallDto.ContactsPhone = item_.ContactTel;//联系人电话
                         InstallDto.VehicleOwnerTel = item_.VehicleOwnerTel;//安装电话
                         InstallDto.ContactTel = item_.ContactTel;//负责人电话
+                        InstallDto.Bussiness = item_.Bussiness;//业务负责人
                         InstallDto.InstallAdress = item_.InstallAddress;//安装地址
                         InstallDto.CustomerPayment = item_.CustomerPayment;//客户付款情况
                         InstallDto.CollectingAmount = item_.CollectingAmount;//代收金额
