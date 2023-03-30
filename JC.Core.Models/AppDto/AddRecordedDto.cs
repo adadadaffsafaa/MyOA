@@ -74,5 +74,16 @@ namespace JC.Core.Models.AppDto
         [Display(Name = "是否开票"), Required]
         public string IsNotInvoice { get; set; }
 
+        /// <summary>
+        /// 优惠金额
+        /// </summary>
+        [Display(Name = "优惠金额"), Required]
+        public decimal? PreferentialAmount { get; set; }
+
+        /// <summary>
+        /// 优惠月数
+        /// </summary>
+        [Display(Name = "优惠月数"), Required]
+        public int PreferentialMonths { get; set; }
     }
 }
