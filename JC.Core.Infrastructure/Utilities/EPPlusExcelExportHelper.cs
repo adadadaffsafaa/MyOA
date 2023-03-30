@@ -306,106 +306,106 @@ namespace JC.Core.Infrastructure.Utilities
                     }
                     var dataTableNum = dataTable.Rows.Count;
 
-                    workSheet.Cells["A1:N2"].Value = customerUnit;
-                    workSheet.Cells["A1:N2"].Style.Font.Size = 16;//字体大小
-                    workSheet.Cells["A1:N2"].Merge = true; //合并单元格
-                    workSheet.Cells["A1:N2"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
+                    workSheet.Cells["A1:M2"].Value = customerUnit;
+                    workSheet.Cells["A1:M2"].Style.Font.Size = 16;//字体大小
+                    workSheet.Cells["A1:M2"].Merge = true; //合并单元格
+                    workSheet.Cells["A1:M2"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
                     workSheet.InsertColumn(1, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(1, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
 
-                    workSheet.Cells["A3:N3"].Value = DateTime.Now.ToString("yyyy") + "年所有车GPS到期明细表";
-                    workSheet.Cells["A3:N3"].Style.Font.Size = 11;//字体大小
-                    workSheet.Cells["A3:N3"].Merge = true; //合并单元格
-                    workSheet.Cells["A3:N3"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
+                    workSheet.Cells["A3:M3"].Value = DateTime.Now.ToString("yyyy") + "年所有车GPS到期明细表";
+                    workSheet.Cells["A3:M3"].Style.Font.Size = 11;//字体大小
+                    workSheet.Cells["A3:M3"].Merge = true; //合并单元格
+                    workSheet.Cells["A3:M3"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
                     workSheet.InsertColumn(2, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(2, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
 
-                    workSheet.Cells["A4:N5"].Value = "    " + customerUnit + "GPS系统" + feeType + "，" + feeType + "明细如下：";
-                    workSheet.Cells["A4:N5"].Style.Font.Size = 11; //字体大小
-                    workSheet.Cells["A4:N5"].Merge = true; //合并单元格
-                    workSheet.Cells["A4:N5"].Style.VerticalAlignment = ExcelVerticalAlignment.Center;//设置垂直居中
+                    workSheet.Cells["A4:M5"].Value = "    " + customerUnit + "GPS系统" + feeType + "，" + feeType + "明细如下：";
+                    workSheet.Cells["A4:M5"].Style.Font.Size = 11; //字体大小
+                    workSheet.Cells["A4:M5"].Merge = true; //合并单元格
+                    workSheet.Cells["A4:M5"].Style.VerticalAlignment = ExcelVerticalAlignment.Center;//设置垂直居中
                     workSheet.InsertColumn(3, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(3, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
                     
-                    workSheet.Cells["C" + (dataTableNum + 7) + ":K" + (dataTableNum + 7)].Value = "GPS系统" + feeType;
-                    workSheet.Cells["C" + (dataTableNum + 7) + ":K" + (dataTableNum + 7)].Style.Font.Size = 11;//字体大小
-                    workSheet.Cells["C" + (dataTableNum + 7) + ":K" + (dataTableNum + 7)].Merge = true; //合并单元格
-                    workSheet.Cells["C" + (dataTableNum + 7) + ":K" + (dataTableNum + 7)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
+                    workSheet.Cells["C" + (dataTableNum + 7) + ":J" + (dataTableNum + 7)].Value = "GPS系统" + feeType;
+                    workSheet.Cells["C" + (dataTableNum + 7) + ":J" + (dataTableNum + 7)].Style.Font.Size = 11;//字体大小
+                    workSheet.Cells["C" + (dataTableNum + 7) + ":J" + (dataTableNum + 7)].Merge = true; //合并单元格
+                    workSheet.Cells["C" + (dataTableNum + 7) + ":J" + (dataTableNum + 7)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
                     workSheet.InsertColumn(dataTableNum + 7, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(dataTableNum + 7, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
 
-                    workSheet.Cells["L" + (dataTableNum + 7)].Value = "小写：";
-                    workSheet.Cells["L" + (dataTableNum + 7)].Style.Font.Size = 11;//字体大小
-                    workSheet.Cells["L" + (dataTableNum + 7)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
+                    workSheet.Cells["K" + (dataTableNum + 7)].Value = "小写：";
+                    workSheet.Cells["K" + (dataTableNum + 7)].Style.Font.Size = 11;//字体大小
+                    workSheet.Cells["K" + (dataTableNum + 7)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
                     workSheet.InsertColumn(dataTableNum + 7, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(dataTableNum + 7, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
 
-                    workSheet.Cells["M" + (dataTableNum + 7) + ":N" + (dataTableNum + 7)].Value = smallMoney;
-                    workSheet.Cells["M" + (dataTableNum + 7) + ":N" + (dataTableNum + 7)].Style.Font.Size = 11;//字体大小
-                    workSheet.Cells["M" + (dataTableNum + 7) + ":N" + (dataTableNum + 7)].Merge = true; //合并单元格
-                    workSheet.Cells["M" + (dataTableNum + 7) + ":N" + (dataTableNum + 7)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
+                    workSheet.Cells["L" + (dataTableNum + 7) + ":M" + (dataTableNum + 7)].Value = smallMoney;
+                    workSheet.Cells["L" + (dataTableNum + 7) + ":M" + (dataTableNum + 7)].Style.Font.Size = 11;//字体大小
+                    workSheet.Cells["L" + (dataTableNum + 7) + ":M" + (dataTableNum + 7)].Merge = true; //合并单元格
+                    workSheet.Cells["L" + (dataTableNum + 7) + ":M" + (dataTableNum + 7)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
                     workSheet.InsertColumn(dataTableNum + 7, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(dataTableNum + 7, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
 
-                    workSheet.Cells["C" + (dataTableNum + 8) + ":K" + (dataTableNum + 8)].Value = "注：1、平台账号：　　　　　　　　　　　　　　；开票：专票";
-                    workSheet.Cells["C" + (dataTableNum + 8) + ":K" + (dataTableNum + 8)].Style.Font.Size = 11;//字体大小
-                    workSheet.Cells["C" + (dataTableNum + 8) + ":K" + (dataTableNum + 8)].Merge = true; //合并单元格
-                    workSheet.Cells["C" + (dataTableNum + 8) + ":K" + (dataTableNum + 8)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
+                    workSheet.Cells["C" + (dataTableNum + 8) + ":J" + (dataTableNum + 8)].Value = "注：1、平台账号：　　　　　　　　　　　　　　；开票：专票";
+                    workSheet.Cells["C" + (dataTableNum + 8) + ":J" + (dataTableNum + 8)].Style.Font.Size = 11;//字体大小
+                    workSheet.Cells["C" + (dataTableNum + 8) + ":J" + (dataTableNum + 8)].Merge = true; //合并单元格
+                    workSheet.Cells["C" + (dataTableNum + 8) + ":J" + (dataTableNum + 8)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
                     workSheet.InsertColumn(dataTableNum + 8, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(dataTableNum + 8, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
 
-                    workSheet.Cells["L" + (dataTableNum + 8)].Value = "大写：";
-                    workSheet.Cells["L" + (dataTableNum + 8)].Style.Font.Size = 11;//字体大小
-                    workSheet.Cells["L" + (dataTableNum + 8)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
+                    workSheet.Cells["K" + (dataTableNum + 8)].Value = "大写：";
+                    workSheet.Cells["K" + (dataTableNum + 8)].Style.Font.Size = 11;//字体大小
+                    workSheet.Cells["K" + (dataTableNum + 8)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
                     workSheet.InsertColumn(dataTableNum + 8, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(dataTableNum + 8, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
 
-                    workSheet.Cells["M" + (dataTableNum + 8) + ":N" + (dataTableNum + 8)].Value = bigMoney;
-                    workSheet.Cells["M" + (dataTableNum + 8) + ":N" + (dataTableNum + 8)].Style.Font.Size = 11;//字体大小
-                    workSheet.Cells["M" + (dataTableNum + 8) + ":N" + (dataTableNum + 8)].Merge = true; //合并单元格
-                    workSheet.Cells["M" + (dataTableNum + 8) + ":N" + (dataTableNum + 8)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
+                    workSheet.Cells["L" + (dataTableNum + 8) + ":M" + (dataTableNum + 8)].Value = bigMoney;
+                    workSheet.Cells["L" + (dataTableNum + 8) + ":M" + (dataTableNum + 8)].Style.Font.Size = 11;//字体大小
+                    workSheet.Cells["L" + (dataTableNum + 8) + ":M" + (dataTableNum + 8)].Merge = true; //合并单元格
+                    workSheet.Cells["L" + (dataTableNum + 8) + ":M" + (dataTableNum + 8)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;//设置水平居中
                     workSheet.InsertColumn(dataTableNum + 8, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(dataTableNum + 8, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
 
-                    workSheet.Cells["A" + (dataTableNum + 10) + ":N" + (dataTableNum + 10)].Value = "开户名称：海南佳创天狮科技有限公司";
-                    workSheet.Cells["A" + (dataTableNum + 10) + ":N" + (dataTableNum + 10)].Style.Font.Size = 11;//字体大小
-                    workSheet.Cells["A" + (dataTableNum + 10) + ":N" + (dataTableNum + 10)].Merge = true; //合并单元格
-                    workSheet.Cells["A" + (dataTableNum + 10) + ":N" + (dataTableNum + 10)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                    workSheet.Cells["A" + (dataTableNum + 10) + ":M" + (dataTableNum + 10)].Value = "开户名称：海南佳创天狮科技有限公司";
+                    workSheet.Cells["A" + (dataTableNum + 10) + ":M" + (dataTableNum + 10)].Style.Font.Size = 11;//字体大小
+                    workSheet.Cells["A" + (dataTableNum + 10) + ":M" + (dataTableNum + 10)].Merge = true; //合并单元格
+                    workSheet.Cells["A" + (dataTableNum + 10) + ":M" + (dataTableNum + 10)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
                     workSheet.InsertColumn(dataTableNum + 10, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(dataTableNum + 10, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
 
-                    workSheet.Cells["A" + (dataTableNum + 11) + ":N" + (dataTableNum + 11)].Value = "开户行：平安银行海口分行营业厅";
-                    workSheet.Cells["A" + (dataTableNum + 11) + ":N" + (dataTableNum + 11)].Style.Font.Size = 11;//字体大小
-                    workSheet.Cells["A" + (dataTableNum + 11) + ":N" + (dataTableNum + 11)].Merge = true; //合并单元格
-                    workSheet.Cells["A" + (dataTableNum + 11) + ":N" + (dataTableNum + 11)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                    workSheet.Cells["A" + (dataTableNum + 11) + ":M" + (dataTableNum + 11)].Value = "开户行：平安银行海口分行营业厅";
+                    workSheet.Cells["A" + (dataTableNum + 11) + ":M" + (dataTableNum + 11)].Style.Font.Size = 11;//字体大小
+                    workSheet.Cells["A" + (dataTableNum + 11) + ":M" + (dataTableNum + 11)].Merge = true; //合并单元格
+                    workSheet.Cells["A" + (dataTableNum + 11) + ":M" + (dataTableNum + 11)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
                     workSheet.InsertColumn(dataTableNum + 11, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(dataTableNum + 11, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
 
-                    workSheet.Cells["A" + (dataTableNum + 12) + ":N" + (dataTableNum + 12)].Value = "账号：1100 9904 0326 01";
-                    workSheet.Cells["A" + (dataTableNum + 12) + ":N" + (dataTableNum + 12)].Style.Font.Size = 11;//字体大小
-                    workSheet.Cells["A" + (dataTableNum + 12) + ":N" + (dataTableNum + 12)].Merge = true; //合并单元格
-                    workSheet.Cells["A" + (dataTableNum + 12) + ":N" + (dataTableNum + 12)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                    workSheet.Cells["A" + (dataTableNum + 12) + ":M" + (dataTableNum + 12)].Value = "账号：1100 9904 0326 01";
+                    workSheet.Cells["A" + (dataTableNum + 12) + ":M" + (dataTableNum + 12)].Style.Font.Size = 11;//字体大小
+                    workSheet.Cells["A" + (dataTableNum + 12) + ":M" + (dataTableNum + 12)].Merge = true; //合并单元格
+                    workSheet.Cells["A" + (dataTableNum + 12) + ":M" + (dataTableNum + 12)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
                     workSheet.InsertColumn(dataTableNum + 12, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(dataTableNum + 12, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
 
-                    workSheet.Cells["A" + (dataTableNum + 13) + ":N" + (dataTableNum + 13)].Value = "业务联系人：" + businessContacts;
-                    workSheet.Cells["A" + (dataTableNum + 13) + ":N" + (dataTableNum + 13)].Style.Font.Size = 11;//字体大小
-                    workSheet.Cells["A" + (dataTableNum + 13) + ":N" + (dataTableNum + 13)].Merge = true; //合并单元格
-                    workSheet.Cells["A" + (dataTableNum + 13) + ":N" + (dataTableNum + 13)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                    workSheet.Cells["A" + (dataTableNum + 13) + ":M" + (dataTableNum + 13)].Value = "业务联系人：" + businessContacts;
+                    workSheet.Cells["A" + (dataTableNum + 13) + ":M" + (dataTableNum + 13)].Style.Font.Size = 11;//字体大小
+                    workSheet.Cells["A" + (dataTableNum + 13) + ":M" + (dataTableNum + 13)].Merge = true; //合并单元格
+                    workSheet.Cells["A" + (dataTableNum + 13) + ":M" + (dataTableNum + 13)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
                     workSheet.InsertColumn(dataTableNum + 13, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(dataTableNum + 13, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
 
-                    workSheet.Cells["J" + (dataTableNum + 15) + ":N" + (dataTableNum + 15)].Value = "海南佳创天狮科技有限公司";
-                    workSheet.Cells["J" + (dataTableNum + 15) + ":N" + (dataTableNum + 15)].Style.Font.Size = 11;//字体大小
-                    workSheet.Cells["J" + (dataTableNum + 15) + ":N" + (dataTableNum + 15)].Merge = true; //合并单元格
-                    workSheet.Cells["J" + (dataTableNum + 15) + ":N" + (dataTableNum + 15)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    workSheet.Cells["I" + (dataTableNum + 15) + ":M" + (dataTableNum + 15)].Value = "海南佳创天狮科技有限公司";
+                    workSheet.Cells["I" + (dataTableNum + 15) + ":M" + (dataTableNum + 15)].Style.Font.Size = 11;//字体大小
+                    workSheet.Cells["I" + (dataTableNum + 15) + ":M" + (dataTableNum + 15)].Merge = true; //合并单元格
+                    workSheet.Cells["I" + (dataTableNum + 15) + ":M" + (dataTableNum + 15)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                     workSheet.InsertColumn(dataTableNum + 15, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(dataTableNum + 15, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
 
-                    workSheet.Cells["J" + (dataTableNum + 16) + ":N" + (dataTableNum + 16)].Value = DateTime.Now.ToString("yyyy年MM月dd日");
-                    workSheet.Cells["J" + (dataTableNum + 16) + ":N" + (dataTableNum + 16)].Style.Font.Size = 11;//字体大小
-                    workSheet.Cells["J" + (dataTableNum + 16) + ":N" + (dataTableNum + 16)].Merge = true; //合并单元格
-                    workSheet.Cells["J" + (dataTableNum + 16) + ":N" + (dataTableNum + 16)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    workSheet.Cells["I" + (dataTableNum + 16) + ":M" + (dataTableNum + 16)].Value = DateTime.Now.ToString("yyyy年MM月dd日");
+                    workSheet.Cells["I" + (dataTableNum + 16) + ":M" + (dataTableNum + 16)].Style.Font.Size = 11;//字体大小
+                    workSheet.Cells["I" + (dataTableNum + 16) + ":M" + (dataTableNum + 16)].Merge = true; //合并单元格
+                    workSheet.Cells["I" + (dataTableNum + 16) + ":M" + (dataTableNum + 16)].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                     workSheet.InsertColumn(dataTableNum + 16, 0);//插入列号，第一个参数为要插入到第几列，第二行参数为要插入几列
                     workSheet.InsertRow(dataTableNum + 16, 0);//插入行号，第一个参数为要插入到第几行，第二行参数为要插入几行
                    

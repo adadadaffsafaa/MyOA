@@ -156,5 +156,17 @@ namespace JC.Core.Models.Customer
         /// </summary>
         [Display(Name = "用于查询过滤车牌号")]
         public String CarNum_query { get; set; }
+
+        /// <summary>
+        /// 优惠金额（默认0）
+        /// </summary>
+        [Display(Name = "优惠金额")]
+        public decimal? PreferentialAmount { get; set; } = 0;
+
+        /// <summary>
+        /// 优惠月数（默认0）
+        /// </summary>
+        [Display(Name = "优惠月数")]
+        public int PreferentialMonths { get; set; } = 0;
     }
 }

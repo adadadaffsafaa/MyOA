@@ -363,6 +363,8 @@ var com = {
                     obj.ServiceFee = res["ServiceFee"];
                     obj.InstallFee = res["InstallFee"];
                     obj.Money = res["Money"];
+                    obj.PreferentialAmount = res["PreferentialAmount"];
+                    obj.PreferentialMonths = res["PreferentialMonths"];
                     obj.Remarks = res["Remarks"];
 
                     //最后关闭弹出层
@@ -398,6 +400,12 @@ var com = {
                                     if (obj.Money != 0 && obj.Money != "") {
                                         item.Money = obj.Money;
                                     }
+                                    if (obj.PreferentialAmount != 0 && obj.PreferentialAmount != "") {
+                                        item.PreferentialAmount = obj.PreferentialAmount;
+                                    }
+                                    if (obj.PreferentialMonths != 0 && obj.PreferentialMonths != "") {
+                                        item.PreferentialMonths = obj.PreferentialMonths;
+                                    }
                                     if (obj.Remarks != "") {
                                         item.Remarks = obj.Remarks;
                                     }
@@ -417,6 +425,7 @@ var com = {
             layer.msg("请选择你要编辑的数据");
         }
     },
+    //添加车辆操作
     AddIndustryCustomerMessage: function () {
         arrayIndustryCarRecorded = JSON.parse(localStorage.getItem("arrayIndustryCarRecorded"));
         if (arrayIndustryCarRecorded !== null && arrayIndustryCarRecorded.length > 0) {
@@ -456,7 +465,7 @@ var com = {
     }
 };
 //编辑操作，获取编辑后的数据以及动态生成查询后的数据表格,将可以编辑的字段数据传入页面展示
-function EditIndustryCustomerMessageQuery(id, MotorCade, Month, ServiceBeginTime, ServiceEndTime, ServiceFee, InstallFee, Money, Remarks) {
+function EditIndustryCustomerMessageQuery(id, MotorCade, Month, ServiceBeginTime, ServiceEndTime, ServiceFee, InstallFee, Money, PreferentialAmount, PreferentialMonths, Remarks) {
     //将null转化为空白
     MotorCade = (MotorCade == null || MotorCade == "null") ? " " : MotorCade;
     Remarks = (Remarks == null || Remarks == "null") ? " " : Remarks;
@@ -464,7 +473,7 @@ function EditIndustryCustomerMessageQuery(id, MotorCade, Month, ServiceBeginTime
         title: "修改",
         type: 2,
         area: ['70%', '80%'],
-        content: ['/IndustryCustomerRecorded/EditPage?Id=' + id + '&MotorCade=' + MotorCade + '&Month=' + Month + '&ServiceBeginTime=' + ServiceBeginTime + '&ServiceEndTime=' + ServiceEndTime + '&ServiceFee=' + ServiceFee + '&InstallFee=' + InstallFee + '&Money=' + Money + '&Remarks=' + Remarks],
+        content: ['/IndustryCustomerRecorded/EditPage?Id=' + id + '&MotorCade=' + MotorCade + '&Month=' + Month + '&ServiceBeginTime=' + ServiceBeginTime + '&ServiceEndTime=' + ServiceEndTime + '&ServiceFee=' + ServiceFee + '&InstallFee=' + InstallFee + '&Money=' + Money + '&PreferentialAmount=' + PreferentialAmount + '&PreferentialMonths=' + PreferentialMonths + '&Remarks=' + Remarks],
         btn: ['保存', '返回'],
         yes: function (index) {
             //当点击‘确定’按钮的时候，获取弹出层返回的值
@@ -478,6 +487,8 @@ function EditIndustryCustomerMessageQuery(id, MotorCade, Month, ServiceBeginTime
             obj.ServiceFee = res["ServiceFee"];
             obj.InstallFee = res["InstallFee"];
             obj.Money = res["Money"];
+            obj.PreferentialAmount = res["PreferentialAmount"];
+            obj.PreferentialMonths = res["PreferentialMonths"];
             obj.Remarks = res["Remarks"];
 
             //最后关闭弹出层
@@ -498,6 +509,8 @@ function EditIndustryCustomerMessageQuery(id, MotorCade, Month, ServiceBeginTime
                         item.ServiceFee = obj.ServiceFee;
                         item.InstallFee = obj.InstallFee;
                         item.Money = obj.Money;
+                        item.PreferentialAmount = obj.PreferentialAmount;
+                        item.PreferentialMonths = obj.PreferentialMonths;
                         item.Remarks = obj.Remarks;
                     }
                 }
@@ -594,7 +607,7 @@ function previews() {
             for (var key in a) {
                 //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
                 a[key] = (a[key] == "null" || a[key] == null) ? "" : a[key];
-                if (key == "MotorCade" || key == "CarNum" || key == "TerminalID" || key == "ServiceBeginTime" || key == "ServiceEndTime" || key == "Month" || key == "InstallFee" || key == "ServiceFee" || key == "Money" || key == "Remarks") {
+                if (key == "MotorCade" || key == "CarNum" || key == "TerminalID" || key == "ServiceBeginTime" || key == "ServiceEndTime" || key == "Month" || key == "InstallFee" || key == "ServiceFee" || key == "Money" || key == "PreferentialAmount" || key == "PreferentialMonths" || key == "Remarks") {
                     str += "<td style='height: 35px;text-align: center; border:1px solid #dedede; '>" + a[key] + "</td>";
                 }
             }
@@ -751,6 +764,8 @@ function GetCarArray(costomerUnit, feeType, allMoney, carCount,industryCustomerA
                 obj.ServiceFee = element.serviceFee;
                 obj.InstallFee = element.installFee;
                 obj.Money = element.money;
+                obj.PreferentialAmount = element.preferentialAmount;
+                obj.PreferentialMonths = element.preferentialMonths;
                 obj.Remarks = element.remarks;
                 obj.Id = element.id;
                 obj.CostomerUnit = element.costomerUnit;
@@ -796,22 +811,21 @@ function GetStr(arrayIndustryCarRecorded) {
     var sum = 1;
     if (arrayIndustryCarRecorded != null || arrayIndustryCarRecorded.length) {
         arrayIndustryCarRecorded.forEach(function (a) {
-                str += "<tr >";
-                str += " <td style=' width: 40px; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '><input name='ic'  type='checkbox' style='margin-left:14px' value='" + a.Id + " '></td>";
-                str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5'>" + sum + "</td>";
-                str += " <td  style=' width: 40px; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '><a name='btn_del' style=' width: 40px;color: #2300ff;margin-left:20px' onclick=del('" + a.Id + "')>删除</a><a name='btn_modify' style=' width: 40px;color: #2300ff;margin-left:10px' onclick=EditIndustryCustomerMessageQuery('" + a.Id + "','" + a.MotorCade + "','" + a.Month + "','" + a.ServiceBeginTime + "','" + a.ServiceEndTime + "','" + a.ServiceFee + "','" + a.InstallFee + "','" + a.Money + "','" + a.Remarks + "')>修改</a></td>";
-                for (var key in a) {
-                    //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
-                    a[key] = (a[key] == "null" || a[key] == null) ? "" : a[key];
-                    if (key == "MotorCade" || key == "CarNum" || key == "TerminalID" || key == "ServiceBeginTime" || key == "ServiceEndTime" || key == "Month" || key == "InstallFee" || key == "ServiceFee" || key == "Money" || key == "Remarks") {
-                        str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
-                    }
+            str += "<tr >";
+            str += " <td style=' width: 40px; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '><input name='ic'  type='checkbox' style='margin-left:14px' value='" + a.Id + " '></td>";
+            str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5'>" + sum + "</td>";
+            str += " <td  style=' width: 40px; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '><a name='btn_del' style=' width: 40px;color: #2300ff;margin-left:20px' onclick=del('" + a.Id + "')>删除</a><a name='btn_modify' style=' width: 40px;color: #2300ff;margin-left:10px' onclick=EditIndustryCustomerMessageQuery('" + a.Id + "','" + a.MotorCade + "','" + a.Month + "','" + a.ServiceBeginTime + "','" + a.ServiceEndTime + "','" + a.ServiceFee + "','" + a.InstallFee + "','" + a.Money + "','" + a.PreferentialAmount + "','" + a.PreferentialMonths + "','" + a.Remarks + "')>修改</a></td>";
+            for (var key in a) {
+                //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
+                a[key] = (a[key] == "null" || a[key] == null) ? "" : a[key];
+                if (key == "MotorCade" || key == "CarNum" || key == "TerminalID" || key == "ServiceBeginTime" || key == "ServiceEndTime" || key == "Month" || key == "InstallFee" || key == "ServiceFee" || key == "Money" || key == "PreferentialAmount" || key == "PreferentialMonths" || key == "Remarks") {
+                    str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
                 }
-                str += "</tr>";
-                sum += 1;
+            }
+            str += "</tr>";
+            sum += 1;
             })
-    }
-    
+    }    
 
     return str;
 }

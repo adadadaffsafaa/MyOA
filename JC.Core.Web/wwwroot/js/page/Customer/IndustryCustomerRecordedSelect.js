@@ -54,6 +54,8 @@ $(document).ready(function () {
                 obj.ServiceFee = element.serviceFee;
                 obj.InstallFee = element.installFee;
                 obj.Money = element.money;
+                obj.PreferentialAmount = element.preferentialAmount;
+                obj.PreferentialMonths = element.preferentialMonths;
                 obj.Remarks = element.remarks;
                 obj.Id = element.id;
                 arr.push(obj);

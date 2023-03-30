@@ -195,7 +195,9 @@ namespace JC.Core.Services.AppServices.Customer
                 InstallFee=x.InstallFee,
                 ServiceFee=x.ServiceFee,
                 Money=x.Money,
-                Remarks=x.Remarks,
+                PreferentialAmount=x.PreferentialAmount,
+                PreferentialMonths=x.PreferentialMonths,
+                Remarks =x.Remarks,
             }).ToList();
 
             return queryList;
@@ -218,18 +220,20 @@ namespace JC.Core.Services.AppServices.Customer
             
             //根据入账id查询客户车辆的信息
             var queryIndustryCustomerMessage = (from s in _context.IndustryCustomerMessage
-                                     where s.IndustryCustomerAccountId == queryIndustryCustomerAccountId && !s.IsDeleted && s.DataSource == DataSourceType.PC
+                                                where s.IndustryCustomerAccountId == queryIndustryCustomerAccountId && !s.IsDeleted && s.DataSource == DataSourceType.PC
                                                 select new
-                                     {
-                                         s.CostomerUnit,
-                                         s.FeeType,
-                                         s.MemberShipGroup,
-                                         s.Money,
-                                         s.FirstSigningTime,
-                                         s.Id,
-                                         s.ReceivablesMoney,
-                                         s.IndustryCustomerAccountId,
-                                     }).ToList();
+                                                {
+                                                    s.CostomerUnit,
+                                                    s.FeeType,
+                                                    s.MemberShipGroup,
+                                                    s.Money,
+                                                    s.FirstSigningTime,
+                                                    s.Id,
+                                                    s.ReceivablesMoney,
+                                                    s.IndustryCustomerAccountId,
+                                                    s.PreferentialMonths,
+                                                    s.PreferentialAmount
+                                                }).ToList();
 
             //统计车辆数
             var queryCarCount = (from b in queryIndustryCustomerMessage
@@ -251,6 +255,8 @@ namespace JC.Core.Services.AppServices.Customer
                                   m.FeeType,
                                   c.CarCount,
                                   m.IndustryCustomerAccountId,
+                                  m.PreferentialAmount,
+                                  m.PreferentialMonths,
                               }).ToList();
 
             //根据入账id分组只取第一条达到去重的效果
@@ -266,6 +272,8 @@ namespace JC.Core.Services.AppServices.Customer
             icre.FeeType = queryGroup.Select(x => x.FeeType).FirstOrDefault();
             icre.IndustryCustomerAccountId = queryGroup.Select(x => x.IndustryCustomerAccountId).FirstOrDefault();
             icre.CarCount = queryGroup.Select(x => x.CarCount).FirstOrDefault();
+            icre.PreferentialAmount = query.Sum(x=>x.PreferentialAmount);
+            icre.PreferentialMonths = query.Sum(x => x.PreferentialMonths); 
             icre.NotReceivedMoney = icre.ReceivablesMoney - entryMoneySum;
             icre.ReceivedMoney = entryMoneySum;
             return icre;
@@ -417,6 +425,8 @@ namespace JC.Core.Services.AppServices.Customer
                 InstallFee = x.InstallFee,
                 ServiceFee = x.ServiceFee,
                 Money = x.Money,
+                PreferentialAmount = x.PreferentialAmount,
+                PreferentialMonths = x.PreferentialMonths,
                 Remarks = x.Remarks,
                 FeeType = x.FeeType,
                 IndustryCustomerAccountId = x.IndustryCustomerAccountId,
@@ -512,6 +522,8 @@ namespace JC.Core.Services.AppServices.Customer
                         ent.ServiceBeginTime = item.ServiceBeginTime;
                         ent.ServiceEndTime = item.ServiceEndTime;
                         ent.Month = item.Month;
+                        ent.PreferentialMonths = item.PreferentialMonths;
+                        ent.PreferentialAmount = item.PreferentialAmount;
                         ent.InstallFee = item.InstallFee;
                         ent.ServiceFee = item.ServiceFee;
                         ent.Money = item.Money;
@@ -587,6 +599,8 @@ namespace JC.Core.Services.AppServices.Customer
                 ServiceFee = filters.ServiceFee,
                 InstallFee = filters.InstallFee,
                 Money = filters.Money,
+                PreferentialAmount = filters.PreferentialAmount,
+                PreferentialMonths = filters.PreferentialMonths,
                 Remarks = filters.Remarks
             };
             return icmed;
@@ -634,6 +648,8 @@ namespace JC.Core.Services.AppServices.Customer
                     ServiceFee = x.ServiceFee,
                     InstallFee = x.InstallFee,
                     Money = x.Money,
+                    PreferentialAmount = x.PreferentialAmount,
+                    PreferentialMonths = x.PreferentialMonths,
                     Remarks = x.Remarks == "null" ? "" : x.Remarks,
                     ReceivablesMoney = x.ReceivablesMoney,
                     BusinessContacts = x.BusinessContacts == "null" ? "" : x.BusinessContacts,
@@ -651,6 +667,8 @@ namespace JC.Core.Services.AppServices.Customer
                 dt.Columns.Add("服务费/年", typeof(string));
                 dt.Columns.Add("设备费/年", typeof(string));
                 dt.Columns.Add("金额", typeof(string));
+                dt.Columns.Add("优惠金额", typeof(string));
+                dt.Columns.Add("优惠月份", typeof(string));
                 dt.Columns.Add("备注", typeof(string));
 
                 int num = 1;
@@ -668,6 +686,8 @@ namespace JC.Core.Services.AppServices.Customer
                     row["服务费/年"] = String.Format("{0:N2}", ve.ServiceFee); ;
                     row["设备费/年"] = String.Format("{0:N2}", ve.InstallFee); ;
                     row["金额"] = String.Format("{0:N2}", ve.Money); ;
+                    row["优惠金额"] = String.Format("{0:N2}", ve.PreferentialAmount); ;
+                    row["优惠月份"] = String.Format("{0:N2}", ve.PreferentialMonths); ;
                     row["备注"] = ve.Remarks;
                     dt.Rows.Add(row);
                     num += 1;
