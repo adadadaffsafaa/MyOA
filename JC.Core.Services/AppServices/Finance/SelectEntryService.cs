@@ -165,7 +165,9 @@ namespace JC.Core.Services.AppServices
                               DeductionAmount = x?.DeductionAmount,
                               DepartmentFee = x?.DepartmentFee,
                               CommissionPoint = x?.CommissionPoint,
-                              SurplusCommissionAmount = x?.SurplusCommissionAmount
+                              SurplusCommissionAmount = x?.SurplusCommissionAmount,
+                              PreferentialAmount = i.PreferentialAmount,
+                              PreferentialMonths = i.PreferentialMonths,
                           };
 
             var query_B = from s in query_ServiceFeeRecordsList
@@ -212,7 +214,9 @@ namespace JC.Core.Services.AppServices
                               DeductionAmount = x?.DeductionAmount,
                               DepartmentFee = x?.DepartmentFee,
                               CommissionPoint = x?.CommissionPoint,
-                              SurplusCommissionAmount = x?.SurplusCommissionAmount
+                              SurplusCommissionAmount = x?.SurplusCommissionAmount,
+                              PreferentialAmount = s.PreferentialAmount,
+                              PreferentialMonths = s.PreferentialMonths,
                           };
 
             //将俩变数据整合到一起
@@ -281,6 +285,8 @@ namespace JC.Core.Services.AppServices
                 DepartmentFee = x.DepartmentFee,
                 CommissionPoint = x.CommissionPoint,
                 SurplusCommissionAmount = x.SurplusCommissionAmount,
+                PreferentialAmount=x.PreferentialAmount,
+                PreferentialMonths=x.PreferentialMonths,
 
             }).Skip(skip).Take(filters.rows).ToList();
 
