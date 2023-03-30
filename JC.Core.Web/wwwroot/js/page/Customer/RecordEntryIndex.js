@@ -241,7 +241,7 @@ function filter(url, Iselectbol, Pselectbol) {
             autoScroll: false,
             frozen: true,
             url: url,
-            colNames: ['客户全称', '客户类型', '回款类型', '车辆总数', '入账车辆总数', '入账总金额', '入账时间','入账业务员', '入账金额', '车牌号', '车载号', '入账时间', '入账方式','所属业务员'],
+            colNames: ['客户全称', '客户类型', '回款类型', '车辆总数', '入账车辆总数', '入账总金额', '入账时间', '入账业务员', '入账金额', '优惠总金额', '优惠总月数', '车牌号', '车载号', '入账时间', '入账方式','所属业务员'],
             colModel: [
                 { name: 'costomerUnit', index: 'costomerUnit', width: 310, hidden: common.fieldVisible('CostomerUnit') },
                 { name: 'customerType', index: 'customerType', width: 180, hidden: common.fieldVisible('CustomerType') },
@@ -260,6 +260,8 @@ function filter(url, Iselectbol, Pselectbol) {
                 },
                 { name: 'entryBusiness', index: 'entryBusiness', width: 180, hidden: common.fieldVisible('EntryBusiness') },
                 { name: 'entryAmount', index: 'entryAmount', width: 180, hidden: common.fieldVisible('EntryAmount'), hidden: Pselectbol },
+                { name: 'preferentialAmount', index: 'preferentialAmount', width: 180, hidden: common.fieldVisible('PreferentialAmount') },
+                { name: 'preferentialMonths', index: 'preferentialMonths', width: 180, hidden: common.fieldVisible('PreferentialMonths') },
                 { name: 'carNum', index: 'carNum', width: 180, hidden: common.fieldVisible('CarNum'), hidden: Pselectbol },
                 { name: 'terminalID', index: 'terminalID', width: 180, hidden: common.fieldVisible('TerminalID'), hidden: Pselectbol },
                 {
@@ -296,7 +298,7 @@ function filter(url, Iselectbol, Pselectbol) {
                     rownumWidth: 50,　　//序号列宽
                     url: "/RecordEntry/Detailed?CostomerUnit=" + Unit + "&id=" + row_id + "&CustomerType=" + Type + "&StartEntryDate=" + StartDate + "&EndEntryDate=" + EndDate,  // (7)子表格数据对应的url，注意传入的contact.id参数
                     datatype: "json",
-                    colNames: ['车牌号', '自编号', '车载号', '应回款时间', '入账时间', '下次缴费时间', '入账业务员', "入账方式", '入账金额'],
+                    colNames: ['车牌号', '自编号', '车载号', '应回款时间', '入账时间', '下次缴费时间', '入账业务员', "入账方式", '入账金额', '优惠金额', '优惠月数'],
                     colModel: [
                         { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
                         { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 80, hidden: common.fieldVisible('SelfMadeNumber') },
@@ -328,6 +330,8 @@ function filter(url, Iselectbol, Pselectbol) {
                         { name: 'entryBusiness', index: 'entryBusiness', width: 100, hidden: common.fieldVisible('EntryBusiness') },
                         { name: 'entryType', index: 'entryType', width: 100, hidden: common.fieldVisible('EntryType') },
                         { name: 'entryAmount', index: 'entryAmount', width: 100, hidden: common.fieldVisible('EntryAmount') },
+                        { name: 'preferentialAmount', index: 'preferentialAmount', width: 100, hidden: common.fieldVisible('PreferentialAmount') },
+                        { name: 'preferentialMonths', index: 'preferentialMonths', width: 100, hidden: common.fieldVisible('PreferentialMonths') },
                     ],
                     styleUI: 'Bootstrap',
                     prmNames: { search: "search" },

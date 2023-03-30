@@ -144,7 +144,8 @@ namespace JC.Core.Services.AppServices.Customer
                 var entryCarNumList = queryRecordEntryFoundationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).ToList();
                 item.EntryCarNum = entryCarNumList.GroupBy(a => new { a.CarNum }).Select(b => b.First()).Count().ToString();
                 item.EntryAmounts = entryCarNumList.Sum(a => a.EntryAmount );
-
+                item.PreferentialAmount = entryCarNumList.Sum(x => x.PreferentialAmount);
+                item.PreferentialMonths = entryCarNumList.Sum(x => x.PreferentialMonths);
             }
 
             return new PagedResult<RecordEntryIndustryDto>
@@ -348,6 +349,8 @@ namespace JC.Core.Services.AppServices.Customer
                 CostType = s.CostType,
                 CustomerType = s.CustomerType,
                 BelongingBusiness=s.BelongingBusiness,
+                PreferentialAmount=s.PreferentialAmount,
+                PreferentialMonths =s.PreferentialMonths,
             }).Skip(skip).Take(filters.rows).ToList();
 
             return new PagedResult<RecordEntryVehicleDto>
@@ -494,6 +497,8 @@ namespace JC.Core.Services.AppServices.Customer
                     EntryBusiness = x.EntryBusiness,
                     EntryDate = x.EntryDate,
                     EntryAmount = x.EntryAmount,
+                    PreferentialAmount = x.PreferentialAmount,
+                    PreferentialMonths = x.PreferentialMonths,
                 }).Skip(skip).Take(filters.rows).ToListAsync();
 
                 records = queryRecordEntryFoundation.Count();
@@ -1116,6 +1121,8 @@ namespace JC.Core.Services.AppServices.Customer
                                            SelfMadeNumber = i.SelfMadeNumber,
                                            NextTimePayDate = i.NextTimePayDate,
                                            IndustryCustomerAccountId = i.IndustryCustomerAccountId,
+                                           PreferentialAmount = i.PreferentialAmount,
+                                           PreferentialMonths = i.PreferentialMonths,
                                        });
 
             var queryServiceFeeRecords = (from s in _context.ServiceFeeRecords
@@ -1142,6 +1149,8 @@ namespace JC.Core.Services.AppServices.Customer
                                               SelfMadeNumber = s.SelfMadeNumber,
                                               NextTimePayDate = s.NextTimePayDate,
                                               IndustryCustomerAccountId = s.IndustryCustomerAccountId,
+                                              PreferentialAmount = s.PreferentialAmount,
+                                              PreferentialMonths = s.PreferentialMonths,
                                           });
 
             var queryServiceFeeRecordsList = await queryServiceFeeRecords.ToListAsync();

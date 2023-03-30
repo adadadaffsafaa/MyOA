@@ -40,6 +40,18 @@ namespace JC.Core.Data.Entity.Customer
         public decimal? EntryAmount { get; set; }
 
         /// <summary>
+        /// 优惠金额（默认0）
+        /// </summary>
+        [Description("优惠金额")]
+        public decimal? PreferentialAmount { get; set; } = 0;
+
+        /// <summary>
+        /// 优惠月数（默认0）
+        /// </summary>
+        [Description("优惠月数")]
+        public int PreferentialMonths { get; set; } = 0;
+
+        /// <summary>
         /// 客户类型
         /// </summary>
         [Description("客户类型")]

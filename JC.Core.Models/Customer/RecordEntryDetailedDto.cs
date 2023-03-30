@@ -74,6 +74,18 @@ namespace JC.Core.Models.Customer
         public decimal? EntryAmount { get; set; }
 
         /// <summary>
+        /// 优惠金额（默认0）
+        /// </summary>
+        [Display(Name = "优惠金额")]
+        public decimal? PreferentialAmount { get; set; } = 0;
+
+        /// <summary>
+        /// 优惠月数（默认0）
+        /// </summary>
+        [Display(Name = "优惠月数")]
+        public int PreferentialMonths { get; set; } = 0;
+
+        /// <summary>
         /// 主键
         /// </summary>
         [Display(Name = "主键")]

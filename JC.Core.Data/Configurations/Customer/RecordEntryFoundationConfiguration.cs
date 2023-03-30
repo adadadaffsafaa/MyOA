@@ -18,6 +18,8 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.CostomerUnit);
             builder.Property(e => e.EntryDate);
             builder.Property(e => e.EntryAmount);
+            builder.Property(e => e.PreferentialAmount);
+            builder.Property(e => e.PreferentialMonths);
             builder.Property(e => e.CustomerType);
             builder.Property(e => e.CreateDateTime);
             builder.Property(e => e.CostType);
