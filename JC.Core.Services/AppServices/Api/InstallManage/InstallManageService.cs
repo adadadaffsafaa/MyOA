@@ -61,7 +61,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<InstallApiEntity>> NotFinishInstallTaskListAsync(string[] belongingBusinessIdArray, string searchValue, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
+        private async Task<PagedResult<AppInstallManageDto>> NotFinishInstallTaskListAsync(string[] belongingBusinessIdArray, string searchValue, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
         {
             List<InstallEntity> queryInstallList = new();
 
@@ -91,16 +91,16 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
-            var appInstallApiEntitySelect = queryInstallList.Select(item => new InstallApiEntity
+            var appInstallApiEntitySelect = queryInstallList.Select(item => new AppInstallManageDto
             {
-                contacttel = item.ContactTel,
-                costomerunit = item.Costomerunit,
-                costomername = item.CostomerName,
-                plannedinstallationtime = item.PlannedInstallationTime,
-                carsdetailext = GetCarsDetailExt(item.Id)
+                ContactTel = item.ContactTel,
+                Costomerunit = item.Costomerunit,
+                CostomerName = item.CostomerName,
+                PlannedInstallationTimeString = item.PlannedInstallationTime.Value.ToString("yyyy-MM-dd"),
+                Carsdetailext = GetCarsDetailExt(item.Id)
             }).Skip(skip).Take(pageSize);
 
-            return new PagedResult<InstallApiEntity>
+            return new PagedResult<AppInstallManageDto>
             {
                 rows = appInstallApiEntitySelect.ToList(),
                 records = queryInstallList.Count,
@@ -135,7 +135,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<InstallApiEntity>> SurpassOneMonthNotFinishInstallTaskListAsync(string[] belongingBusinessIdArray,string searchValue, int pageIndex = 1, int pageSize = 10)
+        private async Task<PagedResult<AppInstallManageDto>> SurpassOneMonthNotFinishInstallTaskListAsync(string[] belongingBusinessIdArray,string searchValue, int pageIndex = 1, int pageSize = 10)
         {
             List<InstallEntity> queryInstallList = new();
 
@@ -152,16 +152,16 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
-            var appInstallApiEntitySelect = queryInstallList.Select(item => new InstallApiEntity
+            var appInstallApiEntitySelect = queryInstallList.Select(item => new AppInstallManageDto
             {
-                contacttel = item.ContactTel,
-                costomerunit = item.Costomerunit,
-                costomername = item.CostomerName,
-                plannedinstallationtime = item.PlannedInstallationTime,
-                carsdetailext = GetCarsDetailExt(item.Id)
+                ContactTel = item.ContactTel,
+                Costomerunit = item.Costomerunit,
+                CostomerName = item.CostomerName,
+                PlannedInstallationTimeString = item.PlannedInstallationTime.Value.ToString("yyyy-MM-dd"),
+                Carsdetailext = GetCarsDetailExt(item.Id)
             }).Skip(skip).Take(pageSize);
 
-            return new PagedResult<InstallApiEntity>
+            return new PagedResult<AppInstallManageDto>
             {
                 rows = appInstallApiEntitySelect.ToList(),
                 records = queryInstallList.Count,
@@ -200,7 +200,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<InstallApiEntity>> FinishInstallTaskListAsync(string[] belongingBusinessIdArray,string searchValue, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
+        private async Task<PagedResult<AppInstallManageDto>> FinishInstallTaskListAsync(string[] belongingBusinessIdArray,string searchValue, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
         {
             List<InstallEntity> queryInstallList = new();
 
@@ -231,16 +231,16 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
-            var appInstallApiEntitySelect = queryInstallList.Select(item => new InstallApiEntity
+            var appInstallApiEntitySelect = queryInstallList.Select(item => new AppInstallManageDto
             {
-                contacttel = item.ContactTel,
-                costomerunit = item.Costomerunit,
-                costomername = item.CostomerName,
-                plannedinstallationtimeString = item.PlannedInstallationTime.Value.ToString("yyyy-MM-dd"),
-                carsdetailext = GetCarsDetailExt(item.Id)
+                ContactTel = item.ContactTel,
+                Costomerunit = item.Costomerunit,
+                CostomerName = item.CostomerName,
+                PlannedInstallationTimeString = item.PlannedInstallationTime.Value.ToString("yyyy-MM-dd"),
+                Carsdetailext = GetCarsDetailExt(item.Id)
             }).Skip(skip).Take(pageSize);
 
-            return new PagedResult<InstallApiEntity>
+            return new PagedResult<AppInstallManageDto>
             {
                 rows = appInstallApiEntitySelect.ToList(),
                 records = queryInstallList.Count,
@@ -260,22 +260,22 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<InstallApiEntity>> GetInstallList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, string searchValue, string installTimeScope, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppInstallManageDto>> GetInstallList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, string searchValue, string installTimeScope, int pageIndex, int pageSize)
         {
-            PagedResult<InstallApiEntity> installApiEntityList = new();
+            PagedResult<AppInstallManageDto> appInstallManageDtoList = new();
             if (installTimeScope == "未完成")
             {
-                installApiEntityList = await NotFinishInstallTaskListAsync(belongingBusinessIdArray, searchValue, startDateStr, endDateStr, pageIndex, pageSize);
+                appInstallManageDtoList = await NotFinishInstallTaskListAsync(belongingBusinessIdArray, searchValue, startDateStr, endDateStr, pageIndex, pageSize);
             }
             else if(installTimeScope == "超一个月未完成")
             {
-                installApiEntityList = await SurpassOneMonthNotFinishInstallTaskListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                appInstallManageDtoList = await SurpassOneMonthNotFinishInstallTaskListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
             }
             else if (installTimeScope == "已完成")
             {
-                installApiEntityList = await FinishInstallTaskListAsync(belongingBusinessIdArray, searchValue, startDateStr, endDateStr, pageIndex, pageSize);
+                appInstallManageDtoList = await FinishInstallTaskListAsync(belongingBusinessIdArray, searchValue, startDateStr, endDateStr, pageIndex, pageSize);
             }
-            return installApiEntityList;
+            return appInstallManageDtoList;
         }
 
         /// <summary>
@@ -291,13 +291,46 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         {
             int count;
 
-            var query = await InstallCarSumListAsync(belongingBusinessIdArray, startDateStr, endDateStr, pageIndex, pageSize);
+            var query = await InstallCarSumListAsync(belongingBusinessIdArray,"", startDateStr, endDateStr, pageIndex, pageSize);
 
             count = query.records > 0 ? query.records : 0;
 
             return count;
         }
-         
+
+        /// <summary>
+        /// 获取安装车辆列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员集合</param>
+        /// <param name="startDateStr">开始时间</param>
+        /// <param name="endDateStr">结束时间</param>
+        /// <param name="searchValue">前端搜索值</param>
+        /// <param name="pageIndex">当前页码</param>
+        /// <param name="pageSize">每页显示的数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<AppInstallManageDto>> GetInstallCarList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, string searchValue, int pageIndex, int pageSize)
+        {
+
+            return await InstallCarSumListAsync(belongingBusinessIdArray, searchValue, startDateStr, endDateStr, pageIndex, pageSize);
+        }
+
+        /// <summary>
+        /// 获取单个业务员安装车辆列表
+        /// </summary>
+        /// <param name="belongingBusinessId">业务员id</param>
+        /// <param name="startDateStr">开始时间</param>
+        /// <param name="endDateStr">结束时间</param>
+        /// <param name="searchValue">前端搜索值</param>
+        /// <param name="pageIndex">当前页码</param>
+        /// <param name="pageSize">每页显示的数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<AppInstallManageDto>> GetBusinessInstallCarList(string belongingBusinessId, string startDateStr, string endDateStr, string searchValue, int pageIndex, int pageSize)
+        {
+            string[] belongingBusinessIdArray = new string[1];
+            belongingBusinessIdArray[0] = belongingBusinessId;
+            return await InstallCarSumListAsync(belongingBusinessIdArray, searchValue, startDateStr, endDateStr, pageIndex, pageSize);
+        }
+
         /// <summary>
         /// 获取当前小组车辆总数列表
         /// </summary>
@@ -307,7 +340,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<CarInfoApiEntity>> InstallCarSumListAsync(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
+        private async Task<PagedResult<AppInstallManageDto>> InstallCarSumListAsync(string[] belongingBusinessIdArray, string searchValue, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
         {
             List<InstallEntity> queryInstallList = new();
             List<CKSIMInfoEntity> queryCKSIMInfoList = new();
@@ -335,20 +368,25 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             var query = (from i in queryInstallList
                     join c in queryCKSIMInfoList on i.Id equals c.InstallID
-                    select new CarInfoApiEntity
+                    select new AppInstallManageDto
                     {
                         Costomerunit=i.Costomerunit,
-                        bussiness = i.Bussiness,
-                        xtdistributeleafletstimestring = c.XTDistributeLeafletsTime == null ? null : Convert.ToDateTime(c.XTDistributeLeafletsTime).ToString("yyyy-MM-dd HH:mm:ss"),
-                        installlevelregion = c.installLevelRegion,
-                        installtimestring = c.installTime == null ? null : Convert.ToDateTime(c.installTime).ToString("yyyy-MM-dd"),
+                        CarNum=c.CarNum,
+                        Bussiness = i.Bussiness,
+                        XTDistributeLeafletsTimeString = c.XTDistributeLeafletsTime?.ToString("yyyy-MM-dd"),
+                        InstallLevelRegion = c.installLevelRegion,
+                        InstallTimeString = c.installTime?.ToString("yyyy-MM-dd"),
                     });
+            if (!string.IsNullOrEmpty(searchValue))
+            {
+                query = query.Where(x => x.Bussiness.Contains(searchValue) || x.CarNum.Contains(searchValue) );
+            }
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
             var appCarInfoApiEntitySelect = query.Skip(skip).Take(pageSize);
 
-            return new PagedResult<CarInfoApiEntity>
+            return new PagedResult<AppInstallManageDto>
             {
                 rows = appCarInfoApiEntitySelect.ToList(),
                 records = query.Count(),
@@ -370,7 +408,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         {
             int count;
 
-            var query = await NotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, startDateStr, endDateStr, pageIndex, pageSize);
+            var query = await NotFinishMaintenanceTaskListAsync(belongingBusinessIdArray,"", startDateStr, endDateStr, pageIndex, pageSize);
 
             count = query.records > 0 ? query.records : 0;
 
@@ -381,12 +419,13 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// 获取当前小组未完成维护任务列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员小组id</param>
+        /// <param name="searchValue">前端搜索值</param>
         /// <param name="startDateStr">开始时间</param>
         /// <param name="endDateStr">结束时间</param>
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<MaintainDataApiEntity>> NotFinishMaintenanceTaskListAsync(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
+        private async Task<PagedResult<AppInstallManageDto>> NotFinishMaintenanceTaskListAsync(string[] belongingBusinessIdArray,string searchValue, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
         {
             List<MaintainDataEntity> queryMaintainDataList = new();
 
@@ -411,19 +450,24 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 }
             }
 
+            if (!string.IsNullOrEmpty(searchValue))
+            {
+                queryMaintainDataList = queryMaintainDataList.Where(x => x.CostomerName.Contains(searchValue) || x.Bussiness.Contains(searchValue)).ToList();
+            }
+
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
-            var appMaintainDataApiEntitySelect = queryMaintainDataList.Select(item => new MaintainDataApiEntity
+            var appMaintainDataApiEntitySelect = queryMaintainDataList.Select(item => new AppInstallManageDto
             {
-                costomername = item.CostomerName,
-                abnormaltime = item.AbnormalTime,
-                thisdrivertel = item.thisDriverTel,
-                thiscontact = item.ThisContact,
+                CostomerName = item.CostomerName,
+                AbnormaltimeString = item.AbnormalTime.Value.ToString("yyyy-MM-dd"),
+                ThisDriverTel = item.thisDriverTel,
+                ThisContact = item.ThisContact,
 
             }).Skip(skip).Take(pageSize);
 
 
-            return new PagedResult<MaintainDataApiEntity>
+            return new PagedResult<AppInstallManageDto>
             {
                 rows = appMaintainDataApiEntitySelect.ToList(),
                 records = queryMaintainDataList.Count,
@@ -436,16 +480,14 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// 获取超过半个月未完成维护任务数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员小组id</param>
-        /// <param name="startDateStr">开始时间</param>
-        /// <param name="endDateStr">结束时间</param>
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
-        public async Task<int> GetSurpassHalfMonthNotFinishMaintenanceTaskCount(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex, int pageSize)
+        public async Task<int> GetSurpassHalfMonthNotFinishMaintenanceTaskCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
         {
             int count;
 
-            var query = await SurpassHalfMonthNotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, startDateStr, endDateStr, pageIndex, pageSize);
+            var query = await SurpassHalfMonthNotFinishMaintenanceTaskListAsync(belongingBusinessIdArray,"", pageIndex, pageSize);
 
             count = query.records > 0 ? query.records : 0;
 
@@ -456,12 +498,13 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// 获取当前小组半个月未完成维护任务列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员小组id</param>
+        /// <param name="searchValue">前端搜索值</param>
         /// <param name="startDateStr">开始时间</param>
         /// <param name="endDateStr">结束时间</param>
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<MaintainDataApiEntity>> SurpassHalfMonthNotFinishMaintenanceTaskListAsync(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
+        private async Task<PagedResult<AppInstallManageDto>> SurpassHalfMonthNotFinishMaintenanceTaskListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex = 1, int pageSize = 10)
         {
             List<MaintainDataEntity> queryMaintainDataList = new();
 
@@ -472,17 +515,23 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 queryMaintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && queryUsers.Contains(x.Bussiness) && x.IsOver == "未完成" && x.AbnormalTime.Value.AddDays(15) < DateTime.Now).ToListAsync();
             }
 
+
+            if (!string.IsNullOrEmpty(searchValue))
+            {
+                queryMaintainDataList = queryMaintainDataList.Where(x => x.CostomerName.Contains(searchValue) || x.Bussiness.Contains(searchValue)).ToList();
+            }
+
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
-            var appMaintainDataApiEntitySelect = queryMaintainDataList.Select(item => new MaintainDataApiEntity
+            var appMaintainDataApiEntitySelect = queryMaintainDataList.Select(item => new AppInstallManageDto
             {
-                costomername = item.CostomerName,
-                abnormaltime = item.AbnormalTime,
-                thisdrivertel = item.thisDriverTel,
-                thiscontact = item.ThisContact,
+                CostomerName = item.CostomerName,
+                AbnormaltimeString = item.AbnormalTime.Value.ToString("yyyy-MM-dd"),
+                ThisDriverTel = item.thisDriverTel,
+                ThisContact = item.ThisContact,
             }).Skip(skip).Take(pageSize);
 
-            return new PagedResult<MaintainDataApiEntity>
+            return new PagedResult<AppInstallManageDto>
             {
                 rows = appMaintainDataApiEntitySelect.ToList(),
                 records = queryMaintainDataList.Count,
@@ -492,18 +541,43 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
+        /// 获取维护任务列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员集合</param>
+        /// <param name="startDateStr">开始时间</param>
+        /// <param name="endDateStr">结束时间</param>
+        /// <param name="searchValue">前端搜索值</param>
+        /// <param name="maintenanceTimeScope">维护任务状态</param>
+        /// <param name="pageIndex">当前页码</param>
+        /// <param name="pageSize">每页显示的数据量</param>
+        public async Task<PagedResult<AppInstallManageDto>> GetMaintenanceList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, string searchValue, string maintenanceTimeScope, int pageIndex, int pageSize)
+        {
+            PagedResult<AppInstallManageDto> appInstallManageDtoList = new();
+
+            if (maintenanceTimeScope == "未完成")
+            {
+                appInstallManageDtoList= await NotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, searchValue, startDateStr, endDateStr, pageIndex, pageSize);
+            
+            }else if (maintenanceTimeScope == "超半个月未完成")
+            {
+                appInstallManageDtoList = await SurpassHalfMonthNotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+            }
+            return appInstallManageDtoList;
+        }
+
+        /// <summary>
         /// 获取当前小组各业务员安装车辆数列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员小组id</param>
         /// <param name="startDateStr">开始时间</param>
         /// <param name="endDateStr">结束时间</param>
         /// <returns></returns>
-        public async Task<List<InstallGroupInfoApi>> GetBelongingBusinessInstallCarSumList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr)
+        public async Task<List<AppInstallManageDto>> GetBelongingBusinessInstallCarSumList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr)
         {
 
             List<InstallEntity> queryInstallList = new();
             List<CKSIMInfoEntity> queryCKSIMInfoList = new();
-            List<InstallGroupInfoApi> installGroupInfoApiList = new();
+            List<AppInstallManageDto> appInstallManageDtoList = new();
             var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
 
             if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
@@ -538,17 +612,17 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             foreach (var item in belongingBusinessIdArray)
             {
                 var RealName = queryUsers.Where(x => x.Id == item).FirstOrDefault().RealName;
-                InstallGroupInfoApi installGroupInfoApiEntity = new InstallGroupInfoApi
+                AppInstallManageDto appInstallManageDto = new()
                 {
-                    name = RealName,
-                    bussinessId = item,
-                    installcars = query.Where(x => x.Bussiness == RealName).Count()
+                    Bussiness = RealName,
+                    BussinessId = item,
+                    InstallCarNum = query.Where(x => x.Bussiness == RealName).Count()
                 };
 
-                installGroupInfoApiList.Add(installGroupInfoApiEntity);
+                appInstallManageDtoList.Add(appInstallManageDto);
             }
 
-            return installGroupInfoApiList;
+            return appInstallManageDtoList;
         }
 
         /// <summary>

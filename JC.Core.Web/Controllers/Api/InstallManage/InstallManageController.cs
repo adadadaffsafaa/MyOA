@@ -86,6 +86,32 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         }
 
         /// <summary>
+        /// 获取安装车辆列表
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetInstallCarList([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.GetInstallCarList(apiInstallFormFilters.BelongingBusinessIdArray, apiInstallFormFilters.StartDateStr, apiInstallFormFilters.EndDateStr, apiInstallFormFilters.SearchValue, apiInstallFormFilters.page, apiInstallFormFilters.rows);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 获取单个业务员安装车辆列表
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetBusinessInstallCarList([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.GetBusinessInstallCarList(apiInstallFormFilters.BelongingBusinessId, apiInstallFormFilters.StartDateStr, apiInstallFormFilters.EndDateStr, apiInstallFormFilters.SearchValue, apiInstallFormFilters.page, apiInstallFormFilters.rows);
+
+            return Json(count);
+        }
+
+        /// <summary>
         /// 获取未完成维护任务数量
         /// </summary>
         /// <param name="apiInstallFormFilters">API参数集</param>
@@ -106,10 +132,25 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         [HttpPost]
         public async Task<IActionResult> GetSurpassHalfMonthNotFinishMaintenanceTaskCount([FromBody] ApiInstallFormFilters apiInstallFormFilters)
         {
-            var count = await _installManageService.GetSurpassHalfMonthNotFinishMaintenanceTaskCount(apiInstallFormFilters.BelongingBusinessIdArray, apiInstallFormFilters.StartDateStr, apiInstallFormFilters.EndDateStr, apiInstallFormFilters.page, apiInstallFormFilters.rows);
+            var count = await _installManageService.GetSurpassHalfMonthNotFinishMaintenanceTaskCount(apiInstallFormFilters.BelongingBusinessIdArray, apiInstallFormFilters.page, apiInstallFormFilters.rows);
 
             return Json(count);
         }
+
+        /// <summary>
+        /// 获取维护任务列表
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetMaintenanceList([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.GetMaintenanceList(apiInstallFormFilters.BelongingBusinessIdArray, apiInstallFormFilters.StartDateStr, apiInstallFormFilters.EndDateStr, apiInstallFormFilters.SearchValue,apiInstallFormFilters.MaintenanceTimeScope, apiInstallFormFilters.page, apiInstallFormFilters.rows);
+
+            return Json(count);
+        }
+
+
 
         /// <summary>
         /// 获取小组各业务员的安装车辆数列表

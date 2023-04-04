@@ -314,5 +314,10 @@ namespace JC.Core.Models.Filters.Api
         /// </summary>
         public string InstallTimeScope { get; set; }
 
+        /// <summary>
+        /// 维护任务状态
+        /// </summary>
+        public string MaintenanceTimeScope { get; set; }
+
     }
 }

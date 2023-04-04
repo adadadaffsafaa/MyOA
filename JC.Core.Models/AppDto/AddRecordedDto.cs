@@ -3,7 +3,7 @@
 namespace JC.Core.Models.AppDto
 {
     /// <summary>
-	/// 添加入账Dto
+	/// 钉钉添加入账Dto
 	/// </summary>
     public class AddRecordedDto
     {

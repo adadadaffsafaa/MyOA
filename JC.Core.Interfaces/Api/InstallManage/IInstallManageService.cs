@@ -2,6 +2,7 @@
 using JC.Core.Data.Entity.Install;
 using JC.Core.Infrastructure;
 using JC.Core.Models;
+using JC.Core.Models.AppDto;
 using JC.Core.Models.Filters.Api;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -52,7 +53,7 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</para
         /// <returns></returns>
-        Task<PagedResult<InstallApiEntity>> GetInstallList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, string searchValue, string installTimeScope, int pageIndex, int pageSize);
+        Task<PagedResult<AppInstallManageDto>> GetInstallList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, string searchValue, string installTimeScope, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取车辆数合计
@@ -64,6 +65,30 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
         Task<int> GetInstallCarSumTotal(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 获取安装车辆列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员集合</param>
+        /// <param name="startDateStr">开始时间</param>
+        /// <param name="endDateStr">结束时间</param>
+        /// <param name="searchValue">前端搜索值</param>
+        /// <param name="pageIndex">当前页码</param>
+        /// <param name="pageSize">每页显示的数据量</para
+        /// <returns></returns>
+        Task<PagedResult<AppInstallManageDto>> GetInstallCarList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, string searchValue, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 获取单个业务员安装车辆列表
+        /// </summary>
+        /// <param name="belongingBusinessId">业务员id</param>
+        /// <param name="startDateStr">开始时间</param>
+        /// <param name="endDateStr">结束时间</param>
+        /// <param name="searchValue">前端搜索值</param>
+        /// <param name="pageIndex">当前页码</param>
+        /// <param name="pageSize">每页显示的数据量</para
+        /// <returns></returns>
+        Task<PagedResult<AppInstallManageDto>> GetBusinessInstallCarList(string belongingBusinessId, string startDateStr, string endDateStr, string searchValue, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取未完成维护任务数量
@@ -80,12 +105,23 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// 获取超过半个月未完成维护任务数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="startDateStr">开始时间字符串</param>
-        /// <param name="endDateStr">结束时间字符串</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<int> GetSurpassHalfMonthNotFinishMaintenanceTaskCount(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex, int pageSize);
+        Task<int> GetSurpassHalfMonthNotFinishMaintenanceTaskCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 获取维护任务列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员集合</param>
+        /// <param name="startDateStr">开始时间</param>
+        /// <param name="endDateStr">结束时间</param>
+        /// <param name="searchValue">前端搜索值</param>
+        /// <param name="maintenanceTimeScope">维护任务状态</param>
+        /// <param name="pageIndex">当前页码</param>
+        /// <param name="pageSize">每页显示的数据量</para
+        /// <returns></returns>
+        Task<PagedResult<AppInstallManageDto>> GetMaintenanceList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, string searchValue, string maintenanceTimeScope, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取小组各业务员的安装车辆数列表
@@ -94,7 +130,7 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="startDateStr">开始时间字符串</param>
         /// <param name="endDateStr">结束时间字符串</param>
         /// <returns></returns>
-        Task<List<InstallGroupInfoApi>> GetBelongingBusinessInstallCarSumList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr);
+        Task<List<AppInstallManageDto>> GetBelongingBusinessInstallCarSumList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr);
 
         /// <summary>
         /// 添加安装单-获取当前登录用户
