@@ -67,7 +67,7 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
             }
-            if (filters.EntryAuditState.IsNotBlank()&& filters.EntryAuditState!="全部")
+            if (filters.EntryAuditState.IsNotBlank() && filters.EntryAuditState != "全部")
             {
                 queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryAuditState.Equals(filters.EntryAuditState));
             }
