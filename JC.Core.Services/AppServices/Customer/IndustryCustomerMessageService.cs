@@ -54,7 +54,7 @@ namespace JC.Core.Services.AppServices.Customer
             if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
             {
                 //查询基础资料数据
-                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "行业车");
+                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "行业车"  && item.UseState == "在网");
 
                 //查询客户档案数据
                 queryCustomerArchives = _context.CustomerArchives.Where(item => !item.IsDeleted);
@@ -64,7 +64,7 @@ namespace JC.Core.Services.AppServices.Customer
             else
             {
                 //查询基础资料数据
-                queryBasicInformation = _context.BasicInformation.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.CarType == "行业车" && !item.IsDeleted);
+                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.UseState == "在网" && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.CarType == "行业车" );
                 //查询客户档案数据
                 queryCustomerArchives = _context.CustomerArchives.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && !item.IsDeleted);
             }
@@ -178,7 +178,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public List<BasicInformationDto> FindAsync(IndustryCustomerMessageEditFilters filters)
         {
-            var query = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(filters.CostomerUnit) && x.CarType == "行业车" && !x.IsDeleted);
+            var query = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(filters.CostomerUnit) &&  x.UseState == "在网" && x.CarType == "行业车" && !x.IsDeleted);
 
             if (filters.CarNum.IsNotBlank())
             {
@@ -239,7 +239,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public IndustryCustomerMessageEditDto GetCostomerUnit(IndustryCustomerMessageEditFilters filters)
         {
-            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车");
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CarType == "行业车" );
 
             //查询行业客户信息首页传过来的Id的客户名称
             var CostomerUnit = queryBasicInformation.Where(x => x.Id == filters.Id).Select(x=>x.CostomerUnit).FirstOrDefault();
@@ -272,7 +272,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public int GetCustomerVehicleCount(IndustryCustomerMessageEditFilters filters)
         {
-            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit.Equals(filters.CostomerUnit));
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit.Equals(filters.CostomerUnit));
 
             if (!string.IsNullOrWhiteSpace(filters.IndustryCustomerAccountId))
             {
@@ -308,7 +308,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public async Task<IndustryCustomerMessageAllCarFiledDto> FindAllCar(string costomerUnit, string feeType)
         {
-            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
             var queryCustomerArchives = _context.CustomerArchives.Where(x => !x.IsDeleted);
 
             //判断当前客户下的车辆是安装费还是服务费
@@ -364,7 +364,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public async Task<IndustryCustomerMessageAllCarFiledDto> FindSelectedCar(string[] ids, string costomerUnit, string feeType)
         {
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(costomerUnit) && ids.Contains(x.Id) && x.CarType == "行业车" && !x.IsDeleted);
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState == "在网" &&  x.CostomerUnit.Equals(costomerUnit) && ids.Contains(x.Id) && x.CarType == "行业车" );
             var queryCustomerArchives = _context.CustomerArchives.Where(x => !x.IsDeleted);
 
             //查询每个客户下的车辆数
@@ -421,7 +421,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public async Task<List<IndustryCustomerMessageEditDto>> FindFiledCar(IndustryCustomerMessageEditFilters filters)
         {
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit == filters.CostomerUnit && !x.IsDeleted && x.CarType == "行业车");
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && x.CostomerUnit == filters.CostomerUnit && !x.IsDeleted && x.CarType == "行业车");
 
             //判断当前客户下的车辆是安装费还是服务费
             if (filters.FeeType == "安装费")
@@ -585,7 +585,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public IndustryCustomerMessageEditDto FindEditCar(IndustryCustomerMessageEditFilters filters)
         {
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit == filters.CostomerUnit && !x.IsDeleted);
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && x.CostomerUnit == filters.CostomerUnit && !x.IsDeleted);
             if (filters.SelectedIdArray != null)
             {
                 queryBasicInformation = queryBasicInformation.Where(x => filters.SelectedIdArray.Contains(x.Id));
@@ -638,7 +638,7 @@ namespace JC.Core.Services.AppServices.Customer
             var createDateTime = DateTime.Now;
             List<IndustryCustomerMessageEntity> industryCustomerMessageList = new();
 
-            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == filters.CostomerUnit);
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == filters.CostomerUnit);
             if (null != filters.BasicInformationIdArray && !filters.BasicInformationIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 queryBasicInformation = queryBasicInformation.Where(x => filters.BasicInformationIdArray.Contains(x.Id));
