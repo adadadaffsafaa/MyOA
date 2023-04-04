@@ -41,7 +41,7 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         [HttpPost]
         public async Task<IActionResult> GetSurpassOneMonthNotFinishInstallTaskCount([FromBody] ApiInstallFormFilters apiInstallFormFilters)
         {
-            var count = await _installManageService.GetSurpassOneMonthNotFinishInstallTaskCount(apiInstallFormFilters.BelongingBusinessIdArray, apiInstallFormFilters.StartDateStr, apiInstallFormFilters.EndDateStr, apiInstallFormFilters.page, apiInstallFormFilters.rows);
+            var count = await _installManageService.GetSurpassOneMonthNotFinishInstallTaskCount(apiInstallFormFilters.BelongingBusinessIdArray, apiInstallFormFilters.page, apiInstallFormFilters.rows);
 
             return Json(count);
         }
@@ -55,6 +55,19 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         public async Task<IActionResult> GetFinishInstallTaskCount([FromBody] ApiInstallFormFilters apiInstallFormFilters)
         {
             var count = await _installManageService.GetFinishInstallTaskCount(apiInstallFormFilters.BelongingBusinessIdArray, apiInstallFormFilters.StartDateStr, apiInstallFormFilters.EndDateStr, apiInstallFormFilters.page, apiInstallFormFilters.rows);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 获取安装任务列表
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetInstallList([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.GetInstallList(apiInstallFormFilters.BelongingBusinessIdArray, apiInstallFormFilters.StartDateStr, apiInstallFormFilters.EndDateStr,apiInstallFormFilters.SearchValue,apiInstallFormFilters.InstallTimeScope, apiInstallFormFilters.page, apiInstallFormFilters.rows);
 
             return Json(count);
         }

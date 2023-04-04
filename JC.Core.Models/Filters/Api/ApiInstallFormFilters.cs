@@ -30,6 +30,11 @@ namespace JC.Core.Models.Filters.Api
         public string[] BelongingBusinessIdArray { get; set; }
 
         /// <summary>
+        /// 前端传过来的搜索值
+        /// </summary>
+        public string SearchValue { get; set; }
+
+        /// <summary>
         /// 开始日期字符串(只含年月)
         /// </summary>
         public string StartDateStr { get; set; }
@@ -303,6 +308,11 @@ namespace JC.Core.Models.Filters.Api
         /// 备注
         /// </summary>
         public string Remarks { get; set; }
+
+        /// <summary>
+        /// 安装任务状态
+        /// </summary>
+        public string InstallTimeScope { get; set; }
 
     }
 }

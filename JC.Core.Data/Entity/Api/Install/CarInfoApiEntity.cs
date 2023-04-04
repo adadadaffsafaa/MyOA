@@ -8,6 +8,12 @@
         public string id { get; set; }
 
         /// <summary>
+        /// 客户单位名称
+        /// </summary>
+        public string Costomerunit { get; set; }
+
+
+        /// <summary>
         /// 业务负责人
         /// </summary>
         public string bussiness { get; set; }

@@ -1,4 +1,6 @@
 ﻿using JC.Core.Data.Entity.Api.Install;
+using JC.Core.Data.Entity.Install;
+using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.Filters.Api;
 using System.Collections.Generic;
@@ -23,12 +25,10 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// 超过一个月未完成安装任务数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="startDateStr">开始时间字符串</param>
-        /// <param name="endDateStr">结束时间字符串</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<int> GetSurpassOneMonthNotFinishInstallTaskCount(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex, int pageSize);
+        Task<int> GetSurpassOneMonthNotFinishInstallTaskCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取已完成安装任务数量
@@ -40,6 +40,19 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
         Task<int> GetFinishInstallTaskCount(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 获取安装任务列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员集合</param>
+        /// <param name="startDateStr">开始时间</param>
+        /// <param name="endDateStr">结束时间</param>
+        /// <param name="searchValue">前端搜索值</param>
+        /// <param name="installTimeScope">安装任务状态</param>
+        /// <param name="pageIndex">当前页码</param>
+        /// <param name="pageSize">每页显示的数据量</para
+        /// <returns></returns>
+        Task<PagedResult<InstallApiEntity>> GetInstallList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, string searchValue, string installTimeScope, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取车辆数合计

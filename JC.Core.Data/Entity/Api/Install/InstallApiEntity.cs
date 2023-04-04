@@ -169,6 +169,11 @@ namespace JC.Core.Data.Entity.Install
         public DateTime? plannedinstallationtime { get; set; }
 
         /// <summary>
+        /// 计划安装时间字符串
+        /// </summary>
+        public string plannedinstallationtimeString { get; set; }
+
+        /// <summary>
         /// 安装数量
         /// </summary>
         public int installedquantity { get; set; }
