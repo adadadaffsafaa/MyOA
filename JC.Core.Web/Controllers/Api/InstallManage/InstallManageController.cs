@@ -179,7 +179,7 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
 
 
         /// <summary>
-        /// 添加安装单-获取所有用户信息
+        /// 添加安装单,常规任务-获取所有用户信息
         /// </summary>
         /// <returns></returns>
         [HttpPost]
@@ -275,6 +275,19 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         public async Task<IActionResult> AddMainTainForm([FromBody] ApiInstallFormFilters apiInstallFormFilters)
         {
             var count = await _installManageService.AddMainTainForm(apiInstallFormFilters);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 添加常规任务数据
+        /// </summary>
+        /// <param name="apiInstallFormFilters">APi参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> AddRoutineTask([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.AddRoutineTask(apiInstallFormFilters);
 
             return Json(count);
         }

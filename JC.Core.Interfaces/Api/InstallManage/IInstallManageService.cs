@@ -139,14 +139,14 @@ namespace JC.Core.Interfaces.Api.InstallManage
         Task<string> GetUsersName(string userId);
 
         /// <summary>
-        /// 添加安装单-获取所有用户信息
+        /// 添加安装单,常规任务-获取所有用户信息
         /// </summary>
         Task<List<UserDto>> GetBusinessNameList();
 
         /// <summary>
-        /// 添加安装单-获取所有客户信息
+        /// 添加安装单,常规任务-获取所有客户信息
         /// </summary>
-        Task<List<CustomerArchivesDto>> GetCustomerUnitList();
+        Task<List<BasicInformationDto>> GetCustomerUnitList();
 
         /// <summary>
         /// 添加安装单
@@ -188,5 +188,12 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="apiInstallFormFilters">api参数集</param>
         /// <returns></returns>
         Task<bool> AddMainTainForm(ApiInstallFormFilters apiInstallFormFilters);
+
+        /// <summary>
+        /// 添加维护单
+        /// </summary>
+        /// <param name="apiInstallFormFilters">api参数集</param>
+        /// <returns></returns>
+        Task<bool> AddRoutineTask(ApiInstallFormFilters apiInstallFormFilters);
     }
 }

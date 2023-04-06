@@ -69,7 +69,7 @@ namespace JC.Core.Data.Entity.OtherTasks
         public string OaOperator { get; set; }
 
         /// <summary>
-        /// 自编号
+        /// 下单时间
         /// </summary>
         [Description("下单时间")]
         public DateTime Ordertime { get; set; }

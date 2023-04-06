@@ -2,6 +2,7 @@
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Api.Install;
 using JC.Core.Data.Entity.Install;
+using JC.Core.Data.Entity.OtherTasks;
 using JC.Core.Data.Entity.XJData;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Enums;
@@ -44,7 +45,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         {
             int count;
 
-            var query = await NotFinishInstallTaskListAsync(belongingBusinessIdArray,"", startDateStr, endDateStr, pageIndex, pageSize);
+            var query = await NotFinishInstallTaskListAsync(belongingBusinessIdArray, "", startDateStr, endDateStr, pageIndex, pageSize);
 
             count = query.records > 0 ? query.records : 0;
 
@@ -120,7 +121,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         {
             int count;
 
-            var query = await SurpassOneMonthNotFinishInstallTaskListAsync(belongingBusinessIdArray,"", pageIndex, pageSize);
+            var query = await SurpassOneMonthNotFinishInstallTaskListAsync(belongingBusinessIdArray, "", pageIndex, pageSize);
 
             count = query.records > 0 ? query.records : 0;
 
@@ -135,7 +136,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppInstallManageDto>> SurpassOneMonthNotFinishInstallTaskListAsync(string[] belongingBusinessIdArray,string searchValue, int pageIndex = 1, int pageSize = 10)
+        private async Task<PagedResult<AppInstallManageDto>> SurpassOneMonthNotFinishInstallTaskListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex = 1, int pageSize = 10)
         {
             List<InstallEntity> queryInstallList = new();
 
@@ -183,7 +184,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         {
             int count;
 
-            var query = await FinishInstallTaskListAsync(belongingBusinessIdArray,"", startDateStr, endDateStr, pageIndex, pageSize);
+            var query = await FinishInstallTaskListAsync(belongingBusinessIdArray, "", startDateStr, endDateStr, pageIndex, pageSize);
 
             count = query.records > 0 ? query.records : 0;
 
@@ -200,7 +201,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppInstallManageDto>> FinishInstallTaskListAsync(string[] belongingBusinessIdArray,string searchValue, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
+        private async Task<PagedResult<AppInstallManageDto>> FinishInstallTaskListAsync(string[] belongingBusinessIdArray, string searchValue, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
         {
             List<InstallEntity> queryInstallList = new();
 
@@ -267,7 +268,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             {
                 appInstallManageDtoList = await NotFinishInstallTaskListAsync(belongingBusinessIdArray, searchValue, startDateStr, endDateStr, pageIndex, pageSize);
             }
-            else if(installTimeScope == "超一个月未完成")
+            else if (installTimeScope == "超一个月未完成")
             {
                 appInstallManageDtoList = await SurpassOneMonthNotFinishInstallTaskListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
             }
@@ -291,7 +292,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         {
             int count;
 
-            var query = await InstallCarSumListAsync(belongingBusinessIdArray,"", startDateStr, endDateStr, pageIndex, pageSize);
+            var query = await InstallCarSumListAsync(belongingBusinessIdArray, "", startDateStr, endDateStr, pageIndex, pageSize);
 
             count = query.records > 0 ? query.records : 0;
 
@@ -367,19 +368,19 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             }
 
             var query = (from i in queryInstallList
-                    join c in queryCKSIMInfoList on i.Id equals c.InstallID
-                    select new AppInstallManageDto
-                    {
-                        Costomerunit=i.Costomerunit,
-                        CarNum=c.CarNum,
-                        Bussiness = i.Bussiness,
-                        XTDistributeLeafletsTimeString = c.XTDistributeLeafletsTime?.ToString("yyyy-MM-dd"),
-                        InstallLevelRegion = c.installLevelRegion,
-                        InstallTimeString = c.installTime?.ToString("yyyy-MM-dd"),
-                    });
+                         join c in queryCKSIMInfoList on i.Id equals c.InstallID
+                         select new AppInstallManageDto
+                         {
+                             Costomerunit = i.Costomerunit,
+                             CarNum = c.CarNum,
+                             Bussiness = i.Bussiness,
+                             XTDistributeLeafletsTimeString = c.XTDistributeLeafletsTime?.ToString("yyyy-MM-dd"),
+                             InstallLevelRegion = c.installLevelRegion,
+                             InstallTimeString = c.installTime?.ToString("yyyy-MM-dd"),
+                         });
             if (!string.IsNullOrEmpty(searchValue))
             {
-                query = query.Where(x => x.Bussiness.Contains(searchValue) || x.CarNum.Contains(searchValue) );
+                query = query.Where(x => x.Bussiness.Contains(searchValue) || x.CarNum.Contains(searchValue));
             }
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
@@ -408,7 +409,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         {
             int count;
 
-            var query = await NotFinishMaintenanceTaskListAsync(belongingBusinessIdArray,"", startDateStr, endDateStr, pageIndex, pageSize);
+            var query = await NotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, "", startDateStr, endDateStr, pageIndex, pageSize);
 
             count = query.records > 0 ? query.records : 0;
 
@@ -425,7 +426,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppInstallManageDto>> NotFinishMaintenanceTaskListAsync(string[] belongingBusinessIdArray,string searchValue, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
+        private async Task<PagedResult<AppInstallManageDto>> NotFinishMaintenanceTaskListAsync(string[] belongingBusinessIdArray, string searchValue, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
         {
             List<MaintainDataEntity> queryMaintainDataList = new();
 
@@ -487,7 +488,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         {
             int count;
 
-            var query = await SurpassHalfMonthNotFinishMaintenanceTaskListAsync(belongingBusinessIdArray,"", pageIndex, pageSize);
+            var query = await SurpassHalfMonthNotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, "", pageIndex, pageSize);
 
             count = query.records > 0 ? query.records : 0;
 
@@ -556,9 +557,10 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             if (maintenanceTimeScope == "未完成")
             {
-                appInstallManageDtoList= await NotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, searchValue, startDateStr, endDateStr, pageIndex, pageSize);
-            
-            }else if (maintenanceTimeScope == "超半个月未完成")
+                appInstallManageDtoList = await NotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, searchValue, startDateStr, endDateStr, pageIndex, pageSize);
+
+            }
+            else if (maintenanceTimeScope == "超半个月未完成")
             {
                 appInstallManageDtoList = await SurpassHalfMonthNotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
             }
@@ -603,7 +605,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             var query = (from i in queryInstallList
                          join c in queryCKSIMInfoList on i.Id equals c.InstallID
-                         select new 
+                         select new
                          {
                              i.Bussiness,
                              c
@@ -654,7 +656,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             string userName = "";
             var queryUsers = await _context.Users.Where(x => !x.IsDeleted && x.Id == userId).FirstOrDefaultAsync();
 
-            if(queryUsers != null)
+            if (queryUsers != null)
             {
                 userName = queryUsers.RealName;
             }
@@ -662,7 +664,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
-        /// 添加安装单-获取所有用户信息
+        /// 添加安装单,常规任务-获取所有用户信息
         /// </summary>
         public async Task<List<UserDto>> GetBusinessNameList()
         {
@@ -680,21 +682,24 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
-        /// 添加安装单-获取所有客户信息
+        /// 添加安装单,常规任务-获取所有客户信息
         /// </summary>
-        public async Task<List<CustomerArchivesDto>> GetCustomerUnitList()
+        public async Task<List<BasicInformationDto>> GetCustomerUnitList()
         {
-            List<CustomerArchivesDto> customerArchivesDtoList = new();
-            var queryUserList = await _context.CustomerArchives.Where(x => !x.IsDeleted).ToListAsync();
+            List<BasicInformationDto> basicInformationDtoList = new();
+            var queryUserList = (await _context.BasicInformation.Where(x => !x.IsDeleted).ToListAsync()).GroupBy(x => x.CostomerUnit).Select(x => x.First());
             foreach (var item in queryUserList)
             {
-                CustomerArchivesDto customerArchivesDto = new();
-                customerArchivesDto.Id = item.Id;
-                customerArchivesDto.CustomerUnit = item.CustomerUnit;
-                customerArchivesDtoList.Add(customerArchivesDto);
+                if (!string.IsNullOrEmpty(item.CostomerUnit))
+                {
+                    BasicInformationDto basicInformationDto = new();
+                    basicInformationDto.Id = item.Id;
+                    basicInformationDto.CostomerUnit = item.CostomerUnit;
+                    basicInformationDtoList.Add(basicInformationDto);
+                }
             }
 
-            return customerArchivesDtoList;
+            return basicInformationDtoList;
         }
 
         /// <summary>
@@ -782,7 +787,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 installEntity.ServiceFeeUnit = api.ServiceFeeUnit;
                 installEntity.PaymentMode = api.PayMentMode;
                 installEntity.InstallFee = Convert.ToDecimal(api.InstallFee);
-                installEntity.YNTechnologyScene = api.YnTechnologyScene == "是" ;
+                installEntity.YNTechnologyScene = api.YnTechnologyScene == "是";
                 installEntity.YNCKStockUp = api.YnckStockUp == "是";
                 installEntity.CarType = api.CarType;
                 installEntity.Init();
@@ -841,7 +846,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             if (installEntity.YNCKStockUp)
             {
-                for (var i=0;i<nameStrArray.Length; i++)
+                for (var i = 0; i < nameStrArray.Length; i++)
                 {
                     partsEntity parts = new();
                     parts.Init();
@@ -854,7 +859,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
                     partsEntityList.Add(parts);
                 }
-                 _context.parts.AddRange(partsEntityList);
+                _context.parts.AddRange(partsEntityList);
             }
         }
 
@@ -907,7 +912,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             var basicInformationEntity = await _context.BasicInformation.OrderByDescending(u => u.CreateDateTime).FirstOrDefaultAsync(u => !u.IsDeleted && u.CostomerUnit == installEntity.Costomerunit);
             var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == installEntity.Bussiness); //获取业务负责人在用户表中的实体数据
-            var departmentsEntityList =await _context.Departments.Where(x => !x.IsDeleted).ToListAsync();
+            var departmentsEntityList = await _context.Departments.Where(x => !x.IsDeleted).ToListAsync();
 
             List<BasicInformationEntity> basicInformationEntityList = new();
             foreach (var item in cKSIMInfoEntityList)
@@ -1050,42 +1055,42 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <returns></returns>
         public async Task<List<MaintainDataDto>> GetCarNumList(string carNumStr, string customerUnit)
         {
-            List<string> motorCadeInfoIdList =new();
+            List<string> motorCadeInfoIdList = new();
             List<string> xJUserIdList = new();
             List<MaintainDataDto> maintainDataDtoList = new();
 
-            var carAbnormalList = await _context.CarAbnormal.Where(x => !x.IsDeleted ).Select(x=> new { x.CarNum,x.MotorCadeInfoId}).ToListAsync();
+            var carAbnormalList = await _context.CarAbnormal.Where(x => !x.IsDeleted).Select(x => new { x.CarNum, x.MotorCadeInfoId }).ToListAsync();
 
             if (carNumStr.IsNotBlank())
             {
                 carAbnormalList = carAbnormalList.Where(x => x.CarNum.Contains(carNumStr)).ToList();
             }
 
-            foreach(var item in carAbnormalList)
+            foreach (var item in carAbnormalList)
             {
                 motorCadeInfoIdList.Add(item.MotorCadeInfoId);
             }
 
-            var motorCadeInfoList = await _context.MotorCadeInfo.Where(x => !x.IsDeleted && motorCadeInfoIdList.Contains(x.Id)).Select(x=> new {x.Id,x.XJUserId }).ToListAsync();
+            var motorCadeInfoList = await _context.MotorCadeInfo.Where(x => !x.IsDeleted && motorCadeInfoIdList.Contains(x.Id)).Select(x => new { x.Id, x.XJUserId }).ToListAsync();
 
             foreach (var item in motorCadeInfoList)
-            {   
+            {
                 xJUserIdList.Add(item.XJUserId);
             }
 
-            var xJUserList = await _context.XJUser.Where(x => !x.IsDeleted && xJUserIdList.Contains(x.Id)).Select(x=>new {x.Id,x.CostomerName }).ToListAsync();
+            var xJUserList = await _context.XJUser.Where(x => !x.IsDeleted && xJUserIdList.Contains(x.Id)).Select(x => new { x.Id, x.CostomerName }).ToListAsync();
 
-            foreach(var item in carAbnormalList)
+            foreach (var item in carAbnormalList)
             {
                 var motorCadeInfo = motorCadeInfoList.Where(x => x.Id == item.MotorCadeInfoId).FirstOrDefault();
                 var xJUser = xJUserList.Where(x => x.Id == motorCadeInfo.XJUserId).FirstOrDefault();
                 MaintainDataDto maintainDataDto = new();
                 maintainDataDto.CarNum = item.CarNum;
-                if(xJUser != null)
+                if (xJUser != null)
                 {
                     maintainDataDto.CostomerName = xJUser.CostomerName;
                 }
-                if (customerUnit.IsNotBlank() ) //用于前端选择客户后，筛选出该客户名称下的车牌
+                if (customerUnit.IsNotBlank()) //用于前端选择客户后，筛选出该客户名称下的车牌
                 {
                     if (maintainDataDto.CostomerName == customerUnit)
                     {
@@ -1152,9 +1157,9 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <param name="carNumStr">车牌号字符串</param>
         /// <param name="thisContact">本次联系人</param>
         /// <returns></returns>
-        public async Task<string> GetThisDriverTel(string carNumStr,string thisContact)
+        public async Task<string> GetThisDriverTel(string carNumStr, string thisContact)
         {
-            var queryList_CarAbnormal =await _context.CarAbnormal.Where(item => !item.IsDeleted && item.CarNum == carNumStr).FirstOrDefaultAsync();
+            var queryList_CarAbnormal = await _context.CarAbnormal.Where(item => !item.IsDeleted && item.CarNum == carNumStr).FirstOrDefaultAsync();
 
             List<MaintainDataDto> maintainDataDtoList = new();
             //电话号码
@@ -1167,9 +1172,9 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             }
             else
             {
-                var queryList__MotorCadeInfo =await _context.MotorCadeInfo.Where(item => !item.IsDeleted && item.Id == queryList_CarAbnormal.MotorCadeInfoId).FirstOrDefaultAsync();
-                var queryList__XJUser =await _context.XJUser.Where(item => !item.IsDeleted && item.Id == queryList__MotorCadeInfo.XJUserId).FirstOrDefaultAsync();
-                var queryList__CarInfo =await _context.CarInfo.Where(item => !item.IsDeleted && item.CarNum == queryList_CarAbnormal.CarNum).FirstOrDefaultAsync();
+                var queryList__MotorCadeInfo = await _context.MotorCadeInfo.Where(item => !item.IsDeleted && item.Id == queryList_CarAbnormal.MotorCadeInfoId).FirstOrDefaultAsync();
+                var queryList__XJUser = await _context.XJUser.Where(item => !item.IsDeleted && item.Id == queryList__MotorCadeInfo.XJUserId).FirstOrDefaultAsync();
+                var queryList__CarInfo = await _context.CarInfo.Where(item => !item.IsDeleted && item.CarNum == queryList_CarAbnormal.CarNum).FirstOrDefaultAsync();
 
                 //进行标识判断
                 if (thisContact == "车队")
@@ -1209,7 +1214,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             var queryMaintainData = await _context.MaintainData.Where(x => !x.IsDeleted && x.CarNum == carNumStr).FirstOrDefaultAsync();
 
-            if(queryMaintainData != null)
+            if (queryMaintainData != null)
             {
                 isCarNum = true;
             }
@@ -1228,11 +1233,11 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             if (queryMaintainData == null) //防止重复点击多次导致添加多个单
             {
-                var queryUsers = await _context.Users.Where(x =>!x.IsDeleted && x.Id == apiInstallFormFilters.UserId).FirstOrDefaultAsync();
+                var queryUsers = await _context.Users.Where(x => !x.IsDeleted && x.Id == apiInstallFormFilters.UserId).FirstOrDefaultAsync();
                 MaintainDataEntity maintainDataEntity = new();
                 maintainDataEntity.Init();
                 maintainDataEntity.Id = apiInstallFormFilters.Id;
-                if(queryUsers != null)
+                if (queryUsers != null)
                 {
                     maintainDataEntity.Creator = queryUsers.RealName;
                     maintainDataEntity.Recorder = queryUsers.RealName;
@@ -1247,6 +1252,42 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 await _context.MaintainData.AddAsync(maintainDataEntity);
             }
 
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 添加常规任务
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        public async Task<bool> AddRoutineTask(ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var queryRoutineTask = await _context.RoutineTask.Where(x => !x.IsDeleted && x.Id == apiInstallFormFilters.Id).FirstOrDefaultAsync();
+
+            if (queryRoutineTask == null) //防止重复点击多次导致添加多个单
+            {
+                var queryUsers = await _context.Users.Where(x => !x.IsDeleted && x.Id == apiInstallFormFilters.UserId).FirstOrDefaultAsync();
+                RoutineTaskEntity routineTaskEntity = new();
+                routineTaskEntity.Init();
+                routineTaskEntity.Id = apiInstallFormFilters.Id;
+                routineTaskEntity.Ordertime = routineTaskEntity.CreateDateTime;
+                if (queryUsers != null)
+                {
+                    routineTaskEntity.Creator = queryUsers.RealName;
+                    routineTaskEntity.OaOperator = queryUsers.RealName;
+                }
+               routineTaskEntity.Bussiness = apiInstallFormFilters.Business;//业务负责人
+               routineTaskEntity.BusinessId = apiInstallFormFilters.BusinessId;//业务负责人
+               routineTaskEntity.TaskType = apiInstallFormFilters.TaskType;
+               routineTaskEntity.CostomerUnit = apiInstallFormFilters.CustomerUnit;
+               routineTaskEntity.CostomerName = apiInstallFormFilters.CostomerName;
+               routineTaskEntity.ContactTel = apiInstallFormFilters.ContactTel;
+               routineTaskEntity.CostomerType = apiInstallFormFilters.CostomerType;
+               routineTaskEntity.TaskDescribe = apiInstallFormFilters.TaskDescribe;
+               routineTaskEntity.CustomerHandleState = "未处理";
+               routineTaskEntity.FinanceHandleState = "未处理";
+                _context.RoutineTask.Add(routineTaskEntity);
+            }
             return await _context.SaveChangesAsync() > 0;
         }
     }
