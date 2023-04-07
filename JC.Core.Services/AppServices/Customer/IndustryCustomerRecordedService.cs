@@ -542,8 +542,6 @@ namespace JC.Core.Services.AppServices.Customer
                         ent.IndustryCustomerAccountId = industryCustomerAccountId;
                         ent.InstallAccountId = item.InstallAccountId;
                         ent.EntryBusinessId = item.EntryBusinessId;
-                        ent.CreateDateTime = item.CreateDateTime;
-                        ent.Creator = item.Creator;
                         //当前修改人跟创建人为同一个
                         ent.Updater = item.Creator;
                         ent.UpdateTime = item.CreateDateTime;

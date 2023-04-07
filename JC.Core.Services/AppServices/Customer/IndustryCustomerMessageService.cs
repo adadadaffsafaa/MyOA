@@ -776,10 +776,7 @@ namespace JC.Core.Services.AppServices.Customer
                 industryCustomerMessageList.Add(lastInt);
             }
 
-            if (industryCustomerMessageList.Count > 0)
-                _context.IndustryCustomerMessage.AddRange(industryCustomerMessageList);
-
-            return await _context.SaveChangesAsync() > 0 ? industryCustomerMessageList : null;
+            return  industryCustomerMessageList ;
         }
 
         /// <summary>
