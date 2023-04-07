@@ -1294,6 +1294,7 @@ namespace JC.Core.Services.AppServices
             //IQueryable<ServiceFeeRecordsDto> query = QueryCollectionFilterData(filters);
             #endregion
             var abnormalCarSum = query.Where(x => x.NextTimePayDate < x.ThisTimePayDate.Value.AddYears(1)).ToList().Count;
+            var amountAbnormalCarSum = query.Where(x => x.EntryAmount != x.LastEntryAmount ).ToList().Count;
 
             var querySelect = query.Select(x => new ServiceFeeRecordsDto
             {
@@ -1318,11 +1319,13 @@ namespace JC.Core.Services.AppServices
                 InstallDate = x.InstallDate,
                 ReceivableAmount = x.ReceivableAmount,
                 EntryAmount = x.EntryAmount,
+                LastEntryAmount = x.LastEntryAmount,
                 EntryDate = x.EntryDate,
                 EntryType = x.EntryType,
                 CostType = x.CostType,
                 ThisTimePayDate = x.ThisTimePayDate,
                 NextTimePayDate = x.NextTimePayDate,
+                LastRecordedNextTimePayDate = x.LastRecordedNextTimePayDate,
                 PreferentialAmount = x.PreferentialAmount,
                 PreferentialMonths = x.PreferentialMonths,
                 IsAbnormal = x.IsAbnormal,
@@ -1332,6 +1335,7 @@ namespace JC.Core.Services.AppServices
                 IsCanCancelEntry = x.IsCanCancelEntry,
                 IndustryCustomerAccountId = x.IndustryCustomerAccountId,
                 AbnormalCarSum= abnormalCarSum.ToString(),
+                AmountAbnormalCarSum = amountAbnormalCarSum.ToString(),
                 Id = x.Id,
                 CreateDateTime = x.CreateDateTime,
                 Creator = x.Creator,
@@ -1483,11 +1487,13 @@ namespace JC.Core.Services.AppServices
                             InstallDate = s.InstallDate,
                             ReceivableAmount = s.ReceivableAmount,
                             EntryAmount = s.EntryAmount,
+                            LastEntryAmount=s.LastEntryAmount,
                             EntryDate = s.EntryDate,
                             EntryType = s.EntryType,
                             CostType = s.CostType,
                             ThisTimePayDate = s.ThisTimePayDate,
                             NextTimePayDate = s.NextTimePayDate,
+                            LastRecordedNextTimePayDate=s.LastRecordedNextTimePayDate,
                             PreferentialAmount = s.PreferentialAmount,
                             PreferentialMonths = s.PreferentialMonths,
                             IsAbnormal = s.IsAbnormal,
@@ -1510,6 +1516,10 @@ namespace JC.Core.Services.AppServices
             if (filters.QueryAbnormalCarSum)
             {
                 query = query.Where(x => x.NextTimePayDate < x.ThisTimePayDate.Value.AddYears(1));
+            }
+            if (filters.QueryAmountSearchAbnormalCarSum)
+            {
+                query = query.Where(x => x.EntryAmount != x.LastEntryAmount);
             }
             if (filters.CostomerUnit.IsNotBlank())
             {

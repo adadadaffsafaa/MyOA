@@ -162,6 +162,13 @@ namespace JC.Core.Data.Entity
         [Description("入账金额")]
         public decimal? EntryAmount { get; set; }
 
+
+        /// <summary>
+        /// 上次入账金额
+        /// </summary>
+        [Description("上次入账金额")]
+        public decimal? LastEntryAmount { get; set; }
+
         /// <summary>
         /// 入账时间
         /// </summary>
@@ -193,6 +200,12 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("下次缴费时间")]
         public DateTime? NextTimePayDate { get; set; }
+
+        /// <summary>
+        /// 上次入账下次缴费时间
+        /// </summary>
+        [Description("上次入账下次缴费时间")]
+        public DateTime? LastRecordedNextTimePayDate { get; set; }
 
         /// <summary>
         /// 优惠金额（默认0）

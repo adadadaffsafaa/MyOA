@@ -94,6 +94,12 @@ namespace JC.Core.Services.AppServices.Finance
                                        PreferentialMonths = m.PreferentialMonths,
                                    }).ToListAsync();
 
+            var costomerUnitList = queryList.Select(x => x.CostomerUnit).ToList();
+            var carNumList = queryList.Select(x => x.CarNum).ToList();
+            var terminalIDList = queryList.Select(x => x.TerminalID).ToList();
+
+            var queryServiceFeeRecordsList = await _context.ServiceFeeRecords.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToListAsync();
+
             using (var transaction = _context.Database.BeginTransaction())
             {
                 foreach (var collection in queryList)
@@ -104,8 +110,9 @@ namespace JC.Core.Services.AppServices.Finance
                     var basicInformation = queryBasicInformation.FirstOrDefault(x => x.Id == collection.BasicInformationId);
                     if (collection.CostType == "服务费")
                     {
+                        var serviceFeeRecords = queryServiceFeeRecordsList.Where(x => x.CarNum == collection.CarNum || x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
                         #region 使用回款表，经测试使用无Bug问题后，再删除
-                        AddServiceFeeRecords(collection);
+                        AddServiceFeeRecords(collection, serviceFeeRecords);
                         #endregion
                         #region 使用回款表后，需要走的逻辑
                         // AddServiceCollection(collection, basicInformation);
@@ -146,47 +153,53 @@ namespace JC.Core.Services.AppServices.Finance
         /// 填充服务费收款记录表数据
         /// </summary>
         /// <param name="collection">回款表实体数据</param>
-        private void AddServiceFeeRecords(CollectionEntity collection)
+        /// <param name="serviceFeeRecords">服务费回款表实体数据</param>
+        private void AddServiceFeeRecords(CollectionEntity collection, ServiceFeeRecordsEntity serviceFeeRecords)
         {
-            _context.ServiceFeeRecords.Add(new ServiceFeeRecordsEntity
-            {
-                BasicInformationId = collection.BasicInformationId,
-                //去掉客户名称中的空格、回车、tab以及空行
-                CostomerUnit = collection.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
-                MotorCade = collection.MotorCade,
-                CarNum = collection.CarNum,
-                CarNum_query = collection.CarNum_query,
-                SelfMadeNumber = collection.SelfMadeNumber,
-                TerminalID = collection.TerminalID,
-                EntryBusiness = collection.EntryBusiness,
-                FirstSigner = collection.FirstSigner,
-                FirstSigningTime = collection.FirstSigningTime,
-                ReceivableAmount = collection.ReceivableAmount,
-                EntryAmount = collection.EntryAmount,
-                EntryDate = collection.EntryDate,
-                EntryType = collection.EntryType,
-                CostType = collection.CostType,
-                NextTimePayDate = collection.NextTimePayDate,
-                ThisTimePayDate = collection.ThisTimePayDate,
-                Remarks = collection.Remarks,
-                Id = collection.OldId,
-                CreateDateTime = DateTime.Now,
-                Creator = collection.Creator,
-                EquipmentName = collection.EquipmentName,
-                InstallDate = collection.InstallDate,
-                DepartmentId = collection.DepartmentId,
-                DepartmentName = collection.DepartmentName,
-                BusinessId = collection.BusinessId,
-                Business = collection.Business,
-                EntryBusinessId = collection.EntryBusinessId,
-                FirstSignerId = collection.FirstSignerId,
-                MarketFee = collection.MarketFee,
-                InstallId = collection.InstallId,
-                IndustryCustomerAccountId = collection.IndustryCustomerAccountId,
-                PreferentialAmount=collection.PreferentialAmount,
-                PreferentialMonths=collection.PreferentialMonths,
+            ServiceFeeRecordsEntity serviceFeeRecordsEntity = new();
 
-            });
+            serviceFeeRecordsEntity.BasicInformationId = collection.BasicInformationId;
+            //去掉客户名称中的空格、回车、tab以及空行
+            serviceFeeRecordsEntity.CostomerUnit = collection.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
+            serviceFeeRecordsEntity.MotorCade = collection.MotorCade;
+            serviceFeeRecordsEntity.CarNum = collection.CarNum;
+            serviceFeeRecordsEntity.CarNum_query = collection.CarNum_query;
+            serviceFeeRecordsEntity.SelfMadeNumber = collection.SelfMadeNumber;
+            serviceFeeRecordsEntity.TerminalID = collection.TerminalID;
+            serviceFeeRecordsEntity.EntryBusiness = collection.EntryBusiness;
+            serviceFeeRecordsEntity.FirstSigner = collection.FirstSigner;
+            serviceFeeRecordsEntity.FirstSigningTime = collection.FirstSigningTime;
+            serviceFeeRecordsEntity.ReceivableAmount = collection.ReceivableAmount;
+            serviceFeeRecordsEntity.EntryAmount = collection.EntryAmount;
+            serviceFeeRecordsEntity.EntryDate = collection.EntryDate;
+            serviceFeeRecordsEntity.EntryType = collection.EntryType;
+            serviceFeeRecordsEntity.CostType = collection.CostType;
+            serviceFeeRecordsEntity.NextTimePayDate = collection.NextTimePayDate;
+            serviceFeeRecordsEntity.ThisTimePayDate = collection.ThisTimePayDate;
+            serviceFeeRecordsEntity.Remarks = collection.Remarks;
+            serviceFeeRecordsEntity.Id = collection.OldId;
+            serviceFeeRecordsEntity.CreateDateTime = DateTime.Now;
+            serviceFeeRecordsEntity.Creator = collection.Creator;
+            serviceFeeRecordsEntity.EquipmentName = collection.EquipmentName;
+            serviceFeeRecordsEntity.InstallDate = collection.InstallDate;
+            serviceFeeRecordsEntity.DepartmentId = collection.DepartmentId;
+            serviceFeeRecordsEntity.DepartmentName = collection.DepartmentName;
+            serviceFeeRecordsEntity.BusinessId = collection.BusinessId;
+            serviceFeeRecordsEntity.Business = collection.Business;
+            serviceFeeRecordsEntity.EntryBusinessId = collection.EntryBusinessId;
+            serviceFeeRecordsEntity.FirstSignerId = collection.FirstSignerId;
+            serviceFeeRecordsEntity.MarketFee = collection.MarketFee;
+            serviceFeeRecordsEntity.InstallId = collection.InstallId;
+            serviceFeeRecordsEntity.IndustryCustomerAccountId = collection.IndustryCustomerAccountId;
+            serviceFeeRecordsEntity.PreferentialAmount=collection.PreferentialAmount;
+            serviceFeeRecordsEntity.PreferentialMonths = collection.PreferentialMonths;
+            if (serviceFeeRecords != null)
+            {
+                serviceFeeRecordsEntity.LastEntryAmount = serviceFeeRecords.EntryAmount; //记录距离最近的入账单里入账金额是多少
+                serviceFeeRecordsEntity.LastRecordedNextTimePayDate = serviceFeeRecords.NextTimePayDate;//记录距离最近的入账单里下次缴费时间是多少
+            }
+
+            _context.ServiceFeeRecords.Add(serviceFeeRecordsEntity);
         }
 
         /// <summary>

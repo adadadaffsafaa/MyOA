@@ -120,8 +120,13 @@ namespace JC.Core.Models.Filters
         public string IndustryCustomerAccountId { get; set; }
 
         /// <summary>
-        /// 异常车辆查询
+        /// 时间异常车辆查询
         /// </summary>
         public bool QueryAbnormalCarSum { get; set; } = false;
+
+        /// <summary>
+        /// 金额异常车辆查询
+        /// </summary>
+        public bool QueryAmountSearchAbnormalCarSum { get; set; } = false;
     }
 }

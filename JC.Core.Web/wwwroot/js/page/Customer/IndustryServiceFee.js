@@ -75,6 +75,7 @@ function getJsonData() {
         EntryAmount: $("#EntryAmount").val() == "" ? 0 : $("#EntryAmount").val(),
         EntryType: $("#EntryTypeName").val(),
         QueryAbnormalCarSum: false,
+        QueryAmountSearchAbnormalCarSum: false,
         Field: "",
         Separator: "",
         Content: ""
@@ -83,15 +84,30 @@ function getJsonData() {
     return json;
 }
 
-//查询异常车辆
+//查询时间异常车辆
 $("#aSearch").click(function (e) {
-    var json = getJson();
+    var json = getSearchJson();
     XPage.Search(json);
 });
 
-function getJson() {
+function getSearchJson() {
     var json = {
         QueryAbnormalCarSum: true,
+        QueryAmountSearchAbnormalCarSum: false,
+    };
+
+    return json;
+}
+//查询金额异常车辆
+$("#amountSearch").click(function (e) {
+    var json = getAmountSearchJson();
+    XPage.Search(json);
+});
+
+function getAmountSearchJson() {
+    var json = {
+        QueryAbnormalCarSum: false,
+        QueryAmountSearchAbnormalCarSum: true,
     };
 
     return json;
@@ -523,12 +539,13 @@ $(document).ready(function () {
         frozen: true,
         url: '/ServiceFeeRecords/GetListWithPager?industryCustomerAccountId=' + industryCustomerAccountId,
         //排序如下：单位、车牌、车载号、安装日期、入账业务员、费用类型、入账金额、入账时间、入账方式、下次缴费时间，
-        colNames: ['查看', '审核', '审核状态', '异常车辆数', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '本次应缴费时间', '下次缴费时间', '市场费', '优惠金额', '优惠月数', '主键', '基础资料表Id', '是否可以取消入账', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '隶属车队', '备注'],
+        colNames: ['查看', '审核', '审核状态', '时间异常车辆数', '金额异常车辆数', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '上次入账金额', '入账时间', '入账方式', '本次应缴费时间', '下次缴费时间', '下次缴费时间(上次入账)', '优惠金额', '优惠月数', '主键', '基础资料表Id', '是否可以取消入账', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '隶属车队', '市场费', '自编号', '备注'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, frozen: true, sortable: false },
             { name: 'Check', index: 'Check', width: 80, frozen: true, sortable: false },
             { name: 'checkStatus', index: 'checkStatus', width: 80, frozen: true, sortable: false },
             { name: 'abnormalCarSum', index: 'abnormalCarSum', width: 120, frozen: true, hidden: common.fieldVisible('AbnormalCarSum'), hidden: true },
+            { name: 'amountAbnormalCarSum', index: 'amountAbnormalCarSum', width: 120, frozen: true, hidden: common.fieldVisible('AmountAbnormalCarSum'), hidden: true },
             { name: 'carNum', index: 'carNum', width: 120, frozen: true, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 150, frozen: true, hidden: common.fieldVisible('TerminalID') },
             {
@@ -540,8 +557,9 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('InstallDate')
             },
             { name: 'entryBusiness', index: 'entryBusiness', width: 150, hidden: common.fieldVisible('EntryBusiness') },
-            { name: 'costType', index: 'costType', width: 100 },
+            { name: 'costType', index: 'costType', width: 80 },
             { name: 'entryAmount', index: 'entryAmount', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('EntryAmount') },
+            { name: 'lastEntryAmount', index: 'lastEntryAmount', width:100, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('LastEntryAmount'), hidden: false },
             {
                 name: 'entryDate',
                 index: 'entryDate',
@@ -550,7 +568,7 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('EntryDate')
             },
-            { name: 'entryType', index: 'entryType', width: 150, hidden: common.fieldVisible('EntryType') },
+            { name: 'entryType', index: 'entryType', width: 80, hidden: common.fieldVisible('EntryType') },
             {
                 name: 'thisTimePayDate',
                 index: 'thisTimePayDate',
@@ -567,13 +585,13 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('NextTimePayDate')
             },
             {
-                name: 'marketFee', index: 'marketFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('MarketFee'),
-                formatter: function (cellvalue, options, rowObject) {
-                    if (!common.isEmpty(cellvalue))
-                        return "<a onclick=\"updateMarketFee('" + rowObject.id + "')\">" + cellvalue + "</a>";
-
-                    return "";
-                }
+                name: 'lastRecordedNextTimePayDate',
+                index: 'lastRecordedNextTimePayDate',
+                width: 170,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('LastRecordedNextTimePayDate'),
+                hidden: false
             },
             { name: 'preferentialAmount', index: 'preferentialAmount', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('PreferentialAmount') },
             { name: 'preferentialMonths', index: 'preferentialMonths', width: 80, hidden: common.fieldVisible('PreferentialMonths') },
@@ -585,7 +603,6 @@ $(document).ready(function () {
             { name: 'businessId', index: 'businessId', width: 60, hidden: true },
             { name: 'entryBusinessId', index: 'entryBusinessId', width: 60, hidden: true },
             { name: 'firstSignerId', index: 'firstSignerId', width: 60, hidden: true },
-            { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 150, hidden: common.fieldVisible('SelfMadeNumber') },
             { name: 'equipmentName', index: 'equipmentName', width: 150, hidden: common.fieldVisible('EquipmentName') },
             { name: 'business', index: 'business', width: 150, hidden: common.fieldVisible('Business') },
             { name: 'firstSigner', index: 'firstSigner', width: 150, hidden: common.fieldVisible('FirstSigner') },
@@ -598,18 +615,35 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('FirstSigningTime')
             },
             { name: 'motorCade', index: 'motorCade', width: 120, frozen: true, hidden: common.fieldVisible('MotorCade') },
+            {
+                name: 'marketFee', index: 'marketFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('MarketFee'),
+                formatter: function (cellvalue, options, rowObject) {
+                    if (!common.isEmpty(cellvalue))
+                        return "<a onclick=\"updateMarketFee('" + rowObject.id + "')\">" + cellvalue + "</a>";
+
+                    return "";
+                }
+            },
+            { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 150, hidden: common.fieldVisible('SelfMadeNumber') },
             { name: 'remarks', index: 'remarks', width: 300, hidden: common.fieldVisible('Remarks') }
         ],
         gridComplete: function () {
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
             if (allRowsInGrid.length > 0) {
                 document.getElementById('AbnormalCarSum').innerHTML = allRowsInGrid[0].abnormalCarSum;
+                document.getElementById('AmountAbnormalCarSum').innerHTML = allRowsInGrid[0].amountAbnormalCarSum;
                 if (allRowsInGrid[0].abnormalCarSum != "0" && $("#aSearch").attr("style") == "display: none;") {
                     $("#aSearch").toggle();
+                }
+                if (allRowsInGrid[0].amountAbnormalCarSum != "0" && $("#amountSearch").attr("style") == "display: none;") {
+                    $("#amountSearch").toggle();
                 }
             } else {
                 if ($("#aSearch").attr("style") != "display: none;") {
                     $("#aSearch").toggle();
+                }
+                if ($("#amountSearch").attr("style") != "display: none;") {
+                    $("#amountSearch").toggle();
                 }
             }
             for (i = 0; i < allRowsInGrid.length; i++) {

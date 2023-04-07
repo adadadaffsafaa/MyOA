@@ -33,11 +33,13 @@ namespace JC.Core.Data.Configurations.Finance
 			builder.Property(e => e.InstallDate);
 			builder.Property(e => e.ReceivableAmount);
 			builder.Property(e => e.EntryAmount);
+			builder.Property(e => e.LastEntryAmount);
 			builder.Property(e => e.EntryDate);
 			builder.Property(e => e.EntryType);
 			builder.Property(e => e.CostType);
 			builder.Property(e => e.ThisTimePayDate);
 			builder.Property(e => e.NextTimePayDate);
+			builder.Property(e => e.LastRecordedNextTimePayDate);
 			builder.Property(e => e.PreferentialAmount);
 			builder.Property(e => e.PreferentialMonths);
 			builder.Property(e => e.IsAbnormal);

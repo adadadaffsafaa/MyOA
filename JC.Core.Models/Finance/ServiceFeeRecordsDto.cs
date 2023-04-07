@@ -138,6 +138,13 @@ namespace JC.Core.Models
         [Display(Name = "入账金额")]
         public decimal? EntryAmount { get; set; }
 
+
+        /// <summary>
+        /// 上次入账金额
+        /// </summary>
+        [Display(Name = "上次入账金额")]
+        public decimal? LastEntryAmount { get; set; }
+
         /// <summary>
         /// 入账时间
         /// </summary>
@@ -167,6 +174,12 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "下次缴费时间")]
         public DateTime? NextTimePayDate { get; set; }
+
+        /// <summary>
+        /// 上次入账下次缴费时间
+        /// </summary>
+        [Display(Name = "上次入账下次缴费时间")]
+        public DateTime? LastRecordedNextTimePayDate { get; set; }
 
         /// <summary>
         /// 优惠金额
@@ -223,10 +236,16 @@ namespace JC.Core.Models
         public String IndustryCustomerAccountId { get; set; }
 
         /// <summary>
-        /// 异常车辆数
+        /// 时间异常车辆数
         /// </summary>
-        [Display(Name = "异常车辆数")]
+        [Display(Name = "时间异常车辆数")]
         public String AbnormalCarSum { get; set; }
+
+        /// <summary>
+        /// 金额异常车辆数
+        /// </summary>
+        [Display(Name = "金额异常车辆数")]
+        public String AmountAbnormalCarSum { get; set; }
 
         /// <summary>
         /// 创建日期
