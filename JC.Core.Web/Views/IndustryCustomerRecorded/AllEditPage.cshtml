@@ -31,21 +31,6 @@
                     </div>
                 </div>
             </div>
-
-            <div class="row" style="margin-top: 20px">
-                <div class="form-group" style="margin-left: 50px">
-                    <label class="col-sm-2 control-label">服务起始时间 :</label>
-                    <div class="col-sm-4">
-                        @Html.TextBoxFor(m => m.ServiceBeginTime, new { @class = "form-control", placeholder = "服务起始时间" })
-                        @Html.ValidationMessageFor(m => m.ServiceBeginTime)
-                    </div>
-                    <label class="col-sm-2 control-label">服务截至时间 :</label>
-                    <div class="col-sm-4">
-                        @Html.TextBoxFor(m => m.ServiceEndTime, new { @class = "form-control ", placeholder = "服务截至时间" })
-                        @Html.ValidationMessageFor(m => m.ServiceEndTime)
-                    </div>
-                </div>
-            </div>
             <div class="row" style="margin-top: 20px">
                 <div class="form-group" style="margin-left: 50px">
                     <label class="col-sm-2 control-label">服务费/年 :</label>
@@ -80,6 +65,11 @@
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.Money, new { @class = "form-control", placeholder = "金额" })
                         @Html.ValidationMessageFor(m => m.Money)
+                    </div>
+                    <label class="col-sm-2 control-label">服务截至时间 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.ServiceEndTime, new { @class = "form-control ", placeholder = "服务截至时间" })
+                        @Html.ValidationMessageFor(m => m.ServiceEndTime)
                     </div>
                 </div>
             </div>
@@ -121,18 +111,6 @@
     </environment>
     <script src="~/js/plugins/select2/js/select2.js"></script>
     <script>
-            $('#ServiceBeginTime').datetimepicker({
-                format: 'yyyy-mm-dd',
-                language: 'zh-CN',
-                weekStart: 1,
-                todayBtn: 1,
-                autoclose: 1,
-                todayHighlight: 1,
-                startView: 2,
-                minView: 2,
-                forceParse: 0
-            });
-
             $('#ServiceEndTime').datetimepicker({
                 format: 'yyyy-mm-dd',
                 language: 'zh-CN',
@@ -148,7 +126,6 @@
                 var data = {
                     MotorCade: $('#MotorCade').val(),
                     Month: $('#Month').val(),
-                    ServiceBeginTime: $('#ServiceBeginTime').val(),
                     ServiceEndTime: $('#ServiceEndTime').val(),
                     ServiceFee: $('#ServiceFee').val(),
                     InstallFee: $('#InstallFee').val(),
