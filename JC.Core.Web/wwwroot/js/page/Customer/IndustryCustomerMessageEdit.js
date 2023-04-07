@@ -399,6 +399,7 @@ var com = {
                 let obj = Object.create(null);
                 obj.Id = id;
                 obj.MotorCade = res["MotorCade"];
+                obj.ServiceBeginTime = res["ServiceBeginTime"];
                 obj.ServiceEndTime = res["ServiceEndTime"];
                 obj.Month = res["Month"];
                 obj.ServiceFee = res["ServiceFee"];
@@ -420,6 +421,7 @@ var com = {
                         if (item.Id != null && item.Id == obj.Id) {
                             item.Id = obj.Id;
                             item.MotorCade = obj.MotorCade;
+                            item.ServiceBeginTime = obj.ServiceBeginTime;
                             item.ServiceEndTime = obj.ServiceEndTime;
                             item.Month = obj.Month;
                             item.ServiceFee = obj.ServiceFee;
@@ -491,6 +493,7 @@ var com = {
                     var res = window["layui-layer-iframe" + index].callbackdata();
                     let obj = Object.create(null);
                     obj.MotorCade = res["MotorCade"];
+                    obj.ServiceBeginTime = res["ServiceBeginTime"];
                     obj.ServiceEndTime = res["ServiceEndTime"];
                     obj.Month = res["Month"];
                     obj.ServiceFee = res["ServiceFee"];
@@ -515,6 +518,9 @@ var com = {
                                 if (item.Id != null && id == item.Id) {
                                     if (obj.MotorCade != "") {
                                         item.MotorCade = obj.MotorCade;
+                                    }
+                                    if (obj.ServiceBeginTime != "") {
+                                        item.ServiceBeginTime = obj.ServiceBeginTime;
                                     }
                                     if (obj.ServiceEndTime != "") {
                                         item.ServiceEndTime = obj.ServiceEndTime;
@@ -824,6 +830,9 @@ function editKey(id, key) {
         if (id != "") {
             if (item.Id != null && item.Id == id) {
 
+                if (key == "ServiceBeginTime") {
+                    item.ServiceBeginTime = nowKey;
+                }
                 if (key == "ServiceEndTime") {
                     item.ServiceEndTime = nowKey;
                 }
@@ -879,6 +888,9 @@ function editTime(id, key) {
     arrayIndustryCarMessage.forEach(function (item) {
         if (id != "") {
             if (item.Id != null && item.Id == id) {
+                if (key == "ServiceBeginTime") {
+                    item.ServiceBeginTime = nowKey;
+                }
                 if (key == "ServiceEndTime") {
                     item.ServiceEndTime = nowKey;
                 }
@@ -970,7 +982,7 @@ function GetStr(arrayIndustryCarMessage) {
             //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
             a[key] = (a[key] == "null" ||a[key] == null) ? "" : a[key];
             if (key == "MotorCade" || key == "CarNum" || key == "TerminalID" || key == "ServiceBeginTime" || key == "ServiceEndTime" || key == "Month" || key == "InstallFee" || key == "ServiceFee" || key == "Money" || key == "PreferentialAmount" || key == "PreferentialMonths" || key == "Remarks" ) {
-                if ( key == "ServiceEndTime" ) {
+                if (key == "ServiceBeginTime" || key == "ServiceEndTime" ) {
                     str += "<td id='" + number + "' style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 'contentEditable='true' onblur=editTime('" + a.Id + "','" + key + "')>" + a[key] + "</td>";
                 } else if (key == "Month")
                 {
