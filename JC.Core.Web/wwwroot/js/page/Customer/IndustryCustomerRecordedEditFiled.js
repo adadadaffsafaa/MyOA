@@ -357,6 +357,7 @@ var com = {
                     var res = window["layui-layer-iframe" + index].callbackdata();
                     let obj = Object.create(null);
                     obj.MotorCade = res["MotorCade"];
+                    obj.ServiceBeginTime = res["ServiceBeginTime"];
                     obj.ServiceEndTime = res["ServiceEndTime"];
                     obj.Month = res["Month"];
                     obj.ServiceFee = res["ServiceFee"];
@@ -380,6 +381,9 @@ var com = {
                                 if (item.Id != null && id == item.Id) {
                                     if (obj.MotorCade != "") {
                                         item.MotorCade = obj.MotorCade;
+                                    }
+                                    if (obj.ServiceBeginTime != "") {
+                                        item.ServiceBeginTime = obj.ServiceBeginTime;
                                     }
                                     if (obj.ServiceEndTime != "") {
                                         item.ServiceEndTime = obj.ServiceEndTime;
@@ -477,6 +481,7 @@ function EditIndustryCustomerMessageQuery(id, MotorCade, Month, ServiceBeginTime
             let obj = Object.create(null);
             obj.Id = id;
             obj.MotorCade = res["MotorCade"];
+            obj.ServiceBeginTime = res["ServiceBeginTime"];
             obj.ServiceEndTime = res["ServiceEndTime"];
             obj.Month = res["Month"];
             obj.ServiceFee = res["ServiceFee"];
@@ -498,6 +503,7 @@ function EditIndustryCustomerMessageQuery(id, MotorCade, Month, ServiceBeginTime
                     if (item.Id != null && item.Id == obj.Id) {
                         item.Id = obj.Id;
                         item.MotorCade = obj.MotorCade;
+                        item.ServiceBeginTime = obj.ServiceBeginTime;
                         item.ServiceEndTime = obj.ServiceEndTime;
                         item.Month = obj.Month;
                         item.ServiceFee = obj.ServiceFee;

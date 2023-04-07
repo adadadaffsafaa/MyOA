@@ -110,6 +110,18 @@
     </environment>
     <script src="~/js/plugins/select2/js/select2.js"></script>
     <script>
+            $('#ServiceBeginTime').datetimepicker({
+                format: 'yyyy-mm-dd',
+                language: 'zh-CN',
+                weekStart: 1,
+                todayBtn: 1,
+                autoclose: 1,
+                todayHighlight: 1,
+                startView: 2,
+                minView: 2,
+                forceParse: 0
+            });
+
             $('#ServiceEndTime').datetimepicker({
                 format: 'yyyy-mm-dd',
                 language: 'zh-CN',
@@ -125,6 +137,7 @@
                 var data = {
                     MotorCade: $('#MotorCade').val(),
                     Month: $('#Month').val(),
+                    ServiceBeginTime: $('#ServiceBeginTime').val(),
                     ServiceEndTime: $('#ServiceEndTime').val(),
                     ServiceFee: $('#ServiceFee').val(),
                     InstallFee: $('#InstallFee').val(),
