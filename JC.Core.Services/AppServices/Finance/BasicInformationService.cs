@@ -93,6 +93,8 @@ namespace JC.Core.Services.AppServices
                         Remarks = entity.Creator + "在录入基础资料时，也挂账了； " + entity.Remarks,
                     };
                     var installAccount = _mapper.Map<InstallAccountAddDto, InstallAccountEntity>(installAccountAddDto);
+                    //数据来源：PC端
+                    installAccount.DataSource = DataSourceType.PC;
                     _context.InstallAccount.Add(installAccount);
                 }
                 id = await _context.SaveChangesAsync() > 0 ? id : string.Empty;

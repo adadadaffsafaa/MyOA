@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Text.RegularExpressions;
+using JC.Core.Infrastructure.Enums;
 
 namespace JC.Core.Services.AppServices
 {
@@ -154,7 +155,9 @@ namespace JC.Core.Services.AppServices
                                 ServiceFee = item.ServiceFee,
                                 ReceivableAmount = item.InstallFee,
                                 MarketFee = item.MarketFee,
-                                NotReceivedAmount = item.InstallFee
+                                NotReceivedAmount = item.InstallFee,
+                                DataSource= DataSourceType.PC,//数据来源：PC端
+
                             });
                         }
 

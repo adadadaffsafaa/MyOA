@@ -1788,6 +1788,7 @@ namespace JC.Core.Services.AppServices.Install
                     BelongingBusiness = belongingBusiness
                 };
                 var ibaEntity = _mapper.Map<InstallAccountAddDto, InstallAccountEntity>(installAccountAddDto);
+                ibaEntity.DataSource = DataSourceType.PC;//数据来源：PC端
                 _context.InstallAccount.Add(ibaEntity);
             }
         }

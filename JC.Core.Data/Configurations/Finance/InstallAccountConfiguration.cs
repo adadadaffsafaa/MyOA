@@ -40,6 +40,7 @@ namespace JC.Core.Data.Configurations.Finance
 			builder.Property(e => e.PaymentState);
 			builder.Property(e => e.Remarks);
 			builder.Property(e => e.MarketFee);
+			builder.Property(e => e.DataSource);
 			builder.Property(e => e.Creator);
 			builder.Property(e => e.Updater);
 			builder.Property(e => e.UpdateTime);

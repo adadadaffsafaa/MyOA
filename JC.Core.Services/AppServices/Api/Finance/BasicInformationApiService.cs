@@ -3,6 +3,7 @@ using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Api.Finance;
 using JC.Core.Data.Entity.Finance;
 using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces;
@@ -1623,7 +1624,8 @@ namespace JC.Core.Services.AppServices.Finance
                 ReceivableAmount = basicInformationEntity.InstallFee,
                 MarketFee = basicInformationEntity.MarketFee,
                 ReceivedAmount = receivedAmount,
-                NotReceivedAmount = basicInformationEntity.InstallFee - receivedAmount
+                NotReceivedAmount = basicInformationEntity.InstallFee - receivedAmount,
+                DataSource = DataSourceType.CustomerManage,//数据来源：客户管理系统
             };
 
             installAccountEntity.PaymentState = SetPaymentState(installAccountEntity.NotReceivedAmount, installAccountEntity.ReceivedAmount);

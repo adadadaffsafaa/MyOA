@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JC.Core.Infrastructure.Enums;
+using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
@@ -219,5 +220,11 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("市场费")]
         public decimal? MarketFee { get; set; }
+
+        /// <summary>
+        /// 数据来源
+        /// </summary>
+        [Description("数据来源")]
+        public DataSourceType DataSource { get; set; }
     }
 }

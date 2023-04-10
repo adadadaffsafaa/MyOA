@@ -15,6 +15,7 @@ using System.Threading.Tasks;
 using System.Data;
 using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
+using JC.Core.Infrastructure.Enums;
 
 namespace JC.Core.Services.AppServices
 {
@@ -44,6 +45,7 @@ namespace JC.Core.Services.AppServices
         public async Task<string> AddAsync(InstallAccountAddDto installaccount)
         {
             var entity = _mapper.Map<InstallAccountAddDto, InstallAccountEntity>(installaccount);
+            entity.DataSource = DataSourceType.PC;//数据来源：PC端
             _context.InstallAccount.Add(entity);
 
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
