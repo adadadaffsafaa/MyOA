@@ -1428,7 +1428,7 @@ namespace JC.Core.Services.AppServices.Install
             #endregion
 
 
-            var cksiminfoentitys = _context.CKSIMInfo.Where(u => u.InstallID == entity.Id);
+            var cksiminfoentitys =await _context.CKSIMInfo.Where(u => u.InstallID == entity.Id).ToListAsync();
             foreach (var cksiminfoentity in cksiminfoentitys)
             {
                 if (dto.OnThePlatform == "是" && dto.YNTechnologyScene == false && cksiminfoentity.CarInfoISComplete == true)
