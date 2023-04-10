@@ -1434,6 +1434,25 @@ namespace JC.Core.Services.AppServices.Install
                 if (dto.OnThePlatform == "是" && dto.YNTechnologyScene == false && cksiminfoentity.CarInfoISComplete == true)
                 {
                     cksiminfoentity.XTYNExamine = "已审核";//已审核
+                    var installdata = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == cksiminfoentity.InstallID);
+
+                    if (installdata.ShStartTime == null)
+                    {
+                        installdata.ShStartTime = cksiminfoentity.ShCompleteTime;
+                    }
+
+                    //本来只有安装单进入基础资料表
+                    //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
+                    if (installdata.InstallationMode == "移装" || installdata.InstallationMode == "平移" || installdata.InstallationMode == "安装" || installdata.InstallationMode == "对接+新安装" || installdata.InstallationMode == "对接")
+                    {
+                        InstallCKSIMInfoDto installCKSIMInfoDto = new();
+                        installCKSIMInfoDto.Costomerunit = dto.Costomerunit;
+                        installCKSIMInfoDto.BasicInformationId = Guid.NewGuid().ToString("N");
+                        installCKSIMInfoDto.InstallAccountId= Guid.NewGuid().ToString("N");
+                        await AddDateToBasicInformation(dto.Updater, installdata, cksiminfoentity, installCKSIMInfoDto);
+                    }
+                    else
+                        await AddFinanceOtherTasks(dto.Updater, installdata, cksiminfoentity);
                 }
                 //else
                 //{
