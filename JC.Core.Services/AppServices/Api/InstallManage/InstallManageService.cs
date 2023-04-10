@@ -915,6 +915,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             var departmentsEntityList = await _context.Departments.Where(x => !x.IsDeleted).ToListAsync();
 
             List<BasicInformationEntity> basicInformationEntityList = new();
+            List<InstallAccountEntity> installAccountEntityList = new();
             foreach (var item in cKSIMInfoEntityList)
             {
                 if (item.XTYNExamine == "已审核")
@@ -924,6 +925,11 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     {
                         var basicInformation = AddDateToBasicInformation(basicInformationEntity, userEntity, departmentsEntityList, installEntity, item);
                         basicInformationEntityList.Add(basicInformation);
+                        if (basicInformation.IsOnAccount)
+                        {
+                            var installAccount =  AddDateToInstallAccount(basicInformation);
+                            installAccountEntityList.Add(installAccount);
+                        }
                     }
                 }
             }
@@ -931,6 +937,10 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             if (basicInformationEntityList.Count > 0)
             {
                 _context.BasicInformation.AddRange(basicInformationEntityList);
+            }
+            if (installAccountEntityList.Count > 0)
+            {
+                _context.InstallAccount.AddRange(installAccountEntityList);
             }
         }
 
@@ -1016,6 +1026,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 basicInformation.MarketFee = null;
                 basicInformation.IsRead = false;
                 basicInformation.Remarks = "";
+                basicInformation.IsOnAccount = true;
                 basicInformation.InstallationMode = installEntity.InstallationMode;//安装模式
                 basicInformation.ServiceFee = installEntity.ServiceFee;//服务费
                 basicInformation.ServiceFeeUnit = installEntity.ServiceFeeUnit;//服务费单位
@@ -1030,6 +1041,68 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             }
 
             return basicInformation;
+        }
+
+        /// <summary>
+        /// 添加安装单-已挂账状态添加到新装挂账表
+        /// </summary>
+        /// <param name="basicInformation">基础资料数据</param>
+        /// <returns></returns>
+        private InstallAccountEntity AddDateToInstallAccount(BasicInformationEntity basicInformation)
+        {
+            var belongingBusinessid = "";
+            var belongingBusiness = "";
+            //客户单位在客户档案中若存在且安装单为行业车，则获取此条数据的所属业务员
+            if (basicInformation.CarType == "行业车")
+            {
+                var customerInfo = _context.CustomerArchives.FirstOrDefault(b => !b.IsDeleted && b.CustomerUnit == basicInformation.CostomerUnit);
+                if (null != customerInfo)
+                {
+                    belongingBusinessid = customerInfo.BelongingBusinessId;
+                    belongingBusiness = customerInfo.BelongingBusiness;
+                }
+            }
+            else 
+            {
+                belongingBusiness = basicInformation.Business;
+                belongingBusinessid = basicInformation.BusinessId;
+            }
+
+            InstallAccountEntity installAccountEntity = new()
+            {
+                Creator = basicInformation.Creator,
+                BasicInformationId = basicInformation.Id,
+                InstallId = basicInformation.InstallId,
+                CostomerUnit = basicInformation.CostomerUnit,
+                MotorCade = basicInformation.MotorCade,
+                CarNum = basicInformation.CarNum,
+                CarNum_query = basicInformation.CarNum_query,
+                SelfMadeNumber = basicInformation.SelfMadeNumber,
+                TerminalID = basicInformation.TerminalID,
+                EquipmentName = basicInformation.EquipmentName,
+                DepartmentId = basicInformation.DepartmentId,
+                DepartmentName = basicInformation.DepartmentName,
+                BusinessId = basicInformation.BusinessId,
+                Business = basicInformation.Business,
+                EntryBusinessId = basicInformation.EntryBusinessId,
+                EntryBusiness = basicInformation.EntryBusiness,
+                FirstSignerId = basicInformation.FirstSignerId,
+                FirstSigner = basicInformation.FirstSigner,
+                FirstSigningTime = basicInformation.FirstSigningTime,
+                InstallDate = basicInformation.InstallDate,
+                PaymentMode = basicInformation.PaymentMode,
+                InstallFee = basicInformation.InstallFee,
+                ServiceFee = basicInformation.ServiceFee,
+                ReceivableAmount = basicInformation.InstallFee,
+                MarketFee = basicInformation.MarketFee,
+                NotReceivedAmount = basicInformation.InstallFee,
+                Remarks = basicInformation.Creator + "审核安装单后并同步信息到基础资料，并挂账了； " + basicInformation.Remarks,
+                BelongingBusinessId = belongingBusinessid,
+                BelongingBusiness = belongingBusiness
+            };
+            installAccountEntity.Init();
+
+            return installAccountEntity;
         }
 
         /// <summary>
