@@ -5322,61 +5322,124 @@ namespace JC.Core.Web.Controllers.Api
                     if (null != departmentsEntity)
                         departmentName = departmentsEntity.Name;
                 }
-
-                _context.BasicInformation.Add(new BasicInformationEntity
-                {
-                    Id = Guid.NewGuid().ToString("N"),
-                    CreateDateTime = DateTime.Now,
-                    Creator = username,
-                    IsDeleted = false,
-                    InstallId = entity.Id,
-                    CKSIMInfoId = CKSIMInfo.Id,
-                    CarNum = CKSIMInfo.CarNum,
-                    CarNum_query = CKSIMInfo.CarNum == null ? "" : Regex.Replace(CKSIMInfo.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
-                    SecondCarNum = CKSIMInfo.SecondCarNum,
-                    SelfMadeNumber = CKSIMInfo.SelfNumbering,
-                    //去掉客户名称中的空格、回车、tab以及空行
-                    CostomerUnit = entity.Costomerunit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", ""),
-                    CostomerType = entity.CostomerType,
-                    SimID = CKSIMInfo.SimNumber,
-                    TerminalID = CKSIMInfo.EquipmentID,
-                    FrameNumber = CKSIMInfo.FrameNumber,
-                    MotorCade = entity.SubjectionMotorcade,
-                    EquipmentName = CKSIMInfo.CKSimEquipment,
-                    InstallDate = CKSIMInfo.installTime,
-                    DepartmentId = departmentId,
-                    DepartmentName = departmentName,
-                    BusinessId = businessId,
-                    Business = business,
-                    EntryBusinessId = businessId,
-                    EntryBusiness = business,
-                    FirstSignerId = firstSignerId,
-                    FirstSigner = firstSigner,
-                    FirstSigningTime = firstSigningTime,
-                    PlatformType = entity.PlatformName,
-                    ThisTimePayDate = null,
-                    NextTimePayDate = firstSigningTime,
-                    LastPayDate = null,
-                    UseState = "在网",
-                    UseStateDate = null,
-                    ContactMode = null,
-                    MarketFee = null,
-                    IsRead = false,
-                    Remarks = "",
-                    InstallationMode = entity.InstallationMode,//安装模式
-                    ServiceFee = entity.ServiceFee,//服务费
-                    ServiceFeeUnit = entity.ServiceFeeUnit,//服务费单位
-                    PaymentMode = entity.PaymentMode,//缴费方式
-                    InstallFee = entity.InstallFee,//安装费
-                    CarType = entity.CarType,
-                    //数据来源：客户管理系统
-                    DataSource = DataSourceType.CustomerManage,
-                });
+                BasicInformationEntity basicInformation = new();
+                basicInformation.Id = Guid.NewGuid().ToString("N");
+                basicInformation.CreateDateTime = DateTime.Now;
+                basicInformation.Creator = username;
+                basicInformation.IsDeleted = false;
+                basicInformation.InstallId = entity.Id;
+                basicInformation.CKSIMInfoId = CKSIMInfo.Id;
+                basicInformation.CarNum = CKSIMInfo.CarNum;
+                basicInformation.CarNum_query = CKSIMInfo.CarNum == null ? "" : Regex.Replace(CKSIMInfo.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
+                basicInformation.SecondCarNum = CKSIMInfo.SecondCarNum;
+                basicInformation.SelfMadeNumber = CKSIMInfo.SelfNumbering;
+                //去掉客户名称中的空格、回车、tab以及空行
+                basicInformation.CostomerUnit = entity.Costomerunit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
+                basicInformation.CostomerType = entity.CostomerType;
+                basicInformation.SimID = CKSIMInfo.SimNumber;
+                basicInformation.TerminalID = CKSIMInfo.EquipmentID;
+                basicInformation.FrameNumber = CKSIMInfo.FrameNumber;
+                basicInformation.MotorCade = entity.SubjectionMotorcade;
+                basicInformation.EquipmentName = CKSIMInfo.CKSimEquipment;
+                basicInformation.InstallDate = CKSIMInfo.installTime;
+                basicInformation.DepartmentId = departmentId;
+                basicInformation.DepartmentName = departmentName;
+                basicInformation.BusinessId = businessId;
+                basicInformation.Business = business;
+                basicInformation.EntryBusinessId = businessId;
+                basicInformation.EntryBusiness = business;
+                basicInformation.FirstSignerId = firstSignerId;
+                basicInformation.FirstSigner = firstSigner;
+                basicInformation.FirstSigningTime = firstSigningTime;
+                basicInformation.PlatformType = entity.PlatformName;
+                basicInformation.ThisTimePayDate = null;
+                basicInformation.NextTimePayDate = firstSigningTime;
+                basicInformation.LastPayDate = null;
+                basicInformation.UseState = "在网";
+                basicInformation.UseStateDate = null;
+                basicInformation.ContactMode = null;
+                basicInformation.MarketFee = null;
+                basicInformation.IsRead = false;
+                basicInformation.Remarks = "";
+                basicInformation.InstallationMode = entity.InstallationMode;//安装模式
+                basicInformation.ServiceFee = entity.ServiceFee;//服务费
+                basicInformation.ServiceFeeUnit = entity.ServiceFeeUnit;//服务费单位
+                basicInformation.PaymentMode = entity.PaymentMode;//缴费方式
+                basicInformation.InstallFee = entity.InstallFee;//安装费
+                basicInformation.CarType = entity.CarType;
+                //数据来源：客户管理系统
+                basicInformation.DataSource = DataSourceType.CustomerManage;
+                basicInformation.IsOnAccount = true;
+                _context.BasicInformation.Add(basicInformation);
+                AddDateToInstallAccount(basicInformation);
             }
             catch (Exception ex)
             {
                 log.Error("新装自动流转到基础资料：" + ex.Message);
             }
+        }
+
+        /// <summary>
+        /// 新装结单--状态为已挂帐的数据，添加到新装挂账表
+        /// </summary>
+        /// <param name="basicInformation">基础资料数据</param>
+        /// <returns></returns>
+        private void AddDateToInstallAccount(BasicInformationEntity basicInformation)
+        {
+            var belongingBusinessid = "";
+            var belongingBusiness = "";
+            //客户单位在客户档案中若存在且安装单为行业车，则获取此条数据的所属业务员
+            if (basicInformation.CarType == "行业车")
+            {
+                var customerInfo = _context.CustomerArchives.FirstOrDefault(b => !b.IsDeleted && b.CustomerUnit == basicInformation.CostomerUnit);
+                if (null != customerInfo)
+                {
+                    belongingBusinessid = customerInfo.BelongingBusinessId;
+                    belongingBusiness = customerInfo.BelongingBusiness;
+                }
+            }
+            else
+            {
+                belongingBusiness = basicInformation.Business;
+                belongingBusinessid = basicInformation.BusinessId;
+            }
+
+            InstallAccountEntity installAccountEntity = new()
+            {
+                Creator = basicInformation.Creator,
+                BasicInformationId = basicInformation.Id,
+                InstallId = basicInformation.InstallId,
+                CostomerUnit = basicInformation.CostomerUnit,
+                MotorCade = basicInformation.MotorCade,
+                CarNum = basicInformation.CarNum,
+                CarNum_query = basicInformation.CarNum_query,
+                SelfMadeNumber = basicInformation.SelfMadeNumber,
+                TerminalID = basicInformation.TerminalID,
+                EquipmentName = basicInformation.EquipmentName,
+                DepartmentId = basicInformation.DepartmentId,
+                DepartmentName = basicInformation.DepartmentName,
+                BusinessId = basicInformation.BusinessId,
+                Business = basicInformation.Business,
+                EntryBusinessId = basicInformation.EntryBusinessId,
+                EntryBusiness = basicInformation.EntryBusiness,
+                FirstSignerId = basicInformation.FirstSignerId,
+                FirstSigner = basicInformation.FirstSigner,
+                FirstSigningTime = basicInformation.FirstSigningTime,
+                InstallDate = basicInformation.InstallDate,
+                PaymentMode = basicInformation.PaymentMode,
+                InstallFee = basicInformation.InstallFee,
+                ServiceFee = basicInformation.ServiceFee,
+                ReceivableAmount = basicInformation.InstallFee,
+                MarketFee = basicInformation.MarketFee,
+                NotReceivedAmount = basicInformation.InstallFee,
+                Remarks = basicInformation.Creator + "审核安装单后并同步信息到基础资料，并挂账了； " + basicInformation.Remarks,
+                BelongingBusinessId = belongingBusinessid,
+                BelongingBusiness = belongingBusiness
+            };
+            installAccountEntity.Init();
+            //数据来源：客户管理系统
+            installAccountEntity.DataSource = DataSourceType.CustomerManage;
+            _context.InstallAccount.Add(installAccountEntity);
         }
 
         /// <summary>
