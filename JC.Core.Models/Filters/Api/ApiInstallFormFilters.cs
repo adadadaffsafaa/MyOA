@@ -329,5 +329,10 @@ namespace JC.Core.Models.Filters.Api
         /// </summary>
         public string TaskDescribe { get; set; }
 
+        /// <summary>
+        /// 维护区域
+        /// </summary>
+        public string Area { get; set; }
+
     }
 }

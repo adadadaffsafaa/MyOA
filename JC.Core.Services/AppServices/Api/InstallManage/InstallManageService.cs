@@ -94,10 +94,11 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             var appInstallApiEntitySelect = queryInstallList.Select(item => new AppInstallManageDto
             {
+                Id = item.Id,
                 ContactTel = item.ContactTel,
                 Costomerunit = item.Costomerunit,
                 CostomerName = item.CostomerName,
-                PlannedInstallationTimeString = item.PlannedInstallationTime.Value.ToString("yyyy-MM-dd"),
+                PlannedInstallationTimeString = item.PlannedInstallationTime?.ToString("yyyy-MM-dd"),
                 Carsdetailext = GetCarsDetailExt(item.Id)
             }).Skip(skip).Take(pageSize);
 
@@ -155,10 +156,11 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             var appInstallApiEntitySelect = queryInstallList.Select(item => new AppInstallManageDto
             {
+                Id = item.Id,
                 ContactTel = item.ContactTel,
                 Costomerunit = item.Costomerunit,
                 CostomerName = item.CostomerName,
-                PlannedInstallationTimeString = item.PlannedInstallationTime.Value.ToString("yyyy-MM-dd"),
+                PlannedInstallationTimeString = item.PlannedInstallationTime?.ToString("yyyy-MM-dd"),
                 Carsdetailext = GetCarsDetailExt(item.Id)
             }).Skip(skip).Take(pageSize);
 
@@ -234,10 +236,11 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             var appInstallApiEntitySelect = queryInstallList.Select(item => new AppInstallManageDto
             {
+                Id = item.Id,
                 ContactTel = item.ContactTel,
                 Costomerunit = item.Costomerunit,
                 CostomerName = item.CostomerName,
-                PlannedInstallationTimeString = item.PlannedInstallationTime.Value.ToString("yyyy-MM-dd"),
+                PlannedInstallationTimeString = item.PlannedInstallationTime?.ToString("yyyy-MM-dd"),
                 Carsdetailext = GetCarsDetailExt(item.Id)
             }).Skip(skip).Take(pageSize);
 
@@ -371,6 +374,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                          join c in queryCKSIMInfoList on i.Id equals c.InstallID
                          select new AppInstallManageDto
                          {
+                             Id = i.Id,
                              Costomerunit = i.Costomerunit,
                              CarNum = c.CarNum,
                              Bussiness = i.Bussiness,
@@ -460,8 +464,9 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             var appMaintainDataApiEntitySelect = queryMaintainDataList.Select(item => new AppInstallManageDto
             {
+                Id = item.Id,
                 CostomerName = item.CostomerName,
-                AbnormaltimeString = item.AbnormalTime.Value.ToString("yyyy-MM-dd"),
+                AbnormaltimeString = item.AbnormalTime?.ToString("yyyy-MM-dd"),
                 ThisDriverTel = item.thisDriverTel,
                 ThisContact = item.ThisContact,
 
@@ -500,8 +505,6 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员小组id</param>
         /// <param name="searchValue">前端搜索值</param>
-        /// <param name="startDateStr">开始时间</param>
-        /// <param name="endDateStr">结束时间</param>
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
@@ -526,8 +529,9 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             var appMaintainDataApiEntitySelect = queryMaintainDataList.Select(item => new AppInstallManageDto
             {
+                Id = item.Id,
                 CostomerName = item.CostomerName,
-                AbnormaltimeString = item.AbnormalTime.Value.ToString("yyyy-MM-dd"),
+                AbnormaltimeString = item.AbnormalTime?.ToString("yyyy-MM-dd"),
                 ThisDriverTel = item.thisDriverTel,
                 ThisContact = item.ThisContact,
             }).Skip(skip).Take(pageSize);
@@ -927,7 +931,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                         basicInformationEntityList.Add(basicInformation);
                         if (basicInformation.IsOnAccount)
                         {
-                            var installAccount =  AddDateToInstallAccount(basicInformation);
+                            var installAccount = AddDateToInstallAccount(basicInformation);
                             installAccountEntityList.Add(installAccount);
                         }
                     }
@@ -1062,7 +1066,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     belongingBusiness = customerInfo.BelongingBusiness;
                 }
             }
-            else 
+            else
             {
                 belongingBusiness = basicInformation.Business;
                 belongingBusinessid = basicInformation.BusinessId;
@@ -1225,7 +1229,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
-        ///// 添加维护单-异常车牌号对应联系人的联系电话
+        /// 添加维护单-异常车牌号对应联系人的联系电话
         /// </summary>
         /// <param name="carNumStr">车牌号字符串</param>
         /// <param name="thisContact">本次联系人</param>
@@ -1315,6 +1319,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     maintainDataEntity.Creator = queryUsers.RealName;
                     maintainDataEntity.Recorder = queryUsers.RealName;
                 }
+                maintainDataEntity.Area = apiInstallFormFilters.Area;
                 maintainDataEntity.CarNum = apiInstallFormFilters.CarNumStr;
                 maintainDataEntity.CostomerName = apiInstallFormFilters.CustomerUnit;
                 maintainDataEntity.thisDriverTel = apiInstallFormFilters.ThisDriverTel;
@@ -1349,19 +1354,253 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     routineTaskEntity.Creator = queryUsers.RealName;
                     routineTaskEntity.OaOperator = queryUsers.RealName;
                 }
-               routineTaskEntity.Bussiness = apiInstallFormFilters.Business;//业务负责人
-               routineTaskEntity.BusinessId = apiInstallFormFilters.BusinessId;//业务负责人
-               routineTaskEntity.TaskType = apiInstallFormFilters.TaskType;
-               routineTaskEntity.CostomerUnit = apiInstallFormFilters.CustomerUnit;
-               routineTaskEntity.CostomerName = apiInstallFormFilters.CostomerName;
-               routineTaskEntity.ContactTel = apiInstallFormFilters.ContactTel;
-               routineTaskEntity.CostomerType = apiInstallFormFilters.CostomerType;
-               routineTaskEntity.TaskDescribe = apiInstallFormFilters.TaskDescribe;
-               routineTaskEntity.CustomerHandleState = "未处理";
-               routineTaskEntity.FinanceHandleState = "未处理";
+                routineTaskEntity.Bussiness = apiInstallFormFilters.Business;//业务负责人
+                routineTaskEntity.BusinessId = apiInstallFormFilters.BusinessId;//业务负责人
+                routineTaskEntity.TaskType = apiInstallFormFilters.TaskType;
+                routineTaskEntity.CostomerUnit = apiInstallFormFilters.CustomerUnit;
+                routineTaskEntity.CostomerName = apiInstallFormFilters.CostomerName;
+                routineTaskEntity.ContactTel = apiInstallFormFilters.ContactTel;
+                routineTaskEntity.CostomerType = apiInstallFormFilters.CostomerType;
+                routineTaskEntity.TaskDescribe = apiInstallFormFilters.TaskDescribe;
+                routineTaskEntity.CustomerHandleState = "未处理";
+                routineTaskEntity.FinanceHandleState = "未处理";
                 _context.RoutineTask.Add(routineTaskEntity);
             }
             return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 查询安装单详情
+        /// </summary>
+        /// <param name="id">主键Id</param>
+        /// <returns></returns>
+        public async Task<AppInstallManageDto> GetInstallFromDetails(string id)
+        {
+            AppInstallManageDto appInstallManageDto = new();
+            if (!string.IsNullOrEmpty(id))
+            {
+                var installEntity = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id).ConfigureAwait(false);
+
+                if (installEntity != null)
+                {
+                    appInstallManageDto.Bussiness = installEntity.Bussiness;
+                    appInstallManageDto.Installedcount = GetInstalledCount(id);
+                    appInstallManageDto.CostomerName = installEntity.CostomerName;
+                    appInstallManageDto.ContactTel = installEntity.ContactTel;
+                    appInstallManageDto.CostomerType = installEntity.CostomerType;
+                    appInstallManageDto.InstallLevelRegion = installEntity.InstallArea;
+                    appInstallManageDto.InstallationMode = installEntity.InstallationMode;
+                    appInstallManageDto.InstallationStandard = installEntity.InstallationStandard;
+                    appInstallManageDto.PlannedInstallationTimeString = installEntity.PlannedInstallationTime?.ToString("yyyy-MM-dd");
+                    appInstallManageDto.PlanInstalledQuantity = installEntity.PlanInstalledQuantity;
+                    appInstallManageDto.InstallFee = installEntity.InstallFee;
+                    appInstallManageDto.ServiceFee = installEntity.ServiceFee;
+                    appInstallManageDto.PaymentMode = "月付";
+                    appInstallManageDto.CustomerPayment = installEntity.CustomerPayment;
+                    appInstallManageDto.IsTakeProve = installEntity.IsTakeProve == true ? "是" : "否";
+                    appInstallManageDto.IsTakeContract = installEntity.IsTakeContract == true ? "是" : "否";
+                    appInstallManageDto.IsNeedTurnTheNet = installEntity.IsNeedTurnTheNet == true ? "是" : "否";
+                    appInstallManageDto.IsCollectFreightInfo = installEntity.IsCollectFreightInfo == true ? "是" : "否";
+                    appInstallManageDto.YNTechnologyScene = installEntity.YNTechnologyScene == true ? "是" : "否";
+                    appInstallManageDto.SiteRequirements = installEntity.SiteRequirements;
+                    appInstallManageDto.OnThePlatform = installEntity.OnThePlatform == "true" ? "是" : "否";
+                    appInstallManageDto.NewAndOldCostomer = "新客户";
+                    appInstallManageDto.PlatformName = installEntity.PlatformName;
+                    appInstallManageDto.PlatformRequirement = installEntity.PlatformRequirement;
+                    appInstallManageDto.YNCKStockUp = installEntity.YNCKStockUp == true ? "是" : "否";
+                    appInstallManageDto.IsStock = installEntity.IsStock;
+                    appInstallManageDto.OaOperator = installEntity.OaOperator;
+                    appInstallManageDto.Ordertimestring = installEntity.Ordertime?.ToString("yyyy-MM-dd");
+                    appInstallManageDto.CarType = installEntity.CarType;
+                    //查询出设备的信息
+                    if (installEntity.YNCKStockUp)
+                    {
+                        var partsList = await _context.parts.Where(x => !x.IsDeleted && x.InstallID == id).ToListAsync();
+                        foreach (var item in partsList)
+                        {
+                            if (item.PartsType == "设备")
+                            {
+                                if (string.IsNullOrEmpty(appInstallManageDto.EquipmentShowStr))
+                                {
+                                    appInstallManageDto.EquipmentShowStr = item.PartsName + "*" + item.PartsNum;
+                                }
+                                else
+                                {
+                                    appInstallManageDto.EquipmentShowStr = appInstallManageDto.EquipmentShowStr + ",\n" + item.PartsName + "*" + item.PartsNum;
+                                }
+                            }
+                            else if (item.PartsType == "常规配件")
+                            {
+                                if (string.IsNullOrEmpty(appInstallManageDto.RoutineFittingsShowStr))
+                                {
+                                    appInstallManageDto.RoutineFittingsShowStr = item.PartsName + "*" + item.PartsNum;
+                                }
+                                else
+                                {
+                                    appInstallManageDto.RoutineFittingsShowStr = appInstallManageDto.RoutineFittingsShowStr + ",\n" + item.PartsName + "*" + item.PartsNum;
+                                }
+                            }
+                            else if (item.PartsType == "摄像头配件")
+                            {
+                                if (string.IsNullOrEmpty(appInstallManageDto.CameraFittingsShowStr))
+                                {
+                                    appInstallManageDto.CameraFittingsShowStr = item.PartsName + "*" + item.PartsNum;
+                                }
+                                else
+                                {
+                                    appInstallManageDto.CameraFittingsShowStr = appInstallManageDto.CameraFittingsShowStr + ",\n" + item.PartsName + "*" + item.PartsNum;
+                                }
+                            }
+                            else if (item.PartsType == "存储配件")
+                            {
+                                if (string.IsNullOrEmpty(appInstallManageDto.StorageFittingsShowStr))
+                                {
+                                    appInstallManageDto.StorageFittingsShowStr = item.PartsName + "*" + item.PartsNum;
+                                }
+                                else
+                                {
+                                    appInstallManageDto.StorageFittingsShowStr = appInstallManageDto.StorageFittingsShowStr + ",\n" + item.PartsName + "*" + item.PartsNum;
+                                }
+                            }
+                        }
+                    }
+
+                    //查询出车辆的信息
+                    var cKSIMInfoList = await _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == id).ToListAsync();
+                    var num = 1;
+                    foreach (var item in cKSIMInfoList)
+                    {
+
+                        var usedCar = item.UsedCar ?? "空";
+                        var carNum = item.CarNum ?? "空";
+                        var ownerPhone = item.OwnerPhone ?? "空";
+                        var frameNumber = item.FrameNumber ?? "空";
+                        var equipmentID = item.EquipmentID ?? "空";
+                        var carInfoISComplete = item.CarInfoISComplete == true ? "是" : "否";
+                        var zLSFBQ = item.ZLSFBQ == true ? "是" : "否";
+                        if (string.IsNullOrEmpty(appInstallManageDto.CarMessageStr))
+                        {
+                            appInstallManageDto.CarMessageStr = "序号：" + num + "\n" + "旧车牌：" + usedCar + "\n" + "车牌：" + carNum
+                                                                + "\n" + "车主认证电话号码：" + ownerPhone + "\n" + "车架号：" + frameNumber
+                                                                + "\n" + "设备ID：" + equipmentID + "\n" + "车辆资料是否齐全：" + carInfoISComplete
+                                                                + "\n" + "货运资料是否备齐：" + zLSFBQ;
+                        }
+                        else
+                        {
+                            appInstallManageDto.CarMessageStr = appInstallManageDto.CarMessageStr
+                                                                + "\n" + "序号：" + num + "\n" + "旧车牌：" + usedCar + "\n" + "车牌：" + carNum
+                                                                + "\n" + "车主认证电话号码：" + ownerPhone + "\n" + "车架号：" + frameNumber
+                                                                + "\n" + "设备ID：" + equipmentID + "\n" + "车辆资料是否齐全：" + carInfoISComplete
+                                                                + "\n" + "货运资料是否备齐：" + zLSFBQ;
+                        }
+                        num++;
+                    }
+                }
+            }
+
+            return appInstallManageDto;
+        }
+
+        /// <summary>
+        /// 根据安装主表ID，获取已安装数量
+        /// </summary>
+        /// <param name="id">安装主表ID</param>
+        /// <returns></returns>
+        private string GetInstalledCount(string id)
+        {
+            int InstallCount = 0; //已安装数
+            var entities = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == id).ToList();
+            if (null != entities && entities.Count > 0)
+            {
+                InstallCount = entities.Where(a => a.JFSFWCAZ == "已完成").Count();
+            }
+            return InstallCount.ToString();
+        }
+
+
+        /// <summary>
+        /// 查询安装车辆详情
+        /// </summary>
+        /// <param name="id">主键Id</param>
+        /// <param name="carNumStr">车牌号字符串</param>
+        /// <returns></returns>
+        public async Task<AppInstallManageDto> GetInstallCarDetails(string id, string carNumStr)
+        {
+            AppInstallManageDto appInstallManageDto = new();
+
+            if (!string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(carNumStr))
+            {
+                var queryInstall = await _context.Install.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
+                var queryCKSIMInfo = await _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == id && x.CarNum == carNumStr).FirstOrDefaultAsync();
+                if(queryInstall != null)
+                {
+                    appInstallManageDto.Bussiness = queryInstall.Bussiness;
+                }
+                if (queryCKSIMInfo != null)
+                {
+                    appInstallManageDto.EquipmentId = queryCKSIMInfo.EquipmentID;
+                    appInstallManageDto.SimNumber = queryCKSIMInfo.SimNumber;
+                    appInstallManageDto.FrameNumber = queryCKSIMInfo.FrameNumber;
+                    appInstallManageDto.YNPlatformNameHY = queryCKSIMInfo.YNPlatformNameHY == true ? "是" : "否";
+                    appInstallManageDto.ZLSFBQ = queryCKSIMInfo.ZLSFBQ == true ? "是" : "否";
+                    appInstallManageDto.XMPerson = queryCKSIMInfo.XMPerson;
+                    appInstallManageDto.XTYNDistributeLeaflets = queryCKSIMInfo.XTYNDistributeLeaflets;
+                    appInstallManageDto.PdCoordinate = queryCKSIMInfo.PdCoordinate;
+                    appInstallManageDto.XTDistributeLeafletsTimeStr = queryCKSIMInfo.XTDistributeLeafletsTime?.ToString("yyyy-MM-dd");
+                    appInstallManageDto.InstallLevelRegion = queryCKSIMInfo.installLevelRegion;
+                    appInstallManageDto.InstallLevel = queryCKSIMInfo.installLevel;
+                    appInstallManageDto.InstallTimeStr = queryCKSIMInfo.installTime?.ToString("yyyy-MM-dd");
+                    appInstallManageDto.InstallersPeople = queryCKSIMInfo.InstallersPeople;
+                    appInstallManageDto.JSYNComplete = queryCKSIMInfo.JSYNComplete;
+                    appInstallManageDto.JFSFWCAZ = queryCKSIMInfo.JFSFWCAZ;
+                    appInstallManageDto.JFCompleteTimeStr = queryCKSIMInfo.JFCompleteTime?.ToString("yyyy-MM-dd");
+                    appInstallManageDto.XTYNExamine = queryCKSIMInfo.XTYNExamine;
+                    appInstallManageDto.ShCoordinate = queryCKSIMInfo.ShCoordinate;
+                    appInstallManageDto.ShCompleteTimeStr = queryCKSIMInfo.ShCompleteTime?.ToString("yyyy-MM-dd");
+                }
+            }
+            return appInstallManageDto;
+        }
+
+        /// <summary>
+        /// 查询维护单详情
+        /// </summary>
+        /// <param name="id">维护id</param>
+        /// <returns></returns>
+        public async Task<AppInstallManageDto> GetMaintenanceFromDetails(string id)
+        {
+            AppInstallManageDto appInstallManageDto = new();
+
+            if (!string.IsNullOrEmpty(id))
+            {
+                var queryMaintainData =await _context.MaintainData.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
+
+                appInstallManageDto.CarNum = queryMaintainData.CarNum;
+                appInstallManageDto.CostomerName = queryMaintainData.CostomerName;
+                appInstallManageDto.CarNumber = queryMaintainData.CarNumber;
+                appInstallManageDto.MotorCadeName = queryMaintainData.MotorCadeName;
+                appInstallManageDto.MotorCadeTel = queryMaintainData.MotorCadeTel;
+                appInstallManageDto.ThisContact = queryMaintainData.ThisContact;
+                appInstallManageDto.ThisDriverTel = queryMaintainData.thisDriverTel;
+                appInstallManageDto.Bussiness = queryMaintainData.Bussiness;
+                appInstallManageDto.AbnormalType = queryMaintainData.AbnormalType;
+                appInstallManageDto.AbnormalTimeStr = queryMaintainData.AbnormalTime?.ToString("yyyy-MM-dd");
+                appInstallManageDto.AbnormalDate = queryMaintainData.AbnormalDate;
+                appInstallManageDto.IsMaintain = queryMaintainData.IsMaintain;
+                appInstallManageDto.IsOver = queryMaintainData.IsOver;
+                appInstallManageDto.Remarks = queryMaintainData.Remarks;
+                appInstallManageDto.CostomerLevel = queryMaintainData.CostomerLevel;
+                appInstallManageDto.CostomerType = queryMaintainData.CostomerType;
+                appInstallManageDto.Area = queryMaintainData.Area;
+                appInstallManageDto.Maintainlevel = queryMaintainData.Maintainlevel;
+                appInstallManageDto.MaintainDateStr = queryMaintainData.MaintainDate?.ToString("yyyy-MM-dd");
+                appInstallManageDto.SBType = queryMaintainData.SBType;
+                appInstallManageDto.SBLX = queryMaintainData.SBLX;
+                appInstallManageDto.Recorder = queryMaintainData.Recorder;
+                appInstallManageDto.RecorderTimeStr = queryMaintainData.RecorderTime;
+            }
+
+            return appInstallManageDto;
         }
     }
 }

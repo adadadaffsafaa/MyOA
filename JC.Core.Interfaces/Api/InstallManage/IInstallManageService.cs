@@ -195,5 +195,27 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="apiInstallFormFilters">api参数集</param>
         /// <returns></returns>
         Task<bool> AddRoutineTask(ApiInstallFormFilters apiInstallFormFilters);
+
+        /// <summary>
+        /// 查询安装单详情
+        /// </summary>
+        /// <param name="id">安装id</param>
+        /// <returns></returns>
+        Task<AppInstallManageDto> GetInstallFromDetails(string id);
+
+        /// <summary>
+        /// 查询安装车辆详情
+        /// </summary>
+        /// <param name="id">安装id</param>
+        /// <param name="carNumStr">车牌号字符串</param>
+        /// <returns></returns>
+        Task<AppInstallManageDto> GetInstallCarDetails(string id,string carNumStr);
+
+        /// <summary>
+        /// 查询安装车辆详情
+        /// </summary>
+        /// <param name="id">维护Id</param>
+        /// <returns></returns>
+        Task<AppInstallManageDto> GetMaintenanceFromDetails(string id);
     }
 }

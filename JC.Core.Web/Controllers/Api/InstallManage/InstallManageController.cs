@@ -291,5 +291,44 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
 
             return Json(count);
         }
+
+        /// <summary>
+        /// 查询安装单详情
+        /// </summary>
+        /// <param name="apiInstallFormFilters">APi参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetInstallFromDetails([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.GetInstallFromDetails(apiInstallFormFilters.Id);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 查询安装车辆详情
+        /// </summary>
+        /// <param name="apiInstallFormFilters">APi参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetInstallCarDetails([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.GetInstallCarDetails(apiInstallFormFilters.Id,apiInstallFormFilters.CarNumStr);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 查询维护单详情
+        /// </summary>
+        /// <param name="apiInstallFormFilters">APi参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetMaintenanceFromDetails([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.GetMaintenanceFromDetails(apiInstallFormFilters.Id);
+
+            return Json(count);
+        }
     }
 }
