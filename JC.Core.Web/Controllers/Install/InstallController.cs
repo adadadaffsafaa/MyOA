@@ -711,54 +711,7 @@ namespace JC.Core.Web.Controllers
             dto.Creator = username;//数据创建人
             if (ModelState.IsValid)
             {
-                var result = await _InstallService.AddAsync(dto);
-
-                //向仓库sim卡表添加车
-                if (postData != "[]")
-                {
-                    foreach (var item in motorCadeInfos)
-                    {
-                        //组装前端列表数据
-                        CKSIMInfoAddDto CKDto = new CKSIMInfoAddDto()
-                        {
-                            UsedCar = item.UsedCar,//旧车牌
-                            CarNum = item.CarNum,
-                            OwnerPhone = item.OwnerPhone,//车主实名认证电话
-                            FrameNumber = item.FrameNumber,
-                            EquipmentID = item.EquipmentID,
-                            CarInfoISComplete = item.CarInfoISComplete,//车辆资料是否齐全
-                            ZLSFBQ = item.ZLSFBQ,//货运资料是否备齐
-                            Enclosure = item.Enclosure,//附件
-                            InstallID = result,//主表id
-                        };
-                        var entity = _mapper.Map<CKSIMInfoAddDto, CKSIMInfoEntity>(CKDto);
-                        entity.Init();
-                        //自动填充的数据
-                        entity.CreateDateTime = DateTime.Now;
-                        entity.Creator = username;
-                        entity.JFSFWCAZ = "未完成";
-                        entity.JSYNComplete = "未结单";//是否结单
-                        //于2022/5/23号注释
-                        /*if (dto.OnThePlatform=="是"&& dto.YNTechnologyScene == false &&item.CarInfoISComplete== true)
-                        {
-                            entity.XTYNExamine = "已审核";//已审核
-                        }
-                        else
-                        {
-                            entity.XTYNExamine = "未审核";//未审核
-                        }*/
-                        entity.XTYNExamine = "未审核";//现在所有的车辆信息必须经过协调审核
-                        entity.YNPlatform = "否";//是否上平台
-                        entity.installLevel = "立即";//安装等级
-                        entity.installTime = Convert.ToDateTime(DateTime.Now.Date.ToString("yyyy-MM-dd HH:mm:ss"));//安装时间为当天
-                        
-                        //数据来源：PC端
-                        entity.DataSource = DataSourceType.PC;
-
-                        _context.CKSIMInfo.Add(entity);
-                    }
-                    var x = await _context.SaveChangesAsync();
-                }
+                var result = await _InstallService.AddAsync(dto, postData, motorCadeInfos);
 
                 if (result.IsNotBlank())
 

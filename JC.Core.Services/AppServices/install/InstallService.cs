@@ -49,116 +49,140 @@ namespace JC.Core.Services.AppServices.Install
         /// </summary>
         /// <param name="Install"></param>
         /// <returns></returns>
-        public async Task<string> AddAsync(InstallAddDto install)
+        public async Task<string> AddAsync(InstallAddDto install,string postData, List<CKSIMInfoAddDto> motorCadeInfos)
         {
-
+            var boolFlag = false;
             var entity = _mapper.Map<InstallAddDto, InstallEntity>(install);
 
-            //-----------------------新装主表添加---------------------------------
-            var User = await _context.Users.FirstOrDefaultAsync(x => x.Id == install.Bussiness);
-            if (User != null)
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                entity.Bussiness = User.RealName;//业务负责人
-            }
-            entity.Init();
-
-            entity.Ordertime = entity.CreateDateTime;
-
-            entity.IsStock = "未备货";
-            entity.IsdistributeLeaflets = "否";
-
-
-            //新增单时初始化状态为“未阅”
-            entity.YNConsult = "未阅";
-
-            var area = await _context.DistributionArea.FirstOrDefaultAsync(x => x.AreaName == install.InstallArea);
-
-            if (area != null)
-            {
-                entity.xJAreaName = area.XJAreaName;//业务负责人
-            }
-
-            //默认数量正常
-            entity.NumberYNAbnormal = "数量正常";
-
-            //是否需要仓库备货
-            if (install.YNCKStockUp == true)
-            {
-                #region--------------------------添加配件表----------------------------
-                var SBID = "";
-                var CGID = "";
-                var SXTID = "";
-                var CCID = "";
-
-                //设备
-                if (install.Equipment != null)
+                //-----------------------新装主表添加---------------------------------
+                var User = await _context.Users.FirstOrDefaultAsync(x => x.Id == install.Bussiness);
+                if (User != null)
                 {
-                    //判断设备进行添加到配件表【设备】
-                    if (install.Equipment.IndexOf(',') != -1)
+                    entity.Bussiness = User.RealName;//业务负责人
+                }
+                entity.Init();
+
+                entity.Ordertime = entity.CreateDateTime;
+
+                entity.IsStock = "未备货";
+                entity.IsdistributeLeaflets = "否";
+
+
+                //新增单时初始化状态为“未阅”
+                entity.YNConsult = "未阅";
+
+                var area = await _context.DistributionArea.FirstOrDefaultAsync(x => x.AreaName == install.InstallArea);
+
+                if (area != null)
+                {
+                    entity.xJAreaName = area.XJAreaName;//业务负责人
+                }
+
+                //默认数量正常
+                entity.NumberYNAbnormal = "数量正常";
+
+                //是否需要仓库备货
+                if (install.YNCKStockUp == true)
+                {
+                    #region--------------------------添加配件表----------------------------
+                    var SBID = "";
+                    var CGID = "";
+                    var SXTID = "";
+                    var CCID = "";
+
+                    //设备
+                    if (install.Equipment != null)
                     {
-                        //多个设备
-                        //分割
-                        string[] strArr = install.Equipment.Split(",");
-                        string[] strArr_Num = install.EquipmentNumber.Split(",");
-                        //始终是同一长度的数组
-                        for (int i = 0; i < strArr.Count(); i++)
+                        //判断设备进行添加到配件表【设备】
+                        if (install.Equipment.IndexOf(',') != -1)
                         {
+                            //多个设备
+                            //分割
+                            string[] strArr = install.Equipment.Split(",");
+                            string[] strArr_Num = install.EquipmentNumber.Split(",");
+                            //始终是同一长度的数组
+                            for (int i = 0; i < strArr.Count(); i++)
+                            {
+                                partsAddDto Dto = new partsAddDto()
+                                {
+                                    PartsName = strArr[i],//设备名称
+                                    PartsNum = strArr_Num[i],//设备数量
+                                    PartsType = "设备",//设备类型
+                                    InstallID = entity.Id,//新装表关联ID
+                                };
+                                //var x = _partsService.AddAsync(Dto);
+                                var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                                entity_parts.Init();
+
+                                //数据来源：PC端
+                                entity_parts.DataSource = DataSourceType.PC;
+
+                                _context.parts.Add(entity_parts);
+
+                                SBID += entity_parts.Id + ",";
+                            }
+                        }
+                        else
+                        {
+                            //单个设备
                             partsAddDto Dto = new partsAddDto()
                             {
-                                PartsName = strArr[i],//设备名称
-                                PartsNum = strArr_Num[i],//设备数量
-                                PartsType = "设备",//设备类型
+                                PartsName = install.Equipment,//设备名称
+                                PartsNum = install.EquipmentNumber,//设备数量
+                                PartsType = "设备",//配件类型
                                 InstallID = entity.Id,//新装表关联ID
                             };
-                            //var x = _partsService.AddAsync(Dto);
+
                             var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
                             entity_parts.Init();
-
-                            //数据来源：PC端
-                            entity_parts.DataSource = DataSourceType.PC;
-
                             _context.parts.Add(entity_parts);
 
                             SBID += entity_parts.Id + ",";
                         }
+                        SBID = SBID.ToString().TrimEnd(',');
                     }
-                    else
+                    entity.EquipmentID = SBID;
+
+                    if (install.RegularAccessories != null)
                     {
-                        //单个设备
-                        partsAddDto Dto = new partsAddDto()
+                        //判断配件进行添加到配件表【常规配件】
+                        if (install.RegularAccessories.IndexOf(',') != -1)
                         {
-                            PartsName = install.Equipment,//设备名称
-                            PartsNum = install.EquipmentNumber,//设备数量
-                            PartsType = "设备",//配件类型
-                            InstallID = entity.Id,//新装表关联ID
-                        };
+                            //多个配件
+                            //分割
+                            string[] strArr = install.RegularAccessories.Split(",");
+                            string[] strArr_Num = install.RegularAccessoriesNumber.Split(",");
+                            //始终是同一长度的数组
+                            for (int i = 0; i < strArr.Count(); i++)
+                            {
+                                partsAddDto Dto = new partsAddDto()
+                                {
+                                    PartsName = strArr[i],//配件名称
+                                    PartsNum = strArr_Num[i],//配件数量
+                                    PartsType = "常规配件",//配件类型
+                                    InstallID = entity.Id,//新装表关联ID
+                                };
+                                //var x = _partsService.AddAsync(Dto);
+                                var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                                entity_parts.Init();
 
-                        var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
-                        entity_parts.Init();
-                        _context.parts.Add(entity_parts);
+                                //数据来源：PC端
+                                entity_parts.DataSource = DataSourceType.PC;
 
-                        SBID += entity_parts.Id + ",";
-                    }
-                    SBID = SBID.ToString().TrimEnd(',');
-                }
-                entity.EquipmentID = SBID;
+                                _context.parts.Add(entity_parts);
 
-                if (install.RegularAccessories != null)
-                {
-                    //判断配件进行添加到配件表【常规配件】
-                    if (install.RegularAccessories.IndexOf(',') != -1)
-                    {
-                        //多个配件
-                        //分割
-                        string[] strArr = install.RegularAccessories.Split(",");
-                        string[] strArr_Num = install.RegularAccessoriesNumber.Split(",");
-                        //始终是同一长度的数组
-                        for (int i = 0; i < strArr.Count(); i++)
+                                CGID += entity_parts.Id + ",";
+                            }
+                        }
+                        else
                         {
+                            //单个配件
                             partsAddDto Dto = new partsAddDto()
                             {
-                                PartsName = strArr[i],//配件名称
-                                PartsNum = strArr_Num[i],//配件数量
+                                PartsName = install.RegularAccessories,//配件名称
+                                PartsNum = install.RegularAccessoriesNumber,//配件数量
                                 PartsType = "常规配件",//配件类型
                                 InstallID = entity.Id,//新装表关联ID
                             };
@@ -173,46 +197,45 @@ namespace JC.Core.Services.AppServices.Install
 
                             CGID += entity_parts.Id + ",";
                         }
+                        CGID = CGID.ToString().TrimEnd(',');
                     }
-                    else
+                    entity.RegularAccessoriesID = CGID;
+
+                    if (install.CameraAccessories != null)
                     {
-                        //单个配件
-                        partsAddDto Dto = new partsAddDto()
+                        //判断配件进行添加到配件表【摄像头配件】
+                        if (install.CameraAccessories.IndexOf(',') != -1)
                         {
-                            PartsName = install.RegularAccessories,//配件名称
-                            PartsNum = install.RegularAccessoriesNumber,//配件数量
-                            PartsType = "常规配件",//配件类型
-                            InstallID = entity.Id,//新装表关联ID
-                        };
-                        //var x = _partsService.AddAsync(Dto);
-                        var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
-                        entity_parts.Init();
+                            //分割
+                            string[] strArr = install.CameraAccessories.Split(",");
+                            string[] strArr_Num = install.CameraAccessoriesNumber.Split(",");
+                            for (int i = 0; i < strArr.Count(); i++)
+                            {
+                                partsAddDto Dto = new partsAddDto()
+                                {
+                                    PartsName = strArr[i],//配件名称
+                                    PartsNum = strArr_Num[i],//配件数量
+                                    PartsType = "摄像头配件",//配件类型
+                                    InstallID = entity.Id,//新装表关联ID
+                                };
+                                //var x = _partsService.AddAsync(Dto);
+                                var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                                entity_parts.Init();
 
-                        //数据来源：PC端
-                        entity_parts.DataSource = DataSourceType.PC;
+                                //数据来源：PC端
+                                entity_parts.DataSource = DataSourceType.PC;
 
-                        _context.parts.Add(entity_parts);
+                                _context.parts.Add(entity_parts);
 
-                        CGID += entity_parts.Id + ",";
-                    }
-                    CGID = CGID.ToString().TrimEnd(',');
-                }
-                entity.RegularAccessoriesID = CGID;
-
-                if (install.CameraAccessories != null)
-                {
-                    //判断配件进行添加到配件表【摄像头配件】
-                    if (install.CameraAccessories.IndexOf(',') != -1)
-                    {
-                        //分割
-                        string[] strArr = install.CameraAccessories.Split(",");
-                        string[] strArr_Num = install.CameraAccessoriesNumber.Split(",");
-                        for (int i = 0; i < strArr.Count(); i++)
+                                SXTID += entity_parts.Id + ",";
+                            }
+                        }
+                        else
                         {
                             partsAddDto Dto = new partsAddDto()
                             {
-                                PartsName = strArr[i],//配件名称
-                                PartsNum = strArr_Num[i],//配件数量
+                                PartsName = install.CameraAccessories,//配件名称
+                                PartsNum = install.CameraAccessoriesNumber,//配件数量
                                 PartsType = "摄像头配件",//配件类型
                                 InstallID = entity.Id,//新装表关联ID
                             };
@@ -227,45 +250,45 @@ namespace JC.Core.Services.AppServices.Install
 
                             SXTID += entity_parts.Id + ",";
                         }
+                        SXTID = SXTID.ToString().TrimEnd(',');
                     }
-                    else
+                    entity.CameraAccessoriesID = SXTID;
+
+                    if (install.StorageAccessories != null)
                     {
-                        partsAddDto Dto = new partsAddDto()
+                        //判断配件进行添加到配件表【存储配件】
+                        if (install.StorageAccessories.IndexOf(',') != -1)
                         {
-                            PartsName = install.CameraAccessories,//配件名称
-                            PartsNum = install.CameraAccessoriesNumber,//配件数量
-                            PartsType = "摄像头配件",//配件类型
-                            InstallID = entity.Id,//新装表关联ID
-                        };
-                        //var x = _partsService.AddAsync(Dto);
-                        var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
-                        entity_parts.Init();
+                            //分割
+                            string[] strArr = install.StorageAccessories.Split(",");
+                            string[] strArr_Num = install.StorageAccessoriesNumber.Split(",");
+                            for (int i = 0; i < strArr.Count(); i++)
+                            {
+                                partsAddDto Dto = new partsAddDto()
+                                {
+                                    PartsName = strArr[i],//配件名称
+                                    PartsNum = strArr_Num[i],//配件数量
+                                    PartsType = "存储配件",//配件类型
+                                    InstallID = entity.Id,//新装表关联ID
+                                };
+                                //var x = _partsService.AddAsync(Dto);
+                                var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
+                                entity_parts.Init();
 
-                        //数据来源：PC端
-                        entity_parts.DataSource = DataSourceType.PC;
+                                //数据来源：PC端
+                                entity_parts.DataSource = DataSourceType.PC;
 
-                        _context.parts.Add(entity_parts);
+                                _context.parts.Add(entity_parts);
 
-                        SXTID += entity_parts.Id + ",";
-                    }
-                    SXTID = SXTID.ToString().TrimEnd(',');
-                }
-                entity.CameraAccessoriesID = SXTID;
-
-                if (install.StorageAccessories != null)
-                {
-                    //判断配件进行添加到配件表【存储配件】
-                    if (install.StorageAccessories.IndexOf(',') != -1)
-                    {
-                        //分割
-                        string[] strArr = install.StorageAccessories.Split(",");
-                        string[] strArr_Num = install.StorageAccessoriesNumber.Split(",");
-                        for (int i = 0; i < strArr.Count(); i++)
+                                CCID += entity_parts.Id + ",";
+                            }
+                        }
+                        else
                         {
                             partsAddDto Dto = new partsAddDto()
                             {
-                                PartsName = strArr[i],//配件名称
-                                PartsNum = strArr_Num[i],//配件数量
+                                PartsName = install.StorageAccessories,//配件名称
+                                PartsNum = install.StorageAccessoriesNumber,//配件数量
                                 PartsType = "存储配件",//配件类型
                                 InstallID = entity.Id,//新装表关联ID
                             };
@@ -280,45 +303,110 @@ namespace JC.Core.Services.AppServices.Install
 
                             CCID += entity_parts.Id + ",";
                         }
+                        CCID = CCID.ToString().TrimEnd(',');
+                    }
+                    entity.StorageAccessoriesID = CCID;
+
+                    #endregion
+                }
+
+                //是否上平台
+                if (install.OnThePlatform == "否")
+                {
+                    install.PlatformName = "";
+                }
+
+                //数据来源：PC端
+                entity.DataSource = DataSourceType.PC;
+
+                _context.Install.Add(entity);
+                await AddCKSIMInfo(entity, postData, motorCadeInfos);
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+            return boolFlag? entity.Id : string.Empty;
+        }
+
+        /// <summary>
+        /// 添加SIm卡表数据
+        /// </summary>
+        /// <param name="install"></param>
+        /// <param name="postData"></param>
+        /// <param name="motorCadeInfos"></param>
+        /// <returns></returns>
+        public async Task AddCKSIMInfo(InstallEntity install,string postData, List<CKSIMInfoAddDto> motorCadeInfos)
+        {
+            //向仓库sim卡表添加车
+            if (postData != "[]")
+            {
+                foreach (var item in motorCadeInfos)
+                {
+                    //组装前端列表数据
+                    CKSIMInfoAddDto CKDto = new()
+                    {
+                        UsedCar = item.UsedCar,//旧车牌
+                        CarNum = item.CarNum,
+                        OwnerPhone = item.OwnerPhone,//车主实名认证电话
+                        FrameNumber = item.FrameNumber,
+                        EquipmentID = item.EquipmentID,
+                        CarInfoISComplete = item.CarInfoISComplete,//车辆资料是否齐全
+                        ZLSFBQ = item.ZLSFBQ,//货运资料是否备齐
+                        Enclosure = item.Enclosure,//附件
+                        InstallID = install.Id,//主表id
+                    };
+                    var entity = _mapper.Map<CKSIMInfoAddDto, CKSIMInfoEntity>(CKDto);
+                    entity.Init();
+                    //自动填充的数据
+                    entity.CreateDateTime = DateTime.Now;
+                    entity.Creator = install.Creator;
+                    entity.JFSFWCAZ = "未完成";
+                    entity.JSYNComplete = "未结单";//是否结单
+                                                //于2022/5/23号注释
+                    /*if (dto.OnThePlatform=="是"&& dto.YNTechnologyScene == false &&item.CarInfoISComplete== true)
+                    {
+                        entity.XTYNExamine = "已审核";//已审核
                     }
                     else
                     {
-                        partsAddDto Dto = new partsAddDto()
+                        entity.XTYNExamine = "未审核";//未审核
+                    }*/
+                    entity.XTYNExamine = "未审核";//现在所有的车辆信息必须经过协调审核
+                    entity.YNPlatform = "否";//是否上平台
+                    entity.installLevel = "立即";//安装等级
+                    entity.installTime = Convert.ToDateTime(DateTime.Now.Date.ToString("yyyy-MM-dd HH:mm:ss"));//安装时间为当天
+
+                    //数据来源：PC端
+                    entity.DataSource = DataSourceType.PC;
+
+                    _context.CKSIMInfo.Add(entity);
+
+                    if (install.OnThePlatform == "是" && install.YNTechnologyScene == false && entity.CarInfoISComplete == true)
+                    {
+                        entity.XTYNExamine = "已审核";//已审核
+
+                        if (install.ShStartTime == null)
                         {
-                            PartsName = install.StorageAccessories,//配件名称
-                            PartsNum = install.StorageAccessoriesNumber,//配件数量
-                            PartsType = "存储配件",//配件类型
-                            InstallID = entity.Id,//新装表关联ID
-                        };
-                        //var x = _partsService.AddAsync(Dto);
-                        var entity_parts = _mapper.Map<partsAddDto, partsEntity>(Dto);
-                        entity_parts.Init();
+                            install.ShStartTime = entity.ShCompleteTime;
+                        }
 
-                        //数据来源：PC端
-                        entity_parts.DataSource = DataSourceType.PC;
-
-                        _context.parts.Add(entity_parts);
-
-                        CCID += entity_parts.Id + ",";
+                        //本来只有安装单进入基础资料表
+                        //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
+                        if (install.InstallationMode == "移装" || install.InstallationMode == "平移" || install.InstallationMode == "安装" || install.InstallationMode == "对接+新安装" || install.InstallationMode == "对接")
+                        {
+                            InstallCKSIMInfoDto installCKSIMInfoDto = new();
+                            installCKSIMInfoDto.Costomerunit = install.Costomerunit;
+                            installCKSIMInfoDto.BasicInformationId = Guid.NewGuid().ToString("N");
+                            installCKSIMInfoDto.InstallAccountId = Guid.NewGuid().ToString("N");
+                            await AddDateToBasicInformation(install.Creator, install, entity, installCKSIMInfoDto);
+                        }
+                        else
+                            await AddFinanceOtherTasks(install.Creator, install, entity);
                     }
-                    CCID = CCID.ToString().TrimEnd(',');
+
                 }
-                entity.StorageAccessoriesID = CCID;
-
-                #endregion
             }
-
-            //是否上平台
-            if (install.OnThePlatform == "否")
-            {
-                install.PlatformName = "";
-            }
-
-            //数据来源：PC端
-            entity.DataSource = DataSourceType.PC;
-
-            _context.Install.Add(entity);
-            return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
         }
 
         /// <summary>

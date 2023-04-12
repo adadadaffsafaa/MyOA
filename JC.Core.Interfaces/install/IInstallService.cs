@@ -16,7 +16,7 @@ namespace JC.Core.Interfaces.Install
         /// </summary>
         /// <param name="dto">模型</param>
         /// <returns></returns>
-        Task<string> AddAsync(InstallAddDto dto);
+        Task<string> AddAsync(InstallAddDto dto, string postData, List<CKSIMInfoAddDto> motorCadeInfos);
 
         /// <summary>
         /// 更新
