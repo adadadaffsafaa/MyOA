@@ -97,6 +97,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 Id = item.Id,
                 ContactTel = item.ContactTel,
                 Costomerunit = item.Costomerunit,
+                Bussiness = item.Bussiness,
                 CostomerName = item.CostomerName,
                 PlannedInstallationTimeString = item.PlannedInstallationTime?.ToString("yyyy-MM-dd"),
                 Carsdetailext = GetCarsDetailExt(item.Id)
@@ -159,6 +160,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 Id = item.Id,
                 ContactTel = item.ContactTel,
                 Costomerunit = item.Costomerunit,
+                Bussiness = item.Bussiness,
                 CostomerName = item.CostomerName,
                 PlannedInstallationTimeString = item.PlannedInstallationTime?.ToString("yyyy-MM-dd"),
                 Carsdetailext = GetCarsDetailExt(item.Id)
@@ -239,6 +241,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 Id = item.Id,
                 ContactTel = item.ContactTel,
                 Costomerunit = item.Costomerunit,
+                Bussiness = item.Bussiness,
                 CostomerName = item.CostomerName,
                 PlannedInstallationTimeString = item.PlannedInstallationTime?.ToString("yyyy-MM-dd"),
                 Carsdetailext = GetCarsDetailExt(item.Id)
@@ -465,6 +468,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             var appMaintainDataApiEntitySelect = queryMaintainDataList.Select(item => new AppInstallManageDto
             {
                 Id = item.Id,
+                Bussiness = item.Bussiness,
                 CostomerName = item.CostomerName,
                 AbnormaltimeString = item.AbnormalTime?.ToString("yyyy-MM-dd"),
                 ThisDriverTel = item.thisDriverTel,
@@ -530,6 +534,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             var appMaintainDataApiEntitySelect = queryMaintainDataList.Select(item => new AppInstallManageDto
             {
                 Id = item.Id,
+                Bussiness = item.Bussiness,
                 CostomerName = item.CostomerName,
                 AbnormaltimeString = item.AbnormalTime?.ToString("yyyy-MM-dd"),
                 ThisDriverTel = item.thisDriverTel,
