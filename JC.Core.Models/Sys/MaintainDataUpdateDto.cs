@@ -43,6 +43,12 @@ namespace JC.Core.Models
         public string thisDriverTel { get; set; }
 
         /// <summary>
+        /// 本次联系人姓名
+        /// </summary>
+        [Display(Name = "本次联系人姓名")]
+        public string ThisContactName { get; set; }
+
+        /// <summary>
         /// 区域
         /// </summary>
         [Display(Name = "区域")]

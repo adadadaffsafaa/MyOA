@@ -181,6 +181,13 @@
                         @Html.ValidationMessageFor(m => m.ThisContact)
                     </div>
 
+                    <label class="col-sm-2 control-label">本次联系人姓名：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <input id="ThisContactName" name="ThisContactName" asp-for="ThisContactName" class="form-control" placeholder="" />
+                    </div>
+                </div>
+
+                <div class="form-group">
                     <label class="col-sm-2 control-label">联系人电话：<span class="red">*</span></label>
                     <div class="col-sm-3">
                         <input id="thisDriverTel" name="thisDriverTel" asp-for="thisDriverTel" class="form-control" placeholder="" />
@@ -193,10 +200,10 @@
                         @Html.ValidationMessageFor(m => m.Bussiness)
                     </div>
                     @*<label class="col-sm-2 control-label">异常类型：</label>
-        <div class="col-sm-3">
-            <input class="form-control" id="AbnormalType" name="AbnormalType" value="@Model.AbnormalType" placeholder="自动填充,或手输补充" />
-            @Html.ValidationMessageFor(m => m.AbnormalType)
-        </div>*@
+                <div class="col-sm-3">
+                    <input class="form-control" id="AbnormalType" name="AbnormalType" value="@Model.AbnormalType" placeholder="自动填充,或手输补充" />
+                    @Html.ValidationMessageFor(m => m.AbnormalType)
+                </div>*@
                     <label class="col-sm-2 control-label">异常类型：<span class="red">*</span></label>
                     <div class="col-sm-3 input-group">
                         <input asp-for="AbnormalType" class="form-control" />
@@ -324,7 +331,7 @@
                                         <input lay-filter="switchTest" type="checkbox" id="PartsInfo_" name="ZFZ" value="正反转" title="正反转">
                                         <input lay-filter="switchTest" type="checkbox" id="PartsInfo_" name="SB" value="设备" title="设备">
                                         <input lay-filter="switchTest" type="checkbox" id="PartsInfo_" name="SIM" value="Sim卡" title="Sim卡">
-                                        <input lay-filter="switchTest" type="checkbox" id="PartsInfo_" name="YZ"  value="油针" title="油针">
+                                        <input lay-filter="switchTest" type="checkbox" id="PartsInfo_" name="YZ" value="油针" title="油针">
                                     </div>
                                 </div>
                                 <input id="PartsInfo" name="PartsInfo" asp-for="PartsInfo" hidden="hidden" placeholder="配件信息存放值" />
@@ -596,12 +603,12 @@
                 <div class="form-group">
                     <label class="col-sm-2 control-label">录单人：</label>
                     <div class="col-sm-3">
-                        <input class="form-control" asp-for="Recorder" placeholder="手机端生成" readonly="readonly"/>
+                        <input class="form-control" asp-for="Recorder" placeholder="手机端生成" readonly="readonly" />
                     </div>
 
                     <label class="col-sm-2 control-label">录单时间：</label>
                     <div class="col-sm-3">
-                        <input class="form-control" asp-for="RecorderTime" placeholder="手机端生成" readonly="readonly"/>
+                        <input class="form-control" asp-for="RecorderTime" placeholder="手机端生成" readonly="readonly" />
                     </div>
                 </div>
 
@@ -660,10 +667,10 @@
                 <div class="ibox-content" id="listb" hidden>
                     <div class="form-group">
                         @*<label class="col-sm-2 control-label">提成分配：</label>
-                            <div class="col-sm-3">
-                                @Html.TextBoxFor(m => m.Remarks, new { @class = "form-control", placeholder = "" })
-                                @Html.ValidationMessageFor(m => m.Remarks)
-                            </div>*@
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.Remarks, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.Remarks)
+                    </div>*@
 
                         <label class="col-sm-2 control-label">采取心得：</label>
                         <div class="col-sm-3">
@@ -701,7 +708,7 @@
                     </div>
                 </div>
 
-                
+
 
                 <div id="loading">
                     <img src="~/img/loading.gif">

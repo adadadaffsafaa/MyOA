@@ -151,6 +151,13 @@ namespace JC.Core.Models.AppDto
         [Display(Name = "联系人")]
         public string ThisContact { get; set; }
 
+        /// <summary>
+        /// 本次联系人姓名
+        /// </summary>
+        [Display(Name = "本次联系人姓名")]
+        /// 
+        public string ThisContactName { get; set; }
+
         // <summary>
         /// 安装车辆数
         /// </summary>

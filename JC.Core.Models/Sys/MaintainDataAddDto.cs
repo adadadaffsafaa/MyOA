@@ -55,6 +55,12 @@ namespace JC.Core.Models
         public string ThisContact { get; set; }
 
         /// <summary>
+        /// 本次联系人姓名
+        /// </summary>
+        [Display(Name = "本次联系人姓名")]
+        public string ThisContactName { get; set; }
+
+        /// <summary>
         /// 联系人电话
         /// </summary>
         [Display(Name = "联系人电话")]

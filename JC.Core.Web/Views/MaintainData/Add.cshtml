@@ -128,6 +128,13 @@
                             <option value="司机">司机</option>
                         </select>
                     </div>
+                    
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">本次联系人姓名：</label>
+                    <div class="col-sm-3">
+                        <input id="ThisContactName" name="ThisContactName" asp-for="ThisContactName" class="form-control" placeholder="本次联系人姓名" />
+                    </div>
                     <label class="col-sm-2 control-label">联系人电话：<span class="red">*</span></label>
                     <div class="col-sm-3">
                         <input id="thisDriverTel" name="thisDriverTel" asp-for="thisDriverTel" class="form-control" placeholder="自动填充,或手输补充" />
@@ -140,9 +147,9 @@
                         @Html.ValidationMessageFor(m => m.Bussiness)
                     </div>
                     @*<label class="col-sm-2 control-label">异常类型：</label>
-                    <div class="col-sm-3">
-                        <input class="form-control" id="AbnormalType" name="AbnormalType" value="@Model.AbnormalType" placeholder="自动填充,或手输补充" />
-                    </div>*@
+            <div class="col-sm-3">
+                <input class="form-control" id="AbnormalType" name="AbnormalType" value="@Model.AbnormalType" placeholder="自动填充,或手输补充" />
+            </div>*@
                     <label class="col-sm-2 control-label">异常类型：<span class="red">*</span></label>
                     <div class="col-sm-3 input-group">
                         <input asp-for="AbnormalType" class="form-control" />
@@ -211,7 +218,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="form-group">
                     <label class="col-sm-2 control-label">是否更换配件：</label>
                     <div class="col-sm-3">

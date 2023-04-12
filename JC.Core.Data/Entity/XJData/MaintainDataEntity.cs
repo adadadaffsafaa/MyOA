@@ -99,6 +99,12 @@ namespace JC.Core.Data.Entity.XJData
         public string ThisContact { get; set; }
 
         /// <summary>
+        /// 本次联系人姓名
+        /// </summary>
+        [Description("本次联系人姓名")]
+        public string ThisContactName { get; set; }
+
+        /// <summary>
         /// 联系人电话
         /// </summary>
         [Description("联系人电话")]

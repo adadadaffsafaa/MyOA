@@ -295,6 +295,11 @@ namespace JC.Core.Models.Filters.Api
         public string ThisContact { get; set; }
 
         /// <summary>
+        /// 本次联系人姓名
+        /// </summary>
+        public string ThisContactName { get; set; }
+
+        /// <summary>
         /// 本次联系电话
         /// </summary>
         public string ThisDriverTel { get; set; }

@@ -1324,6 +1324,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 maintainDataEntity.CostomerName = apiInstallFormFilters.CustomerUnit;
                 maintainDataEntity.thisDriverTel = apiInstallFormFilters.ThisDriverTel;
                 maintainDataEntity.ThisContact = apiInstallFormFilters.ThisContact;
+                maintainDataEntity.ThisContactName = apiInstallFormFilters.ThisContactName;
                 maintainDataEntity.AbnormalType = apiInstallFormFilters.AbnormalType;
                 maintainDataEntity.Remarks = apiInstallFormFilters.Remarks;
                 maintainDataEntity.RecorderTime = DateTime.Now.ToString();
@@ -1582,6 +1583,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     appInstallManageDto.MotorCadeName = queryMaintainData.MotorCadeName;
                     appInstallManageDto.MotorCadeTel = queryMaintainData.MotorCadeTel;
                     appInstallManageDto.ThisContact = queryMaintainData.ThisContact;
+                    appInstallManageDto.ThisContactName = queryMaintainData.ThisContactName;
                     appInstallManageDto.ThisDriverTel = queryMaintainData.thisDriverTel;
                     appInstallManageDto.Bussiness = queryMaintainData.Bussiness;
                     appInstallManageDto.AbnormalType = queryMaintainData.AbnormalType;
@@ -1628,6 +1630,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 queryMaintainData.CostomerName = apiInstallFormFilters.CustomerUnit;
                 queryMaintainData.thisDriverTel = apiInstallFormFilters.ThisDriverTel;
                 queryMaintainData.ThisContact = apiInstallFormFilters.ThisContact;
+                queryMaintainData.ThisContactName = apiInstallFormFilters.ThisContactName;
                 queryMaintainData.AbnormalType = apiInstallFormFilters.AbnormalType;
                 queryMaintainData.Remarks = apiInstallFormFilters.Remarks;
                 queryMaintainData.RecorderTime = DateTime.Now.ToString();

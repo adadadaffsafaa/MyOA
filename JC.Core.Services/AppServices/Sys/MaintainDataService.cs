@@ -1450,6 +1450,7 @@ namespace JC.CoreServices.AppServices
             Entity_MaintainData.Bussiness = dto.Bussiness;//本次跟进情况
             Entity_MaintainData.thisDriverTel = dto.thisDriverTel;//备注
             Entity_MaintainData.ThisContact = dto.ThisContact;//本次跟进情况
+            Entity_MaintainData.ThisContactName = dto.ThisContactName;//本次联系人名字
             Entity_MaintainData.TechnicalProposal = dto.TechnicalProposal;//技术建议
 
             //2020-5月进行处理的修改/2020-9-8控件修改

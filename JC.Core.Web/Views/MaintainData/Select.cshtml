@@ -91,47 +91,54 @@
                     </div>
                 </div>
 
-                    @*<div class="form-group">
-                    <label class="col-sm-2 control-label">车队联系人：</label>
-                    <div class="col-sm-3">
-                        @Html.TextBoxFor(m => m.MotorCadeTel, new { @class = "form-control", disabled = "disabled", placeholder = "" })
-                        @Html.ValidationMessageFor(m => m.MotorCadeTel)
-                    </div>
-
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<button class="btn btn-info " type="button" onclick="SelectMotorCadeName()"><i class="fa fa-floppy-o"></i> 查看历史</button>
-                    <font style="color:#f00"><b></b></font>
-
+                @*<div class="form-group">
+                <label class="col-sm-2 control-label">车队联系人：</label>
+                <div class="col-sm-3">
+                    @Html.TextBoxFor(m => m.MotorCadeTel, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                    @Html.ValidationMessageFor(m => m.MotorCadeTel)
                 </div>
 
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">老板电话：</label>
-                    <div class="col-sm-3">
-                        @Html.TextBoxFor(m => m.BossTel, new { @class = "form-control", disabled = "disabled", placeholder = "" })
-                        @Html.ValidationMessageFor(m => m.BossTel)
-                    </div>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<button class="btn btn-info " type="button" onclick="SelectMotorCadeName()"><i class="fa fa-floppy-o"></i> 查看历史</button>
+                <font style="color:#f00"><b></b></font>
 
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<button class="btn btn-info " type="button" onclick="SelectXJUser()"><i class="fa fa-floppy-o"></i> 查看历史</button>
-                    <font style="color:#f00"><b></b></font>
+            </div>
 
+            <div class="form-group">
+                <label class="col-sm-2 control-label">老板电话：</label>
+                <div class="col-sm-3">
+                    @Html.TextBoxFor(m => m.BossTel, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                    @Html.ValidationMessageFor(m => m.BossTel)
                 </div>
 
-                <div class="form-group">
-                    <label class="col-sm-2 control-label">司机电话：</label>
-                    <div class="col-sm-3">
-                        @Html.TextBoxFor(m => m.DriverTel, new { @class = "form-control", disabled = "disabled", placeholder = "" })
-                        @Html.ValidationMessageFor(m => m.DriverTel)
-                    </div>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<button class="btn btn-info " type="button" onclick="SelectXJUser()"><i class="fa fa-floppy-o"></i> 查看历史</button>
+                <font style="color:#f00"><b></b></font>
 
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<button class="btn btn-info " type="button" onclick="SelectDriver()"><i class="fa fa-floppy-o"></i> 查看历史</button>
-                    <font style="color:#f00"><b></b></font>
+            </div>
 
-                </div>*@
+            <div class="form-group">
+                <label class="col-sm-2 control-label">司机电话：</label>
+                <div class="col-sm-3">
+                    @Html.TextBoxFor(m => m.DriverTel, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                    @Html.ValidationMessageFor(m => m.DriverTel)
+                </div>
+
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<button class="btn btn-info " type="button" onclick="SelectDriver()"><i class="fa fa-floppy-o"></i> 查看历史</button>
+                <font style="color:#f00"><b></b></font>
+
+            </div>*@
                 <div class="form-group">
                     <label class="col-sm-2 control-label">本次联系人：</label>
                     <div class="col-sm-3">
                         @Html.TextBoxFor(m => m.ThisContact, new { @class = "form-control", disabled = "disabled", placeholder = "" })
                         @Html.ValidationMessageFor(m => m.ThisContact)
                     </div>
+                    <label class="col-sm-2 control-label">本次联系人姓名：</label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.ThisContactName, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.ThisContactName)
+                    </div>
+                </div>
+                <div class="form-group">
                     <label class="col-sm-2 control-label">联系人电话：</label>
                     <div class="col-sm-3">
                         @Html.TextBoxFor(m => m.thisDriverTel, new { @class = "form-control", disabled = "disabled", placeholder = "" })
