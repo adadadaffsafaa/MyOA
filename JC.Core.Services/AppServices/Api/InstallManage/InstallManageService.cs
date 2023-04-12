@@ -1403,7 +1403,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     appInstallManageDto.IsCollectFreightInfo = installEntity.IsCollectFreightInfo == true ? "是" : "否";
                     appInstallManageDto.YNTechnologyScene = installEntity.YNTechnologyScene == true ? "是" : "否";
                     appInstallManageDto.SiteRequirements = installEntity.SiteRequirements;
-                    appInstallManageDto.OnThePlatform = installEntity.OnThePlatform == "true" ? "是" : "否";
+                    appInstallManageDto.OnThePlatform = installEntity.OnThePlatform;
                     appInstallManageDto.NewAndOldCostomer = "新客户";
                     appInstallManageDto.PlatformName = installEntity.PlatformName;
                     appInstallManageDto.PlatformRequirement = installEntity.PlatformRequirement;
@@ -1574,33 +1574,66 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             if (!string.IsNullOrEmpty(id))
             {
                 var queryMaintainData =await _context.MaintainData.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
-
-                appInstallManageDto.CarNum = queryMaintainData.CarNum;
-                appInstallManageDto.CostomerName = queryMaintainData.CostomerName;
-                appInstallManageDto.CarNumber = queryMaintainData.CarNumber;
-                appInstallManageDto.MotorCadeName = queryMaintainData.MotorCadeName;
-                appInstallManageDto.MotorCadeTel = queryMaintainData.MotorCadeTel;
-                appInstallManageDto.ThisContact = queryMaintainData.ThisContact;
-                appInstallManageDto.ThisDriverTel = queryMaintainData.thisDriverTel;
-                appInstallManageDto.Bussiness = queryMaintainData.Bussiness;
-                appInstallManageDto.AbnormalType = queryMaintainData.AbnormalType;
-                appInstallManageDto.AbnormalTimeStr = queryMaintainData.AbnormalTime?.ToString("yyyy-MM-dd");
-                appInstallManageDto.AbnormalDate = queryMaintainData.AbnormalDate;
-                appInstallManageDto.IsMaintain = queryMaintainData.IsMaintain;
-                appInstallManageDto.IsOver = queryMaintainData.IsOver;
-                appInstallManageDto.Remarks = queryMaintainData.Remarks;
-                appInstallManageDto.CostomerLevel = queryMaintainData.CostomerLevel;
-                appInstallManageDto.CostomerType = queryMaintainData.CostomerType;
-                appInstallManageDto.Area = queryMaintainData.Area;
-                appInstallManageDto.Maintainlevel = queryMaintainData.Maintainlevel;
-                appInstallManageDto.MaintainDateStr = queryMaintainData.MaintainDate?.ToString("yyyy-MM-dd");
-                appInstallManageDto.SBType = queryMaintainData.SBType;
-                appInstallManageDto.SBLX = queryMaintainData.SBLX;
-                appInstallManageDto.Recorder = queryMaintainData.Recorder;
-                appInstallManageDto.RecorderTimeStr = queryMaintainData.RecorderTime;
+                if (queryMaintainData != null)
+                {
+                    appInstallManageDto.CarNum = queryMaintainData.CarNum;
+                    appInstallManageDto.CostomerName = queryMaintainData.CostomerName;
+                    appInstallManageDto.CarNumber = queryMaintainData.CarNumber;
+                    appInstallManageDto.MotorCadeName = queryMaintainData.MotorCadeName;
+                    appInstallManageDto.MotorCadeTel = queryMaintainData.MotorCadeTel;
+                    appInstallManageDto.ThisContact = queryMaintainData.ThisContact;
+                    appInstallManageDto.ThisDriverTel = queryMaintainData.thisDriverTel;
+                    appInstallManageDto.Bussiness = queryMaintainData.Bussiness;
+                    appInstallManageDto.AbnormalType = queryMaintainData.AbnormalType;
+                    appInstallManageDto.AbnormalTimeStr = queryMaintainData.AbnormalTime?.ToString("yyyy-MM-dd");
+                    appInstallManageDto.AbnormalDate = queryMaintainData.AbnormalDate;
+                    appInstallManageDto.IsMaintain = queryMaintainData.IsMaintain;
+                    appInstallManageDto.IsOver = queryMaintainData.IsOver;
+                    appInstallManageDto.Remarks = queryMaintainData.Remarks;
+                    appInstallManageDto.CostomerLevel = queryMaintainData.CostomerLevel;
+                    appInstallManageDto.CostomerType = queryMaintainData.CostomerType;
+                    appInstallManageDto.Area = queryMaintainData.Area;
+                    appInstallManageDto.Maintainlevel = queryMaintainData.Maintainlevel;
+                    appInstallManageDto.MaintainDateStr = queryMaintainData.MaintainDate?.ToString("yyyy-MM-dd");
+                    appInstallManageDto.SBType = queryMaintainData.SBType;
+                    appInstallManageDto.SBLX = queryMaintainData.SBLX;
+                    appInstallManageDto.Recorder = queryMaintainData.Recorder;
+                    appInstallManageDto.RecorderTimeStr = queryMaintainData.RecorderTime;
+                }
             }
 
             return appInstallManageDto;
+        }
+
+        /// <summary>
+        /// 更新维护单
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        public async Task<bool> EditMainTainForm(ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var queryMaintainData = await _context.MaintainData.Where(x => !x.IsDeleted && x.Id == apiInstallFormFilters.Id).FirstOrDefaultAsync();
+
+            if (queryMaintainData != null) 
+            {
+                var queryUsers = await _context.Users.Where(x => !x.IsDeleted && x.Id == apiInstallFormFilters.UserId).FirstOrDefaultAsync();
+                queryMaintainData.Id = apiInstallFormFilters.Id;
+                if (queryUsers != null)
+                {
+                    queryMaintainData.Updater = queryUsers.RealName;
+                }
+                queryMaintainData.UpdateTime = DateTime.Now;
+                queryMaintainData.Area = apiInstallFormFilters.Area;
+                queryMaintainData.CarNum = apiInstallFormFilters.CarNumStr;
+                queryMaintainData.CostomerName = apiInstallFormFilters.CustomerUnit;
+                queryMaintainData.thisDriverTel = apiInstallFormFilters.ThisDriverTel;
+                queryMaintainData.ThisContact = apiInstallFormFilters.ThisContact;
+                queryMaintainData.AbnormalType = apiInstallFormFilters.AbnormalType;
+                queryMaintainData.Remarks = apiInstallFormFilters.Remarks;
+                queryMaintainData.RecorderTime = DateTime.Now.ToString();
+            }
+
+            return await _context.SaveChangesAsync() > 0;
         }
     }
 }

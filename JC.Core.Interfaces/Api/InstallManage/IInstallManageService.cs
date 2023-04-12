@@ -217,5 +217,12 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="id">维护Id</param>
         /// <returns></returns>
         Task<AppInstallManageDto> GetMaintenanceFromDetails(string id);
+
+        /// <summary>
+        /// 更新维护单
+        /// </summary>
+        /// <param name="apiInstallFormFilters">api参数集</param>
+        /// <returns></returns>
+        Task<bool> EditMainTainForm(ApiInstallFormFilters apiInstallFormFilters);
     }
 }
