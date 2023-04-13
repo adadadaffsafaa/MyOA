@@ -100,8 +100,20 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 Bussiness = item.Bussiness,
                 CostomerName = item.CostomerName,
                 PlannedInstallationTimeString = item.PlannedInstallationTime?.ToString("yyyy-MM-dd"),
-                Carsdetailext = GetCarsDetailExt(item.Id)
             }).Skip(skip).Take(pageSize);
+
+            //取出分页数据的主键id数组
+            var installIdArray = appInstallApiEntitySelect.Select(x => x.Id).ToArray();
+
+            //查询sim卡表对应新装Id数组的数据
+            var queryCKSIMInfoList =await _context.CKSIMInfo.Where(x => !x.IsDeleted && installIdArray.Contains(x.InstallID)).ToListAsync();
+
+            foreach (var item in appInstallApiEntitySelect)
+            {
+                //取出单条新装id对应的sim卡表数据
+                var cKSIMInfoList = queryCKSIMInfoList.Where(x => x.InstallID == item.Id).ToList();
+                item.Carsdetailext = GetCarsDetailExt(cKSIMInfoList);
+            }
 
             return new PagedResult<AppInstallManageDto>
             {
@@ -163,8 +175,20 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 Bussiness = item.Bussiness,
                 CostomerName = item.CostomerName,
                 PlannedInstallationTimeString = item.PlannedInstallationTime?.ToString("yyyy-MM-dd"),
-                Carsdetailext = GetCarsDetailExt(item.Id)
             }).Skip(skip).Take(pageSize);
+
+            //取出分页数据的主键id数组
+            var installIdArray = appInstallApiEntitySelect.Select(x => x.Id).ToArray();
+
+            //查询sim卡表对应新装Id数组的数据
+            var queryCKSIMInfoList =await _context.CKSIMInfo.Where(x => !x.IsDeleted && installIdArray.Contains(x.InstallID)).ToListAsync();
+
+            foreach (var item in appInstallApiEntitySelect)
+            {
+                //取出单条新装id对应的sim卡表数据
+                var cKSIMInfoList = queryCKSIMInfoList.Where(x => x.InstallID == item.Id).ToList();
+                item.Carsdetailext = GetCarsDetailExt(cKSIMInfoList);
+            }
 
             return new PagedResult<AppInstallManageDto>
             {
@@ -244,12 +268,24 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 Bussiness = item.Bussiness,
                 CostomerName = item.CostomerName,
                 PlannedInstallationTimeString = item.PlannedInstallationTime?.ToString("yyyy-MM-dd"),
-                Carsdetailext = GetCarsDetailExt(item.Id)
-            }).Skip(skip).Take(pageSize);
+            }).Skip(skip).Take(pageSize).ToList();
+
+            //取出分页数据的主键id数组
+            var installIdArray = appInstallApiEntitySelect.Select(x => x.Id).ToArray();
+
+            //查询sim卡表对应新装Id数组的数据
+            var queryCKSIMInfoList =await _context.CKSIMInfo.Where(x => !x.IsDeleted && installIdArray.Contains(x.InstallID)).ToListAsync();
+
+            foreach (var item in appInstallApiEntitySelect)
+            {
+                //取出单条新装id对应的sim卡表数据
+                var cKSIMInfoList = queryCKSIMInfoList.Where(x => x.InstallID == item.Id).ToList();
+                item.Carsdetailext = GetCarsDetailExt(cKSIMInfoList);
+            }
 
             return new PagedResult<AppInstallManageDto>
             {
-                rows = appInstallApiEntitySelect.ToList(),
+                rows = appInstallApiEntitySelect,
                 records = queryInstallList.Count,
                 page = pageIndex,
                 pagesize = pageSize,
@@ -370,7 +406,9 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
                     queryInstallList = queryInstallList.Where(x => Convert.ToDateTime(x.PlannedInstallationTime) >= startDate && Convert.ToDateTime(x.PlannedInstallationTime) <= endDate).ToList();
                 }
-                queryCKSIMInfoList = await _context.CKSIMInfo.Where(x => !x.IsDeleted).ToListAsync();
+
+                var installIdArray = queryInstallList.Select(x => x.Id).ToArray();
+                queryCKSIMInfoList = await _context.CKSIMInfo.Where(x => !x.IsDeleted && installIdArray.Contains(x.InstallID)).ToListAsync();
             }
 
             var query = (from i in queryInstallList
@@ -609,7 +647,9 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
                     queryInstallList = queryInstallList.Where(x => Convert.ToDateTime(x.PlannedInstallationTime) >= startDate && Convert.ToDateTime(x.PlannedInstallationTime) <= endDate).ToList();
                 }
-                queryCKSIMInfoList = await _context.CKSIMInfo.Where(x => !x.IsDeleted).ToListAsync();
+
+                var installIdArray = queryInstallList.Select(x => x.Id).ToArray();
+                queryCKSIMInfoList = await _context.CKSIMInfo.Where(x => !x.IsDeleted && installIdArray.Contains(x.InstallID)).ToListAsync();
             }
 
             var query = (from i in queryInstallList
@@ -639,19 +679,18 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <summary>
         /// 根据安装主表ID，获取车的计划安装数、派单数、安装数
         /// </summary>
-        /// <param name="InstallID">安装主表ID</param>
+        /// <param name="cKSIMInfoEntityList">仓库Sim表集合</param>
         /// <returns></returns>
-        public string GetCarsDetailExt(string InstallID)
+        private static string GetCarsDetailExt(List<CKSIMInfoEntity> cKSIMInfoEntityList)
         {
             int planInstallCount = 0; //计划安装数
             int distributeLeafletsCount = 0; //派单数
             int InstallCount = 0; //已安装数
-            var entities = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == InstallID).ToList();
-            planInstallCount = entities.Count;
-            if (null != entities && planInstallCount > 0)
+            planInstallCount = cKSIMInfoEntityList.Count;
+            if (cKSIMInfoEntityList.Count > 0 && planInstallCount > 0)
             {
-                distributeLeafletsCount = entities.Where(a => a.XTYNDistributeLeaflets == "是").Count();
-                InstallCount = entities.Where(a => a.JFSFWCAZ == "已完成").Count();
+                distributeLeafletsCount = cKSIMInfoEntityList.Where(a => a.XTYNDistributeLeaflets == "是").Count();
+                InstallCount = cKSIMInfoEntityList.Where(a => a.JFSFWCAZ == "已完成").Count();
             }
             return "计划(" + planInstallCount + ")     派单(" + distributeLeafletsCount + ")     安装(" + InstallCount + ")";
         }
