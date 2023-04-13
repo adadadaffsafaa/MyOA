@@ -23,7 +23,7 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         /// <summary>
         /// 获取未完成的安装任务数量
         /// </summary>
-        /// <param name="apiFilters">API参数集</param>
+        /// <param name="apiInstallFormFilters">API参数集</param>
         /// <returns></returns>
         [HttpPost]
         public async Task<IActionResult> GetNotFinishInstallTaskCount([FromBody] ApiInstallFormFilters apiInstallFormFilters)
@@ -168,6 +168,7 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         /// <summary>
         /// 添加安装单-获取用户名称
         /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
         /// <returns></returns>
         [HttpPost]
         public async Task<IActionResult> GetUsersName([FromBody] ApiInstallFormFilters apiInstallFormFilters)
