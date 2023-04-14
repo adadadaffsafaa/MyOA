@@ -216,7 +216,7 @@ namespace JC.Core.Web.Controllers
 
             if (UserData.PostName.IsNotBlank())
             {
-                if (UserData.PostName.Contains("协调"))
+                if ("协调".Contains(UserData.PostName))
                 {
                     var EntityInstall = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
                     EntityInstall.YNConsult = "已阅";
