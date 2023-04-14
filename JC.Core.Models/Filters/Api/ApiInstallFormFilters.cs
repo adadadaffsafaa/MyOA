@@ -105,9 +105,9 @@ namespace JC.Core.Models.Filters.Api
         public string PlannedInstallAtionTime { get; set; }
 
         /// <summary>
-        /// 安装数量
+        /// 计划安装数量
         /// </summary>
-        public string InstallEdQuanTity { get; set; }
+        public string PlanInstalledQuantity { get; set; }
 
         /// <summary>
         /// 安装费

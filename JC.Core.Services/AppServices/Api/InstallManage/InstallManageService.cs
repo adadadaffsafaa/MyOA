@@ -828,7 +828,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 installEntity.IsNeedTurnTheNet = api.IsNeedTurnThenet == "是";
                 installEntity.IsCollectFreightInfo = api.IsCollectFreightInfo == "是";
                 installEntity.PlannedInstallationTime = Convert.ToDateTime(api.PlannedInstallAtionTime);
-                installEntity.InstalledQuantity = Convert.ToInt32(api.InstallEdQuanTity);
+                installEntity.PlanInstalledQuantity = Convert.ToInt32(api.PlanInstalledQuantity);
                 installEntity.Attention = api.Attention;
                 installEntity.OnThePlatform = api.OnthePlatform;
                 installEntity.ServiceFee = Convert.ToDecimal(api.ServiceFee);
@@ -1440,7 +1440,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     appInstallManageDto.PlanInstalledQuantity = installEntity.PlanInstalledQuantity;
                     appInstallManageDto.InstallFee = installEntity.InstallFee;
                     appInstallManageDto.ServiceFee = installEntity.ServiceFee;
-                    appInstallManageDto.PaymentMode = "月付";
+                    appInstallManageDto.PaymentMode = installEntity.PaymentMode;
                     appInstallManageDto.CustomerPayment = installEntity.CustomerPayment;
                     appInstallManageDto.IsTakeProve = installEntity.IsTakeProve == true ? "是" : "否";
                     appInstallManageDto.IsTakeContract = installEntity.IsTakeContract == true ? "是" : "否";
@@ -1449,7 +1449,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     appInstallManageDto.YNTechnologyScene = installEntity.YNTechnologyScene == true ? "是" : "否";
                     appInstallManageDto.SiteRequirements = installEntity.SiteRequirements;
                     appInstallManageDto.OnThePlatform = installEntity.OnThePlatform;
-                    appInstallManageDto.NewAndOldCostomer = "新客户";
+                    appInstallManageDto.NewAndOldCostomer = installEntity.NewAndOldCostomer;
                     appInstallManageDto.PlatformName = installEntity.PlatformName;
                     appInstallManageDto.PlatformRequirement = installEntity.PlatformRequirement;
                     appInstallManageDto.YNCKStockUp = installEntity.YNCKStockUp == true ? "是" : "否";
@@ -1457,6 +1457,15 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     appInstallManageDto.OaOperator = installEntity.OaOperator;
                     appInstallManageDto.Ordertimestring = installEntity.Ordertime?.ToString("yyyy-MM-dd");
                     appInstallManageDto.CarType = installEntity.CarType;
+                    appInstallManageDto.VehicleContact = installEntity.VehicleContact;
+                    appInstallManageDto.InstallAddress = installEntity.InstallAddress;
+                    appInstallManageDto.ServiceFeeUnit = installEntity.ServiceFeeUnit;
+                    appInstallManageDto.CollectingAmount = installEntity.CollectingAmount.ToString();
+                    appInstallManageDto.Attention = installEntity.Attention;
+                    appInstallManageDto.NewAccount = installEntity.NewAccount;
+                    appInstallManageDto.SubjectionMotorcade = installEntity.SubjectionMotorcade;
+                    appInstallManageDto.Costomerunit = installEntity.Costomerunit;
+
                     //查询出设备的信息
                     if (installEntity.YNCKStockUp)
                     {
@@ -1670,8 +1679,6 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 }
                 queryMaintainData.UpdateTime = DateTime.Now;
                 queryMaintainData.Area = apiInstallFormFilters.Area;
-                queryMaintainData.CarNum = apiInstallFormFilters.CarNumStr;
-                queryMaintainData.CostomerName = apiInstallFormFilters.CustomerUnit;
                 queryMaintainData.thisDriverTel = apiInstallFormFilters.ThisDriverTel;
                 queryMaintainData.ThisContact = apiInstallFormFilters.ThisContact;
                 queryMaintainData.ThisContactName = apiInstallFormFilters.ThisContactName;

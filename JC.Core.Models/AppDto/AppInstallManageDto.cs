@@ -60,6 +60,12 @@ namespace JC.Core.Models.AppDto
         public decimal? ServiceFee { get; set; }
 
         /// <summary>
+        /// 服务费单位（月/年） （下拉选择方式）
+        /// </summary>
+        [Display(Name = "服务费单位")]
+        public string ServiceFeeUnit { get; set; }
+
+        /// <summary>
         /// 缴费方式（月付/季度付/半年付/年付/2年付/3年付/4年付/5年付）（下拉选择方式）（字典里维护）
         /// </summary>
         [Display(Name = "缴费方式")]
@@ -494,5 +500,40 @@ namespace JC.Core.Models.AppDto
         [Display(Name = "维护日期字符串")]
         public string RecorderTimeStr { get; set; }
 
+        /// <summary>
+        /// 安装联系电话
+        /// </summary>
+        [Display(Name ="安装联系电话")]
+        public string VehicleContact { get; set; }
+
+        /// <summary>
+        /// 安装地址
+        /// </summary>
+        [Display(Name = "安装地址")]
+        public string InstallAddress { get; set; }
+
+        /// <summary>
+        /// 代收金额
+        /// </summary>
+        [Display(Name = "代收金额")]
+        public string CollectingAmount { get; set; }
+
+        /// <summary>
+        /// 注意事项
+        /// </summary>
+        [Display(Name = "注意事项")]
+        public string Attention { get; set; }
+
+        /// <summary>
+        /// 新建账号
+        /// </summary>
+        [Display(Name = "新建账号")]
+        public string NewAccount { get; set; }
+
+        /// <summary>
+        /// 隶属车队
+        /// </summary>
+        [Display(Name = "隶属车队")]
+        public string SubjectionMotorcade { get; set; }
     }
 }
