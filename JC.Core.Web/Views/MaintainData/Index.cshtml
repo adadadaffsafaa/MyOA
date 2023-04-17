@@ -38,6 +38,26 @@
     .layui-layer-btn {
         margin-right: 45%;
     }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
 </style>
 <div class="clear"></div>
 <div class="wrapper-content">
@@ -49,9 +69,9 @@
             <button id="btnBatchStatement" type="button" class="btn btn-info" onclick="batchStatement()"><img src="~/images/tianjia.png">批量结单</button>
             <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
             <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot1()"><i class="fa fa-upload"></i> 导出</button>
-            @*<button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
-            <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
-        </button>*@
+            <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                <i class="fa fa-dedent"></i><span class="bold">删除</span>
+            </button>
         </div>
 
         <div id="SelectDiv" style="display: none;">
@@ -386,7 +406,7 @@
                                 success: function (layero, index) {
                                     layer.iframeAuto(index);
                                 }, end: function () {
-                                   
+
                                     $.ajax({
                                         url: '/MaintainData/GetMaintainDta_IDs?ids=' + ids,    //请求的url地址
                                         dataType: "json",   //返回格式为json
@@ -426,7 +446,7 @@
                     }
                 });
 
-                
+
             } else {
                 layer.msg("请选择需要批量处理的数据！");
             }
@@ -492,7 +512,33 @@
 
 
         function delData() { //删除
-            XPage.DelData("@Url.Action("Delete")");
+            if ('@ViewBag.DelRight' == "False") {
+                layer.msg("没有操作权限,需要请联系管理员！");
+                return false;
+            }
+            var delDatas = JucheapGrid.GetDataTableDeleteData();
+            if (delDatas.Len > 0 && delDatas.Data.length > 0) {
+                parent.layer.confirm("确认要操作这" + delDatas.Len + "条数据？", function () {
+                    $.ajax({
+                        url: '/MaintainData/BtnDel',
+                        type: 'POST',
+                        dataType: 'json',
+                        data: JSON.stringify(delDatas.Data),
+                        traditional: true,
+                        contentType: "application/json, charset=utf-8",
+                        success: function (res) {
+                            if (res.flag) {
+                                parent.layer.msg("操作成功");
+                                $("#table_list").trigger("reloadGrid");
+                            } else {
+                                parent.layer.msg("操作失败");
+                            }
+                        }
+                    });
+                });
+            }else {
+                layer.msg("请选择需要批量处理的数据！");
+            }
         }
 
         function searchData() { //搜索

@@ -86,6 +86,11 @@ namespace JC.Core.Web.Controllers
             var batchStatement = _userService.HasRightAsync(userid, recordurl5).Result;
             @ViewBag.BatchStatement = batchStatement;
 
+            //逻辑删除
+            var recordurl6 = string.Format("/{0}/{1}", "MaintainData", "btnDel");
+            var del = _userService.HasRightAsync(userid, recordurl6).Result;
+            @ViewBag.DelRight = del;
+
             return View();
         }
 
@@ -423,6 +428,22 @@ namespace JC.Core.Web.Controllers
                 result.flag = await _maintaindataService.DeleteAsync(id);
             }
             return Json(result.flag);
+        }
+
+        /// <summary>
+        /// 删除
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        [Description("维护跟进-删除")]
+        public async Task<IActionResult> BtnDel([FromBody] List<string> ids)
+        {
+            var result = new JsonResultModel<bool>();
+            if (ids.AnyOne())
+            {
+                result.flag = await _maintaindataService.DeleteAsync(ids, User.Identity.Name).ConfigureAwait(false);
+            }
+            return Json(result);
         }
 
         /// <summary>

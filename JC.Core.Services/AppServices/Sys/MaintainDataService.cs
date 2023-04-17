@@ -1616,6 +1616,25 @@ namespace JC.CoreServices.AppServices
             return await _context.SaveChangesAsync() > 0;
         }
 
+        /// <summary>
+        /// 逻辑删除
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="updater">用户信息</param>
+        /// <returns></returns>
+        public async Task<bool> DeleteAsync(List<string> ids, string updater)
+        {
+            var entities = await _context.MaintainData.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToListAsync();
+            entities.ForEach(item =>
+            {
+                item.IsDeleted = true;
+                item.Updater = updater;
+                item.UpdateTime = DateTime.Now;
+            });
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
         /// 根据id批量删除,真实删除，不是逻辑删除
         /// </summary>
         /// <param name="ids">主键ID</param>
