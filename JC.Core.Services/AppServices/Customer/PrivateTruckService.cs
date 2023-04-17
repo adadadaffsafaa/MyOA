@@ -51,6 +51,17 @@ namespace JC.Core.Services.AppServices
 
             var queryList = query.ToList();
 
+            //对跟进情况进行过滤
+            if (filters.FollowRecord.IsNotBlank())
+            {
+                privateTruckChangeContent = privateTruckChangeContent.Where(x => x.ModifiedContent.Contains(filters.FollowRecord)).ToList();
+
+                var basicInformationIdArray = privateTruckChangeContent.Select(x => x.BasicInformationId).ToArray();
+
+                queryList = queryList.Where(x => basicInformationIdArray.Contains(x.Id)).ToList();
+            }
+
+
             if (filters.sidx.IsNotBlank())
             {
                 if (filters.sord.Equals("asc"))

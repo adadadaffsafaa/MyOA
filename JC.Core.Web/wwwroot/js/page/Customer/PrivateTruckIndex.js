@@ -298,6 +298,7 @@ function filterJson() {
         LicenseExpirationTimeStart: $("#LicenseExpirationTimeStart").val(),
         LicenseExpirationTimeEnd: $("#LicenseExpirationTimeEnd").val(),
         CostomerType: $("#CostomerTypeName").val(),
+        FollowRecord: $("#FollowRecord").val(),
     };
 }
 

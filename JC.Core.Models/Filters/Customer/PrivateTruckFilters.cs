@@ -45,6 +45,11 @@ namespace JC.Core.Models.Filters
         public string CostomerType { get; set; } = "普通物流货运车";
 
         /// <summary>
+        /// 跟进情况
+        /// </summary>
+        public string FollowRecord { get; set; }
+
+        /// <summary>
         /// 下次缴费时间（开始）
         /// </summary>
         public DateTime? NextTimePayDateStart { get; set; }
