@@ -1,7 +1,10 @@
 ﻿using JC.Core.Interfaces.Api.InstallManage;
+using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Api;
 using JC.Core.Web.Filters;
+using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Api.InstallManage
@@ -13,11 +16,12 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
     public class InstallManageController : Controller
     {
         private readonly IInstallManageService _installManageService;
+        private readonly ITypeGroupService _typeGroupService;
 
-        public InstallManageController(IInstallManageService installManageService)
+        public InstallManageController(IInstallManageService installManageService, ITypeGroupService typeGroupService)
         {
             _installManageService = installManageService;
-
+            _typeGroupService = typeGroupService;
         }
 
         /// <summary>
@@ -341,6 +345,43 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         public async Task<IActionResult> EditMainTainForm([FromBody] ApiInstallFormFilters apiInstallFormFilters)
         {
             var count = await _installManageService.EditMainTainForm(apiInstallFormFilters);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 更新安装单-获取字典列表(包括旧设备列表数量)
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<ActionResult> GetTypes([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var result = await _installManageService.Search(apiInstallFormFilters.TypeGroupName, apiInstallFormFilters.Id);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 更新安装单-获取上次入账车辆列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<ActionResult> GetOldCarMessageList([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var result = await _installManageService.GetOldCarMessageList(apiInstallFormFilters.Id);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 编辑安装单数据
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> EditInstallForm([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.EditInstallForm(apiInstallFormFilters);
 
             return Json(count);
         }

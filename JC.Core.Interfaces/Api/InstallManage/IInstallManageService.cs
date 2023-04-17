@@ -3,6 +3,7 @@ using JC.Core.Data.Entity.Install;
 using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.AppDto;
+using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Api;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -20,7 +21,7 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<int> GetNotFinishInstallTaskCount(string[] belongingBusinessIdArray,string startDateStr, string endDateStr, int pageIndex, int pageSize);
+        Task<int> GetNotFinishInstallTaskCount(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex, int pageSize);
 
         /// <summary>
         /// 超过一个月未完成安装任务数量
@@ -173,7 +174,7 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="carNumStr">车牌号字符串</param>
         /// <param name="thisContact">本次联系人</param>
         /// <returns></returns>
-        Task<string> GetThisDriverTel(string carNumStr,string thisContact);
+        Task<string> GetThisDriverTel(string carNumStr, string thisContact);
 
         /// <summary>
         /// 添加维护单-该车辆是否已经存在维护单了
@@ -209,7 +210,7 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="id">安装id</param>
         /// <param name="carNumStr">车牌号字符串</param>
         /// <returns></returns>
-        Task<AppInstallManageDto> GetInstallCarDetails(string id,string carNumStr);
+        Task<AppInstallManageDto> GetInstallCarDetails(string id, string carNumStr);
 
         /// <summary>
         /// 查询安装车辆详情
@@ -224,5 +225,27 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="apiInstallFormFilters">api参数集</param>
         /// <returns></returns>
         Task<bool> EditMainTainForm(ApiInstallFormFilters apiInstallFormFilters);
+
+        /// <summary>
+        /// 更新安装单-获取字典列表(包括旧设备列表数量)
+        /// </summary>
+        /// <param name="typeGroupName">字典名称</param>
+        /// <param name="id">安装id</param>
+        /// <returns></returns>
+        Task<List<AppInstallManageDto>> Search(string typeGroupName, string id);
+
+        /// <summary>
+        /// 更新安装单-获取上次入账车辆列表
+        /// </summary>
+        /// <param name="id">安装id</param>
+        /// <returns></returns>
+        Task<List<AppInstallManageDto>> GetOldCarMessageList(string id);
+
+        /// <summary>
+        /// 编辑安装单
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        Task<bool> EditInstallForm(ApiInstallFormFilters apiInstallFormFilters);
     }
 }

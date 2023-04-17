@@ -267,10 +267,34 @@ namespace JC.Core.Models.AppDto
         public string Installedcount { get; set; }
 
         /// <summary>
+        /// 设备类型名字
+        /// </summary>
+        [Display(Name = "设备类型名字")]
+        public string TypeName { get; set; }
+
+        /// <summary>
+        /// 设备数量
+        /// </summary>
+        [Display(Name = "设备数量")]
+        public string TypeNum { get; set; }
+
+        /// <summary>
         /// 设备信息
         /// </summary>
         [Display(Name = "设备信息")]
         public string EquipmentShowStr { get; set; }
+
+        /// <summary>
+        /// 设备名字字符串
+        /// </summary>
+        [Display(Name = "设备名字字符串")]
+        public string EquipmentNameStr { get; set; }
+
+        /// <summary>
+        /// 设备数量字符串
+        /// </summary>
+        [Display(Name = "设备数量字符串")]
+        public string EquipmentNumStr { get; set; }
 
         /// <summary>
         /// 常规配件信息
@@ -279,10 +303,34 @@ namespace JC.Core.Models.AppDto
         public string RoutineFittingsShowStr { get; set; }
 
         /// <summary>
+        /// 常规配件信息字符串
+        /// </summary>
+        [Display(Name = "常规配件信息字符串")]
+        public string RoutineFittingsNameStr { get; set; }
+
+        /// <summary>
+        /// 常规配件数量字符串
+        /// </summary>
+        [Display(Name = "常规配件数量字符串")]
+        public string RoutineFittingsNumStr { get; set; }
+
+        /// <summary>
         /// 摄像头配件信息
         /// </summary>
         [Display(Name = "摄像头配件信息")]
         public string CameraFittingsShowStr { get; set; }
+
+        /// <summary>
+        /// 摄像头配件信息字符串
+        /// </summary>
+        [Display(Name = "摄像头配件信息字符串")]
+        public string CameraFittingsNameStr { get; set; }
+
+        /// <summary>
+        /// 摄像头配件数量字符串
+        /// </summary>
+        [Display(Name = "摄像头配件数量字符串")]
+        public string CameraFittingsNumStr { get; set; }
 
         /// <summary>
         /// 存储配件信息
@@ -291,10 +339,70 @@ namespace JC.Core.Models.AppDto
         public string StorageFittingsShowStr { get; set; }
 
         /// <summary>
+        /// 存储配件信息字符串
+        /// </summary>
+        [Display(Name = "存储配件信息字符串")]
+        public string StorageFittingsNameStr { get; set; }
+
+        /// <summary>
+        /// 存储配件数量字符串
+        /// </summary>
+        [Display(Name = "存储配件数量字符串")]
+        public string StorageFittingsNumStr { get; set; }
+
+        /// <summary>
         /// 车辆信息
         /// </summary>
         [Display(Name = "车辆信息")]
         public string CarMessageStr { get; set; }
+
+        /// <summary>
+        /// 旧车牌号字符串
+        /// </summary>
+        [Display(Name = "旧车牌号字符串")]
+        public string UsedCarStr { get; set; }
+
+        /// <summary>
+        /// 车牌号字符串
+        /// </summary>
+        [Display(Name = "车牌号字符串")]
+        public string CarNumStr { get; set; }
+
+        /// <summary>
+        /// 车主认证号码字符串
+        /// </summary>
+        [Display(Name = "车主认证号码字符串")]
+        public string OwnerPhoneStr { get; set; }
+
+        /// <summary>
+        /// 车架号字符串
+        /// </summary>
+        [Display(Name = "车架号字符串")]
+        public string FrameNumBerStr { get; set; }
+
+        /// <summary>
+        /// 设备ID字符串
+        /// </summary>
+        [Display(Name = "设备ID字符串")]
+        public string EquipmentIdStr { get; set; }
+
+        /// <summary>
+        /// 车辆资料是否齐全字符串
+        /// </summary>
+        [Display(Name = "车辆资料是否齐全字符串")]
+        public string CarInfoiscompleteStr { get; set; }
+
+        /// <summary>
+        /// 货运资料是否备齐字符串
+        /// </summary>
+        [Display(Name = "货运资料是否备齐字符串")]
+        public string ZlsfbqStr { get; set; }
+
+        /// <summary>
+        /// CKSIMInfo表id
+        /// </summary>
+        [Display(Name = "CKSIMInfo表id")]
+        public string CKSIMInfoId { get; set; }
 
         /// <summary>
         /// SIM卡号
@@ -535,5 +643,11 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "隶属车队")]
         public string SubjectionMotorcade { get; set; }
+
+        /// <summary>
+        /// 是否查阅
+        /// </summary>
+        [Display(Name = "是否查阅")]
+        public string YNConsult { get; set; }
     }
 }

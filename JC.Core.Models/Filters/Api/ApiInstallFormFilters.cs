@@ -215,6 +215,11 @@ namespace JC.Core.Models.Filters.Api
         public string CarType { get; set; }
 
         /// <summary>
+        /// 设备名称（用于查询上次入账的设备列表）
+        /// </summary>
+        public string EquipmentName { get; set; }
+
+        /// <summary>
         /// 设备名称字符串
         /// </summary>
         public string EquipmentNameStr { get; set; }
@@ -253,6 +258,11 @@ namespace JC.Core.Models.Filters.Api
         /// 存储数量字符串
         /// </summary>
         public string StorageFittingsNumStr { get; set; }
+
+        /// <summary>
+        /// CKSIMInfo表id字符串
+        /// </summary>
+        public string CKSIMInfoIdStr { get; set; }
 
         /// <summary>
         /// 旧车牌号字符串
@@ -338,6 +348,11 @@ namespace JC.Core.Models.Filters.Api
         /// 维护区域
         /// </summary>
         public string Area { get; set; }
+
+        /// <summary>
+        /// 字典类型
+        /// </summary>
+        public string TypeGroupName { get; set; }
 
     }
 }
