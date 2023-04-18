@@ -134,5 +134,18 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
 
             return Json(proFessionalTitlesList);
         }
+
+        /// <summary>
+        /// 返回车辆入账信息
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarRecordedMessage([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _recordedService.GetCarRecordedMessageAsync(apiFilters.CarNum);
+
+            return Json(proFessionalTitlesList);
+        }
     }
 }

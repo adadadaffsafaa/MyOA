@@ -79,6 +79,11 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         /// <returns></returns>
         Task<PagedResult<IndustryCustomerMessageDto>> GetRecordedDetailsListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize);
 
-        
+        /// <summary>
+        /// 返回车辆入账信息
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <returns></returns>
+        Task<List<RecordEntryIndustryDto>> GetCarRecordedMessageAsync(string carNum);
     }
 }

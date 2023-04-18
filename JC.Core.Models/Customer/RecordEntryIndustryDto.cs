@@ -17,6 +17,13 @@ namespace JC.Core.Models.Customer
         [Display(Name = "客户全称")]
         public string CostomerUnit { get; set; }
 
+
+        /// <summary>
+        /// 车牌号
+        /// </summary>
+        [Display(Name = "车牌号")]
+        public string CarNum { get; set; }
+
         /// <summary>
         /// 车辆总数
         /// </summary>
@@ -107,5 +114,11 @@ namespace JC.Core.Models.Customer
         /// </summary>
         [Display(Name = "入账时间字符串")]
         public string EntryDateStr { get; set; }
+
+        /// <summary>
+        /// 下次缴费时间字符串
+        /// </summary>
+        [Display(Name = "下次缴费时间字符串")]
+        public string NextTimePayDateStr { get; set; }
     }
 }

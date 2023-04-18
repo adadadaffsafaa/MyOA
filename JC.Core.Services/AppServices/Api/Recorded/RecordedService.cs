@@ -260,7 +260,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                     industryCustomerMessageEntity.MotorCade = queryBasicInformation.MotorCade;
                     industryCustomerMessageEntity.SelfMadeNumber = queryBasicInformation.SelfMadeNumber;
                     industryCustomerMessageEntity.ServiceBeginTime = queryBasicInformation.NextTimePayDate;
-                    industryCustomerMessageEntity.ServiceEndTime = queryBasicInformation.NextTimePayDate == null ? null: queryBasicInformation.NextTimePayDate.Value.AddYears(1);
+                    industryCustomerMessageEntity.ServiceEndTime = queryBasicInformation.NextTimePayDate?.AddYears(1);
                     industryCustomerMessageEntity.State = (queryBasicInformation.NextTimePayDate < DateTime.Now || queryBasicInformation.NextTimePayDate == null) ? "已过期" : queryBasicInformation.NextTimePayDate > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期";
                     industryCustomerMessageEntity.UseState = queryBasicInformation.UseState;
                     if (industryCustomerMessageEntity.FeeType == "安装费") //查出该车辆的新装挂账数据
@@ -485,6 +485,31 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 pagesize = pageSize,
             };
 
+        }
+
+        /// <summary>
+        /// 返回车辆入账信息
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <returns></returns>
+        public async Task<List<RecordEntryIndustryDto>> GetCarRecordedMessageAsync(string carNum)
+        {
+            //查询入账记录查询基础数据
+            var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(it => it.CarNum == carNum).OrderByDescending(x=>x.EntryDate).ToListAsync();
+
+            var queryList = queryRecordEntryFoundationList.Select(x => new RecordEntryIndustryDto
+            {
+                CostomerUnit = x.CostomerUnit,
+                CarNum=x.CarNum,
+                EntryAmounts = x.EntryAmount,
+                EntryDateStr = x.EntryDate?.ToString("yyyy-MM-dd"),
+                NextTimePayDateStr = x.NextTimePayDate?.ToString("yyyy-MM-dd"),
+                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
+                EntryBusiness = x.EntryBusiness,
+                CostType = x.CostType,
+            }).ToList();
+
+            return queryList;
         }
     }
 }
