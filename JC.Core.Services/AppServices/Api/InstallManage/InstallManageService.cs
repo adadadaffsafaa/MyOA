@@ -2326,7 +2326,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             
             var queryList = (from b in queryBasicInformationList
                             join s in queryServiceFeeRecords on b.Id equals s.BasicInformationId
-                            where b.NextTimePayDate != s.NextTimePayDate
+                            where b.NextTimePayDate < s.NextTimePayDate
                             select new
                             {
                                 s.BasicInformationId,
