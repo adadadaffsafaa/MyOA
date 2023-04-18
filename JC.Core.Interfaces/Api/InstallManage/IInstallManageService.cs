@@ -247,5 +247,11 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="apiInstallFormFilters">API参数集</param>
         /// <returns></returns>
         Task<bool> EditInstallForm(ApiInstallFormFilters apiInstallFormFilters);
+
+        /// <summary>
+        /// 修复基础资料
+        /// </summary>
+        /// <returns></returns>
+        Task<bool> RepairBasicInformation();
     }
 }

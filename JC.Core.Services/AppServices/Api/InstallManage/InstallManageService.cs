@@ -2313,5 +2313,39 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             return installAccount;
         }
+
+        /// <summary>
+        /// 修复基础资料
+        /// </summary>
+        /// <returns></returns>
+        public async Task<bool> RepairBasicInformation()
+        {
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextTimePayDate < Convert.ToDateTime("2023-01-01") && x.NextTimePayDate != null).ToListAsync();
+            var queryServiceFeeRecordsList = await _context.ServiceFeeRecords.Where(x => !x.IsDeleted).ToListAsync();
+            var queryServiceFeeRecords = queryServiceFeeRecordsList.OrderByDescending(x => x.NextTimePayDate).GroupBy(x => x.BasicInformationId).Select(x => x.First());
+            
+            var queryList = (from b in queryBasicInformationList
+                            join s in queryServiceFeeRecords on b.Id equals s.BasicInformationId
+                            where b.NextTimePayDate != s.NextTimePayDate
+                            select new
+                            {
+                                s.BasicInformationId,
+                                s.NextTimePayDate,
+                            }).ToList();
+
+            List<BasicInformationEntity> basicInformationEntityList = new();
+            foreach (var item in queryList)
+            {
+                var basicInformationEntity = queryBasicInformationList.Where(x => x.Id == item.BasicInformationId).FirstOrDefault();
+                basicInformationEntity.NextTimePayDate = item.NextTimePayDate;
+                basicInformationEntity.Updater = "超级管理员";
+                basicInformationEntity.UpdateTime = DateTime.Now;
+                basicInformationEntityList.Add(basicInformationEntity);
+            }
+
+            _context.BasicInformation.UpdateRange(basicInformationEntityList);
+
+            return await _context.SaveChangesAsync() > 0; ;
+        }
     }
 }

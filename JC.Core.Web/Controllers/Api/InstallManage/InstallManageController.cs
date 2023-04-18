@@ -385,5 +385,17 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
 
             return Json(count);
         }
+
+        /// <summary>
+        /// 修复基础资料
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> RepairBasicInformation()
+        {
+            var count = await _installManageService.RepairBasicInformation();
+
+            return Json(count);
+        }
     }
 }
