@@ -179,14 +179,14 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         public async Task<List<IndustryCustomerMessageEntity>> AddEntryData(ApiFilters apiFilters)
         {
             var carNumArray = apiFilters.CarNumArray;
+            var terminalIDArray = apiFilters.TerminalIDArray;
 
-            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == apiFilters.CustomerUnit && x.CarType == "个人车辆" && carNumArray.Contains(x.CarNum)).ToListAsync();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == apiFilters.CustomerUnit && x.CarType == "个人车辆" && carNumArray.Contains(x.CarNum) && terminalIDArray.Contains(x.TerminalID)).ToListAsync();
             List<string> basicInformationIdList = new();
             List<IndustryCustomerMessageEntity> industryCustomerMessageEntityList = new();
             List<InstallAccountEntity> queryInstallAccountList = new();
 
             var entryDate = DateTime.Parse(apiFilters.EntryDate);
-            var terminalIDArray = apiFilters.TerminalIDArray;
             var industryCustomerAccountId = apiFilters.IndustryCustomerAccountId;
             var entryMoney = Convert.ToDecimal(apiFilters.EntryMoney);
             var carSum = Convert.ToDecimal(apiFilters.CarSum);
@@ -260,7 +260,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                     industryCustomerMessageEntity.MotorCade = queryBasicInformation.MotorCade;
                     industryCustomerMessageEntity.SelfMadeNumber = queryBasicInformation.SelfMadeNumber;
                     industryCustomerMessageEntity.ServiceBeginTime = queryBasicInformation.NextTimePayDate;
-                    industryCustomerMessageEntity.ServiceEndTime = queryBasicInformation.NextTimePayDate.Value.AddYears(1);
+                    industryCustomerMessageEntity.ServiceEndTime = queryBasicInformation.NextTimePayDate == null ? null: queryBasicInformation.NextTimePayDate.Value.AddYears(1);
                     industryCustomerMessageEntity.State = (queryBasicInformation.NextTimePayDate < DateTime.Now || queryBasicInformation.NextTimePayDate == null) ? "已过期" : queryBasicInformation.NextTimePayDate > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期";
                     industryCustomerMessageEntity.UseState = queryBasicInformation.UseState;
                     if (industryCustomerMessageEntity.FeeType == "安装费") //查出该车辆的新装挂账数据
