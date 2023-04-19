@@ -275,6 +275,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 }
 
                 industryCustomerMessageEntity.Creator = usersName;
+                industryCustomerMessageEntity.CarType = "个人车辆";
 
                 //当金额有余数时将余数加到最后一辆车上
                 if (i == carNumArray.Length - 1 && remainderMoney > 0)
