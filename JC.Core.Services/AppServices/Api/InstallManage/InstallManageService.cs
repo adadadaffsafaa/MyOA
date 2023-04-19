@@ -2320,13 +2320,12 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <returns></returns>
         public async Task<bool> RepairBasicInformation()
         {
-            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextTimePayDate < Convert.ToDateTime("2023-01-01") && x.NextTimePayDate != null).ToListAsync();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextTimePayDate == null).ToListAsync();
             var queryServiceFeeRecordsList = await _context.ServiceFeeRecords.Where(x => !x.IsDeleted).ToListAsync();
             var queryServiceFeeRecords = queryServiceFeeRecordsList.OrderByDescending(x => x.NextTimePayDate).GroupBy(x => x.BasicInformationId).Select(x => x.First());
             
             var queryList = (from b in queryBasicInformationList
                             join s in queryServiceFeeRecords on b.Id equals s.BasicInformationId
-                            where b.NextTimePayDate < s.NextTimePayDate
                             select new
                             {
                                 s.BasicInformationId,
@@ -2345,7 +2344,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             _context.BasicInformation.UpdateRange(basicInformationEntityList);
 
-            return await _context.SaveChangesAsync() > 0; ;
+            return await _context.SaveChangesAsync() > 0;
         }
     }
 }
