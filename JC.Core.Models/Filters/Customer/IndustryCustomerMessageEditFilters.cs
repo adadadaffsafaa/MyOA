@@ -30,6 +30,11 @@ namespace JC.Core.Models.Filters.Customer
         public string CostomerUnit { get; set; }
 
         /// <summary>
+        /// 车辆类型
+        /// </summary>
+        public string CarType { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         public string CarNum { get; set; }

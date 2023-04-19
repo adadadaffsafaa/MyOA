@@ -44,14 +44,14 @@ $('#EndFirstExpireTime').datetimepicker({
     forceParse: 0
 });
 
-function selectModel(id) {
+function selectModel(id, carType) {
         if (id != null) {
             parent.layer.open({
                 title: "查看车辆明细",
                 offset: 'auto',
                 skin: 'demo-class',
                 type: 2,
-                content: ['/IndustryCustomerMessage/Select?Id=' + id],
+                content: ['/IndustryCustomerMessage/Select?Id=' + id + "&CarType=" + carType],
                 area: ['90%', '85%'],
                 closeBtn: 1,
                 end: function () {
@@ -64,7 +64,7 @@ function selectModel(id) {
     
 }
 
-function typeSelectModel(id) {
+function typeSelectModel(id, carType) {
    
     if (id != null) {
         parent.layer.open({
@@ -72,7 +72,7 @@ function typeSelectModel(id) {
             offset: 'auto',
             skin: 'demo-class',
             type: 2,
-            content: ['/IndustryCustomerMessage/TypeSelect?Id=' + id],
+            content: ['/IndustryCustomerMessage/TypeSelect?Id=' + id + "&CarType=" + carType],
             area: ['30%', '28%'],
             closeBtn: 1,
             end: function () {
@@ -85,6 +85,22 @@ function typeSelectModel(id) {
     
 }
 
+$("#Iselect").click(function () {
+    $("#CarType").val("行业车");
+    document.getElementById('Iselect').style.backgroundColor = '#3aa0ff'; //修改按钮颜色
+    document.getElementById('Pselect').style.backgroundColor = '#f7f7f7';
+    var json = filterJson();
+    XPage.Search(json);
+});
+
+$("#Pselect").click(function () {
+    $("#CarType").val("个人车辆");
+    document.getElementById('Pselect').style.backgroundColor = '#3aa0ff'; //修改按钮颜色
+    document.getElementById('Iselect').style.backgroundColor = '#f7f7f7';
+    var json = filterJson();
+    XPage.Search(json);
+});
+
 function searchData() {
     var json = filterJson();
     XPage.Search(json);
@@ -96,6 +112,7 @@ function filterJson() {
         State: $("#State").val(),
         StartFirstExpireTime: $("#StartFirstExpireTime").val(),
         EndFirstExpireTime: $("#EndFirstExpireTime").val(),
+        CarType: $("#CarType").val(),
         Field: $("#Field").val,
         Separator: $("#Separator").val,
         Content: $("#Content").val,
@@ -103,6 +120,8 @@ function filterJson() {
 }
 
 $(document).ready(function () {
+
+
     var config = {
         title: '列表',
         shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
@@ -139,7 +158,7 @@ $(document).ready(function () {
             },
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 100, hidden: common.fieldVisible('BelongingBusiness') },
         ], gridComplete: function () {
-
+            var carType = $("#CarType").val();
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             for (var i = 0; i < dataIDs.length; i++) {
                 var ids = dataIDs[i];
@@ -147,18 +166,18 @@ $(document).ready(function () {
                 var all = "";
                 jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });//将行对齐
                 all += "<div style='text-align: center;'>"
-               
-                all += "<a onclick=\"selectModel('" + id[0]+"')\" style='color:#337ab7'>查看车辆明细</a>";
-                
-                
-                all += "<a onclick=\"typeSelectModel('" + id[0] + "')\" style='color:#337ab7;margin-left:25px'>生成付款申请</a>";
-                
+
+                all += "<a onclick=\"selectModel('" + id[0] +"'"+","+"'"+carType +"')\" style='color:#337ab7'>查看车辆明细</a>";
+
+
+                all += "<a onclick=\"typeSelectModel('" + id[0] + "'" + "," + "'" + carType + "')\" style='color:#337ab7;margin-left:25px'>生成付款申请</a>";
+
                 all += "</div>"
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { All: all });
 
             }
         }
-        
+
     };
     JucheapGrid.Load(config);
 

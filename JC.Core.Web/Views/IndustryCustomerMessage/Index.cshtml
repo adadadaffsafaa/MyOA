@@ -56,6 +56,10 @@
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content">
+            @*<div class="tool-div" style="display:inline">
+                <button id="Iselect" type="button" class="btn btn-info" style="color: #000000; background: #3aa0ff">&nbsp;行业&nbsp;</button>
+                <button id="Pselect" type="button" class="btn btn-info" style="color: #000000; background: #ffffff;margin-left:10px">&nbsp;个人货车&nbsp;</button>
+            </div>*@
             <div id="SelectDiv" class="text">
                 <table>
                     <tr>
@@ -92,6 +96,9 @@
                         </td>
                         <td>
                             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                        <td style="display: none;">
+                            <input style="width:200px;" id="CarType" name=CarType />
                         </td>
                         <td style="display: none;">
                             <input id="SelectRight" name="SelectRight" hidden="hidden" value="'@ViewBag.SelectRight'" />

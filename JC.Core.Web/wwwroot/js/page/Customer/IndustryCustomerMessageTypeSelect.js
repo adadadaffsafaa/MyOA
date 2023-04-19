@@ -10,12 +10,13 @@ $("#InstallFee").click(function () {
 
 $("#btnSearch").click(function (e) {
     var id = $("#Id").val();
+    var carType = $("#CarType").val();
     if (id != null) {
         $.ajax({
             type: 'POST',
             url: '/IndustryCustomerMessage/GetCustomer',	//查询该客户下是否已经存在付款申请单
             traditional: true,
-            data: { Id: id, FeeType:feeType},
+            data: { Id: id, FeeType: feeType, CarType: carType},
             dataType: 'json',
             success: function (res) {
                 if (res.carCount > 0) {
@@ -24,7 +25,7 @@ $("#btnSearch").click(function (e) {
                         offset: 'auto',
                         skin: 'demo-class',
                         type: 2,
-                        content: ['/IndustryCustomerMessage/PaymentFiling?FeeType=' + res.feeType + "&CarCount=" + res.carCount + "&CostomerUnit=" + res.costomerUnit],
+                        content: ['/IndustryCustomerMessage/PaymentFiling?FeeType=' + res.feeType + "&CarCount=" + res.carCount + "&CostomerUnit=" + res.costomerUnit + "&CarType=" + res.carType],
                         area: ['90%', '95%'],
                         closeBtn: 1,
                         end: function () {

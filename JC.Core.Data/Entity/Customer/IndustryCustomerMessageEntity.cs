@@ -243,5 +243,11 @@ namespace JC.Core.Data.Entity.Customer
         /// </summary>
         [Description("是否开票")]
         public bool IsNotInvoice { get; set; }
+
+        /// <summary>
+        /// 车类型
+        /// </summary>
+        [Description("车类型")]
+        public string CarType { get; set; }
     }
 }

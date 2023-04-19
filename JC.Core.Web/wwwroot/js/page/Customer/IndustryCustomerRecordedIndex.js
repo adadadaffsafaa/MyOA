@@ -21,6 +21,24 @@ $("#CostomerUnit").on("change", function (e) {
     }
 });
 
+$('#PersonalCostomerUnit').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_PersonalCustomer',
+        dataType: 'json'
+    }
+});
+
+$("#PersonalCostomerUnit").on("change", function (e) {
+    var personalCustomerUnit = $(this).val();
+    if (personalCustomerUnit != "" && personalCustomerUnit != null) {
+        $("#PersonalCostomerUnitName").val($("#PersonalCostomerUnit").select2("data")[0].text);
+    } else {
+        $("#PersonalCostomerUnitName").val("");
+    }
+});
+
 function searchData() {
     var json = filterJson();
     XPage.Search(json);
@@ -29,6 +47,7 @@ function searchData() {
 function filterJson() {
     return {
         CostomerUnit: $("#CostomerUnitName").val(),
+        PersonalCostomerUnit: $("#PersonalCostomerUnitName").val(),
         EntryAuditState: $("#EntryAuditState").val(),
     };
 }

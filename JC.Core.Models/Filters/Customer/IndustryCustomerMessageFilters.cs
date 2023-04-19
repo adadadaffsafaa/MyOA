@@ -14,6 +14,12 @@ namespace JC.Core.Models.Filters.Customer
         public string CustomerUnit { get; set; }
 
         /// <summary>
+        /// 车类型
+        /// </summary>
+        public string CarType { get; set; }
+
+
+        /// <summary>
         /// 状态
         /// </summary>
         public string State { get; set; }

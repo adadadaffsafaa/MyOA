@@ -35,6 +35,13 @@ namespace JC.Core.Interfaces.Customer
         List<IndustryCustomerMessageDto> GetPaymentFiledList(string industryCustomerAccountId);
 
         /// <summary>
+        /// 返回行业客户入帐添加车辆页面参数
+        /// </summary>
+        /// <param name="dto">前端参数</param>
+        /// <returns></returns>
+        IndustryCustomerMessageEditFilters GetAdd(IndustryCustomerMessageEditFilters dto);
+
+        /// <summary>
         /// 行业客户信息查看入账
         /// </summary>
         /// <param name="id">id</param>

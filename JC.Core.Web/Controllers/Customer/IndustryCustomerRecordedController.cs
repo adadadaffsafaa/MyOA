@@ -104,7 +104,9 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("添加付款车辆信息页面")]
         public IActionResult Add(IndustryCustomerMessageEditFilters dto)
         {
-            return View(dto);
+            var result = _industryCustomerRecordedService.GetAdd(dto);
+
+            return View(result);
         }
 
         /// <summary>

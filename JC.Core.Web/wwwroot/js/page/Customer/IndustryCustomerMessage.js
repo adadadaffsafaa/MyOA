@@ -34,11 +34,12 @@ $('#EndNextTimePayDate').datetimepicker({
 function allCarFiled() {
     var costomerUnit = $("#CostomerUnit").val();
     var feeType = $("#FeeType").val();
+    var carType = $("#CarType").val();
     $.ajax({
         type: 'POST',
         url: '/IndustryCustomerMessage/ExistRequestList',	//查询该客户下是否已经存在付款申请单
         traditional: true,
-        data: { costomerUnit: costomerUnit },
+        data: { costomerUnit: costomerUnit, carType: carType},
         dataType: 'json',
         success: function (res) {
             if (res) {
@@ -47,7 +48,7 @@ function allCarFiled() {
                     offset: 'auto',
                     skin: 'demo-class',
                     type: 2,
-                    content: ['/IndustryCustomerMessage/AllCarFiled?costomerUnit=' + costomerUnit + "&feeType=" + feeType],
+                    content: ['/IndustryCustomerMessage/AllCarFiled?costomerUnit=' + costomerUnit + "&feeType=" + feeType + "&carType=" + carType],
                     area: ['90%', '95%'],
                     closeBtn: 1,
                     shadeClose: true,
@@ -72,7 +73,7 @@ function allCarFiled() {
                             offset: 'auto',
                             skin: 'demo-class',
                             type: 2,
-                            content: ['/IndustryCustomerMessage/AllCarFiled?costomerUnit=' + costomerUnit + "&feeType=" + feeType],
+                            content: ['/IndustryCustomerMessage/AllCarFiled?costomerUnit=' + costomerUnit + "&feeType=" + feeType + "&carType=" + carType],
                             area: ['90%', '95%'],
                             closeBtn: 1,
                             shadeClose: true,
@@ -96,12 +97,13 @@ function selectedCarFiled() {
     var costomerUnit = $("#CostomerUnit").val();
     var idsArray = batchEditDatas.Data;
     var feeType = $("#FeeType").val();
+    var carType = $("#CarType").val();
     if (batchEditDatas.Len > 0 && idsArray.length > 0) {
         $.ajax({
             type: 'POST',
             url: '/IndustryCustomerMessage/ExistRequestList',	//查询该客户下是否已经存在付款申请单
             traditional: true,
-            data: { costomerUnit: costomerUnit },
+            data: { costomerUnit: costomerUnit, carType: carType},
             dataType: 'json',
             success: function (res) {
                 if (res) {
@@ -109,7 +111,7 @@ function selectedCarFiled() {
                         type: 'POST',
                         url: '/IndustryCustomerMessage/GetSelectedCarFiled',	//这是后端接口的url
                         traditional: true,
-                        data: { ids: idsArray, costomerUnit: costomerUnit , feeType : feeType},
+                        data: { ids: idsArray, costomerUnit: costomerUnit, feeType: feeType, carType: carType},
                         dataType: 'json',
                         success: function (res) {
                             parent.layer.open({
@@ -131,6 +133,7 @@ function selectedCarFiled() {
                                     a.find("#BusinessContacts").val(res.businessContacts);
                                     a.find("#IndustryCustomerAccountId").val(res.industryCustomerAccountId);
                                     a.find("#FeeType").val(res.feeType);
+                                    a.find("#CarType").val(res.carType);
                                     //将旧的本地数组清除
                                     localStorage.removeItem("arrayIndustryCarMessage");
                                 },
@@ -151,7 +154,7 @@ function selectedCarFiled() {
                             type: 'POST',
                             url: '/IndustryCustomerMessage/GetSelectedCarFiled',	//这是后端接口的url
                             traditional: true,
-                            data: { ids: idsArray, costomerUnit: costomerUnit, feeType: feeType},
+                            data: { ids: idsArray, costomerUnit: costomerUnit, feeType: feeType, carType: carType},
                             dataType: 'json',
                             success: function (res) {
                                 parent.layer.open({
@@ -173,6 +176,7 @@ function selectedCarFiled() {
                                         a.find("#BusinessContacts").val(res.businessContacts);
                                         a.find("#IndustryCustomerAccountId").val(res.industryCustomerAccountId);
                                         a.find("#FeeType").val(res.feeType);
+                                        a.find("#CarType").val(res.carType);
                                         //将旧的本地数组清除
                                         localStorage.removeItem("arrayIndustryCarMessage");
                                     },
@@ -195,12 +199,13 @@ function selectedCarFiled() {
 
 function exportExcal() {
     var costomerUnit = $("#CostomerUnit").val();
+    var carType = $("#CarType").val(); //车类型
     layer.msg("正在导出...")
     $.ajax({
         type: 'POST',
         traditional: true,
         url: '/IndustryCustomerMessage/ExportExcal',	//这是后端接口的url
-        data: { costomerUnit: costomerUnit },
+        data: { costomerUnit: costomerUnit, carType: carType },
         success: function (data) {
             if (data) {
                 window.location.href = "/UploadFile/" + data;//数据的文件路径
@@ -232,6 +237,7 @@ $(document).ready(function () {
     var CostomerUnit = $("#CostomerUnit").val();//客户名称
     var CarCount = $("#CarCount").val(); //车辆数
     var feeType = $("#FeeType").val(); //服务类型
+    var carType = $("#CarType").val(); //车类型
     $("#fontCustomerUnit").text($("#CostomerUnit").val());
     $("#fontCarCount").text($("#CarCount").val());
     var config = {
@@ -243,7 +249,7 @@ $(document).ready(function () {
         rowNum: CarCount,//设置页面展示的数量，车辆数是多少就一页展示多少条
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
-        url: "/IndustryCustomerMessage/GetBasicInformation?CostomerUnit=" + CostomerUnit + "&FeeType=" + feeType,
+        url: "/IndustryCustomerMessage/GetBasicInformation?CostomerUnit=" + CostomerUnit + "&FeeType=" + feeType + "&CarType=" + carType,
         colNames: ['车牌号', '自编号', '车载号', '下次缴费时间', '最后回款时间', '使用状态'],
         colModel: [
             { name: 'carNum', index: 'carNum', width: 200, hidden: common.fieldVisible('CarNum') },

@@ -19,6 +19,13 @@ namespace JC.Core.Interfaces.Customer
         Task<PagedResult<IndustryCustomerMessageIndexDto>> SearchAsync(IndustryCustomerMessageFilters filters);
 
         /// <summary>
+        /// 个人客户信息分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<PagedResult<IndustryCustomerMessageIndexDto>> PersonalSearchAsync(IndustryCustomerMessageFilters filters);
+
+        /// <summary>
         /// 根据客户全称查询客户信息
         /// </summary>
         /// <param name="filters">查询过滤参数</param>
@@ -30,8 +37,9 @@ namespace JC.Core.Interfaces.Customer
         /// </summary>
         /// <param name="costomerUnit">客户全称</param>
         /// <param name="feeType">回款类型</param>
+        /// <param name="carType">车类型</param>
         /// <returns></returns>
-        Task<IndustryCustomerMessageAllCarFiledDto> FindAllCar(string costomerUnit, string feeType);
+        Task<IndustryCustomerMessageAllCarFiledDto> FindAllCar(string costomerUnit, string feeType,string carType);
 
         /// <summary>
         /// 根据客户全称以及车辆id查询所选车辆付款信息数据
@@ -39,8 +47,9 @@ namespace JC.Core.Interfaces.Customer
         /// <param name="ids">所选车辆的id数组</param>
         /// <param name="costomerUnit">客户全称</param>
         /// <param name="feeType">回款类型</param>
+        /// <param name="carType">车类型</param>
         /// <returns></returns>
-        Task<IndustryCustomerMessageAllCarFiledDto> FindSelectedCar(string[] ids, string costomerUnit, string feeType);
+        Task<IndustryCustomerMessageAllCarFiledDto> FindSelectedCar(string[] ids, string costomerUnit, string feeType, string carType);
 
         /// <summary>
         /// 查看编辑车辆信息
@@ -86,15 +95,17 @@ namespace JC.Core.Interfaces.Customer
         /// </summary>
         /// <param name="costomerUnit">客户名称</param>
         /// <param name="fileName">导出表格名称</param>
+        /// <param name="carType">车类型</param>
         /// <returns></returns>
-        bool ExportCarExcal(string costomerUnit, string fileName);
+        bool ExportCarExcal(string costomerUnit, string fileName, string carType);
 
         /// <summary>
         /// 查询该客户是否存在申请单
         /// </summary>
         /// <param name="costomerUnit">客户名称</param>
+        /// <param name="carType">车类型</param>
         /// <returns></returns>
-        bool GetExistRequestList(string costomerUnit);
+        bool GetExistRequestList(string costomerUnit, string carType);
 
         /// <summary>
         /// 查看ID对应的客户名称

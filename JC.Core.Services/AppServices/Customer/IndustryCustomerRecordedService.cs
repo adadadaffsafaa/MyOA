@@ -67,6 +67,11 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
             }
+            //对个人客户信息数据进行过滤
+            if (filters.PersonalCostomerUnit.IsNotBlank())
+            {
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(filters.PersonalCostomerUnit));
+            }
             if (filters.EntryAuditState.IsNotBlank() && filters.EntryAuditState != "全部")
             {
                 queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryAuditState.Equals(filters.EntryAuditState));
@@ -201,6 +206,17 @@ namespace JC.Core.Services.AppServices.Customer
             }).ToList();
 
             return queryList;
+        }
+
+        /// <summary>
+        /// 返回添加页面参数
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public IndustryCustomerMessageEditFilters GetAdd(IndustryCustomerMessageEditFilters dto)
+        {
+            dto.CarType = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == dto.IndustryCustomerAccountId).Select(x => x.CarType).FirstOrDefault();
+            return dto;
         }
 
         /// <summary>

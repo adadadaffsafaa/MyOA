@@ -65,11 +65,12 @@ function edit() {
     }
     var costomerUnit = $("#CostomerUnit").val();
     var carCount = $("#CarCount").val();
+    var carType = $("#CarType").val();
     $.ajax({
         type: 'POST',
         url: '/IndustryCustomerMessage/GetEditCarFiled',	//这是后端接口的url
         traditional: true,
-        data: { CarCount: carCount, Money: money, CostomerUnit: costomerUnit, FeeType: feeType, SelectedIdArray:selectedIdArray },
+        data: { CarCount: carCount, Money: money, CostomerUnit: costomerUnit, FeeType: feeType, SelectedIdArray: selectedIdArray ,CarType: carType},
         dataType: 'json',
         success: function (res) {
                 parent.layer.open({
@@ -87,6 +88,7 @@ function edit() {
                     a.find("#CarCount").val(res.carCount);
                     a.find("#Money").val(res.money);
                     a.find("#SelectedIdArray").val(res.selectedIdArray);
+                    a.find("#CarType").val(res.carType);
                     //获取本地的数组
                     arrayIndustryCarMessage = JSON.parse(localStorage.getItem("arrayIndustryCarMessage"));
 
@@ -156,8 +158,8 @@ function edit() {
                         }
                     }
                     //只有第一次进入生成付款单页面时才去生成新的数组
-                    if (arrayIndustryCarMessage == null ) {
-                        arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, money, carCount, selectedIdArray);
+                    if (arrayIndustryCarMessage == null) {
+                        arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, money, carCount, selectedIdArray, carType);
                     }
                     
                     //调用生成表单的方法，参数为车辆信息数组
@@ -618,6 +620,7 @@ function previews() {
     var nowTimeYear = date.getFullYear();
 
     var carCount = $("#CarCount").val();
+    var carType = $("#CarType").val();
     var selectedIdArray = $("#SelectedIdArray").val();
     if (!common.isEmpty(selectedIdArray)) {
         selectedIdArray = selectedIdArray.split(",")
@@ -640,21 +643,21 @@ function previews() {
     }else {
         //当数组为空时,调用后端接口将所选车辆的信息查出
         if (arrayIndustryCarMessage==null) {
-            arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray);
+            arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray, carType);
         }
         else {
             arrayIndustryCarMessage.forEach(function (a) {
                 //当数组里的金额为零时说明没有对车辆信息进行删改，这时将所选中的车辆信息查出即可
                 if (a.Money == 0) {
                     arrayIndustryCarMessage.length = 0;
-                    arrayIndustryCarMessage=GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray);
+                    arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray, carType);
                 }
             });
         }
         //判断数组里的收款类型跟选择的是否一样
         if (arrayIndustryCarMessage.length>0 && arrayIndustryCarMessage[0].FeeType != feeType) {
             //不一样则重新查询数据
-            arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray);
+            arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray, carType);
         }
         arrayIndustryCarMessage.forEach(function (a) {
             str += "<tr >";
@@ -718,6 +721,7 @@ function payFiled() {
     //应收金额
     var allMoney = $("#Money").val();
     var carCount = $("#CarCount").val();
+    var carType = $("#CarType").val();
     var selectedIdArray = $("#SelectedIdArray").val();
     if (!common.isEmpty(selectedIdArray)) {
         selectedIdArray = selectedIdArray.split(",")
@@ -742,14 +746,14 @@ function payFiled() {
     }else {
         //当数组为空时,调用后端接口将所选车辆的信息查出
         if (arrayIndustryCarMessage == null) {
-            arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray);
+            arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray, carType);
         }
         else {
             arrayIndustryCarMessage.forEach(function (a) {
                 //当数组里的金额为零时说明没有对车辆信息进行删改，这时将所选中的车辆信息查出即可
                 if (a.Money == 0) {
                     arrayIndustryCarMessage.length = 0;
-                    arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray);
+                    arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray, carType);
                 }
             });
         }
@@ -758,7 +762,7 @@ function payFiled() {
             //判断数组里的收款类型跟选择的是否一样
             if (arrayIndustryCarMessage.length > 0 && arrayIndustryCarMessage[0].FeeType != feeType) {
                 //不一样则重新查询数据
-                arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray);
+                arrayIndustryCarMessage = GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray, carType);
             }
             arrayIndustryCarMessage.forEach(function (a) {
                 Money = Money + parseFloat(a.Money);
@@ -911,14 +915,14 @@ function editTime(id, key) {
 };
 
 //返回查询的车辆信息数组
-function GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray) {
+function GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray,carType) {
     var arrayIndustryCarMessage = [];
     $.ajax({
         type: 'POST',
         url: "/IndustryCustomerMessage/GetCarFiled",	//这是后端接口的url
         dataType: 'json',
         traditional: true,
-        data: { CostomerUnit: costomerUnit, FeeType: feeType, Money: allMoney, CarCount: carCount, SelectedIdArray: selectedIdArray },
+        data: { CostomerUnit: costomerUnit, FeeType: feeType, Money: allMoney, CarCount: carCount, SelectedIdArray: selectedIdArray, CarType: carType },
         async: false,
         success: function (res) {
             res.forEach(element => {
@@ -960,6 +964,7 @@ function GetCarArray(costomerUnit, feeType, allMoney, carCount, selectedIdArray)
                 obj.BelongingBusinessId = element.belongingBusinessId;
                 obj.InstallAccountId = element.installAccountId;
                 obj.FirstSignerId = element.firstSignerId;
+                obj.CarType = element.carType;
                 arrayIndustryCarMessage.push(obj);
             });
         },

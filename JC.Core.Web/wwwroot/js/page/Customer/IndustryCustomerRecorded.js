@@ -53,6 +53,7 @@ $(document).ready(function () {
     let costomerUnit = $("#CostomerUnit").val();
     let carCount = $("#CarCount").val(); 
     let feeType = $("#FeeType").val(); 
+    let carType = $("#CarType").val();
     let industryCustomerAccountId = $("#IndustryCustomerAccountId").val(); 
     $("#FontCustomerUnit").text(costomerUnit);
     $("#FontCarCount").text(carCount);
@@ -65,7 +66,7 @@ $(document).ready(function () {
         rowNum: carCount, //设置页面展示的数量，车辆数是多少就一页展示多少条
         rownumbers: true, //显示序列号
         rownumWidth: 60,　//序号列宽
-        url: "/IndustryCustomerMessage/GetBasicInformation?FilterBasicInformationId=true&IndustryCustomerAccountId=" + industryCustomerAccountId + "&CostomerUnit=" + costomerUnit + "&FeeType=" + feeType,
+        url: "/IndustryCustomerMessage/GetBasicInformation?FilterBasicInformationId=true&IndustryCustomerAccountId=" + industryCustomerAccountId + "&CostomerUnit=" + costomerUnit + "&FeeType=" + feeType + "&CarType=" + carType,
         colNames: ['车牌号', '自编号', '车载号', '下次缴费时间', '最后回款时间', '使用状态'],
         colModel: [
             { name: 'carNum', index: 'carNum', width: 200, hidden: common.fieldVisible('CarNum') },
@@ -156,6 +157,8 @@ function AddSelectedCar() {
                         obj.ServiceFee = element.serviceFee;
                         obj.InstallFee = element.installFee;
                         obj.Money = element.money;
+                        obj.PreferentialAmount = element.preferentialAmount;
+                        obj.PreferentialMonths = element.preferentialMonths;
                         obj.Remarks = element.remarks;
                         obj.Id = element.id;
                         obj.BasicinformationId = element.basicinformationId;

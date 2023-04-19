@@ -172,13 +172,142 @@ namespace JC.Core.Services.AppServices.Customer
         }
 
         /// <summary>
+        /// 个人客户信息分页搜索
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<IndustryCustomerMessageIndexDto>> PersonalSearchAsync(IndustryCustomerMessageFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<IndustryCustomerMessageIndexDto>(1, 0);
+
+            IQueryable<BasicInformationEntity> queryBasicInformation;
+
+            //判断所属业务员id数组是否为空（为空说明没有分组）
+            if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
+            {
+                //查询基础资料数据
+                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆" && item.UseState == "在网");
+
+            }
+            //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
+            else
+            {
+                //查询基础资料数据
+                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.UseState == "在网" && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.CarType == "个人车辆");
+            }
+            //对基础资料数据进行过滤
+            if (filters.CustomerUnit.IsNotBlank())
+            {
+                queryBasicInformation = queryBasicInformation.Where(x => x.CostomerUnit.Contains(filters.CustomerUnit));
+            }
+
+            //对基础资料数据根据客户分组，得到每个客户下的车辆总数
+            var query_CarCount = from b in queryBasicInformation
+                                 group b by new { b.CostomerUnit } into grp
+                                 select new
+                                 {
+                                     grp.Key.CostomerUnit,
+                                     CarCount = grp.Count(),
+                                 };
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryBasicInformationList =await queryBasicInformation.ToListAsync();
+
+            //对基础资料数据按最早到期时间排序，然后根据客户分组只取第一条，达到去重的效果(查询出分组后去重的客户组)
+            var queryGroup = queryBasicInformationList.OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
+            var queryGroupList = queryGroup.ToList();
+
+            //循环遍历找出客户信息中最早的下次缴费时间里有空的数据
+            foreach (var item in queryGroupList)
+            {
+                if (item.NextTimePayDate == null)
+                {
+                    //当最早到期时间为空时，取去除空值后最早的下次缴费时间
+                    var queryFirstExpireTime = queryBasicInformationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
+                    //将去除空值后最早的下次缴费时间赋值给下次缴费时间
+                    item.NextTimePayDate = queryFirstExpireTime.Select(x => x.NextTimePayDate).FirstOrDefault();
+                }
+            }
+
+            //基础资料表与分组数据联查，给基础资料数据赋值上车辆数
+            var query = (from b in queryGroupList
+                         join c in query_CarCount on b.CostomerUnit equals c.CostomerUnit
+                         select new IndustryCustomerMessageIndexDto
+                         {
+                             Id = b.Id,
+                             CustomerUnit = c.CostomerUnit,
+                             CustomerType = b.CostomerType,
+                             FirstSigner = b.FirstSigner,
+                             FirstSigningTime = b.FirstSigningTime,
+                             BelongingBusiness = b.BelongingBusiness,
+                             FirstExpireTime = b.NextTimePayDate,
+                             CarCount = c.CarCount,
+                         });
+
+            //对客户组query_Group进行条件过滤
+            if (filters.StartFirstExpireTime != null)
+            {
+                query = query.Where(x => x.FirstExpireTime >= filters.StartFirstExpireTime);
+            }
+            if (filters.EndFirstExpireTime != null)
+            {
+                query = query.Where(x => x.FirstExpireTime <= filters.EndFirstExpireTime);
+            }
+
+            if (filters.State.IsNotBlank())
+            {
+                if (filters.State == "已到期")
+                {
+                    query = query.Where(x => x.FirstExpireTime < DateTime.Now || x.FirstExpireTime == null);
+                }
+                else if (filters.State == "近三个月到期")
+                {
+                    query = query.Where(x => x.FirstExpireTime < DateTime.Now.AddMonths(3) && x.FirstExpireTime >= DateTime.Now);
+                }
+                else if (filters.State == "未到期")
+                {
+                    query = query.Where(x => x.FirstExpireTime >= DateTime.Now.AddMonths(3));
+                }
+            }
+
+            var queryList = query.Select(x => new IndustryCustomerMessageIndexDto
+            {
+                Id = x.Id,
+                CustomerUnit = x.CustomerUnit,
+                MemberShipGroup = x.MemberShipGroup,
+                CustomerType = x.CustomerType,
+                FirstSigner = x.FirstSigner,
+                FirstSigningTime = x.FirstSigningTime,
+                BelongingBusiness = x.BelongingBusiness,
+                FirstExpireTime = x.FirstExpireTime,
+                CarCount = x.CarCount,
+                State = (x.FirstExpireTime < DateTime.Now || x.FirstExpireTime == null) ? "已过期" : x.FirstExpireTime > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期",
+            }).Skip(skip).Take(filters.rows).ToList();
+
+            return new PagedResult<IndustryCustomerMessageIndexDto>
+            {
+                rows = queryList.ToList(),
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
         /// 行业客户信息查看车辆明细
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         public List<BasicInformationDto> FindAsync(IndustryCustomerMessageEditFilters filters)
         {
-            var query = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(filters.CostomerUnit) &&  x.UseState == "在网" && x.CarType == "行业车" && !x.IsDeleted);
+            if (filters.CarType == null)
+            {
+                filters.CarType = "行业车";
+            }
+
+            var query = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(filters.CostomerUnit) &&  x.UseState == "在网" && x.CarType == filters.CarType && !x.IsDeleted);
 
             if (filters.CarNum.IsNotBlank())
             {
@@ -239,7 +368,11 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public IndustryCustomerMessageEditDto GetCostomerUnit(IndustryCustomerMessageEditFilters filters)
         {
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CarType == "行业车" );
+            if (filters.CarType == null)
+            {
+                filters.CarType = "行业车";
+            }
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CarType == filters.CarType);
 
             //查询行业客户信息首页传过来的Id的客户名称
             var CostomerUnit = queryBasicInformation.Where(x => x.Id == filters.Id).Select(x=>x.CostomerUnit).FirstOrDefault();
@@ -259,7 +392,8 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 CostomerUnit = CostomerUnit,
                 CarCount = CarCount,
-                FeeType = filters.FeeType
+                FeeType = filters.FeeType,
+                CarType=filters.CarType,
             };
 
             return dto;
@@ -272,17 +406,25 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public int GetCustomerVehicleCount(IndustryCustomerMessageEditFilters filters)
         {
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit.Equals(filters.CostomerUnit));
 
             if (!string.IsNullOrWhiteSpace(filters.IndustryCustomerAccountId))
             {
-                filters.BasicInformationIdArray = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.CostomerUnit.Equals(filters.CostomerUnit) && x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId)
-                    .Select(x => x.BasicinformationId).ToArray();
+                var queryIndustryCustomerMessageList = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.CostomerUnit.Equals(filters.CostomerUnit) && x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId).ToList();
+
+                filters.CarType = queryIndustryCustomerMessageList.Select(x => x.CarType).FirstOrDefault();
+
+                filters.BasicInformationIdArray = queryIndustryCustomerMessageList.Select(x => x.BasicinformationId).ToArray();
             }
+
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CostomerUnit.Equals(filters.CostomerUnit));
 
             if (null != filters.BasicInformationIdArray && !filters.BasicInformationIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 queryBasicInformation = queryBasicInformation.Where(x => !filters.BasicInformationIdArray.Contains(x.Id));
+            }
+            if (null != filters.CarType)
+            {
+                queryBasicInformation = queryBasicInformation.Where(x => x.CarType == filters.CarType);
             }
 
             //如果此次需要回款的是安装费
@@ -305,11 +447,15 @@ namespace JC.Core.Services.AppServices.Customer
         /// </summary>
         /// <param name="costomerUnit">客户全称</param>
         /// <param name="feeType">回款类型</param>
+        /// <param name="carType">车类型</param>
         /// <returns></returns>
-        public async Task<IndustryCustomerMessageAllCarFiledDto> FindAllCar(string costomerUnit, string feeType)
+        public async Task<IndustryCustomerMessageAllCarFiledDto> FindAllCar(string costomerUnit, string feeType, string carType)
         {
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
-            var queryCustomerArchives = _context.CustomerArchives.Where(x => !x.IsDeleted);
+            if (carType == null)
+            {
+                carType = "行业车";
+            }
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CarType == carType && x.CostomerUnit == costomerUnit);
 
             //判断当前客户下的车辆是安装费还是服务费
             if (feeType == "安装费")
@@ -321,37 +467,22 @@ namespace JC.Core.Services.AppServices.Customer
                                         select b;
             }
 
-            //查询每个客户下的车辆数
-            var queryCarCount = from b in queryBasicInformation
-                                group b by new { b.CostomerUnit } into grp
-                                select new
-                                {
-                                    grp.Key.CostomerUnit,
-                                    CarCount = grp.Count()
-                                };
-
-            var query = await (from b in queryBasicInformation
-                               join c in queryCarCount on b.CostomerUnit equals c.CostomerUnit
-                               join a in queryCustomerArchives on b.CostomerUnit equals a.CustomerUnit
-                               select new
-                               {
-                                   b.Id,
-                                   b.CostomerUnit,
-                                   a.CustomerType,
-                                   a.MemberShipGroup,
-                                   c.CarCount,
-                               }).ToListAsync();
-
-            var queryList = query.GroupBy(x => x.CostomerUnit.Trim()).Select(x => x.First());
+            var basicInformation = await queryBasicInformation.FirstOrDefaultAsync();
 
             IndustryCustomerMessageAllCarFiledDto icma = new()
             {
-                Id = queryList.Select(x => x.Id).FirstOrDefault(),
-                CostomerUnit = queryList.Select(x => x.CostomerUnit).FirstOrDefault(),
-                CostomerType = queryList.Select(x => x.CustomerType).FirstOrDefault(),
-                MemberShipGroup = queryList.Select(x => x.MemberShipGroup).FirstOrDefault(),
-                CarCount = Convert.ToInt32(queryList.Select(x => x.CarCount).FirstOrDefault())
+                Id = basicInformation.Id,
+                CostomerUnit = basicInformation.CostomerUnit,
+                CostomerType = basicInformation.CostomerType,
+                CarCount = queryBasicInformation.Count(),
+                MemberShipGroup="",
+                CarType = carType
             };
+
+            if (carType == "行业车")
+            {
+                icma.MemberShipGroup = _context.CustomerArchives.Where(x => !x.IsDeleted && x.CustomerUnit == icma.CostomerUnit).Select(x => x.MemberShipGroup).FirstOrDefault();
+            }
             return icma;
         }
 
@@ -361,55 +492,42 @@ namespace JC.Core.Services.AppServices.Customer
         /// <param name="ids">前端数组</param>
         /// <param name="costomerUnit">客户全称</param>
         /// <param name="feeType">回款类型</param>
+        /// <param name="carType">车类型</param>
         /// <returns></returns>
-        public async Task<IndustryCustomerMessageAllCarFiledDto> FindSelectedCar(string[] ids, string costomerUnit, string feeType)
+        public async Task<IndustryCustomerMessageAllCarFiledDto> FindSelectedCar(string[] ids, string costomerUnit, string feeType, string carType)
         {
-            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState == "在网" &&  x.CostomerUnit.Equals(costomerUnit) && ids.Contains(x.Id) && x.CarType == "行业车" );
-            var queryCustomerArchives = _context.CustomerArchives.Where(x => !x.IsDeleted);
-
-            //查询每个客户下的车辆数
-            var queryCarCount = from b in queryBasicInformation
-                                group b by new { b.CostomerUnit } into grp
-                                select new
-                                {
-                                    grp.Key.CostomerUnit,
-                                    CarCount = grp.Count()
-                                };
-
-            var query = await (from b in queryBasicInformation
-                               join c in queryCarCount on b.CostomerUnit equals c.CostomerUnit
-                               join a in queryCustomerArchives on b.CostomerUnit equals a.CustomerUnit
-                               select new
-                               {
-                                   b.Id,
-                                   b.CostomerUnit,
-                                   a.CustomerType,
-                                   a.MemberShipGroup,
-                                   b.CarNum,
-                                   c.CarCount,
-                               }).ToListAsync();
+            if (carType == null)
+            {
+                carType = "行业车";
+            }
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState == "在网" &&  x.CostomerUnit.Equals(costomerUnit) && ids.Contains(x.Id) && x.CarType == carType);
 
             //所选车辆的车牌号字符串
             var CarNum = "";
-            foreach (var item in query)
+            foreach (var item in queryBasicInformation)
             {
                 CarNum = item.CarNum + "," + CarNum;
             }
-            
-            //去掉空格后合并去重
-            var queryList = query.GroupBy(x => x.CostomerUnit.Trim()).Select(x => x.First());
+
+            var basicInformation = await queryBasicInformation.FirstOrDefaultAsync();
 
             IndustryCustomerMessageAllCarFiledDto icma = new()
             {
-                Id = queryList.Select(x => x.Id).FirstOrDefault(),
-                CostomerUnit = queryList.Select(x => x.CostomerUnit).FirstOrDefault(),
-                CostomerType = queryList.Select(x => x.CustomerType).FirstOrDefault(),
+                Id = basicInformation.Id,
+                CostomerUnit = basicInformation.CostomerUnit,
+                CostomerType = basicInformation.CostomerType,
+                CarCount = queryBasicInformation.Count(),
                 SelectedCarMessage = CarNum,
                 SelectedIdArray = ids,
-                MemberShipGroup = queryList.Select(x => x.MemberShipGroup).FirstOrDefault(),
-                CarCount = Convert.ToInt32(queryList.Select(x => x.CarCount).FirstOrDefault()),
-                FeeType = feeType
+                MemberShipGroup = "",
+                FeeType = feeType,
+                CarType = carType
             };
+
+            if (carType == "行业车")
+            {
+                icma.MemberShipGroup = _context.CustomerArchives.Where(x => !x.IsDeleted && x.CustomerUnit == icma.CostomerUnit).Select(x => x.MemberShipGroup).FirstOrDefault();
+            }
 
             return icma;
         }
@@ -421,7 +539,11 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public async Task<List<IndustryCustomerMessageEditDto>> FindFiledCar(IndustryCustomerMessageEditFilters filters)
         {
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && x.CostomerUnit == filters.CostomerUnit && !x.IsDeleted && x.CarType == "行业车");
+            if (filters.CarType == null)
+            {
+                filters.CarType = "行业车";
+            }
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && x.CostomerUnit == filters.CostomerUnit && !x.IsDeleted && x.CarType == filters.CarType);
 
             //判断当前客户下的车辆是安装费还是服务费
             if (filters.FeeType == "安装费")
@@ -444,43 +566,72 @@ namespace JC.Core.Services.AppServices.Customer
                                         };
             }
 
-            var queryCustomerArchives = _context.CustomerArchives.Where(x => x.CustomerUnit == filters.CostomerUnit && !x.IsDeleted);
             if (filters.SelectedIdArray != null)
             {
                 queryBasicInformation = queryBasicInformation.Where(x => filters.SelectedIdArray.Contains(x.Id));
             }
 
-            //基础资料表与分组数据联查，给基础资料数据赋值上车辆数
-            var query = (from b in queryBasicInformation
-                         join c in queryCustomerArchives on b.CostomerUnit equals c.CustomerUnit
-                         select new
-                         {
-                             b.Id,
-                             b.MotorCade,
-                             b.CarNum,
-                             b.TerminalID,
-                             b.NextTimePayDate,
-                             b.CostomerUnit,
-                             c.CustomerType,
-                             c.FirstSigner,
-                             c.FirstSigningTime,
-                             c.BelongingBusiness,
-                             b.SelfMadeNumber,
-                             b.UseState,
-                             c.BelongingBusinessId,
-                             c.MemberShipGroup,
-                             b.InstallId,
-                             c.FirstSignerId,
-                         });
+            List<IndustryCustomerMessageEditDto> query = new();
 
-            var queryList = await query.Select(x => new IndustryCustomerMessageEditDto
+            if (filters.CarType == "行业车")
+            {
+                var queryCustomerArchives = _context.CustomerArchives.Where(x => x.CustomerUnit == filters.CostomerUnit && !x.IsDeleted);
+
+                //基础资料表与分组数据联查，给基础资料数据赋值上车辆数
+                query = await (from b in queryBasicInformation
+                               join c in queryCustomerArchives on b.CostomerUnit equals c.CustomerUnit
+                               select new IndustryCustomerMessageEditDto
+                               {
+                                   Id = b.Id,
+                                   MotorCade = b.MotorCade,
+                                   CarNum = b.CarNum,
+                                   TerminalID = b.TerminalID,
+                                   ServiceBeginTime = b.NextTimePayDate,
+                                   CostomerUnit = b.CostomerUnit,
+                                   CostomerType = c.CustomerType,
+                                   FirstSigner = c.FirstSigner,
+                                   FirstSigningTime = c.FirstSigningTime,
+                                   BelongingBusiness = c.BelongingBusiness,
+                                   SelfMadeNumber = b.SelfMadeNumber,
+                                   UseState = b.UseState,
+                                   BelongingBusinessId = c.BelongingBusinessId,
+                                   MemberShipGroup = c.MemberShipGroup,
+                                   InstallAccountId = b.InstallId,
+                                   FirstSignerId = c.FirstSignerId,
+                               }).ToListAsync();
+            }
+            else if (filters.CarType == "个人车辆")
+            {
+                query = await (from b in queryBasicInformation
+                               select new IndustryCustomerMessageEditDto
+                               {
+                                   Id = b.Id,
+                                   MotorCade = b.MotorCade,
+                                   CarNum = b.CarNum,
+                                   TerminalID = b.TerminalID,
+                                   ServiceBeginTime = b.NextTimePayDate,
+                                   CostomerUnit = b.CostomerUnit,
+                                   CostomerType = b.CostomerType,
+                                   FirstSigner = b.FirstSigner,
+                                   FirstSigningTime = b.FirstSigningTime,
+                                   BelongingBusiness = b.BelongingBusiness,
+                                   SelfMadeNumber = b.SelfMadeNumber,
+                                   UseState = b.UseState,
+                                   BelongingBusinessId = b.BelongingBusinessId,
+                                   MemberShipGroup = "",
+                                   InstallAccountId = b.InstallId,
+                                   FirstSignerId = b.FirstSignerId,
+                               }).ToListAsync();
+            }
+
+            var queryList = query.Select(x => new IndustryCustomerMessageEditDto
             {
                 Id = x.Id,
                 MotorCade = x.MotorCade,
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
-                ServiceBeginTime = x.NextTimePayDate,
-                ServiceEndTime = x.NextTimePayDate.Value.AddYears(1),
+                ServiceBeginTime = x.ServiceBeginTime,
+                ServiceEndTime = x.ServiceBeginTime == null ? null: x.ServiceBeginTime.Value.AddYears(1),
                 Month = "12",
                 Money = 0,
                 InstallFee = 0,
@@ -488,19 +639,20 @@ namespace JC.Core.Services.AppServices.Customer
                 PreferentialMonths = 0,
                 PreferentialAmount = 0,
                 CostomerUnit = x.CostomerUnit,
-                State = (x.NextTimePayDate < DateTime.Now || x.NextTimePayDate == null) ? "已过期" : x.NextTimePayDate > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期",
+                State = (x.ServiceBeginTime < DateTime.Now || x.ServiceBeginTime == null) ? "已过期" : x.ServiceBeginTime > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期",
                 MemberShipGroup = x.MemberShipGroup,
-                CostomerType = x.CustomerType,
+                CostomerType = x.CostomerType,
                 FirstSigner = x.FirstSigner,
                 FirstSigningTime = x.FirstSigningTime,
                 BelongingBusiness = x.BelongingBusiness,
                 SelfMadeNumber = x.SelfMadeNumber,
                 BelongingBusinessId = x.BelongingBusinessId,
-                InstallAccountId = x.InstallId,
+                InstallAccountId = x.InstallAccountId,
                 UseState = x.UseState,
                 FirstSignerId = x.FirstSignerId,
+                CarType=filters.CarType,
 
-            }).ToListAsync();
+            }).ToList();
 
             //得到要申请的总车辆数
             var queryCount = queryList.Count;
@@ -637,8 +789,9 @@ namespace JC.Core.Services.AppServices.Customer
         {
             var createDateTime = DateTime.Now;
             List<IndustryCustomerMessageEntity> industryCustomerMessageList = new();
-
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CarType == "行业车" && x.CostomerUnit == filters.CostomerUnit);
+            var carType =await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId).Select(x => x.CarType).FirstOrDefaultAsync();
+            
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CarType == carType && x.CostomerUnit == filters.CostomerUnit);
             if (null != filters.BasicInformationIdArray && !filters.BasicInformationIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 queryBasicInformation = queryBasicInformation.Where(x => filters.BasicInformationIdArray.Contains(x.Id));
@@ -665,32 +818,60 @@ namespace JC.Core.Services.AppServices.Customer
                                         };
             }
 
-            var queryCustomerArchives = _context.CustomerArchives.Where(x => x.CustomerUnit == filters.CostomerUnit && !x.IsDeleted);
+            List<IndustryCustomerMessageEntity> query = new();
 
-            //基础资料表与分组数据联查，给基础资料数据赋值上车辆数
-            var query = (from b in queryBasicInformation
-                         join c in queryCustomerArchives on b.CostomerUnit equals c.CustomerUnit
-                         select new
-                         {
-                             b.Id,
-                             b.MotorCade,
-                             b.CarNum,
-                             b.TerminalID,
-                             b.NextTimePayDate,
-                             b.CostomerUnit,
-                             c.CustomerType,
-                             c.FirstSigner,
-                             c.FirstSigningTime,
-                             c.BelongingBusiness,
-                             b.SelfMadeNumber,
-                             b.UseState,
-                             c.BelongingBusinessId,
-                             c.MemberShipGroup,
-                             b.InstallId,
-                             c.FirstSignerId,
-                         });
+            if (carType == "行业车")
+            {
+                var queryCustomerArchives = _context.CustomerArchives.Where(x => x.CustomerUnit == filters.CostomerUnit && !x.IsDeleted);
 
-            industryCustomerMessageList = await query.Select(x => new IndustryCustomerMessageEntity
+                //基础资料表与分组数据联查，给基础资料数据赋值上车辆数
+                query = await (from b in queryBasicInformation
+                               join c in queryCustomerArchives on b.CostomerUnit equals c.CustomerUnit
+                               select new IndustryCustomerMessageEntity
+                               {
+                                   Id = b.Id,
+                                   MotorCade = b.MotorCade,
+                                   CarNum = b.CarNum,
+                                   TerminalID = b.TerminalID,
+                                   ServiceBeginTime = b.NextTimePayDate,
+                                   CostomerUnit = b.CostomerUnit,
+                                   CostomerType = c.CustomerType,
+                                   FirstSigner = c.FirstSigner,
+                                   FirstSigningTime = c.FirstSigningTime,
+                                   BelongingBusiness = c.BelongingBusiness,
+                                   SelfMadeNumber = b.SelfMadeNumber,
+                                   UseState = b.UseState,
+                                   BelongingBusinessId = c.BelongingBusinessId,
+                                   MemberShipGroup = c.MemberShipGroup,
+                                   InstallAccountId = b.InstallId,
+                                   FirstSignerId = c.FirstSignerId,
+                               }).ToListAsync();
+            }
+            else if(carType == "个人车辆")
+            {
+                query = await (from b in queryBasicInformation
+                               select new IndustryCustomerMessageEntity
+                               {
+                                   Id = b.Id,
+                                   MotorCade = b.MotorCade,
+                                   CarNum = b.CarNum,
+                                   TerminalID = b.TerminalID,
+                                   ServiceBeginTime = b.NextTimePayDate,
+                                   CostomerUnit = b.CostomerUnit,
+                                   CostomerType = b.CostomerType,
+                                   FirstSigner = b.FirstSigner,
+                                   FirstSigningTime = b.FirstSigningTime,
+                                   BelongingBusiness = b.BelongingBusiness,
+                                   SelfMadeNumber = b.SelfMadeNumber,
+                                   UseState = b.UseState,
+                                   BelongingBusinessId = b.BelongingBusinessId,
+                                   MemberShipGroup = "",
+                                   InstallAccountId = b.InstallId,
+                                   FirstSignerId = b.FirstSignerId,
+                               }).ToListAsync();
+            }
+           
+            industryCustomerMessageList = query.Select(x => new IndustryCustomerMessageEntity
             {
                 Id = Guid.NewGuid().ToString("N"),
                 Creator = creator,
@@ -706,24 +887,28 @@ namespace JC.Core.Services.AppServices.Customer
                 MotorCade = x.MotorCade,
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
-                ServiceBeginTime = x.NextTimePayDate,
-                ServiceEndTime = x.NextTimePayDate.Value.AddYears(1),
+                ServiceBeginTime = x.ServiceBeginTime,
+                ServiceEndTime = x.ServiceBeginTime?.AddYears(1),
                 Month = "12",
                 Money = 0,
                 InstallFee = 0,
                 ServiceFee = 0,
-                State = (x.NextTimePayDate < DateTime.Now || x.NextTimePayDate == null) ? "已过期" : x.NextTimePayDate > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期",
+                State = (x.ServiceBeginTime < DateTime.Now || x.ServiceBeginTime == null) ? "已过期" : x.ServiceBeginTime > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期",
                 MemberShipGroup = x.MemberShipGroup,
-                CostomerType = x.CustomerType,
+                CostomerType = x.CostomerType,
                 FirstSigner = x.FirstSigner,
                 FirstSigningTime = x.FirstSigningTime,
                 BelongingBusiness = x.BelongingBusiness,
                 SelfMadeNumber = x.SelfMadeNumber,
                 BelongingBusinessId = x.BelongingBusinessId,
-                InstallAccountId = x.InstallId,
+                InstallAccountId = x.InstallAccountId,
                 UseState = x.UseState,
                 FirstSignerId = x.FirstSignerId,
-            }).ToListAsync();
+                CarType = carType,
+                PreferentialAmount=0,
+                PreferentialMonths=0,
+
+            }).ToList();
 
             var queryCount = industryCustomerMessageList.Count; // 现在新添加的
             // 原有的
@@ -792,7 +977,7 @@ namespace JC.Core.Services.AppServices.Customer
             bool flag = false;
             try
             {
-                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.CostomerUnit.Equals(costomerUnit) && !x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId == industryCustomerAccountId);
+                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.CostomerUnit.Equals(costomerUnit) && !x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId == industryCustomerAccountId );
                 if (allArray != null)
                 {
                     //前端数组的id数组
@@ -804,7 +989,7 @@ namespace JC.Core.Services.AppServices.Customer
                         idArray[i] = item.Id;
                         i += 1;
                     }
-                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => idArray.Contains(x.BasicinformationId) );
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => idArray.Contains(x.BasicinformationId) && x.CarType == allArray[0].CarType);
                 }
 
                 var query = queryIndustryCustomerMessage.Select(x => new IndustryCustomerMessageDto
@@ -897,13 +1082,18 @@ namespace JC.Core.Services.AppServices.Customer
         /// </summary>
         /// <param name="costomerUnit">客户全称</param>
         /// <param name="fileName">导出表格名称</param>
+        /// <param name="carType">车类型</param>
         /// <returns></returns>
-        public bool ExportCarExcal(string costomerUnit, string fileName)
+        public bool ExportCarExcal(string costomerUnit, string fileName, string carType)
         {
             bool flag = false;
+            if(carType == null)
+            {
+                carType = "行业车";
+            }
             try
             {
-                var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(costomerUnit) && x.CarType == "行业车" && !x.IsDeleted);
+                var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(costomerUnit) && x.CarType == carType && !x.IsDeleted);
                 var query = queryBasicInformation.Select(x => new BasicInformationDto
                 {
                     CarNum = x.CarNum,
@@ -969,11 +1159,12 @@ namespace JC.Core.Services.AppServices.Customer
         /// <summary>
         /// 查询该客户下是否已经存在申请单
         /// </summary>
-        /// <param name="costomerUnit"></param>
+        /// <param name="costomerUnit">客户名称</param>
+        /// <param name="carType">车类型</param>
         /// <returns></returns>
-        public bool GetExistRequestList(string costomerUnit)
+        public bool GetExistRequestList(string costomerUnit,string carType)
         {
-            var query = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.CostomerUnit == costomerUnit && x.EntryAuditState != "已审核").ToList();
+            var query = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.CostomerUnit == costomerUnit && x.CarType== carType && x.EntryAuditState != "已审核").ToList();
 
             return query.Count > 0 ? false : true;
         }

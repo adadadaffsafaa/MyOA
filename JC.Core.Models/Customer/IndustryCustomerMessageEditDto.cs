@@ -35,6 +35,12 @@ namespace JC.Core.Models.Customer
         public String CostomerUnit { get; set; }
 
         /// <summary>
+        /// 车类型
+        /// </summary>
+        [Display(Name = "车类型")]
+        public String CarType { get; set; }
+
+        /// <summary>
         /// 车队名
         /// </summary>
         [Display(Name = "车队名")]

@@ -89,6 +89,10 @@
                         @Html.TextBoxFor(m => m.IndustryCustomerAccountId, new { @class = "form-control", placeholder = "入账id" })
                         @Html.ValidationMessageFor(m => m.IndustryCustomerAccountId)
                     </div>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.CarType, new { @class = "form-control", placeholder = "车类型" })
+                        @Html.ValidationMessageFor(m => m.CarType)
+                    </div>
                 </div>
             </div>
             <div class="row" style="margin-top: 30px">

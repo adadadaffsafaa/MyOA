@@ -67,11 +67,18 @@ namespace JC.Core.Web.Controllers.Customer
 
             //将获取到所属业务员组id赋值给所属业务员数组
             filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
-
-            var result = await _industryCustomerMessageService.SearchAsync(filters).ConfigureAwait(false);
-
-            return Json(result);
+            if (filters.CarType == "个人车辆")
+            {
+                var result = await _industryCustomerMessageService.PersonalSearchAsync(filters).ConfigureAwait(false);
+                return Json(result);
+            }
+            else
+            {
+                var result = await _industryCustomerMessageService.SearchAsync(filters).ConfigureAwait(false);
+                return Json(result);
+            }
         }
+
 
         /// <summary>
         /// 查看车辆明细数据
@@ -184,13 +191,14 @@ namespace JC.Core.Web.Controllers.Customer
         /// 导出车辆明细
         /// </summary>
         /// <param name="costomerUnit">客户名称</param>
+        /// <param name="carType">车类型</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("行业客户信息-导出车辆明细")]
-        public IActionResult ExportExcal(string costomerUnit)
+        public IActionResult ExportExcal(string costomerUnit,string carType)
         {
             string fileName = $"车辆明细-{DateTime.Now:yyyyMMddHHmmssfff}.xlsx";
-            var result = _industryCustomerMessageService.ExportCarExcal(costomerUnit, fileName);
+            var result = _industryCustomerMessageService.ExportCarExcal(costomerUnit, fileName, carType);
             return result ? Json(fileName) : Json("");
         }
 
@@ -223,12 +231,13 @@ namespace JC.Core.Web.Controllers.Customer
         /// </summary>
         /// <param name="costomerUnit">客户名称</param>
         /// <param name="feeType">收款类型</param>
+        /// <param name="carType">车类型</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("查看所有车辆付款申请")]
-        public async Task<IActionResult> AllCarFiled(string costomerUnit, string feeType)
+        public async Task<IActionResult> AllCarFiled(string costomerUnit, string feeType, string carType)
         {
-            var result = await _industryCustomerMessageService.FindAllCar(costomerUnit, feeType).ConfigureAwait(false);
+            var result = await _industryCustomerMessageService.FindAllCar(costomerUnit, feeType, carType).ConfigureAwait(false);
             result.IndustryCustomerAccountId = Guid.NewGuid().ToString("N");
             result.BusinessContacts = User.Identity.GetLoginUserName();
             return View(result);
@@ -240,12 +249,13 @@ namespace JC.Core.Web.Controllers.Customer
         /// <param name="ids">付款申请的车辆id数组</param>
         /// <param name="costomerUnit">客户名称</param>
         /// <param name="feeType">收款类型</param>
+        /// <param name="carType">车类型</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("查看所选车辆生成付款申请信息")]
-        public async Task<IActionResult> GetSelectedCarFiled(string[] ids, string costomerUnit, string feeType)
+        public async Task<IActionResult> GetSelectedCarFiled(string[] ids, string costomerUnit, string feeType, string carType)
         {
-            var result = await _industryCustomerMessageService.FindSelectedCar(ids, costomerUnit, feeType).ConfigureAwait(false);
+            var result = await _industryCustomerMessageService.FindSelectedCar(ids, costomerUnit, feeType,carType).ConfigureAwait(false);
             result.BusinessContacts = User.Identity.GetLoginUserName();
             result.IndustryCustomerAccountId = Guid.NewGuid().ToString("N");
             return Json(result);
@@ -258,9 +268,9 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("查看该客户下是否已存在付款申请单")]
-        public IActionResult ExistRequestList(string costomerUnit)
+        public IActionResult ExistRequestList(string costomerUnit,string carType)
         {
-            var result = _industryCustomerMessageService.GetExistRequestList(costomerUnit);
+            var result = _industryCustomerMessageService.GetExistRequestList(costomerUnit, carType);
             return Json(result);
         }
 
