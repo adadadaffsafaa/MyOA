@@ -968,7 +968,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 _context.CKSIMInfo.AddRange(cKSIMInfoEntityList);
             }
 
-            var basicInformationEntity = await _context.BasicInformation.OrderByDescending(u => u.CreateDateTime).FirstOrDefaultAsync(u => !u.IsDeleted && u.CostomerUnit == installEntity.Costomerunit);
+            var customerInfo = await _context.CustomerArchives.FirstOrDefaultAsync(b => !b.IsDeleted && b.CustomerUnit == installEntity.Costomerunit);
             var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == installEntity.Bussiness); //获取业务负责人在用户表中的实体数据
             var departmentsEntityList = await _context.Departments.Where(x => !x.IsDeleted).ToListAsync();
 
@@ -981,7 +981,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     //安装模式是移装、平移、安装、对接+新安装、对接都进基础资料表
                     if (installEntity.InstallationMode == "移装" || installEntity.InstallationMode == "平移" || installEntity.InstallationMode == "安装" || installEntity.InstallationMode == "对接+新安装" || installEntity.InstallationMode == "对接")
                     {
-                        var basicInformation = AddDateToBasicInformation(basicInformationEntity, userEntity, departmentsEntityList, installEntity, item);
+                        var basicInformation = AddDateToBasicInformation(customerInfo, userEntity, departmentsEntityList, installEntity, item);
                         basicInformationEntityList.Add(basicInformation);
                         if (basicInformation.IsOnAccount)
                         {
@@ -1005,13 +1005,13 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <summary>
         /// 添加安装单-新装结单--安装模式为移装、平移、安装、对接+新安装、对接的数据，添加到基础资料表
         /// </summary>
-        /// <param name="basicInformationEntity">基础资料数据</param>
+        /// <param name="customerInfo">客户档案数据</param>
         /// <param name="userEntity">用户表数据</param>
         /// <param name="departmentsEntityList">公司表数据</param>
         /// <param name="installEntity">新装单数据</param>
         /// <param name="CKSIMInfo">仓库SIM数据</param>
         /// <returns></returns>
-        private BasicInformationEntity AddDateToBasicInformation(BasicInformationEntity basicInformationEntity, UserEntity userEntity, List<DepartmentEntity> departmentsEntityList, InstallEntity installEntity, CKSIMInfoEntity CKSIMInfo)
+        private BasicInformationEntity AddDateToBasicInformation(CustomerArchivesEntity customerInfo, UserEntity userEntity, List<DepartmentEntity> departmentsEntityList, InstallEntity installEntity, CKSIMInfoEntity CKSIMInfo)
         {
             BasicInformationEntity basicInformation = new();
             try
@@ -1021,6 +1021,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 string departmentName = null; //部门名称
                 string businessId = null; //业务负责人ID
                 string business = installEntity.Bussiness; //业务负责人姓名
+                string belongingBusiness = null;//所属业务员
+                string belongingBusinessid = null;//所属业务员ID
 
                 if (null != userEntity)
                 {
@@ -1032,13 +1034,17 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 firstSignerId = businessId;
                 string firstSigner = installEntity.Bussiness; //第一签约人姓名
                 DateTime? firstSigningTime = installEntity.PlannedInstallationTime; //第一签约时间
+                belongingBusiness = installEntity.Bussiness;
+                belongingBusinessid = businessId;
 
                 //客户单位在基础资料中若存在且安装单为行业车，则获取此条数据的第一签约人ID、第一签约人姓名、第一签约时间
-                if (null != basicInformationEntity && installEntity.CarType == "行业车")
+                if (null != customerInfo && installEntity.CarType == "行业车")
                 {
-                    firstSignerId = basicInformationEntity.FirstSignerId;
-                    firstSigner = basicInformationEntity.FirstSigner;
-                    firstSigningTime = basicInformationEntity.FirstSigningTime;
+                    firstSignerId = customerInfo.FirstSignerId;
+                    firstSigner = customerInfo.FirstSigner;
+                    firstSigningTime = customerInfo.FirstSigningTime;
+                    belongingBusinessid = customerInfo.BelongingBusinessId;
+                    belongingBusiness = customerInfo.BelongingBusiness;
                 }
 
                 if (!string.IsNullOrEmpty(departmentId))
@@ -1069,6 +1075,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 basicInformation.DepartmentName = departmentName;
                 basicInformation.BusinessId = businessId;
                 basicInformation.Business = business;
+                basicInformation.BelongingBusinessId = belongingBusinessid;
+                basicInformation.BelongingBusiness = belongingBusiness;
                 basicInformation.EntryBusinessId = businessId;
                 basicInformation.EntryBusiness = business;
                 basicInformation.FirstSignerId = firstSignerId;
@@ -2144,19 +2152,19 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             _context.CKSIMInfo.UpdateRange(deleteCKSIMInfoEntityList);
 
 
-            var basicInformationEntity = await _context.BasicInformation.OrderByDescending(u => u.CreateDateTime).FirstOrDefaultAsync(u => !u.IsDeleted && u.CostomerUnit == installEntity.Costomerunit);
+            var customerInfo = await _context.CustomerArchives.FirstOrDefaultAsync(b => !b.IsDeleted && b.CustomerUnit == installEntity.Costomerunit);
             var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == installEntity.Bussiness); //获取业务负责人在用户表中的实体数据
             var departmentsEntityList = await _context.Departments.Where(x => !x.IsDeleted).ToListAsync();
 
-            await IsAddBasicInformation(basicInformationEntity, userEntity, departmentsEntityList, addCKSIMInfoEntityList, installEntity);
-            await IsAddBasicInformation(basicInformationEntity, userEntity, departmentsEntityList, updateCKSIMInfoEntityList, installEntity);
-            await IsAddBasicInformation(basicInformationEntity, userEntity, departmentsEntityList, deleteCKSIMInfoEntityList, installEntity);
+            await IsAddBasicInformation(customerInfo, userEntity, departmentsEntityList, addCKSIMInfoEntityList, installEntity);
+            await IsAddBasicInformation(customerInfo, userEntity, departmentsEntityList, updateCKSIMInfoEntityList, installEntity);
+            await IsAddBasicInformation(customerInfo, userEntity, departmentsEntityList, deleteCKSIMInfoEntityList, installEntity);
         }
 
         /// <summary>
         /// 编辑安装单-判断是否要添加到基础资料
         /// </summary>
-        /// <param name="basicInformationEntity">基础资料数据</param>
+        /// <param name="customerInfo">客户档案数据</param>
         /// <param name="userEntity">用户表数据</param>
         /// <param name="departmentsEntityList">公司表数据</param>
         /// <param name="cKSIMInfoEntityList">cKSIMInfo表数据</param>
@@ -2167,7 +2175,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// 1.业务员将原有符合已审核的条件更改为不符合，这时候要将基础资料跟新装挂账表存在的数据删掉
         /// 2.业务员在前端将原有的车辆数据删除，这时候也要将库里基础资料跟新装挂账表存在的数据删掉
         /// <returns></returns>
-        private async Task IsAddBasicInformation(BasicInformationEntity basicInformationEntity, UserEntity userEntity, List<DepartmentEntity> departmentsEntityList, List<CKSIMInfoEntity> cKSIMInfoEntityList, InstallEntity installEntity)
+        private async Task IsAddBasicInformation(CustomerArchivesEntity customerInfo, UserEntity userEntity, List<DepartmentEntity> departmentsEntityList, List<CKSIMInfoEntity> cKSIMInfoEntityList, InstallEntity installEntity)
         {
             List<BasicInformationEntity> basicInformationEntityList = new();
             List<BasicInformationEntity> updateBasicInformationList = new();
@@ -2191,7 +2199,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     //安装模式是移装、平移、安装、对接+新安装、对接都进基础资料表
                     if (installEntity.InstallationMode == "移装" || installEntity.InstallationMode == "平移" || installEntity.InstallationMode == "安装" || installEntity.InstallationMode == "对接+新安装" || installEntity.InstallationMode == "对接")
                     {
-                        var basicInformation = AddDateToBasicInformation(basicInformationEntity, userEntity, departmentsEntityList, installEntity, item);
+                        var basicInformation = AddDateToBasicInformation(customerInfo, userEntity, departmentsEntityList, installEntity, item);
                         basicInformationEntityList.Add(basicInformation);
                         if (basicInformation.IsOnAccount)
                         {
