@@ -73,6 +73,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                             FrameNumber = c.FrameNumber,
                             Bussiness = i.Bussiness,
                             Costomerunit = i.Costomerunit,
+                            CostomerName = i.CostomerName,
                             CKEquipment = c.CKSimEquipment,
                             CKEquipmentNumber = c.CKSimEquipmentNumber,
                             CKRegularAccessories = c.RegularAccessories,
@@ -109,6 +110,10 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             if (filters.costomerunit.IsNotBlank())
             {
                 query = query.Where(x => x.Costomerunit.Contains(filters.costomerunit));
+            }
+            if (filters.costomerName.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerName.Contains(filters.costomerName));
             }
             if (filters.ordertime != null)
             {
@@ -159,6 +164,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                 FrameNumber = x.FrameNumber,
                 Bussiness = x.Bussiness,
                 Costomerunit = x.Costomerunit,
+                CostomerName = x.CostomerName,
                 CKEquipment = x.CKEquipment,
                 CKEquipmentNumber = x.CKEquipmentNumber,
                 CKRegularAccessories = x.RegularAccessories,

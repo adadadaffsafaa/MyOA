@@ -15,6 +15,11 @@ namespace JC.Core.Models.Filters.CKSIMInfo
         /// </summary>
         public string costomerunit { get; set; }
 
+        /// <summary>
+        /// 负责人/职务
+        /// </summary>
+        public string costomerName { get; set; }
+
 
         /// <summary>
         /// 协调是否派单
