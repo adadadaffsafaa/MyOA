@@ -56,21 +56,27 @@
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content">
-            @*<div class="tool-div" style="display:inline">
-                <button id="Iselect" type="button" class="btn btn-info" style="color: #000000; background: #3aa0ff">&nbsp;行业&nbsp;</button>
+            <div class="tool-div" style="display:inline">
+                <button id="Iselect" type="button" class="btn btn-info" style="color: #000000; background: #3aa0ff">&nbsp;行业车辆&nbsp;</button>
                 <button id="Pselect" type="button" class="btn btn-info" style="color: #000000; background: #ffffff;margin-left:10px">&nbsp;个人货车&nbsp;</button>
-            </div>*@
+            </div>
             <div id="SelectDiv" class="text">
                 <table>
                     <tr>
-                        <td align="right">
-                            客户全称
+                        <td align="right" id="CustomerTd1">
+                            行业客户全称
                         </td>
-                        <td>
-                            <select id="CustomerUnit" style="width:200px" name="CustomerUnit" class="form-control"></select>
+                        <td id="CustomerTd2">
+                            <select id="CustomerUnit" style="width:230px" name="CustomerUnit" class="form-control"></select>
                             <input id="CustomerUnitName" name="CustomerUnitName" type="hidden" value="">
                         </td>
-
+                        <td align="right" id="PersonalTd1" style="display: none;">
+                            个人客户全称
+                        </td>
+                        <td id="PersonalTd2" style="display: none;">
+                            <select id="PersonalCostomerUnit" style="width:230px" name="PersonalCostomerUnit" class="form-control"></select>
+                            <input id="PersonalCostomerUnitName" name="PersonalCostomerUnitName" type="hidden" value="">
+                        </td>
                         <td style="width:50px"></td>
                         <td align="right">状态</td>
                         <td>

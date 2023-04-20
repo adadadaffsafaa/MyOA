@@ -9,9 +9,14 @@ namespace JC.Core.Models.Filters.Customer
     public class IndustryCustomerMessageFilters : BaseFilter
     {
         /// <summary>
-        /// 客户单位
+        /// 行业客户单位
         /// </summary>
         public string CustomerUnit { get; set; }
+
+        // <summary>
+        /// 个人客户单位
+        /// </summary>
+        public string PersonalCostomerUnit { get; set; }
 
         /// <summary>
         /// 车类型

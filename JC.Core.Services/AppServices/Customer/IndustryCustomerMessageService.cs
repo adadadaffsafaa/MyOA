@@ -201,6 +201,11 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 queryBasicInformation = queryBasicInformation.Where(x => x.CostomerUnit.Contains(filters.CustomerUnit));
             }
+            //对基础资料数据进行过滤
+            if (filters.PersonalCostomerUnit.IsNotBlank())
+            {
+                queryBasicInformation = queryBasicInformation.Where(x => x.CostomerUnit.Contains(filters.PersonalCostomerUnit));
+            }
 
             //对基础资料数据根据客户分组，得到每个客户下的车辆总数
             var query_CarCount = from b in queryBasicInformation
@@ -631,7 +636,7 @@ namespace JC.Core.Services.AppServices.Customer
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
                 ServiceBeginTime = x.ServiceBeginTime,
-                ServiceEndTime = x.ServiceBeginTime == null ? null: x.ServiceBeginTime.Value.AddYears(1),
+                ServiceEndTime = x.ServiceBeginTime?.AddYears(1),
                 Month = "12",
                 Money = 0,
                 InstallFee = 0,

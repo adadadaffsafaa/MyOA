@@ -20,6 +20,25 @@ $("#CustomerUnit").on("change", function (e) {
     }
 });
 
+$('#PersonalCostomerUnit').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_PersonalCustomer',
+        dataType: 'json'
+    }
+});
+
+$("#PersonalCostomerUnit").on("change", function (e) {
+    var personalCustomerUnit = $(this).val();
+    if (personalCustomerUnit != "" && personalCustomerUnit != null) {
+        $("#PersonalCostomerUnitName").val($("#PersonalCostomerUnit").select2("data")[0].text);
+    } else {
+        $("#PersonalCostomerUnitName").val("");
+    }
+});
+
+
 $('#StartFirstExpireTime').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
@@ -89,6 +108,10 @@ $("#Iselect").click(function () {
     $("#CarType").val("行业车");
     document.getElementById('Iselect').style.backgroundColor = '#3aa0ff'; //修改按钮颜色
     document.getElementById('Pselect').style.backgroundColor = '#f7f7f7';
+    $("#CustomerTd1").show();
+    $("#CustomerTd2").show();
+    $("#PersonalTd1").hide();
+    $("#PersonalTd2").hide();
     var json = filterJson();
     XPage.Search(json);
 });
@@ -97,6 +120,10 @@ $("#Pselect").click(function () {
     $("#CarType").val("个人车辆");
     document.getElementById('Pselect').style.backgroundColor = '#3aa0ff'; //修改按钮颜色
     document.getElementById('Iselect').style.backgroundColor = '#f7f7f7';
+    $("#CustomerTd1").hide();
+    $("#CustomerTd2").hide();
+    $("#PersonalTd1").show();
+    $("#PersonalTd2").show();
     var json = filterJson();
     XPage.Search(json);
 });
@@ -116,6 +143,8 @@ function filterJson() {
         Field: $("#Field").val,
         Separator: $("#Separator").val,
         Content: $("#Content").val,
+        PersonalCostomerUnit: $("#PersonalCostomerUnitName").val(),
+
     };
 }
 
