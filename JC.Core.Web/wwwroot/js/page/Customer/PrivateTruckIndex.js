@@ -336,10 +336,9 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/PrivateTruck/GetListWithPager',
-        colNames: ['跟进', '查看历史', '最后跟进时间', '客户全称', '车牌号', '车载号', '车主联系方式', '下次缴费时间', '最近三次跟进状态', '最近三次跟进状态缩写', '下次跟进时间', '行驶证到期时间', '跟进状态', '客户类型', '最后开证明时间', '最后回款时间', '使用状态'],
+        colNames: ['操作', '最后跟进时间', '客户全称', '车牌号', '车载号', '车主联系方式', '下次缴费时间', '最近三次跟进状态', '最近三次跟进状态缩写', '下次跟进时间', '行驶证到期时间', '跟进状态', '客户类型', '最后开证明时间', '最后回款时间', '使用状态'],
         colModel: [
-            { name: 'follow', index: 'follow', width: 50, frozen: true, sortable: false },
-            { name: 'history', index: 'history', width: 80, frozen: true, sortable: false },
+            { name: 'All', index: 'All', width: 150, frozen: false, sortable: false },
             {
                 name: 'endFollowTime',
                 index: 'endFollowTime',
@@ -405,14 +404,14 @@ $(document).ready(function () {
                 var ids = dataIDs[i];
                 var id = ids.split("|");
                 var rowData = $("#table_list").jqGrid('getRowData', id);
-                var follow = "";
+                var all = "";
                 var history = "";
                 var followrecord = "";
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
                 //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
                 jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
-                if (followRight == "'True'") {
+                /*if (followRight == "'True'") {
                     follow = "<div class=\"btnexit\" onclick=\"followModel('" + id[0] + "')\"></div>";
                 } else {
                     $("#table_list").setGridParam().hideCol("Follow");
@@ -421,10 +420,23 @@ $(document).ready(function () {
                     history = "<div class=\"btnPrice\" onclick=\"historyModel('" + id[0] + "')\"></div>";
                 } else {
                     $("#table_list").setGridParam().hideCol("History");
+                }*/
+                all += "<div style='text-align: center;'>"
+
+                if (followRight == "'True'") {
+                    all += "<a onclick=\"followModel('" + id[0] + "')\" style='color:#337ab7'>跟进</a>";
+                } else {
+                    $("#table_list").setGridParam().hideCol("Follow");
                 }
+                if (historyRight == "'True'") {
+                    all += "<a onclick=\"historyModel('" + id[0] + "')\" style='color:#337ab7;margin-left:25px'> 查看历史</a>";
+                } else {
+                    $("#table_list").setGridParam().hideCol("History");
+                }
+                all += "</div>"
                 followrecord = "<div title=\'" + rowData["followRecord"] + "'>" + rowData["followRecordExt"] + "</div>";
-                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { follow: follow });
-                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { history: history });
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { All: all });
+               // jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { history: history });
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { followRecord: followrecord });
             }
         },
