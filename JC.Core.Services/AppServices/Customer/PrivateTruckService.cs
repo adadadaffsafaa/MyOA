@@ -170,7 +170,7 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         private IQueryable<BasicInformationEntity> QueryCustomerArchives(PrivateTruckFilters filters, bool power)
         {
-            var query = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆");
+            var query = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆" && item.UseState != "退网");
             var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
 
             if (filters.Filter.IsNotBlank())
@@ -398,7 +398,7 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<string> TruckCategoryCount(string costomerType)
         {
-            var allTruck = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆").ToListAsync(); //所有个人车辆
+            var allTruck = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆" && x.UseState != "退网").ToListAsync(); //所有个人车辆
             if (costomerType.IsNotBlank())
             {
                 allTruck = allTruck.Where(x => x.CarNum != null && x.CostomerType == costomerType).ToList();
