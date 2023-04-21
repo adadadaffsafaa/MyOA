@@ -79,4 +79,5 @@ $("#btnSave").click(function () {
             }
         }
     });
+    parent.layer.closeAll();
 });
