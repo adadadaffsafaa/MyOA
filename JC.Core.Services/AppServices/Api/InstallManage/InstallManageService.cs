@@ -2338,12 +2338,12 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                         }
                     }
 
-                    if (!item.ServiceFeeUnit.ToString().IsNotBlank())
+                    if (!item.ServiceFeeUnit.IsNotBlank())
                     {
                         item.ServiceFeeUnit = "年";
                     }
 
-                    if (!item.PaymentMode.ToString().IsNotBlank())
+                    if (!item.PaymentMode.IsNotBlank())
                     {
                         item.PaymentMode = "年付";
                     }
