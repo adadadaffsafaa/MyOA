@@ -2308,85 +2308,92 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         {
             using (var transaction = _context.Database.BeginTransaction())
             {
-                var queryRepairBasicInformationList = await _context.RepairBasicInformation.ToListAsync();
-                var queryRepairBasicInformationAmountList = await _context.RepairBasicInformationAmount.ToListAsync();
-
-                var queryCarNumArray = queryRepairBasicInformationList.Select(x => x.CarNum).ToArray();
-                var queryTerminalIDArray = queryRepairBasicInformationList.Select(x => x.TerminalID).ToArray();
-
-                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && queryCarNumArray.Contains(x.CarNum) && queryTerminalIDArray.Contains(x.TerminalID) && x.IsOnAccount == false).ToListAsync();
-
-                List<InstallAccountEntity> installAccountEntityList = new();
-                foreach (var item in queryBasicInformationList)
+                try
                 {
-                    if (!item.NextTimePayDate.ToString().IsNotBlank())
-                    {
-                        item.NextTimePayDate = item.InstallDate;
-                    }
+                    var queryRepairBasicInformationList = await _context.RepairBasicInformation.ToListAsync();
+                    var queryRepairBasicInformationAmountList = await _context.RepairBasicInformationAmount.ToListAsync();
 
-                    if (!item.InstallFee.ToString().IsNotBlank() || item.InstallFee == 0)
+                    var queryCarNumArray = queryRepairBasicInformationList.Select(x => x.CarNum).ToArray();
+                    var queryTerminalIDArray = queryRepairBasicInformationList.Select(x => x.TerminalID).ToArray();
+
+                    var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && queryCarNumArray.Contains(x.CarNum) && queryTerminalIDArray.Contains(x.TerminalID) && x.IsOnAccount == false).ToListAsync();
+
+                    List<InstallAccountEntity> installAccountEntityList = new();
+                    foreach (var item in queryBasicInformationList)
                     {
-                        if (!item.ServiceFee.ToString().IsNotBlank() || item.InstallFee == 0)
+                        if (!item.NextTimePayDate.ToString().IsNotBlank())
                         {
-                            var money = queryRepairBasicInformationAmountList.Where(x => x.EquipmentName == item.EquipmentName).Select(x => x.Amount).FirstOrDefault();
-                            item.InstallFee = money;
-                            item.ServiceFee = money;
+                            item.NextTimePayDate = item.InstallDate;
                         }
-                        else
+
+                        if (!item.InstallFee.ToString().IsNotBlank() || item.InstallFee == 0)
                         {
-                            item.InstallFee = item.ServiceFee;
+                            if (!item.ServiceFee.ToString().IsNotBlank() || item.InstallFee == 0)
+                            {
+                                var money = queryRepairBasicInformationAmountList.Where(x => x.EquipmentName == item.EquipmentName).Select(x => x.Amount).FirstOrDefault();
+                                item.InstallFee = money;
+                                item.ServiceFee = money;
+                            }
+                            else
+                            {
+                                item.InstallFee = item.ServiceFee;
+                            }
                         }
+
+                        if (!item.ServiceFeeUnit.IsNotBlank())
+                        {
+                            item.ServiceFeeUnit = "年";
+                        }
+
+                        if (!item.PaymentMode.IsNotBlank())
+                        {
+                            item.PaymentMode = "年付";
+                        }
+
+                        item.Updater = "超级管理员";
+                        item.UpdateTime = DateTime.Now;
+                        item.IsOnAccount = true;
+
+                        InstallAccountEntity installAccountEntity = new();
+
+                        installAccountEntity.Init();
+                        installAccountEntity.Creator = "超级管理员";
+                        installAccountEntity.BasicInformationId = item.Id;
+                        installAccountEntity.CostomerUnit = item.CostomerUnit;
+                        installAccountEntity.MotorCade = item.MotorCade;
+                        installAccountEntity.CarNum = item.CarNum;
+                        installAccountEntity.CarNum_query = item.CarNum == null ? "" : Regex.Replace(item.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
+                        installAccountEntity.SelfMadeNumber = item.SelfMadeNumber;
+                        installAccountEntity.TerminalID = item.TerminalID;
+                        installAccountEntity.EquipmentName = item.EquipmentName;
+                        installAccountEntity.DepartmentId = item.DepartmentId;
+                        installAccountEntity.DepartmentName = item.DepartmentName;
+                        installAccountEntity.BusinessId = item.BusinessId;
+                        installAccountEntity.Business = item.Business;
+                        installAccountEntity.EntryBusinessId = item.EntryBusinessId;
+                        installAccountEntity.EntryBusiness = item.EntryBusiness;
+                        installAccountEntity.FirstSignerId = item.FirstSignerId;
+                        installAccountEntity.FirstSigner = item.FirstSigner;
+                        installAccountEntity.FirstSigningTime = item.FirstSigningTime;
+                        installAccountEntity.InstallDate = item.InstallDate;
+                        installAccountEntity.PaymentMode = item.PaymentMode;
+                        installAccountEntity.InstallFee = item.InstallFee;
+                        installAccountEntity.ServiceFee = item.ServiceFee;
+                        installAccountEntity.ReceivableAmount = item.InstallFee;
+                        installAccountEntity.MarketFee = item.MarketFee;
+                        installAccountEntity.NotReceivedAmount = item.InstallFee;
+                        installAccountEntity.DataSource = DataSourceType.PC;//数据来源：PC端
+
+                        installAccountEntityList.Add(installAccountEntity);
                     }
+                    _context.InstallAccount.AddRange(installAccountEntityList);
 
-                    if (!item.ServiceFeeUnit.IsNotBlank())
-                    {
-                        item.ServiceFeeUnit = "年";
-                    }
-
-                    if (!item.PaymentMode.IsNotBlank())
-                    {
-                        item.PaymentMode = "年付";
-                    }
-
-                    item.Updater = "超级管理员";
-                    item.UpdateTime = DateTime.Now;
-                    item.IsOnAccount = true;
-
-                    InstallAccountEntity installAccountEntity = new();
-
-                    installAccountEntity.Init();
-                    installAccountEntity.Creator = "超级管理员";
-                    installAccountEntity.BasicInformationId = item.Id;
-                    installAccountEntity.CostomerUnit = item.CostomerUnit;
-                    installAccountEntity.MotorCade = item.MotorCade;
-                    installAccountEntity.CarNum = item.CarNum;
-                    installAccountEntity.CarNum_query = item.CarNum == null ? "" : Regex.Replace(item.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
-                    installAccountEntity.SelfMadeNumber = item.SelfMadeNumber;
-                    installAccountEntity.TerminalID = item.TerminalID;
-                    installAccountEntity.EquipmentName = item.EquipmentName;
-                    installAccountEntity.DepartmentId = item.DepartmentId;
-                    installAccountEntity.DepartmentName = item.DepartmentName;
-                    installAccountEntity.BusinessId = item.BusinessId;
-                    installAccountEntity.Business = item.Business;
-                    installAccountEntity.EntryBusinessId = item.EntryBusinessId;
-                    installAccountEntity.EntryBusiness = item.EntryBusiness;
-                    installAccountEntity.FirstSignerId = item.FirstSignerId;
-                    installAccountEntity.FirstSigner = item.FirstSigner;
-                    installAccountEntity.FirstSigningTime = item.FirstSigningTime;
-                    installAccountEntity.InstallDate = item.InstallDate;
-                    installAccountEntity.PaymentMode = item.PaymentMode;
-                    installAccountEntity.InstallFee = item.InstallFee;
-                    installAccountEntity.ServiceFee = item.ServiceFee;
-                    installAccountEntity.ReceivableAmount = item.InstallFee;
-                    installAccountEntity.MarketFee = item.MarketFee;
-                    installAccountEntity.NotReceivedAmount = item.InstallFee;
-                    installAccountEntity.DataSource = DataSourceType.PC;//数据来源：PC端
-
-                    installAccountEntityList.Add(installAccountEntity);
+                    transaction.Commit();
                 }
-                _context.InstallAccount.AddRange(installAccountEntityList);
-
-                transaction.Commit();
+                catch (Exception e)
+                {
+                    log.Info("异常:" + e.Message);
+                }
             }
 
             return await _context.SaveChangesAsync() > 0;
