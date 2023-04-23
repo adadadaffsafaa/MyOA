@@ -2338,6 +2338,16 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                         }
                     }
 
+                    if (!item.ServiceFeeUnit.ToString().IsNotBlank())
+                    {
+                        item.ServiceFeeUnit = "年";
+                    }
+
+                    if (!item.PaymentMode.ToString().IsNotBlank())
+                    {
+                        item.PaymentMode = "年付";
+                    }
+
                     item.Updater = "超级管理员";
                     item.UpdateTime = DateTime.Now;
                     item.IsOnAccount = true;
