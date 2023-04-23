@@ -54,7 +54,7 @@ namespace JC.Core.Services.AppServices.Customer
             if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
             {
                 //查询基础资料数据
-                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "行业车"  && item.UseState == "在网");
+                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "行业车" );
 
                 //查询客户档案数据
                 queryCustomerArchives = _context.CustomerArchives.Where(item => !item.IsDeleted);
@@ -64,7 +64,7 @@ namespace JC.Core.Services.AppServices.Customer
             else
             {
                 //查询基础资料数据
-                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.UseState == "在网" && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.CarType == "行业车" );
+                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.CarType == "行业车" );
                 //查询客户档案数据
                 queryCustomerArchives = _context.CustomerArchives.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && !item.IsDeleted);
             }
@@ -187,14 +187,14 @@ namespace JC.Core.Services.AppServices.Customer
             if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
             {
                 //查询基础资料数据
-                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆" && item.UseState == "在网");
+                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆");
 
             }
             //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
             else
             {
                 //查询基础资料数据
-                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.UseState == "在网" && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.CarType == "个人车辆");
+                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.CarType == "个人车辆");
             }
             //对基础资料数据进行过滤
             if (filters.CustomerUnit.IsNotBlank())
@@ -312,7 +312,7 @@ namespace JC.Core.Services.AppServices.Customer
                 filters.CarType = "行业车";
             }
 
-            var query = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(filters.CostomerUnit) &&  x.UseState == "在网" && x.CarType == filters.CarType && !x.IsDeleted);
+            var query = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(filters.CostomerUnit) && x.CarType == filters.CarType && !x.IsDeleted);
 
             if (filters.CarNum.IsNotBlank())
             {
@@ -377,7 +377,7 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 filters.CarType = "行业车";
             }
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CarType == filters.CarType);
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == filters.CarType);
 
             //查询行业客户信息首页传过来的Id的客户名称
             var CostomerUnit = queryBasicInformation.Where(x => x.Id == filters.Id).Select(x=>x.CostomerUnit).FirstOrDefault();
@@ -421,7 +421,7 @@ namespace JC.Core.Services.AppServices.Customer
                 filters.BasicInformationIdArray = queryIndustryCustomerMessageList.Select(x => x.BasicinformationId).ToArray();
             }
 
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CostomerUnit.Equals(filters.CostomerUnit));
+            var queryBasicInformation = _context.BasicInformation.Where(x =>!x.IsDeleted && x.CostomerUnit.Equals(filters.CostomerUnit));
 
             if (null != filters.BasicInformationIdArray && !filters.BasicInformationIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
@@ -460,7 +460,7 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 carType = "行业车";
             }
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CarType == carType && x.CostomerUnit == costomerUnit);
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == carType && x.CostomerUnit == costomerUnit);
 
             //判断当前客户下的车辆是安装费还是服务费
             if (feeType == "安装费")
@@ -505,7 +505,7 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 carType = "行业车";
             }
-            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState == "在网" &&  x.CostomerUnit.Equals(costomerUnit) && ids.Contains(x.Id) && x.CarType == carType);
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted &&  x.CostomerUnit.Equals(costomerUnit) && ids.Contains(x.Id) && x.CarType == carType);
 
             //所选车辆的车牌号字符串
             var CarNum = "";
@@ -548,7 +548,7 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 filters.CarType = "行业车";
             }
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && x.CostomerUnit == filters.CostomerUnit && !x.IsDeleted && x.CarType == filters.CarType);
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit == filters.CostomerUnit && !x.IsDeleted && x.CarType == filters.CarType);
 
             //判断当前客户下的车辆是安装费还是服务费
             if (filters.FeeType == "安装费")
@@ -742,7 +742,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public IndustryCustomerMessageEditDto FindEditCar(IndustryCustomerMessageEditFilters filters)
         {
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && x.CostomerUnit == filters.CostomerUnit && !x.IsDeleted);
+            var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit == filters.CostomerUnit && !x.IsDeleted);
             if (filters.SelectedIdArray != null)
             {
                 queryBasicInformation = queryBasicInformation.Where(x => filters.SelectedIdArray.Contains(x.Id));
@@ -796,7 +796,7 @@ namespace JC.Core.Services.AppServices.Customer
             List<IndustryCustomerMessageEntity> industryCustomerMessageList = new();
             var carType =await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == filters.IndustryCustomerAccountId).Select(x => x.CarType).FirstOrDefaultAsync();
             
-            var queryBasicInformation = _context.BasicInformation.Where(x => x.UseState == "在网" && !x.IsDeleted && x.CarType == carType && x.CostomerUnit == filters.CostomerUnit);
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == carType && x.CostomerUnit == filters.CostomerUnit);
             if (null != filters.BasicInformationIdArray && !filters.BasicInformationIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 queryBasicInformation = queryBasicInformation.Where(x => filters.BasicInformationIdArray.Contains(x.Id));
