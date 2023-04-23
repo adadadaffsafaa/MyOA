@@ -1167,7 +1167,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 BelongingBusiness = belongingBusiness,
                 DataSource = DataSourceType.DingTalk,
 
-        };
+            };
             installAccountEntity.Init();
 
             return installAccountEntity;
@@ -1196,54 +1196,32 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <returns></returns>
         public async Task<List<MaintainDataDto>> GetCarNumList(string carNumStr, string customerUnit)
         {
-            List<string> motorCadeInfoIdList = new();
-            List<string> xJUserIdList = new();
             List<MaintainDataDto> maintainDataDtoList = new();
 
-            var carAbnormalList = await _context.CarAbnormal.Where(x => !x.IsDeleted).Select(x => new { x.CarNum, x.MotorCadeInfoId }).ToListAsync();
+            var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted).Select(x => new { x.CarNum, x.CostomerUnit }).ToListAsync();
 
             if (carNumStr.IsNotBlank())
             {
-                carAbnormalList = carAbnormalList.Where(x => x.CarNum.Contains(carNumStr)).ToList();
+                basicInformationList = basicInformationList.Where(x => x.CarNum.Contains(carNumStr)).ToList();
+            }
+            if (customerUnit.IsNotBlank()) //用于前端选择客户后，筛选出该客户名称下的车牌
+            {
+                basicInformationList = basicInformationList.Where(x => x.CostomerUnit == customerUnit).ToList();
             }
 
-            foreach (var item in carAbnormalList)
+            foreach(var item in basicInformationList)
             {
-                motorCadeInfoIdList.Add(item.MotorCadeInfoId);
-            }
-
-            var motorCadeInfoList = await _context.MotorCadeInfo.Where(x => !x.IsDeleted && motorCadeInfoIdList.Contains(x.Id)).Select(x => new { x.Id, x.XJUserId }).ToListAsync();
-
-            foreach (var item in motorCadeInfoList)
-            {
-                xJUserIdList.Add(item.XJUserId);
-            }
-
-            var xJUserList = await _context.XJUser.Where(x => !x.IsDeleted && xJUserIdList.Contains(x.Id)).Select(x => new { x.Id, x.CostomerName }).ToListAsync();
-
-            foreach (var item in carAbnormalList)
-            {
-                var motorCadeInfo = motorCadeInfoList.Where(x => x.Id == item.MotorCadeInfoId).FirstOrDefault();
-                var xJUser = xJUserList.Where(x => x.Id == motorCadeInfo.XJUserId).FirstOrDefault();
                 MaintainDataDto maintainDataDto = new();
                 maintainDataDto.CarNum = item.CarNum;
-                if (xJUser != null)
-                {
-                    maintainDataDto.CostomerName = xJUser.CostomerName;
-                }
-                if (customerUnit.IsNotBlank()) //用于前端选择客户后，筛选出该客户名称下的车牌
-                {
-                    if (maintainDataDto.CostomerName == customerUnit)
-                    {
-                        maintainDataDtoList.Add(maintainDataDto);
-                    }
-                }
-                else //前端没有选择客户时，查出所有车牌
-                {
-                    maintainDataDtoList.Add(maintainDataDto);
+                maintainDataDto.CostomerName = item.CostomerUnit;
+
+                maintainDataDtoList.Add(maintainDataDto);
+
+                if(maintainDataDtoList.Count > 15) {
+                    break;
                 }
             }
-
+           
             return maintainDataDtoList;
 
         }
@@ -2328,29 +2306,78 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <returns></returns>
         public async Task<bool> RepairBasicInformation()
         {
-            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextTimePayDate == null).ToListAsync();
-            var queryServiceFeeRecordsList = await _context.ServiceFeeRecords.Where(x => !x.IsDeleted).ToListAsync();
-            var queryServiceFeeRecords = queryServiceFeeRecordsList.OrderByDescending(x => x.NextTimePayDate).GroupBy(x => x.BasicInformationId).Select(x => x.First());
-            
-            var queryList = (from b in queryBasicInformationList
-                            join s in queryServiceFeeRecords on b.Id equals s.BasicInformationId
-                            select new
-                            {
-                                s.BasicInformationId,
-                                s.NextTimePayDate,
-                            }).ToList();
-
-            List<BasicInformationEntity> basicInformationEntityList = new();
-            foreach (var item in queryList)
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                var basicInformationEntity = queryBasicInformationList.Where(x => x.Id == item.BasicInformationId).FirstOrDefault();
-                basicInformationEntity.NextTimePayDate = item.NextTimePayDate;
-                basicInformationEntity.Updater = "超级管理员";
-                basicInformationEntity.UpdateTime = DateTime.Now;
-                basicInformationEntityList.Add(basicInformationEntity);
-            }
+                var queryRepairBasicInformationList = await _context.RepairBasicInformation.ToListAsync();
+                var queryRepairBasicInformationAmountList = await _context.RepairBasicInformationAmount.ToListAsync();
 
-            _context.BasicInformation.UpdateRange(basicInformationEntityList);
+                var queryCarNumArray = queryRepairBasicInformationList.Select(x => x.CarNum).ToArray();
+                var queryTerminalIDArray = queryRepairBasicInformationList.Select(x => x.TerminalID).ToArray();
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && queryCarNumArray.Contains(x.CarNum) && queryTerminalIDArray.Contains(x.TerminalID) && x.IsOnAccount == false).ToListAsync();
+
+                List<InstallAccountEntity> installAccountEntityList = new();
+                foreach (var item in queryBasicInformationList)
+                {
+                    if (!item.NextTimePayDate.ToString().IsNotBlank())
+                    {
+                        item.NextTimePayDate = item.InstallDate;
+                    }
+
+                    if (!item.InstallFee.ToString().IsNotBlank() || item.InstallFee == 0)
+                    {
+                        if (!item.ServiceFee.ToString().IsNotBlank() || item.InstallFee == 0)
+                        {
+                            var money = queryRepairBasicInformationAmountList.Where(x => x.EquipmentName == item.EquipmentName).Select(x => x.Amount).FirstOrDefault();
+                            item.InstallFee = money;
+                            item.ServiceFee = money;
+                        }
+                        else
+                        {
+                            item.InstallFee = item.ServiceFee;
+                        }
+                    }
+
+                    item.Updater = "超级管理员";
+                    item.UpdateTime = DateTime.Now;
+                    item.IsOnAccount = true;
+
+                    InstallAccountEntity installAccountEntity = new();
+
+                    installAccountEntity.Init();
+                    installAccountEntity.Creator = "超级管理员";
+                    installAccountEntity.BasicInformationId = item.Id;
+                    installAccountEntity.CostomerUnit = item.CostomerUnit;
+                    installAccountEntity.MotorCade = item.MotorCade;
+                    installAccountEntity.CarNum = item.CarNum;
+                    installAccountEntity.CarNum_query = item.CarNum == null ? "" : Regex.Replace(item.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
+                    installAccountEntity.SelfMadeNumber = item.SelfMadeNumber;
+                    installAccountEntity.TerminalID = item.TerminalID;
+                    installAccountEntity.EquipmentName = item.EquipmentName;
+                    installAccountEntity.DepartmentId = item.DepartmentId;
+                    installAccountEntity.DepartmentName = item.DepartmentName;
+                    installAccountEntity.BusinessId = item.BusinessId;
+                    installAccountEntity.Business = item.Business;
+                    installAccountEntity.EntryBusinessId = item.EntryBusinessId;
+                    installAccountEntity.EntryBusiness = item.EntryBusiness;
+                    installAccountEntity.FirstSignerId = item.FirstSignerId;
+                    installAccountEntity.FirstSigner = item.FirstSigner;
+                    installAccountEntity.FirstSigningTime = item.FirstSigningTime;
+                    installAccountEntity.InstallDate = item.InstallDate;
+                    installAccountEntity.PaymentMode = item.PaymentMode;
+                    installAccountEntity.InstallFee = item.InstallFee;
+                    installAccountEntity.ServiceFee = item.ServiceFee;
+                    installAccountEntity.ReceivableAmount = item.InstallFee;
+                    installAccountEntity.MarketFee = item.MarketFee;
+                    installAccountEntity.NotReceivedAmount = item.InstallFee;
+                    installAccountEntity.DataSource = DataSourceType.PC;//数据来源：PC端
+
+                    installAccountEntityList.Add(installAccountEntity);
+                }
+                _context.InstallAccount.AddRange(installAccountEntityList);
+
+                transaction.Commit();
+            }
 
             return await _context.SaveChangesAsync() > 0;
         }

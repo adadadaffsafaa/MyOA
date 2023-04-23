@@ -706,6 +706,16 @@ namespace JC.Core.Data
         /// 实体类--客户联系表 
         /// </summary>
         public DbSet<CustomerContactEntity> CustomerContact { get; set; }
+
+        /// <summary>
+        /// 实体类--修复基础资料表 
+        /// </summary>
+        public DbSet<RepairBasicInformationEntity> RepairBasicInformation { get; set; }
+
+        /// <summary>
+        /// 实体类--修复基础资料金额表  
+        /// </summary>
+        public DbSet<RepairBasicInformationAmountEntity> RepairBasicInformationAmount { get; set; }
         #endregion
     }
 }
