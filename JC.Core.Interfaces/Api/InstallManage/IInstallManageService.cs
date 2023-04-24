@@ -125,6 +125,41 @@ namespace JC.Core.Interfaces.Api.InstallManage
         Task<PagedResult<AppInstallManageDto>> GetMaintenanceList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, string searchValue, string maintenanceTimeScope, int pageIndex, int pageSize);
 
         /// <summary>
+        /// 获取未完成常规任务数量
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="startDateStr">开始时间字符串</param>
+        /// <param name="endDateStr">结束时间字符串</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<int> GetNotRoutineTaskCount(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 获取已完成常规任务数量
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="startDateStr">开始时间字符串</param>
+        /// <param name="endDateStr">结束时间字符串</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<int> GetFinishRoutineTaskCount(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 获取常规任务列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员集合</param>
+        /// <param name="routineTimeScope">常规任务状态</param>
+        /// <param name="startDateStr">开始时间</param>
+        /// <param name="endDateStr">结束时间</param>
+        /// <param name="searchValue">前端搜索值</param>
+        /// <param name="pageIndex">当前页码</param>
+        /// <param name="pageSize">每页显示的数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<AppInstallManageDto>> GetRoutineList(string[] belongingBusinessIdArray, string routineTimeScope, string searchValue, string startDateStr, string endDateStr, int pageIndex, int pageSize);
+
+        /// <summary>
         /// 获取小组各业务员的安装车辆数列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
@@ -213,11 +248,18 @@ namespace JC.Core.Interfaces.Api.InstallManage
         Task<AppInstallManageDto> GetInstallCarDetails(string id, string carNumStr);
 
         /// <summary>
-        /// 查询安装车辆详情
+        /// 查询维护单详情
         /// </summary>
         /// <param name="id">维护Id</param>
         /// <returns></returns>
         Task<AppInstallManageDto> GetMaintenanceFromDetails(string id);
+
+        /// <summary>
+        /// 查询常规单详情
+        /// </summary>
+        /// <param name="id">维护Id</param>
+        /// <returns></returns>
+        Task<AppInstallManageDto> GetRoutineFromDetails(string id);
 
         /// <summary>
         /// 更新维护单
@@ -247,6 +289,14 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <param name="apiInstallFormFilters">API参数集</param>
         /// <returns></returns>
         Task<bool> EditInstallForm(ApiInstallFormFilters apiInstallFormFilters);
+
+        /// <summary>
+        /// 编辑常规单
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        Task<bool> EditRoutineTask(ApiInstallFormFilters apiInstallFormFilters);
+
 
         /// <summary>
         /// 修复基础资料

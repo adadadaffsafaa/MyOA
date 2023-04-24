@@ -619,6 +619,186 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
+        /// 获取未完成常规任务数量
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">业务员小组id</param>
+        /// <param name="startDateStr">开始时间</param>
+        /// <param name="endDateStr">结束时间</param>
+        /// <param name="pageIndex">当前页码</param>
+        /// <param name="pageSize">每页显示的数据量</param>
+        /// <returns></returns>
+        public async Task<int> GetNotRoutineTaskCount(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex, int pageSize)
+        {
+            var query =  await NotRoutineTaskListAsync(belongingBusinessIdArray,"", startDateStr, endDateStr, pageIndex, pageSize);
+
+            return query.records > 0 ? query.records : 0;
+        }
+
+        /// <summary>
+        /// 获取未完成的常规任务列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">业务员小组id</param>
+        /// <param name="searchValue">前端搜索值</param>
+        /// <param name="pageIndex">当前页码</param>
+        /// <param name="pageSize">每页显示的数据量</param>
+        /// <returns></returns>
+        private async Task<PagedResult<AppInstallManageDto>> NotRoutineTaskListAsync(string[] belongingBusinessIdArray, string searchValue, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
+        {
+            List<RoutineTaskEntity> queryRoutineTaskList = new();
+
+
+            if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                queryRoutineTaskList = await _context.RoutineTask.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BusinessId) && x.CustomerHandleState != "已处理").ToListAsync();
+
+                if (startDateStr != "" && endDateStr != "")
+                {
+                    var startDate = DateTime.Parse(startDateStr);
+                    var endDate = DateTime.Parse(endDateStr);
+                    queryRoutineTaskList = queryRoutineTaskList.Where(x => x.Ordertime >= startDate && x.Ordertime <= endDate).ToList();
+                }
+                else
+                {
+                    DateTime dt = DateTime.Parse(DateTime.Now.ToShortDateString().ToString()); //当前时间  
+                    DateTime startDate = dt.AddDays(1 - dt.Day); //本月月初
+                    DateTime endDate = startDate.AddMonths(1).AddDays(-1); //本月月末
+
+                    queryRoutineTaskList = queryRoutineTaskList.Where(x => x.Ordertime >= startDate && x.Ordertime <= endDate).ToList();
+                }
+            }
+
+
+            if (!string.IsNullOrEmpty(searchValue))
+            {
+                queryRoutineTaskList = queryRoutineTaskList.Where(x => x.CostomerUnit.Contains(searchValue) || x.Bussiness.Contains(searchValue)).ToList();
+            }
+
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+            var appMaintainDataApiEntitySelect = queryRoutineTaskList.Select(item => new AppInstallManageDto
+            {
+                 Id = item.Id,
+                 Ordertimestring = item.Ordertime.ToString("yyyy-MM-dd"),
+                 Bussiness = item.Bussiness,//业务负责人
+                 TaskType = item.TaskType,
+                 CostomerUnit = item.CostomerUnit,
+                 CostomerName = item.CostomerName,
+                 CustomerHandleState = item.CustomerHandleState
+             }).Skip(skip).Take(pageSize);
+
+            return new PagedResult<AppInstallManageDto>
+            {
+                rows = appMaintainDataApiEntitySelect.ToList(),
+                records = queryRoutineTaskList.Count,
+                page = pageIndex,
+                pagesize = pageSize,
+            };
+        }
+
+        /// <summary>
+        /// 获取已完成常规任务数量
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">业务员小组id</param>
+        /// <param name="startDateStr">开始时间</param>
+        /// <param name="endDateStr">结束时间</param>
+        /// <param name="pageIndex">当前页码</param>
+        /// <param name="pageSize">每页显示的数据量</param>
+        /// <returns></returns>
+        public async Task<int> GetFinishRoutineTaskCount(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex, int pageSize)
+        {
+            var query = await FinishRoutineTaskListAsync(belongingBusinessIdArray, "", startDateStr, endDateStr, pageIndex, pageSize);
+
+            return query.records > 0 ? query.records : 0;
+        }
+
+        /// <summary>
+        /// 获取已完成的常规任务列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">业务员小组id</param>
+        /// <param name="searchValue">前端搜索值</param>
+        /// <param name="pageIndex">当前页码</param>
+        /// <param name="pageSize">每页显示的数据量</param>
+        /// <returns></returns>
+        private async Task<PagedResult<AppInstallManageDto>> FinishRoutineTaskListAsync(string[] belongingBusinessIdArray, string searchValue, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
+        {
+            List<RoutineTaskEntity> queryRoutineTaskList = new();
+
+
+            if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                queryRoutineTaskList = await _context.RoutineTask.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BusinessId) && x.CustomerHandleState == "已处理").ToListAsync();
+
+                if (startDateStr != "" && endDateStr != "")
+                {
+                    var startDate = DateTime.Parse(startDateStr);
+                    var endDate = DateTime.Parse(endDateStr).AddDays(1);
+                    queryRoutineTaskList = queryRoutineTaskList.Where(x => x.Ordertime >= startDate && x.Ordertime < endDate).ToList();
+                }
+                else
+                {
+                    DateTime dt = DateTime.Parse(DateTime.Now.ToShortDateString().ToString()); //当前时间  
+                    DateTime startDate = dt.AddDays(1- dt.Day); //本月月初
+                    DateTime endDate = startDate.AddMonths(1); //本月月末
+                    queryRoutineTaskList = queryRoutineTaskList.Where(x => x.Ordertime >= startDate && x.Ordertime < endDate).ToList();
+                }
+            }
+
+
+            if (!string.IsNullOrEmpty(searchValue))
+            {
+                queryRoutineTaskList = queryRoutineTaskList.Where(x => x.CostomerUnit.Contains(searchValue) || x.Bussiness.Contains(searchValue)).ToList();
+            }
+
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+            var appMaintainDataApiEntitySelect = queryRoutineTaskList.Select(item => new AppInstallManageDto
+            {
+                Id =item.Id,
+                Ordertimestring = item.Ordertime.ToString("yyyy-MM-dd"),
+                Bussiness = item.Bussiness,//业务负责人
+                TaskType = item.TaskType,
+                CostomerUnit = item.CostomerUnit,
+                CostomerName = item.CostomerName,
+                CustomerHandleState = item.CustomerHandleState
+            }).Skip(skip).Take(pageSize);
+
+            return new PagedResult<AppInstallManageDto>
+            {
+                rows = appMaintainDataApiEntitySelect.ToList(),
+                records = queryRoutineTaskList.Count,
+                page = pageIndex,
+                pagesize = pageSize,
+            };
+        }
+
+        /// <summary>
+        /// 获取常规任务列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员集合</param>
+        /// <param name="routineTimeScope">常规任务状态</param>
+        /// <param name="startDateStr">开始时间</param>
+        /// <param name="endDateStr">结束时间</param>
+        /// <param name="searchValue">前端搜索值</param>
+        /// <param name="pageIndex">当前页码</param>
+        /// <param name="pageSize">每页显示的数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<AppInstallManageDto>> GetRoutineList(string[] belongingBusinessIdArray, string routineTimeScope, string searchValue, string startDateStr, string endDateStr, int pageIndex, int pageSize)
+        {
+            PagedResult<AppInstallManageDto> appInstallManageDtoList = new();
+
+            if (routineTimeScope == "未完成")
+            {
+                appInstallManageDtoList = await NotRoutineTaskListAsync(belongingBusinessIdArray, searchValue, startDateStr, endDateStr, pageIndex, pageSize);
+
+            }
+            else if (routineTimeScope == "已完成")
+            {
+                appInstallManageDtoList = await FinishRoutineTaskListAsync(belongingBusinessIdArray, searchValue, startDateStr, endDateStr, pageIndex, pageSize);
+            }
+            return appInstallManageDtoList;
+        }
+
+        /// <summary>
         /// 获取当前小组各业务员安装车辆数列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员小组id</param>
@@ -1807,6 +1987,37 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
+        /// 查询常规单详情
+        /// </summary>
+        /// <param name="id">维护id</param>
+        /// <returns></returns>
+        public async Task<AppInstallManageDto> GetRoutineFromDetails(string id)
+        {
+            AppInstallManageDto appInstallManageDto = new();
+
+            if (!string.IsNullOrEmpty(id))
+            {
+                var queryRoutineTask = await _context.RoutineTask.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
+                if (queryRoutineTask != null)
+                {
+                    appInstallManageDto.OaOperator = queryRoutineTask.OaOperator;
+                    appInstallManageDto.Ordertimestring = queryRoutineTask.Ordertime.ToString("yyyy-MM-dd");
+                    appInstallManageDto.TaskType = queryRoutineTask.TaskType;
+                    appInstallManageDto.Bussiness = queryRoutineTask.Bussiness;
+                    appInstallManageDto.CostomerUnit = queryRoutineTask.CostomerUnit;
+                    appInstallManageDto.CostomerName = queryRoutineTask.CostomerName;
+                    appInstallManageDto.CostomerType = queryRoutineTask.CostomerType;
+                    appInstallManageDto.ContactTel = queryRoutineTask.ContactTel;
+                    appInstallManageDto.TaskDescribe = queryRoutineTask.TaskDescribe;
+                    appInstallManageDto.CustomerHandleState = queryRoutineTask.CustomerHandleState;
+                    appInstallManageDto.CostomerFollowSituation = queryRoutineTask.CostomerFollowSituation;
+                }
+            }
+
+            return appInstallManageDto;
+        }
+
+        /// <summary>
         /// 更新维护单
         /// </summary>
         /// <param name="apiInstallFormFilters">API参数集</param>
@@ -2298,6 +2509,34 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             installAccount.NotReceivedAmount = basicInformation.InstallFee;
 
             return installAccount;
+        }
+
+        /// <summary>
+        /// 编辑常规单
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        public async Task<bool> EditRoutineTask(ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var queryRoutineTask = await _context.RoutineTask.Where(x => !x.IsDeleted && x.Id == apiInstallFormFilters.Id).FirstOrDefaultAsync();
+
+            if (queryRoutineTask != null)
+            {
+                var queryUsers = await _context.Users.Where(x => !x.IsDeleted && x.Id == apiInstallFormFilters.UserId).FirstOrDefaultAsync();
+                if (queryUsers != null)
+                {
+                    queryRoutineTask.Updater = queryUsers.RealName;
+                }
+                queryRoutineTask.UpdateTime = DateTime.Now;
+                queryRoutineTask.TaskType = apiInstallFormFilters.TaskType;
+                queryRoutineTask.CostomerUnit = apiInstallFormFilters.CustomerUnit;
+                queryRoutineTask.CostomerName = apiInstallFormFilters.CostomerName;
+                queryRoutineTask.ContactTel = apiInstallFormFilters.ContactTel;
+                queryRoutineTask.CostomerType = apiInstallFormFilters.CostomerType;
+                queryRoutineTask.TaskDescribe = apiInstallFormFilters.TaskDescribe;
+            }
+
+            return await _context.SaveChangesAsync() > 0;
         }
 
         /// <summary>

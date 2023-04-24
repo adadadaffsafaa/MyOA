@@ -154,7 +154,44 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
             return Json(count);
         }
 
+        /// <summary>
+        /// 获取未完成的常规任务数量
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetNotRoutineTaskCount([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.GetNotRoutineTaskCount(apiInstallFormFilters.BelongingBusinessIdArray, apiInstallFormFilters.StartDateStr, apiInstallFormFilters.EndDateStr, apiInstallFormFilters.page, apiInstallFormFilters.rows);
 
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 获取已完成的常规任务数量
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetFinishRoutineTaskCount([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.GetFinishRoutineTaskCount(apiInstallFormFilters.BelongingBusinessIdArray, apiInstallFormFilters.StartDateStr, apiInstallFormFilters.EndDateStr, apiInstallFormFilters.page, apiInstallFormFilters.rows);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 获取常规任务列表
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetRoutineList([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.GetRoutineList(apiInstallFormFilters.BelongingBusinessIdArray,apiInstallFormFilters.RoutineTimeScope,apiInstallFormFilters.SearchValue, apiInstallFormFilters.StartDateStr, apiInstallFormFilters.EndDateStr, apiInstallFormFilters.page, apiInstallFormFilters.rows);
+
+            return Json(count);
+        }
 
         /// <summary>
         /// 获取小组各业务员的安装车辆数列表
@@ -382,6 +419,32 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         public async Task<IActionResult> EditInstallForm([FromBody] ApiInstallFormFilters apiInstallFormFilters)
         {
             var count = await _installManageService.EditInstallForm(apiInstallFormFilters);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 查询常规单详情
+        /// </summary>
+        /// <param name="apiInstallFormFilters">APi参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetRoutineFromDetails([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.GetRoutineFromDetails(apiInstallFormFilters.Id);
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 编辑常规单数据
+        /// </summary>
+        /// <param name="apiInstallFormFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> EditRoutineTask([FromBody] ApiInstallFormFilters apiInstallFormFilters)
+        {
+            var count = await _installManageService.EditRoutineTask(apiInstallFormFilters);
 
             return Json(count);
         }

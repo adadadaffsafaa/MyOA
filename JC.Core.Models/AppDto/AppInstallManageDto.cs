@@ -255,6 +255,36 @@ namespace JC.Core.Models.AppDto
         public string Ordertimestring { get; set; }
 
         /// <summary>
+        /// 任务类型（报表、销售、报停、退网）
+        /// </summary>
+        [Display(Name = "任务类型")]
+        public string TaskType { get; set; }
+
+        /// <summary>
+        /// 客户单位
+        /// </summary>
+        [Display(Name = "客户单位")]
+        public string CostomerUnit { get; set; }
+
+        /// <summary>
+        /// 任务描述
+        /// </summary>
+        [Display(Name = "任务描述")]
+        public string TaskDescribe { get; set; }
+
+        /// <summary>
+        /// 客服处理状态（已处理、跟进）
+        /// </summary>
+        [Display(Name = "客服处理状态")]
+        public string CustomerHandleState { get; set; }
+
+        /// <summary>
+        /// 客服跟进情况（内容+操作人+操作时间）
+        /// </summary>
+        [Display(Name = "客服跟进情况")]
+        public string CostomerFollowSituation { get; set; }
+
+        /// <summary>
         /// 车类型【行业车或是个人车辆】
         /// </summary>
         [Display(Name = "车类型")]

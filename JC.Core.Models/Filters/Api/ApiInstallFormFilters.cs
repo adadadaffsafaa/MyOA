@@ -335,6 +335,11 @@ namespace JC.Core.Models.Filters.Api
         public string MaintenanceTimeScope { get; set; }
 
         /// <summary>
+        /// 常规任务状态
+        /// </summary>
+        public string RoutineTimeScope { get; set; }
+
+        /// <summary>
         /// 任务类型
         /// </summary>
         public string TaskType { get; set; }
