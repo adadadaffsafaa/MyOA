@@ -319,6 +319,10 @@ namespace JC.Core.Services.AppServices
                 var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => x.Id == dto.Id);
                 if (basicInformation != null)
                 {
+                    if(basicInformation.UseState != dto.UseState)
+                    {
+                        basicInformation.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原使用状态：" + basicInformation.UseState + "|新使用状态：" + dto.UseState + "】" + "\n" + basicInformation.ModifiedContents;
+                    }
                     basicInformation.ContactMode = dto.ContactMode;
                     basicInformation.NextFollowTime = dto.NextFollowTime;
                     basicInformation.LicenseExpirationTime = dto.LicenseExpirationTime;
@@ -375,6 +379,10 @@ namespace JC.Core.Services.AppServices
                 {
                     foreach (var item in queryBasicInformationList)
                     {
+                        if (item.UseState != dto.UseState)
+                        {
+                            item.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原使用状态：" + item.UseState + "|新使用状态：" + dto.UseState + "】" + "\n" + item.ModifiedContents;
+                        }
                         item.NextFollowTime = dto.NextFollowTime;
                         item.UseState = dto.UseState;
                         item.Updater = dto.Updater;
