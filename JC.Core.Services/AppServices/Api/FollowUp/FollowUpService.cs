@@ -1125,7 +1125,10 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 customerFollowRecordEntity.CustomerName = apiFilters.CustomerUnit;
                 customerFollowRecordEntity.FollowUpType = apiFilters.FollowUpType;
                 customerFollowRecordEntity.LastFollowUpDate = Convert.ToDateTime(apiFilters.LastFollowUpDate);
-                customerFollowRecordEntity.NextFollowUpDate = Convert.ToDateTime(apiFilters.NextFollowUpDate);
+                if (!string.IsNullOrEmpty(apiFilters.NextFollowUpDate))
+                {
+                    customerFollowRecordEntity.NextFollowUpDate = Convert.ToDateTime(apiFilters.NextFollowUpDate);
+                }
                 customerFollowRecordEntity.Address = apiFilters.Address;
                 customerFollowRecordEntity.FollowUpDescription = apiFilters.FollowUpDescription;
                 //数据来源：钉钉微应用
