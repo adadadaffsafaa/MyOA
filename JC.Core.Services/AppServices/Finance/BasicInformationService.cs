@@ -229,6 +229,7 @@ namespace JC.Core.Services.AppServices
         {
             var entity = await _context.BasicInformation.FirstOrDefaultAsync(u => u.Id == id);
             var dto = _mapper.Map<BasicInformationEntity, BasicInformationDto>(entity);
+
             return dto;
         }
 
@@ -426,7 +427,7 @@ namespace JC.Core.Services.AppServices
             BasicInformationUpdateDto dto = new BasicInformationUpdateDto
             {
                 Ids = String.Join(",", ids),
-                Remarks = "此次批量操作" + ids.Count() + "辆车;" + " 【" + carNums + "】"
+                Remarks = "此次批量操作" + ids.Count() + "辆车;" + " 【" + carNums + "】",
             };
             return dto;
         }

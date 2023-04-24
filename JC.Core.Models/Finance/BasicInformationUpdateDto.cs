@@ -298,6 +298,12 @@ namespace JC.Core.Models
         public Boolean IsOnAccount { get; set; }
 
         /// <summary>
+        /// 是否平台岗账号
+        /// </summary>
+        [Display(Name = "是否平台岗账号")]
+        public Boolean IsPlatFormHillock { get; set; }
+
+        /// <summary>
         /// 是否已阅读
         /// </summary>
         [Display(Name = "是否已阅读")]
@@ -419,6 +425,7 @@ namespace JC.Core.Models
         public string ChargeDescription { get; set; }
 
         public string ChargeDescriptionText { get; set; }
+
 
     }
 }

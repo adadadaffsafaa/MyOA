@@ -20,6 +20,7 @@ using Microsoft.AspNetCore.Http;
 using JC.Core.Interfaces.FinanceOtherTask;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
 
 namespace JC.Core.Web.Finance.Controllers
 {
@@ -156,7 +157,18 @@ namespace JC.Core.Web.Finance.Controllers
         [IgnoreRightFilter]
         public IActionResult AddEdit()
         {
-            return View(new BasicInformationUpdateDto());
+            BasicInformationUpdateDto basicInformationUpdateDto = new();
+            //判断当前岗位是否是平台岗位
+            basicInformationUpdateDto.IsPlatFormHillock = false;
+            string userId = User.Identity.GetLoginUserId();
+            var queryRoles =  _context.Roles.Where(x => !x.IsDeleted && x.Name == "平台岗专员").Select(x => x.Id).FirstOrDefault();
+            var queryUserRolesArray =  _context.UserRoles.Where(x => !x.IsDeleted && x.UserId == userId).Select(x => x.RoleId).ToArray();
+            if (queryUserRolesArray.Contains(queryRoles))
+            {
+                basicInformationUpdateDto.IsPlatFormHillock = true;
+            }
+
+            return View(basicInformationUpdateDto);
         }
 
         /// <summary>
@@ -214,6 +226,16 @@ namespace JC.Core.Web.Finance.Controllers
         [Description("基础资料控制器-编辑")]
         public async Task<IActionResult> Edit(string id)
         {
+            //判断当前岗位是否是平台岗位
+            bool isPlatFormHillock = false;
+            string userId = User.Identity.GetLoginUserId();
+            var queryRoles =await _context.Roles.Where(x => !x.IsDeleted && x.Name == "平台岗专员").Select(x => x.Id).FirstOrDefaultAsync();
+            var queryUserRolesArray = await _context.UserRoles.Where(x => !x.IsDeleted && x.UserId == userId).Select(x=>x.RoleId).ToArrayAsync();
+            if (queryUserRolesArray.Contains(queryRoles))
+            {
+                isPlatFormHillock = true;
+            }
+
             var dto = await _basicinformationService.FindAsync(id).ConfigureAwait(false);
             var model = _mapper.Map<BasicInformationDto, BasicInformationUpdateDto>(dto);
             if (null != model)
@@ -228,6 +250,7 @@ namespace JC.Core.Web.Finance.Controllers
                 model.NextTimePayDateStr = model.NextTimePayDate == null ? "" : Convert.ToDateTime(model.NextTimePayDate).ToString("yyyy-MM-dd");
                 model.LastPayDateStr = model.LastPayDate == null ? "" : Convert.ToDateTime(model.LastPayDate).ToString("yyyy-MM-dd");
                 model.UseStateDateStr = model.UseStateDate == null ? "" : Convert.ToDateTime(model.UseStateDate).ToString("yyyy-MM-dd");
+                model.IsPlatFormHillock = isPlatFormHillock;
             }
             return View(model);
         }

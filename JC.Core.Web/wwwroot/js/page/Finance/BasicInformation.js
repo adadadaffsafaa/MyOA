@@ -120,7 +120,7 @@ $("#btnSave").click(function () {
         layer.msg("安装模式不能为空");
         return false;
     }
-
+    
     var carType = $("#CarType").val();
     if (common.isEmpty(carType)) {
         layer.msg("车类型不能为空");
@@ -140,64 +140,68 @@ $("#btnSave").click(function () {
         return false;
     }
 
-    var installDate = $("#InstallDate").val();
-    if (common.isEmpty(installDate)) {
-        layer.msg("安装日期不能为空");
-        return false;
-    }
+    var isPlatFormHillock = $("#IsPlatFormHillock").val();
 
-    var departmentId = $("#DepartmentId").val();
-    if (common.isEmpty(departmentId)) {
-        layer.msg("部门不能为空");
-        return false;
-    }
+    if (isPlatFormHillock == "F alse") {
+        var nextTimePayDate = $("#NextTimePayDate").val();
+        if (common.isEmpty(nextTimePayDate)) {
+            layer.msg("下次缴费时间不能为空");
+            return false;
+        }
 
-    var businessId = $("#BusinessId").val();
-    if (common.isEmpty(businessId)) {
-        layer.msg("业务员不能为空");
-        return false;
-    }
+        var installDate = $("#InstallDate").val();
+        if (common.isEmpty(installDate)) {
+            layer.msg("安装日期不能为空");
+            return false;
+        }
 
-    var firstSignerId = $("#FirstSignerId").val();
-    if (common.isEmpty(firstSignerId)) {
-        layer.msg("第一签约人不能为空");
-        return false;
-    }
+        var departmentId = $("#DepartmentId").val();
+        if (common.isEmpty(departmentId)) {
+            layer.msg("部门不能为空");
+            return false;
+        }
 
-    var firstSigningTime = $("#FirstSigningTime").val();
-    if (common.isEmpty(firstSigningTime)) {
-        layer.msg("第一签约时间不能为空");
-        return false;
-    }
+        var businessId = $("#BusinessId").val();
+        if (common.isEmpty(businessId)) {
+            layer.msg("业务员不能为空");
+            return false;
+        }
 
-    var serviceFee = $("#ServiceFee").val();
-    if (common.isEmpty(serviceFee) || serviceFee == 0) {
-        layer.msg("服务费不能为空或0");
-        return false;
-    }
+        var firstSignerId = $("#FirstSignerId").val();
+        if (common.isEmpty(firstSignerId)) {
+            layer.msg("第一签约人不能为空");
+            return false;
+        }
 
-    var serviceFeeUnit = $("#ServiceFeeUnit").val();
-    if (common.isEmpty(serviceFeeUnit)) {
-        layer.msg("服务费单位不能为空");
-        return false;
-    }
+        var firstSigningTime = $("#FirstSigningTime").val();
+        if (common.isEmpty(firstSigningTime)) {
+            layer.msg("第一签约时间不能为空");
+            return false;
+        }
 
-    var paymentMode = $("#PaymentMode").val();
-    if (common.isEmpty(paymentMode)) {
-        layer.msg("缴费方式不能为空");
-        return false;
-    }
+        var serviceFee = $("#ServiceFee").val();
+        if (common.isEmpty(serviceFee) || serviceFee == 0) {
+            layer.msg("服务费不能为空或0");
+            return false;
+        }
 
-    var installFee = $("#InstallFee").val();
-    if (common.isEmpty(installFee)) {
-        layer.msg("安装费不能为空");
-        return false;
-    }
+        var serviceFeeUnit = $("#ServiceFeeUnit").val();
+        if (common.isEmpty(serviceFeeUnit)) {
+            layer.msg("服务费单位不能为空");
+            return false;
+        }
 
-    var nextTimePayDate = $("#NextTimePayDate").val();
-    if (common.isEmpty(nextTimePayDate)) {
-        layer.msg("下次缴费时间不能为空");
-        return false;
+        var paymentMode = $("#PaymentMode").val();
+        if (common.isEmpty(paymentMode)) {
+            layer.msg("缴费方式不能为空");
+            return false;
+        }
+
+        var installFee = $("#InstallFee").val();
+        if (common.isEmpty(installFee)) {
+            layer.msg("安装费不能为空");
+            return false;
+        }
     }
 
     $.ajax({
