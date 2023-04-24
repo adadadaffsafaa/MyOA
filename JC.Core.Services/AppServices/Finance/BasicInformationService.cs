@@ -125,7 +125,6 @@ namespace JC.Core.Services.AppServices
                 entity.CostomerUnit = dto.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
                 entity.CostomerType = dto.CostomerType;
                 entity.SimID = dto.SimID;
-                entity.TerminalID = dto.TerminalID;
                 entity.FrameNumber = dto.FrameNumber;
                 entity.EquipmentName = dto.EquipmentName;
                 entity.InstallDate = dto.InstallDate;
@@ -148,7 +147,6 @@ namespace JC.Core.Services.AppServices
                 entity.ThisTimePayDate = dto.ThisTimePayDate;
                 entity.NextTimePayDate = dto.NextTimePayDate;
                 entity.LastPayDate = dto.LastPayDate;
-                entity.UseState = dto.UseState;
                 entity.UseStateDate = dto.UseStateDate;
                 entity.ContactMode = dto.ContactMode;
                 entity.MarketFee = dto.MarketFee;
@@ -163,15 +161,26 @@ namespace JC.Core.Services.AppServices
 
                 //变更内容
                 var str = "";
-                str += entity.ModifiedContents;
                 if (entity.CarNum != dto.CarNum)
                 {
-                    str += " 【" + DateTime.Now + "|原车牌：" + entity.CarNum + "|" + dto.Updater + "】";
+                    str += " 【" + DateTime.Now + "|" + dto.Updater + "|原车牌：" + entity.CarNum + "|新车牌：" + dto.CarNum+ "】" + "\n";
                 }
                 if (entity.MotorCade != dto.MotorCade)
                 {
-                    str += " 【" + DateTime.Now + "|原车队：" + entity.MotorCade + "|" + dto.Updater + "】";
+                    str += " 【" + DateTime.Now + "|" + dto.Updater + "|原车队：" + entity.MotorCade + "|新车队：" + dto.MotorCade + "】" + "\n";
                 }
+                if (entity.UseState != dto.UseState)
+                {
+                    str += " 【" + DateTime.Now + "|" + dto.Updater + "|原使用状态：" + entity.UseState + "|新使用状态：" + dto.UseState + "】" + "\n";
+                }
+                if (entity.TerminalID != dto.TerminalID)
+                {
+                    str += " 【" + DateTime.Now + "|" + dto.Updater + "|原车载号：" + entity.TerminalID + "|新车载号：" + dto.TerminalID + "】" + "\n";
+                }
+                str += entity.ModifiedContents;
+
+                entity.TerminalID = dto.TerminalID;
+                entity.UseState = dto.UseState;
                 entity.CarNum = dto.CarNum;
                 entity.CarNum_query = dto.CarNum_query;
                 entity.MotorCade = dto.MotorCade;

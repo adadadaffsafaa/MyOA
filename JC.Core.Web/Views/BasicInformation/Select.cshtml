@@ -234,6 +234,15 @@
                         </div>
                     </div>
                 </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">变更内容</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.ModifiedContents, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "", rows = "5" })
+                            @Html.ValidationMessageFor(m => m.ModifiedContents)
+                        </div>
+                    </div>
+                </div>
                 <div style="margin-bottom:115px;"></div>
                 <div class="box_btm" style="margin-top:100px">
                     <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
