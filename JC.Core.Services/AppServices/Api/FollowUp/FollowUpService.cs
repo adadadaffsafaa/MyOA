@@ -1168,6 +1168,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                         appCustomerFollowUpDto.ProFessionalTitles = queryCustomerContact.ProFessionalTitles;
                     }
                     appCustomerFollowUpDto.FollowUpPerson = item.FollowUpPerson;
+                    appCustomerFollowUpDto.Address = item.Address;
                     appCustomerFollowUpDtoList.Add(appCustomerFollowUpDto);
                 }
             }
