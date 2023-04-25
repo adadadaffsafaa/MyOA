@@ -61,6 +61,7 @@ namespace JC.Core.Services.AppServices.Finance.FinancialVehicleManagement
                 _context.FinanceBatchOperationRecord.Add(financeBatchOperationRecordEntity);
 
                 var basicInformationData = _context.BasicInformation.Where(u => !u.IsDeleted && ids.Contains(u.Id));
+                var installAccountList =await _context.InstallAccount.Where(u => !u.IsDeleted && ids.Contains(u.BasicInformationId)).ToListAsync();
 
                 foreach (var item in basicInformationData)
                 {
@@ -73,8 +74,14 @@ namespace JC.Core.Services.AppServices.Finance.FinancialVehicleManagement
 
                     var modifiedContents = " 【本次批量操作号为：" + financeBatchOperationRecordAddDto.Id + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据，";
 
+                    var installAccount = installAccountList.Where(x => x.BasicInformationId == item.Id).FirstOrDefault();
+
                     if (!string.IsNullOrEmpty(dto.CostomerUnit) && oldCostomerUnit != dto.CostomerUnit)
                     {
+                        if (installAccount != null)
+                        {
+                            installAccount.CostomerUnit = dto.CostomerUnit;
+                        }
                         item.CostomerUnit = dto.CostomerUnit;
                         modifiedContents += "客户单位名称：由" + oldCostomerUnit + "变更为" + item.CostomerUnit + "；";
                     }
@@ -93,12 +100,21 @@ namespace JC.Core.Services.AppServices.Finance.FinancialVehicleManagement
 
                     if (null != dto.FirstSigningTime && oldFirstSigningTime != dto.FirstSigningTime)
                     {
+                        if (installAccount != null)
+                        {
+                            installAccount.FirstSigningTime = dto.FirstSigningTime;
+                        }
                         item.FirstSigningTime = dto.FirstSigningTime;
                         modifiedContents += "第一签约时间：由" + oldFirstSigningTime + "变更为" + item.FirstSigningTime + "；";
                     }
 
                     if (!string.IsNullOrEmpty(dto.FirstSignerExt) && oldFirstSigner != dto.FirstSignerExt)
                     {
+                        if (installAccount != null)
+                        {
+                            installAccount.FirstSignerId = dto.FirstSignerId;
+                            installAccount.FirstSigner = dto.FirstSignerExt;
+                        }
                         item.FirstSignerId = dto.FirstSignerId;
                         item.FirstSigner = dto.FirstSignerExt;
                         modifiedContents += "第一签约人：由" + oldFirstSigner + "变更为" + item.FirstSigner + "；";
@@ -106,6 +122,11 @@ namespace JC.Core.Services.AppServices.Finance.FinancialVehicleManagement
 
                     if (!string.IsNullOrEmpty(dto.BelongingBusinessExt) && oldBelongingBusiness != dto.BelongingBusinessExt)
                     {
+                        if (installAccount != null)
+                        {
+                            installAccount.BelongingBusinessId = dto.BelongingBusinessId;
+                            installAccount.BelongingBusiness = dto.BelongingBusinessExt;
+                        }
                         item.BelongingBusinessId = dto.BelongingBusinessId;
                         item.BelongingBusiness = dto.BelongingBusinessExt;
                         modifiedContents += "所属业务员：由" + oldBelongingBusiness + "变更为" + item.BelongingBusiness + "；";
@@ -185,19 +206,34 @@ namespace JC.Core.Services.AppServices.Finance.FinancialVehicleManagement
         public async Task<bool> UpdateAsync(FinancialVehicleManagementUpdateDto dto)
         {
             var flag = false;
-
-            var basicinformationEntity = await _context.BasicInformation.FirstOrDefaultAsync(u => u.Id == dto.Id);
-
-            if (null != basicinformationEntity)
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                basicinformationEntity.TerminalID = dto.TerminalID;
-                basicinformationEntity.CarNum = dto.CarNum;
-                basicinformationEntity.SecondCarNum = dto.SecondCarNum;
-                basicinformationEntity.SelfMadeNumber = dto.SelfMadeNumber;
-                basicinformationEntity.Updater = dto.Updater;
-                basicinformationEntity.UpdateTime = dto.UpdateTime;
+                var basicinformationEntity = await _context.BasicInformation.FirstOrDefaultAsync(u => u.Id == dto.Id);
+
+                if (null != basicinformationEntity)
+                {
+                    basicinformationEntity.TerminalID = dto.TerminalID;
+                    basicinformationEntity.CarNum = dto.CarNum;
+                    basicinformationEntity.SecondCarNum = dto.SecondCarNum;
+                    basicinformationEntity.SelfMadeNumber = dto.SelfMadeNumber;
+                    basicinformationEntity.Updater = dto.Updater;
+                    basicinformationEntity.UpdateTime = dto.UpdateTime;
+                }
+
+                var installAccount = await _context.InstallAccount.FirstOrDefaultAsync(x => x.BasicInformationId == dto.Id);
+
+                if (null != installAccount)
+                {
+                    installAccount.TerminalID = dto.TerminalID;
+                    installAccount.CarNum = dto.CarNum;
+                    installAccount.SelfMadeNumber = dto.SelfMadeNumber;
+                    installAccount.Updater = dto.Updater;
+                    installAccount.UpdateTime = dto.UpdateTime;
+                }
 
                 flag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
             }
 
             return flag;
