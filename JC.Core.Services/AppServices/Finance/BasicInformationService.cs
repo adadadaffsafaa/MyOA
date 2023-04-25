@@ -448,115 +448,171 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<bool> BatchUpdateAsync(BasicInformationUpdateDto dto)
         {
-            var BatchId = Guid.NewGuid().ToString("N");
-            var entity = _context.BasicInformation.Where(u => !u.IsDeleted && dto.Ids.Contains(u.Id));
-            
-            foreach (var item in entity)
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                var oldCostomerUnit = item.CostomerUnit; //旧客户单位名称
-                var oldEquipmentName = item.EquipmentName; //旧设备名称
-                var oldDepartmentName = item.DepartmentName; //旧部门名称
-                var oldEntryBusiness = item.EntryBusiness; //旧入账业务员
-                var oldFirstSigner = item.FirstSigner; //旧第一签约人
-                var oldFirstSigningTime = item.FirstSigningTime; //旧第一签约时间
-                var oldServiceFee = item.ServiceFee; //旧服务费
-                var oldServiceFeeUnit = item.ServiceFeeUnit; //旧服务费单位
-                var oldPaymentMode = item.PaymentMode; //旧缴费方式
-                var oldInstallFee = item.InstallFee; //旧安装费
-                var oldNextTimePayDate = item.NextTimePayDate; //旧下次缴费时间
-                var oldUseState = item.UseState; //旧使用状态
-                var oldCarType = item.CarType; //车类型【行业车或是个人车辆】
+                var BatchId = Guid.NewGuid().ToString("N");
+                var entity = _context.BasicInformation.Where(u => !u.IsDeleted && dto.Ids.Contains(u.Id));
+                var installAccountEntityList =await _context.InstallAccount.Where(x => dto.Ids.Contains(x.BasicInformationId)).ToListAsync();
 
-                var remarks = " 【本次批量操作号为：" + BatchId + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据，";
-
-                if (!string.IsNullOrEmpty(dto.CostomerUnit))
+                foreach (var item in entity)
                 {
-                    item.CostomerUnit = dto.CostomerUnit;
-                    remarks += "客户单位名称：由" + oldCostomerUnit + "变更为" + item.CostomerUnit + "；";
+                    var installAccountEntity = installAccountEntityList.Where(x => x.BasicInformationId == item.Id).FirstOrDefault();
+
+                    var oldCostomerUnit = item.CostomerUnit; //旧客户单位名称
+                    var oldEquipmentName = item.EquipmentName; //旧设备名称
+                    var oldDepartmentName = item.DepartmentName; //旧部门名称
+                    var oldEntryBusiness = item.EntryBusiness; //旧入账业务员
+                    var oldFirstSigner = item.FirstSigner; //旧第一签约人
+                    var oldFirstSigningTime = item.FirstSigningTime; //旧第一签约时间
+                    var oldServiceFee = item.ServiceFee; //旧服务费
+                    var oldServiceFeeUnit = item.ServiceFeeUnit; //旧服务费单位
+                    var oldPaymentMode = item.PaymentMode; //旧缴费方式
+                    var oldInstallFee = item.InstallFee; //旧安装费
+                    var oldNextTimePayDate = item.NextTimePayDate; //旧下次缴费时间
+                    var oldUseState = item.UseState; //旧使用状态
+                    var oldCarType = item.CarType; //车类型【行业车或是个人车辆】
+
+                    var remarks = " 【本次批量操作号为：" + BatchId + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据，";
+
+                    if (!string.IsNullOrEmpty(dto.CostomerUnit))
+                    {
+                        if(installAccountEntity != null)
+                        {
+                            installAccountEntity.CostomerUnit = dto.CostomerUnit;
+                        }
+                        item.CostomerUnit = dto.CostomerUnit;
+                        remarks += "客户单位名称：由" + oldCostomerUnit + "变更为" + item.CostomerUnit + "；";
+                    }
+
+                    if (!string.IsNullOrEmpty(dto.EquipmentName))
+                    {
+                        if (installAccountEntity != null)
+                        {
+                            installAccountEntity.EquipmentName = dto.EquipmentName;
+                        }
+                        item.EquipmentName = dto.EquipmentName;
+                        remarks += "设备名称：由" + oldEquipmentName + "变更为" + item.EquipmentName + "；";
+                    }
+
+                    if (!string.IsNullOrEmpty(dto.DepartmentNameExt))
+                    {
+                        if (installAccountEntity != null)
+                        {
+                            installAccountEntity.DepartmentId = dto.DepartmentId;
+                            installAccountEntity.DepartmentName = dto.DepartmentNameExt;
+                        }
+                        item.DepartmentId = dto.DepartmentId;
+                        item.DepartmentName = dto.DepartmentNameExt;
+                        remarks += "部门名称：由" + oldDepartmentName + "变更为" + item.DepartmentName + "；";
+                    }
+
+                    if (!string.IsNullOrEmpty(dto.EntryBusinessExt))
+                    {
+                        if (installAccountEntity != null)
+                        {
+                            installAccountEntity.EntryBusinessId = dto.EntryBusinessId;
+                            installAccountEntity.EntryBusiness = dto.EntryBusinessExt;
+                        }
+                        item.EntryBusinessId = dto.EntryBusinessId;
+                        item.EntryBusiness = dto.EntryBusinessExt;
+                        remarks += "入账业务员：由" + oldEntryBusiness + "变更为" + item.EntryBusiness + "；";
+                    }
+
+                    if (!string.IsNullOrEmpty(dto.FirstSignerExt))
+                    {
+                        if (installAccountEntity != null)
+                        {
+                            installAccountEntity.FirstSignerId = dto.FirstSignerId;
+                            installAccountEntity.FirstSigner = dto.FirstSignerExt;
+                        }
+                        item.FirstSignerId = dto.FirstSignerId;
+                        item.FirstSigner = dto.FirstSignerExt;
+                        remarks += "第一签约人：由" + oldFirstSigner + "变更为" + item.FirstSigner + "；";
+                    }
+
+                    if (null != dto.FirstSigningTime)
+                    {
+                        if (installAccountEntity != null)
+                        {
+                            installAccountEntity.FirstSigningTime = dto.FirstSigningTime;
+                        }
+                        item.FirstSigningTime = dto.FirstSigningTime;
+                        remarks += "第一签约时间：由" + oldFirstSigningTime + "变更为" + item.FirstSigningTime + "；";
+                    }
+
+                    if (null != dto.ServiceFee)
+                    {
+                        if (installAccountEntity != null)
+                        {
+                            installAccountEntity.ServiceFee = dto.ServiceFee;
+                        }
+                        item.ServiceFee = dto.ServiceFee;
+                        remarks += "服务费：由" + oldServiceFee + "变更为" + item.ServiceFee + "；";
+                    }
+
+                    if (!string.IsNullOrEmpty(dto.ServiceFeeUnit))
+                    {
+                        item.ServiceFeeUnit = dto.ServiceFeeUnit;
+                        remarks += "服务费单位：由" + oldServiceFeeUnit + "变更为" + item.ServiceFeeUnit + "；";
+                    }
+
+                    if (!string.IsNullOrEmpty(dto.PaymentMode))
+                    {
+                        if (installAccountEntity != null)
+                        {
+                            installAccountEntity.PaymentMode = dto.PaymentMode;
+                        }
+                        item.PaymentMode = dto.PaymentMode;
+                        remarks += "缴费方式：由" + oldPaymentMode + "变更为" + item.PaymentMode + "；";
+                    }
+
+                    if (null != dto.InstallFee)
+                    {
+                        if (installAccountEntity != null)
+                        {
+                            installAccountEntity.InstallFee = dto.InstallFee;
+                            installAccountEntity.NotReceivedAmount = dto.InstallFee - (installAccountEntity.ReceivedAmount == null ? 0 : installAccountEntity.ReceivedAmount);
+                            installAccountEntity.ReceivableAmount = dto.InstallFee;
+                        }
+                        item.InstallFee = dto.InstallFee;
+                        remarks += "安装费：由" + oldInstallFee + "变更为" + item.InstallFee + "；";
+                    }
+
+                    if (null != dto.NextTimePayDate)
+                    {
+                        item.NextTimePayDate = dto.NextTimePayDate;
+                        remarks += "下次缴费时间：由" + oldNextTimePayDate + "变更为" + item.NextTimePayDate + "；";
+                    }
+
+                    if (!string.IsNullOrEmpty(dto.UseStateName))
+                    {
+                        item.UseState = dto.UseStateName;
+                        remarks += "使用状态：由" + oldUseState + "变更为" + item.UseState + "；";
+                    }
+
+                    if (!string.IsNullOrEmpty(dto.CarType))
+                    {
+                        item.CarType = dto.CarType;
+                        remarks += "车类型：由" + oldCarType + "变更为" + item.CarType + "；";
+                    }
+                    if (installAccountEntity != null)
+                    {
+                        installAccountEntity.Updater = dto.Updater;
+                        installAccountEntity.UpdateTime = dto.UpdateTime;
+                    }
+                    item.Updater = dto.Updater;
+                    item.UpdateTime = dto.UpdateTime;
+
+                    remarks += "】";
+                    item.Remarks += remarks;
                 }
+                boolFlag = await _context.SaveChangesAsync() > 0;
 
-                if (!string.IsNullOrEmpty(dto.EquipmentName))
-                {
-                    item.EquipmentName = dto.EquipmentName;
-                    remarks += "设备名称：由" + oldEquipmentName + "变更为" + item.EquipmentName + "；";
-                }
-
-                if (!string.IsNullOrEmpty(dto.DepartmentNameExt))
-                {
-                    item.DepartmentId = dto.DepartmentId;
-                    item.DepartmentName = dto.DepartmentNameExt;
-                    remarks += "部门名称：由" + oldDepartmentName + "变更为" + item.DepartmentName + "；";
-                }
-
-                if (!string.IsNullOrEmpty(dto.EntryBusinessExt))
-                {
-                    item.EntryBusinessId = dto.EntryBusinessId;
-                    item.EntryBusiness = dto.EntryBusinessExt;
-                    remarks += "入账业务员：由" + oldEntryBusiness + "变更为" + item.EntryBusiness + "；";
-                }
-
-                if (!string.IsNullOrEmpty(dto.FirstSignerExt))
-                {
-                    item.FirstSignerId = dto.FirstSignerId;
-                    item.FirstSigner = dto.FirstSignerExt;
-                    remarks += "第一签约人：由" + oldFirstSigner + "变更为" + item.FirstSigner + "；";
-                }
-
-                if (null != dto.FirstSigningTime)
-                {
-                    item.FirstSigningTime = dto.FirstSigningTime;
-                    remarks += "第一签约时间：由" + oldFirstSigningTime + "变更为" + item.FirstSigningTime + "；";
-                }
-
-                if (null != dto.ServiceFee)
-                {
-                    item.ServiceFee = dto.ServiceFee;
-                    remarks += "服务费：由" + oldServiceFee + "变更为" + item.ServiceFee + "；";
-                }
-
-                if (!string.IsNullOrEmpty(dto.ServiceFeeUnit))
-                {
-                    item.ServiceFeeUnit = dto.ServiceFeeUnit;
-                    remarks += "服务费单位：由" + oldServiceFeeUnit + "变更为" + item.ServiceFeeUnit + "；";
-                }
-
-                if (!string.IsNullOrEmpty(dto.PaymentMode))
-                {
-                    item.PaymentMode = dto.PaymentMode;
-                    remarks += "缴费方式：由" + oldPaymentMode + "变更为" + item.PaymentMode + "；";
-                }
-
-                if (null != dto.InstallFee)
-                {
-                    item.InstallFee = dto.InstallFee;
-                    remarks += "安装费：由" + oldInstallFee + "变更为" + item.InstallFee + "；";
-                }
-
-                if (null != dto.NextTimePayDate)
-                {
-                    item.NextTimePayDate = dto.NextTimePayDate;
-                    remarks += "下次缴费时间：由" + oldNextTimePayDate + "变更为" + item.NextTimePayDate + "；";
-                }
-
-                if (!string.IsNullOrEmpty(dto.UseStateName))
-                {
-                    item.UseState = dto.UseStateName;
-                    remarks += "使用状态：由" + oldUseState + "变更为" + item.UseState + "；";
-                }
-
-                if (!string.IsNullOrEmpty(dto.CarType))
-                {
-                    item.CarType = dto.CarType;
-                    remarks += "车类型：由" + oldCarType + "变更为" + item.CarType + "；";
-                }
-
-                item.Updater = dto.Updater;
-                item.UpdateTime = dto.UpdateTime;
-
-                remarks += "】";
-                item.Remarks += remarks;
+                transaction.Commit();
             }
-            return await _context.SaveChangesAsync() > 0;
+
+            return boolFlag;
         }
 
         /// <summary>
