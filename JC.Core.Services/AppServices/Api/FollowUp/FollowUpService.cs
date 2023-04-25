@@ -793,7 +793,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 if (queeryCustomerFollowRecord != null)
                 {
                     item.LastFollowUpDateStr = queeryCustomerFollowRecord.LastFollowUpDate.Value.ToString("yyyy-MM-dd");
-                    item.NextFollowUpDateStr = queeryCustomerFollowRecord.NextFollowUpDate.Value.ToString("yyyy-MM-dd");
+                    item.NextFollowUpDateStr = queeryCustomerFollowRecord.NextFollowUpDate?.ToString("yyyy-MM-dd");
                 }
             }
 
@@ -889,14 +889,14 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 if (queeryCustomerFollowRecord != null)
                 {
                     item.LastFollowUpDateStr = queeryCustomerFollowRecord.LastFollowUpDate.Value.ToString("yyyy-MM-dd");
-                    item.NextFollowUpDateStr = queeryCustomerFollowRecord.NextFollowUpDate.Value.ToString("yyyy-MM-dd");
+                    item.NextFollowUpDateStr = queeryCustomerFollowRecord.NextFollowUpDate?.ToString("yyyy-MM-dd"); ;
                 }
             }
 
             return new PagedResult<AppCustomerFollowUpDto>
             {
                 rows = appCustomerFollowUpDtoSelect,
-                records = customerArchivesList.Count(),
+                records = customerArchivesList.Count,
                 page = pageIndex,
                 pagesize = pageSize,
             };
@@ -973,14 +973,14 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 if (queeryCustomerFollowRecord != null)
                 {
                     item.LastFollowUpDateStr = queeryCustomerFollowRecord.LastFollowUpDate.Value.ToString("yyyy-MM-dd");
-                    item.NextFollowUpDateStr = queeryCustomerFollowRecord.NextFollowUpDate.Value.ToString("yyyy-MM-dd");
+                    item.NextFollowUpDateStr = queeryCustomerFollowRecord.NextFollowUpDate?.ToString("yyyy-MM-dd"); ;
                 }
             }
 
             return new PagedResult<AppCustomerFollowUpDto>
             {
                 rows = appCustomerFollowUpDtoSelect,
-                records = customerArchivesList.Count(),
+                records = customerArchivesList.Count,
                 page = pageIndex,
                 pagesize = pageSize,
             };
