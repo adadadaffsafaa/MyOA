@@ -594,32 +594,27 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/BasicInformation/GetListWithPager',
-        colNames: ['查看', '编辑', '审核', '审核状态', '是否收费', '收费状态', '安装模式', '车类型', '客户单位名称', '数据来源', '是否挂账', '车牌号', '车载号', '安装日期', '安装业务员', '入账业务员', '所属业务员', '第一签约人', '主键', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '添加时间', '第二车牌号', '自编号', '客户类型', 'SIM 卡号','车架号', '隶属车队', '设备名称','部门', '第一签约时间', '平台名称', '服务费', '服务费单位', '缴费方式', '安装费', '上次缴费时间', '下次缴费时间', '最后入账时间', '使用状态', '退网/暂停时间', '车主联系方式', '市场费', '变更内容'],
+        colNames: ['操作', '是否收费', '收费状态', '安装模式', '车类型', '客户单位名称', '数据来源', '是否挂账', '车牌号', '车载号', '安装日期', '安装业务员', '入账业务员', '所属业务员', '第一签约人', '主键', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '添加时间', '第二车牌号', '自编号', '客户类型', 'SIM 卡号','车架号', '隶属车队', '设备名称','部门', '第一签约时间', '平台名称', '服务费', '服务费单位', '缴费方式', '安装费', '上次缴费时间', '下次缴费时间', '最后入账时间', '使用状态', '退网/暂停时间', '车主联系方式', '市场费', '变更内容'],
         colModel: [
-            { name: 'Select', index: 'Select', width: 50, frozen: true, sortable: false },
-            { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
-            { name: 'Check', index: 'Check', width: 80, frozen: true, sortable: false },
-            { name: 'checkStatus', index: 'checkStatus', width: 80, frozen: true, sortable: false },
-            { name: 'Charge', index: 'Charge', width: 80, frozen: true, sortable: false },
-            { name: 'chargeStatus', index: 'chargeStatus', width: 80, hidden:true, frozen: true, sortable: false },
+            { name: 'All', index: 'All', width: 150, frozen: false, sortable: false },
+            { name: 'Charge', index: 'Charge', width: 80, frozen: false, sortable: false },
+            { name: 'chargeStatus', index: 'chargeStatus', width: 80, hidden: true, frozen: false, sortable: false },
             /*{ name: 'DataLog', index: 'DataLog', width: 70, frozen: true, sortable: false },*/
-            { name: 'installationMode', index: 'installationMode', width: 80, frozen: true },
-            { name: 'carType', index: 'carType', width: 80, frozen: true },
-            { name: 'costomerUnit', index: 'costomerUnit', width: 100, frozen: true, hidden: common.fieldVisible('CostomerUnit') },
+            { name: 'installationMode', index: 'installationMode', width: 80, frozen: false },
+            { name: 'carType', index: 'carType', width: 80, frozen: false },
+            { name: 'costomerUnit', index: 'costomerUnit', width: 100, frozen: false, hidden: common.fieldVisible('CostomerUnit') },
             {
                 name: 'installId', index: 'installId', width: 115,
                 formatter: function (cellvalue, options, rowObject) {
                     if (common.isEmpty(cellvalue)) {
                         return "手动录入";
                     } else {
-                        if (rowObject.isRead) {
-                            return '新装结单';
-                        } else {
-                            return '新装结单<span class="label label-danger pointer error" >未阅</span>';
-                        }
+
+                        return '新装结单';
+                        
                     }
                 },
-                frozen: true
+                frozen: false
             },
             {
                 name: 'isOnAccount', index: 'isOnAccount', width: 90,
@@ -630,10 +625,10 @@ $(document).ready(function () {
                         return '未挂账';
                     }
                 },
-                frozen: true,
+                frozen: false,
                 hidden: common.fieldVisible('IsOnAccount')
             },
-            { name: 'carNum', index: 'carNum', width: 80, hidden: common.fieldVisible('CarNum'), frozen: true },
+            { name: 'carNum', index: 'carNum', width: 80, hidden: common.fieldVisible('CarNum'), frozen: false },
             { name: 'terminalID', index: 'terminalID', width: 150, hidden: common.fieldVisible('TerminalID') },
             {
                 name: 'installDate',
@@ -735,19 +730,13 @@ $(document).ready(function () {
                 var id = ids.split("|");
                 var checkStatus = allRowsInGrid[i].checkStatus;
                 var chargeStatus = allRowsInGrid[i].chargeStatus;
-                var select = "";
-                var edit = "";
+                var all = "";
                 var datalog = "";
-                var check = "";
                 var charge = "";
-                if (checkRight == "'True'") {
-                    if (checkStatus == "未审核" || checkStatus == "" || checkStatus == undefined)
-                        check = "<div style='text-align: center;'><a onclick=\"check('" + id + "','审核')\" style='color:#ed5565;'>审核</a></div>";
-                    else
-                        check = "<div style='text-align: center;'><a onclick=\"check('" + id + "','取消审核')\" style='color:#337ab7;'>取消审核</a></div>";
-                } else {
-                    $("#table_list").setGridParam().hideCol("checkStatus");
-                }
+
+                //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
+                jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
+
                 if (chargeRight == "'True'") {
                     if (chargeStatus == "不收费" || checkStatus == "" || checkStatus == undefined)
                         charge = "<div style='text-align: center;'><a onclick=\"charge('" + id + "')\" style='color:#ed5565;'>" + chargeStatus + "</a></div>";
@@ -756,33 +745,26 @@ $(document).ready(function () {
                 } else {
                     $("#table_list").setGridParam().hideCol("Charge");
                 }
+                all +="<div style='text-align: center;'>"
                 if (selectRight == "'True'") {
-                    select = "<div class=\"btnPrice\" onclick=\"selectModel('" + id[0] + "')\"></div>";
+                    all += "<a onclick=\"selectModel('" + id[0] + "')\" style='color:#337ab7'>查看</a>";
                 } else {
                     $("#table_list").setGridParam().hideCol("Select");
                 }
 
                 if (editRight == "'True'") {
-                    edit = "<div class=\"btnexit\" onclick=\"editModel('" + id[0] + "')\"></div>";
+                    all += "<a onclick=\"editModel('" + id[0] + "')\" style='color:#337ab7;margin-left:25px'>编辑</a>";
                 } else {
                     $("#table_list").setGridParam().hideCol("Edit");
                 }
+                all += "</div>"
 
-                if (dataLogRight == "'True'") {
-                    datalog = "<div class=\"btnPrice\" onclick=\"getDataLog('" + id[0] + "')\"></div>";
-                } else {
-                    $("#table_list").setGridParam().hideCol("DataLog");
-                }
-                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Select: select });
-                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Edit: edit });
-                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { DataLog: datalog });
-                jQuery("#table_list").jqGrid('setRowData', id, { Check: check });
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { All: all });
                 jQuery("#table_list").jqGrid('setRowData', id, { Charge: charge });
                 //冻结列：setRowData（rowid,data, cssprop）
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
-                //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
-                jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
+               
             }
             var batchQueryId = $("#BatchQueryId").val();
             $("#BatchQueryId").val("");
