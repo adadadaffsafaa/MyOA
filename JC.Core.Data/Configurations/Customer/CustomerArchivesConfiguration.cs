@@ -29,6 +29,7 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.IsIntention);
             builder.Property(e => e.CustomerLevel);
             builder.Property(e => e.NextFollowRemindTerm);
+            builder.Property(e => e.DataSource);
 
         }
     }

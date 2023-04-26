@@ -1378,6 +1378,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 customerArchivesEntity.IsIntention = apiFilters.IsIntention == "意向客户";
                 customerArchivesEntity.CustomerLevel = apiFilters.CustomerLevel == "普通客户" ? 0 : 1;
                 customerArchivesEntity.NextFollowRemindTerm = Convert.ToInt32(apiFilters.NextFollowRemindTerm);
+                customerArchivesEntity.DataSource = DataSourceType.DingTalk;
 
                 _context.CustomerArchives.Add(customerArchivesEntity);
             }

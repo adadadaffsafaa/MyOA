@@ -2,6 +2,7 @@
 using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces;
 using JC.Core.Models;
@@ -87,6 +88,7 @@ namespace JC.Core.Services.AppServices
             customerArchives.BelongingBusiness = customerArchives.BelongingBusinessExt;
             customerArchives.FirstSigner = customerArchives.FirstSignerExt;
             var entity = _mapper.Map<CustomerArchivesAddDto, CustomerArchivesEntity>(customerArchives);
+            entity.DataSource = DataSourceType.PC;
             _context.CustomerArchives.Add(entity);
 
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
