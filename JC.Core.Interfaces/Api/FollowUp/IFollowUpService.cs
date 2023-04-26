@@ -117,7 +117,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         Task<PagedResult<AppCustomerFollowUpDto>> GetAllAwaitCustomerDataList( string belongingBusinessId, string dateStr, string searchValue, int pageIndex, int pageSize);
 
         /// <summary>
-        /// 获取单个业务员下所有已跟进跟预约已到期的客户数据
+        /// 获取单个业务员下所有已跟进的客户数据
         /// </summary>
         /// <param name="belongingBusinessId">所属业务员Id</param>
         /// <param name="dateStr">时间字符串</param>
