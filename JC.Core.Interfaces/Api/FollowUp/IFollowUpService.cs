@@ -106,25 +106,28 @@ namespace JC.Core.Interfaces.Api.FollowUp
         Task<PagedResult<AppCustomerFollowUpDto>> GetCustomerDataList(string[] belongingBusinessIdArray,string customerType,string followUpTimeScope,string searchValue, int pageIndex, int pageSize);
 
         /// <summary>
-        /// 获取单个业务员下所有待跟进跟预约已到期的客户数据
+        /// 获取单个业务员下指定类型待跟进跟预约已到期的客户数据
         /// </summary>
         /// <param name="belongingBusinessId">所属业务员Id</param>
         /// <param name="dateStr">时间字符串</param>
         /// <param name="searchValue">查询条件</param>
+        /// <param name="customerType">客户的类型</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<AppCustomerFollowUpDto>> GetAllAwaitCustomerDataList( string belongingBusinessId, string dateStr, string searchValue, int pageIndex, int pageSize);
+        Task<PagedResult<AppCustomerFollowUpDto>> GetAllAwaitCustomerDataList( string belongingBusinessId, string dateStr, string searchValue,string customerType, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取单个业务员下所有已跟进的客户数据
         /// </summary>
         /// <param name="belongingBusinessId">所属业务员Id</param>
         /// <param name="dateStr">时间字符串</param>
+        /// <param name="searchValue">查询条件</param>
+        /// <param name="customerType">客户类型</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<AppCustomerFollowUpDto>> GetAllAlreadyCustomerDataList(string belongingBusinessId, string dateStr, string searchValue, int pageIndex, int pageSize);
+        Task<PagedResult<AppCustomerFollowUpDto>> GetAllAlreadyCustomerDataList(string belongingBusinessId, string dateStr, string searchValue, string customerType, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取客户名下职称列表

@@ -67,6 +67,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
+                IsIntentionStr = x.IsIntention == true ? "意向客户" : "行业客户",
             }).Skip(skip).Take(pageSize);
 
             return new PagedResult<AppCustomerFollowUpDto>
@@ -117,6 +118,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
+                IsIntentionStr = x.IsIntention == true ? "意向客户" : "行业客户",
             }).Skip(skip).Take(pageSize);
 
             return new PagedResult<AppCustomerFollowUpDto>
@@ -192,6 +194,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
+                IsIntentionStr = x.IsIntention == true ? "意向客户" : "行业客户",
             }).Skip(skip).Take(pageSize);
 
             return new PagedResult<AppCustomerFollowUpDto>
@@ -267,6 +270,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
+                IsIntentionStr = x.IsIntention == true ? "意向客户" : "行业客户",
             }).Skip(skip).Take(pageSize);
 
             return new PagedResult<AppCustomerFollowUpDto>
@@ -337,6 +341,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
+                IsIntentionStr = x.IsIntention == true ? "意向客户" : "行业客户",
             }).Skip(skip).Take(pageSize);
 
             return new PagedResult<AppCustomerFollowUpDto>
@@ -407,6 +412,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
+                IsIntentionStr = x.IsIntention == true ? "意向客户" : "行业客户",
             }).Skip(skip).Take(pageSize);
 
             return new PagedResult<AppCustomerFollowUpDto>
@@ -477,6 +483,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
+                IsIntentionStr = x.IsIntention == true ? "意向客户" : "行业客户",
             }).Skip(skip).Take(pageSize);
 
             return new PagedResult<AppCustomerFollowUpDto>
@@ -547,6 +554,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
             {
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
+                IsIntentionStr = x.IsIntention == true ? "意向客户" : "行业客户",
             }).Skip(skip).Take(pageSize);
 
             return new PagedResult<AppCustomerFollowUpDto>
@@ -808,21 +816,29 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
 
         /// <summary>
-        /// 获取单个业务员下所有待跟进跟预约已到期的客户数据
+        /// 获取单个业务员下指定类型待跟进跟预约已到期的客户数据
         /// </summary>
         /// <param name="belongingBusinessId">所属业务员Id</param>
         /// <param name="dateStr">时间字符串</param>
         /// <param name="searchValue">查询条件</param>
+        /// <param name="customerType">客户类型</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCustomerFollowUpDto>> GetAllAwaitCustomerDataList(string belongingBusinessId, string dateStr, string searchValue, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCustomerFollowUpDto>> GetAllAwaitCustomerDataList(string belongingBusinessId, string dateStr, string searchValue, string customerType, int pageIndex, int pageSize)
         {
             List<CustomerArchivesEntity> customerArchivesList = new();
             List<string> customerUnitList = new();
             var endDate = DateTime.Parse(dateStr);
 
-            var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.BelongingBusinessId == belongingBusinessId).ToListAsync();
+            var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.BelongingBusinessId == belongingBusinessId ).ToListAsync();
+
+            if (!string.IsNullOrEmpty(customerType))
+            {
+                bool isIntention = customerType == "意向";
+                queryCustomerArchivesListAsync = queryCustomerArchivesListAsync.Where(x => x.IsIntention == isIntention).ToList();
+            }
+
             if (!string.IsNullOrEmpty(searchValue))
             {
                 queryCustomerArchivesListAsync = queryCustomerArchivesListAsync.Where(x => x.CustomerUnit.Contains(searchValue)).ToList();
@@ -863,6 +879,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
+                IsIntentionStr = x.IsIntention == true ? "意向客户" : "行业客户",
             }).Skip(skip).Take(pageSize).ToList();
 
             //获取分页的客户名称集合
@@ -908,16 +925,24 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="belongingBusinessId">所属业务员Id</param>
         /// <param name="dateStr">时间字符串</param>
         /// <param name="searchValue">查询条件</param>
+        /// <param name="customerType">客户类型</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCustomerFollowUpDto>> GetAllAlreadyCustomerDataList(string belongingBusinessId, string dateStr, string searchValue, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCustomerFollowUpDto>> GetAllAlreadyCustomerDataList(string belongingBusinessId, string dateStr, string searchValue, string customerType, int pageIndex, int pageSize)
         {
             List<CustomerArchivesEntity> customerArchivesList = new();
             List<string> customerUnitList = new();
             var endDate = DateTime.Parse(dateStr);
 
-            var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.BelongingBusinessId == belongingBusinessId).ToListAsync();
+            var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.BelongingBusinessId == belongingBusinessId ).ToListAsync();
+
+            if (!string.IsNullOrEmpty(customerType))
+            {
+                bool isIntention = customerType == "意向";
+                queryCustomerArchivesListAsync = queryCustomerArchivesListAsync.Where(x => x.IsIntention == isIntention).ToList();
+            }
+
             if (!string.IsNullOrEmpty(searchValue))
             {
                 queryCustomerArchivesListAsync = queryCustomerArchivesListAsync.Where(x => x.CustomerUnit.Contains(searchValue)).ToList();
@@ -947,6 +972,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
+                IsIntentionStr = x.IsIntention == true ? "意向客户" : "行业客户",
             }).Skip(skip).Take(pageSize).ToList();
 
             //获取分页的客户名称集合

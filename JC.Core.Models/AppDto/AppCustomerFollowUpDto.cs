@@ -21,6 +21,12 @@ namespace JC.Core.Models.AppDto
         public string CustomerUnit { get; set; }
 
         /// <summary>
+        /// 是否意向客户字符串
+        /// </summary>
+        [Display(Name = "是否意向客户字符串"), Required]
+        public string IsIntentionStr { get; set; }
+
+        /// <summary>
         /// 客户档案Id
         /// </summary>
         [Display(Name = "客户档案Id"), Required]

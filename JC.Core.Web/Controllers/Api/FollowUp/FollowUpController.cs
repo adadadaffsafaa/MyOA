@@ -156,27 +156,27 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         }
 
         /// <summary>
-        /// 获取单个业务员下所有待跟进跟预约已到期的客户数据
+        /// 获取单个业务员下指定类型待跟进跟预约已到期的客户数据
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
         /// <returns></returns>
         [HttpPost]
         public async Task<IActionResult> GetAllAwaitCustomerDataList([FromBody] ApiFilters apiFilters)
         {
-            var customerDataList = await _followUpService.GetAllAwaitCustomerDataList(apiFilters.BelongingBusinessId, apiFilters.DateStr,apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
+            var customerDataList = await _followUpService.GetAllAwaitCustomerDataList(apiFilters.BelongingBusinessId, apiFilters.DateStr,apiFilters.SearchValue,apiFilters.CustomerType, apiFilters.page, apiFilters.rows);
 
             return Json(customerDataList);
         }
 
         /// <summary>
-        /// 获取单个业务员下所有已跟进的客户数据
+        /// 获取单个业务员下指定类型已跟进的客户数据
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
         /// <returns></returns>
         [HttpPost]
         public async Task<IActionResult> GetAllAlreadyCustomerDataList([FromBody] ApiFilters apiFilters)
         {
-            var customerDataList = await _followUpService.GetAllAlreadyCustomerDataList(apiFilters.BelongingBusinessId, apiFilters.DateStr, apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
+            var customerDataList = await _followUpService.GetAllAlreadyCustomerDataList(apiFilters.BelongingBusinessId, apiFilters.DateStr, apiFilters.SearchValue,apiFilters.CustomerType, apiFilters.page, apiFilters.rows);
 
             return Json(customerDataList);
         }
