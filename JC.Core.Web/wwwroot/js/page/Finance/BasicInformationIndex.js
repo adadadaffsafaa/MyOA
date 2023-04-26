@@ -245,6 +245,7 @@ function Exprot() { //导出
     filters.EndEntryDate = $("#EndEntryDate").val();
     filters.TerminalID = $("#TerminalID").val();
     filters.CheckStatus = $("#CheckStatus").val();
+    filters.CarType = $("#CarTypeName").val();
 
     filters.Field = $("#Field").val();
     filters.Separator = $("#Separator").val();
