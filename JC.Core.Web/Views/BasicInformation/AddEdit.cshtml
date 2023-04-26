@@ -109,6 +109,28 @@
                             </div>
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CostomerType)</label>
+                            <div class="col-sm-4 input-group">
+                                @Html.TextBoxFor(m => m.CostomerType, new { @class = "form-control", placeholder = "客户类型" })
+                                <div class="input-group-btn">
+                                    <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                        <span class="caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-right"></ul>
+                                </div>
+                            </div>
+
+                            @Html.HiddenFor(m => m.BelongingBusinessId)
+                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)</label>
+                            <div class="col-sm-4">
+                                <select id="BelongingBusiness" name="BelongingBusiness" class="form-control">
+                                </select>
+                            </div>
+                            @Html.HiddenFor(m => m.BelongingBusinessExt)
+                        </div>
+                    </div>
                 }
                 <div class="row">
                     <div class="form-group">

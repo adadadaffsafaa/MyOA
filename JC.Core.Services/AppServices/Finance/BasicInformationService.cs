@@ -472,6 +472,8 @@ namespace JC.Core.Services.AppServices
                     var oldNextTimePayDate = item.NextTimePayDate; //旧下次缴费时间
                     var oldUseState = item.UseState; //旧使用状态
                     var oldCarType = item.CarType; //车类型【行业车或是个人车辆】
+                    var oldBelongingBusiness = item.BelongingBusiness; //旧所属业务员
+                    var oldCostomerType = item.CostomerType; //旧客户类型
 
                     var remarks = " 【本次批量操作号为：" + BatchId + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据，";
 
@@ -596,6 +598,23 @@ namespace JC.Core.Services.AppServices
                         item.CarType = dto.CarType;
                         remarks += "车类型：由" + oldCarType + "变更为" + item.CarType + "；";
                     }
+                    if (!string.IsNullOrEmpty(dto.CostomerType))
+                    {
+                        item.CostomerType = dto.CostomerType;
+                        remarks += "客户类型：由" + oldCostomerType + "变更为" + item.CostomerType + "；";
+                    }
+                    if (!string.IsNullOrEmpty(dto.BelongingBusinessExt))
+                    {
+                        if (installAccountEntity != null)
+                        {
+                            installAccountEntity.BelongingBusinessId = dto.BelongingBusinessId;
+                            installAccountEntity.BelongingBusiness = dto.BelongingBusinessExt;
+                        }
+                        item.BelongingBusinessId = dto.BelongingBusinessId;
+                        item.BelongingBusiness = dto.BelongingBusinessExt;
+                        remarks += "所属业务员：由" + oldBelongingBusiness + "变更为" + item.BelongingBusiness + "；";
+                    }
+
                     if (installAccountEntity != null)
                     {
                         installAccountEntity.Updater = dto.Updater;

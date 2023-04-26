@@ -38,6 +38,43 @@ $("#PaymentMode").bsSuggest({
 
 });
 
+$("#CostomerType").bsSuggest({
+    allowNoKeyword: true,
+    multiWord: true,
+    showHeader: true,
+    effectiveFieldsAlias: { typeName: "客户类别" },
+    effectiveFields: ["typeName"],
+    getDataMethod: "url",
+    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=UserType&typeGroupName=",
+    idField: "typeCode",
+    keyField: "typeName"
+}).on('onSetSelectValue', function (e, data) {
+
+}).on('onUnsetSelectValue', function () {
+
+});
+
+$('#BelongingBusiness').select2({
+    placeholder: "请选择所属业务员",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
+    }
+});
+
+$("#BelongingBusiness").on("change", function (e) {
+    var belongingBusinessId = $(this).val();
+    if (!common.isEmpty(belongingBusinessId)) {
+        $("#BelongingBusinessId").val(belongingBusinessId);
+        $("#BelongingBusinessExt").val($("#BelongingBusiness").select2("data")[0].text);
+    }
+    else {
+        $("#BelongingBusinessId").val("");
+        $("#BelongingBusinessExt").val("");
+    }
+});
+
 $("#ServiceFeeUnit").bsSuggest({
     allowNoKeyword: true,
     multiWord: true,
@@ -171,8 +208,12 @@ $("#btnInformationSave").click(function () {
     var paymentMode = $("#PaymentMode").val(); //缴费方式
     var installFee = $("#InstallFee").val(); //安装费
     var carType = $("#CarType").val(); //车类型
+    var costomerType = $("#CostomerType").val();//客户类型
+    var belongingBusinessId = $("#BelongingBusinessId").val();//所属业务员Id
+    var BelongingBusinessExt = $("#BelongingBusinessExt").val();//所属业务员名称
 
-    if (common.isEmpty(costomerUnit) && common.isEmpty(useState) && common.isEmpty(equipmentName) && common.isEmpty(departmentId) && common.isEmpty(entryBusinessId) && common.isEmpty(firstSignerId) && common.isEmpty(firstSigningTime) && common.isEmpty(nextTimePayDate) && common.isEmpty(serviceFee) && common.isEmpty(serviceFeeUnit) && common.isEmpty(paymentMode) && common.isEmpty(installFee) && common.isEmpty(carType)) {
+
+    if (common.isEmpty(costomerUnit) && common.isEmpty(useState) && common.isEmpty(equipmentName) && common.isEmpty(departmentId) && common.isEmpty(entryBusinessId) && common.isEmpty(firstSignerId) && common.isEmpty(firstSigningTime) && common.isEmpty(nextTimePayDate) && common.isEmpty(serviceFee) && common.isEmpty(serviceFeeUnit) && common.isEmpty(paymentMode) && common.isEmpty(installFee) && common.isEmpty(carType) && common.isEmpty(costomerType) && common.isEmpty(BelongingBusinessExt) && common.isEmpty(belongingBusinessId)) {
         layer.msg("不能全部都为空");
         return false;
     }
