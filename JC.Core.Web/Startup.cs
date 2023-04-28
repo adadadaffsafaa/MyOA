@@ -377,8 +377,8 @@ namespace JC.Core.Web
             //行业客户入账审核
             services.AddScoped<IIndustryCustomerRecordedAuditService, IndustryCustomerRecordedAuditService>();
 
-            //一站式服务
-            services.AddScoped<IOneStopService, OneStopService>();
+/*            //一站式服务
+            services.AddScoped<IOneStopService, OneStopService>();*/
 
 
 
