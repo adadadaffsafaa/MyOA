@@ -949,25 +949,25 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     var entities = _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id);
                     entities.ForEach(item => item.IsDeleted = true);
 
-                    if (apiInstallFormFilters.EquipmentNameStr != "" && apiInstallFormFilters.EquipmentNumStr != "")
+                    if (apiInstallFormFilters.EquipmentNameStr.IsNotBlank() && apiInstallFormFilters.EquipmentNumStr.IsNotBlank())
                     {
                         var nameStrArray = apiInstallFormFilters.EquipmentNameStr.Split(",");
                         var numStrArray = apiInstallFormFilters.EquipmentNumStr.Split(",");
                         AddPartsEntity(installEntity, "设备", nameStrArray, numStrArray);
                     }
-                    if (apiInstallFormFilters.RoutineFittingsNameStr != "" && apiInstallFormFilters.RoutineFittingsNumStr != "")
+                    if (apiInstallFormFilters.RoutineFittingsNameStr.IsNotBlank() && apiInstallFormFilters.RoutineFittingsNumStr.IsNotBlank())
                     {
                         var nameStrArray = apiInstallFormFilters.RoutineFittingsNameStr.Split(",");
                         var numStrArray = apiInstallFormFilters.RoutineFittingsNumStr.Split(",");
                         AddPartsEntity(installEntity, "常规配件", nameStrArray, numStrArray);
                     }
-                    if (apiInstallFormFilters.CameraFittingsNameStr != "" && apiInstallFormFilters.CameraFittingsNumStr != "")
+                    if (apiInstallFormFilters.CameraFittingsNameStr.IsNotBlank() && apiInstallFormFilters.CameraFittingsNumStr.IsNotBlank())
                     {
                         var nameStrArray = apiInstallFormFilters.CameraFittingsNameStr.Split(",");
                         var numStrArray = apiInstallFormFilters.CameraFittingsNumStr.Split(",");
                         AddPartsEntity(installEntity, "摄像头配件", nameStrArray, numStrArray);
                     }
-                    if (apiInstallFormFilters.StorageFittingsNameStr != "" && apiInstallFormFilters.StorageFittingsNumStr != "")
+                    if (apiInstallFormFilters.StorageFittingsNameStr.IsNotBlank() && apiInstallFormFilters.StorageFittingsNumStr.IsNotBlank())
                     {
                         var nameStrArray = apiInstallFormFilters.StorageFittingsNameStr.Split(",");
                         var numStrArray = apiInstallFormFilters.StorageFittingsNumStr.Split(",");
@@ -1083,12 +1083,14 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             if (installEntity.YNCKStockUp)
             {
-                for (var i = 0; i < nameStrArray.Length; i++)
+                var max = nameStrArray == null ? 0 : nameStrArray.Length;
+
+                for (var i = 0; i < max; i++)
                 {
                     partsEntity parts = new();
                     parts.Init();
                     //当创建人为空时说明该条数据是添加安装单过来的，反之则是编辑安装单过来的，所以配件表创建人应等于安装单的修改人
-                    parts.Creator = installEntity.Updater == null ? installEntity.Creator : installEntity.Updater;
+                    parts.Creator = installEntity.Updater ?? installEntity.Creator;
                     parts.InstallID = installEntity.Id;
                     parts.PartsName = nameStrArray[i];
                     parts.PartsNum = numStrArray[i];
@@ -1109,17 +1111,19 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <returns></returns>
         private async Task AddCKSIMInfo(ApiInstallFormFilters api, InstallEntity installEntity)
         {
-            var usedCarArray = api.UsedCarStr.Split(",");
-            var carNumArray = api.CarNumStr.Split(",");
-            var ownerPhoneArray = api.OwnerPhoneStr.Split(",");
-            var frameNumBerArray = api.FrameNumBerStr.Split(",");
-            var equipmentIdArray = api.EquipmentIdStr.Split(",");
-            var carInfoiscompleteArray = api.CarInfoiscompleteStr.Split(",");
-            var zlsfbqArray = api.ZlsfbqStr.Split(",");
+            var usedCarArray = api.UsedCarStr?.Split(",");
+            var carNumArray = api.CarNumStr?.Split(",");
+            var ownerPhoneArray = api.OwnerPhoneStr?.Split(",");
+            var frameNumBerArray = api.FrameNumBerStr?.Split(",");
+            var equipmentIdArray = api.EquipmentIdStr?.Split(",");
+            var carInfoiscompleteArray = api.CarInfoiscompleteStr?.Split(",");
+            var zlsfbqArray = api.ZlsfbqStr?.Split(",");
 
             List<CKSIMInfoEntity> cKSIMInfoEntityList = new();
 
-            for (var i = 0; i < usedCarArray.Length; i++)
+            var max = usedCarArray == null ? 0 : usedCarArray.Length;
+
+            for (var i = 0; i < max; i++)
             {
                 CKSIMInfoEntity cksiminfo = new();
                 cksiminfo.Init();
