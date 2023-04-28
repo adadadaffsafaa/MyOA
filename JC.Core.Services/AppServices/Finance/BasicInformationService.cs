@@ -116,49 +116,6 @@ namespace JC.Core.Services.AppServices
                 var entity = _context.BasicInformation.FirstOrDefault(u => u.Id == dto.Id);
                 var installAccountEntity = _context.InstallAccount.FirstOrDefault(x => x.BasicInformationId == entity.Id);
 
-                entity.InstallId = dto.InstallId;
-                entity.CKSIMInfoId = dto.CKSIMInfoId;
-                entity.InstallationMode = dto.InstallationMode;
-                entity.SecondCarNum = dto.SecondCarNum;
-                entity.SelfMadeNumber = dto.SelfMadeNumber;
-                //去掉客户名称中的空格、回车、tab以及空行
-                entity.CostomerUnit = dto.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
-                entity.CostomerType = dto.CostomerType;
-                entity.SimID = dto.SimID;
-                entity.FrameNumber = dto.FrameNumber;
-                entity.EquipmentName = dto.EquipmentName;
-                entity.InstallDate = dto.InstallDate;
-                entity.DepartmentId = dto.DepartmentId;
-                entity.DepartmentName = dto.DepartmentName;
-                entity.BusinessId = dto.BusinessId;
-                entity.Business = dto.Business;
-                entity.EntryBusinessId = dto.EntryBusinessId;
-                entity.EntryBusiness = dto.EntryBusiness;
-                entity.FirstSignerId = dto.FirstSignerId;
-                entity.FirstSigner = dto.FirstSigner;
-                entity.BelongingBusinessId = dto.BelongingBusinessId;
-                entity.BelongingBusiness = dto.BelongingBusiness;
-                entity.FirstSigningTime = dto.FirstSigningTime;
-                entity.PlatformType = dto.PlatformType;
-                entity.ServiceFee = dto.ServiceFee;
-                entity.ServiceFeeUnit = dto.ServiceFeeUnit;
-                entity.PaymentMode = dto.PaymentMode;
-                entity.InstallFee = dto.InstallFee;
-                entity.ThisTimePayDate = dto.ThisTimePayDate;
-                entity.NextTimePayDate = dto.NextTimePayDate;
-                entity.LastPayDate = dto.LastPayDate;
-                entity.UseStateDate = dto.UseStateDate;
-                entity.ContactMode = dto.ContactMode;
-                entity.MarketFee = dto.MarketFee;
-                entity.IsOnAccount = dto.IsOnAccount;
-                entity.IsRead = dto.IsRead;
-                entity.CreateDateTime = dto.CreateDateTime;
-                entity.Creator = dto.Creator;
-                entity.Updater = dto.Updater;
-                entity.UpdateTime = dto.UpdateTime;
-                entity.IsDeleted = dto.IsDeleted;
-                entity.Remarks = dto.Remarks;//备注
-
                 //变更内容
                 var str = "";
                 if (entity.CarNum != dto.CarNum)
@@ -179,47 +136,97 @@ namespace JC.Core.Services.AppServices
                 }
                 str += entity.ModifiedContents;
 
-                entity.TerminalID = dto.TerminalID;
-                entity.UseState = dto.UseState;
+                entity.InstallationMode = dto.InstallationMode;
+                entity.CarType = dto.CarType;
                 entity.CarNum = dto.CarNum;
                 entity.CarNum_query = dto.CarNum_query;
+                entity.SelfMadeNumber = dto.SelfMadeNumber;
+                //去掉客户名称中的空格、回车、tab以及空行
+                entity.CostomerUnit = dto.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
+                entity.SimID = dto.SimID;
+                entity.TerminalID = dto.TerminalID;
                 entity.MotorCade = dto.MotorCade;
-                entity.ModifiedContents = str;
-                entity.CheckStatus = dto.CheckStatus;
-                entity.CarType = dto.CarType;
+                entity.UseState = dto.UseState;
+                entity.UseStateDate = dto.UseStateDate;
+                entity.Remarks = dto.Remarks;//备注
+
+                if (!dto.IsPlatFormHillock)//不是平台岗账号才对一下数据进行更新
+                {
+                    entity.InstallId = dto.InstallId;
+                    entity.CKSIMInfoId = dto.CKSIMInfoId;
+                    entity.SecondCarNum = dto.SecondCarNum;
+                    entity.CostomerType = dto.CostomerType;
+                    entity.FrameNumber = dto.FrameNumber;
+                    entity.EquipmentName = dto.EquipmentName;
+                    entity.InstallDate = dto.InstallDate;
+                    entity.DepartmentId = dto.DepartmentId;
+                    entity.DepartmentName = dto.DepartmentName;
+                    entity.BusinessId = dto.BusinessId;
+                    entity.Business = dto.Business;
+                    entity.EntryBusinessId = dto.EntryBusinessId;
+                    entity.EntryBusiness = dto.EntryBusiness;
+                    entity.FirstSignerId = dto.FirstSignerId;
+                    entity.FirstSigner = dto.FirstSigner;
+                    entity.BelongingBusinessId = dto.BelongingBusinessId;
+                    entity.BelongingBusiness = dto.BelongingBusiness;
+                    entity.FirstSigningTime = dto.FirstSigningTime;
+                    entity.PlatformType = dto.PlatformType;
+                    entity.ServiceFee = dto.ServiceFee;
+                    entity.ServiceFeeUnit = dto.ServiceFeeUnit;
+                    entity.PaymentMode = dto.PaymentMode;
+                    entity.InstallFee = dto.InstallFee;
+                    entity.ThisTimePayDate = dto.ThisTimePayDate;
+                    entity.NextTimePayDate = dto.NextTimePayDate;
+                    entity.LastPayDate = dto.LastPayDate;
+                    entity.ContactMode = dto.ContactMode;
+                    entity.MarketFee = dto.MarketFee;
+                    entity.IsOnAccount = dto.IsOnAccount;
+                    entity.IsRead = dto.IsRead;
+                    entity.ModifiedContents = str;
+                    entity.CheckStatus = dto.CheckStatus;
+                    entity.CreateDateTime = dto.CreateDateTime;
+                    entity.Creator = dto.Creator;
+                    entity.Updater = dto.Updater;
+                    entity.UpdateTime = dto.UpdateTime;
+                    entity.IsDeleted = dto.IsDeleted;
+                }
 
                 //更新内容同步到新装入账
-                if (null != installAccountEntity)
+                if (null != installAccountEntity)//不是平台岗账号才对一下数据进行更新
                 {
-                    installAccountEntity.InstallId = entity.InstallId;
                     installAccountEntity.SelfMadeNumber = entity.SelfMadeNumber;
                     installAccountEntity.CostomerUnit = entity.CostomerUnit;
                     installAccountEntity.TerminalID = entity.TerminalID;
-                    installAccountEntity.EquipmentName = entity.EquipmentName;
-                    installAccountEntity.InstallDate = entity.InstallDate;
-                    installAccountEntity.DepartmentId = entity.DepartmentId;
-                    installAccountEntity.DepartmentName = entity.DepartmentName;
-                    installAccountEntity.BusinessId = entity.BusinessId;
-                    installAccountEntity.Business = entity.Business;
-                    installAccountEntity.EntryBusinessId = entity.EntryBusinessId;
-                    installAccountEntity.EntryBusiness = entity.EntryBusiness;
-                    installAccountEntity.FirstSignerId = entity.FirstSignerId;
-                    installAccountEntity.FirstSigner = entity.FirstSigner;
-                    installAccountEntity.FirstSigningTime = entity.FirstSigningTime;
-                    installAccountEntity.ServiceFee = entity.ServiceFee;
-                    installAccountEntity.PaymentMode = entity.PaymentMode;
-                    installAccountEntity.InstallFee = entity.InstallFee;
-                    installAccountEntity.MarketFee = entity.MarketFee;
-                    installAccountEntity.CreateDateTime = entity.CreateDateTime;
-                    installAccountEntity.Creator = entity.Creator;
-                    installAccountEntity.Updater = entity.Updater;
-                    installAccountEntity.UpdateTime = entity.UpdateTime;
-                    installAccountEntity.IsDeleted = entity.IsDeleted;
-                    installAccountEntity.CarNum = entity.CarNum;
-                    installAccountEntity.CarNum_query = entity.CarNum_query;
                     installAccountEntity.MotorCade = entity.MotorCade;
-                    installAccountEntity.NotReceivedAmount = entity.InstallFee - (installAccountEntity.ReceivedAmount == null ? 0 : installAccountEntity.ReceivedAmount);
-                    installAccountEntity.ReceivableAmount = entity.InstallFee;
+
+                    if (!dto.IsPlatFormHillock)
+                    {
+                        installAccountEntity.InstallId = entity.InstallId;
+                        installAccountEntity.EquipmentName = entity.EquipmentName;
+                        installAccountEntity.InstallDate = entity.InstallDate;
+                        installAccountEntity.DepartmentId = entity.DepartmentId;
+                        installAccountEntity.DepartmentName = entity.DepartmentName;
+                        installAccountEntity.BusinessId = entity.BusinessId;
+                        installAccountEntity.Business = entity.Business;
+                        installAccountEntity.EntryBusinessId = entity.EntryBusinessId;
+                        installAccountEntity.EntryBusiness = entity.EntryBusiness;
+                        installAccountEntity.FirstSignerId = entity.FirstSignerId;
+                        installAccountEntity.FirstSigner = entity.FirstSigner;
+                        installAccountEntity.FirstSigningTime = entity.FirstSigningTime;
+                        installAccountEntity.ServiceFee = entity.ServiceFee;
+                        installAccountEntity.PaymentMode = entity.PaymentMode;
+                        installAccountEntity.InstallFee = entity.InstallFee;
+                        installAccountEntity.MarketFee = entity.MarketFee;
+                        installAccountEntity.CreateDateTime = entity.CreateDateTime;
+                        installAccountEntity.Creator = entity.Creator;
+                        installAccountEntity.Updater = entity.Updater;
+                        installAccountEntity.UpdateTime = entity.UpdateTime;
+                        installAccountEntity.IsDeleted = entity.IsDeleted;
+                        installAccountEntity.CarNum = entity.CarNum;
+                        installAccountEntity.CarNum_query = entity.CarNum_query;
+                        installAccountEntity.NotReceivedAmount = entity.InstallFee - (installAccountEntity.ReceivedAmount == null ? 0 : installAccountEntity.ReceivedAmount);
+                        installAccountEntity.ReceivableAmount = entity.InstallFee;
+                    }
                 }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
