@@ -2064,7 +2064,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     if (installEntity.YNCKStockUp)//需要仓库备货时去更新配件表数据
                     {
 
-                        if (apiInstallFormFilters.EquipmentNameStr != "" && apiInstallFormFilters.EquipmentNumStr != "")
+                        if (apiInstallFormFilters.EquipmentNameStr.IsNotBlank() && apiInstallFormFilters.EquipmentNumStr.IsNotBlank())
                         {
                             var nameStrArray = apiInstallFormFilters.EquipmentNameStr.Split(",");
                             var numStrArray = apiInstallFormFilters.EquipmentNumStr.Split(",");
@@ -2072,11 +2072,14 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                         }
                         else//前端传过来的设备字符为空时将配件表中该安装单的设备删除
                         {
-                            var entities = _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "设备");
-                            entities.ForEach(item => item.IsDeleted = true);
+                            var entities =await _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "设备").ToListAsync();
+                            if (entities.Count > 0)
+                            {
+                                entities.ForEach(item => item.IsDeleted = true);
+                            }
                         }
 
-                        if (apiInstallFormFilters.RoutineFittingsNameStr != "" && apiInstallFormFilters.RoutineFittingsNumStr != "")
+                        if (apiInstallFormFilters.RoutineFittingsNameStr.IsNotBlank() && apiInstallFormFilters.RoutineFittingsNumStr.IsNotBlank())
                         {
                             var nameStrArray = apiInstallFormFilters.RoutineFittingsNameStr.Split(",");
                             var numStrArray = apiInstallFormFilters.RoutineFittingsNumStr.Split(",");
@@ -2084,11 +2087,14 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                         }
                         else//前端传过来的常规配件字符为空时将配件表中该安装单的常规配件删除
                         {
-                            var entities = _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "常规配件");
-                            entities.ForEach(item => item.IsDeleted = true);
+                            var entities =await _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "常规配件").ToListAsync();
+                            if (entities.Count >0)
+                            {
+                                entities.ForEach(item => item.IsDeleted = true);
+                            }
                         }
 
-                        if (apiInstallFormFilters.CameraFittingsNameStr != "" && apiInstallFormFilters.CameraFittingsNumStr != "")
+                        if (apiInstallFormFilters.CameraFittingsNameStr.IsNotBlank() && apiInstallFormFilters.CameraFittingsNumStr.IsNotBlank())
                         {
                             var nameStrArray = apiInstallFormFilters.CameraFittingsNameStr.Split(",");
                             var numStrArray = apiInstallFormFilters.CameraFittingsNumStr.Split(",");
@@ -2096,11 +2102,14 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                         }
                         else//前端传过来的摄像头配件字符为空时将配件表中该安装单的摄像头配件删除
                         {
-                            var entities = _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "摄像头配件");
-                            entities.ForEach(item => item.IsDeleted = true);
+                            var entities =await _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "摄像头配件").ToListAsync();
+                            if (entities.Count > 0)
+                            {
+                                entities.ForEach(item => item.IsDeleted = true);
+                            }
                         }
 
-                        if (apiInstallFormFilters.StorageFittingsNameStr != "" && apiInstallFormFilters.StorageFittingsNumStr != "")
+                        if (apiInstallFormFilters.StorageFittingsNameStr.IsNotBlank() && apiInstallFormFilters.StorageFittingsNumStr.IsNotBlank())
                         {
                             var nameStrArray = apiInstallFormFilters.StorageFittingsNameStr.Split(",");
                             var numStrArray = apiInstallFormFilters.StorageFittingsNumStr.Split(",");
@@ -2108,13 +2117,18 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                         }
                         else//前端传过来的存储配件字符为空时将配件表中该安装单的存储配件删除
                         {
-                            var entities = _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "存储配件");
-                            entities.ForEach(item => item.IsDeleted = true);
+                            var entities =await _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "存储配件").ToListAsync();
+                            if (entities.Count > 0)
+                            {
+                                entities.ForEach(item => item.IsDeleted = true);
+                            }
                         }
                     }
                     else //不需要仓库备货时将该安装单下所有配件删除
                     {
-                        queryPartsEntityList.ForEach(item => item.IsDeleted = true);
+                        if (queryPartsEntityList.Count > 0) {
+                            queryPartsEntityList.ForEach(item => item.IsDeleted = true);
+                        }
                     }
 
                     await EditCKSIMInfo(apiInstallFormFilters, installEntity);
@@ -2211,9 +2225,11 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             var partsEntityList = queryPartsEntityList.Where(x => x.PartsType == partsType).ToList();
 
             //首先将数据库存在的，前端不存在的数据删掉（业务在前端将该设备清除）
-            var deletePartsEntityList = queryPartsEntityList.Where(x => !nameStrArray.Contains(x.PartsName)).ToList();
-            deletePartsEntityList.ForEach(item => item.IsDeleted = true);
-            _context.parts.UpdateRange(deletePartsEntityList);
+            var deletePartsEntityList = partsEntityList.Where(x => !nameStrArray.Contains(x.PartsName)).ToList();
+            if (deletePartsEntityList.Count > 0) {
+                deletePartsEntityList.ForEach(item => item.IsDeleted = true);
+                _context.parts.UpdateRange(deletePartsEntityList);
+            }
 
             //需要添加设备的数量  == 前端传过来的数组 减去 数据库里存在前端传过来数组里的设备数据长度
             //例如：前端传过来5个设备，数据库存在该5个中的3个那么要添加的设备数量就为2
@@ -2225,11 +2241,11 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             string[] addNumStrArray = new string[addNum];
             var num = 0;
 
-            //将数据库，前端都存在并且数量改变的数据进行更新数据
             List<partsEntity> updetaPartsEntityList = new();
             for (var i = 0; i < nameStrArray.Length; i++)
             {
                 var updataPartsEntity = queryPartsEntityList.Where(x => x.PartsName == nameStrArray[i]).FirstOrDefault();
+                //将数据库，前端都存在并且数量改变的数据进行更新数据
                 if (updataPartsEntity != null && updataPartsEntity.PartsNum != numStrArray[i])
                 {
                     updataPartsEntity.Updater = installEntity.Updater;
@@ -2238,10 +2254,12 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
                     updetaPartsEntityList.Add(updataPartsEntity);
                 }
-                else if (addNum > 0)
+                //将数据库不存在，前端存在的数据进行添加
+                else if (addNum > 0 && updataPartsEntity == null)
                 {
                     addNameStrArray[num] = nameStrArray[i];
                     addNumStrArray[num] = numStrArray[i];
+                    num++;
                 }
             }
             _context.parts.UpdateRange(updetaPartsEntityList);
@@ -2262,14 +2280,14 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <returns></returns>
         private async Task EditCKSIMInfo(ApiInstallFormFilters api, InstallEntity installEntity)
         {
-            var cKSIMInfoIdArray = api.CKSIMInfoIdStr.Split(",");
-            var usedCarArray = api.UsedCarStr.Split(",");
-            var carNumArray = api.CarNumStr.Split(",");
-            var ownerPhoneArray = api.OwnerPhoneStr.Split(",");
-            var frameNumBerArray = api.FrameNumBerStr.Split(",");
-            var equipmentIdArray = api.EquipmentIdStr.Split(",");
-            var carInfoiscompleteArray = api.CarInfoiscompleteStr.Split(",");
-            var zlsfbqArray = api.ZlsfbqStr.Split(",");
+            var cKSIMInfoIdArray = api.CKSIMInfoIdStr?.Split(",");
+            var usedCarArray = api.UsedCarStr?.Split(",");
+            var carNumArray = api.CarNumStr?.Split(",");
+            var ownerPhoneArray = api.OwnerPhoneStr?.Split(",");
+            var frameNumBerArray = api.FrameNumBerStr?.Split(",");
+            var equipmentIdArray = api.EquipmentIdStr?.Split(",");
+            var carInfoiscompleteArray = api.CarInfoiscompleteStr?.Split(",");
+            var zlsfbqArray = api.ZlsfbqStr?.Split(",");
 
             List<CKSIMInfoEntity> addCKSIMInfoEntityList = new(); //需要添加的CKSIMInfo表数据
             List<CKSIMInfoEntity> updateCKSIMInfoEntityList = new();//需要更新的CKSIMInfo表数据
@@ -2279,7 +2297,9 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             //查看该安装单的CKSIMInfo表数据
             var queryCKSIMInfoList = await _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id).ToListAsync();
 
-            for (var i = 0; i < usedCarArray.Length; i++)
+            var max = usedCarArray == null ? 0 : usedCarArray.Length;
+
+            for (var i = 0; i < max; i++)
             {
                 if (cKSIMInfoIdArray[i] == "空")  // CKSIMInfo表id为空时说明这条数据是在前端新增的数据
                 {
@@ -2545,97 +2565,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <returns></returns>
         public async Task<bool> RepairBasicInformation()
         {
-            using (var transaction = _context.Database.BeginTransaction())
-            {
-                try
-                {
-                    var queryRepairBasicInformationList = await _context.RepairBasicInformation.ToListAsync();
-                    var queryRepairBasicInformationAmountList = await _context.RepairBasicInformationAmount.ToListAsync();
-
-                    var queryCarNumArray = queryRepairBasicInformationList.Select(x => x.CarNum).ToArray();
-                    var queryTerminalIDArray = queryRepairBasicInformationList.Select(x => x.TerminalID).ToArray();
-
-                    var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && queryCarNumArray.Contains(x.CarNum) && queryTerminalIDArray.Contains(x.TerminalID) && x.IsOnAccount == false).ToListAsync();
-
-                    List<InstallAccountEntity> installAccountEntityList = new();
-                    foreach (var item in queryBasicInformationList)
-                    {
-                        if (!item.NextTimePayDate.ToString().IsNotBlank())
-                        {
-                            item.NextTimePayDate = item.InstallDate;
-                        }
-
-                        if (!item.InstallFee.ToString().IsNotBlank() || item.InstallFee == 0)
-                        {
-                            if (!item.ServiceFee.ToString().IsNotBlank() || item.InstallFee == 0)
-                            {
-                                var money = queryRepairBasicInformationAmountList.Where(x => x.EquipmentName == item.EquipmentName).Select(x => x.Amount).FirstOrDefault();
-                                item.InstallFee = money;
-                                item.ServiceFee = money;
-                            }
-                            else
-                            {
-                                item.InstallFee = item.ServiceFee;
-                            }
-                        }
-
-                        if (!item.ServiceFeeUnit.IsNotBlank())
-                        {
-                            item.ServiceFeeUnit = "年";
-                        }
-
-                        if (!item.PaymentMode.IsNotBlank())
-                        {
-                            item.PaymentMode = "年付";
-                        }
-
-                        item.Updater = "超级管理员";
-                        item.UpdateTime = DateTime.Now;
-                        item.IsOnAccount = true;
-
-                        InstallAccountEntity installAccountEntity = new();
-
-                        installAccountEntity.Init();
-                        installAccountEntity.Creator = "超级管理员";
-                        installAccountEntity.BasicInformationId = item.Id;
-                        installAccountEntity.CostomerUnit = item.CostomerUnit;
-                        installAccountEntity.MotorCade = item.MotorCade;
-                        installAccountEntity.CarNum = item.CarNum;
-                        installAccountEntity.CarNum_query = item.CarNum == null ? "" : Regex.Replace(item.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
-                        installAccountEntity.SelfMadeNumber = item.SelfMadeNumber;
-                        installAccountEntity.TerminalID = item.TerminalID;
-                        installAccountEntity.EquipmentName = item.EquipmentName;
-                        installAccountEntity.DepartmentId = item.DepartmentId;
-                        installAccountEntity.DepartmentName = item.DepartmentName;
-                        installAccountEntity.BusinessId = item.BusinessId;
-                        installAccountEntity.Business = item.Business;
-                        installAccountEntity.EntryBusinessId = item.EntryBusinessId;
-                        installAccountEntity.EntryBusiness = item.EntryBusiness;
-                        installAccountEntity.FirstSignerId = item.FirstSignerId;
-                        installAccountEntity.FirstSigner = item.FirstSigner;
-                        installAccountEntity.FirstSigningTime = item.FirstSigningTime;
-                        installAccountEntity.InstallDate = item.InstallDate;
-                        installAccountEntity.PaymentMode = item.PaymentMode;
-                        installAccountEntity.InstallFee = item.InstallFee;
-                        installAccountEntity.ServiceFee = item.ServiceFee;
-                        installAccountEntity.ReceivableAmount = item.InstallFee;
-                        installAccountEntity.MarketFee = item.MarketFee;
-                        installAccountEntity.NotReceivedAmount = item.InstallFee;
-                        installAccountEntity.DataSource = DataSourceType.PC;//数据来源：PC端
-
-                        installAccountEntityList.Add(installAccountEntity);
-                    }
-                    _context.InstallAccount.AddRange(installAccountEntityList);
-
-                    transaction.Commit();
-                }
-                catch (Exception e)
-                {
-                    log.Info("异常:" + e.Message);
-                }
-            }
-
-            return await _context.SaveChangesAsync() > 0;
+           
+            return true;
         }
     }
 }
