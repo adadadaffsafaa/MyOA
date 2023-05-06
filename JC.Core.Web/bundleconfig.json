@@ -452,72 +452,96 @@
   {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopAnnualAuditEntry.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/OneStop/OneStopAnnualAuditEntry.js"
     ]
   },
   {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopAnnualAuditEntryEdit.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/OneStop/OneStopAnnualAuditEntryEdit.js"
     ]
   },
   {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopAnnualDetectionEntry.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/OneStop/OneStopAnnualDetectionEntry.js"
     ]
   },
   {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopAnnualDetectionEntryEdit.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/OneStop/OneStopAnnualDetectionEntryEdit.js"
     ]
   },
   {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopBusinessLicenseEntry.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/OneStop/OneStopBusinessLicenseEntry.js"
     ]
   },
   {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopBusinessLicenseEntryEdit.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/OneStop/OneStopBusinessLicenseEntryEdit.js"
     ]
   },
   {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopInSuranceEntry.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/OneStop/OneStopInSuranceEntry.js"
     ]
   },
   {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopInSuranceEntryEdit.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/OneStop/OneStopInSuranceEntryEdit.js"
     ]
   },
   {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopQualificationEntry.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/OneStop/OneStopQualificationEntry.js"
     ]
   },
   {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopQualificationEntryEdit.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/OneStop/OneStopQualificationEntryEdit.js"
     ]
   },
   {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopTransferEntry.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/OneStop/OneStopTransferEntry.js"
     ]
   },
   {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopTransferEntryEdit.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/OneStop/OneStopTransferEntryEdit.js"
     ]
   },
