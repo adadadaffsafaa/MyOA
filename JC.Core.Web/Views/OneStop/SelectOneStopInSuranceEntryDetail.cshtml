@@ -1,0 +1,205 @@
+﻿@model JC.Core.Models.OneStop.OneStopInSuranceDto
+
+@{
+    ViewBag.Title = "查看一站式服务保险入账详情页面";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .input-group1 {
+        width: 18px;
+        height: 18px;
+    }
+
+    .input-group2 {
+        width: 18px;
+        height: 18px;
+    }
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            @using (Html.BeginForm("OneStopInSuranceEntry", "OneStop", FormMethod.Post, new { @class = "form-horizontal", id = "FromOneStopInSuranceEntry" }))
+            {
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.RecordedState)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.RecordedState, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.OaOperator)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.OaOperator, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarType)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CarType, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongsPerson)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.BelongsPerson, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerUnit)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InSuranceCompanyName)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.InSuranceCompanyName, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarNum)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.TerminalID)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.TerminalID, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">购买时间</label>
+                        <div class="col-sm-4">
+
+                            @Html.TextBoxFor(m => m.PurchaseDateStr, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+
+                        <label class="col-sm-2 control-label">保险到期时间</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.InSuranceTypes, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InSuranceTypes)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.InSuranceTypes, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InSuranceFees)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.InSuranceFees, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionOne)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CommissionOne, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionOneRatio)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CommissionOneRatio, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionTwo)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CommissionTwo, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionTwoRatio)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CommissionTwoRatio, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContactPerson)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.ContactPerson, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContactNumber)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.ContactNumber, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">入账方式</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.EntryTypeName, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">是否需要提醒</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.IsNeedRemindStr, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                        @if (Model.IsNeedRemindStr == "是")
+                        {
+                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.RemindDeadline)</label>
+                            <div class="col-sm-4">
+                                @Html.TextBoxFor(m => m.RemindDeadline, new { @class = "form-control text-background-color", disabled = "disabled" })
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Remarks)</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "", rows = "5" })
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
+
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+}

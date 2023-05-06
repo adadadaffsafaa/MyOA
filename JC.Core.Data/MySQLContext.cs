@@ -33,6 +33,7 @@ using JC.Core.Data.Entity.OtherTasks;
 using log4net;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Data.Entity.Customer;
+using JC.Core.Data.Entity.OneStop;
 
 namespace JC.Core.Data
 {
@@ -708,14 +709,34 @@ namespace JC.Core.Data
         public DbSet<CustomerContactEntity> CustomerContact { get; set; }
 
         /// <summary>
-        /// 实体类--修复基础资料表 
+        /// 实体类--一站式 过户表
         /// </summary>
-        public DbSet<RepairBasicInformationEntity> RepairBasicInformation { get; set; }
+        public DbSet<OneStopTransferEntity> OneStopTransfer { get; set; }
 
         /// <summary>
-        /// 实体类--修复基础资料金额表  
+        /// 实体类--一站式从业资格证表  
         /// </summary>
-        public DbSet<RepairBasicInformationAmountEntity> RepairBasicInformationAmount { get; set; }
+        public DbSet<OneStopQualificationEntity> OneStopQualification { get; set; }
+
+        /// <summary>
+        /// 实体类--一站式保险表  
+        /// </summary>
+        public DbSet<OneStopInSuranceEntity> OneStopInSurance { get; set; }
+
+        /// <summary>
+        /// 实体类--一站式年检表  
+        /// </summary>
+        public DbSet<OneStopAnnualDetectionEntity> OneStopAnnualDetection { get; set; }
+
+        /// <summary>
+        /// 实体类--一站式工商职业执照表  
+        /// </summary>
+        public DbSet<OneStopBusinessLicenseEntity> OneStopBusinessLicense { get; set; }
+
+        /// <summary>
+        /// 实体类--一站式年审表  
+        /// </summary>
+        public DbSet<OneStopAnnualAuditEntity> OneStopAnnualAudit { get; set; }
         #endregion
     }
 }

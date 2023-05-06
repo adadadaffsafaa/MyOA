@@ -1,0 +1,171 @@
+﻿@{
+    ViewBag.Title = "一站式列表首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+<environment names="Development">
+    <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+</environment>
+<environment names="Staging,Production">
+    <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+</environment>
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info">查询</button>
+                <button id="btnRecorded" type="button" class="btn btn-info">入账</button>
+                <button id="btnWillExpire" type="button" class="btn btn-info">&nbsp;即将到期&nbsp;（<font id="willExpireSum" style="color:#ffffff;"></font>）</button>
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right">
+                            车牌/姓名
+                        </td>
+                        <td>
+                            <input style="width: 160px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            入账方式
+                        </td>
+                        <td>
+                            <input style="width: 160px;" id="EntryType" name="EntryType" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td>
+                            购买时间从
+                        </td>
+                        <td>
+                            <input id="StartPurchaseDate" type="text" style="width: 160px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndPurchaseDate" type="text" style="width: 160px" class="input form-control" />
+                        </td>
+                        <td align="right">入账状态</td>
+                        <td>
+                            <select style="width: 160px;" id="RecordedState" name="RecordedState" class="form-control">
+                                <option value="全部">全部</option>
+                                <option value="已入账，未审核">已入账，未审核</option>
+                                <option value="已审核">已审核</option>
+                                <option value="退回">退回</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right">服务类型</td>
+                        <td>
+                            <select style="width: 160px;" id="ServiceTypes" name="ServiceTypes" class="form-control">
+                                <option value="全部">全部</option>
+                                <option value="保险">保险</option>
+                                <option value="年检">年检</option>
+                                <option value="年审">年审</option>
+                                <option value="过户">过户</option>
+                                <option value="从业资格证">从业资格证</option>
+                                <option value="工商营业执照">工商营业执照</option>
+                            </select>
+                        </td>
+                        <td align="right">
+                            所属人
+                        </td>
+                        <td>
+                            <select id="BelongsPersonId" style="width: 160px " name="BelongsPersonId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td>
+                            到期时间从
+                        </td>
+                        <td>
+                            <input id="StartExpireDate" type="text" style="width: 160px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndExpireDate" type="text" style="width: 160px" class="input form-control" />
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+
+                        <td style="display: none;">
+                            <input style="width:200px;" id="CarType" name=CarType />
+                        </td>
+                        <td style="display: none;">
+                            <input id="SelectRight" name="SelectRight" hidden="hidden" value="'@ViewBag.SelectRight'" />
+                            <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
+                            <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
+                            <input id="WillExpire" name="WillExpire" hidden="hidden" value="" />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts
+{
+<environment names="Development">
+    <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+    <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+    <script src="~/js/jqgrid-list.js"></script>
+    <script src="~/js/json2.js"></script>
+    <script src="~/js/base.js" asp-append-version="true"></script>
+    <script src="~/js/page/OneStop/OneStopIndex.js" asp-append-version="true"></script>
+</environment>
+<environment names="Staging,Production">
+    <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    <script src="~/js/base.min.js" asp-append-version="true"></script>
+    <script src="~/js/page/OneStop/OneStopIndex.min.js" asp-append-version="true"></script>
+</environment>
+}

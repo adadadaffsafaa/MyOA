@@ -69,8 +69,8 @@ using JC.Core.Services.AppServices.Api.Rrcorded;
 using JC.Core.Interfaces.Api.Rrcorded;
 using JC.Core.Interfaces.Api.InstallManage;
 using JC.Core.Services.AppServices.Api.InstallManage;
-/*using JC.Core.Services.AppServices.OneStop;
-using JC.Core.Interfaces.OneStop;*/
+using JC.Core.Services.AppServices.OneStop;
+using JC.Core.Interfaces.OneStop;
 
 namespace JC.Core.Web
 {
@@ -377,8 +377,8 @@ namespace JC.Core.Web
             //行业客户入账审核
             services.AddScoped<IIndustryCustomerRecordedAuditService, IndustryCustomerRecordedAuditService>();
 
-            /*//一站式服务
-            services.AddScoped<IOneStopService, OneStopService>();*/
+            //一站式服务
+            services.AddScoped<IOneStopService, OneStopService>();
 
 
 
