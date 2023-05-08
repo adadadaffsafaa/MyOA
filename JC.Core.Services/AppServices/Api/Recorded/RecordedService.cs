@@ -46,14 +46,13 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         /// <summary>
         /// 获取客户车牌号跟车载号列表
         /// </summary>
-        /// <param name="customerUnit">客户名称</param>
         /// <param name="feeType">费用类型</param>
         /// <returns></returns>
-        public async Task<List<AddRecordedDto>> GetCustomerUnitCarNumAndTerminalIDListAsync(string customerUnit,string feeType)
+        public async Task<List<AddRecordedDto>> GetCustomerUnitCarNumAndTerminalIDListAsync(string feeType)
         {
             List<AddRecordedDto> addRecordedDtoList = new();
 
-            var queryBasicInformationList = (await _context.BasicInformation.Where(x => !x.IsDeleted && customerUnit == x.CostomerUnit && x.CarType == "个人车辆").ToListAsync());
+            var queryBasicInformationList = (await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆").ToListAsync());
 
             //判断当前客户下的车辆是安装费还是服务费
             if (feeType == "安装费")
@@ -61,7 +60,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
                 queryBasicInformationList = (from b in queryBasicInformationList
                                             join a in _context.InstallAccount on b.Id equals a.BasicInformationId
-                                            where !a.IsDeleted && a.CostomerUnit.Equals(customerUnit)
+                                            where !a.IsDeleted
                                             select b).ToList();
             }
 
@@ -181,7 +180,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
             var carNumArray = apiFilters.CarNumArray;
             var terminalIDArray = apiFilters.TerminalIDArray;
 
-            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == apiFilters.CustomerUnit && x.CarType == "个人车辆" && carNumArray.Contains(x.CarNum) && terminalIDArray.Contains(x.TerminalID)).ToListAsync();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆" && carNumArray.Contains(x.CarNum) && terminalIDArray.Contains(x.TerminalID)).ToListAsync();
             List<string> basicInformationIdList = new();
             List<IndustryCustomerMessageEntity> industryCustomerMessageEntityList = new();
             List<InstallAccountEntity> queryInstallAccountList = new();

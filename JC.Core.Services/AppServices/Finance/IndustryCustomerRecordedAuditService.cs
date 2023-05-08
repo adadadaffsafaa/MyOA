@@ -55,7 +55,7 @@ namespace JC.Core.Services.AppServices.Finance
                                    select new CollectionEntity
                                    {
                                        BasicInformationId = m.BasicinformationId,
-                                       CostomerUnit = m.CostomerUnit,
+                                       CostomerUnit = b.CostomerUnit,
                                        MotorCade = m.MotorCade,
                                        CarNum = m.CarNum,
                                        CarNum_query = m.CarNum == null ? "" : Regex.Replace(m.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),

@@ -18,10 +18,9 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         /// <summary>
         /// 获取客户车牌号跟车载号列表
         /// </summary>
-        /// <param name="customerUnit">客户名称</param>
         /// <param name="feeType">费用类型</param>
         /// <returns></returns>
-        Task<List<AddRecordedDto>> GetCustomerUnitCarNumAndTerminalIDListAsync(string customerUnit,string feeType);
+        Task<List<AddRecordedDto>> GetCustomerUnitCarNumAndTerminalIDListAsync(string feeType);
 
         /// <summary>
         /// 获取之前入账的客户车牌号跟车载号列表

@@ -39,7 +39,7 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         [HttpPost]
         public async Task<IActionResult> GetCustomerUnitCarNumAndTerminalIDList([FromBody] ApiFilters apiFilters)
         {
-            var proFessionalTitlesList = await _recordedService.GetCustomerUnitCarNumAndTerminalIDListAsync(apiFilters.CustomerUnit,apiFilters.FeeType);
+            var proFessionalTitlesList = await _recordedService.GetCustomerUnitCarNumAndTerminalIDListAsync(apiFilters.FeeType);
 
             return Json(proFessionalTitlesList);
         }
