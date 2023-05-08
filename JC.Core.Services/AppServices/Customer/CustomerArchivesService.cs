@@ -137,10 +137,11 @@ namespace JC.Core.Services.AppServices
                 dto.ModifiedContents += item.ModifiedContent;
             });
 
-            var users = await _context.Users.Where(x => x.Id == userId).FirstOrDefaultAsync();
-            if (users != null)
+            var departmentId = await _context.Users.Where(x => x.Id == userId).Select(x=>x.DepartmentId).FirstOrDefaultAsync();
+            if (departmentId.IsNotBlank())
             {
-                dto.PostName = users.PostName;
+                var department = await _context.Departments.Where(x => x.Id == departmentId).Select(x => x.Name).FirstOrDefaultAsync();
+                dto.Department = department;
             }
 
             return dto;

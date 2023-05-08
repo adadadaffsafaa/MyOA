@@ -146,10 +146,10 @@ namespace JC.Core.Models
         public int NextFollowRemindTerm { get; set; }
 
         /// <summary>
-        /// 岗位名称
+        /// 部门名称
         /// </summary>
-        [Display(Name = "岗位名称")]
-        public string PostName { get; set; }
+        [Display(Name = "部门名称")]
+        public string Department { get; set; }
 
         /// <summary>
         /// 是否意向字符串

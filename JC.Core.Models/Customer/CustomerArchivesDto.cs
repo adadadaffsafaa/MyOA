@@ -163,12 +163,11 @@ namespace JC.Core.Models
         [Display(Name = "下次跟进提醒期限")]
         public int NextFollowRemindTerm { get; set; } = 5;
 
-
         /// <summary>
-        /// 岗位名称
+        /// 部门名称
         /// </summary>
-        [Display(Name = "岗位名称")]
-        public string PostName { get; set; }
+        [Display(Name = "部门名称")]
+        public string Department { get; set; }
 
     }
 }

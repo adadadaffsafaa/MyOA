@@ -25,7 +25,7 @@
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.IsIntention)<span class="red">*</span></label>
-                        @if (Model.PostName != "市场部")
+                        @if (Model.Department != "市场部")
                         {
                             <div class="col-sm-4">
                                 <table>
@@ -48,7 +48,7 @@
                             </div>
                         }
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerLevel)<span class="red">*</span></label>
-                        @if (Model.PostName != "市场部")
+                        @if (Model.Department != "市场部")
                         {
                             <div class="col-sm-4">
                                 <table>
@@ -79,7 +79,7 @@
                             @Html.ValidationMessageFor(m => m.CustomerUnit)
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MemberShipGroup)</label>
-                        @if (Model.PostName != "市场部")
+                        @if (Model.Department != "市场部")
                         {
                             <div class="col-sm-4 input-group">
                                 @Html.TextBoxFor(m => m.MemberShipGroup, new { @class = "form-control", placeholder = "所属集团" })
@@ -102,7 +102,7 @@
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerType)<span class="red">*</span></label>
-                        @if (Model.PostName != "市场部")
+                        @if (Model.Department != "市场部")
                         {
                             <div class="col-sm-4 input-group">
                                 @Html.TextBoxFor(m => m.CustomerType, new { @class = "form-control", placeholder = "客户类型" })
@@ -163,7 +163,7 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        @if (Model.PostName != "市场部")
+                        @if (Model.Department != "市场部")
                         {
                             @Html.HiddenFor(m => m.BelongingBusinessId)
                             <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)<span class="red">*</span></label>
@@ -205,8 +205,8 @@
                 </div>
                 <input id="FirstSignerRight" name="FirstSignerRight" hidden="hidden" value="'@ViewBag.FirstSignerRight'" />
                 <div style="display: none;">
-                    @Html.TextAreaFor(m => m.PostName, new { @class = "form-control", placeholder = "岗位名称" })
-                    @Html.ValidationMessageFor(m => m.PostName)
+                    @Html.TextAreaFor(m => m.Department, new { @class = "form-control", placeholder = "部门名称" })
+                    @Html.ValidationMessageFor(m => m.Department)
                 </div>
             }
         </div>

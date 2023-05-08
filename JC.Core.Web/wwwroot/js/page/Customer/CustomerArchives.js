@@ -188,9 +188,9 @@ $("#CustomerType").bsSuggest({
 });
 
 $("#btnSave").click(function () {
-    var postName = $("#PostName").val();
+    var department = $("#Department").val();
 
-    if (postName != "市场部") {
+    if (department != "市场部") {
 
         var customerUnit = $("#CustomerUnit").val();
         if (common.isEmpty(customerUnit)) {
