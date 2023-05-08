@@ -297,6 +297,12 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <returns></returns>
         Task<bool> EditRoutineTask(ApiInstallFormFilters apiInstallFormFilters);
 
+        /// <summary>
+        /// 返回客户名称信息
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <returns></returns>
+        Task<CustomerArchivesDto> GetCostomerNameAndContactTel(string customerUnit);
 
         /// <summary>
         /// 修复基础资料

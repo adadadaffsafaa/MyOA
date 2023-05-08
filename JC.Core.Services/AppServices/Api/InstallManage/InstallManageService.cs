@@ -2564,6 +2564,26 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
+        /// 获取客户负责人以及负责人电话
+        /// </summary>
+        /// <param name="customerUnit"></param>
+        /// <returns></returns>
+        public async Task<CustomerArchivesDto> GetCostomerNameAndContactTel(string customerUnit)
+        {
+            CustomerArchivesDto customerArchivesDto = new();
+
+            var customerArchives = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.CustomerUnit == customerUnit).FirstOrDefaultAsync();
+
+            if (customerArchives != null)
+            {
+                customerArchivesDto.PrincipalDuty = customerArchives.Principal + "/" + customerArchives.PrincipalDuty;
+                customerArchivesDto.PrincipalPhone = customerArchives.PrincipalPhone;
+            }
+
+            return customerArchivesDto;
+        }
+
+        /// <summary>
         /// 修复基础资料
         /// </summary>
         /// <returns></returns>

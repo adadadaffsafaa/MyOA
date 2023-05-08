@@ -449,6 +449,20 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
             return Json(count);
         }
 
+
+        /// <summary>
+        /// 返回客户负责人以及电话信息
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCostomerNameAndContactTel([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _installManageService.GetCostomerNameAndContactTel(apiFilters.CustomerUnit);
+
+            return Json(proFessionalTitlesList);
+        }
+
         /// <summary>
         /// 修复基础资料
         /// </summary>
