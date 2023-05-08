@@ -145,5 +145,23 @@ namespace JC.Core.Models
         [Display(Name = "下次跟进提醒期限")]
         public int NextFollowRemindTerm { get; set; }
 
+        /// <summary>
+        /// 岗位名称
+        /// </summary>
+        [Display(Name = "岗位名称")]
+        public string PostName { get; set; }
+
+        /// <summary>
+        /// 是否意向字符串
+        /// </summary>
+        [Display(Name = "是否意向字符串")]
+        public string IsIntentionStr { get; set; }
+
+        /// <summary>
+        /// 客户级别字符串
+        /// </summary>
+        [Display(Name = "客户级别字符串")]
+        public string CustomerLevelStr { get; set; }
+
     }
 }

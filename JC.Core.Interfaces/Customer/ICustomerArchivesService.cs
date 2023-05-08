@@ -37,8 +37,9 @@ namespace JC.Core.Interfaces
         /// 根据主键查询模型
         /// </summary>
         /// <param name="id">主键</param>
+        /// <param name="userId">登录用户id</param>
         /// <returns></returns>
-        Task<CustomerArchivesDto> FindAsync(string id);
+        Task<CustomerArchivesDto> FindAsync(string id,string userId);
 
         /// <summary>
         /// 编辑储存

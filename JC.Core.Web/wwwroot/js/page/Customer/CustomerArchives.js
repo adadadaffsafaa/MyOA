@@ -188,17 +188,39 @@ $("#CustomerType").bsSuggest({
 });
 
 $("#btnSave").click(function () {
+    var postName = $("#PostName").val();
 
-    var customerUnit = $("#CustomerUnit").val();
-    if (common.isEmpty(customerUnit)) {
-        layer.msg("客户单位不能为空");
-        return false;
-    }
+    if (postName != "市场部") {
 
-    var customerType = $("#CustomerType").val();
-    if (common.isEmpty(customerType)) {
-        layer.msg("客户类型不能为空");
-        return false;
+        var customerUnit = $("#CustomerUnit").val();
+        if (common.isEmpty(customerUnit)) {
+            layer.msg("客户单位不能为空");
+            return false;
+        }
+
+        var customerType = $("#CustomerType").val();
+        if (common.isEmpty(customerType)) {
+            layer.msg("客户类型不能为空");
+            return false;
+        }
+
+        var firstSigner = $("#FirstSigner").val();
+        if (common.isEmpty(firstSigner)) {
+            layer.msg("第一签约人不能为空");
+            return false;
+        }
+
+        var firstSigningTime = $("#FirstSigningTime").val();
+        if (common.isEmpty(firstSigningTime)) {
+            layer.msg("第一签约时间不能为空");
+            return false;
+        }
+
+        var belongingBusiness = $("#BelongingBusiness").val();
+        if (common.isEmpty(belongingBusiness)) {
+            layer.msg("所属业务员不能为空");
+            return false;
+        }
     }
 
     var principal = $("#Principal").val();
@@ -219,21 +241,15 @@ $("#btnSave").click(function () {
         return false;
     }
 
-    var firstSigner = $("#FirstSigner").val();
-    if (common.isEmpty(firstSigner)) {
-        layer.msg("第一签约人不能为空");
+    var nextFollowRemindTerm = $("#NextFollowRemindTerm").val();
+    if (common.isEmpty(nextFollowRemindTerm)) {
+        layer.msg("下次跟进提醒的期限不能为空");
         return false;
-    }
-
-    var firstSigningTime = $("#FirstSigningTime").val();
-    if (common.isEmpty(firstSigningTime)) {
-        layer.msg("第一签约时间不能为空");
+    } else if (parseInt(nextFollowRemindTerm) < 0) {
+        layer.msg("下次跟进提醒的期限不能小于零");
         return false;
-    }
-
-    var belongingBusiness = $("#BelongingBusiness").val();
-    if (common.isEmpty(belongingBusiness)) {
-        layer.msg("所属业务员不能为空");
+    } else if (parseInt(nextFollowRemindTerm) == 0) {
+        layer.msg("下次跟进提醒的期限不能等于零");
         return false;
     }
 

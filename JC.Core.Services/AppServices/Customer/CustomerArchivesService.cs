@@ -122,9 +122,10 @@ namespace JC.Core.Services.AppServices
         /// <summary>
         /// 根据主键查询模型
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id">id</param>
+        /// <param name="userId">登录用户id</param>
         /// <returns></returns>
-        public async Task<CustomerArchivesDto> FindAsync(string id)
+        public async Task<CustomerArchivesDto> FindAsync(string id,string userId)
         {
             var entity = await _context.CustomerArchives.FirstOrDefaultAsync(u => u.Id == id);
             var customerArchivesChangeContent = _context.CustomerArchivesChangeContent.Where(x => id.Contains(x.CustomerArchivesId)).OrderByDescending(x=>x.CreateDateTime);
@@ -135,6 +136,12 @@ namespace JC.Core.Services.AppServices
             {
                 dto.ModifiedContents += item.ModifiedContent;
             });
+
+            var users = await _context.Users.Where(x => x.Id == userId).FirstOrDefaultAsync();
+            if (users != null)
+            {
+                dto.PostName = users.PostName;
+            }
 
             return dto;
         }
@@ -163,6 +170,7 @@ namespace JC.Core.Services.AppServices
                 ent.FirstSigningTime = dto.FirstSigningTime;
                 ent.BelongingBusinessId = dto.BelongingBusinessId;
                 ent.BelongingBusiness = dto.BelongingBusiness;
+                ent.NextFollowRemindTerm = dto.NextFollowRemindTerm;
                 ent.Updater = dto.Updater;
                 ent.UpdateTime = dto.UpdateTime;
 

@@ -87,7 +87,9 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("客户档案控制器-查看")]
         public async Task<IActionResult> Select(string id)
         {
-            var dto = await _customerarchivesService.FindAsync(id).ConfigureAwait(false);
+            var userId = User.Identity.GetLoginUserId();
+
+            var dto = await _customerarchivesService.FindAsync(id,userId).ConfigureAwait(false);
             if (null != dto)
             {
                 dto.FirstSigningTimeStr = dto.FirstSigningTime == null ? "" : Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd");
@@ -137,12 +139,12 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         public async Task<IActionResult> Edit(string id)
         {
-            var entity = await _customerarchivesService.FindAsync(id).ConfigureAwait(false);
+            var userId = User.Identity.GetLoginUserId();
+            var entity = await _customerarchivesService.FindAsync(id,userId).ConfigureAwait(false);
             var dto = _mapper.Map<CustomerArchivesDto, CustomerArchivesUpdateDto>(entity);
             dto.FirstSignerExt = dto.FirstSigner;
             dto.BelongingBusinessExt = dto.BelongingBusiness;
             dto.FirstSigningTimeStr = dto.FirstSigningTime == null ? "" : Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd");
-            var userId = User.Identity.GetLoginUserId();
             bool result = await _roleService.IsPossessRoleNameAsync(userId, "人事专员").ConfigureAwait(false);
             @ViewBag.FirstSignerRight = result;
             return View(dto);
