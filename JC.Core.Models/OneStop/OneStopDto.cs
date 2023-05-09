@@ -85,5 +85,11 @@ namespace JC.Core.Models.OneStop
         /// </summary>
         [Display(Name = "金额")]
         public decimal Money { get; set; }
+
+        /// <summary>
+        /// 总金额
+        /// </summary>
+        [Display(Name = "总金额")]
+        public decimal TotalMoney { get; set; }
     }
 }

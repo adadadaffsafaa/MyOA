@@ -38,6 +38,7 @@ namespace JC.Core.Services.AppServices.OneStop
         /// <returns></returns>
         public async Task<PagedResult<OneStopDto>> SearchAsync(OneStopFilters filters)
         {
+            var totalMoney = 0.00M;
             var queryOneStopDto = await QueryFilterData(filters);
             if (filters.sidx.IsNotBlank())
             {
@@ -54,9 +55,20 @@ namespace JC.Core.Services.AppServices.OneStop
             {
                 queryOneStopDto = queryOneStopDto.OrderByDescending(x => x.PurchaseDate).ToList();
             }
+
+            if (queryOneStopDto.Count > 0)
+            {
+                totalMoney = queryOneStopDto.Sum(x => x.Money);
+            }
+
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
             var queryList = queryOneStopDto.Skip(skip).Take(filters.rows).ToList();
+
+            foreach(var item in queryList)
+            {
+                item.TotalMoney = totalMoney;
+            }
 
             return new PagedResult<OneStopDto>
             {

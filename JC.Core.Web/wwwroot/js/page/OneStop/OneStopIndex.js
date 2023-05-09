@@ -257,9 +257,10 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/OneStop/GetListWithPager',
-        colNames: ['操作', '服务类型', '车牌号/姓名', '金额', '所属人', '入账方式', '购买时间', '到期时间','入账状态'],
+        colNames: ['操作',"总金额", '服务类型', '车牌号/姓名', '金额', '所属人', '入账方式', '购买时间', '到期时间','入账状态'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 180, frozen: false, sortable: false },
+            { name: 'totalMoney', index: 'totalMoney', width: 180, hidden: common.fieldVisible('TotalMoney'), hidden: true },
             { name: 'serviceTypes', index: 'serviceTypes', width: 140, hidden: common.fieldVisible('ServiceTypes') },
             { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
             { name: 'money', index: 'money', width: 70, hidden: common.fieldVisible('Money') },
@@ -285,11 +286,18 @@ $(document).ready(function () {
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
+            var totalMoney = 0;
+            if (dataIDs.length > 0) {
+                 totalMoney = allRowsInGrid[0].totalMoney;
+            }
+            $("#TotalMoney").text(totalMoney);
+
             for (var i = 0; i < dataIDs.length; i++) {
                 var ids = dataIDs[i];
                 var id = ids.split("|");
                 var serviceTypes = allRowsInGrid[i].serviceTypes;
                 var carNum = allRowsInGrid[i].carNum;
+               
                 var auditAction = "";
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
