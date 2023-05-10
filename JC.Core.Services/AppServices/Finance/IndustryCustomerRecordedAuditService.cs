@@ -522,7 +522,7 @@ namespace JC.Core.Services.AppServices.Finance
                     ent.Updater = updater;
                     ent.UpdateTime = updateTime;
                     ent.EntryAuditState = "退回";
-                    ent.EntryAuditStateRemarks = updater + "在" + string.Format("{0:g}", updateTime) + "退回该数据，理由：" + entryAuditStateRemarks;
+                    ent.EntryAuditStateRemarks = "理由：" + entryAuditStateRemarks +"," + updater + "在" + string.Format("{0:g}", updateTime) + "退回该数据" ;
                 }
                 foreach (var industryRecordedDetails in queryIndustryRecordedDetails)
                 {
@@ -594,7 +594,7 @@ namespace JC.Core.Services.AppServices.Finance
                 query = query.OrderBy(x => x.EntryTime).ToList();
             }
 
-            var queryGroup = query.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
+            var queryGroup = query.OrderByDescending(x=>x.EntryAuditStateRemarks).GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
             var queryList = queryGroup.Select(x => new IndustryCustomerMessageDto

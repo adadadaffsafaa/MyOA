@@ -554,7 +554,7 @@ namespace JC.Core.Services.AppServices.Customer
                         ent.EntryTime = item.EntryTime;
                         ent.EntryMoney = item.EntryMoney;
                         ent.EntryBusiness = item.EntryBusiness;
-                        ent.EntryAuditStateRemarks = item.EntryAuditStateRemarks;
+                        //ent.EntryAuditStateRemarks = item.EntryAuditStateRemarks;
                         ent.IndustryCustomerAccountId = industryCustomerAccountId;
                         ent.InstallAccountId = item.InstallAccountId;
                         ent.EntryBusinessId = item.EntryBusinessId;
@@ -774,7 +774,6 @@ namespace JC.Core.Services.AppServices.Customer
                         //当前修改人跟创建人为同一个
                         ent.Updater = filters.Updater;
                         ent.UpdateTime = currentTime;
-                        ent.EntryAuditStateRemarks = " ";
                         ent.EntryBusinessId = filters.EntryBusinessId;
                     }
                     _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);

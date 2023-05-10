@@ -177,6 +177,7 @@ function AddSelectedCar() {
                         obj.BelongingBusinessId = element.belongingBusinessId;
                         obj.InstallAccountId = element.installAccountId;
                         obj.FirstSignerId = element.firstSignerId;
+                        obj.CarType = element.carType;
                         arrayIndustryCarRecorded.push(obj);
                     });
 
