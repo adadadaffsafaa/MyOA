@@ -27,6 +27,9 @@
     <None Remove="Views\Inspection\**" />
   </ItemGroup>
   <ItemGroup>
+    <Content Remove="Views\IndustryCustomerRecordedAudit\Index1.cshtml" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="BuildBundlerMinifier" Version="3.2.449" />
     <PackageReference Include="BundlerMinifier.Core" Version="3.2.449" />
     <PackageReference Include="Hangfire" Version="1.7.25" />
