@@ -1072,8 +1072,23 @@ namespace JC.Core.Services.AppServices
                 if (null != entities && entities.Count > 0)
                 {
                     var industryCustomerAccountIds = entities.Select(x => x.IndustryCustomerAccountId);
+                    var basicInformationIdArray = entities.Select(x => x.BasicInformationId).ToArray();
+                    var basicInformationList = await _context.BasicInformation.Where(item => !item.IsDeleted && basicInformationIdArray.Contains(item.Id)).ToListAsync();
+
                     foreach (var entity in entities)
                     {
+                        var basicInformationIdEntity = basicInformationList.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
+                        if (null != basicInformationIdEntity && basicInformationIdEntity.InstallPayOldContent.IsNotBlank())
+                        {
+                            var json = JsonConvert.DeserializeObject(basicInformationIdEntity.InstallPayOldContent);
+                            JObject obj = JObject.Parse(basicInformationIdEntity.InstallPayOldContent);
+                            basicInformationIdEntity.NextTimePayDate = string.IsNullOrEmpty(obj["NextTimePayDate"].ToString()) ? new DateTime?() : Convert.ToDateTime(obj["NextTimePayDate"].ToString());
+                            basicInformationIdEntity.LastPayDate = string.IsNullOrEmpty(obj["LastPayDate"].ToString()) ? new DateTime?() : Convert.ToDateTime(obj["LastPayDate"].ToString());
+                            basicInformationIdEntity.MarketFee = string.IsNullOrEmpty(obj["MarketFee"].ToString()) ? new decimal() : Convert.ToDecimal(obj["MarketFee"].ToString());
+                            basicInformationIdEntity.EntryBusinessId = obj["EntryBusinessId"].ToString();
+                            basicInformationIdEntity.EntryBusiness = obj["EntryBusiness"].ToString();
+
+                        }
                         entity.CheckStatus = "未审核";
                         entity.Updater = updater;
                         entity.UpdateTime = DateTime.Now;
