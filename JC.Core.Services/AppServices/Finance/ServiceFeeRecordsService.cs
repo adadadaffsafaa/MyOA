@@ -500,13 +500,10 @@ namespace JC.Core.Services.AppServices
                             basicInformationEntity.DepartmentName = entity.DepartmentName;
                             basicInformationEntity.BusinessId = entity.BusinessId;
                             basicInformationEntity.Business = entity.Business;
-                            basicInformationEntity.EntryBusinessId = entity.EntryBusinessId;
-                            basicInformationEntity.EntryBusiness = entity.EntryBusiness;
                             basicInformationEntity.FirstSignerId = entity.FirstSignerId;
                             basicInformationEntity.FirstSigner = entity.FirstSigner;
                             basicInformationEntity.FirstSigningTime = entity.FirstSigningTime;
                             //basicInformationEntity.NextTimePayDate = item.NextTimePayDate;
-                            basicInformationEntity.MarketFee = entity.MarketFee;
                             var str = basicInformationEntity.ModifiedContents;
                             if (basicInformationEntity.CarNum != entity.CarNum)
                                 str += " 【" + DateTime.Now + "|原车牌：" + basicInformationEntity.CarNum + "|" + entity.Updater + "】";
@@ -522,6 +519,9 @@ namespace JC.Core.Services.AppServices
                             basicInformationEntity.ThisTimePayDate = entity.ThisTimePayDate;
                             basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
                             basicInformationEntity.LastPayDate = entity.EntryDate;
+                            basicInformationEntity.MarketFee = entity.MarketFee;
+                            basicInformationEntity.EntryBusinessId = entity.EntryBusinessId;
+                            basicInformationEntity.EntryBusiness = entity.EntryBusiness;
                         }
 
                         #region 使用回款表后，需要删掉的
@@ -626,13 +626,10 @@ namespace JC.Core.Services.AppServices
                     basicInformationEntity.DepartmentName = entity.DepartmentName;
                     basicInformationEntity.BusinessId = entity.BusinessId;
                     basicInformationEntity.Business = entity.Business;
-                    basicInformationEntity.EntryBusinessId = entity.EntryBusinessId;
-                    basicInformationEntity.EntryBusiness = entity.EntryBusiness;
                     basicInformationEntity.FirstSignerId = entity.FirstSignerId;
                     basicInformationEntity.FirstSigner = entity.FirstSigner;
                     basicInformationEntity.FirstSigningTime = entity.FirstSigningTime;
                     //basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
-                    basicInformationEntity.MarketFee = entity.MarketFee;
                     var str = basicInformationEntity.ModifiedContents;
                     if (basicInformationEntity.CarNum != entity.CarNum)
                         str += " 【" + DateTime.Now + "|原车牌：" + basicInformationEntity.CarNum + "|" + entity.Updater + "】";
@@ -648,6 +645,10 @@ namespace JC.Core.Services.AppServices
                     basicInformationEntity.ThisTimePayDate = entity.ThisTimePayDate;
                     basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
                     basicInformationEntity.LastPayDate = entity.EntryDate;
+                    basicInformationEntity.MarketFee = entity.MarketFee;
+                    basicInformationEntity.EntryBusinessId = entity.EntryBusinessId;
+                    basicInformationEntity.EntryBusiness = entity.EntryBusiness;
+
                 }
 
                 if (!string.IsNullOrWhiteSpace(entity.IndustryCustomerAccountId))
@@ -745,9 +746,12 @@ namespace JC.Core.Services.AppServices
                 if (null != entities && entities.Count > 0)
                 {
                     var industryCustomerAccountIds = entities.Select(x => x.IndustryCustomerAccountId);
+                    var basicInformationIdArray = entities.Select(x => x.BasicInformationId).ToArray();
+                    var queryBasicInformationList = await _context.BasicInformation.Where(item => !item.IsDeleted && basicInformationIdArray.Contains(item.Id)).ToListAsync();
+                    
                     foreach (var entity in entities)
                     {
-                        var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
+                        var basicInformationIdEntity = queryBasicInformationList.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
                         if (null != basicInformationIdEntity && basicInformationIdEntity.OldContent != null)
                         {
                             //恢复基础资料相关字段数据
@@ -1848,6 +1852,21 @@ namespace JC.Core.Services.AppServices
                                 updatedto.OldLastPayDate = new DateTime?();
                             }
                         }
+                        else if (item[0] == "MarketFee")
+                        {
+                            if (!string.IsNullOrEmpty(item[1]))
+                                updatedto.OldMarketFee = Convert.ToDecimal(item[1]);
+                        }
+                        else if (item[0] == "EntryBusinessId")
+                        {
+                            if (!string.IsNullOrEmpty(item[1]))
+                                updatedto.OldEntryBusinessId = item[1];
+                        }
+                        else if (item[0] == "EntryBusiness")
+                        {
+                            if (!string.IsNullOrEmpty(item[1]))
+                                updatedto.OldEntryBusiness = item[1];
+                        }
                     }
                 }
             }
@@ -1881,6 +1900,9 @@ namespace JC.Core.Services.AppServices
                         basicInformationIdEntity.ThisTimePayDate = dto.OldThisTimePayDate;
                         basicInformationIdEntity.NextTimePayDate = dto.OldNextTimePayDate;
                         basicInformationIdEntity.LastPayDate = dto.OldLastPayDate;
+                        basicInformationIdEntity.MarketFee = dto.OldMarketFee;
+                        basicInformationIdEntity.EntryBusiness = dto.OldEntryBusiness;
+                        basicInformationIdEntity.EntryBusinessId = dto.OldEntryBusinessId;
                     }
                     entity.CheckStatus = "未审核";
                     entity.Updater = updater;

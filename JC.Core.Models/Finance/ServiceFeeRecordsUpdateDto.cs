@@ -304,6 +304,24 @@ namespace JC.Core.Models
         [Display(Name = "最后入账时间（审核前）")]
         public DateTime? OldLastPayDate { get; set; }
 
+        /// <summary>
+        /// 基础资料审核之前的市场费
+        /// </summary>
+        [Display(Name = "市场费（审核前）")]
+        public decimal? OldMarketFee { get; set; }
+
+        /// <summary>
+        /// 基础资料审核之前的最后入账时间
+        /// </summary>
+        [Display(Name = "最后入账时间（审核前）")]
+        public string OldEntryBusinessId { get; set; }
+
+        /// <summary>
+        /// 基础资料审核之前的最后入账时间
+        /// </summary>
+        [Display(Name = "最后入账时间（审核前）")]
+        public string OldEntryBusiness { get; set; }
+
         public string OldLastPayDateStr { get; set; }
         ///----------------------------------------------------------------
     }

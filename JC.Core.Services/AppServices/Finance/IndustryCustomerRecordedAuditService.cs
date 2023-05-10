@@ -84,7 +84,7 @@ namespace JC.Core.Services.AppServices.Finance
                                        DepartmentName = b.DepartmentName,
                                        BusinessId = b.BusinessId,
                                        Business = b.Business,
-                                       EntryBusinessId = b.EntryBusinessId,
+                                       EntryBusinessId = m.EntryBusinessId,
                                        FirstSignerId = b.FirstSignerId,
                                        MarketFee = b.MarketFee,
                                        InstallId = b.InstallId,
