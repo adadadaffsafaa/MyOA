@@ -633,6 +633,7 @@ namespace JC.Core.Services.AppServices.Finance
             int count = 0;
 
             var queryIndustryCustomerMessage = QueryFilterData(filters);
+            var queryOneStopList = await OneStopQueryFilterData(filters);
 
             //对基础资料数据根据客户分组，得到每个客户下的车辆总数
             var queryCarCount = from b in queryIndustryCustomerMessage
@@ -667,6 +668,7 @@ namespace JC.Core.Services.AppServices.Finance
 
             var queryGroup = query.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
 
+            //Gps费用
             var queryData = queryGroup.Select(x => new IndustryCustomerMessageDto
             {
                 Id = x.Id,
@@ -685,6 +687,29 @@ namespace JC.Core.Services.AppServices.Finance
                 CreateDateTime = x.CreateDateTime,
                 DetailAuditState = x.DetailAuditState,
             }).ToList();
+
+            //一站式费用
+            var queryOneStop = queryOneStopList.Select(x => new IndustryCustomerMessageDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                FeeType = x.FeeType,
+                CostomerType = x.CostomerType,
+                EntryMoney = x.EntryMoney,
+                EntryType = x.EntryType,
+                EntryTime = x.EntryTime,
+                ServiceEndTime = x.ServiceEndTime,
+                EntryBusiness = x.EntryBusiness,
+                EntryAuditState = x.EntryAuditState,
+                EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                CarCount = 1,
+                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
+                CreateDateTime = x.CreateDateTime,
+                DetailAuditState = x.DetailAuditState,
+            }).ToList();
+
+            //将GPS费用跟一站式费用数据合并
+            queryData = queryData.Concat(queryOneStop).ToList();
 
             DataTable dt = new();
             dt.Columns.Add("客户全称", typeof(string));
