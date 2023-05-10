@@ -162,13 +162,13 @@ function filterJson() {
 }
 
 //退回操作
-function bouncedModel(id) {
+function bouncedModel(id, feeType, industryCustomerAccountId) {
     parent.layer.open({
         title: "退回",
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/IndustryCustomerRecordedAudit/Bounced?id=' + id],
+        content: ['/IndustryCustomerRecordedAudit/Bounced?id=' + id + "&feeType=" + feeType + "&industryCustomerAccountId=" + industryCustomerAccountId],
         area: ['35%', '50%'],
         closeBtn: 1,
         end: function () {
@@ -193,6 +193,36 @@ function auditModel(id, costomerUnit) {
                 traditional: true,
                 url: '/IndustryCustomerRecordedAudit/Audit',	//这是后端接口的url
                 data: { id: auditId },
+                success: function (data) {
+                    if (data) {
+                        layer.msg("审核完成");
+                        $("#table_list").trigger("reloadGrid");
+                    }
+                },
+            });
+        }
+        );
+    } else {
+        parent.layer.alert("没有操作权限")
+    }
+}
+
+//审核操作
+function oneStopAuditModel(id, feeType) {
+    var auditId = id;
+    if (auditRight == "'True'") {
+        //弹窗提示信息框
+        parent.layer.confirm("是否审核该" + feeType + "的数据", {
+            title: ['审核操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+            area: ['400px', '200px'],
+            btn: ['确认', '取消']
+        }, function (index) {
+            parent.layer.close(index);
+            $.ajax({
+                type: 'POST',
+                traditional: true,
+                url: '/OneStop/Audit',	//这是后端接口的url
+                data: { id: auditId, feeType: feeType},
                 success: function (data) {
                     if (data) {
                         layer.msg("审核完成");
@@ -282,6 +312,35 @@ function cancelAuditModel(id,costomerUnit) {
     }
 }
 
+//取消审核操作
+function oneCancelStopAuditModel(id, feeType) {
+    var cancelAuditId = id;
+    if (cancelAuditRight == "'True'") {
+        parent.layer.confirm("是否取消该" + feeType + "的数据", {
+            title: ['取消审核操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+            area: ['400px', '200px'],
+            btn: ['确认', '取消']
+        }, function (index) {
+            parent.layer.close(index);
+            $.ajax({
+                type: 'POST',
+                traditional: true,
+                url: '/OneStop/CancelAudit',	//这是后端接口的url
+                data: { Id: cancelAuditId, feeType: feeType },
+                success: function (data) {
+                    if (data) {
+                        layer.msg("取消审核完成");
+                        $("#table_list").trigger("reloadGrid");
+                    } 
+                },
+            });
+        }
+        )
+    } else {
+        parent.layer.alert("没有操作权限")
+    }
+}
+
 function Exprot() {
     var exportRight = $("#ExportRight").val();
     var json = filterJson();
@@ -320,7 +379,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/IndustryCustomerRecordedAudit/GetListWithPager',
-        colNames: ['金额审核', '明细审核', '客户全称', '回款类型', '下次缴费时间', '入账方式', '入账时间', '入账车辆总数', '入账总金额（元）', '优惠总金额(元)', '优惠总月数', '入账业务员', '是否开票', '客户类型','审核状态备注', '行业入账ID'],
+        colNames: ['金额审核', '明细审核', '客户全称', '回款类型', '下次缴费时间', '入账方式', '入账时间', '入账车辆总数', '入账总金额（元）', '优惠总金额(元)', '优惠总月数', '入账业务员', '是否开票', '客户类型', '审核状态备注', '行业入账ID', '入账审核状态'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'detailAuditState', index: 'detailAuditState', width: 100, hidden: common.fieldVisible('DetailAuditState') },
@@ -352,6 +411,7 @@ $(document).ready(function () {
             { name: 'costomerType', index: 'costomerType', width: 100, hidden: common.fieldVisible('CostomerType') },
             { name: 'entryAuditStateRemarks', index: 'entryAuditStateRemarks', width: 300, hidden: common.fieldVisible('EntryAuditStateRemarks') },
             { name: 'industryCustomerAccountId', index: 'industryCustomerAccountId', width: 180, hidden: true },
+            { name: 'entryAuditState', index: 'entryAuditState', width: 180, hidden: true },
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
@@ -360,6 +420,9 @@ $(document).ready(function () {
                 var id = ids.split("|");
                 var detailAuditState = allRowsInGrid[i].detailAuditState;
                 var costomerUnit = allRowsInGrid[i].costomerUnit;
+                var feeType = allRowsInGrid[i].feeType;
+                var entryAuditState = allRowsInGrid[i].entryAuditState;
+                var industryCustomerAccountId = allRowsInGrid[i].industryCustomerAccountId;
                 var auditAction = "";
                 var auditStates = "";
                 //更新行的值，rowid为行id。
@@ -381,8 +444,13 @@ $(document).ready(function () {
                     auditStates += "<a onclick=\"selectModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7;margin-left:15px'>未审核</a>";
                 } else if (detailAuditState == "金额未审核") {
                     auditAction += "<a onclick=\"auditModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7; margin-left:7px'>审核</a>";
-                    auditAction += "<a onclick=\"bouncedModel('" + id + "')\" style='color:#ed5565;margin-left:15px'>退回</a>";
+                    auditAction += "<a onclick=\"bouncedModel('" + id + "','" + feeType + "','" + industryCustomerAccountId + "')\" style='color:#ed5565;margin-left:15px'>退回</a>";
                     auditStates += "<div style='margin-left:15px'>金额未审核</div>";
+                } else if (detailAuditState == "" && entryAuditState == "已入账,未审核") { //一站式的数据
+                    auditAction += "<a onclick=\"oneStopAuditModel('" + id + "','" + feeType + "')\" style='color:#337ab7; margin-left:7px'>审核</a>";
+                    auditAction += "<a onclick=\"bouncedModel('" + id + "','" + feeType + "','" + industryCustomerAccountId + "')\" style='color:#ed5565;margin-left:15px'>退回</a>";
+                } else if (detailAuditState == "" && entryAuditState == "已审核") { //一站式的数据
+                    auditAction += "<a onclick=\"oneCancelStopAuditModel('" + id + "','" + feeType + "')\" style='color:#337ab7; margin-left:7px'>取消审核</a>";
                 }
                 
                 auditAction += "</div>";

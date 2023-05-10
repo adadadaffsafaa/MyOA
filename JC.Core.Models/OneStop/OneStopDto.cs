@@ -69,6 +69,13 @@ namespace JC.Core.Models.OneStop
         public String RecordedState { get; set; }
 
         /// <summary>
+        /// 入账审核状态备注
+        /// </summary>
+        [Display(Name = "入账审核状态备注")]
+        public String EntryAuditStateRemarks { get; set; }
+
+
+        /// <summary>
         /// 是否需要提醒
         /// </summary>
         [Display(Name = "是否需要提醒")]

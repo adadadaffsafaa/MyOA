@@ -138,12 +138,12 @@ namespace JC.Core.Web.Controllers.OneStop
         }
 
         /// <summary>
-        /// 一站式服务从业资格证入账编辑页面
+        /// 一站式服务从业资格证入账重新入账页面
         /// </summary>
         /// <param name="id">id</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("一站式服务从业资格证入账编辑页面")]
+        [Description("一站式服务从业资格证入账重新入账页面")]
         public async Task<IActionResult> OneStopQualificationEntryEdit(string id)
         {
             var result = await _oneStopService.SelectOneStopQualificationEntryDetail(id).ConfigureAwait(false);
@@ -152,13 +152,13 @@ namespace JC.Core.Web.Controllers.OneStop
         }
 
         /// <summary>
-        /// 一站式服务从业资格证入账编辑操作
+        /// 一站式服务从业资格证入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         [HttpPost]
         [IgnoreRightFilter]
-        [Description("一站式服务从业资格证入账编辑操作")]
+        [Description("一站式服务从业资格证入账重新入账操作")]
         public async Task<IActionResult> OneStopQualificationEntryEdit(OneStopFilters filters)
         {
             string userId = User.Identity.GetLoginUserId();
@@ -215,12 +215,12 @@ namespace JC.Core.Web.Controllers.OneStop
         }
 
         /// <summary>
-        /// 一站式服务保险入账编辑页面
+        /// 一站式服务保险入账重新入账页面
         /// </summary>
         /// <param name="id">id</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("一站式服务保险入账编辑页面")]
+        [Description("一站式服务保险入账重新入账页面")]
         public async Task<IActionResult> OneStopInSuranceEntryEdit(string id)
         {
             var result = await _oneStopService.SelectOneStopInSuranceEntryDetail(id).ConfigureAwait(false);
@@ -229,13 +229,13 @@ namespace JC.Core.Web.Controllers.OneStop
         }
 
         /// <summary>
-        /// 一站式服务从业资格证入账编辑操作
+        /// 一站式服务从业资格证入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         [HttpPost]
         [IgnoreRightFilter]
-        [Description("一站式服务保险入账编辑操作")]
+        [Description("一站式服务保险入账重新入账操作")]
         public async Task<IActionResult> OneStopInSuranceEntryEdit(OneStopFilters filters)
         {
             string userId = User.Identity.GetLoginUserId();
@@ -292,12 +292,12 @@ namespace JC.Core.Web.Controllers.OneStop
         }
 
         /// <summary>
-        /// 一站式服务年检入账编辑页面
+        /// 一站式服务年检入账重新入账页面
         /// </summary>
         /// <param name="id">id</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("一站式服务年检入账编辑页面")]
+        [Description("一站式服务年检入账重新入账页面")]
         public async Task<IActionResult> OneStopAnnualDetectionEntryEdit(string id)
         {
             var result = await _oneStopService.SelectOneStopAnnualDetectionEntryDetail(id).ConfigureAwait(false);
@@ -306,13 +306,13 @@ namespace JC.Core.Web.Controllers.OneStop
         }
 
         /// <summary>
-        /// 一站式服务年检入账编辑操作
+        /// 一站式服务年检入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         [HttpPost]
         [IgnoreRightFilter]
-        [Description("一站式服务年检入账编辑操作")]
+        [Description("一站式服务年检入账重新入账操作")]
         public async Task<IActionResult> OneStopAnnualDetectionEntryEdit(OneStopFilters filters)
         {
             string userId = User.Identity.GetLoginUserId();
@@ -368,12 +368,12 @@ namespace JC.Core.Web.Controllers.OneStop
         }
 
         /// <summary>
-        /// 一站式服务工商营业执照入账编辑页面
+        /// 一站式服务工商营业执照入账重新入账页面
         /// </summary>
         /// <param name="id">id</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("一站式服务工商营业执照入账编辑页面")]
+        [Description("一站式服务工商营业执照入账重新入账页面")]
         public async Task<IActionResult> OneStopBusinessLicenseEntryEdit(string id)
         {
             var result = await _oneStopService.SelectOneStopBusinessLicenseEntryDetail(id).ConfigureAwait(false);
@@ -383,7 +383,7 @@ namespace JC.Core.Web.Controllers.OneStop
 
 
         /// <summary>
-        /// 一站式服务工商营业执照入账编辑操作
+        /// 一站式服务工商营业执照入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -446,12 +446,12 @@ namespace JC.Core.Web.Controllers.OneStop
         }
 
         /// <summary>
-        /// 查看一站式服务过户入账编辑页面
+        /// 查看一站式服务过户入账重新入账页面
         /// </summary>
         /// <param name="id">id</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("查看一站式服务过户入账编辑页面")]
+        [Description("查看一站式服务过户入账重新入账页面")]
         public async Task<IActionResult> OneStopTransferEntryEdit(string id)
         {
             var result = await _oneStopService.SelectOneStopTransferEntryDetail(id).ConfigureAwait(false);
@@ -460,13 +460,13 @@ namespace JC.Core.Web.Controllers.OneStop
         }
 
         /// <summary>
-        /// 一站式服务过户入账编辑操作
+        /// 一站式服务过户入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         [HttpPost]
         [IgnoreRightFilter]
-        [Description("一站式服务过户入账编辑操作")]
+        [Description("一站式服务过户入账重新入账操作")]
         public async Task<IActionResult> OneStopTransferEntryEdit(OneStopFilters filters)
         {
             string userId = User.Identity.GetLoginUserId();
@@ -523,12 +523,12 @@ namespace JC.Core.Web.Controllers.OneStop
         }
 
         /// <summary>
-        /// 查看一站式服务年审入账编辑页面
+        /// 查看一站式服务年审入账重新入账页面
         /// </summary>
         /// <param name="id">id</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("查看一站式服务年审入账编辑页面")]
+        [Description("查看一站式服务年审入账重新入账页面")]
         public async Task<IActionResult> OneStopAnnualAuditEntryEdit(string id)
         {
             var result = await _oneStopService.SelectOneStopAnnualAuditEntryDetail(id).ConfigureAwait(false);
@@ -537,13 +537,13 @@ namespace JC.Core.Web.Controllers.OneStop
         }
 
         /// <summary>
-        /// 一站式服务年审入账编辑操作
+        /// 一站式服务年审入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         [HttpPost]
         [IgnoreRightFilter]
-        [Description("一站式服务年审入账编辑操作")]
+        [Description("一站式服务年审入账重新入账操作")]
         public async Task<IActionResult> OneStopAnnualAuditEntryEdit(OneStopFilters filters)
         {
             string userId = User.Identity.GetLoginUserId();
@@ -561,7 +561,7 @@ namespace JC.Core.Web.Controllers.OneStop
         /// <returns></returns>
         [HttpPost]
         [IgnoreRightFilter]
-        [Description("一站式服务年审入账编辑操作")]
+        [Description("一站式服务年审入账删除操作")]
         public async Task<IActionResult> OneStopDelete(string id, string serviceTypes)
         {
             string userId = User.Identity.GetLoginUserId();
@@ -582,6 +582,54 @@ namespace JC.Core.Web.Controllers.OneStop
             var result = await _oneStopService.GetTypeListWithTypeCode(typeGroupCode, typeGroupName);
 
             return Json(new { value = result });
+        }
+
+        /// <summary>
+        /// 行业客户入账审核-审核一站式操作
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="feeType">费用类型</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("行业客户入账审核-审核一站式操作")]
+        public async Task<IActionResult> Audit(string id,string feeType)
+        {
+            var updater = User.Identity.GetLoginUserName();
+
+            var result = await _oneStopService.AuditAsync(id, feeType, updater).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 行业客户入账审核-取消审核一站式操作
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="feeType">费用类型</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("行业客户入账审核-取消审核一站式操作")]
+        public async Task<IActionResult> CancelAudit(string id, string feeType)
+        {
+            var updater = User.Identity.GetLoginUserName();
+            var result = await _oneStopService.CancelAuditAsync(id, feeType, updater).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 行业客户入账审核-一站式退回操作说明
+        /// </summary>
+        /// <param name="id">入账id</param>
+        /// <param name="feeType">费用类型</param>
+        /// <param name="auditStateRemarks">退回说明</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("行业客户入账审核-退回操作说明")]
+        public async Task<IActionResult> BouncedExplain(string id, string feeType, string auditStateRemarks)
+        {
+            var updater = User.Identity.GetLoginUserName();
+            var result = await _oneStopService.BouncedExplainAsync(id, feeType, auditStateRemarks, updater).ConfigureAwait(false);
+            return Json(result);
         }
 
         /// <summary>

@@ -106,6 +106,12 @@ namespace JC.Core.Data.Entity.OneStop
         public string RecordedState { get; set; }
 
         /// <summary>
+        /// 入账审核状态备注
+        /// </summary>
+        [Description("入账审核状态备注")]
+        public string EntryAuditStateRemarks { get; set; }
+
+        /// <summary>
         /// 备注
         /// </summary>
         [Description("备注")]

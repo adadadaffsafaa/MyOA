@@ -165,32 +165,32 @@ function selectModel(id, serviceTypes) {
 function editModel(id, serviceTypes) {
     if (id != null) {
         var url = '/OneStop/OneStopQualificationEntryEdit';
-        var titleName = "一站式服务从业资格证入账编辑";
+        var titleName = "一站式服务从业资格证入账重新入账";
 
         //根据不同的选项进入不同的入账详情页面
         if (serviceTypes == "从业资格证") {
             url = '/OneStop/OneStopQualificationEntryEdit';
-            titleName = "一站式服务从业资格证入账编辑";
+            titleName = "一站式服务从业资格证入账重新入账";
 
         } else if (serviceTypes == "保险") {
             url = '/OneStop/OneStopInSuranceEntryEdit';
-            titleName = "一站式服务保险入账编辑";
+            titleName = "一站式服务保险入账重新入账";
 
         } else if (serviceTypes == "年检") {
             url = '/OneStop/OneStopAnnualDetectionEntryEdit';
-            titleName = "一站式服务年检入账编辑";
+            titleName = "一站式服务年检入账重新入账";
 
         } else if (serviceTypes == "工商营业执照") {
             url = '/OneStop/OneStopBusinessLicenseEntryEdit';
-            titleName = "一站式服务工商营业执照入账编辑";
+            titleName = "一站式服务工商营业执照入账重新入账";
 
         } else if (serviceTypes == "过户") {
             url = '/OneStop/OneStopTransferEntryEdit';
-            titleName = "一站式服务过户入账编辑";
+            titleName = "一站式服务过户入账重新入账";
 
         } else if (serviceTypes == "年审") {
             url = '/OneStop/OneStopAnnualAuditEntryEdit';
-            titleName = "一站式服务年审入账编辑";
+            titleName = "一站式服务年审入账重新入账";
         }
 
         parent.layer.open({
@@ -257,11 +257,12 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/OneStop/GetListWithPager',
-        colNames: ['操作',"总金额", '服务类型', '车牌号/姓名', '金额', '所属人', '入账方式', '购买时间', '到期时间','入账状态'],
+        colNames: ['操作', '入账状态', "总金额", '服务类型', '车牌号/姓名', '金额', '所属人', '入账方式', '购买时间', '到期时间', '入账审核状态备注'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 180, frozen: false, sortable: false },
+            { name: 'recordedState', index: 'recordedState', width: 140, hidden: common.fieldVisible('RecordedState') },
             { name: 'totalMoney', index: 'totalMoney', width: 180, hidden: common.fieldVisible('TotalMoney'), hidden: true },
-            { name: 'serviceTypes', index: 'serviceTypes', width: 140, hidden: common.fieldVisible('ServiceTypes') },
+            { name: 'serviceTypes', index: 'serviceTypes', width: 100, hidden: common.fieldVisible('ServiceTypes') },
             { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
             { name: 'money', index: 'money', width: 70, hidden: common.fieldVisible('Money') },
             { name: 'belongsPerson', index: 'belongsPerson', width: 100, hidden: common.fieldVisible('BelongsPerson') },
@@ -282,7 +283,7 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('ExpireDate')
             },
-            { name: 'recordedState', index: 'recordedState', width: 140, hidden: common.fieldVisible('RecordedState') },
+            { name: 'entryAuditStateRemarks', index: 'entryAuditStateRemarks', width: 350, hidden: common.fieldVisible('EentryAuditStateRemarks') },
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
@@ -297,6 +298,7 @@ $(document).ready(function () {
                 var id = ids.split("|");
                 var serviceTypes = allRowsInGrid[i].serviceTypes;
                 var carNum = allRowsInGrid[i].carNum;
+                var recordedState = allRowsInGrid[i].recordedState;
                
                 var auditAction = "";
                 //更新行的值，rowid为行id。
@@ -309,11 +311,11 @@ $(document).ready(function () {
                 if (selectRight == "'True'") {
                     auditAction += "<a onclick=\"selectModel('" + id + "','" + serviceTypes + "')\" style='color:#337ab7'>查看</a>";
                 }
-                if (editRight == "'True'") {
-                    auditAction += "<a onclick=\"editModel('" + id + "','" + serviceTypes + "')\" style='color:#337ab7;margin-left:25px'>编辑</a>";
+                if (editRight == "'True'" && recordedState != "已审核") {
+                    auditAction += "<a onclick=\"editModel('" + id + "','" + serviceTypes + "')\" style='color:#337ab7;margin-left:20px'>重新入账</a>";
                 }
-                if (deleteRight == "'True'") {
-                    auditAction += "<a onclick=\"deleteModel('" + id + "','" + serviceTypes + "','" + carNum + "')\" style='color:#337ab7;margin-left:25px'>删除</a>";
+                if (deleteRight == "'True'" && recordedState != "已审核") {
+                    auditAction += "<a onclick=\"deleteModel('" + id + "','" + serviceTypes + "','" + carNum + "')\" style='color:#337ab7;margin-left:20px'>删除</a>";
                 }
 
                 auditAction += "</div>";

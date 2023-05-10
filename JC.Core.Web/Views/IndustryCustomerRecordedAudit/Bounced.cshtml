@@ -28,7 +28,9 @@
             </div>
             <div style="display: none;">
                 <input style="width:200px;" id="IndustryCustomerAccountId" name=@Html.TextBoxFor(m => m.IndustryCustomerAccountId) />
-           </div>
+                <input style="width:200px;" id="Id" name=@Html.TextBoxFor(m => m.Id) />
+                <input style="width:200px;" id="FeeType" name=@Html.TextBoxFor(m => m.FeeType) />
+            </div>
             <div class="form-group" style="margin-top:30px;margin-left:180px">
                 <button class="btn btn-info" type="button" id="btnPreview" onclick="btnSure()">确 定</button>
                 <button class="btn btn-info" type="button" id="btnBack" style="margin-left:30px" onclick="btnCancel()">取 消</button>

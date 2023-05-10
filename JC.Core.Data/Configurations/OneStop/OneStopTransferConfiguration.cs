@@ -34,6 +34,7 @@ namespace JC.Core.Data.Configurations.OneStop
             builder.Property(e => e.IsNeedRemind);
             builder.Property(e => e.RemindDeadline);
             builder.Property(e => e.RecordedState);
+            builder.Property(e => e.EntryAuditStateRemarks);
             builder.Property(e => e.Remarks);
 
             builder.ToTable("OneStopTransfer");

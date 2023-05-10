@@ -43,7 +43,7 @@ namespace JC.Core.Interfaces.OneStop
         Task<bool> OneStopQualificationEntry(OneStopFilters filters);
 
         /// <summary>
-        /// 一站式服务从业资格证入账编辑操作
+        /// 一站式服务从业资格证入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -64,7 +64,7 @@ namespace JC.Core.Interfaces.OneStop
         Task<bool> OneStopInSuranceEntry(OneStopFilters filters);
 
         /// <summary>
-        /// 一站式服务保险入账编辑操作
+        /// 一站式服务保险入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -85,7 +85,7 @@ namespace JC.Core.Interfaces.OneStop
         Task<bool> OneStopAnnualDetectionEntry(OneStopFilters filters);
 
         /// <summary>
-        /// 一站式服务年检入账编辑操作
+        /// 一站式服务年检入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -106,7 +106,7 @@ namespace JC.Core.Interfaces.OneStop
         Task<bool> OneStopBusinessLicenseEntry(OneStopFilters filters);
 
         /// <summary>
-        /// 一站式服务工商营业执照入账编辑操作
+        /// 一站式服务工商营业执照入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -127,7 +127,7 @@ namespace JC.Core.Interfaces.OneStop
         Task<bool> OneStopTransferEntry(OneStopFilters filters);
 
         /// <summary>
-        /// 一站式服务过户入账编辑操作
+        /// 一站式服务过户入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -148,7 +148,7 @@ namespace JC.Core.Interfaces.OneStop
         Task<bool> OneStopAnnualAuditEntry(OneStopFilters filters);
 
         /// <summary>
-        /// 一站式服务年审入账编辑操作
+        /// 一站式服务年审入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -170,6 +170,34 @@ namespace JC.Core.Interfaces.OneStop
         /// <param name="typeGroupName">名称</param>
         /// <returns></returns>
         Task<List<TypeDto>> GetTypeListWithTypeCode(string typeGroupCode, string typeGroupName);
+
+        /// <summary>
+        /// 一站式审核
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="feeType">费用类型</param>
+        /// <param name="updater">操作人</param>
+        /// <returns></returns>
+        Task<bool> AuditAsync(string id, string feeType, string updater);
+
+        /// <summary>
+        /// 一站式取消审核
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="feeType">费用类型</param>
+        /// <param name="updater">操作人</param>
+        /// <returns></returns>
+        Task<bool> CancelAuditAsync(string id, string feeType, string updater);
+
+        /// <summary>
+        /// 一站式取消审核
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="feeType">费用类型</param>
+        /// <param name="auditStateRemarks">退回说明</param>
+        /// <param name="updater">操作人</param>
+        /// <returns></returns>
+        Task<bool> BouncedExplainAsync(string id, string feeType, string auditStateRemarks, string updater);
 
     }
 }

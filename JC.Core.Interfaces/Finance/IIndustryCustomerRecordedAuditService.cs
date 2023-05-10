@@ -33,13 +33,6 @@ namespace JC.Core.Interfaces.Finance
         /// <returns></returns>
         Task<bool> CancelAuditAsync(string id, string updater);
 
-        // <summary>
-        /// 行业客户入账审核-返回需要退回的客户名称
-        /// </summary>
-        /// <param name="id">id</param>
-        /// <returns></returns>
-        IndustryCustomerMessageDto BouncedAsync(string id);
-
         /// <summary>
         /// 行业客户入账审核-退回说明
         /// </summary>

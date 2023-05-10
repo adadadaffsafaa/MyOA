@@ -166,12 +166,16 @@ namespace JC.Core.Web.Controllers.Finance
         /// <summary>
         /// 行业客户入账审核-退回操作
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id">id</param>
+        /// <param name="feeType">费用类型</param>
         /// <returns></returns>
         [Description("行业客户入账审核-退回操作")]
-        public IActionResult Bounced(string id)
+        public IActionResult Bounced(string id,string feeType, string industryCustomerAccountId)
         {
-            var result = _industryCustomerRecordedAuditService.BouncedAsync(id);
+            IndustryCustomerMessageDto result = new();
+            result.Id = id;
+            result.FeeType = feeType;
+            result.IndustryCustomerAccountId = industryCustomerAccountId;
             return View(result);
         }
 

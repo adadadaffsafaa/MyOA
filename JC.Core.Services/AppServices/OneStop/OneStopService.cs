@@ -119,7 +119,7 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopQualificationEntity.IsNeedRemind = filters.IsNeedRemind == "是";
             oneStopQualificationEntity.RemindDeadline = filters.RemindDeadline;
             oneStopQualificationEntity.Remarks = filters.Remarks;
-            oneStopQualificationEntity.RecordedState = "已入账，未审核";
+            oneStopQualificationEntity.RecordedState = "已入账,未审核";
             oneStopQualificationEntity.DataSource = DataSourceType.PC;
 
             _context.OneStopQualification.Add(oneStopQualificationEntity);
@@ -128,7 +128,7 @@ namespace JC.Core.Services.AppServices.OneStop
         }
 
         /// <summary>
-        /// 一站式服务从业资格证入账编辑操作
+        /// 一站式服务从业资格证入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -152,6 +152,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopQualificationEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopQualificationEntity.RemindDeadline = filters.RemindDeadline;
                 oneStopQualificationEntity.Remarks = filters.Remarks;
+                oneStopQualificationEntity.RecordedState = "已入账,未审核";
             }
 
             return await _context.SaveChangesAsync() > 0;
@@ -223,7 +224,7 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopInSuranceEntity.IsNeedRemind = filters.IsNeedRemind == "是";
             oneStopInSuranceEntity.RemindDeadline = filters.RemindDeadline;
             oneStopInSuranceEntity.Remarks = filters.Remarks;
-            oneStopInSuranceEntity.RecordedState = "已入账，未审核";
+            oneStopInSuranceEntity.RecordedState = "已入账,未审核";
             oneStopInSuranceEntity.DataSource = DataSourceType.PC;
 
             _context.OneStopInSurance.Add(oneStopInSuranceEntity);
@@ -273,7 +274,7 @@ namespace JC.Core.Services.AppServices.OneStop
         }
 
         /// <summary>
-        /// 一站式服务保险入账编辑操作
+        /// 一站式服务保险入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -308,6 +309,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopInSuranceEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopInSuranceEntity.RemindDeadline = filters.RemindDeadline;
                 oneStopInSuranceEntity.Remarks = filters.Remarks;
+                oneStopInSuranceEntity.RecordedState = "已入账,未审核";
+
             }
 
             return await _context.SaveChangesAsync() > 0;
@@ -343,7 +346,7 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopAnnualDetectionEntity.IsNeedRemind = filters.IsNeedRemind == "是";
             oneStopAnnualDetectionEntity.RemindDeadline = filters.RemindDeadline;
             oneStopAnnualDetectionEntity.Remarks = filters.Remarks;
-            oneStopAnnualDetectionEntity.RecordedState = "已入账，未审核";
+            oneStopAnnualDetectionEntity.RecordedState = "已入账,未审核";
             oneStopAnnualDetectionEntity.DataSource = DataSourceType.PC;
 
             _context.OneStopAnnualDetection.Add(oneStopAnnualDetectionEntity);
@@ -387,7 +390,7 @@ namespace JC.Core.Services.AppServices.OneStop
         }
 
         /// <summary>
-        /// 一站式服务年检入账编辑操作
+        /// 一站式服务年检入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -416,6 +419,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopAnnualDetectionEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopAnnualDetectionEntity.RemindDeadline = filters.RemindDeadline;
                 oneStopAnnualDetectionEntity.Remarks = filters.Remarks;
+                oneStopAnnualDetectionEntity.RecordedState = "已入账,未审核";
+
             }
 
             return await _context.SaveChangesAsync() > 0;
@@ -448,7 +453,7 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopBusinessLicenseEntity.IsNeedRemind = filters.IsNeedRemind == "是";
             oneStopBusinessLicenseEntity.RemindDeadline = filters.RemindDeadline;
             oneStopBusinessLicenseEntity.Remarks = filters.Remarks;
-            oneStopBusinessLicenseEntity.RecordedState = "已入账，未审核";
+            oneStopBusinessLicenseEntity.RecordedState = "已入账,未审核";
             oneStopBusinessLicenseEntity.DataSource = DataSourceType.PC;
 
             _context.OneStopBusinessLicense.Add(oneStopBusinessLicenseEntity);
@@ -490,7 +495,7 @@ namespace JC.Core.Services.AppServices.OneStop
         }
 
         /// <summary>
-        /// 一站式服务工商营业执照入账编辑操作
+        /// 一站式服务工商营业执照入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -516,6 +521,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopBusinessLicenseEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopBusinessLicenseEntity.RemindDeadline = filters.RemindDeadline;
                 oneStopBusinessLicenseEntity.Remarks = filters.Remarks;
+                oneStopBusinessLicenseEntity.RecordedState = "已入账,未审核";
+
             }
 
             return await _context.SaveChangesAsync() > 0;
@@ -554,7 +561,7 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopTransferEntity.IsNeedRemind = filters.IsNeedRemind == "是";
             oneStopTransferEntity.RemindDeadline = filters.RemindDeadline;
             oneStopTransferEntity.Remarks = filters.Remarks;
-            oneStopTransferEntity.RecordedState = "已入账，未审核";
+            oneStopTransferEntity.RecordedState = "已入账,未审核";
             oneStopTransferEntity.DataSource = DataSourceType.PC;
 
             _context.OneStopTransfer.Add(oneStopTransferEntity);
@@ -604,7 +611,7 @@ namespace JC.Core.Services.AppServices.OneStop
         }
 
         /// <summary>
-        /// 一站式服务过户入账编辑操作
+        /// 一站式服务过户入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -636,6 +643,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopTransferEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopTransferEntity.RemindDeadline = filters.RemindDeadline;
                 oneStopTransferEntity.Remarks = filters.Remarks;
+                oneStopTransferEntity.RecordedState = "已入账,未审核";
+
             }
             return await _context.SaveChangesAsync() > 0;
         }
@@ -670,7 +679,7 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopAnnualAuditEntity.IsNeedRemind = filters.IsNeedRemind == "是";
             oneStopAnnualAuditEntity.RemindDeadline = filters.RemindDeadline;
             oneStopAnnualAuditEntity.Remarks = filters.Remarks;
-            oneStopAnnualAuditEntity.RecordedState = "已入账，未审核";
+            oneStopAnnualAuditEntity.RecordedState = "已入账,未审核";
             oneStopAnnualAuditEntity.DataSource = DataSourceType.PC;
 
             _context.OneStopAnnualAudit.Add(oneStopAnnualAuditEntity);
@@ -714,7 +723,7 @@ namespace JC.Core.Services.AppServices.OneStop
         }
 
         /// <summary>
-        /// 一站式服务年审入账编辑操作
+        /// 一站式服务年审入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -743,6 +752,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopAnnualAuditEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopAnnualAuditEntity.RemindDeadline = filters.RemindDeadline;
                 oneStopAnnualAuditEntity.Remarks = filters.Remarks;
+                oneStopAnnualAuditEntity.RecordedState = "已入账,未审核";
             }
 
             return await _context.SaveChangesAsync() > 0;
@@ -919,6 +929,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 IsNeedRemind = x.IsNeedRemind,
                 RemindDeadline = x.RemindDeadline,
                 Money = x.AnnualAuditFees,
+                EntryAuditStateRemarks =x.EntryAuditStateRemarks,
             }).ToList();
 
             var oneStopAnnualDetectionList = queryOneStopAnnualDetectionList.Select(x => new OneStopDto
@@ -935,6 +946,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 IsNeedRemind = x.IsNeedRemind,
                 RemindDeadline = x.RemindDeadline,
                 Money = x.DetectionFees,
+                EntryAuditStateRemarks =x.EntryAuditStateRemarks,
             }).ToList();
 
             var oneStopBusinessLicenseList = queryOneStopBusinessLicenseList.Select(x => new OneStopDto
@@ -951,6 +963,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 IsNeedRemind = x.IsNeedRemind,
                 RemindDeadline = x.RemindDeadline,
                 Money = x.BusinessLicenseFees,
+                EntryAuditStateRemarks = x.EntryAuditStateRemarks,
             }).ToList();
 
             var oneStopInSuranceList = queryOneStopInSuranceList.Select(x => new OneStopDto
@@ -967,6 +980,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 IsNeedRemind = x.IsNeedRemind,
                 RemindDeadline = x.RemindDeadline,
                 Money = x.InSuranceFees,
+                EntryAuditStateRemarks = x.EntryAuditStateRemarks,
             }).ToList();
 
             var oneStopQualificationList = queryOneStopQualificationList.Select(x => new OneStopDto
@@ -983,6 +997,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 IsNeedRemind = x.IsNeedRemind,
                 RemindDeadline = x.RemindDeadline,
                 Money = x.Amount,
+                EntryAuditStateRemarks = x.EntryAuditStateRemarks,
             }).ToList();
 
             var oneStopTransferList = queryOneStopTransferList.Select(x => new OneStopDto
@@ -999,6 +1014,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 IsNeedRemind = x.IsNeedRemind,
                 RemindDeadline = x.RemindDeadline,
                 Money = x.TransferFees,
+                EntryAuditStateRemarks = x.EntryAuditStateRemarks,
             }).ToList();
 
             //将一站式服务的表合并起来
@@ -1055,6 +1071,137 @@ namespace JC.Core.Services.AppServices.OneStop
             }
 
             return typeDtoLsit;
+        }
+
+        /// <summary>
+        /// 一站式审核
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="feeType">费用类型</param>
+        /// <param name="updater">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> AuditAsync(string id, string feeType, string updater)
+        {
+            var updateTime = DateTime.Now;
+            var recordedState = "已审核";
+            var entryAuditStateRemarks = "该笔单于" + string.Format("{0:g}", updateTime) + "由" + updater + "已审核";
+
+            return await AuditAndCancelAuditAndBouncedExplain(id, feeType, recordedState, entryAuditStateRemarks, updater, updateTime);
+        }
+
+        /// <summary>
+        /// 一站式取消审核
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="feeType">费用类型</param>
+        /// <param name="updater">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> CancelAuditAsync(string id, string feeType, string updater)
+        {
+            var updateTime = DateTime.Now;
+            var recordedState = "已入账,未审核";
+            var entryAuditStateRemarks = "该笔单于" + string.Format("{0:g}", updateTime) + "由" + updater + "取消审核";
+
+            return await AuditAndCancelAuditAndBouncedExplain(id, feeType, recordedState, entryAuditStateRemarks, updater, updateTime);
+        }
+
+        /// <summary>
+        /// 一站式退回
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="feeType">费用类型</param>
+        /// <param name="auditStateRemarks">退回说明</param>
+        /// <param name="updater">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> BouncedExplainAsync(string id, string feeType, string auditStateRemarks, string updater)
+        {
+            var updateTime = DateTime.Now;
+            var recordedState = "退回";
+            var entryAuditStateRemarks ="退回理由："+ auditStateRemarks+ "，该笔单于" + string.Format("{0:g}", updateTime) + "由" + updater + "退回";
+
+            return await AuditAndCancelAuditAndBouncedExplain(id, feeType, recordedState, entryAuditStateRemarks, updater, updateTime);
+        }
+
+        /// <summary>
+        /// 一站式审核，取消审核，退回操作
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="feeType">费用类型</param>
+        /// <param name="recordedState">审核状态</param>
+        /// <param name="entryAuditStateRemarks">审核状态说明</param>
+        /// <param name="updater">操作人</param>
+        /// <param name="updater">操作时间</param>
+        /// <returns></returns>
+        public async Task<bool> AuditAndCancelAuditAndBouncedExplain(string id, string feeType,string recordedState, string entryAuditStateRemarks, string updater, DateTime updateTime)
+        {
+            if (feeType == "年审")
+            {
+                var query = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
+                if (query != null)
+                {
+                    query.Updater = updater;
+                    query.UpdateTime = updateTime;
+                    query.RecordedState = recordedState;
+                    query.EntryAuditStateRemarks = entryAuditStateRemarks;
+                }
+            }
+            else if (feeType == "年检")
+            {
+                var query = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
+                if (query != null)
+                {
+                    query.Updater = updater;
+                    query.UpdateTime = updateTime;
+                    query.RecordedState = recordedState;
+                    query.EntryAuditStateRemarks = entryAuditStateRemarks;
+                }
+            }
+            else if (feeType == "保险")
+            {
+                var query = await _context.OneStopInSurance.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
+                if (query != null)
+                {
+                    query.Updater = updater;
+                    query.UpdateTime = updateTime;
+                    query.RecordedState = recordedState;
+                    query.EntryAuditStateRemarks = entryAuditStateRemarks;
+                }
+            }
+            else if (feeType == "从业资格证")
+            {
+                var query = await _context.OneStopQualification.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
+                if (query != null)
+                {
+                    query.Updater = updater;
+                    query.UpdateTime = updateTime;
+                    query.RecordedState = recordedState;
+                    query.EntryAuditStateRemarks = entryAuditStateRemarks;
+                }
+            }
+            else if (feeType == "过户")
+            {
+                var query = await _context.OneStopTransfer.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
+                if (query != null)
+                {
+                    query.Updater = updater;
+                    query.UpdateTime = updateTime;
+                    query.RecordedState = recordedState;
+                    query.EntryAuditStateRemarks = entryAuditStateRemarks;
+                }
+            }
+            else if (feeType == "工商营业执照")
+            {
+                var query = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
+                if (query != null)
+                {
+                    query.Updater = updater;
+                    query.UpdateTime = updateTime;
+                    query.RecordedState = recordedState;
+                    query.EntryAuditStateRemarks = entryAuditStateRemarks;
+                }
+            }
+
+            return await _context.SaveChangesAsync() > 0;
         }
     }
 }
