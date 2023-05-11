@@ -87,9 +87,11 @@ namespace JC.Core.Services.AppServices.OneStop
         {
             var query = await GetOneStopDto();
 
-            query = query.Where(x => x.IsNeedRemind == true && x.ExpireDate != null && x.ExpireDate?.AddMonths(-x.RemindDeadline) <= DateTime.Now).ToList();
+            var queryGroupBy = query.OrderByDescending(x => x.PurchaseDate).GroupBy(x => new { x.CarNum, x.ServiceTypes }).Select(x => x.FirstOrDefault()).ToList();
 
-            return query.Count;
+            queryGroupBy = queryGroupBy.Where(x => x.IsNeedRemind == true && x.ExpireDate != null && x.ExpireDate?.AddMonths(-x.RemindDeadline) <= DateTime.Now).ToList();
+
+            return queryGroupBy.Count;
 
         }
 
