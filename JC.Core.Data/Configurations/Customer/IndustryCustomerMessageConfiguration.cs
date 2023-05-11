@@ -60,6 +60,7 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.DataSource);
             builder.Property(e => e.IsNotInvoice);
             builder.Property(e => e.CarType);
+            builder.Property(e => e.EntryRemarks);
             builder.ToTable("IndustryCustomerMessage");
         }
     }

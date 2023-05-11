@@ -547,6 +547,7 @@ namespace JC.Core.Services.AppServices.Finance
                                    DetailAuditState = m.DetailAuditState,
                                    CostomerType = m.CostomerType,
                                    IndustryCustomerAccountId = m.IndustryCustomerAccountId,
+                                   EntryRemarks = m.EntryRemarks,
                                }).ToListAsync();
 
             var oneStop =  (from m in queryOneStop
@@ -567,6 +568,7 @@ namespace JC.Core.Services.AppServices.Finance
                                 DetailAuditState = m.DetailAuditState,
                                 CostomerType = m.CostomerType,
                                 IndustryCustomerAccountId = m.IndustryCustomerAccountId,
+                                EntryRemarks = m.EntryRemarks,
                             }).ToList();
 
             var queryGroup = query.OrderByDescending(x=>x.EntryAuditStateRemarks).GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First()).ToList();
@@ -911,6 +913,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryBusiness = x.Creator,
                 EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).ToString(),
                 EntryAuditState = x.RecordedState,
+                EntryRemarks = x.Remarks,
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 IndustryCustomerAccountId = "0", //用于区分是不是一站式的入帐单
@@ -930,6 +933,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryBusiness = x.Creator,
                 EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).ToString(),
                 EntryAuditState = x.RecordedState,
+                EntryRemarks = x.Remarks,
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 IndustryCustomerAccountId = "0", //用于区分是不是一站式的入帐单
@@ -949,6 +953,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryBusiness = x.Creator,
                 EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).ToString(),
                 EntryAuditState = x.RecordedState,
+                EntryRemarks = x.Remarks,
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 IndustryCustomerAccountId = "0", //用于区分是不是一站式的入帐单
@@ -968,6 +973,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryBusiness = x.Creator,
                 EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).ToString(),
                 EntryAuditState = x.RecordedState,
+                EntryRemarks = x.Remarks,
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 IndustryCustomerAccountId = "0", //用于区分是不是一站式的入帐单
@@ -987,6 +993,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryBusiness = x.Creator,
                 EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).ToString(),
                 EntryAuditState = x.RecordedState,
+                EntryRemarks = x.Remarks,
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 IndustryCustomerAccountId = "0", //用于区分是不是一站式的入帐单
@@ -1006,6 +1013,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryBusiness = x.Creator,
                 EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).ToString(),
                 EntryAuditState = x.RecordedState,
+                EntryRemarks = x.Remarks,
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 IndustryCustomerAccountId = "0", //用于区分是不是一站式的入帐单

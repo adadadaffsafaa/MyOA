@@ -55,6 +55,7 @@ function btnEntry() {
     var entryBusinessId = $("#EntryBusinessId").val();
     var receivablesMoney = $("#ReceivablesMoney").val();
     var industryCustomerAccountId = $("#IndustryCustomerAccountId").val();
+    var entryRemarks = $("#EntryRemarks").val();
 
     if (common.isEmpty(entryType)) {
         layer.msg("请选择入账方式");
@@ -96,7 +97,7 @@ function btnEntry() {
                 type: 'POST',
                 traditional: true,
                 url: '/IndustryCustomerRecorded/CustomerEntry',	//这是后端接口的url
-                data: { CostomerUnit: costomerUnit, EntryBusiness: entryBusiness, EntryBusinessId: entryBusinessId, EntryType: entryType, EntryTime: entryTime, EntryMoney: entryMoney, IndustryCustomerAccountId: industryCustomerAccountId, ReceivedMoney: receivedMoney, ReceivablesMoney: receivablesMoney, NotReceivedMoney: notReceivedMoney},
+                data: { CostomerUnit: costomerUnit, EntryBusiness: entryBusiness, EntryBusinessId: entryBusinessId, EntryType: entryType, EntryTime: entryTime, EntryMoney: entryMoney, IndustryCustomerAccountId: industryCustomerAccountId, ReceivedMoney: receivedMoney, ReceivablesMoney: receivablesMoney, NotReceivedMoney: notReceivedMoney, EntryRemarks: entryRemarks},
                 success: function (data) {
                     if (data ) {
                         layer.msg("入账完毕")

@@ -379,7 +379,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/IndustryCustomerRecordedAudit/GetListWithPager',
-        colNames: ['金额审核', '明细审核', '客户全称', '回款类型', '下次缴费时间', '入账方式', '入账时间', '入账车辆总数', '入账总金额（元）', '优惠总金额(元)', '优惠总月数', '入账业务员', '是否开票', '客户类型', '审核状态备注', '行业入账ID', '入账审核状态'],
+        colNames: ['金额审核', '明细审核', '客户全称', '回款类型', '下次缴费时间', '入账方式', '入账时间', '入账车辆总数', '入账总金额（元）', '优惠总金额(元)', '优惠总月数', '入账业务员', '是否开票', '客户类型', '业务员入账备注', '审核状态备注', '行业入账ID', '入账审核状态'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'detailAuditState', index: 'detailAuditState', width: 100, hidden: common.fieldVisible('DetailAuditState') },
@@ -409,6 +409,7 @@ $(document).ready(function () {
             { name: 'entryBusiness', index: 'entryBusiness', width: 100, hidden: common.fieldVisible('EntryBusiness') },
             { name: 'isNotInvoiceStr', index: 'isNotInvoiceStr', width: 80, hidden: common.fieldVisible('IsNotInvoiceStr') },
             { name: 'costomerType', index: 'costomerType', width: 100, hidden: common.fieldVisible('CostomerType') },
+            { name: 'entryRemarks', index: 'entryRemarks', width: 300, hidden: common.fieldVisible('EntryRemarks') },
             { name: 'entryAuditStateRemarks', index: 'entryAuditStateRemarks', width: 300, hidden: common.fieldVisible('EntryAuditStateRemarks') },
             { name: 'industryCustomerAccountId', index: 'industryCustomerAccountId', width: 180, hidden: true },
             { name: 'entryAuditState', index: 'entryAuditState', width: 180, hidden: true },

@@ -111,5 +111,11 @@ namespace JC.Core.Models.Filters.Customer
         /// 所属业务员Id数组
         /// </summary>
         public string[] BelongingBusinessIdArray { get; set; }
+
+        /// <summary>
+        /// 入账备注
+        /// </summary>
+        public string EntryRemarks { get; set; }
+
     }
 }

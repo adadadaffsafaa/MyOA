@@ -280,5 +280,11 @@ namespace JC.Core.Models.Customer
         /// </summary>
         [Display(Name = "优惠月数")]
         public int PreferentialMonths { get; set; } = 0;
+
+        /// <summary>
+        /// 入账备注
+        /// </summary>
+        [Display(Name = "入账备注")]
+        public String EntryRemarks { get; set; }
     }
 }

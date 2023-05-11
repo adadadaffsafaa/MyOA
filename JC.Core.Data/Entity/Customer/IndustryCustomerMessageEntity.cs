@@ -249,5 +249,11 @@ namespace JC.Core.Data.Entity.Customer
         /// </summary>
         [Description("车类型")]
         public string CarType { get; set; }
+
+        /// <summary>
+        /// 入账备注
+        /// </summary>
+        [Description("入账备注")]
+        public string EntryRemarks { get; set; }
     }
 }

@@ -248,7 +248,8 @@ namespace JC.Core.Services.AppServices.Customer
                                                     s.ReceivablesMoney,
                                                     s.IndustryCustomerAccountId,
                                                     s.PreferentialMonths,
-                                                    s.PreferentialAmount
+                                                    s.PreferentialAmount,
+                                                    s.EntryRemarks
                                                 }).ToList();
 
             //统计车辆数
@@ -273,6 +274,7 @@ namespace JC.Core.Services.AppServices.Customer
                                   m.IndustryCustomerAccountId,
                                   m.PreferentialAmount,
                                   m.PreferentialMonths,
+                                  m.EntryRemarks,
                               }).ToList();
 
             //根据入账id分组只取第一条达到去重的效果
@@ -283,7 +285,8 @@ namespace JC.Core.Services.AppServices.Customer
                 CostomerUnit = queryGroup.Select(x => x.CostomerUnit).FirstOrDefault(),
                 FeeType = queryGroup.Select(x => x.FeeType).FirstOrDefault(),
                 ReceivablesMoney = queryGroup.Select(x => x.ReceivablesMoney).FirstOrDefault(),
-                MemberShipGroup = queryGroup.Select(x => x.MemberShipGroup).FirstOrDefault()
+                MemberShipGroup = queryGroup.Select(x => x.MemberShipGroup).FirstOrDefault(),
+                EntryRemarks = queryGroup.Select(x => x.EntryRemarks).FirstOrDefault()
             };
             icre.FeeType = queryGroup.Select(x => x.FeeType).FirstOrDefault();
             icre.IndustryCustomerAccountId = queryGroup.Select(x => x.IndustryCustomerAccountId).FirstOrDefault();
@@ -775,6 +778,7 @@ namespace JC.Core.Services.AppServices.Customer
                         ent.Updater = filters.Updater;
                         ent.UpdateTime = currentTime;
                         ent.EntryBusinessId = filters.EntryBusinessId;
+                        ent.EntryRemarks = filters.EntryRemarks;
                     }
                     _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
                 }

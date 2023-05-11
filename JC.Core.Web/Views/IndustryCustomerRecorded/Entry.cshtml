@@ -74,7 +74,7 @@
                 <div class="form-group" style="margin-left: 30px">
                     <label class="col-sm-2 control-label">优惠总金额(元):</label>
                     <div class="col-sm-4">
-                        @Html.TextBoxFor(m => m.PreferentialAmount, new { @class = "form-control  text-background-color", disabled = "disabled" ,placeholder = "入账金额(元)" })
+                        @Html.TextBoxFor(m => m.PreferentialAmount, new { @class = "form-control  text-background-color", disabled = "disabled", placeholder = "入账金额(元)" })
                         @Html.ValidationMessageFor(m => m.PreferentialAmount)
                     </div>
                     <label class="col-sm-2 control-label">优惠总月数:</label>
@@ -126,6 +126,15 @@
                             <option value="@Model.EntryBusinessId" selected="selected">@Model.EntryBusinessId</option>
                         </select>
                         <input id="EntryBusinessId" name="EntryBusinessId" type="hidden" value=@Model.EntryBusinessId>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 30px; ">
+                <div class="form-group" style="margin-left: 30px">
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryRemarks):</label>
+                    <div class="col-sm-10">
+                        @Html.TextAreaFor(m => m.EntryRemarks, new { @class = "form-control", placeholder = "", rows = "2" })
+                        @Html.ValidationMessageFor(m => m.EntryRemarks)
                     </div>
                 </div>
             </div>
