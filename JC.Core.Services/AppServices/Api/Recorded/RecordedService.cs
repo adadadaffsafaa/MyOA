@@ -119,7 +119,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
             addRecordedDto.IsNotInvoice = queryIndustryCustomerMessage.IsNotInvoice == true ? "是" : "否";
             addRecordedDto.PreferentialAmount = queryIndustryCustomerMessage.PreferentialAmount > 0  ? queryIndustryCustomerMessage.PreferentialAmount : 0;
             addRecordedDto.PreferentialMonths = queryIndustryCustomerMessage.PreferentialMonths > 0 ? queryIndustryCustomerMessage.PreferentialMonths : 0;
-
+            addRecordedDto.EntryRemarks = queryIndustryCustomerMessage.EntryRemarks;
             return addRecordedDto;
         }
 
@@ -247,6 +247,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 industryCustomerMessageEntity.IndustryCustomerAccountId = industryCustomerAccountId;
                 industryCustomerMessageEntity.DataSource = DataSourceType.DingTalk;
                 industryCustomerMessageEntity.IsNotInvoice = apiFilters.IsNotInvoice == "是";
+                industryCustomerMessageEntity.EntryRemarks = apiFilters.EntryRemarks;
                 if (queryBasicInformation != null)
                 {
                     industryCustomerMessageEntity.BasicinformationId = queryBasicInformation.Id;
@@ -372,6 +373,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                     item.EntryAuditState = "已入账,未审核";
                     item.EntryAuditStateRemarks = "";
                     item.IsNotInvoice = apiFilters.IsNotInvoice == "是" ;
+                    item.EntryRemarks = apiFilters.EntryRemarks;
                     item.PreferentialAmount = Convert.ToDecimal(apiFilters.PreferentialAmount);
                     item.PreferentialMonths = Convert.ToInt32(apiFilters.PreferentialMonths);
                     oldCarNumArray[i] = item.CarNum;

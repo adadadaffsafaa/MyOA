@@ -85,5 +85,11 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "优惠月数"), Required]
         public int PreferentialMonths { get; set; }
+
+        /// <summary>
+        /// 入账备注
+        /// </summary>
+        [Display(Name = "入账备注"), Required]
+        public string EntryRemarks { get; set; }
     }
 }

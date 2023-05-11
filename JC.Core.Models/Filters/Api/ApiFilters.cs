@@ -258,5 +258,10 @@
         /// 优惠月份
         /// </summary>
         public string PreferentialMonths { get; set; }
+
+        /// <summary>
+        /// 入账备注
+        /// </summary>
+        public string EntryRemarks { get; set; }
     }
 }
