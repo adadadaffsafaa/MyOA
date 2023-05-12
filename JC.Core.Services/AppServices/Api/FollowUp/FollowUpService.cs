@@ -793,17 +793,20 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 var queeryBasicInformation = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit && x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).FirstOrDefault();
                 if (queeryBasicInformation != null)
                 {
-                    item.NextTimePayDateStr = queeryBasicInformation.NextTimePayDate.Value.ToString("yyyy-MM-dd");
+                    item.NextTimePayDateStr = queeryBasicInformation.NextTimePayDate?.ToString("yyyy-MM-dd");
                 }
 
                 //查出上次跟进时间最大的数据
                 var queeryCustomerFollowRecord = queryCustomerFollowRecordList.Where(x => x.CustomerArchivesId == item.CustomerArchivesId).OrderByDescending(x => x.LastFollowUpDate).FirstOrDefault();
                 if (queeryCustomerFollowRecord != null)
                 {
-                    item.LastFollowUpDateStr = queeryCustomerFollowRecord.LastFollowUpDate.Value.ToString("yyyy-MM-dd");
+                    item.LastFollowUpDateStr = queeryCustomerFollowRecord.LastFollowUpDate?.ToString("yyyy-MM-dd");
+                    item.LastFollowUpDate = queeryCustomerFollowRecord.LastFollowUpDate;
                     item.NextFollowUpDateStr = queeryCustomerFollowRecord.NextFollowUpDate?.ToString("yyyy-MM-dd");
                 }
             }
+
+            customerListPagedResult.rows = customerListPagedResult.rows.OrderByDescending(x => x.LastFollowUpDate).ToList();
 
             return new PagedResult<AppCustomerFollowUpDto>
             {
@@ -898,17 +901,20 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 var queeryBasicInformation = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit && x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).FirstOrDefault();
                 if (queeryBasicInformation != null)
                 {
-                    item.NextTimePayDateStr = queeryBasicInformation.NextTimePayDate.Value.ToString("yyyy-MM-dd");
+                    item.NextTimePayDateStr = queeryBasicInformation.NextTimePayDate?.ToString("yyyy-MM-dd");
                 }
 
                 //查出上次跟进时间最大的数据
                 var queeryCustomerFollowRecord = queryCustomerFollowRecordListAsync.Where(x => x.CustomerArchivesId == item.CustomerArchivesId).OrderByDescending(x => x.LastFollowUpDate).FirstOrDefault();
                 if (queeryCustomerFollowRecord != null)
                 {
-                    item.LastFollowUpDateStr = queeryCustomerFollowRecord.LastFollowUpDate.Value.ToString("yyyy-MM-dd");
+                    item.LastFollowUpDateStr = queeryCustomerFollowRecord.LastFollowUpDate?.ToString("yyyy-MM-dd");
+                    item.LastFollowUpDate = queeryCustomerFollowRecord.LastFollowUpDate;
                     item.NextFollowUpDateStr = queeryCustomerFollowRecord.NextFollowUpDate?.ToString("yyyy-MM-dd"); ;
                 }
             }
+
+            appCustomerFollowUpDtoSelect = appCustomerFollowUpDtoSelect.OrderByDescending(x => x.LastFollowUpDate).ToList();
 
             return new PagedResult<AppCustomerFollowUpDto>
             {
@@ -991,17 +997,20 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 var queeryBasicInformation = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit && x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).FirstOrDefault();
                 if (queeryBasicInformation != null)
                 {
-                    item.NextTimePayDateStr = queeryBasicInformation.NextTimePayDate.Value.ToString("yyyy-MM-dd");
+                    item.NextTimePayDateStr = queeryBasicInformation.NextTimePayDate?.ToString("yyyy-MM-dd");
                 }
 
                 //查出上次跟进时间最大的数据
                 var queeryCustomerFollowRecord = queryCustomerFollowRecordListAsync.Where(x => x.CustomerArchivesId == item.CustomerArchivesId).OrderByDescending(x => x.LastFollowUpDate).FirstOrDefault();
                 if (queeryCustomerFollowRecord != null)
                 {
-                    item.LastFollowUpDateStr = queeryCustomerFollowRecord.LastFollowUpDate.Value.ToString("yyyy-MM-dd");
+                    item.LastFollowUpDateStr = queeryCustomerFollowRecord.LastFollowUpDate?.ToString("yyyy-MM-dd");
+                    item.LastFollowUpDate = queeryCustomerFollowRecord.LastFollowUpDate;
                     item.NextFollowUpDateStr = queeryCustomerFollowRecord.NextFollowUpDate?.ToString("yyyy-MM-dd"); ;
                 }
             }
+
+            appCustomerFollowUpDtoSelect = appCustomerFollowUpDtoSelect.OrderByDescending(x => x.LastFollowUpDate).ToList();
 
             return new PagedResult<AppCustomerFollowUpDto>
             {
@@ -1184,7 +1193,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 foreach (var item in queryCustomerFollowRecordList)
                 {
                     AppCustomerFollowUpDto appCustomerFollowUpDto = new();
-                    appCustomerFollowUpDto.LastFollowUpDateStr = item.LastFollowUpDate.Value.ToString("yyyy-MM-dd");
+                    appCustomerFollowUpDto.LastFollowUpDateStr = item.LastFollowUpDate?.ToString("yyyy-MM-dd");
                     appCustomerFollowUpDto.FollowUpType = item.FollowUpType;
                     appCustomerFollowUpDto.FollowUpDescription = item.FollowUpDescription;
                     var queryCustomerContact = queryCustomerContactList.Where(x => x.Id == item.CustomerContactId).FirstOrDefault();
@@ -1255,7 +1264,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
             var appCustomerFollowUpDtoSelect = basicInformationEntityList.Select(x => new AppCustomerFollowUpDto
             {
                 CarNum = x.CarNum,
-                NextTimePayDateStr = x.NextTimePayDate.Value.ToString("yyyy-MM-dd"),
+                NextTimePayDateStr = x.NextTimePayDate?.ToString("yyyy-MM-dd"),
                 Money = x.ServiceFee.ToString(),
             }).Skip(skip).Take(pageSize).ToList();
 
@@ -1300,7 +1309,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 CostomerUnit = x.CostomerUnit,
                 CostType = x.CostType,
                 EntryAmounts = x.EntryAmounts,
-                EntryDateStr = x.EntryDate.Value.ToString("yyyy-MM-dd"),
+                EntryDateStr = x.EntryDate == null ? null : x.EntryDate.Value.ToString("yyyy-MM-dd"),
                 IndustryCustomerAccountId = x.IndustryCustomerAccountId,
             }).PagingAsync(pageIndex, pageSize);
 
