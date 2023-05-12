@@ -466,6 +466,8 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
+            queryCustomerMessageEntityList = queryCustomerMessageEntityList.OrderByDescending(x => x.EntryTime).ToList();
+
             var appCustomerFollowUpDtoSelect = queryCustomerMessageEntityList.Select(x => new IndustryCustomerMessageDto
             {
                 Id = x.Id,
