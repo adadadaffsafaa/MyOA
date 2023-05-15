@@ -88,8 +88,17 @@ namespace JC.Core.Services.AppServices.OneStop
         {
             var query = await GetOneStopDto();
 
+            var isUsers = true;
+
+            //判断当前登录的用户是否是王慧英，是的话可以查看所有数据
+            var users = await _context.Users.Where(x => x.RealName == "王慧英").FirstOrDefaultAsync();
+            if (users != null && users.Id == filters.UserId)
+            {
+                isUsers = false;
+            }
+
             //查询当前小组的数据
-            if (filters.BelongingBusinessIdArray != null && filters.BelongingBusinessIdArray.Length > 0)
+            if (isUsers && filters.BelongingBusinessIdArray != null && filters.BelongingBusinessIdArray.Length > 0)
             {
                 query = query.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongsPersonId)).ToList();
             }
@@ -874,8 +883,17 @@ namespace JC.Core.Services.AppServices.OneStop
         {
             var query = await GetOneStopDto();
 
+            var isUsers = true;
+
+            //判断当前登录的用户是否是王慧英，是的话可以查看所有数据
+            var users = await _context.Users.Where(x => x.RealName == "王慧英").FirstOrDefaultAsync();
+            if (users != null && users.Id == filters.UserId)
+            {
+                isUsers = false;
+            }
+
             //查询当前小组的数据
-            if (filters.BelongingBusinessIdArray != null && filters.BelongingBusinessIdArray.Length > 0)
+            if (isUsers && filters.BelongingBusinessIdArray != null && filters.BelongingBusinessIdArray.Length > 0)
             {
                 query = query.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongsPersonId)).ToList();
             }

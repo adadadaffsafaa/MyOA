@@ -644,6 +644,7 @@ namespace JC.Core.Web.Controllers.OneStop
         private async Task<BelongingBusinessIdArrayFilters> InitFilters(OneStopFilters filters)
         {
             string userId = User.Identity.GetLoginUserId();
+            filters.UserId = userId;
 
             bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
 
