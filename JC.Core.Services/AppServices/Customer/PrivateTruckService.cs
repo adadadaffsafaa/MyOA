@@ -383,6 +383,7 @@ namespace JC.Core.Services.AppServices
                         if (item.UseState != dto.UseState)
                         {
                             item.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原使用状态：" + item.UseState + "|新使用状态：" + dto.UseState + "】" + "\n" + item.ModifiedContents;
+                            item.UseStateUpdateDate = DateTime.Now;
                         }
                         item.NextFollowTime = dto.NextFollowTime;
                         item.UseState = dto.UseState;
