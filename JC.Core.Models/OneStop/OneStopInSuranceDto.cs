@@ -94,9 +94,15 @@ namespace JC.Core.Models.OneStop
         public decimal InSuranceFees { get; set; }
 
         /// <summary>
-        /// 提成1
+        /// 提成1状态
         /// </summary>
-        [Display(Name ="提成1")]
+        [Display(Name = "提成1状态")]
+        public String CommissionOneState { get; set; }
+
+        /// <summary>
+        /// 提成1(金额)
+        /// </summary>
+        [Display(Name ="提成1(金额)")]
         public decimal CommissionOne { get; set; }
 
         /// <summary>
@@ -105,10 +111,17 @@ namespace JC.Core.Models.OneStop
         [Display(Name = "提成1比例(百分比)")]
         public decimal CommissionOneRatio { get; set; }
 
+
         /// <summary>
-        /// 提成2
+        /// 提成2状态
         /// </summary>
-        [Display(Name ="提成2")]
+        [Display(Name = "提成2状态")]
+        public String CommissionTwoState { get; set; }
+
+        /// <summary>
+        /// 提成2(金额)
+        /// </summary>
+        [Display(Name = "提成2(金额)")]
         public decimal CommissionTwo { get; set; }
 
         /// <summary>
@@ -160,9 +173,9 @@ namespace JC.Core.Models.OneStop
         public String IsNeedRemindStr { get; set; }
 
         /// <summary>
-        /// 提醒的期限
+        /// 提醒的期限(日)
         /// </summary>
-        [Display(Name ="提醒的期限")]
+        [Display(Name = "提醒的期限(日)")]
         public int RemindDeadline { get; set; }
 
         /// <summary>

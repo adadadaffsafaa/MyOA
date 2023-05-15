@@ -126,8 +126,6 @@ $("#TerminalID").bsSuggest({
 
 });
 
-
-
 $("#IsNeedRemind").click(function (e) {
     var isNeedRemind = "";
     isNeedRemind = $('#IsNeedRemind').val();
@@ -139,76 +137,116 @@ $("#IsNeedRemind").click(function (e) {
 });
 
 $('#InSuranceFees').on('keydown', function () { //监听保险费用的值是否发生变化，变化就重新计算提成1跟提成2的比例
-    var commissionOne = $("#CommissionOne").val();
-    var commissionTwo = $("#CommissionTwo").val();
+    var commissionOneRatio = $("#CommissionOneRatio").val();
+    var commissionTwoRatio = $("#CommissionTwoRatio").val();
+    var commissionOneState = $("#CommissionOneState").val();
+    var commissionTwoState = $("#CommissionTwoState").val();
 
     setTimeout(function () {//延迟一秒是为了获取到完整的输入值
         var inSuranceFees = $("#InSuranceFees").val();
 
-        if (commissionOne > 0 && inSuranceFees > 0) {
-            computeCommissionOnePercentage(inSuranceFees, commissionOne);
+        if (commissionOneRatio > 0 && inSuranceFees > 0) {
+            computeCommissionOnePercentage(inSuranceFees, commissionOneRatio, commissionOneState);
         } else {
-            $("#CommissionOneRatio").val(0);
+            $("#CommissionOne").val(0);
         }
-        if (commissionTwo > 0 && inSuranceFees > 0) {
-            computeCommissionTwoPercentage(inSuranceFees, commissionTwo);
+        if (commissionTwoRatio > 0 && inSuranceFees > 0) {
+            computeCommissionTwoPercentage(inSuranceFees, commissionTwoRatio, commissionTwoState);
         } else {
-            $("#CommissionTwoRatio").val(0);
+            $("#CommissionTwo").val(0);
         }
     }, 1000);
 });
 
-$('#CommissionOne').on('keydown', function () { //监听提成1的值是否发生变化，变化就计算提成1的比例,比例公式为 （1.06*提成1）除于保险费用
-    var commissionOne = 0;
+$("#CommissionOneState").click(function (e) { //监听提成1状态是否更改
+    var commissionOneState = $('#CommissionOneState').val();
+    var commissionOneRatio = $("#CommissionOneRatio").val();
     var inSuranceFees = $("#InSuranceFees").val();
+
+    if (commissionOneRatio > 0 && inSuranceFees > 0) {
+        computeCommissionOnePercentage(inSuranceFees, commissionOneRatio, commissionOneState);
+    }
+});
+
+$("#CommissionTwoState").click(function (e) { //监听提成2状态是否更改
+    var commissionTwoState = $('#CommissionTwoState').val();
+    var commissionTwoRatio = $("#CommissionTwoRatio").val();
+    var inSuranceFees = $("#InSuranceFees").val();
+
+    if (commissionTwoRatio > 0 && inSuranceFees > 0) {
+        computeCommissionTwoPercentage(inSuranceFees, commissionTwoRatio, commissionTwoState);
+    }
+});
+
+$('#CommissionOneRatio').on('keydown', function () { //监听提成1的值是否发生变化，变化就计算提成1的比例,比例公式为 （1.06*提成1）除于保险费用
+    var commissionOneRatio = 0;
+    var inSuranceFees = $("#InSuranceFees").val();
+    var commissionOneState = $("#CommissionOneState").val();
+
     setTimeout(function () {//延迟一秒是为了获取到完整的输入值
-        commissionOne = $('#CommissionOne').val();
+        commissionOneRatio = $('#CommissionOneRatio').val();
 
-        if (commissionOne > 0 && inSuranceFees > 0) {
-            computeCommissionOnePercentage(inSuranceFees, commissionOne);
+        if (commissionOneRatio > 0 && inSuranceFees > 0) {
+            computeCommissionOnePercentage(inSuranceFees, commissionOneRatio, commissionOneState);
         } else {
-            $("#CommissionOneRatio").val(0);
+            $("#CommissionOne").val(0);
         }
     }, 1000);
 });
 
 
-$('#CommissionTwo').on('keydown', function () { //监听提成2的值是否发生变化，变化就计算提成2的比例,比例公式为 提成2除于保险费用
-    var commissionTwo = 0;
+$('#CommissionTwoRatio').on('keydown', function () { //监听提成2的值是否发生变化，变化就计算提成2的比例,比例公式为 提成2除于保险费用
+    var commissionTwoRatio = 0;
     var inSuranceFees = $("#InSuranceFees").val();
+    var commissionTwoState = $("#CommissionTwoState").val();
+
     setTimeout(function () { //延迟一秒是为了获取到完整的输入值
-        commissionTwo = $('#CommissionTwo').val();
-        if (commissionTwo > 0 && inSuranceFees > 0) {
-            computeCommissionTwoPercentage(inSuranceFees, commissionTwo);
+        commissionTwoRatio = $("#CommissionTwoRatio").val();
+
+        if (commissionTwoRatio > 0 && inSuranceFees > 0) {
+            computeCommissionTwoPercentage(inSuranceFees, commissionTwoRatio, commissionTwoState);
         } else {
-            $("#CommissionTwoRatio").val(0);
+            $("#CommissionTwo").val(0);
         }
     }, 1000);
 });
 
 //计算提成1的比例
-function computeCommissionOnePercentage(inSuranceFees, commissionOne) {
-    var commissionOneRatio = ((1.06 * commissionOne) / inSuranceFees) * 100; //求出比例并*100用于展示百分比
+function computeCommissionOnePercentage(inSuranceFees, commissionOneRatio, commissionOneState) {
 
-    if ((commissionOneRatio.toString()).indexOf(".") != -1 && commissionOneRatio.toString().split('.')[1].length > 2) {
-        //比例小数点超过两位小数时对第三位进行四舍五入
-        commissionOneRatio = Math.round(commissionOneRatio * 100) / 100;
+    var commissionOne = 0;
+
+    if (commissionOneState == "税前") {
+        commissionOne = inSuranceFees * commissionOneRatio / 100;
+    } else {
+        commissionOne = inSuranceFees / 1.06 * commissionOneRatio / 100;
     }
 
-    $("#CommissionOneRatio").val(commissionOneRatio);
+    if ((commissionOne.toString()).indexOf(".") != -1 && commissionOne.toString().split('.')[1].length > 2) {
+        //小数点超过两位小数时对第三位进行四舍五入
+        commissionOne = Math.round(commissionOne * 100) / 100;
+    }
+
+    $("#CommissionOne").val(commissionOne);
 }
 
 //计算提成2的比例
-function computeCommissionTwoPercentage(inSuranceFees, commissionTwo) {
-    
-    var commissionTwoRatio = (commissionTwo / inSuranceFees) * 100; //求出比例并*100用于展示百分比
+function computeCommissionTwoPercentage(inSuranceFees, commissionTwoRatio, commissionTwoState) {
 
-    if ((commissionTwoRatio.toString()).indexOf(".") != -1 && commissionTwoRatio.toString().split('.')[1].length > 2) {
-        //比例小数点超过两位小数时对第三位进行四舍五入
-        commissionTwoRatio = Math.round(commissionTwoRatio * 100) / 100;
+    var commissionTwo = 0;
+
+    if (commissionTwoState == "税前") {
+        commissionTwo = inSuranceFees * commissionTwoRatio / 100;
+    } else {
+        commissionTwo = inSuranceFees / 1.06 * commissionTwoRatio / 100;
     }
 
-    $("#CommissionTwoRatio").val(commissionTwoRatio);
+    if ((commissionTwo.toString()).indexOf(".") != -1 && commissionTwo.toString().split('.')[1].length > 2) {
+        //小数点超过两位小数时对第三位进行四舍五入
+        commissionTwo = Math.round(commissionTwo * 100) / 100;
+    }
+
+    $("#CommissionTwo").val(commissionTwo);
 }
 
 
@@ -271,39 +309,39 @@ $("#btnAddSave").click(function (e) {
     } else if (inSuranceFees < 0) {
         layer.msg("保险费用不能小于0");
         return false;
-    } else if ((inSuranceFees.toString()).indexOf(".") != -1 && inSuranceFees.toString().split('.')[1].length > 2) { //判断保险费用里是否有小数部分，如果有就判断小数部门是否超过三位
+    } else if ((inSuranceFees.toString()).indexOf(".") != -1 && inSuranceFees.toString().split('.')[1].length > 2) { //判断保险费用里是否有小数部分，如果有就判断小数部分是否超过三位
         layer.msg("保险费用不能超过两位小数");
         return false;
     }
 
-    var commissionOne = $("#CommissionOne").val();
-    if (isNaN(commissionOne)) {
+    var commissionOneRatio = $("#CommissionOneRatio").val();
+    if (isNaN(commissionOneRatio)) {
         layer.msg("请输入数字");
         return false;
-    } else if (commissionOne == 0) {
-        layer.msg("提成1不能为0");
+    } else if (commissionOneRatio == 0) {
+        layer.msg("提成1比例不能为0");
         return false;
-    } else if (commissionOne < 0) {
-        layer.msg("提成1不能小于0");
+    } else if (commissionOneRatio < 0) {
+        layer.msg("提成1比例不能小于0");
         return false;
-    } else if ((commissionOne.toString()).indexOf(".") != -1 && commissionOne.toString().split('.')[1].length > 2) { //判断提成1里是否有小数部分，如果有就判断小数部门是否超过三位
-        layer.msg("提成1不能超过两位小数");
+    } else if ((commissionOneRatio.toString()).indexOf(".") != -1 && commissionOneRatio.toString().split('.')[1].length > 2) { //判断提成1比例里是否有小数部分，如果有就判断小数部分是否超过三位
+        layer.msg("提成1比例不能超过两位小数");
         return false;
     }
 
-    var commissionTwo = $("#CommissionTwo").val();
+    var commissionTwoRatio = $("#CommissionTwoRatio").val();
 
-    if (isNaN(commissionTwo)) {
+    if (isNaN(commissionTwoRatio)) {
         layer.msg("请输入数字");
         return false;
-    } else if (commissionTwo == 0) {
-        layer.msg("提成2不能为0");
+    } else if (commissionTwoRatio == 0) {
+        layer.msg("提成2比例不能为0");
         return false;
-    } else if (commissionTwo < 0) {
-        layer.msg("提成2不能小于0");
+    } else if (commissionTwoRatio < 0) {
+        layer.msg("提成2比例不能小于0");
         return false;
-    } else if ((commissionTwo.toString()).indexOf(".") != -1 && commissionTwo.toString().split('.')[1].length > 2) { //判断提成2里是否有小数部分，如果有就判断小数部门是否超过三位
-        layer.msg("提成2不能超过两位小数");
+    } else if ((commissionTwoRatio.toString()).indexOf(".") != -1 && commissionTwoRatio.toString().split('.')[1].length > 2) { //判断提成2里是否有小数部分，如果有就判断小数部分是否超过三位
+        layer.msg("提成2比例不能超过两位小数");
         return false;
     }
 

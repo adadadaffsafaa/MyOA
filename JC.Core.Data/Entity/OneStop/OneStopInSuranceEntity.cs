@@ -78,6 +78,12 @@ namespace JC.Core.Data.Entity.OneStop
         public decimal InSuranceFees { get; set; }
 
         /// <summary>
+        /// 提成1状态
+        /// </summary>
+        [Description("提成1状态")]
+        public string CommissionOneState { get; set; }
+
+        /// <summary>
         /// 提成1
         /// </summary>
         [Description("提成1")]
@@ -88,6 +94,12 @@ namespace JC.Core.Data.Entity.OneStop
         /// </summary>
         [Description("提成1比例")]
         public decimal CommissionOneRatio { get; set; }
+
+        /// <summary>
+        /// 提成2状态
+        /// </summary>
+        [Description("提成2状态")]
+        public string CommissionTwoState { get; set; }
 
         /// <summary>
         /// 提成2

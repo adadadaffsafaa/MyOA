@@ -25,8 +25,9 @@ namespace JC.Core.Interfaces.OneStop
         /// <summary>
         /// 查询即将到期的数量
         /// </summary>
+        /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        Task<int> GetWillExpireSum();
+        Task<int> GetWillExpireSum(OneStopFilters filters);
 
         /// <summary>
         /// 查看一站式服务从业资格证入账详情页面

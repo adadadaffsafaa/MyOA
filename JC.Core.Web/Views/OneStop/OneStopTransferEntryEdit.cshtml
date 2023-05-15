@@ -169,7 +169,7 @@
                         <div id="OnRemindDeadline" style="display: none;">
                             <label class="col-sm-2 control-label">@Html.LabelFor(m => m.RemindDeadline)<span class="red">*</span></label>
                             <div class="col-sm-4">
-                                @Html.TextBoxFor(m => m.RemindDeadline, new { @class = "form-control", placeholder = "提醒的期限(月)" })
+                                @Html.TextBoxFor(m => m.RemindDeadline, new { @class = "form-control", placeholder = "提醒的期限(日)" })
                                 @Html.ValidationMessageFor(m => m.RemindDeadline)
                             </div>
                         </div>

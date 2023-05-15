@@ -124,9 +124,9 @@ namespace JC.Core.Models.OneStop
         public String IsNeedRemindStr { get; set; }
 
         /// <summary>
-        /// 提醒的期限
+        /// 提醒的期限(日)
         /// </summary>
-        [Display(Name ="提醒的期限")]
+        [Display(Name = "提醒的期限(日)")]
         public int RemindDeadline { get; set; }
 
         /// <summary>

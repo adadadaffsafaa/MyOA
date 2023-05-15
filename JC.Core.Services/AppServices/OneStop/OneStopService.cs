@@ -82,14 +82,21 @@ namespace JC.Core.Services.AppServices.OneStop
         /// <summary>
         /// 查询即将到期的数量
         /// </summary>
+        /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        public async Task<int> GetWillExpireSum()
+        public async Task<int> GetWillExpireSum(OneStopFilters filters)
         {
             var query = await GetOneStopDto();
 
+            //查询当前小组的数据
+            if (filters.BelongingBusinessIdArray != null && filters.BelongingBusinessIdArray.Length > 0)
+            {
+                query = query.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongsPersonId)).ToList();
+            }
+
             var queryGroupBy = query.OrderByDescending(x => x.PurchaseDate).GroupBy(x => new { x.CarNum, x.ServiceTypes }).Select(x => x.FirstOrDefault()).ToList();
 
-            queryGroupBy = queryGroupBy.Where(x => x.IsNeedRemind == true && x.ExpireDate != null && x.ExpireDate?.AddMonths(-x.RemindDeadline) <= DateTime.Now).ToList();
+            queryGroupBy = queryGroupBy.Where(x => x.IsNeedRemind == true && x.ExpireDate != null && x.ExpireDate?.AddDays(-x.RemindDeadline) <= DateTime.Now).ToList();
 
             return queryGroupBy.Count;
 
@@ -216,8 +223,10 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopInSuranceEntity.InSuranceExpireDate = filters.InSuranceExpireDate;
             oneStopInSuranceEntity.InSuranceTypes = filters.InSuranceTypes;
             oneStopInSuranceEntity.InSuranceFees = filters.InSuranceFees;
+            oneStopInSuranceEntity.CommissionOneState = filters.CommissionOneState;
             oneStopInSuranceEntity.CommissionOne = filters.CommissionOne;
             oneStopInSuranceEntity.CommissionOneRatio = filters.CommissionOneRatio;
+            oneStopInSuranceEntity.CommissionTwoState = filters.CommissionTwoState;
             oneStopInSuranceEntity.CommissionTwo = filters.CommissionTwo;
             oneStopInSuranceEntity.CommissionTwoRatio = filters.CommissionTwoRatio;
             oneStopInSuranceEntity.ContactPerson = filters.ContactPerson;
@@ -259,8 +268,10 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopInSuranceDto.InSuranceExpireDateStr = OneStopInSurance.InSuranceExpireDate.ToString("yyyy-MM-dd");
                 oneStopInSuranceDto.InSuranceTypes = OneStopInSurance.InSuranceTypes;
                 oneStopInSuranceDto.InSuranceFees = OneStopInSurance.InSuranceFees;
+                oneStopInSuranceDto.CommissionOneState = OneStopInSurance.CommissionOneState;
                 oneStopInSuranceDto.CommissionOne = OneStopInSurance.CommissionOne;
                 oneStopInSuranceDto.CommissionOneRatio = OneStopInSurance.CommissionOneRatio;
+                oneStopInSuranceDto.CommissionTwoState = OneStopInSurance.CommissionTwoState;
                 oneStopInSuranceDto.CommissionTwo = OneStopInSurance.CommissionTwo;
                 oneStopInSuranceDto.CommissionTwoRatio = OneStopInSurance.CommissionTwoRatio;
                 oneStopInSuranceDto.ContactPerson = OneStopInSurance.ContactPerson;
@@ -301,8 +312,10 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopInSuranceEntity.InSuranceExpireDate = filters.InSuranceExpireDate;
                 oneStopInSuranceEntity.InSuranceTypes = filters.InSuranceTypes;
                 oneStopInSuranceEntity.InSuranceFees = filters.InSuranceFees;
+                oneStopInSuranceEntity.CommissionOneState = filters.CommissionOneState;
                 oneStopInSuranceEntity.CommissionOne = filters.CommissionOne;
                 oneStopInSuranceEntity.CommissionOneRatio = filters.CommissionOneRatio;
+                oneStopInSuranceEntity.CommissionTwoState = filters.CommissionTwoState;
                 oneStopInSuranceEntity.CommissionTwo = filters.CommissionTwo;
                 oneStopInSuranceEntity.CommissionTwoRatio = filters.CommissionTwoRatio;
                 oneStopInSuranceEntity.ContactPerson = filters.ContactPerson;
@@ -860,6 +873,12 @@ namespace JC.Core.Services.AppServices.OneStop
         private async Task<List<OneStopDto>> QueryFilterData(OneStopFilters filters)
         {
             var query = await GetOneStopDto();
+
+            //查询当前小组的数据
+            if (filters.BelongingBusinessIdArray != null && filters.BelongingBusinessIdArray.Length > 0)
+            {
+                query = query.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongsPersonId)).ToList();
+            }
 
             if (filters.CarNum.IsNotBlank())
             {

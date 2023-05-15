@@ -111,6 +111,19 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionOneState)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CommissionOneState, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionTwoState)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CommissionTwoState, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionOne)</label>
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.CommissionOne, new { @class = "form-control text-background-color", disabled = "disabled" })

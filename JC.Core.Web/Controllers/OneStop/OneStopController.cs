@@ -77,7 +77,11 @@ namespace JC.Core.Web.Controllers.OneStop
         [Description("行业客户入账审核-查询即将到期的数量")]
         public async Task<IActionResult> GetWillExpireSum()
         {
-            var result = await _oneStopService.GetWillExpireSum().ConfigureAwait(false);
+            OneStopFilters filters = new();
+
+            await InitFilters(filters).ConfigureAwait(false);
+
+            var result = await _oneStopService.GetWillExpireSum(filters).ConfigureAwait(false);
 
             return Json(result);
         }

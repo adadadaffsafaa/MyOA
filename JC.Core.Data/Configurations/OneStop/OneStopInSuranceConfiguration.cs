@@ -29,8 +29,10 @@ namespace JC.Core.Data.Configurations.OneStop
             builder.Property(e => e.InSuranceExpireDate);
             builder.Property(e => e.InSuranceTypes);
             builder.Property(e => e.InSuranceFees);
+            builder.Property(e => e.CommissionOneState);
             builder.Property(e => e.CommissionOne);
             builder.Property(e => e.CommissionOneRatio);
+            builder.Property(e => e.CommissionTwoState);
             builder.Property(e => e.CommissionTwo);
             builder.Property(e => e.CommissionTwoRatio);
             builder.Property(e => e.ContactPerson);

@@ -156,6 +156,11 @@ namespace JC.Core.Models.Filters.OneStop
         public decimal InSuranceFees { get; set; }
 
         /// <summary>
+        /// 提成1状态
+        /// </summary>
+        public string CommissionOneState { get; set; }
+
+        /// <summary>
         /// 提成1
         /// </summary>
         public decimal CommissionOne { get; set; }
@@ -164,6 +169,11 @@ namespace JC.Core.Models.Filters.OneStop
         /// 提成1比例
         /// </summary>
         public decimal CommissionOneRatio { get; set; }
+
+        /// <summary>
+        /// 提成2状态
+        /// </summary>
+        public string CommissionTwoState { get; set; }
 
         /// <summary>
         /// 提成2
