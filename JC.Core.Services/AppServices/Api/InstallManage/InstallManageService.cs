@@ -2589,8 +2589,15 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <returns></returns>
         public async Task<bool> RepairBasicInformation()
         {
-           
-            return true;
+
+            var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.NextTimePayDate == Convert.ToDateTime("2000-01-01") && x.InstallDate > Convert.ToDateTime("2000-01-02")).ToListAsync();
+
+            foreach(var item in basicInformationList)
+            {
+                item.NextTimePayDate = item.InstallDate;
+            }
+
+            return await _context.SaveChangesAsync() > 0;
         }
     }
 }
