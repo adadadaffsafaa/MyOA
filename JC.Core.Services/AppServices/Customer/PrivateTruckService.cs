@@ -322,6 +322,7 @@ namespace JC.Core.Services.AppServices
                     if(basicInformation.UseState != dto.UseState)
                     {
                         basicInformation.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原使用状态：" + basicInformation.UseState + "|新使用状态：" + dto.UseState + "】" + "\n" + basicInformation.ModifiedContents;
+                        basicInformation.UseStateUpdateDate = DateTime.Now;
                     }
                     basicInformation.ContactMode = dto.ContactMode;
                     basicInformation.NextFollowTime = dto.NextFollowTime;

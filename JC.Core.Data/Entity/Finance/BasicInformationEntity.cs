@@ -238,6 +238,12 @@ namespace JC.Core.Data.Entity
         public string UseState { get; set; }
 
         // <summary>
+        /// 使用状态更改时间
+        /// </summary>
+        [Description("使用状态更改时间")]
+        public DateTime? UseStateUpdateDate { get; set; }
+
+        // <summary>
         /// 退网/暂停时间
         /// </summary>
         [Description("退网/暂停时间")]

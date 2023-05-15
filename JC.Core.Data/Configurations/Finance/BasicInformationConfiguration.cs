@@ -45,6 +45,7 @@ namespace JC.Core.Data.Configurations.Finance
 			builder.Property(e => e.NextTimePayDate);
 			builder.Property(e => e.LastPayDate);
 			builder.Property(e => e.UseState);
+			builder.Property(e => e.UseStateUpdateDate);
 			builder.Property(e => e.UseStateDate);
 			builder.Property(e => e.ContactMode);
 			builder.Property(e => e.MarketFee);
