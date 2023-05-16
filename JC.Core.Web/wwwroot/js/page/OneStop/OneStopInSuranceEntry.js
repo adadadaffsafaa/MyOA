@@ -1,4 +1,6 @@
-﻿$('#PurchaseDate').datetimepicker({
+﻿$('.select2').select2();//初始化插件
+
+$('#PurchaseDate').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
     weekStart: 1,
@@ -62,20 +64,38 @@ $("#EntryType").on("change", function (e) {
     }
 });
 
-$("#InSuranceTypes").bsSuggest({
-    allowNoKeyword: true,
-    multiWord: true,    
-    showHeader: true,
-    effectiveFieldsAlias: { typeName: "保险种类" },
-    effectiveFields: ["typeName"],
-    getDataMethod: "url",
-    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=InSuranceTypes&typeGroupName=",
-    idField: "typeCode",
-    keyField: "typeName"
-}).on('onSetSelectValue', function (e, data) {
+//动态给select增加option
+$.ajax({
+    url: '/Type/GetTypeListWithTypeCode?typeGroupCode=InSuranceTypes&typeGroupName=',
+    dataType: "json",
+    async: true,
+    type: "Get",
+    success: function (result) {
+        for (var i = 0; i < result.value.length; i++) {
+            //获取到下拉框的id
+            var sel = document.getElementById("multipleSelect");
+            //将值添加到option中，Option（a,b）a是value b是值
+            var opt = new Option(result.value[i].typeName, result.value[i].typeName);
+            sel.options.add(opt);
+        }
+    },
+});
 
-}).on('onUnsetSelectValue', function () {
+//将下拉多选框选中的值赋值给输入框，作用是选中的值返回给后端
+$('#multipleSelect').change(function () {
+    //获取选中的值
+    var o = document.getElementById('multipleSelect').getElementsByTagName('option');
+    var all = "";
+    console.log(o[1]);
+    //使用逗号拼接选中的值
+    for (var i = 0; i < o.length; i++) {
+        if (o[i].selected) {
+            all += o[i].value + ",";
+        }
+    }
 
+    all = all.substr(0, all.length - 1);//去掉末尾的逗号
+    $("#InSuranceTypes").val(all);//赋值给隐藏的文本框
 });
 
 $("#InSuranceCompanyName").bsSuggest({

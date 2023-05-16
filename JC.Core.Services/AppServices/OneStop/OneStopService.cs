@@ -319,7 +319,6 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopInSuranceEntity.TerminalID = filters.TerminalID;
                 oneStopInSuranceEntity.PurchaseDate = filters.PurchaseDate;
                 oneStopInSuranceEntity.InSuranceExpireDate = filters.InSuranceExpireDate;
-                oneStopInSuranceEntity.InSuranceTypes = filters.InSuranceTypes;
                 oneStopInSuranceEntity.InSuranceFees = filters.InSuranceFees;
                 oneStopInSuranceEntity.CommissionOneState = filters.CommissionOneState;
                 oneStopInSuranceEntity.CommissionOne = filters.CommissionOne;

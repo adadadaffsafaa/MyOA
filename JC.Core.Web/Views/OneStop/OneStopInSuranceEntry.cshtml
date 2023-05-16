@@ -107,15 +107,11 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InSuranceTypes)<span class="red">*</span></label>
+                        <label class="col-sm-2 control-label">保险种类<span class="red">*</span></label>
                         <div class="col-sm-4 input-group">
-                            @Html.TextBoxFor(m => m.InSuranceTypes, new { @class = "form-control", placeholder = "保险种类" })
-                            <div class="input-group-btn">
-                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right"></ul>
-                            </div>
+                            <input type="hidden" id="InSuranceTypes" name="InSuranceTypes" />
+                            <select id="multipleSelect" name="multipleSelect" class="form-control select2" multiple="multiple">
+                            </select>
                         </div>
 
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InSuranceFees)<span class="red">*</span></label>

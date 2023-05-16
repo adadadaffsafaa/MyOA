@@ -59,22 +59,6 @@ $("#EntryType").on("change", function (e) {
     }
 });
 
-$("#InSuranceTypes").bsSuggest({
-    allowNoKeyword: true,
-    multiWord: true,    
-    showHeader: true,
-    effectiveFieldsAlias: { typeName: "保险种类" },
-    effectiveFields: ["typeName"],
-    getDataMethod: "url",
-    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=InSuranceTypes&typeGroupName=",
-    idField: "typeCode",
-    keyField: "typeName"
-}).on('onSetSelectValue', function (e, data) {
-
-}).on('onUnsetSelectValue', function () {
-
-});
-
 $("#InSuranceCompanyName").bsSuggest({
     allowNoKeyword: true,
     multiWord: true,
@@ -280,12 +264,6 @@ $("#btnAddSave").click(function (e) {
     var inSuranceExpireDate = $("#InSuranceExpireDate").val();
     if (common.isEmpty(inSuranceExpireDate)) {
         layer.msg("保险到期时间不能为空");
-        return false;
-    }
-
-    var inSuranceTypes = $("#InSuranceTypes").val();
-    if (common.isEmpty(inSuranceTypes)) {
-        layer.msg("保险种类不能为空");
         return false;
     }
 
