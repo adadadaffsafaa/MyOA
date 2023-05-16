@@ -936,7 +936,7 @@ namespace JC.Core.Services.AppServices.OneStop
             if (filters.WillExpire == "true")
             {
                 query = query.OrderByDescending(x => x.PurchaseDate).GroupBy(x => new { x.CarNum, x.ServiceTypes }).Select(x => x.FirstOrDefault()).ToList();
-                query = query.Where(x =>x.IsNeedRemind == true && x.ExpireDate !=null && x.ExpireDate?.AddMonths(-x.RemindDeadline) <= DateTime.Now).ToList();
+                query = query.Where(x =>x.IsNeedRemind == true && x.ExpireDate !=null && x.ExpireDate?.AddDays(-x.RemindDeadline) <= DateTime.Now).ToList();
             }
             return query;
         }
