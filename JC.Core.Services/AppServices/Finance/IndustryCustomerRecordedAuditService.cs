@@ -968,7 +968,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryTime = x.PurchaseDate,
                 IsNotInvoice = false,
                 CostomerType = "",
-                EntryMoney = x.InSuranceFees,
+                EntryMoney = x.CommissionOne - x.CommissionTwo,
                 ServiceEndTime = null,
                 EntryBusiness = x.Creator,
                 EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).ToString(),
