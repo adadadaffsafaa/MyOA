@@ -458,7 +458,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 industryCustomerMessageEntityList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.DingTalk && belongingBusinessIdArray.Contains(x.EntryBusinessId)).ToListAsync();
                 if (!string.IsNullOrEmpty(searchValue))
                 {
-                    industryCustomerMessageEntityList = industryCustomerMessageEntityList.Where(x => x.CostomerUnit.Contains(searchValue) || x.EntryAuditState.Contains(searchValue)).ToList();
+                    industryCustomerMessageEntityList = industryCustomerMessageEntityList.Where(x => x.CostomerUnit.Contains(searchValue) || x.EntryAuditState.Contains(searchValue) || x.CarNum.Contains(searchValue)).ToList();
                 }
             }
 
