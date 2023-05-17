@@ -488,19 +488,11 @@
                                 @if (Model.Maintainlevel == "立即")
                                 {
                                     <option value="立即" selected="selected">立即</option>
-                                    <option value="当天">当天</option>
                                     <option value="常规">常规</option>
-                                }
-                                @if (Model.Maintainlevel == "当天")
+                                }                              
+                                @if (Model.Maintainlevel == "常规" || Model.Maintainlevel == null || Model.Maintainlevel == "当天")
                                 {
                                     <option value="立即">立即</option>
-                                    <option value="当天" selected="selected">当天</option>
-                                    <option value="常规">常规</option>
-                                }
-                                @if (Model.Maintainlevel == "常规" || Model.Maintainlevel == null)
-                                {
-                                    <option value="立即">立即</option>
-                                    <option value="当天">当天</option>
                                     <option value="常规" selected="selected">常规</option>
                                 }
 
