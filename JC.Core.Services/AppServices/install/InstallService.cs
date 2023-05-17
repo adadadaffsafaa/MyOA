@@ -2899,6 +2899,15 @@ namespace JC.Core.Services.AppServices.Install
                         basicInformationEntity.FrameNumber = dto.FrameNumber; //车架号
                         basicInformationEntity.SimID = dto.SimNumber; //SIM卡号
                         basicInformationEntity.TerminalID = dto.EquipmentID; //D（即车载号）
+
+                        //更改基础资料时同步更新新装挂账的数据
+                        var installAccountEntity = await _context.InstallAccount.FirstOrDefaultAsync(u => !u.IsDeleted && u.BasicInformationId == basicInformationEntity.Id);
+                        if(installAccountEntity != null)
+                        {
+                            installAccountEntity.CarNum = basicInformationEntity.CarNum;
+                            installAccountEntity.CarNum_query = basicInformationEntity.CarNum_query;
+                            installAccountEntity.TerminalID = basicInformationEntity.TerminalID;
+                        }
                     }
                 }
 
