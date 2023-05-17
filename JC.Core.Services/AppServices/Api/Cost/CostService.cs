@@ -360,12 +360,12 @@ namespace JC.Core.Services.AppServices.Api.Cost
             var queryUsersList = await _context.Users.Where(x => !x.IsDeleted).ToListAsync();
             
             //个人货车入账
-            var queryPersonalRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(item => belongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.CarType == "个人车辆" && item.EntryDate >= startDate && item.EntryDate < endDate).ToListAsync();
+            var queryPersonalRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(item => belongingBusinessIdArray.Contains(item.EntryBusinessId) && item.CarType == "个人车辆" && item.EntryDate >= startDate && item.EntryDate < endDate).ToListAsync();
             
             foreach (var item in belongingBusinessIdArray)
             {
                 var queryRecordEntryFoundation = queryRecordEntryFoundationList.Where(x => x.BelongingBusinessId == item);
-                var queryPersonalRecordEntryFoundation = queryPersonalRecordEntryFoundationList.Where(x => x.BelongingBusinessId == item);
+                var queryPersonalRecordEntryFoundation = queryPersonalRecordEntryFoundationList.Where(x => x.EntryBusinessId == item);
 
                 RecordEntryFoundationDto recordEntryFoundationDto = new();
                 recordEntryFoundationDto.BelongingBusinessId = item;
@@ -491,7 +491,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             var endDate = startDate.AddMonths(1);
 
             //个人货车入账
-            var queryPersonalRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(item => belongingBusinessId==item.BelongingBusinessId && item.CarType == "个人车辆" && item.EntryDate >= startDate && item.EntryDate < endDate).ToListAsync();
+            var queryPersonalRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(item => belongingBusinessId==item.EntryBusinessId && item.CarType == "个人车辆" && item.EntryDate >= startDate && item.EntryDate < endDate).ToListAsync();
             if (!string.IsNullOrEmpty(searchValue))
             {
                 queryPersonalRecordEntryFoundationList = queryPersonalRecordEntryFoundationList.Where(x => x.CostomerUnit.Contains(searchValue)).ToList();
