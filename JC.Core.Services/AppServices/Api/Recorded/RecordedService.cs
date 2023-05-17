@@ -3,6 +3,7 @@ using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Customer;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Enums;
+using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Api.Rrcorded;
 using JC.Core.Models.AppDto;
 using JC.Core.Models.Customer;
@@ -479,6 +480,58 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 EntryAuditState = x.EntryAuditState,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 IndustryCustomerAccountId=x.IndustryCustomerAccountId,
+                CarNumString = string.Join(",", industryCustomerMessageEntityList.Where(u => u.IndustryCustomerAccountId == x.IndustryCustomerAccountId).Select(x => x.CarNum).ToArray())
+            }).Skip(skip).Take(pageSize);
+
+            return new PagedResult<IndustryCustomerMessageDto>
+            {
+                rows = appCustomerFollowUpDtoSelect.ToList(),
+                records = queryCustomerMessageEntityList.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
+
+        }
+
+        /// <summary>
+        /// 获取个人入账明细列表
+        /// </summary>
+        /// <param name="userId">用户id</param>
+        /// <param name="searchValue">查询条件</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<IndustryCustomerMessageDto>> GetPersonalRecordedDetailsListAsync(string userId, string searchValue, int pageIndex, int pageSize)
+        {
+            List<IndustryCustomerMessageEntity> industryCustomerMessageEntityList = new();
+
+            if (userId != null && userId.IsNotBlank())
+            {
+                industryCustomerMessageEntityList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.DingTalk && x.EntryBusinessId == userId).ToListAsync();
+                if (!string.IsNullOrEmpty(searchValue))
+                {
+                    industryCustomerMessageEntityList = industryCustomerMessageEntityList.Where(x => x.CostomerUnit.Contains(searchValue) || x.EntryAuditState.Contains(searchValue) || x.CarNum.Contains(searchValue)).ToList();
+                }
+            }
+
+            var queryCustomerMessageEntityList = industryCustomerMessageEntityList.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First()).ToList();
+
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+            queryCustomerMessageEntityList = queryCustomerMessageEntityList.OrderByDescending(x => x.EntryTime).ToList();
+
+            var appCustomerFollowUpDtoSelect = queryCustomerMessageEntityList.Select(x => new IndustryCustomerMessageDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                EntryMoney = x.EntryMoney,
+                EntryTimeStr = x.EntryTime.Value.ToString("yyyy-MM-dd"),
+                CarCount = industryCustomerMessageEntityList.Where(y => y.IndustryCustomerAccountId == x.IndustryCustomerAccountId).Count(),
+                EntryBusiness = x.EntryBusiness,
+                EntryAuditState = x.EntryAuditState,
+                EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
+                CarNumString = string.Join(",", industryCustomerMessageEntityList.Where(u => u.IndustryCustomerAccountId == x.IndustryCustomerAccountId).Select(x => x.CarNum).ToArray())
             }).Skip(skip).Take(pageSize);
 
             return new PagedResult<IndustryCustomerMessageDto>

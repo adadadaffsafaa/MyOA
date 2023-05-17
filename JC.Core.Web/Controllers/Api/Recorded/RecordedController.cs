@@ -110,6 +110,19 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         }
 
         /// <summary>
+        /// 返回个人入账明细列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetPersonalRecordedDetailsList([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _recordedService.GetPersonalRecordedDetailsListAsync(apiFilters.UserId, apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
+
+            return Json(proFessionalTitlesList);
+        }
+
+        /// <summary>
         /// 返回之前入账的客户车牌号以及车载号列表
         /// </summary>
         /// <param name="apiFilters">API参数集</param>

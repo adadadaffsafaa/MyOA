@@ -42,6 +42,12 @@ namespace JC.Core.Models.Customer
         public int CarCount { get; set; }
 
         /// <summary>
+        /// 车牌号字符串
+        /// </summary>
+        [Display(Name = "车牌号字符串")]
+        public string CarNumString { get; set; }
+
+        /// <summary>
         /// 车队名
         /// </summary>
         [Display(Name = "车队名")]

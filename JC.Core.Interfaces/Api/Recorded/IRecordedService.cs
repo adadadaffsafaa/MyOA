@@ -79,6 +79,16 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         Task<PagedResult<IndustryCustomerMessageDto>> GetRecordedDetailsListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize);
 
         /// <summary>
+        /// 获取个人入账明细列表
+        /// </summary>
+        /// <param name="userId">用户id</param>
+        /// <param name="searchValue">查询条件</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<IndustryCustomerMessageDto>> GetPersonalRecordedDetailsListAsync(string userId, string searchValue, int pageIndex, int pageSize);
+
+        /// <summary>
         /// 返回车辆入账信息
         /// </summary>
         /// <param name="carNum">车牌号</param>
