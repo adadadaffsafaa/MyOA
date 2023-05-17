@@ -206,6 +206,8 @@ namespace JC.Core.Services.AppServices
                         installAccountEntity.InstallDate = entity.InstallDate;
                         installAccountEntity.DepartmentId = entity.DepartmentId;
                         installAccountEntity.DepartmentName = entity.DepartmentName;
+                        installAccountEntity.BelongingBusinessId = entity.BelongingBusinessId;
+                        installAccountEntity.BelongingBusiness = entity.BelongingBusiness;
                         installAccountEntity.BusinessId = entity.BusinessId;
                         installAccountEntity.Business = entity.Business;
                         installAccountEntity.EntryBusinessId = entity.EntryBusinessId;
