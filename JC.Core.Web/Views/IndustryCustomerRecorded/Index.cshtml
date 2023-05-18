@@ -59,13 +59,13 @@
             <div id="SelectDiv" class="text">
                 <table>
                     <tr>
-                       @* <td align="right">
-                            客户全称
-                        </td>
-                        <td>
-                            <select id="CostomerUnit" style="width:400px" name="CustomerUnit" class="form-control"></select>
-                            <input id="CostomerUnitName" name="CostomerUnitName" type="hidden" value="">
-                        </td>*@
+                        @* <td align="right">
+            客户全称
+        </td>
+        <td>
+            <select id="CostomerUnit" style="width:400px" name="CustomerUnit" class="form-control"></select>
+            <input id="CostomerUnitName" name="CostomerUnitName" type="hidden" value="">
+        </td>*@
                         <td align="right">
                             行业客户全称
                         </td>
@@ -89,8 +89,14 @@
                                 <option value="未入账">未入账</option>
                                 <option value="已入账,未审核">已入账,未审核</option>
                                 <option value="退回">退回</option>
-
+                                <option value="明细未审核">明细未审核</option>
                             </select>
+                        </td>
+                        <td align="right">
+                            入账业务员/创建人
+                        </td>
+                        <td>
+                            <select id="EntryBusinessId" style="width: 130px" name="EntryBusinessId" class="form-control" placeholder=""></select>
                         </td>
                         <td>
                             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>

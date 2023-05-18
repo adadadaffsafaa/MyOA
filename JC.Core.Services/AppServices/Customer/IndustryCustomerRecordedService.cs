@@ -52,14 +52,14 @@ namespace JC.Core.Services.AppServices.Customer
             if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
             {
                 //查询行业客户信息数据
-                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => item.DataSource == DataSourceType.PC && !item.IsDeleted && item.EntryAuditState!="已审核");
+                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => item.DataSource == DataSourceType.PC && !item.IsDeleted && item.DetailAuditState!="已审核");
 
             }
             //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
             else
             {
                 //查询行业客户信息数据
-                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => item.DataSource == DataSourceType.PC && !item.IsDeleted && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.EntryAuditState != "已审核");
+                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => item.DataSource == DataSourceType.PC && !item.IsDeleted && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.DetailAuditState != "已审核");
             }
 
             //对行业客户信息数据进行过滤
@@ -74,7 +74,19 @@ namespace JC.Core.Services.AppServices.Customer
             }
             if (filters.EntryAuditState.IsNotBlank() && filters.EntryAuditState != "全部")
             {
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryAuditState.Equals(filters.EntryAuditState));
+                if (filters.EntryAuditState == "明细未审核")
+                {
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "已审核");
+                }
+                else
+                {
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryAuditState.Equals(filters.EntryAuditState));
+                }
+            }
+            if (filters.EntryBusinessId.IsNotBlank())
+            {
+                var users = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.EntryBusinessId);
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryBusiness == users.RealName || x.Creator == users.RealName);
             }
 
             //统计出该客户的此付款单下的车辆总和以及应收金额
@@ -103,6 +115,8 @@ namespace JC.Core.Services.AppServices.Customer
                             m.EntryAuditStateRemarks,
                             m.IndustryCustomerAccountId,
                             m.FeeType,
+                            m.EntryBusiness,
+                            m.Creator,
                             c.CarCount, 
                         }).ToListAsync();
             //按照入账id分组只取第一条达到去重的效果
@@ -116,12 +130,13 @@ namespace JC.Core.Services.AppServices.Customer
                 CostomerUnit = x.CostomerUnit,
                 ReceivablesMoney = x.ReceivablesMoney,
                 FeeType=x.FeeType,
+                EntryBusiness=x.EntryBusiness.IsNotBlank() ? x.EntryBusiness : x.Creator,
                 MemberShipGroup = x.MemberShipGroup,
                 CostomerType = x.CostomerType,
                 FirstSigningTime = x.FirstSigningTime,
                 FirstSigner = x.FirstSigner,
                 BelongingBusiness = x.BelongingBusiness,
-                EntryAuditState=x.EntryAuditState,
+                EntryAuditState = x.EntryAuditState == "已审核" ? "明细未审核" : x.EntryAuditState,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 CarCount = x.CarCount,
             }).Skip(skip).Take(filters.rows).ToList();
