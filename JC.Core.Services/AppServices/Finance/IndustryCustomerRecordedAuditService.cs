@@ -894,7 +894,7 @@ namespace JC.Core.Services.AppServices.Finance
             var queryOneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
             var queryOneStopAnnualDetectionList = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
             var queryOneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
-            var queryOneStopInSuranceList = await _context.OneStopInSurance.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
+            var queryOneStopInSuranceList = await _context.OneStopInSurance.Where(x => !x.IsDeleted && x.CommissionOne != 0 && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
             var queryOneStopQualificationList = await _context.OneStopQualification.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
             var queryOneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
             var queryUsers = await _context.Users.Where(x => !x.IsDeleted).ToListAsync();
@@ -911,7 +911,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryMoney = x.AnnualAuditFees,
                 ServiceEndTime = null,
                 EntryBusiness = x.Creator,
-                EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).ToString(),
+                EntryBusinessId = queryUsers.Where(s => s.RealName == x.Creator).Select(x => x.Id).FirstOrDefault(),
                 EntryAuditState = x.RecordedState,
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
@@ -931,7 +931,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryMoney = x.DetectionFees,
                 ServiceEndTime = null,
                 EntryBusiness = x.Creator,
-                EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).ToString(),
+                EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).FirstOrDefault(),
                 EntryAuditState = x.RecordedState,
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
@@ -951,7 +951,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryMoney = x.BusinessLicenseFees,
                 ServiceEndTime = null,
                 EntryBusiness = x.Creator,
-                EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).ToString(),
+                EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).FirstOrDefault(),
                 EntryAuditState = x.RecordedState,
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
@@ -971,7 +971,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryMoney = x.CommissionOne - x.CommissionTwo,
                 ServiceEndTime = null,
                 EntryBusiness = x.Creator,
-                EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).ToString(),
+                EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).FirstOrDefault(),
                 EntryAuditState = x.RecordedState,
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
@@ -991,7 +991,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryMoney = x.Amount,
                 ServiceEndTime = null,
                 EntryBusiness = x.Creator,
-                EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).ToString(),
+                EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).FirstOrDefault(),
                 EntryAuditState = x.RecordedState,
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
@@ -1011,7 +1011,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryMoney = x.TransferFees,
                 ServiceEndTime = null,
                 EntryBusiness = x.Creator,
-                EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).ToString(),
+                EntryBusinessId = queryUsers.Where(s=>s.RealName == x.Creator).Select(x=>x.Id).FirstOrDefault(),
                 EntryAuditState = x.RecordedState,
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",

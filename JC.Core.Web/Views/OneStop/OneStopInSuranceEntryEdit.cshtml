@@ -138,7 +138,7 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionOneRatio)<span class="red">*</span></label>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionOneRatio)</label>
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.CommissionOneRatio, new { @class = "form-control", placeholder = "提成1比例(百分比)" })
                             @Html.ValidationMessageFor(m => m.CommissionOneRatio)
@@ -153,7 +153,7 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionTwoRatio)<span class="red">*</span></label>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionTwoRatio)</label>
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.CommissionTwoRatio, new { @class = "form-control", placeholder = "提成2比例(百分比)" })
                             @Html.ValidationMessageFor(m => m.CommissionTwoRatio)

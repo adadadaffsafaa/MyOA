@@ -286,9 +286,6 @@ $("#btnAddSave").click(function (e) {
     if (isNaN(commissionOneRatio)) {
         layer.msg("请输入数字");
         return false;
-    } else if (commissionOneRatio == 0) {
-        layer.msg("提成1比例不能为0");
-        return false;
     } else if (commissionOneRatio < 0) {
         layer.msg("提成1比例不能小于0");
         return false;
@@ -301,9 +298,6 @@ $("#btnAddSave").click(function (e) {
 
     if (isNaN(commissionTwoRatio)) {
         layer.msg("请输入数字");
-        return false;
-    } else if (commissionTwoRatio == 0) {
-        layer.msg("提成2比例不能为0");
         return false;
     } else if (commissionTwoRatio < 0) {
         layer.msg("提成2比例不能小于0");
