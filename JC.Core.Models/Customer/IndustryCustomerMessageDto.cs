@@ -222,6 +222,12 @@ namespace JC.Core.Models.Customer
         public decimal? EntryMoney { get; set; }
 
         /// <summary>
+        /// 入账总金额
+        /// </summary>
+        [Display(Name = "入账总金额")]
+        public decimal? EntryMoneyTotal { get; set; }
+
+        /// <summary>
         /// 入账时间
         /// </summary>
         [Display(Name ="入账时间")]

@@ -459,9 +459,11 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 industryCustomerMessageEntityList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.DingTalk && belongingBusinessIdArray.Contains(x.EntryBusinessId)).ToListAsync();
                 if (!string.IsNullOrEmpty(searchValue))
                 {
-                    industryCustomerMessageEntityList = industryCustomerMessageEntityList.Where(x => x.CostomerUnit.Contains(searchValue) || x.EntryAuditState.Contains(searchValue) || x.CarNum.Contains(searchValue)).ToList();
+                    industryCustomerMessageEntityList = industryCustomerMessageEntityList.Where(x => x.CostomerUnit.Contains(searchValue) || x.EntryAuditState.Contains(searchValue) || x.CarNum.Contains(searchValue) || x.EntryBusiness.Contains(searchValue)).ToList();
                 }
             }
+
+            var entryMoneyTotal = industryCustomerMessageEntityList.Sum(x => x.EntryMoney);
 
             var queryCustomerMessageEntityList = industryCustomerMessageEntityList.GroupBy(x => x.IndustryCustomerAccountId).Select(x=>x.First()).ToList();
 
@@ -480,6 +482,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 EntryAuditState = x.EntryAuditState,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 IndustryCustomerAccountId=x.IndustryCustomerAccountId,
+                EntryMoneyTotal = entryMoneyTotal,
                 CarNumString = string.Join(",", industryCustomerMessageEntityList.Where(u => u.IndustryCustomerAccountId == x.IndustryCustomerAccountId).Select(x => x.CarNum).ToArray())
             }).Skip(skip).Take(pageSize);
 
@@ -514,6 +517,8 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 }
             }
 
+            var entryMoneyTotal = industryCustomerMessageEntityList.Sum(x => x.EntryMoney);
+
             var queryCustomerMessageEntityList = industryCustomerMessageEntityList.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First()).ToList();
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
@@ -531,6 +536,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 EntryAuditState = x.EntryAuditState,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 IndustryCustomerAccountId = x.IndustryCustomerAccountId,
+                EntryMoneyTotal = entryMoneyTotal,
                 CarNumString = string.Join(",", industryCustomerMessageEntityList.Where(u => u.IndustryCustomerAccountId == x.IndustryCustomerAccountId).Select(x => x.CarNum).ToArray())
             }).Skip(skip).Take(pageSize);
 
