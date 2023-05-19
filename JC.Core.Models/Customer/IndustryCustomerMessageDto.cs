@@ -298,5 +298,11 @@ namespace JC.Core.Models.Customer
         /// </summary>
         [Display(Name = "入账备注")]
         public String EntryRemarks { get; set; }
+
+        /// <summary>
+        /// 数据来源字符串
+        /// </summary>
+        [Display(Name = "数据来源字符串")]
+        public String DataSourceStr { get; set; }
     }
 }

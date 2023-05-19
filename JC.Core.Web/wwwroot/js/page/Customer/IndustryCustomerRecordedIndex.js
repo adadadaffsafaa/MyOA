@@ -191,10 +191,11 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/IndustryCustomerRecorded/GetListWithPager',
-        colNames: ['操作', '审核状态', '客户全称', '车辆数', '应收金额（元）', '入账业务员/创建人', '所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人',"审核状态备注","费用类型"],
+        colNames: ['操作', '审核状态', '入账来源', '客户全称', '车辆数', '应收金额（元）', '入账业务员/创建人', '所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人',"审核状态备注","费用类型"],
         colModel: [
             { name: 'All', index: 'All', width: 250, frozen: false, sortable: false },
             { name: 'entryAuditState', index: 'entryAuditState', width: 130, hidden: common.fieldVisible('AuditState') },
+            { name: 'dataSourceStr', index: 'dataSourceStr', width: 80, hidden: common.fieldVisible('DataSourceStr') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 300, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'carCount', index: 'carCount', width: 90, hidden: common.fieldVisible('CarCount') },
             { name: 'receivablesMoney', index: 'receivablesMoney', width: 120, hidden: common.fieldVisible('ReceivablesMoney') },
@@ -223,6 +224,7 @@ $(document).ready(function () {
                 var entryAuditState = allRowsInGrid[i].entryAuditState;
                 var costomerUnit = allRowsInGrid[i].costomerUnit;
                 var feeType = allRowsInGrid[i].feeType;
+                var dataSourceStr = allRowsInGrid[i].dataSourceStr;
                 var all = "";
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
@@ -233,12 +235,12 @@ $(document).ready(function () {
                 
                 all += "<a onclick=\"selectModel('" + id + "')\" style='color:#337ab7;'>查看付款申请</a>";
                 
-                if (entryAuditState == "已入账,未审核" ) {
+                if (entryAuditState == "已入账,未审核" && dataSourceStr == "PC") {
                     
                     all += "<a onclick=\"cancelEntryModel('" + id + "','" + costomerUnit +  "')\" style='color:#ed5565; margin-left:25px'>取消入账</a>";
 
                 }
-                else if (entryAuditState != "明细未审核") {
+                else if (entryAuditState != "明细未审核" && dataSourceStr == "PC") {
                    
                     all += "<a onclick=\"entryModel('" + id + "','" + feeType + "')\" style='color:#337ab7;margin-left:15px'>入账</a>";
                     
@@ -250,7 +252,7 @@ $(document).ready(function () {
                         $("#table_list").setGridParam().hideCol("Select");
                     }
                 }*/
-                if (entryAuditState == "未入账" || entryAuditState == "退回"){
+                if (entryAuditState == "未入账" || entryAuditState == "退回" && dataSourceStr == "PC"){
                     
                     all += "<a onclick=\"editFiledModel('" + id + "')\" style='color:#337ab7;margin-left:15px'>编辑</a>";
                     all += "<a onclick=\"deleteModel('" + id + "')\" style='color:#337ab7;margin-left:15px'>删除</a>";

@@ -52,14 +52,14 @@ namespace JC.Core.Services.AppServices.Customer
             if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
             {
                 //查询行业客户信息数据
-                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => item.DataSource == DataSourceType.PC && !item.IsDeleted && item.DetailAuditState!="已审核");
+                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item =>!item.IsDeleted && item.DetailAuditState!="已审核");
 
             }
             //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
             else
             {
                 //查询行业客户信息数据
-                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => item.DataSource == DataSourceType.PC && !item.IsDeleted && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.DetailAuditState != "已审核");
+                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item =>!item.IsDeleted && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.DetailAuditState != "已审核");
             }
 
             //对行业客户信息数据进行过滤
@@ -117,6 +117,7 @@ namespace JC.Core.Services.AppServices.Customer
                             m.FeeType,
                             m.EntryBusiness,
                             m.Creator,
+                            m.DataSource,
                             c.CarCount, 
                         }).ToListAsync();
             //按照入账id分组只取第一条达到去重的效果
@@ -126,11 +127,11 @@ namespace JC.Core.Services.AppServices.Customer
             var queryList = queryGroup.Select(x => new IndustryCustomerMessageDto
             {
                 Id = x.Id,
-                IndustryCustomerAccountId =x.IndustryCustomerAccountId,
+                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
                 CostomerUnit = x.CostomerUnit,
                 ReceivablesMoney = x.ReceivablesMoney,
-                FeeType=x.FeeType,
-                EntryBusiness=x.EntryBusiness.IsNotBlank() ? x.EntryBusiness : x.Creator,
+                FeeType = x.FeeType,
+                EntryBusiness = x.EntryBusiness.IsNotBlank() ? x.EntryBusiness : x.Creator,
                 MemberShipGroup = x.MemberShipGroup,
                 CostomerType = x.CostomerType,
                 FirstSigningTime = x.FirstSigningTime,
@@ -139,6 +140,7 @@ namespace JC.Core.Services.AppServices.Customer
                 EntryAuditState = x.EntryAuditState == "已审核" ? "明细未审核" : x.EntryAuditState,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 CarCount = x.CarCount,
+                DataSourceStr = x.DataSource == DataSourceType.PC  ? "PC": "钉钉",
             }).Skip(skip).Take(filters.rows).ToList();
 
             return new PagedResult<IndustryCustomerMessageDto>
@@ -160,33 +162,35 @@ namespace JC.Core.Services.AppServices.Customer
         {
             //查询行业客户信息表里面对应母表传过来的Id的客户名称
             var queryCostomerUnit = (from s in _context.IndustryCustomerMessage
-                                     where s.Id == id && !s.IsDeleted && s.DataSource == DataSourceType.PC
+                                     where s.Id == id && !s.IsDeleted
                                      select new { 
                                          s.CostomerUnit,
                                          s.FeeType,
                                          s.BusinessContacts,
                                          s.ReceivablesMoney,
                                          s.IndustryCustomerAccountId,
+                                         s.EntryMoney,
                                      }).ToList();
 
             var queryCarCount = from b in _context.IndustryCustomerMessage
-                                where b.IndustryCustomerAccountId == queryCostomerUnit.Select(x=>x.IndustryCustomerAccountId).FirstOrDefault() && b.DataSource == DataSourceType.PC
+                                where b.IndustryCustomerAccountId == queryCostomerUnit.Select(x=>x.IndustryCustomerAccountId).FirstOrDefault()
                                 group b by new { b.IndustryCustomerAccountId } into grp
                                 select new
                                 {
                                     grp.Key.IndustryCustomerAccountId,
                                 };
             var money= queryCostomerUnit.Select(x => x.ReceivablesMoney).FirstOrDefault();
+            var entryMoney = queryCostomerUnit.Select(x => x.EntryMoney).FirstOrDefault();
             var industryCustomerAccountId = queryCarCount.Select(x => x.IndustryCustomerAccountId).FirstOrDefault();
 
             IndustryCustomerRecordedSelectDto icrs = new();
-            
-            icrs.CostomerUnit= queryCostomerUnit[0].CostomerUnit.ToString();
-            icrs.FeeType = queryCostomerUnit[0].FeeType.ToString();
-            icrs.BusinessContacts = queryCostomerUnit[0].BusinessContacts.ToString();
+
+            icrs.CostomerUnit = queryCostomerUnit.Select(x => x.CostomerUnit).FirstOrDefault();
+            icrs.FeeType = queryCostomerUnit.Select(x => x.FeeType).FirstOrDefault();
+            icrs.BusinessContacts = queryCostomerUnit.Select(x=>x.BusinessContacts).FirstOrDefault();
             icrs.NowTime = DateTime.Now.ToString("yyyy年MM月dd日");
             icrs.NowTimeYear = DateTime.Now.Year.ToString();
-            icrs.AllMoney = money;
+            icrs.AllMoney = money == 0 ? entryMoney.Value : money;
             icrs.AllMoneyChinese = ConvertToChinese(money);
             icrs.IndustryCustomerAccountId = industryCustomerAccountId;
             return icrs;
@@ -200,7 +204,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public List<IndustryCustomerMessageDto> GetPaymentFiledList(string industryCustomerAccountId)
         {
-            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted  && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) );
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) );
 
             var queryList = queryIndustryCustomerMessage.Select(x => new IndustryCustomerMessageDto
             {
@@ -650,7 +654,7 @@ namespace JC.Core.Services.AppServices.Customer
             bool flag = false;
             try
             {
-                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId));
+                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId));
 
                 if (customerArray != null)
                 {
@@ -683,7 +687,7 @@ namespace JC.Core.Services.AppServices.Customer
                     PreferentialAmount = x.PreferentialAmount,
                     PreferentialMonths = x.PreferentialMonths,
                     Remarks = x.Remarks == "null" ? "" : x.Remarks,
-                    ReceivablesMoney = x.ReceivablesMoney,
+                    ReceivablesMoney = x.ReceivablesMoney == 0 ? x.EntryMoney.Value : x.ReceivablesMoney,
                     BusinessContacts = x.BusinessContacts == "null" ? "" : x.BusinessContacts,
                 });
 
@@ -727,11 +731,11 @@ namespace JC.Core.Services.AppServices.Customer
                 //IO文件流
                 var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName;
 
-                var CostomerUnit = query.ToList()[0].CostomerUnit.ToString();
-                var FeeType = query.ToList()[0].FeeType.ToString();
-                var smallMoney = query.ToList()[0].ReceivablesMoney;
+                var CostomerUnit = query.Select(x=>x.CostomerUnit).FirstOrDefault();
+                var FeeType = query.Select(x => x.FeeType).FirstOrDefault();
+                var smallMoney = query.Select(x => x.ReceivablesMoney).FirstOrDefault();
                 var bigMoney = ConvertToChinese(smallMoney);
-                var BusinessContacts = query.ToList()[0].BusinessContacts.ToString();
+                var BusinessContacts = query.Select(x => x.BusinessContacts).FirstOrDefault();
 
 
                 var sheetName = "";
