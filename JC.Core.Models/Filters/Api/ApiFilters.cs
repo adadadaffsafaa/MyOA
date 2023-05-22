@@ -263,5 +263,15 @@
         /// 入账备注
         /// </summary>
         public string EntryRemarks { get; set; }
+
+        /// <summary>
+        /// 开始日期字符串(只含年月)
+        /// </summary>
+        public string StartDateStr { get; set; }
+
+        /// <summary>
+        /// 结束日期字符串(只含年月)
+        /// </summary>
+        public string EndDateStr { get; set; }
     }
 }

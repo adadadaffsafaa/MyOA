@@ -83,10 +83,12 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         /// </summary>
         /// <param name="userId">用户id</param>
         /// <param name="searchValue">查询条件</param>
+        /// <param name="startDateStr">开始时间字符串</param>
+        /// <param name="endDateStr">结束时间字符串</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<IndustryCustomerMessageDto>> GetPersonalRecordedDetailsListAsync(string userId, string searchValue, int pageIndex, int pageSize);
+        Task<PagedResult<IndustryCustomerMessageDto>> GetPersonalRecordedDetailsListAsync(string userId, string searchValue, string startDateStr, string endDateStr, int pageIndex, int pageSize);
 
         /// <summary>
         /// 返回车辆入账信息
