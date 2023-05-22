@@ -56,16 +56,16 @@
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content">
-            <div id="SelectDiv" class="text">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info">查询</button>
+                <span align="right">
+                    <span class="a" id="aSearch">&nbsp;入账总金额&nbsp;:&nbsp; <font id="TotalMoney" color="red" size="5" face="宋体"> 0 </font> 元， </span>
+                    <span class="a" id="aSearch">&nbsp;入账总车辆数&nbsp;:&nbsp; <font id="TotalCar" color="red" size="5" face="宋体"> 0 </font> 辆 </span>
+                </span>
+            </div>
+            <div id="SelectDiv" class="text" style="display: none;">
                 <table>
                     <tr>
-                        @* <td align="right">
-            客户全称
-        </td>
-        <td>
-            <select id="CostomerUnit" style="width:400px" name="CustomerUnit" class="form-control"></select>
-            <input id="CostomerUnitName" name="CostomerUnitName" type="hidden" value="">
-        </td>*@
                         <td align="right">
                             行业客户全称
                         </td>
@@ -84,7 +84,7 @@
                             审核状态
                         </td>
                         <td>
-                            <select id="EntryAuditState" name="EntryAuditState" class="form-control">
+                            <select id="EntryAuditState" style="width: 180px" name="EntryAuditState" class="form-control">
                                 <option value="全部">全部</option>
                                 <option value="未入账">未入账</option>
                                 <option value="已入账,未审核">已入账,未审核</option>
@@ -96,7 +96,31 @@
                             入账业务员/创建人
                         </td>
                         <td>
-                            <select id="EntryBusinessId" style="width: 130px" name="EntryBusinessId" class="form-control" placeholder=""></select>
+                            <select id="EntryBusinessId" style="width: 180px" name="EntryBusinessId" class="form-control" placeholder=""></select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            入账时间从
+                        </td>
+                        <td>
+                            <input id="StartEntryTime" type="text" style="width: 230px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndEntryTime" type="text" style="width: 230px" class="input form-control" />
+                        </td>
+                        <td align="right">
+                            入账来源
+                        </td>
+                        <td>
+                            <select id="DataSourceStr" style="width: 180px" name="DataSource" class="form-control">
+                                <option value="全部">全部</option>
+                                <option value="PC">PC</option>
+                                <option value="钉钉">钉钉</option>
+                            </select>
                         </td>
                         <td>
                             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>

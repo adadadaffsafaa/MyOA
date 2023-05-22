@@ -9,6 +9,7 @@ using JC.Core.Interfaces.Customer;
 using JC.Core.Models;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Customer;
+using JctsSafe.Core.Infrastructure.Utilities;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -46,20 +47,14 @@ namespace JC.Core.Services.AppServices.Customer
             if (filters == null)
                 return new PagedResult<IndustryCustomerMessageDto>(1, 0);
 
-            IQueryable<IndustryCustomerMessageEntity> queryIndustryCustomerMessage;
+            //查询行业客户信息数据
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => !item.IsDeleted && item.DetailAuditState != "已审核");
 
-            //判断所属业务员id数组是否为空（为空说明没有分组）
-            if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
-            {
-                //查询行业客户信息数据
-                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item =>!item.IsDeleted && item.DetailAuditState!="已审核");
-
-            }
             //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
-            else
+            if (filters.BelongingBusinessIdArray != null && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 //查询行业客户信息数据
-                queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item =>!item.IsDeleted && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.DetailAuditState != "已审核");
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
             }
 
             //对行业客户信息数据进行过滤
@@ -88,40 +83,50 @@ namespace JC.Core.Services.AppServices.Customer
                 var users = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.EntryBusinessId);
                 queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryBusiness == users.RealName || x.Creator == users.RealName);
             }
+            if (filters.StartEntryTime != null)
+            {
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryTime.Value >= filters.StartEntryTime);
+            }
+            if (filters.EndEntryTime != null)
+            {
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryTime.Value <= filters.EndEntryTime);
+            }
+            //对数据来源进行过滤
+            if (filters.DataSourceStr.IsNotBlank() && filters.DataSourceStr != "全部")
+            {
+                DataSourceType dataSource;
+                if(filters.DataSourceStr == "PC")
+                {
+                    dataSource = DataSourceType.PC;
+                }
+                else
+                {
+                    dataSource = DataSourceType.DingTalk;
+                }
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.DataSource == dataSource);
+            }
 
-            //统计出该客户的此付款单下的车辆总和以及应收金额
-            var queryCarCount = from b in queryIndustryCustomerMessage
-                                group b by new { b.IndustryCustomerAccountId } into grp
-                                select new
-                                {
-                                   ReceivablesMoney = grp.Sum(x => x.Money),
-                                   grp.Key.IndustryCustomerAccountId,
-                                   CarCount = grp.Count(),
-                               };
+            var queryIndustryCustomerMessageList = await queryIndustryCustomerMessage.ToListAsync();
 
-            var query =await (from m in queryIndustryCustomerMessage.OrderBy(x=>x.FirstSigningTime)
-                        join c in queryCarCount on m.IndustryCustomerAccountId equals c.IndustryCustomerAccountId
-                        select new
-                        {
-                            m.Id,
-                            m.CostomerUnit,
-                            c.ReceivablesMoney,
-                            m.MemberShipGroup, 
-                            m.CostomerType,
-                            m.FirstSigningTime,
-                            m.FirstSigner ,
-                            m.BelongingBusiness,
-                            m.EntryAuditState,
-                            m.EntryAuditStateRemarks,
-                            m.IndustryCustomerAccountId,
-                            m.FeeType,
-                            m.EntryBusiness,
-                            m.Creator,
-                            m.DataSource,
-                            c.CarCount, 
-                        }).ToListAsync();
             //按照入账id分组只取第一条达到去重的效果
-            var queryGroup = query.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
+            var queryGroup = queryIndustryCustomerMessageList.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First()).ToList();
+
+            if (filters.sidx.IsNotBlank())
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    queryGroup = queryGroup.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..])).ToList();
+                }
+                else
+                {
+                    queryGroup = queryGroup.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..])).ToList();
+                }
+            }
+            else
+            {
+                queryGroup = queryGroup.OrderByDescending(x => x.CreateDateTime).ToList();
+            }
+
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
             var queryList = queryGroup.Select(x => new IndustryCustomerMessageDto
@@ -129,9 +134,9 @@ namespace JC.Core.Services.AppServices.Customer
                 Id = x.Id,
                 IndustryCustomerAccountId = x.IndustryCustomerAccountId,
                 CostomerUnit = x.CostomerUnit,
-                ReceivablesMoney = x.ReceivablesMoney,
                 FeeType = x.FeeType,
                 EntryBusiness = x.EntryBusiness.IsNotBlank() ? x.EntryBusiness : x.Creator,
+                EntryTime = x.EntryTime,
                 MemberShipGroup = x.MemberShipGroup,
                 CostomerType = x.CostomerType,
                 FirstSigningTime = x.FirstSigningTime,
@@ -139,14 +144,25 @@ namespace JC.Core.Services.AppServices.Customer
                 BelongingBusiness = x.BelongingBusiness,
                 EntryAuditState = x.EntryAuditState == "已审核" ? "明细未审核" : x.EntryAuditState,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
-                CarCount = x.CarCount,
-                DataSourceStr = x.DataSource == DataSourceType.PC  ? "PC": "钉钉",
+                DataSourceStr = x.DataSource == DataSourceType.PC ? "PC" : "钉钉",
             }).Skip(skip).Take(filters.rows).ToList();
+
+            var totalMoney = queryIndustryCustomerMessageList.Sum(x => x.Money);
+            var totalCar= queryIndustryCustomerMessageList.Count;
+
+            foreach (var item in queryList)
+            {
+                var query = queryIndustryCustomerMessageList.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId).ToList();
+                item.CarCount = query.Count;
+                item.ReceivablesMoney = query.Sum(x => x.Money);
+                item.TotalMoney = totalMoney;
+                item.TotalCar = totalCar;
+            }
 
             return new PagedResult<IndustryCustomerMessageDto>
             {
                 rows = queryList.ToList(),
-                records = queryGroup.Count(),
+                records = queryGroup.Count,
                 page = filters.page,
                 pagesize = filters.rows
             };

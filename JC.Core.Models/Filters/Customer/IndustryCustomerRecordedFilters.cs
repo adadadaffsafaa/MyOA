@@ -117,5 +117,10 @@ namespace JC.Core.Models.Filters.Customer
         /// </summary>
         public string EntryRemarks { get; set; }
 
+        /// <summary>
+        /// 数据来源字符串
+        /// </summary>
+        public string DataSourceStr { get; set; }
+
     }
 }
