@@ -27,7 +27,8 @@ $('#LicenseExpirationTime').datetimepicker({
 });
 
 $("#btnBack").bind("click", function () {
-    parent.layer.closeAll();
+    var index = parent.layer.getFrameIndex(window.name);
+    parent.layer.close(index);
 });
 
 $("#UseState").bsSuggest({
