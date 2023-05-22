@@ -451,7 +451,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<IndustryCustomerMessageDto>> GetRecordedDetailsListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize)
+        public async Task<PagedResult<IndustryCustomerMessageDto>> GetRecordedDetailsListAsync(string[] belongingBusinessIdArray, string searchValue, string startDateStr, string endDateStr, int pageIndex, int pageSize)
         {
             List<IndustryCustomerMessageEntity> industryCustomerMessageEntityList = new();
 
@@ -462,6 +462,13 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 {
                     industryCustomerMessageEntityList = industryCustomerMessageEntityList.Where(x => x.CostomerUnit.Contains(searchValue) || x.EntryAuditState.Contains(searchValue) || x.CarNum.Contains(searchValue) || x.EntryBusiness.Contains(searchValue)).ToList();
                 }
+            }
+
+            if (startDateStr != "" && endDateStr != "")
+            {
+                var startDate = DateTime.Parse(startDateStr);
+                var endDate = DateTime.Parse(endDateStr);
+                industryCustomerMessageEntityList = industryCustomerMessageEntityList.Where(x => Convert.ToDateTime(x.EntryTime) >= startDate && Convert.ToDateTime(x.EntryTime) <= endDate).ToList();
             }
 
             var entryMoneyTotal = industryCustomerMessageEntityList.Sum(x => x.EntryMoney);

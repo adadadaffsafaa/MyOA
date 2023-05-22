@@ -76,7 +76,7 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<IndustryCustomerMessageDto>> GetRecordedDetailsListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize);
+        Task<PagedResult<IndustryCustomerMessageDto>> GetRecordedDetailsListAsync(string[] belongingBusinessIdArray, string searchValue, string startDateStr, string endDateStr, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取个人入账明细列表
