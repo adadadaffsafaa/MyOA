@@ -1,0 +1,197 @@
+﻿@model JC.Core.Models.PrivateTruckDataAnalysis.PrivateTruckDataAnalysisDto
+
+@{
+    ViewBag.Title = "个人货车待跟进明细页面";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+    {
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                <button id="btnBatchFollow" type="button" class="btn btn-info">&nbsp;批量跟进&nbsp;</button>
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right">
+                            客户全称
+                        </td>
+                        <td>
+                            <input style="width: 180px;" id="CostomerUnit" name="CostomerUnit" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            最后跟进时间
+                        </td>
+                        <td>
+                            <input id="EndFollowTimeStart" type="text" style="width:120px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndFollowTimeEnd" type="text" style="width:120px" class="input form-control" />
+                        </td>
+                        <td align="right">
+                            下次缴费时间
+                        </td>
+                        <td>
+                            <input id="NextTimePayDateStart" type="text" style="width:120px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="NextTimePayDateEnd" type="text" style="width:120px" class="input form-control" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right">
+                            车主联系方式
+                        </td>
+                        <td>
+                            <input style="width: 180px;" id="ContactMode" name="ContactMode" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            车牌
+                        </td>
+                        <td>
+                            <input style="width: 120px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            车载号
+                        </td>
+                        <td>
+                            <input style="width: 120px;" id="TerminalID" name="TerminalID" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            下次跟进时间
+                        </td>
+                        <td>
+                            <input id="NextFollowTimeStart" type="text" style="width: 120px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="NextFollowTimeEnd" type="text" style="width: 120px" class="input form-control" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right">
+                            客户类型
+                        </td>
+                        <td>
+                            <select id="CostomerType" style="width: 180px" name="CostomerType" class="form-control"></select>
+                            <input id="CostomerTypeName" name="CostomerTypeName" type="hidden" value="">
+                        </td>
+                        <td align="right">
+                            行驶证到期时间
+                        </td>
+                        <td>
+                            <input id="LicenseExpirationTimeStart" type="text" style="width:120px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="LicenseExpirationTimeEnd" type="text" style="width:120px" class="input form-control" />
+                        </td>
+                        <td align="right">
+                            跟进状态
+                        </td>
+                        <td>
+                            <select id="FollowState" name="FollowState" class="input form-control">
+                                <option value="">全部</option>
+                                <option value="超期">超期</option>
+                                <option value="未超期">未超期</option>
+                            </select>
+                        </td>
+                        <td style="display: none;">
+                            <input style="width:200px;" id="Month" name=@Html.TextBoxFor(m => m.Month) />
+                            <input style="width:200px;" id="FrontFewYear" name=@Html.TextBoxFor(m => m.FrontFewYear) />
+                            <input style="width:200px;" id="IsOnNextTimePayDate" name=@Html.TextBoxFor(m => m.IsOnNextTimePayDate) />
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/PrivateTruckDataAnalysis/AwaitFollowUpDetailsPage.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/PrivateTruckDataAnalysis/AwaitFollowUpDetailsPage.min.js" asp-append-version="true"></script>
+    </environment>
+}

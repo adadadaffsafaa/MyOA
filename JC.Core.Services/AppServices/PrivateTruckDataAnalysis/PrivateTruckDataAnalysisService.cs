@@ -1,0 +1,893 @@
+﻿using AutoMapper;
+using JC.Core.Data;
+using JC.Core.Data.Entity;
+using JC.Core.Data.Entity.Customer;
+using JC.Core.Data.Entity.OneStop;
+using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Extentions;
+using JC.Core.Interfaces.PrivateTruckDataAnalysis;
+using JC.Core.Models;
+using JC.Core.Models.Filters.PrivateTruckDataAnalysis;
+using JC.Core.Models.PrivateTruckDataAnalysis;
+using JctsSafe.Core.Infrastructure.Utilities;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
+{
+    public class PrivateTruckDataAnalysisService : IPrivateTruckDataAnalysisService
+    {
+        private readonly MySQLContext _context;
+        private readonly IMapper _mapper;
+
+        /// <summary>
+        /// ctor
+        /// </summary>
+        /// <param name="context"></param>
+        public PrivateTruckDataAnalysisService(MySQLContext context, IMapper mapper)
+        {
+            _context = context;
+            _mapper = mapper;
+
+        }
+
+        /// <summary>
+        /// 个人货车数据分析首页列表
+        /// </summary>
+        /// <returns></returns>
+        public async Task<List<PrivateTruckDataAnalysisDto>> SearchAsync()
+        {
+            List<PrivateTruckDataAnalysisDto> privateTruckDataAnalysisDtoList = new();
+
+            //获取当前年份
+            var dateTimeYear = DateTime.Now.Year.ToString();
+
+            //存储最近四年的年份
+            string[] dateTimeStringArray = new string[4];
+            dateTimeStringArray[0] = dateTimeYear;
+            dateTimeStringArray[1] = (Convert.ToInt32(dateTimeYear) -1).ToString();
+            dateTimeStringArray[2] = (Convert.ToInt32(dateTimeYear) -2).ToString();
+            dateTimeStringArray[3] = (Convert.ToInt32(dateTimeYear) -3).ToString();
+
+            //获取今年第一天跟最后一天
+            var thisYearFirstDate = GetCurMonthFirstDay(dateTimeStringArray[0], "1");
+            var thisYearLastDate = GetCurMonthLastDay(dateTimeStringArray[0], "12");
+
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆").ToListAsync();
+
+            //查询出基础资料的数据（用于统计待跟进数量）
+            var queryBasicInformationAwaitFollowUpList = queryBasicInformationList.Where(x => x.UseState != "退网").ToList();
+
+            //查询出基础资料的数据（用于统计退网，报废，暂停，转卖的数量）
+            var queryBasicInformationUseStateList = queryBasicInformationList.Where(x =>x.UseStateUpdateDate != null && x.UseStateUpdateDate >= thisYearFirstDate && x.UseStateUpdateDate <= thisYearLastDate).ToList();
+
+            //查询出个人货车跟进记录表的数据（用于统计已跟进的数量）
+            var queryPrivateTruckChangeContentList = await _context.PrivateTruckChangeContent.Where(x=>x.CreateDateTime >= thisYearFirstDate && x.CreateDateTime <= thisYearLastDate).ToListAsync();
+
+            //查询出入账记录表的数据（用于统计个人货车续费的数量）
+            var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(x=>x.CarType == "个人车辆" && x.EntryDate >= thisYearFirstDate && x.EntryDate <= thisYearLastDate).ToListAsync();
+
+            //查询出一站式保险的数据（用于统计保险的数量）
+            var queryOneStopInSuranceList = await _context.OneStopInSurance.Where(x => !x.IsDeleted && x.RecordedState == "已审核" && x.PurchaseDate >= thisYearFirstDate && x.PurchaseDate <= thisYearLastDate).ToListAsync();
+
+            //查询出一站式过户的数据（用于统计过户的数量）
+            var queryOneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && x.RecordedState == "已审核" && x.PurchaseDate >= thisYearFirstDate && x.PurchaseDate <= thisYearLastDate).ToListAsync();
+
+            //查询出一站式年审的数据（用于统计年审的数量）
+            var queryOneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.RecordedState == "已审核" && x.PurchaseDate >= thisYearFirstDate && x.PurchaseDate <= thisYearLastDate).ToListAsync();
+
+            //查询出一站式年检的数据（用于统计年检的数量）
+            var queryOneStopAnnualDetectionList = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && x.RecordedState == "已审核" && x.PurchaseDate >= thisYearFirstDate && x.PurchaseDate <= thisYearLastDate).ToListAsync();
+
+            //查询出一站式从业资格证的数据（用于统计从业资格证的数量）
+            var queryOneStopQualificationList = await _context.OneStopQualification.Where(x => !x.IsDeleted && x.RecordedState == "已审核" && x.PurchaseDate >= thisYearFirstDate && x.PurchaseDate <= thisYearLastDate).ToListAsync();
+
+            //查询出一站式工商营业执照的数据（用于统计工商营业执照的数量）
+            var queryOneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && x.RecordedState == "已审核" && x.PurchaseDate >= thisYearFirstDate && x.PurchaseDate <= thisYearLastDate).ToListAsync();
+
+
+            //查询12个月份的数据
+            for (var i = 1; i < 13; i++)
+            {
+                PrivateTruckDataAnalysisDto privateTruckDataAnalysisDto = new();
+
+                var firstDate = GetCurMonthFirstDay(dateTimeStringArray[0], i.ToString());
+                var lastDate = GetCurMonthLastDay(dateTimeStringArray[0], i.ToString());
+
+                privateTruckDataAnalysisDto.Month = i;
+                privateTruckDataAnalysisDto.ExitWebCount = GetBasicInformationTypeCountMethod(queryBasicInformationUseStateList, "退网", firstDate, lastDate);
+                privateTruckDataAnalysisDto.ScrapCount = GetBasicInformationTypeCountMethod(queryBasicInformationUseStateList, "报废", firstDate, lastDate);
+                privateTruckDataAnalysisDto.SuspendedCount = GetBasicInformationTypeCountMethod(queryBasicInformationUseStateList, "暂停", firstDate, lastDate);
+                privateTruckDataAnalysisDto.ResaleCount = GetBasicInformationTypeCountMethod(queryBasicInformationUseStateList, "转卖", firstDate, lastDate);
+                privateTruckDataAnalysisDto.InSuranceCount = GetOneStopInSuranceCountMethod(queryOneStopInSuranceList, firstDate, lastDate);
+                privateTruckDataAnalysisDto.TransferCount = GetOneStopTransferCountMethod(queryOneStopTransferList, firstDate, lastDate);
+                privateTruckDataAnalysisDto.AnnualAuditCount = GetOneStopAnnualAuditCountMethod(queryOneStopAnnualAuditList, firstDate, lastDate);
+                privateTruckDataAnalysisDto.AnnualDetectionCount = GetOneStopAnnualDetectionCountMethod(queryOneStopAnnualDetectionList, firstDate, lastDate);
+                privateTruckDataAnalysisDto.QualificationCount = GetOneStopQualificationCountMethod(queryOneStopQualificationList, firstDate, lastDate);
+                privateTruckDataAnalysisDto.BusinessLicenseCount = GetOneStopBusinessLicenseCountMethod(queryOneStopBusinessLicenseList, firstDate, lastDate);
+                privateTruckDataAnalysisDto.AlreadyFollowUpCount = GetPrivateTruckChangeContentCount(queryPrivateTruckChangeContentList, firstDate, lastDate);
+                privateTruckDataAnalysisDto.RenewalCount = GetRecordEntryFoundationCountMethod(queryRecordEntryFoundationList, firstDate, lastDate);
+
+                //计算待跟进的数量（下次跟进时间在指定月份的+下次缴费时间在指定月份的（最近四年））
+                privateTruckDataAnalysisDto.AwaitFollowUpCount = GetBasicInformationNextFollowTimeCountMethod(queryBasicInformationAwaitFollowUpList, firstDate, lastDate);
+                foreach(var item in dateTimeStringArray)
+                {
+                    var nextTimePayFirstDate = GetCurMonthFirstDay(item, i.ToString());
+                    var nextTimePayLastDate = GetCurMonthLastDay(item, i.ToString());
+
+                    privateTruckDataAnalysisDto.AwaitFollowUpCount += GetBasicInformationNextTimePayDateCountMethod(queryBasicInformationAwaitFollowUpList, nextTimePayFirstDate, nextTimePayLastDate);
+                }
+
+                privateTruckDataAnalysisDtoList.Add(privateTruckDataAnalysisDto);
+            }
+            return privateTruckDataAnalysisDtoList;
+        }
+
+        /// <summary>
+        /// 返回基础资料下次跟进时间即将到期的数量操作方法
+        /// </summary>
+        /// <param name="basicInformationList">基础资料集合</param>
+        /// <param name="firstDate">开始时间</param>
+        /// <param name="lastDate">结束时间</param>
+        /// <returns></returns>
+        private static int GetBasicInformationNextFollowTimeCountMethod(List<BasicInformationEntity> basicInformationList, DateTime? firstDate, DateTime? lastDate)
+        {
+            if (firstDate != null && lastDate != null)
+            {
+                basicInformationList = basicInformationList.Where(x => x.NextFollowTime >= firstDate && x.NextFollowTime <= lastDate).ToList();
+            }
+            return basicInformationList.Count;
+        }
+
+        /// <summary>
+        /// 返回基础资料下次缴费时间即将到期的数量操作方法
+        /// </summary>
+        /// <param name="basicInformationList">基础资料集合</param>
+        /// <param name="firstDate">开始时间</param>
+        /// <param name="lastDate">结束时间</param>
+        /// <returns></returns>
+        private static int GetBasicInformationNextTimePayDateCountMethod(List<BasicInformationEntity> basicInformationList, DateTime? firstDate, DateTime? lastDate)
+        {
+            if (firstDate != null && lastDate != null)
+            {
+                basicInformationList = basicInformationList.Where(x => x.NextTimePayDate >= firstDate && x.NextTimePayDate <= lastDate).ToList();
+            }
+            return basicInformationList.Count;
+        }
+
+        /// <summary>
+        /// 返回基础资料指定类型的数量操作方法
+        /// </summary>
+        /// <param name="basicInformationList">基础资料集合</param>
+        /// <param name="type">类型</param>
+        /// <param name="firstDate">开始时间</param>
+        /// <param name="lastDate">结束时间</param>
+        /// <returns></returns>
+        private static int GetBasicInformationTypeCountMethod(List<BasicInformationEntity> basicInformationList,string type, DateTime? firstDate, DateTime? lastDate)
+        {
+            var query = basicInformationList.Where(x =>x.UseState == type).ToList();
+
+            if (firstDate != null && lastDate != null)
+            {
+                query = query.Where(x => x.UseStateUpdateDate >= firstDate && x.UseStateUpdateDate <= lastDate).ToList();
+            }
+
+            return query.Count;
+        }
+
+        /// <summary>
+        /// 返回个人货车跟进记录的数量(用于统计这个月跟进的客户数)
+        /// </summary>
+        /// <param name="privateTruckChangeContentList">个人货车跟进记录集合</param>
+        /// <param name="firstDate">开始时间</param>
+        /// <param name="lastDate">结束时间</param>
+        /// <returns></returns>
+        private static int GetPrivateTruckChangeContentCount(List<PrivateTruckChangeContentEntity> privateTruckChangeContentList, DateTime firstDate, DateTime lastDate)
+        {
+            var query = privateTruckChangeContentList.Where(x => x.CreateDateTime >= firstDate && x.CreateDateTime <= lastDate).ToList();
+
+            query = query.GroupBy(x => x.BasicInformationId).Select(x => x.FirstOrDefault()).ToList();
+
+            return query.Count;
+        }
+
+        /// <summary>
+        /// 返回入账的数量（用于统计续费的数量）
+        /// </summary>
+        /// <param name="recordEntryFoundationList">入账记录信息表</param>
+        /// <param name="firstDate">开始时间</param>
+        /// <param name="lastDate">结束时间</param>
+        /// <returns></returns>
+        public static int GetRecordEntryFoundationCountMethod(List<RecordEntryFoundationEntity> recordEntryFoundationList, DateTime? firstDate, DateTime? lastDate)
+        {
+            if (firstDate != null && lastDate != null)
+            {
+                //个人货车入账
+                recordEntryFoundationList = recordEntryFoundationList.Where(item => item.EntryDate >= firstDate && item.EntryDate <= lastDate).ToList();
+            }
+
+            return recordEntryFoundationList.Count;
+        }
+
+        /// <summary>
+        /// 返回一站式保险的数量操作方法
+        /// </summary>
+        /// <param name="oneStopInSuranceList">一站式保险集合</param>
+        /// <param name="firstDate">开始时间</param>
+        /// <param name="lastDate">结束时间</param>
+        /// <returns></returns>
+        private static int GetOneStopInSuranceCountMethod(List<OneStopInSuranceEntity> oneStopInSuranceList, DateTime? firstDate, DateTime? lastDate)
+        {
+            if (firstDate != null && lastDate != null)
+            {
+                oneStopInSuranceList = oneStopInSuranceList.Where(x => x.PurchaseDate >= firstDate && x.PurchaseDate <= lastDate).ToList();
+            }
+
+            return oneStopInSuranceList.Count;
+        }
+
+        /// <summary>
+        /// 返回一站式过户的数量操作方法
+        /// </summary>
+        /// <param name="oneStopTransferList">一站式过户集合</param>
+        /// <param name="firstDate">开始时间</param>
+        /// <param name="lastDate">结束时间</param>
+        /// <returns></returns>
+        private static int GetOneStopTransferCountMethod(List<OneStopTransferEntity> oneStopTransferList, DateTime? firstDate, DateTime? lastDate)
+        {
+            if (firstDate != null && lastDate != null)
+            {
+                oneStopTransferList = oneStopTransferList.Where(x => x.PurchaseDate >= firstDate && x.PurchaseDate <= lastDate).ToList();
+            }
+            return oneStopTransferList.Count;
+        }
+
+        /// <summary>
+        /// 返回一站式年检的数量操作方法
+        /// </summary>
+        /// <param name="oneStopAnnualDetectionList">一站式年检集合</param>
+        /// <param name="firstDate">开始时间</param>
+        /// <param name="lastDate">结束时间</param>
+        /// <returns></returns>
+        private static int GetOneStopAnnualDetectionCountMethod(List<OneStopAnnualDetectionEntity> oneStopAnnualDetectionList, DateTime? firstDate, DateTime? lastDate)
+        {
+            if (firstDate != null && lastDate != null)
+            {
+                oneStopAnnualDetectionList = oneStopAnnualDetectionList.Where(x => x.PurchaseDate >= firstDate && x.PurchaseDate <= lastDate).ToList();
+            }
+            return oneStopAnnualDetectionList.Count;
+        }
+
+        /// <summary>
+        /// 返回一站式年审的数量操作方法
+        /// </summary>
+        /// <param name="oneStopAnnualAuditList">一站式年审集合</param>
+        /// <param name="firstDate">开始时间</param>
+        /// <param name="lastDate">结束时间</param>
+        /// <returns></returns>
+        private static int GetOneStopAnnualAuditCountMethod(List<OneStopAnnualAuditEntity> oneStopAnnualAuditList, DateTime? firstDate, DateTime? lastDate)
+        {
+            if (firstDate != null && lastDate != null)
+            {
+                oneStopAnnualAuditList = oneStopAnnualAuditList.Where(x => x.PurchaseDate >= firstDate && x.PurchaseDate <= lastDate).ToList();
+            }
+            return oneStopAnnualAuditList.Count;
+        }
+
+        /// <summary>
+        /// 返回一站式从业资格证的数量操作方法
+        /// </summary>
+        /// <param name="oneStopQualificationList">一站式从业资格证集合</param>
+        /// <param name="firstDate">开始时间</param>
+        /// <param name="lastDate">结束时间</param>
+        /// <returns></returns>
+        private static int GetOneStopQualificationCountMethod(List<OneStopQualificationEntity> oneStopQualificationList, DateTime? firstDate, DateTime? lastDate)
+        {
+            if (firstDate != null && lastDate != null)
+            {
+                oneStopQualificationList = oneStopQualificationList.Where(x => x.PurchaseDate >= firstDate && x.PurchaseDate <= lastDate).ToList();
+            }
+            return oneStopQualificationList.Count;
+        }
+
+        /// <summary>
+        /// 返回一站式工商营业执照的数量操作方法
+        /// </summary>
+        /// <param name="oneStopBusinessLicenseList">一站式工商营业执照集合</param>
+        /// <param name="firstDate">开始时间</param>
+        /// <param name="lastDate">结束时间</param>
+        /// <returns></returns>
+        private static int GetOneStopBusinessLicenseCountMethod(List<OneStopBusinessLicenseEntity> oneStopBusinessLicenseList, DateTime? firstDate, DateTime? lastDate)
+        {
+            if (firstDate != null && lastDate != null)
+            {
+                oneStopBusinessLicenseList = oneStopBusinessLicenseList.Where(x => x.PurchaseDate >= firstDate && x.PurchaseDate <= lastDate).ToList();
+            }
+            return oneStopBusinessLicenseList.Count;
+        }
+
+        /// <summary>
+        /// 返回指定年月的第一天
+        /// </summary>
+        /// <param name="year">年份</param>
+        /// <param name="mon">月份</param>
+        /// <returns></returns>
+        public static DateTime GetCurMonthFirstDay(string year, string mon)
+        {
+            DateTime AssemblDate = Convert.ToDateTime(year + "-" + mon + "-" + "01");  // 组装当前指定月份
+            return AssemblDate.AddDays(1 - AssemblDate.Day);  // 返回指定当前月份的第一天
+        }
+
+        /// <summary>
+        /// 返回指定年月的最后一天
+        /// </summary>
+        /// <param name="year">年份</param>
+        /// <param name="mon">月份</param>
+        /// <returns></returns>
+        public static DateTime GetCurMonthLastDay(string year, string mon)
+        {
+            DateTime AssemblDate = Convert.ToDateTime(year + "-" + mon + "-" + "01");  // 组装当前指定月份
+            return AssemblDate.AddDays(1 - AssemblDate.Day).AddMonths(1).AddDays(-1);  // 返回指定当前月份的最后一天
+        }
+
+        /// <summary>
+        /// 获取基础资料指定类型数量
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="dateStart"></param>
+        /// <param name="dateEnd"></param>
+        /// <returns></returns>
+        public async Task<int> GetBasicInformationTypeCountAsync(string type, DateTime? dateStart, DateTime? dateEnd)
+        {
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted  && x.UseStateUpdateDate != null && x.CarType == "个人车辆").ToListAsync();
+
+            var queryCount = GetBasicInformationTypeCountMethod(queryBasicInformationList, type, dateStart, dateEnd);
+
+            return queryCount;
+        }
+
+        /// <summary>
+        /// 获取入账的数量
+        /// </summary>
+        /// <param name="dateStart">开始时间</param>
+        /// <param name="dateEnd">结束时间</param>
+        /// <returns></returns>
+        public async Task<int> GetRecordEntryFoundationCountAsync(DateTime? dateStart, DateTime? dateEnd)
+        {
+            var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(x => x.CarType == "个人车辆").ToListAsync();
+
+            var queryCount = GetRecordEntryFoundationCountMethod(queryRecordEntryFoundationList, dateStart, dateEnd);
+
+            return queryCount;
+        }
+
+        /// <summary>
+        /// 获取一站式保险的数量
+        /// </summary>
+        /// <param name="dateStart">开始时间</param>
+        /// <param name="dateEnd">结束时间</param>
+        /// <returns></returns>
+        public async Task<int> GetOneStopInSuranceCountAsync(DateTime? dateStart, DateTime? dateEnd)
+        {
+            var queryOneStopInSuranceList = await _context.OneStopInSurance.Where(x => !x.IsDeleted && x.RecordedState == "已审核").ToListAsync();
+
+            var queryCount = GetOneStopInSuranceCountMethod(queryOneStopInSuranceList, dateStart, dateEnd);
+
+            return queryCount;
+        }
+
+        /// <summary>
+        /// 获取一站式过户的数量
+        /// </summary>
+        /// <param name="dateStart">开始时间</param>
+        /// <param name="dateEnd">结束时间</param>
+        /// <returns></returns>
+        public async Task<int> GetOneStopTransferCountAsync(DateTime? dateStart, DateTime? dateEnd)
+        {
+            var queryOneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && x.RecordedState == "已审核").ToListAsync();
+
+            var queryCount = GetOneStopTransferCountMethod(queryOneStopTransferList, dateStart, dateEnd);
+
+            return queryCount;
+        }
+
+        /// <summary>
+        /// 获取一站式年检的数量
+        /// </summary>
+        /// <param name="dateStart">开始时间</param>
+        /// <param name="dateEnd">结束时间</param>
+        /// <returns></returns>
+        public async Task<int> GetOneStopAnnualDetectionCountAsync(DateTime? dateStart, DateTime? dateEnd)
+        {
+            var queryOneStopAnnualDetectionList = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && x.RecordedState == "已审核").ToListAsync();
+
+            var queryCount = GetOneStopAnnualDetectionCountMethod(queryOneStopAnnualDetectionList, dateStart, dateEnd);
+
+            return queryCount;
+        }
+
+        /// <summary>
+        /// 获取一站式年审的数量
+        /// </summary>
+        /// <param name="dateStart">开始时间</param>
+        /// <param name="dateEnd">结束时间</param>
+        /// <returns></returns>
+        public async Task<int> GetOneStopAnnualAuditCountAsync(DateTime? dateStart, DateTime? dateEnd)
+        {
+            var queryOneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.RecordedState == "已审核").ToListAsync();
+
+            var queryCount = GetOneStopAnnualAuditCountMethod(queryOneStopAnnualAuditList, dateStart, dateEnd);
+
+            return queryCount;
+        }
+
+        /// <summary>
+        /// 获取一站式从业资格证的数量
+        /// </summary>
+        /// <param name="dateStart">开始时间</param>
+        /// <param name="dateEnd">结束时间</param>
+        /// <returns></returns>
+        public async Task<int> GetOneStopQualificationCountAsync(DateTime? dateStart, DateTime? dateEnd)
+        {
+            var queryOneStopQualificationList = await _context.OneStopQualification.Where(x => !x.IsDeleted && x.RecordedState == "已审核").ToListAsync();
+
+            var queryCount = GetOneStopQualificationCountMethod(queryOneStopQualificationList, dateStart, dateEnd);
+
+            return queryCount;
+        }
+
+        /// <summary>
+        /// 获取工商营业执照的数量
+        /// </summary>
+        /// <param name="dateStart">开始时间</param>
+        /// <param name="dateEnd">结束时间</param>
+        /// <returns></returns>
+        public async Task<int> GetOneStopBusinessLicenseCountAsync(DateTime? dateStart, DateTime? dateEnd)
+        {
+            var queryOneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && x.RecordedState == "已审核").ToListAsync();
+
+            var queryCount = GetOneStopBusinessLicenseCountMethod(queryOneStopBusinessLicenseList, dateStart, dateEnd);
+
+            return queryCount;
+        }
+
+        /// <summary>
+        /// 获取下次缴费时间指定月份即将到期的数量
+        /// </summary>
+        /// <param name="month">月份</param>
+        /// <returns></returns>
+        public async Task<List<PrivateTruckDataAnalysisDto>> GetBasicInformationNextTimePayDateMonthCountAsync(int month)
+        {
+            List<PrivateTruckDataAnalysisDto> privateTruckDataAnalysisDtoList = new();
+
+            var queryBasicInformationAwaitFollowUpList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆" && x.UseState != "退网").ToListAsync();
+
+            //获取当前年份
+            var dateTimeYear = DateTime.Now.Year.ToString();
+
+            //存储最近四年的年份
+            string[] dateTimeStringArray = new string[4];
+            dateTimeStringArray[0] = dateTimeYear;
+            dateTimeStringArray[1] = (Convert.ToInt32(dateTimeYear) - 1).ToString();
+            dateTimeStringArray[2] = (Convert.ToInt32(dateTimeYear) - 2).ToString();
+            dateTimeStringArray[3] = (Convert.ToInt32(dateTimeYear) - 3).ToString();
+
+            foreach (var item in dateTimeStringArray)
+            {
+                PrivateTruckDataAnalysisDto privateTruckDataAnalysisDto = new();
+
+                var nextTimePayFirstDate = GetCurMonthFirstDay(item, month.ToString());
+                var nextTimePayLastDate = GetCurMonthLastDay(item, month.ToString());
+
+                var waitFollowUpCount = GetBasicInformationNextTimePayDateCountMethod(queryBasicInformationAwaitFollowUpList, nextTimePayFirstDate, nextTimePayLastDate);
+
+                privateTruckDataAnalysisDto.YearAwaitFollowUpCount = item + "年待跟进数量:"+ waitFollowUpCount;
+
+                privateTruckDataAnalysisDtoList.Add(privateTruckDataAnalysisDto);
+            }
+
+            return privateTruckDataAnalysisDtoList;
+        }
+
+        /// <summary>
+        /// 获取下次缴费时间指定月份即将到期的数量
+        /// </summary>
+        /// <param name="month">月份</param>
+        /// <returns></returns>
+        public async Task<int> GetBasicInformationNextFollowTimeCountAsync(int month)
+        {
+
+            var queryBasicInformationAwaitFollowUpList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆" && x.UseState != "退网").ToListAsync();
+
+            //获取当前年份
+            var dateTimeYear = DateTime.Now.Year.ToString();
+
+            var nextTimePayFirstDate = GetCurMonthFirstDay(dateTimeYear, month.ToString());
+            var nextTimePayLastDate = GetCurMonthLastDay(dateTimeYear, month.ToString());
+
+            var waitFollowUpCount = GetBasicInformationNextFollowTimeCountMethod(queryBasicInformationAwaitFollowUpList, nextTimePayFirstDate, nextTimePayLastDate);
+
+            return waitFollowUpCount;
+        }
+
+        /// <summary>
+        /// 返回待跟进明细数据
+        /// </summary>
+        /// <param name="filters">过滤参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<BasicInformationDto>> GetAwaitFollowUpDetailsDateAsync(PrivateTruckDataAnalysisFilters filters)
+        {
+            IQueryable<BasicInformationEntity> query = QueryCustomerArchives(filters);
+
+            var privateTruckChangeContent = await _context.PrivateTruckChangeContent.ToListAsync();
+
+            var carNumArray = query.Select(x => x.CarNum).ToArray();
+
+            //查询一站式表数据（用于查询该辆车历史是否有购买过一站式服务）
+            var oneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x=> carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
+            var oneStopAnnualDetectionList = await _context.OneStopAnnualDetection.Where(x => carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
+            var oneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
+            var oneStopInSuranceList = await _context.OneStopInSurance.Where(x => carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
+            var oneStopTransferList = await _context.OneStopTransfer.Where(x => carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
+
+
+            var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
+
+            var queryList = query.ToList();
+
+            if (filters.sidx.IsNotBlank())
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    queryList = queryList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+                else
+                {
+                    queryList = queryList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+            }
+            else
+            {
+                queryList = queryList.OrderByDescending(x => x.CreateDateTime).ToList();
+            }
+
+            var data = queryList.Select(x => new BasicInformationDto
+            {
+                Id = x.Id,
+                UseState = x.UseState,
+                LastPayDate = x.LastPayDate,
+                NextTimePayDate = x.NextTimePayDate,
+                CostomerType = x.CostomerType,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                ContactMode = x.ContactMode,
+                FollowState = x.UseState == "在网" ? ((x.NextFollowTime < DateTime.Parse(currentTime) || x.NextFollowTime == null) ? "超期" : "未超期") : x.UseState,
+                EndCertifyTime = x.EndCertifyTime,
+                EndFollowTime = x.EndFollowTime,
+                NextFollowTime = x.NextFollowTime,
+                LicenseExpirationTime = x.LicenseExpirationTime,
+            }).Skip((filters.page - 1) * filters.rows).Take(filters.rows).ToList();
+
+            foreach (var basicInformation in data)
+            {
+                basicInformation.FollowRecord = privateTruckChangeContent.Where(x => x.BasicInformationId == basicInformation.Id).OrderByDescending(c => c.CreateDateTime).Select(x => x.ModifiedContent).Skip(0).Take(3).Join("") ?? "";
+                basicInformation.FollowRecordExt = basicInformation.FollowRecord.Length > 10 ? basicInformation.FollowRecord[..10] + "..." : basicInformation.FollowRecord;
+
+                var oneStopAnnualAudit = oneStopAnnualAuditList.FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
+                if(oneStopAnnualAudit != null)
+                {
+                    basicInformation.BuyOneStopRecord += "年审,";
+                }
+                var oneStopAnnualDetection = oneStopAnnualDetectionList.FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
+                if (oneStopAnnualDetection != null)
+                {
+                    basicInformation.BuyOneStopRecord += "年检,";
+                }
+                var oneStopBusinessLicense = oneStopBusinessLicenseList.FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
+                if (oneStopBusinessLicense != null)
+                {
+                    basicInformation.BuyOneStopRecord += "工商营业执照,";
+                }
+                var oneStopInSurance = oneStopInSuranceList.FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
+                if (oneStopInSurance != null)
+                {
+                    basicInformation.BuyOneStopRecord += "保险,";
+                }
+                var oneStopTransfer = oneStopTransferList.FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
+                if (oneStopTransfer != null)
+                {
+                    basicInformation.BuyOneStopRecord += "过户,";
+                }
+
+                if(basicInformation.BuyOneStopRecord != null)
+                {
+                    basicInformation.BuyOneStopRecord = basicInformation.BuyOneStopRecord.Substring(0, basicInformation.BuyOneStopRecord.LastIndexOf(","));
+                }
+            }
+
+            return new PagedResult<BasicInformationDto>
+            {
+                rows = data,
+                records = queryList.Count,
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
+        /// 查询过滤
+        /// </summary>
+        /// <param name="filters">过滤类</param>
+        /// <returns></returns>
+        private IQueryable<BasicInformationEntity> QueryCustomerArchives(PrivateTruckDataAnalysisFilters filters)
+        {
+            var query = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆" && item.UseState != "退网");
+            var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
+            
+            //获取当前年份
+            var dateTimeYear = DateTime.Now.Year.ToString();
+            var dateTimeYearStr= (Convert.ToInt32(dateTimeYear) - filters.FrontFewYear).ToString();
+
+            //获取指定年份月份的第一天
+            var firstDate = GetCurMonthFirstDay(dateTimeYearStr, filters.Month.ToString());
+            //获取指定年份月份的最后一天
+            var lastDate = GetCurMonthLastDay(dateTimeYearStr, filters.Month.ToString());
+
+            if (filters.IsOnNextTimePayDate)
+            {
+                query = query.Where(x => x.NextFollowTime >= firstDate && x.NextFollowTime <= lastDate);
+            }
+            else
+            {
+                query = query.Where(x => x.NextTimePayDate >= firstDate && x.NextTimePayDate <= lastDate);
+            }
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.CostomerType.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum != null && x.CostomerType == filters.CostomerType);
+            }
+            
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID));
+            }
+            
+            if (filters.ContactMode.IsNotBlank())
+            {
+                query = query.Where(x => x.ContactMode != null && x.ContactMode.Contains(filters.ContactMode));
+            }
+            
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerUnit != null && x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            
+            if (filters.NextTimePayDateStart != null)
+            {
+                query = query.Where(x => x.NextTimePayDate.Value >= filters.NextTimePayDateStart);
+            }
+            if (filters.NextTimePayDateEnd != null)
+            {
+                query = query.Where(x => x.NextTimePayDate.Value <= filters.NextTimePayDateEnd);
+            }
+            
+            if (filters.EndFollowTimeStart != null)
+            {
+                query = query.Where(x => x.EndFollowTime.Value >= filters.EndFollowTimeStart);
+            }
+            if (filters.EndFollowTimeEnd != null)
+            {
+                query = query.Where(x => x.EndFollowTime.Value <= DateTime.Parse(filters.EndFollowTimeEnd.ToString()).AddHours(23).AddMinutes(59).AddSeconds(59));
+            }
+            
+            if (filters.NextFollowTimeStart != null)
+            {
+                query = query.Where(x => x.NextFollowTime.Value >= filters.NextFollowTimeStart);
+            }
+            if (filters.NextFollowTimeEnd != null)
+            {
+                query = query.Where(x => x.NextFollowTime.Value <= filters.NextFollowTimeEnd);
+            }
+            
+            if (filters.LicenseExpirationTimeStart != null)
+            {
+                query = query.Where(x => x.LicenseExpirationTime.Value >= filters.LicenseExpirationTimeStart);
+            }
+            if (filters.LicenseExpirationTimeEnd != null)
+            {
+                query = query.Where(x => x.LicenseExpirationTime.Value <= filters.LicenseExpirationTimeEnd);
+            }
+            
+            if (filters.FollowState.IsNotBlank())
+            {
+                if (filters.FollowState == "超期")
+                {
+                    query = query.Where(x => (x.NextFollowTime < DateTime.Parse(currentTime) || x.NextFollowTime == null) && x.UseState == "在网");
+                }
+                else if (filters.FollowState == "未超期")
+                {
+                    query = query.Where(x => x.NextFollowTime >= DateTime.Parse(currentTime) && x.UseState == "在网");
+                }
+            }
+            
+            return query;
+        }
+
+        /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<PrivateTruckFollowDto> FindAsync(string id)
+        {
+            var entity = await _context.BasicInformation.FirstOrDefaultAsync(u => u.Id == id);
+            var dto = _mapper.Map<BasicInformationEntity, PrivateTruckFollowDto>(entity);
+
+            var privateTruckChangeContent = _context.PrivateTruckChangeContent.Where(a => a.BasicInformationId == id).OrderByDescending(x => x.CreateDateTime);
+
+            int i = 0;
+            privateTruckChangeContent.ForEach(item =>
+            {
+                i++;
+                if (i <= 3)
+                    dto.FollowRecord += item.ModifiedContent;
+                dto.AllFollowRecord += item.ModifiedContent;
+            });
+
+            if (null != dto)
+            {
+                dto.NextTimePayDateStr = dto.NextTimePayDate == null ? "" : Convert.ToDateTime(dto.NextTimePayDate).ToString("yyyy-MM-dd");
+                dto.EndCertifyTimeStr = dto.EndCertifyTime == null ? "" : Convert.ToDateTime(dto.EndCertifyTime).ToString("yyyy-MM-dd");
+                dto.LastPayDateStr = dto.LastPayDate == null ? "" : Convert.ToDateTime(dto.LastPayDate).ToString("yyyy-MM-dd");
+                dto.LicenseExpirationTimeStr = dto.LicenseExpirationTime == null ? "" : Convert.ToDateTime(dto.LicenseExpirationTime).ToString("yyyy-MM-dd");
+                dto.NextFollowTimeStr = DateTime.Now.ToString("yyyy-MM-dd");
+            }
+
+            return dto;
+        }
+
+        /// <summary>
+        /// 储存跟进记录
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public async Task<bool> FollowAsync(PrivateTruckFollowDto dto)
+        {
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                if (dto.FollowCondition != null)
+                {
+                    string modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " " + dto.FollowCondition + Environment.NewLine;
+                    PrivateTruckChangeContentEntity privatetruckchangecontentEntity = new()
+                    {
+                        Id = Guid.NewGuid().ToString("N"),
+                        Creator = dto.Updater,
+                        CreateDateTime = dto.UpdateTime,
+                        BasicInformationId = dto.Id,
+                        ModifiedContent = modifiedContent
+                    };
+                    _context.PrivateTruckChangeContent.Add(privatetruckchangecontentEntity);
+                }
+
+                var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => x.Id == dto.Id);
+                if (basicInformation != null)
+                {
+                    if (basicInformation.UseState != dto.UseState)
+                    {
+                        basicInformation.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原使用状态：" + basicInformation.UseState + "|新使用状态：" + dto.UseState + "】" + "\n" + basicInformation.ModifiedContents;
+                        basicInformation.UseStateUpdateDate = DateTime.Now;
+                    }
+                    basicInformation.ContactMode = dto.ContactMode;
+                    basicInformation.NextFollowTime = dto.NextFollowTime;
+                    basicInformation.LicenseExpirationTime = dto.LicenseExpirationTime;
+                    basicInformation.UseState = dto.UseState;
+                    basicInformation.Updater = dto.Updater;
+                    basicInformation.UpdateTime = dto.UpdateTime;
+                    basicInformation.EndFollowTime = dto.UpdateTime;
+                    basicInformation.MoveCompany = dto.MoveCompany;
+
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 查询批量跟进车辆信息
+        /// </summary>
+        /// <param name="batchFollowIdArrays">批量跟进所选id数组</param>
+        /// <returns></returns>
+        public async Task<PrivateTruckFollowDto> FindBatchFollowAsync(string[] batchFollowIdArrays)
+        {
+            string batchFollowTerminalID = "", batchFollowCarNum = "";
+
+            var entity = await _context.BasicInformation.Where(u => batchFollowIdArrays.Contains(u.Id)).ToListAsync();
+
+            foreach (var item in entity)
+            {
+                batchFollowCarNum = item.CarNum + "," + batchFollowCarNum;
+                batchFollowTerminalID = item.TerminalID + "," + batchFollowTerminalID;
+            }
+
+            var ptfd = new PrivateTruckFollowDto()
+            {
+                UseState = "在网",
+                BatchFollowCarNum = batchFollowCarNum.Remove(batchFollowCarNum.LastIndexOf(","), 1),
+                BatchFollowTerminalID = batchFollowTerminalID.Remove(batchFollowTerminalID.LastIndexOf(","), 1),
+                BatchFollowIdArrays = batchFollowIdArrays,
+                NextFollowTimeStr = DateTime.Now.ToString("yyyy-MM-dd"),
+            };
+
+            return ptfd;
+        }
+
+        /// <summary>
+        /// 存储批量跟进数据
+        /// </summary>
+        /// <param name="dto">批量跟进数据</param>
+        /// <returns></returns>
+        public async Task<bool> StorageBatchFollowData(PrivateTruckFollowDto dto)
+        {
+            var boolFlag = false;
+            List<PrivateTruckChangeContentEntity> privateTruckChangeContentEntityList = new();
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                if (dto.FollowCondition != null)
+                {
+                    string modifiedContent = dto.UpdateTime.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " " + dto.FollowCondition + Environment.NewLine;
+
+                    foreach (var item in dto.BatchFollowIdArrays)
+                    {
+                        PrivateTruckChangeContentEntity privatetruckchangecontentEntity = new()
+                        {
+                            Id = Guid.NewGuid().ToString("N"),
+                            BasicInformationId = item,
+                            Creator = dto.Updater,
+                            CreateDateTime = dto.UpdateTime,
+                            ModifiedContent = modifiedContent
+                        };
+                        privateTruckChangeContentEntityList.Add(privatetruckchangecontentEntity);
+                    }
+                    _context.PrivateTruckChangeContent.AddRange(privateTruckChangeContentEntityList);
+                }
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => dto.BatchFollowIdArrays.Contains(x.Id)).ToListAsync();
+                if (queryBasicInformationList.Count > 0)
+                {
+                    foreach (var item in queryBasicInformationList)
+                    {
+                        if (item.UseState != dto.UseState)
+                        {
+                            item.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原使用状态：" + item.UseState + "|新使用状态：" + dto.UseState + "】" + "\n" + item.ModifiedContents;
+                            item.UseStateUpdateDate = DateTime.Now;
+                        }
+                        item.NextFollowTime = dto.NextFollowTime;
+                        item.UseState = dto.UseState;
+                        item.Updater = dto.Updater;
+                        item.UpdateTime = dto.UpdateTime;
+                        item.EndFollowTime = dto.UpdateTime;
+                        item.MoveCompany = dto.MoveCompany;
+                    }
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+            return boolFlag;
+        }
+    }
+}

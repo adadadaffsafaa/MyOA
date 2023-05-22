@@ -1,0 +1,85 @@
+﻿@model JC.Core.Models.PrivateTruckDataAnalysis.PrivateTruckDataAnalysisDto
+
+@{
+    ViewBag.Title = "个人货车待跟进统计页面";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .input-group1 {
+        width: 18px;
+        height: 18px;
+    }
+
+    .input-group2 {
+        width: 18px;
+        height: 18px;
+    }
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+    .a {
+        text-decoration: none;
+        color: green;
+        font-size: 14px;
+        margin-right:30px;
+    }
+
+    /* 状态三: 鼠标划过(停留)的链接(默认红色) */
+    a:hover {
+        text-decoration: none;
+        color: blue;
+    }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            <div class="tool-div">
+                <span align="right">
+                    <span>&nbsp;下次缴费时间即将到期数量&nbsp;:&nbsp; </span>
+                </span>
+            </div>
+            <div class="tool-div">
+                <span align="right">
+                    <a class="a" id="firstYear">第一年 </a>
+                    <a class="a" id="secondYear">第二年 </a>
+                    <a class="a" id="thirdYear">第三年 </a>
+                    <a class="a" id="fourthYear">第四年 </a>
+                </span>
+            </div>
+            <div class="tool-div">
+                <span align="right">
+                    <span id="nextFollowTimeWillExpire">&nbsp;下次跟进时间即将到期的数量&nbsp;:&nbsp;<a id="nextFollowTimeWillExpireTotal" class="a" face="宋体"> 0 </a> </span>
+                </span>
+            </div>
+            <div style="display: none;">
+                <input style="width:200px;" id="Month" name=@Html.TextBoxFor(m => m.Month) />
+            </div>
+        </div>
+    </div>
+</div>
+
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/PrivateTruckDataAnalysis/AwaitFollowUpStatsPage.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/PrivateTruckDataAnalysis/AwaitFollowUpStatsPage.min.js" asp-append-version="true"></script>
+    </environment>
+}

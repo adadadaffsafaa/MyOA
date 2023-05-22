@@ -368,5 +368,11 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "车辆数")]
         public string CarCount { get; set; }
+
+        /// <summary>
+        /// 购买一站式服务记录
+        /// </summary>
+        [Display(Name = "购买一站式服务记录")]
+        public string BuyOneStopRecord { get; set; }
     }
 }

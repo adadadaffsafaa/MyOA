@@ -71,6 +71,8 @@ using JC.Core.Interfaces.Api.InstallManage;
 using JC.Core.Services.AppServices.Api.InstallManage;
 using JC.Core.Services.AppServices.OneStop;
 using JC.Core.Interfaces.OneStop;
+using JC.Core.Interfaces.PrivateTruckDataAnalysis;
+using JC.Core.Services.AppServices.PrivateTruckDataAnalysis;
 
 namespace JC.Core.Web
 {
@@ -379,6 +381,9 @@ namespace JC.Core.Web
 
             //一站式服务
             services.AddScoped<IOneStopService, OneStopService>();
+
+            //个人货车数据分析
+            services.AddScoped<IPrivateTruckDataAnalysisService, PrivateTruckDataAnalysisService>();
 
 
 
