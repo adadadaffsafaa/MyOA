@@ -909,6 +909,14 @@ namespace JC.Core.Services.AppServices.OneStop
             {
                 query = query.Where(x => x.BelongsPersonId == filters.BelongsPersonId).ToList();
             }
+            if (filters.EntryPersonId.IsNotBlank())
+            {
+                var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.EntryPersonId);
+                if (user != null)
+                {
+                    query = query.Where(x => x.EntryPerson == user.RealName).ToList();
+                }
+            }
             if (filters.StartPurchaseDate != null)
             {
                 query = query.Where(x => x.PurchaseDate >= filters.StartPurchaseDate).ToList();
@@ -969,6 +977,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 RemindDeadline = x.RemindDeadline,
                 Money = x.AnnualAuditFees,
                 EntryAuditStateRemarks =x.EntryAuditStateRemarks,
+                EntryPerson = x.Creator,
             }).ToList();
 
             var oneStopAnnualDetectionList = queryOneStopAnnualDetectionList.Select(x => new OneStopDto
@@ -986,6 +995,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 RemindDeadline = x.RemindDeadline,
                 Money = x.DetectionFees,
                 EntryAuditStateRemarks =x.EntryAuditStateRemarks,
+                EntryPerson = x.Creator,
             }).ToList();
 
             var oneStopBusinessLicenseList = queryOneStopBusinessLicenseList.Select(x => new OneStopDto
@@ -1003,6 +1013,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 RemindDeadline = x.RemindDeadline,
                 Money = x.BusinessLicenseFees,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                EntryPerson = x.Creator,
             }).ToList();
 
             var oneStopInSuranceList = queryOneStopInSuranceList.Select(x => new OneStopDto
@@ -1020,6 +1031,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 RemindDeadline = x.RemindDeadline,
                 Money = x.InSuranceFees,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                EntryPerson = x.Creator,
             }).ToList();
 
             var oneStopQualificationList = queryOneStopQualificationList.Select(x => new OneStopDto
@@ -1037,6 +1049,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 RemindDeadline = x.RemindDeadline,
                 Money = x.Amount,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                EntryPerson = x.Creator,
             }).ToList();
 
             var oneStopTransferList = queryOneStopTransferList.Select(x => new OneStopDto
@@ -1054,6 +1067,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 RemindDeadline = x.RemindDeadline,
                 Money = x.TransferFees,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                EntryPerson = x.Creator,
             }).ToList();
 
             //将一站式服务的表合并起来

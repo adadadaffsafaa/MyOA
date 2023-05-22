@@ -21,6 +21,12 @@ namespace JC.Core.Models.OneStop
         public String CarNum { get; set; }
 
         /// <summary>
+        /// 入账人
+        /// </summary>
+        [Display(Name = "入账人")]
+        public String EntryPerson { get; set; }
+
+        /// <summary>
         /// 入账方式
         /// </summary>
         [Display(Name = "入账方式")]

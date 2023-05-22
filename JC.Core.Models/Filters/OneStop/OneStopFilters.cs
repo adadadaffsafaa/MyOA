@@ -121,6 +121,11 @@ namespace JC.Core.Models.Filters.OneStop
         public string BelongsPersonId { get; set; }
 
         /// <summary>
+        /// 入账人id
+        /// </summary>
+        public string EntryPersonId { get; set; }
+
+        /// <summary>
         /// 到期时间（开始）
         /// </summary>
         public DateTime? StartExpireDate { get; set; }
