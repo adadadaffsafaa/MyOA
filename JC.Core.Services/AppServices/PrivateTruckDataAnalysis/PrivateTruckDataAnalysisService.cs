@@ -68,7 +68,7 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             var queryPrivateTruckChangeContentList = await _context.PrivateTruckChangeContent.Where(x=>x.CreateDateTime >= thisYearFirstDate && x.CreateDateTime <= thisYearLastDate).ToListAsync();
 
             //查询出入账记录表的数据（用于统计个人货车续费的数量）
-            var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(x=>x.CarType == "个人车辆" && x.EntryDate >= thisYearFirstDate && x.EntryDate <= thisYearLastDate).ToListAsync();
+            var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(x=>x.CarType == "个人车辆" && x.CostType == "服务费" && x.EntryDate >= thisYearFirstDate && x.EntryDate <= thisYearLastDate).ToListAsync();
 
             //查询出一站式保险的数据（用于统计保险的数量）
             var queryOneStopInSuranceList = await _context.OneStopInSurance.Where(x => !x.IsDeleted && x.RecordedState == "已审核" && x.PurchaseDate >= thisYearFirstDate && x.PurchaseDate <= thisYearLastDate).ToListAsync();
@@ -357,7 +357,7 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
         /// <returns></returns>
         public async Task<int> GetRecordEntryFoundationCountAsync(DateTime? dateStart, DateTime? dateEnd)
         {
-            var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(x => x.CarType == "个人车辆").ToListAsync();
+            var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(x => x.CarType == "个人车辆" && x.CostType == "服务费").ToListAsync();
 
             var queryCount = GetRecordEntryFoundationCountMethod(queryRecordEntryFoundationList, dateStart, dateEnd);
 

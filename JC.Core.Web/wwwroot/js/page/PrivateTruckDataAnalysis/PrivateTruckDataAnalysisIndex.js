@@ -74,6 +74,16 @@ function followStates() {
 
     var dateStart = $("#DateStart").val();
     var dateEnd = $("#DateEnd").val();
+
+    if (common.isEmpty(dateStart)) {
+        layer.msg("开始时间不能为空");
+        return false;
+    }
+
+    if (common.isEmpty(dateEnd)) {
+        layer.msg("结束时间不能为空");
+        return false;
+    }
     $.ajax({
         url: "/PrivateTruckDataAnalysis/GetBasicInformationTypeCount?type=" +"报废"+ "&&dateStart=" + dateStart + "&&dateEnd=" + dateEnd,    //请求的url地址
         dataType: "json",   //返回格式为json
@@ -213,6 +223,15 @@ function onAwaitFollowUp(month) {
 }
 
 $(document).ready(function () {
+
+    //默认时间为当月第一天跟最后一天
+    var rootDate = new Date();
+    rootFullYear = rootDate.getFullYear();
+    rootMont = rootDate.getMonth();
+    var rootFirstDay = new Date(rootFullYear, rootMont, 1).format('yyyy-MM-dd');
+    var rootLastDay = new Date(rootFullYear, rootMont + 1, 0).format('yyyy-MM-dd');
+    $("#DateStart").val(rootFirstDay);
+    $("#DateEnd").val(rootLastDay);
 
     followStates();
 
