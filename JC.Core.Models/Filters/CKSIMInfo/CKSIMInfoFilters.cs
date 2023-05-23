@@ -155,5 +155,10 @@ namespace JC.Core.Models.Filters.CKSIMInfo
         /// </summary>
         public string vehicleOwnerTel { get; set; }
 
+        /// <summary>
+        /// °²×°ÇøÓò
+        /// </summary>
+        public string installArea { get; set; }
+
     }
 }

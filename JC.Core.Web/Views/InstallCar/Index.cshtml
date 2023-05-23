@@ -95,6 +95,11 @@
                     <td>
                         <input id="frameNumber" name="frameNumber" type="text" style="background-color: #FFFFFF;width:150px" class="input form-control" />
                     </td>
+                    <td align="right"> 安装区域：</td>
+                    <td>
+                        <select id="installArea" style="width:130px" name="installArea" class="form-control" placeholder=""></select>
+
+                    </td>
                 </tr>
                 <tr>
                     <td align="right"> 安装人：</td>
@@ -165,6 +170,16 @@
             allowClear: true,
             ajax: {
                 url: '@Url.Action("GetTypes", "TypeGroup",new { q = "设备名称" })',
+                dataType: 'json'
+            }
+        });
+
+        //安装区域
+        $('#installArea').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                url: '@Url.Action("GetDistributionArea", "TypeGroup")',
                 dataType: 'json'
             }
         });
@@ -333,6 +348,7 @@
                 jfCompleteTime_end: $("#jfCompleteTime_end").val(),
                 ordertime: $("#ordertime").val(),
                 ordertime_end: $("#ordertime_end").val(),
+                installArea: $("#installArea").val(),
             };
             XPage.Search(json);
         }
@@ -341,7 +357,7 @@
             var config = {
                 title: '安装数据列表',
                 url: '@Url.Action("GetListWithPager")',
-                colNames: ['主键', '查看', '补齐车辆信息', '操作记录', '佳创号/车牌', 'ID', 'SIM', '车架号', '业务', '客户单位', '负责人/职务', '设备', '设备数量', '常规配件', '常规配件数量', '摄像头', '摄像头数量', '存储设备', '存储设备数量', '项目负责人', '项目组员', '安装人', '项目负责人结单时间'],
+                colNames: ['主键', '查看', '补齐车辆信息', '操作记录', '佳创号/车牌', 'ID', 'SIM', '车架号', '业务', '客户单位', '负责人/职务', '设备', '设备数量', '常规配件', '常规配件数量', '摄像头', '摄像头数量', '存储设备', '存储设备数量', '项目负责人', '项目组员', '安装人', '安装区域', '项目负责人结单时间'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Select', index: 'Select', width: 50, sortable: false },
@@ -365,6 +381,7 @@
                     { name: 'xmPerson', index: 'xmPerson', width: 80, sortable: false },
                     { name: 'technicalService', index: 'technicalService', width: 120 },
                     { name: 'installersPeople', index: 'installersPeople', width: 120 },
+                    { name: 'installArea', index: 'installArea', width: 120 },
                     { name: 'jfCompleteTimestring', index: 'jfCompleteTimestring', width: 120, sortable: false }
                 ],
                 gridComplete: function () {

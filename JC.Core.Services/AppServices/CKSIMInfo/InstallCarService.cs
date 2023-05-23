@@ -87,6 +87,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                             TechnicalService = c.TechnicalService,
                             InstallID = c.InstallID,
                             UpperPlatform = c.UpperPlatform,
+                            InstallArea = i.InstallArea,
                             JFCompleteTime = c.JFCompleteTime,
                             JFCompleteTimestring = c.JFCompleteTime != null ? Convert.ToDateTime(c.JFCompleteTime).ToString("yyyy-MM-dd") : ""
                         };
@@ -150,6 +151,11 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                 DateTime end = Convert.ToDateTime(Convert.ToDateTime(filters.jfCompleteTime_end).AddDays(1).ToString("yyyy-MM-dd").ToString()).AddSeconds(-1);
                 query = query.Where(x => x.JFCompleteTime <= end);
             }
+            if (filters.installArea.IsNotBlank() && filters.installArea != "全部")
+            {
+                var type_areaName = await _context.DistributionArea.FirstOrDefaultAsync(m => m.Id == filters.installArea);
+                query = query.Where(x => x.InstallArea == type_areaName.AreaName);
+            }
 
             var queryList = query.ToList();
             var querySelect = queryList.Select(x => new InstallCKSIMInfoDto
@@ -167,18 +173,19 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                 CostomerName = x.CostomerName,
                 CKEquipment = x.CKEquipment,
                 CKEquipmentNumber = x.CKEquipmentNumber,
-                CKRegularAccessories = x.RegularAccessories,
-                CKCameraAccessories = x.CameraAccessories,
-                CKStorageAccessories = x.StorageAccessories,
-                CKRegularAccessoriesNumber = x.RegularAccessoriesNumber,
-                CKCameraAccessoriesNumber = x.CameraAccessoriesNumber,
-                CKStorageAccessoriesNumber = x.StorageAccessoriesNumber,
+                CKRegularAccessories = x.CKRegularAccessories,
+                CKCameraAccessories = x.CKCameraAccessories,
+                CKStorageAccessories = x.CKStorageAccessories,
+                CKRegularAccessoriesNumber = x.CKRegularAccessoriesNumber,
+                CKCameraAccessoriesNumber = x.CKCameraAccessoriesNumber,
+                CKStorageAccessoriesNumber = x.CKStorageAccessoriesNumber,
                 InstallersPeople = x.InstallersPeople,
                 XMPerson = x.XMPerson,
                 TechnicalService = x.TechnicalService,
                 InstallID = x.InstallID,
                 UpperPlatform = x.UpperPlatform,
                 JFCompleteTime = x.JFCompleteTime,
+                InstallArea = x.InstallArea,
                 JFCompleteTimestring = x.JFCompleteTime != null ? Convert.ToDateTime(x.JFCompleteTime).ToString("yyyy-MM-dd") : ""
             });
 
@@ -463,8 +470,8 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             dto.ShCoordinate = cksiminfoentity.ShCoordinate;
             dto.CKEquipment = cksiminfoentity.CKSimEquipment;
             dto.EquipmentModel = cksiminfoentity.EquipmentModel;
-            dto.CKRegularAccessories = cksiminfoentity.CameraAccessories;
-            dto.CKCameraAccessories = cksiminfoentity.RegularAccessories;
+            dto.CKRegularAccessories = cksiminfoentity.RegularAccessories;
+            dto.CKCameraAccessories = cksiminfoentity.CameraAccessories;
             dto.CKStorageAccessories = cksiminfoentity.StorageAccessories;
             dto.CKEquipmentNumber = cksiminfoentity.CKSimEquipmentNumber;
             dto.CKRegularAccessoriesNumber = cksiminfoentity.RegularAccessoriesNumber;
@@ -472,51 +479,6 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             dto.CKStorageAccessoriesNumber = cksiminfoentity.StorageAccessoriesNumber;
             dto.PTRemarks = installentity.PTRemarks;
             dto.PtOperator = cksiminfoentity.PtOperator;
-
-            //-------读取配件表为查询数据来源------
-            var partsSB = _context.parts.Where(x => !x.IsDeleted && x.InstallID == id && x.PartsType == "设备").ToList();
-            var SBName = "";
-            var SBNum = "";
-            foreach (var item in partsSB)
-            {
-                SBName += item.PartsName + ",";
-                SBNum += item.PartsNum + ",";
-            }
-            dto.Equipment = SBName;
-            dto.EquipmentNumber = SBNum;
-
-            var partsCGPJ = _context.parts.Where(x => !x.IsDeleted && x.InstallID == id && x.PartsType == "常规配件").ToList();
-            var CGPJName = "";
-            var CGPJNum = "";
-            foreach (var item in partsCGPJ)
-            {
-                CGPJName += item.PartsName + ",";
-                CGPJNum += item.PartsNum + ",";
-            }
-            dto.RegularAccessories = CGPJName;
-            dto.RegularAccessoriesNumber = CGPJNum;
-
-            var partsSXTPJ = _context.parts.Where(x => !x.IsDeleted && x.InstallID == id && x.PartsType == "摄像头配件").ToList();
-            var SXTPJName = "";
-            var SXTPJNum = "";
-            foreach (var item in partsSXTPJ)
-            {
-                SXTPJName += item.PartsName + ",";
-                SXTPJNum += item.PartsNum + ",";
-            }
-            dto.CameraAccessories = SXTPJName;
-            dto.CameraAccessoriesNumber = SXTPJNum;
-
-            var partsCCSB = _context.parts.Where(x => !x.IsDeleted && x.InstallID == id && x.PartsType == "存储配件").ToList();
-            var CCPJName = "";
-            var CCPJNum = "";
-            foreach (var item in partsSXTPJ)
-            {
-                CCPJName += item.PartsName + ",";
-                CCPJNum += item.PartsNum + ",";
-            }
-            dto.StorageAccessories = CCPJName;
-            dto.StorageAccessoriesNumber = CCPJNum;
 
             return dto;
         }
