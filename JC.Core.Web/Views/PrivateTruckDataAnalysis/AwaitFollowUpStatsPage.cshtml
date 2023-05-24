@@ -35,33 +35,220 @@
         text-decoration: none;
         color: blue;
     }
+    
+
+    .data {
+        padding: 0px;
+    }
+
+    .blank20 {
+        height: 10px;
+        display: block;
+        clear: both
+    }
+
+    .data .leftw {
+        width: 49.5%;
+        float: left;
+    }
+
+    .data .rightw {
+        width: 49.5%;
+        float: right;
+    }
+
+    .clean {
+        clear: both;
+        display: block;
+        width: 100%
+    }
+
+    .box-content {
+        background-color: #FFFFFF;
+        margin: 0px
+    }
+
+    .data ul {
+        padding: 10px;
+        margin-bottom: 15px
+    }
+
+    .data .num2 li {
+        width: 15.66%;
+        margin: 0.5%;
+        float: left;
+        background-color: #f5f9fb;
+        border-radius: 3px;
+        font-size: 12px;
+        color: #999;
+        text-align: center;
+        padding: 10px 0
+    }
+
+    .data .num1 li {
+        width: 19%;
+        margin: 0.5%;
+        float: left;
+        background-color: #f5f9fb;
+        border-radius: 3px;
+        font-size: 12px;
+        color: #999;
+        text-align: center;
+        padding: 10px 0
+    }
+
+    .data .num3 li {
+        width: 24%;
+        margin: 0.5%;
+        float: left;
+        background-color: #f5f9fb;
+        border-radius: 3px;
+        font-size: 12px;
+        color: #999;
+        text-align: center;
+        padding: 10px 0
+    }
+
+    .data li p {
+        padding: 10px 10px
+    }
+
+    .data li span {
+        float: right
+    }
+
+    .padding10 {
+        padding: 10px
+    }
+
+    .red3 {
+        color: #f90d0d
+    }
+
+    .blue {
+        color: #0000CC
+    }
+
+    .green {
+        color: #00CC00
+    }
+
+    .huang {
+        color: #f7e013
+    }
+    .black {
+        color: #0e0d0d
+    }
+
+    .gay {
+        color: #009688
+    }
+
+    .danco {
+        color: #0dab95
+    }
+
+    .fs21 {
+        font-size: 21px;
+        vertical-align: middle
+    }
+    .fs13 {
+        font-size: 13px;
+    }
+
+    .box-module .box-title {
+        font-size: 14px
+    }
+
+    .data h1 {
+        font-size: 16px;
+        padding:20px 10px 0px 10px;
+    }
+
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }   
 </style>
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content" style="width:98%">
-            <div class="tool-div">
-                <span align="right">
-                    <span>&nbsp;下次缴费时间即将到期数量&nbsp;:&nbsp; </span>
-                </span>
+            <div class="data">
+                <h1>下次缴费时间即将到期车辆数:</h1>
+
+                <ul class="num3">
+                    <li>
+                        <div class="green fs21"> <a class="a" id="firstYear"> 0 </a></div>
+                    </li>
+                    <li>
+                        <div class="green fs21"> <a class="a" id="secondYear"> 0 </a></div>
+                    </li>
+                    <li>
+                        <div class="green fs21"> <a class="a" id="thirdYear"> 0 </a></div>
+                    </li>
+                    <li>
+                        <div class="green fs21"> <a class="a" id="fourthYear"> 0 </a></div>
+                    </li>
+
+
+                </ul>
+                <div class="clean"></div>
+
             </div>
-            <div class="tool-div">
-                <span align="right">
-                    <a class="a" id="firstYear">第一年 </a>
-                    <a class="a" id="secondYear">第二年 </a>
-                    <a class="a" id="thirdYear">第三年 </a>
-                    <a class="a" id="fourthYear">第四年 </a>
-                </span>
+
+            <div class="data">
+                <h1>下次跟进时间即将到期车辆数:</h1>
+
+                <ul class="num3">
+                    <li>
+                        <div class="green fs21"> <a class="a" id="nextFollowTimeWillExpireTotal"> 0 </a></div>
+                    </li>
+                </ul>
+                <div class="clean"></div>
+
             </div>
-            <div class="tool-div">
-                <span align="right">
-                    <span id="nextFollowTimeWillExpire">&nbsp;下次跟进时间即将到期的数量&nbsp;:&nbsp;<a id="nextFollowTimeWillExpireTotal" class="a" face="宋体"> 0 </a> </span>
-                </span>
-            </div>
+
             <div style="display: none;">
                 <input style="width:200px;" id="Month" name=@Html.TextBoxFor(m => m.Month) />
             </div>
         </div>
-    </div>
+        </div>
 </div>
 
 @section styles{

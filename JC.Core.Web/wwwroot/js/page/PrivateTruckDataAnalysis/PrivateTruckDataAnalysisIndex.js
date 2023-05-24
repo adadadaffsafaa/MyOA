@@ -233,8 +233,6 @@ $(document).ready(function () {
     $("#DateStart").val(rootFirstDay);
     $("#DateEnd").val(rootLastDay);
 
-    followStates();
-
     var config = {
         title: '列表',
         shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
@@ -261,8 +259,12 @@ $(document).ready(function () {
             { name: 'businessLicenseCount', index: 'businessLicenseCount', width: 100, hidden: common.fieldVisible('BusinessLicenseCount') },
         ],
         gridComplete: function () {
+
+            followStates();
+
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
+
             for (var i = 0; i < dataIDs.length; i++) {
                 var awaitFollowUpCount = allRowsInGrid[i].awaitFollowUpCount;
                 var month = allRowsInGrid[i].month;

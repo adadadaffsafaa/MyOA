@@ -484,7 +484,7 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
 
                 var waitFollowUpCount = GetBasicInformationNextTimePayDateCountMethod(queryBasicInformationAwaitFollowUpList, nextTimePayFirstDate, nextTimePayLastDate);
 
-                privateTruckDataAnalysisDto.YearAwaitFollowUpCount = item + "年待跟进数量:"+ waitFollowUpCount;
+                privateTruckDataAnalysisDto.YearAwaitFollowUpCount = item + "年："+ waitFollowUpCount+"辆";
 
                 privateTruckDataAnalysisDtoList.Add(privateTruckDataAnalysisDto);
             }
@@ -497,7 +497,7 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
         /// </summary>
         /// <param name="month">月份</param>
         /// <returns></returns>
-        public async Task<int> GetBasicInformationNextFollowTimeCountAsync(int month)
+        public async Task<string> GetBasicInformationNextFollowTimeCountAsync(int month)
         {
 
             var queryBasicInformationAwaitFollowUpList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆" && x.UseState != "退网").ToListAsync();
@@ -510,7 +510,9 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
 
             var waitFollowUpCount = GetBasicInformationNextFollowTimeCountMethod(queryBasicInformationAwaitFollowUpList, nextTimePayFirstDate, nextTimePayLastDate);
 
-            return waitFollowUpCount;
+            var nextFollowTimeWillExpireTotalStr = dateTimeYear + "年待跟进：" + waitFollowUpCount + "辆";
+
+            return nextFollowTimeWillExpireTotalStr;
         }
 
         /// <summary>

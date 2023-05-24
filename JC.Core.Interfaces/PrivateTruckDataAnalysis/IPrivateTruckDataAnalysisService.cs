@@ -97,7 +97,7 @@ namespace JC.Core.Interfaces.PrivateTruckDataAnalysis
         /// </summary>
         /// <param name="month">月份</param>
         /// <returns></returns>
-        Task<int> GetBasicInformationNextFollowTimeCountAsync(int month);
+        Task<string> GetBasicInformationNextFollowTimeCountAsync(int month);
 
         /// <summary>
         /// 返回待跟进明细数据

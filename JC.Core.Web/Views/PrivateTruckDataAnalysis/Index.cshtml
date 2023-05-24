@@ -6,6 +6,7 @@
     {
     <environment names="Development">
         <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+        <link href="~/css/pages.css" rel="stylesheet"/>
     </environment>
     <environment names="Staging,Production">
         <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
@@ -13,6 +14,136 @@
 }
 
     <style type="text/css">
+        .box-module {
+           
+            margin: 0px;
+        }
+            #SelectDiv {
+            background-color: #f1f1f1
+        }
+        .wrapper-content {
+            background-color: #f1f1f1
+        }
+        .data {
+            padding: 0px 0px 15px 0px;
+
+        }
+        .blank20{height:10px; display:block;clear:both}
+            .data .leftw {
+                width: 49.5%;
+                float: left;
+            }
+
+        .data .rightw {
+            width: 49.5%;
+            float: right;
+        }
+
+        .clean {
+            clear: both;
+            display: block;
+            width: 100%
+        }
+
+        .box-content {
+            background-color: #FFFFFF;
+            margin:0px
+        }
+
+        .data ul {padding:10px;margin-bottom:15px
+        }
+
+        .data .num2 li {
+            width: 15.66%;
+            margin: 0.5%;
+            float: left;
+            background-color: #f5f9fb;
+            border-radius: 3px;
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            padding: 10px 0
+        }
+
+        .data .num1 li {
+            width: 19%;
+            margin: 0.5%;
+            float: left;
+            background-color: #f5f9fb;
+            border-radius: 3px;
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            padding: 10px 0
+        }
+
+        .data .num3 li {
+            width: 24%;
+            margin: 0.5%;
+            float: left;
+            background-color: #f5f9fb;
+            border-radius: 3px;
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            padding: 10px 0
+        }
+
+        .data li p {
+            padding: 10px 10px
+        }
+
+        .data li span {
+            float: right
+        }
+
+        .padding10 {
+            padding: 10px
+        }
+
+        .red3 {
+            color: #f90d0d
+        }
+
+        .blue {
+            color: #0000CC
+        }
+
+        .green {
+            color: #00CC00
+        }
+
+        .huang {
+            color: #fce60c
+        }
+
+        .black {
+            color: #0e0d0d
+        }
+
+        .gay {
+            color: #009688
+        }
+
+        .danco {
+            color: #0dab95
+        }
+
+        .fs21 {
+            font-size: 21px;
+            vertical-align: middle
+        }
+        .fs13 {
+            font-size: 13px;
+        }
+
+        .box-module .box-title {
+            font-size: 14px
+        }
+
+        .data h1 {
+            font-size: 16px;
+        }
         .ui-jqgrid-bdiv {
             overflow-x: auto !important;
         }
@@ -52,7 +183,7 @@
                 height: 80px;
                 margin-top: -50px;
                 margin-left: -50px;
-            }
+            }   
     </style>
 
     <div class="wrapper wrapper-content">
@@ -91,34 +222,74 @@
                         </tr>
                     </table>
                 </div>
-                <div class="tool-div">
-                    <span align="right">
-                        <span id="aSearch">&nbsp;个人货车跟进&nbsp;:&nbsp; </span>
-                    </span>
-                </div>
-                <div class="tool-div">
-                    <span align="right">
-                        <span id="aSearch">&nbsp;退网&nbsp;:&nbsp; <font id="ExitWebTotal" color="red" size="5" face="宋体"> 0 </font> </span>
-                        <span id="aSearch">&nbsp;报废&nbsp;:&nbsp; <font id="ScrapTotal" color="red" size="5" face="宋体"> 0 </font> </span>
-                        <span id="aSearch">&nbsp;转卖&nbsp;:&nbsp; <font id="ResaleTotal" color="red" size="5" face="宋体"> 0 </font> </span>
-                        <span id="aSearch">&nbsp;暂停&nbsp;:&nbsp; <font id="SuspendedTotal" color="red" size="5" face="宋体"> 0 </font> </span>
-                        <span id="aSearch">&nbsp;续费&nbsp;:&nbsp; <font id="RenewalTotal" color="red" size="5" face="宋体"> 0 </font> </span>
-                    </span>
-                </div>
-                <div class="tool-div">
-                    <span align="right">
-                        <span id="aSearch">&nbsp;一站式服务&nbsp;:&nbsp; </span>
-                    </span>
-                </div>
-                <div class="tool-div">
-                    <span align="right">
-                        <span id="aSearch">&nbsp;保险&nbsp;:&nbsp; <font id="InSuranceTotal" color="red" size="5" face="宋体"> 0 </font> </span>
-                        <span id="aSearch">&nbsp;过户&nbsp;:&nbsp; <font id="TransferTotal" color="red" size="5" face="宋体"> 0 </font> </span>
-                        <span id="aSearch">&nbsp;年审&nbsp;:&nbsp; <font id="AnnualAuditTotal" color="red" size="5" face="宋体"> 0 </font> </span>
-                        <span id="aSearch">&nbsp;年检&nbsp;:&nbsp; <font id="AnnualDetectionTotal" color="red" size="5" face="宋体"> 0 </font> </span>
-                        <span id="aSearch">&nbsp;从业资格证&nbsp;:&nbsp; <font id="QualificationTotal" color="red" size="5" face="宋体"> 0 </font> </span>
-                        <span id="aSearch">&nbsp;工商营业执照&nbsp;:&nbsp; <font id="BusinessLicenseTotal" color="red" size="5" face="宋体"> 0 </font> </span>
-                    </span>
+                <div class="data">
+                    <div class="leftw">
+                        <div class="box-module margin0">
+                            <div class="box-title">个人货车跟进</div>
+                            <div class="box-content padding15">
+                                <ul class="num1">
+                                    <li>
+                                        <div class="black fs13">退网</div>
+                                        <font id="ExitWebTotal" class="red3 fs21"> 0 </font>
+                                    </li>
+                                    <li>
+                                        <div class="black fs13">报废</div>
+                                        <font id="ScrapTotal"  class="huang fs21"> 0 </font>
+                                    </li>
+                                    <li>
+                                        <div class="black fs13">转卖</div>
+                                        <font id="ResaleTotal"  class="huang fs21"> 0 </font>
+                                    </li>
+                                    <li>
+                                        <div class="black fs13">暂停</div>
+                                        <font id="SuspendedTotal" class="huang fs21"> 0 </font>
+                                    </li>
+                                    <li>
+                                        <div class="black fs13">续费</div>
+                                        <font id="RenewalTotal" class="green fs21"> 0 </font>
+                                    </li>
+
+                                </ul>
+                                <div class="clean blank20"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rightw">
+                        <div class="box-module margin0">
+                            <div class="box-title">一站式服务</div>
+                            <div class="box-content padding15">
+                                <ul class="num2">
+                                    <li>
+                                        <div class="black fs13">保险</div>
+                                        <font id="InSuranceTotal" class="blue fs21"> 0 </font>
+                                    </li>
+                                    <li>
+                                        <div class="black fs13">过户</div>
+                                        <font id="TransferTotal" class="blue fs21"> 0 </font>
+                                    </li>
+                                    <li>
+                                        <div class="black fs13">年审</div>
+                                        <font id="AnnualAuditTotal" class="blue fs21"> 0 </font>
+                                    </li>
+                                    <li>
+                                        <div class="black fs13">年检</div>
+                                        <font id="AnnualDetectionTotal" class="blue fs21"> 0 </font>
+                                    </li>
+                                    <li>
+                                        <div class="black fs13">从业资格证</div>
+                                        <font id="QualificationTotal" class="blue fs21"> 0 </font>
+                                    </li>
+                                    <li>
+                                        <div class="black fs13">工商营业执照</div>
+                                        <font id="BusinessLicenseTotal" class="blue fs21"> 0 </font>
+                                    </li>
+
+                                </ul>
+                                <div class="clean blank20"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clean"></div>
                 </div>
                 <div class="mb15"></div>
                 <div class="jqGrid_wrapper">
