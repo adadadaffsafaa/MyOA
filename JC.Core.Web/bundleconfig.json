@@ -553,6 +553,14 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/OneStop/OneStopInSuranceBatchEntry.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/OneStop/OneStopInSuranceBatchEntry.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/PrivateTruckDataAnalysis/PrivateTruckDataAnalysisIndex.min.js",
     "inputFiles": [
       "wwwroot/js/page/PrivateTruckDataAnalysis/PrivateTruckDataAnalysisIndex.js"
