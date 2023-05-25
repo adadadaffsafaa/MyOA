@@ -899,17 +899,18 @@ namespace JC.Core.Services.AppServices.Finance
             var queryOneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
             var queryOneStopAnnualDetectionList = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
             var queryOneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
-            //单条入账保险
-            var queryOneStopInSuranceList = await _context.OneStopInSurance.Where(x => !x.IsDeleted && x.CommissionOne != 0 && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核") && x.BatchRecordedId == null).ToListAsync();
-            //批量入账保险
-            var queryOneStopInSuranceBatchList = await _context.OneStopInSurance.Where(x => !x.IsDeleted && x.CommissionOne != 0 && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核") && x.BatchRecordedId != null).ToListAsync();
+            var queryOneStopInSuranceList = await _context.OneStopInSurance.Where(x => !x.IsDeleted && x.CommissionOne != 0 && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
+            //保险单条入账
+            var queryOneStopInSuranceSingleList = queryOneStopInSuranceList.Where(x => x.BatchRecordedId == null).ToList();
+            //保险批量入账
+            var queryOneStopInSuranceBatchList = queryOneStopInSuranceList.Where(x=> x.BatchRecordedId != null).ToList();
             var queryOneStopQualificationList = await _context.OneStopQualification.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
             var queryOneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
             var queryUsers = await _context.Users.Where(x => !x.IsDeleted).ToListAsync();
 
             var oneStopAnnualAuditList = OneStopAnnualAuditConverted(queryOneStopAnnualAuditList, queryUsers);
             var oneStopAnnualDetectionList = OneStopAnnualDetectionConverted(queryOneStopAnnualDetectionList, queryUsers);
-            var oneStopInSuranceList = OneStopInSuranceConverted(queryOneStopInSuranceList, queryUsers);
+            var oneStopInSuranceSingleList = OneStopInSuranceConverted(queryOneStopInSuranceSingleList, queryUsers);
             var oneStopInSuranceBatchList = OneStopInSuranceBatchConverted(queryOneStopInSuranceBatchList, queryUsers);
             var oneStopBusinessLicenseList = OneStopBusinessLicenseConverted(queryOneStopBusinessLicenseList, queryUsers);
             var oneStopTransferList = OneStopTransferConverted(queryOneStopTransferList, queryUsers);
@@ -918,7 +919,7 @@ namespace JC.Core.Services.AppServices.Finance
             //将一站式服务的表合并起来
             var query = oneStopAnnualDetectionList.Concat(oneStopAnnualAuditList).ToList();
             query = query.Concat(oneStopBusinessLicenseList).ToList();
-            query = query.Concat(oneStopInSuranceList).ToList();
+            query = query.Concat(oneStopInSuranceSingleList).ToList();
             query = query.Concat(oneStopQualificationList).ToList();
             query = query.Concat(oneStopTransferList).ToList();
             query = query.Concat(oneStopInSuranceBatchList).ToList();
@@ -991,7 +992,7 @@ namespace JC.Core.Services.AppServices.Finance
         /// <summary>
         /// 将一站式工商营业执照的数据转化为行业客户信息
         /// </summary>
-        /// <param name="queryOneStopAnnualAuditList">一站式年审数据集合</param>
+        /// <param name="queryOneStopBusinessLicenseList">一站式年审数据集合</param>
         /// <param name="queryUsers">用户数据集合</param>
         /// <returns></returns>
         public static List<IndustryCustomerMessageEntity> OneStopBusinessLicenseConverted(List<OneStopBusinessLicenseEntity> queryOneStopBusinessLicenseList, List<UserEntity> queryUsers)
@@ -1022,12 +1023,12 @@ namespace JC.Core.Services.AppServices.Finance
         /// <summary>
         /// 将一站式保险的数据转化为行业客户信息(单条入账)
         /// </summary>
-        /// <param name="queryOneStopAnnualAuditList">一站式年审数据集合</param>
+        /// <param name="queryOneStopInSuranceSingleList">一站式年审数据集合</param>
         /// <param name="queryUsers">用户数据集合</param>
         /// <returns></returns>
-        public static List<IndustryCustomerMessageEntity> OneStopInSuranceConverted(List<OneStopInSuranceEntity> queryOneStopInSuranceList, List<UserEntity> queryUsers)
+        public static List<IndustryCustomerMessageEntity> OneStopInSuranceConverted(List<OneStopInSuranceEntity> queryOneStopInSuranceSingleList, List<UserEntity> queryUsers)
         {
-            var oneStopInSuranceList = queryOneStopInSuranceList.Select(x => new IndustryCustomerMessageEntity
+            var oneStopInSuranceSingleList = queryOneStopInSuranceSingleList.Select(x => new IndustryCustomerMessageEntity
             {
                 Id = x.Id,
                 CostomerUnit = x.CarNum,
@@ -1047,13 +1048,13 @@ namespace JC.Core.Services.AppServices.Finance
                 IndustryCustomerAccountId = "0", //用于区分是不是一站式的入帐单
             }).ToList();
 
-            return oneStopInSuranceList;
+            return oneStopInSuranceSingleList;
         }
 
         /// <summary>
         /// 将一站式保险的数据转化为行业客户信息（多条入账）
         /// </summary>
-        /// <param name="queryOneStopAnnualAuditList">一站式年审数据集合</param>
+        /// <param name="queryOneStopInSuranceBatchList">一站式年审数据集合</param>
         /// <param name="queryUsers">用户数据集合</param>
         /// <returns></returns>
         public static List<IndustryCustomerMessageEntity> OneStopInSuranceBatchConverted(List<OneStopInSuranceEntity> queryOneStopInSuranceBatchList, List<UserEntity> queryUsers)
@@ -1105,7 +1106,7 @@ namespace JC.Core.Services.AppServices.Finance
         /// <summary>
         /// 将一站式从业资格证的数据转化为行业客户信息
         /// </summary>
-        /// <param name="queryOneStopAnnualAuditList">一站式年审数据集合</param>
+        /// <param name="queryOneStopQualificationList">一站式年审数据集合</param>
         /// <param name="queryUsers">用户数据集合</param>
         /// <returns></returns>
         public static List<IndustryCustomerMessageEntity> OneStopQualificationConverted(List<OneStopQualificationEntity> queryOneStopQualificationList, List<UserEntity> queryUsers)
@@ -1136,7 +1137,7 @@ namespace JC.Core.Services.AppServices.Finance
         /// <summary>
         /// 将一站式年检的数据转化为行业客户信息
         /// </summary>
-        /// <param name="queryOneStopAnnualAuditList">一站式年审数据集合</param>
+        /// <param name="queryOneStopTransferList">一站式年审数据集合</param>
         /// <param name="queryUsers">用户数据集合</param>
         /// <returns></returns>
         public static List<IndustryCustomerMessageEntity> OneStopTransferConverted(List<OneStopTransferEntity> queryOneStopTransferList, List<UserEntity> queryUsers)
