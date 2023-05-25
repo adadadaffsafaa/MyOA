@@ -561,6 +561,14 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/OneStop/OneStopBatchRecordedType.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/OneStop/OneStopBatchRecordedType.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/PrivateTruckDataAnalysis/PrivateTruckDataAnalysisIndex.min.js",
     "inputFiles": [
       "wwwroot/js/page/PrivateTruckDataAnalysis/PrivateTruckDataAnalysisIndex.js"
