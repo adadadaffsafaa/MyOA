@@ -53,7 +53,7 @@ namespace JC.Core.Services.AppServices.OneStop
             }
             else
             {
-                queryOneStopDto = queryOneStopDto.OrderByDescending(x => x.PurchaseDate).ToList();
+                queryOneStopDto = queryOneStopDto.OrderByDescending(x =>x.PurchaseDate).ThenByDescending(x=>x.ServiceTypes).ThenByDescending(x => x.EntryPerson).ToList();
             }
 
             if (queryOneStopDto.Count > 0)
@@ -782,6 +782,65 @@ namespace JC.Core.Services.AppServices.OneStop
         }
 
         /// <summary>
+        /// 一站式服务保险批量入账操作
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<bool> OneStopInSuranceBatchEntry(OneStopFilters filters)
+        {
+            var users = await _context.Users.Where(x => !x.IsDeleted && x.Id == filters.UserId).FirstOrDefaultAsync();
+
+            List<OneStopInSuranceEntity> oneStopInSuranceEntityList = new();
+
+            var batchRecordedId = Guid.NewGuid().ToString("N");
+
+            foreach (var item in filters.CarMessageArray)
+            {
+                OneStopInSuranceEntity oneStopInSuranceEntity = new();
+
+                oneStopInSuranceEntity.Init();
+                if (users != null)
+                {
+                    oneStopInSuranceEntity.Creator = users.RealName;
+                }
+                oneStopInSuranceEntity.CarType = filters.CarType;
+                oneStopInSuranceEntity.BelongsPerson = filters.BelongsPersonExt;
+                oneStopInSuranceEntity.BelongsPersonId = filters.BelongsPersonId;
+                oneStopInSuranceEntity.CustomerUnit = filters.CustomerUnit;
+                oneStopInSuranceEntity.InSuranceCompanyName = filters.InSuranceCompanyName;
+                oneStopInSuranceEntity.PurchaseDate = filters.PurchaseDate;
+                oneStopInSuranceEntity.InSuranceExpireDate = filters.InSuranceExpireDate;
+                oneStopInSuranceEntity.InSuranceTypes = filters.InSuranceTypes;
+                oneStopInSuranceEntity.CommissionOneState = filters.CommissionOneState;
+                oneStopInSuranceEntity.CommissionOneRatio = filters.CommissionOneRatio;
+                oneStopInSuranceEntity.CommissionTwoState = filters.CommissionTwoState;
+                oneStopInSuranceEntity.CommissionTwoRatio = filters.CommissionTwoRatio;
+                oneStopInSuranceEntity.ContactPerson = filters.ContactPerson;
+                oneStopInSuranceEntity.ContactNumber = filters.ContactNumber;
+                oneStopInSuranceEntity.EntryType = filters.EntryTypeName;
+                oneStopInSuranceEntity.IsNeedRemind = filters.IsNeedRemind == "是";
+                oneStopInSuranceEntity.RemindDeadline = filters.RemindDeadline;
+                oneStopInSuranceEntity.Remarks = filters.Remarks;
+                oneStopInSuranceEntity.RecordedState = "已入账,未审核";
+                oneStopInSuranceEntity.DataSource = DataSourceType.PC;
+                oneStopInSuranceEntity.BatchRecordedId = batchRecordedId;
+
+                var carMessageArray = item.Split(",");
+                oneStopInSuranceEntity.CarNum = carMessageArray[0];
+                oneStopInSuranceEntity.TerminalID = carMessageArray[1];
+                oneStopInSuranceEntity.InSuranceFees = decimal.Parse(carMessageArray[2]);
+                oneStopInSuranceEntity.CommissionOne = decimal.Parse(carMessageArray[3]);
+                oneStopInSuranceEntity.CommissionTwo = decimal.Parse(carMessageArray[4]);
+
+                oneStopInSuranceEntityList.Add(oneStopInSuranceEntity);
+            }
+
+            _context.OneStopInSurance.AddRange(oneStopInSuranceEntityList);
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
         /// 一站式删除操作
         /// </summary>
         /// <param name="id">id</param>
@@ -1212,12 +1271,23 @@ namespace JC.Core.Services.AppServices.OneStop
             else if (feeType == "保险")
             {
                 var query = await _context.OneStopInSurance.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
-                if (query != null)
+                if (query != null  && query.BatchRecordedId == null) //单条入账数据
                 {
                     query.Updater = updater;
                     query.UpdateTime = updateTime;
                     query.RecordedState = recordedState;
                     query.EntryAuditStateRemarks = entryAuditStateRemarks;
+                }
+                else if(query != null && query.BatchRecordedId != null) //批量入账
+                {
+                    var queryList = await _context.OneStopInSurance.Where(x => !x.IsDeleted && x.BatchRecordedId == query.BatchRecordedId).ToListAsync();
+                    foreach(var item in queryList)
+                    {
+                        item.Updater = updater;
+                        item.UpdateTime = updateTime;
+                        item.RecordedState = recordedState;
+                        item.EntryAuditStateRemarks = entryAuditStateRemarks;
+                    }
                 }
             }
             else if (feeType == "从业资格证")

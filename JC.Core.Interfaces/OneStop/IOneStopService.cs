@@ -156,6 +156,13 @@ namespace JC.Core.Interfaces.OneStop
         Task<bool> OneStopAnnualAuditEntryEdit(OneStopFilters filters);
 
         /// <summary>
+        /// 一站式服务保险批量入账操作
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<bool> OneStopInSuranceBatchEntry(OneStopFilters filters);
+
+        /// <summary>
         /// 一站式服务删除操作
         /// </summary>
         /// <param name="id">id</param>

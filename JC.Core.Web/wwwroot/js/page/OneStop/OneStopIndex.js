@@ -121,6 +121,21 @@ $("#btnRecorded").click(function () {
     });
 });
 
+$("#btnBatchRecorded").click(function () {
+    parent.layer.open({
+        title: "选择一站式批量入账类型",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/OneStop/OneStopBatchRecordedType'],
+        area: ['30%', '28%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+});
+
 function selectModel(id, serviceTypes) {
     if (id != null) {
         var url = '/OneStop/SelectOneStopQualificationEntryDetail';

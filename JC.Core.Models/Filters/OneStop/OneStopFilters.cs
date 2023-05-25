@@ -29,6 +29,16 @@ namespace JC.Core.Models.Filters.OneStop
         public string[] BelongingBusinessIdArray { get; set; }
 
         /// <summary>
+        /// 车辆信息数组字符串
+        /// </summary>
+        public String CarMessageArrayStr { get; set; }
+
+        /// <summary>
+        /// 车辆信息集合
+        /// </summary>
+        public List<String> CarMessageArray { get; set; }
+
+        /// <summary>
         /// 所属业务员id
         /// </summary>
         public string BelongingBusinessId { get; set; }

@@ -185,6 +185,12 @@ namespace JC.Core.Models.OneStop
         public String Remarks { get; set; }
 
         /// <summary>
+        /// 车辆信息数组字符串
+        /// </summary>
+        [Display(Name = "车辆信息数组字符串")]
+        public String CarMessageArrayStr { get; set; }
+
+        /// <summary>
         /// 入账状态
         /// </summary>
         [Display(Name = "入账状态")]

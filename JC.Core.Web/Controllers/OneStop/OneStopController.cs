@@ -8,6 +8,7 @@ using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -92,6 +93,16 @@ namespace JC.Core.Web.Controllers.OneStop
         /// <returns></returns>
         [Description("一站式服务-选择服务类型")]
         public IActionResult OneStopType()
+        {
+            return View(new OneStopDto());
+        }
+
+        /// <summary>
+        /// 选择一站式批量入账类型
+        /// </summary>
+        /// <returns></returns>
+        [Description("一站式服务-选择批量入账服务类型")]
+        public IActionResult OneStopBatchRecordedType()
         {
             return View(new OneStopDto());
         }
@@ -555,6 +566,54 @@ namespace JC.Core.Web.Controllers.OneStop
 
             var result = await _oneStopService.OneStopAnnualAuditEntryEdit(filters).ConfigureAwait(false);
             return Json(result);
+        }
+
+        /// <summary>
+        /// 一站式服务保险批量入账页面
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("一站式服务保险批量入账页面")]
+        public IActionResult OneStopInSuranceBatchEntry()
+        {
+            OneStopInSuranceDto oneStopInSuranceDto = new();
+
+            oneStopInSuranceDto.PurchaseDateStr = DateTime.Now.ToString("yyyy-MM-dd");
+            oneStopInSuranceDto.InSuranceExpireDateStr = DateTime.Now.AddMonths(3).ToString("yyyy-MM-dd");
+            return View(oneStopInSuranceDto);
+        }
+
+        /// <summary>
+        /// 一站式服务保险批量入账操作
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("一站式服务保险批量入账操作")]
+        public async Task<IActionResult> OneStopInSuranceBatchEntry(OneStopFilters filters)
+        {
+            filters.CarMessageArray = JsonConvert.DeserializeObject<List<string>>(filters.CarMessageArrayStr);
+            string userId = User.Identity.GetLoginUserId();
+            filters.UserId = userId;
+
+            var result = await _oneStopService.OneStopInSuranceBatchEntry(filters).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 一站式服务年审批量入账页面
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("一站式服务年审批量入账页面")]
+        public IActionResult OneStopAnnualAuditBatchEntry()
+        {
+            OneStopAnnualAuditDto oneStopAnnualAuditDto = new();
+
+            oneStopAnnualAuditDto.PurchaseDateStr = DateTime.Now.ToString("yyyy-MM-dd");
+            oneStopAnnualAuditDto.AnnualAuditDateStr = DateTime.Now.AddMonths(3).ToString("yyyy-MM-dd");
+            return View(oneStopAnnualAuditDto);
         }
 
         /// <summary>

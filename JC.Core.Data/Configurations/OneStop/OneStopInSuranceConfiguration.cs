@@ -44,6 +44,7 @@ namespace JC.Core.Data.Configurations.OneStop
             builder.Property(e => e.RecordedState);
             builder.Property(e => e.EntryAuditStateRemarks);
             builder.Property(e => e.Remarks);
+            builder.Property(e => e.BatchRecordedId);
 
             builder.ToTable("OneStopInSurance");
         }
