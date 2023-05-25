@@ -339,11 +339,11 @@
                 //排序如下：单位、车牌、车载号、安装日期、入账业务员、费用类型、入账金额、入账时间、入账方式、下次缴费时间，
                 colNames: ['查看', '审核状态', '单位名称', '车牌', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '应回款时间', '入账方式', '下次缴费时间', '主键', '新装表Id', '自编号', '隶属车队', '设备名称', '部门ID', '部门名称', '安装业务员ID', '入账业务员ID', '第一签约人ID', '第一签约人', '第一签约时间',  '提成金额', '扣款金额', '部门经费', '提成点数', '剩余提成金额', '安装费', '市场费', '应收金额',  '优惠金额', '是否异常', '优惠月数', '安装业务员','备注'],
                 colModel: [
-                    { name: 'Select', index: 'Select', width: 50, sortable: false, frozen: true },
-                    { name: 'checkStatus', index: 'checkStatus', width: 80, sortable: false, frozen: true },
-                    { name: 'costomerUnit', index: 'costomerUnit', width: 200, frozen: true },
-                    { name: 'carNum', index: 'carNum', width: 150, frozen: true },
-                    { name: 'terminalID', index: 'terminalID', width: 120, frozen: true },
+                    { name: 'Select', index: 'Select', width: 90, sortable: false },
+                    { name: 'checkStatus', index: 'checkStatus', width: 80, sortable: false },
+                    { name: 'costomerUnit', index: 'costomerUnit', width: 200 },
+                    { name: 'carNum', index: 'carNum', width: 150 },
+                    { name: 'terminalID', index: 'terminalID', width: 120 },
                     {
                         name: 'installDate',
                         index: 'installDate',
@@ -438,12 +438,9 @@
                         var id = ids[i];
                         var aaa = id.split("|");
                         var select = "";
-                        var edit = "";
-                        var datalog = "";
-                        var distributeLeaflets = "";
                           //查看
                         if ('@ViewBag.Select' == "True") {
-                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
+                            select = "<div onclick=\"selectModel('" + aaa[0] + "')\"  style='color:#337ab7'>查看</div>";
                         } else {
                             //动态显示列头
                             $("#table_list").setGridParam().hideCol("Select");
@@ -451,50 +448,13 @@
 
                         //var id = $("#table_list").jqGrid('getGridParam', 'selrow');//根据点击行获得点击行的id（id为jsonReader: {id: "id" },）
                         var rowData = $("#table_list").jqGrid("getRowData", id);//根据上面的id获得本行的所有数据
-                        var val = rowData["ynConsult"]; //获得制定列的值 （auditStatus 为colModel的name）
-                        //alert(val);
-
-                        //编辑
-                        if ('@ViewBag.Edit' == "True" && val=="未阅") {
-                            edit = "<div class=\"btnexit\" onclick=\"editModel('" + aaa[0] + "')\"></div>";
-                        } else {
-                            //动态显示列头
-                            $("#table_list").setGridParam().hideCol("edit");
-                        }
-
-                         //派单
-                        if ('@ViewBag.DistributeLeafletsdistributeLeaflets' == "True") {
-                            distributeLeaflets = "<div class=\"btnPrice\" onclick=\"distributeLeaflets('" + aaa[0] + "')\"></div>";
-                        } else {
-                            //动态显示列头
-                            $("#table_list").setGridParam().hideCol("distributeLeaflets");
-                        }
-
-
-                        //操作记录
-                        if ('@ViewBag.DataLog' == "True") {
-                            datalog = "<div class=\"btnPrice\" onclick=\"GetDataLog('" + aaa[0] + "')\"></div>";
-                        } else {
-                            //动态显示列头
-                            $("#table_list").setGridParam().hideCol("DataLog");
-                        }
-
                         jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
-                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Edit: edit });
-                        jQuery("#table_list").jqGrid('setRowData', ids[i], { DataLog: datalog });
-                        jQuery("#table_list").jqGrid('setRowData', ids[i], { DistributeLeaflets: distributeLeaflets });
-                        //冻结列
-                        jQuery("#table_list").setRowData(ids[i], false, { height: 55 });
+
                     }
 
                 },
             };
             JucheapGrid.Load(config);
-
-            //冻结列
-            $("#table_list").jqGrid('setFrozenColumns');
-            $(".frozen-div").css("top", "0px");
-            $(".frozen-bdiv").css("top", "40px");
 
             $("#btnSearch").bind("click", searchData);
             $("#table_list").setGridHeight($(window).height() * 0.7);
