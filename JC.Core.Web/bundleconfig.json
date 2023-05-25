@@ -38,6 +38,13 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/css/pages.min.css",
+    // An array of relative input file paths. Globbing patterns supported
+    "inputFiles": [
+      "wwwroot/css/pages.css"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/css/ztree.min.css",
     // An array of relative input file paths. Globbing patterns supported
     "inputFiles": [
