@@ -897,6 +897,10 @@ namespace JC.Core.Services.AppServices.Finance
         public async Task<List<IndustryCustomerMessageEntity>> GetOneStopData()
         {
             var queryOneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
+            //年审单条入账
+            var queryOneStopAnnualAuditSingleList = queryOneStopAnnualAuditList.Where(x => x.BatchRecordedId == null).ToList();
+            //年审批量入账
+            var queryOneStopAnnualAuditBatchList = queryOneStopAnnualAuditList.Where(x => x.BatchRecordedId != null).ToList();
             var queryOneStopAnnualDetectionList = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
             var queryOneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
             var queryOneStopInSuranceList = await _context.OneStopInSurance.Where(x => !x.IsDeleted && x.CommissionOne != 0 && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
@@ -908,7 +912,8 @@ namespace JC.Core.Services.AppServices.Finance
             var queryOneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && (x.RecordedState == "已审核" || x.RecordedState == "已入账,未审核")).ToListAsync();
             var queryUsers = await _context.Users.Where(x => !x.IsDeleted).ToListAsync();
 
-            var oneStopAnnualAuditList = OneStopAnnualAuditConverted(queryOneStopAnnualAuditList, queryUsers);
+            var oneStopAnnualAuditSingleList = OneStopAnnualAuditConverted(queryOneStopAnnualAuditSingleList, queryUsers);
+            var oneStopAnnualAuditBatchList = OneStopAnnualAuditBatchConverted(queryOneStopAnnualAuditBatchList, queryUsers);
             var oneStopAnnualDetectionList = OneStopAnnualDetectionConverted(queryOneStopAnnualDetectionList, queryUsers);
             var oneStopInSuranceSingleList = OneStopInSuranceConverted(queryOneStopInSuranceSingleList, queryUsers);
             var oneStopInSuranceBatchList = OneStopInSuranceBatchConverted(queryOneStopInSuranceBatchList, queryUsers);
@@ -917,7 +922,8 @@ namespace JC.Core.Services.AppServices.Finance
             var oneStopQualificationList = OneStopQualificationConverted(queryOneStopQualificationList, queryUsers);
             
             //将一站式服务的表合并起来
-            var query = oneStopAnnualDetectionList.Concat(oneStopAnnualAuditList).ToList();
+            var query = oneStopAnnualDetectionList.Concat(oneStopAnnualAuditSingleList).ToList();
+            query = query.Concat(oneStopAnnualAuditBatchList).ToList();
             query = query.Concat(oneStopBusinessLicenseList).ToList();
             query = query.Concat(oneStopInSuranceSingleList).ToList();
             query = query.Concat(oneStopQualificationList).ToList();
@@ -956,6 +962,59 @@ namespace JC.Core.Services.AppServices.Finance
             }).ToList();
 
             return oneStopAnnualAuditList;
+        }
+
+        /// <summary>
+        /// 将一站式年审的数据转化为行业客户信息（批量入账）
+        /// </summary>
+        /// <param name="queryOneStopAnnualAuditBatchList">一站式年审批量入账数据集合</param>
+        /// <param name="queryUsers">用户数据集合</param>
+        /// <returns></returns>
+        public static List<IndustryCustomerMessageEntity> OneStopAnnualAuditBatchConverted(List<OneStopAnnualAuditEntity> queryOneStopAnnualAuditBatchList, List<UserEntity> queryUsers)
+        {
+            var oneAnnualAuditBatchGroupByList = queryOneStopAnnualAuditBatchList.GroupBy(x => x.BatchRecordedId).Select(x => x.FirstOrDefault()).ToList();
+            List<IndustryCustomerMessageEntity> industryCustomerMessageEntityList = new();
+            foreach (var item in oneAnnualAuditBatchGroupByList)
+            {
+                var carStr = "";
+
+                var queryList = queryOneStopAnnualAuditBatchList.Where(x => x.BatchRecordedId == item.BatchRecordedId).ToList();
+                for (var i = 0; i < queryList.Count; i++)
+                {
+                    carStr += queryList[i].CarNum + ",";
+                    if (i == 2 && queryList.Count > 3)
+                    {
+                        carStr = carStr.Substring(0, carStr.LastIndexOf(","));
+                        carStr += "...";
+                        break;
+                    }
+                    else if (i == queryList.Count - 1 && queryList.Count <= 3)
+                    {
+                        carStr = carStr.Substring(0, carStr.LastIndexOf(","));
+                    }
+                }
+                IndustryCustomerMessageEntity industryCustomerMessageEntity = new();
+
+                industryCustomerMessageEntity.Id = item.Id;
+                industryCustomerMessageEntity.CostomerUnit = carStr;
+                industryCustomerMessageEntity.EntryType = item.EntryType;
+                industryCustomerMessageEntity.FeeType = "年审";
+                industryCustomerMessageEntity.EntryTime = item.PurchaseDate;
+                industryCustomerMessageEntity.IsNotInvoice = false;
+                industryCustomerMessageEntity.CostomerType = "";
+                industryCustomerMessageEntity.EntryMoney = queryList.Sum(x=>x.AnnualAuditFees);
+                industryCustomerMessageEntity.ServiceEndTime = null;
+                industryCustomerMessageEntity.EntryBusiness = item.Creator;
+                industryCustomerMessageEntity.EntryBusinessId = queryUsers.Where(s => s.RealName == item.Creator).Select(item => item.Id).FirstOrDefault();
+                industryCustomerMessageEntity.EntryAuditState = item.RecordedState;
+                industryCustomerMessageEntity.EntryRemarks = item.Remarks;
+                industryCustomerMessageEntity.DetailAuditState = "";
+                industryCustomerMessageEntity.EntryAuditStateRemarks = item.EntryAuditStateRemarks;
+                industryCustomerMessageEntity.IndustryCustomerAccountId = "0"; //用于区分是不是一站式的入帐单
+
+                industryCustomerMessageEntityList.Add(industryCustomerMessageEntity);
+            }
+            return industryCustomerMessageEntityList;
         }
 
         /// <summary>
