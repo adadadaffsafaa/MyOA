@@ -429,7 +429,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                          });
             if (!string.IsNullOrEmpty(searchValue))
             {
-                query = query.Where(x => x.Bussiness.Contains(searchValue) || x.CarNum.Contains(searchValue));
+                query = query.Where(x => x.Bussiness.Contains(searchValue) || (!string.IsNullOrEmpty(x.CarNum) && x.CarNum.Contains(searchValue)));
             }
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
