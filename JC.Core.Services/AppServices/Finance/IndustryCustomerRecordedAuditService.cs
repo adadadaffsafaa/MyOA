@@ -670,6 +670,7 @@ namespace JC.Core.Services.AppServices.Finance
                                    m.IndustryCustomerAccountId,
                                    m.CreateDateTime,
                                    m.DetailAuditState,
+                                   m.EntryRemarks,
                                    c.CarCount,
                                }).ToListAsync();
 
@@ -693,6 +694,7 @@ namespace JC.Core.Services.AppServices.Finance
                 IndustryCustomerAccountId = x.IndustryCustomerAccountId,
                 CreateDateTime = x.CreateDateTime,
                 DetailAuditState = x.DetailAuditState,
+                EntryRemarks = x.EntryRemarks,
             }).ToList();
 
             //一站式费用
@@ -713,6 +715,7 @@ namespace JC.Core.Services.AppServices.Finance
                 IndustryCustomerAccountId = x.IndustryCustomerAccountId,
                 CreateDateTime = x.CreateDateTime,
                 DetailAuditState = x.DetailAuditState,
+                EntryRemarks = x.EntryRemarks,
             }).ToList();
 
             //将GPS费用跟一站式费用数据合并
@@ -728,6 +731,7 @@ namespace JC.Core.Services.AppServices.Finance
             dt.Columns.Add("入账时间", typeof(string));
             dt.Columns.Add("入账方式", typeof(string));
             dt.Columns.Add("下次缴费时间", typeof(string));
+            dt.Columns.Add("入账业务员备注", typeof(string));
             dt.Columns.Add("审核状态备注", typeof(string));
 
             foreach (IndustryCustomerMessageDto ve in queryData)
@@ -742,6 +746,7 @@ namespace JC.Core.Services.AppServices.Finance
                 row["入账时间"] = ve.EntryTime == null ? "" : Convert.ToDateTime(ve.EntryTime).ToString("yyyy-MM-dd");
                 row["入账方式"] = ve.EntryType;
                 row["下次缴费时间"] = ve.ServiceEndTime == null ? "" : Convert.ToDateTime(ve.ServiceEndTime).ToString("yyyy-MM-dd");
+                row["入账业务员备注"] = ve.EntryRemarks;
                 row["审核状态备注"] = ve.EntryAuditStateRemarks;
                 dt.Rows.Add(row);
             }
