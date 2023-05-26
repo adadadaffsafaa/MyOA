@@ -359,5 +359,10 @@ namespace JC.Core.Models.Filters.Api
         /// </summary>
         public string TypeGroupName { get; set; }
 
+        /// <summary>
+        /// 车辆信息字符串（用于判断车辆信息是否为空）
+        /// </summary>
+        public string CarMessageShowStr { get; set; }
+
     }
 }
