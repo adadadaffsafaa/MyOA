@@ -161,6 +161,16 @@ namespace JC.Core.Services.AppServices
 
                 await AddCustomerArchivesChangeContent(ent, dto);
 
+                if (ent.BelongingBusiness != dto.BelongingBusiness)
+                {
+                    var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == ent.CustomerUnit).ToListAsync();
+                    foreach(var item in queryBasicInformationList)
+                    {
+                        item.BelongingBusiness = dto.BelongingBusiness;
+                        item.BelongingBusinessId = dto.BelongingBusinessId;
+                    }
+                }
+
                 ent.MemberShipGroup = dto.MemberShipGroup;
                 ent.CustomerType = dto.CustomerType;
                 ent.Principal = dto.Principal;
