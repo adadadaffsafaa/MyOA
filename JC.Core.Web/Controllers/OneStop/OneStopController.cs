@@ -617,6 +617,23 @@ namespace JC.Core.Web.Controllers.OneStop
         }
 
         /// <summary>
+        /// 一站式服务年审批量入账操作
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("一站式服务年审入账操作")]
+        public async Task<IActionResult> OneStopAnnualAuditBatchEntry(OneStopFilters filters)
+        {
+            string userId = User.Identity.GetLoginUserId();
+            filters.UserId = userId;
+
+            var result = await _oneStopService.OneStopAnnualAuditBatchEntry(filters).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
         /// 一站式服务删除操作
         /// </summary>
         /// <param name="id">id</param>

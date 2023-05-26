@@ -841,6 +841,70 @@ namespace JC.Core.Services.AppServices.OneStop
         }
 
         /// <summary>
+        /// 一站式服务年审批量入账操作
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<bool> OneStopAnnualAuditBatchEntry(OneStopFilters filters)
+        {
+            var users = await _context.Users.Where(x => !x.IsDeleted && x.Id == filters.UserId).FirstOrDefaultAsync();
+
+            //将前端传过来的车牌号字符串处理，在每个中文前面加一个逗号
+            var carNumStr = filters.CarNum;
+            var j = 0;//用于在给车牌号字符串添加逗号时将坐标往后移动一位
+            for (var i = 1; i < filters.CarNum.Length; i++)
+            {
+                var str = filters.CarNum.Substring(i,1);
+                if (System.Text.RegularExpressions.Regex.IsMatch(str, @"[\u4e00-\u9fbb]"))
+                {
+                    carNumStr = carNumStr.Insert(i+j, ",");
+                    j++;
+                }
+            }
+
+            var carNumArray = carNumStr.Split(",");
+            var batchRecordedId = Guid.NewGuid().ToString("N");
+            var annualAuditFees = filters.AnnualAuditFees/ carNumArray.Length;
+
+            List<OneStopAnnualAuditEntity> oneStopAnnualAuditEntityList = new();
+
+
+            foreach (var item in carNumArray)
+            {
+                OneStopAnnualAuditEntity oneStopAnnualAuditEntity = new();
+                if (users != null)
+                {
+                    oneStopAnnualAuditEntity.Creator = users.RealName;
+                }
+                oneStopAnnualAuditEntity.Init();
+                oneStopAnnualAuditEntity.OneStopCarType = filters.OneStopCarType;
+                oneStopAnnualAuditEntity.BelongsPerson = filters.BelongsPersonExt;
+                oneStopAnnualAuditEntity.BelongsPersonId = filters.BelongsPersonId;
+                oneStopAnnualAuditEntity.CarNum = item;
+                oneStopAnnualAuditEntity.BusinessTypes = filters.BusinessTypes;
+                oneStopAnnualAuditEntity.AnnualAuditFees = annualAuditFees;
+                oneStopAnnualAuditEntity.PurchaseDate = filters.PurchaseDate;
+                oneStopAnnualAuditEntity.AnnualAuditDate = filters.AnnualAuditDate;
+                oneStopAnnualAuditEntity.ContactPerson = filters.ContactPerson;
+                oneStopAnnualAuditEntity.ContactNumber = filters.ContactNumber;
+                oneStopAnnualAuditEntity.EntryType = filters.EntryTypeName;
+                oneStopAnnualAuditEntity.IsNeedRemind = filters.IsNeedRemind == "是";
+                oneStopAnnualAuditEntity.RemindDeadline = filters.RemindDeadline;
+                oneStopAnnualAuditEntity.Remarks = filters.Remarks;
+                oneStopAnnualAuditEntity.RecordedState = "已入账,未审核";
+                oneStopAnnualAuditEntity.DataSource = DataSourceType.PC;
+                oneStopAnnualAuditEntity.BatchRecordedId = batchRecordedId;
+
+                oneStopAnnualAuditEntityList.Add(oneStopAnnualAuditEntity);
+            }
+
+            _context.OneStopAnnualAudit.AddRange(oneStopAnnualAuditEntityList);
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+
+        /// <summary>
         /// 一站式删除操作
         /// </summary>
         /// <param name="id">id</param>
@@ -1249,12 +1313,23 @@ namespace JC.Core.Services.AppServices.OneStop
             if (feeType == "年审")
             {
                 var query = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
-                if (query != null)
+                if (query != null && query.BatchRecordedId == null)
                 {
                     query.Updater = updater;
                     query.UpdateTime = updateTime;
                     query.RecordedState = recordedState;
                     query.EntryAuditStateRemarks = entryAuditStateRemarks;
+                }
+                else if (query != null && query.BatchRecordedId != null) //批量入账
+                {
+                    var queryList = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.BatchRecordedId == query.BatchRecordedId).ToListAsync();
+                    foreach (var item in queryList)
+                    {
+                        item.Updater = updater;
+                        item.UpdateTime = updateTime;
+                        item.RecordedState = recordedState;
+                        item.EntryAuditStateRemarks = entryAuditStateRemarks;
+                    }
                 }
             }
             else if (feeType == "年检")

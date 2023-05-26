@@ -117,5 +117,11 @@ namespace JC.Core.Data.Entity.OneStop
         /// </summary>
         [Description("备注")]
         public string Remarks { get; set; }
+
+        /// <summary>
+        /// 批量入账id
+        /// </summary>
+        [Description("批量入账id")]
+        public string BatchRecordedId { get; set; }
     }
 }
