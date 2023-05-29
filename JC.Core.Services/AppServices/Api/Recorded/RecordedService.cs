@@ -534,11 +534,11 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 industryCustomerMessageEntityList = industryCustomerMessageEntityList.Where(x => Convert.ToDateTime(x.EntryTime) >= startDate && Convert.ToDateTime(x.EntryTime) <= endDate).ToList();
             }
 
-            var entryMoneyTotal = industryCustomerMessageEntityList.Sum(x => x.EntryMoney);
-
             var queryCustomerMessageEntityList = industryCustomerMessageEntityList.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First()).ToList();
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+            var entryMoneyTotal = queryCustomerMessageEntityList.Sum(x => x.EntryMoney);
 
             queryCustomerMessageEntityList = queryCustomerMessageEntityList.OrderByDescending(x => x.EntryTime).ToList();
 
