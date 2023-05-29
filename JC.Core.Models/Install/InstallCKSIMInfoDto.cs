@@ -725,6 +725,12 @@ namespace JC.Core.Models
 		public string BelongingBusiness { get; set; }
 
 		/// <summary>
+		/// 是否要添加数据到基础资料字符串
+		/// </summary>
+		[Display(Name = "是否要添加数据到基础资料字符串")]
+		public string IsAddBasicInformationStr { get; set; }
+
+		/// <summary>
 		/// 第一签约时间
 		/// </summary>
 		[Display(Name = "第一签约时间")]

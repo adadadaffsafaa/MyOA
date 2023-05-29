@@ -1923,12 +1923,14 @@ namespace JC.Core.Services.AppServices.Install
                     {
                         installdata.ShStartTime = data.ShCompleteTime;
                     }
-                    //本来只有安装单进入基础资料表
-                    //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
-                    if (installdata.InstallationMode == "移装" || installdata.InstallationMode == "平移" || installdata.InstallationMode == "安装" || installdata.InstallationMode == "对接+新安装" || installdata.InstallationMode == "对接")
-                        await AddDateToBasicInformation(username, installdata, data, dto);
-                    else
-                        await AddFinanceOtherTasks(username, installdata, data);
+                    if (dto.IsAddBasicInformationStr == "是") {
+                        //本来只有安装单进入基础资料表
+                        //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
+                        if (installdata.InstallationMode == "移装" || installdata.InstallationMode == "平移" || installdata.InstallationMode == "安装" || installdata.InstallationMode == "对接+新安装" || installdata.InstallationMode == "对接")
+                            await AddDateToBasicInformation(username, installdata, data, dto);
+                        else
+                            await AddFinanceOtherTasks(username, installdata, data);
+                    }
                     boolFlag = await _context.SaveChangesAsync() > 0;
                     transaction.Commit();
                     return boolFlag;
