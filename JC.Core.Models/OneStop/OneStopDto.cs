@@ -94,6 +94,12 @@ namespace JC.Core.Models.OneStop
         public int RemindDeadline { get; set; }
 
         /// <summary>
+        /// 入账金额
+        /// </summary>
+        [Display(Name = "入账金额")]
+        public decimal EntryMoney { get; set; }
+
+        /// <summary>
         /// 金额
         /// </summary>
         [Display(Name = "金额")]
