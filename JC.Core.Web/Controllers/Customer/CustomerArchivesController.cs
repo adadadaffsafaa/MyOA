@@ -65,6 +65,7 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("客户档案-搜索页面")]
         public async Task<IActionResult> GetListWithPager(CustomerArchivesFilters filters)
         {
+
             var result = await _customerarchivesService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
@@ -145,7 +146,7 @@ namespace JC.Core.Web.Controllers.Customer
             dto.FirstSignerExt = dto.FirstSigner;
             dto.BelongingBusinessExt = dto.BelongingBusiness;
             dto.FirstSigningTimeStr = dto.FirstSigningTime == null ? "" : Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd");
-            bool result = await _roleService.IsPossessRoleNameAsync(userId, "人事专员").ConfigureAwait(false);
+            bool result = await _roleService.IsPossessRoleNameAsync(userId, "超级管理员").ConfigureAwait(false);
             @ViewBag.FirstSignerRight = result;
             return View(dto);
         }

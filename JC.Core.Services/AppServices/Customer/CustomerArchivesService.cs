@@ -170,7 +170,15 @@ namespace JC.Core.Services.AppServices
                         item.BelongingBusinessId = dto.BelongingBusinessId;
                     }
                 }
-
+                if(ent.CustomerUnit != dto.CustomerUnit)
+                {
+                    var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == ent.CustomerUnit).ToListAsync();
+                    foreach (var item in queryBasicInformationList)
+                    {
+                        item.CostomerUnit = dto.CustomerUnit;
+                    }
+                }
+                ent.CustomerUnit = dto.CustomerUnit;
                 ent.MemberShipGroup = dto.MemberShipGroup;
                 ent.CustomerType = dto.CustomerType;
                 ent.Principal = dto.Principal;
@@ -265,7 +273,11 @@ namespace JC.Core.Services.AppServices
         {
             List<CustomerArchivesChangeContentEntity> customerArchivesChangeContentEntities = new();
             string modifiedContent = string.Empty;
-
+            if (dto.CustomerUnit != entity.CustomerUnit)
+            {
+                modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“客户名称” " + " ，由 “" + entity.CustomerUnit + "” 变更为 “" + dto.CustomerUnit + "”" + Environment.NewLine;
+                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
+            }
             if (dto.CustomerType != entity.CustomerType)
             {
                 modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“客户类别” " + " ，由 “" + entity.CustomerType + "” 变更为 “" + dto.CustomerType + "”" + Environment.NewLine;

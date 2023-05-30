@@ -75,8 +75,16 @@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerUnit)<span class="red">*</span></label>
                         <div class="col-sm-4 input-group">
-                            @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "客户单位" })
-                            @Html.ValidationMessageFor(m => m.CustomerUnit)
+                            @if (@ViewBag.FirstSignerRight)
+                            {
+                                @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control", placeholder = "客户单位" })
+                                @Html.ValidationMessageFor(m => m.CustomerUnit)
+                            }
+                            else
+                            {
+                                @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "客户单位" })
+                                @Html.ValidationMessageFor(m => m.CustomerUnit)
+                            }
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MemberShipGroup)</label>
                         @if (Model.Department != "市场部")
