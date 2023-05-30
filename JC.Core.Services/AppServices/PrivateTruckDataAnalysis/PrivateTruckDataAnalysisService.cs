@@ -56,7 +56,10 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             var thisYearFirstDate = GetCurMonthFirstDay(dateTimeStringArray[0], "1");
             var thisYearLastDate = GetCurMonthLastDay(dateTimeStringArray[0], "12");
 
-            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆").ToListAsync();
+            //获取四年前的第一天
+            var fourYearFirstDate = GetCurMonthFirstDay(dateTimeStringArray[3], "1");
+
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextTimePayDate >= fourYearFirstDate && x.CarType == "个人车辆").ToListAsync();
 
             //查询出基础资料的数据（用于统计待跟进数量）
             var queryBasicInformationAwaitFollowUpList = queryBasicInformationList.Where(x => x.UseState != "退网").ToList();
@@ -112,7 +115,7 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 privateTruckDataAnalysisDto.RenewalCount = GetRecordEntryFoundationCountMethod(queryRecordEntryFoundationList, firstDate, lastDate);
 
                 //计算待跟进的数量（下次跟进时间在指定月份的+下次缴费时间在指定月份的（最近四年））
-                privateTruckDataAnalysisDto.AwaitFollowUpCount = GetBasicInformationNextFollowTimeCountMethod(queryBasicInformationAwaitFollowUpList, firstDate, lastDate);
+                privateTruckDataAnalysisDto.AwaitFollowUpCount = queryBasicInformationAwaitFollowUpList.Where(x => x.NextFollowTime >= firstDate && x.NextFollowTime <= lastDate).Count();
                 foreach(var item in dateTimeStringArray)
                 {
                     var nextTimePayFirstDate = GetCurMonthFirstDay(item, i.ToString());
@@ -124,22 +127,6 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 privateTruckDataAnalysisDtoList.Add(privateTruckDataAnalysisDto);
             }
             return privateTruckDataAnalysisDtoList;
-        }
-
-        /// <summary>
-        /// 返回基础资料下次跟进时间即将到期的数量操作方法
-        /// </summary>
-        /// <param name="basicInformationList">基础资料集合</param>
-        /// <param name="firstDate">开始时间</param>
-        /// <param name="lastDate">结束时间</param>
-        /// <returns></returns>
-        private static int GetBasicInformationNextFollowTimeCountMethod(List<BasicInformationEntity> basicInformationList, DateTime? firstDate, DateTime? lastDate)
-        {
-            if (firstDate != null && lastDate != null)
-            {
-                basicInformationList = basicInformationList.Where(x => x.NextFollowTime >= firstDate && x.NextFollowTime <= lastDate).ToList();
-            }
-            return basicInformationList.Count;
         }
 
         /// <summary>
@@ -500,15 +487,15 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
         public async Task<string> GetBasicInformationNextFollowTimeCountAsync(int month)
         {
 
-            var queryBasicInformationAwaitFollowUpList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆" && x.UseState != "退网").ToListAsync();
-
             //获取当前年份
             var dateTimeYear = DateTime.Now.Year.ToString();
 
             var nextTimePayFirstDate = GetCurMonthFirstDay(dateTimeYear, month.ToString());
             var nextTimePayLastDate = GetCurMonthLastDay(dateTimeYear, month.ToString());
 
-            var waitFollowUpCount = GetBasicInformationNextFollowTimeCountMethod(queryBasicInformationAwaitFollowUpList, nextTimePayFirstDate, nextTimePayLastDate);
+            var queryBasicInformationAwaitFollowUpList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextFollowTime >= nextTimePayFirstDate && x.NextFollowTime <= nextTimePayLastDate && x.CarType == "个人车辆" && x.UseState != "退网").ToListAsync();
+
+            var waitFollowUpCount = queryBasicInformationAwaitFollowUpList.Count;
 
             var nextFollowTimeWillExpireTotalStr = dateTimeYear + "年待跟进：" + waitFollowUpCount + "辆";
 

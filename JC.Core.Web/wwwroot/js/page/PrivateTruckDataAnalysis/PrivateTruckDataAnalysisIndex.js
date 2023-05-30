@@ -65,6 +65,17 @@ $("#rootYear").click(function () {
     followStates();
 });
 
+//默认时间为当月第一天跟最后一天
+var rootDate = new Date();
+rootFullYear = rootDate.getFullYear();
+rootMont = rootDate.getMonth();
+var rootFirstDay = new Date(rootFullYear, rootMont, 1).format('yyyy-MM-dd');
+var rootLastDay = new Date(rootFullYear, rootMont + 1, 0).format('yyyy-MM-dd');
+$("#DateStart").val(rootFirstDay);
+$("#DateEnd").val(rootLastDay);
+
+followStates();
+
 // 查询
 $("#btnSearch").click(function () {
     followStates();
@@ -219,19 +230,9 @@ function onAwaitFollowUp(month) {
     } else {
         parent.layer.alert("请选择要查看的数据");
     }
-
 }
 
 $(document).ready(function () {
-
-    //默认时间为当月第一天跟最后一天
-    var rootDate = new Date();
-    rootFullYear = rootDate.getFullYear();
-    rootMont = rootDate.getMonth();
-    var rootFirstDay = new Date(rootFullYear, rootMont, 1).format('yyyy-MM-dd');
-    var rootLastDay = new Date(rootFullYear, rootMont + 1, 0).format('yyyy-MM-dd');
-    $("#DateStart").val(rootFirstDay);
-    $("#DateEnd").val(rootLastDay);
 
     var config = {
         title: '列表',
@@ -260,8 +261,6 @@ $(document).ready(function () {
         ],
         gridComplete: function () {
 
-            followStates();
-
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
 
@@ -287,8 +286,4 @@ $(document).ready(function () {
     JucheapGrid.Load(config);
 
     $("#table_list").setGridHeight($(window).height() * 0.7);
-    //冻结列
-    $("#table_list").jqGrid('setFrozenColumns');
-    $(".frozen-div").css("top", "0px");
-    $(".frozen-bdiv").css("top", "38.5px");
 });
