@@ -4381,14 +4381,14 @@ namespace JC.Core.Web.Controllers.Api
             List<AppSelectDto> list = new List<AppSelectDto>();
 
             //仓库Sim卡表有无设备都先加上字典的对接设备
-            var TypeGroup = _context.TypeGroup.Where(y => !y.IsDeleted && y.TypeGroupCode == "Equipment");
+         /*   var TypeGroup = _context.TypeGroup.Where(y => !y.IsDeleted && y.TypeGroupCode == "Equipment");
             var Type = _context.Type.Where(y => !y.IsDeleted && y.TypeGroupId == TypeGroup.FirstOrDefault().Id);
             var ZDSBName = await Type.FirstOrDefaultAsync(x => x.TypeName == "对接设备");
             AppSelectDto ZDDto = new AppSelectDto()
             {
                 Value = ZDSBName.TypeName
             };
-            list.Add(ZDDto);
+            list.Add(ZDDto);*/
 
             var CK = await _context.CKSIMInfo.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
             var Install = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == CK.InstallID);
@@ -4416,14 +4416,14 @@ namespace JC.Core.Web.Controllers.Api
             List<AppSelectDto> list = new List<AppSelectDto>();
 
             //仓库Sim卡表有无设备都先加上字典的对接设备
-            var TypeGroup = _context.TypeGroup.Where(y => !y.IsDeleted && y.TypeGroupCode == "Equipment");
+           /* var TypeGroup = _context.TypeGroup.Where(y => !y.IsDeleted && y.TypeGroupCode == "Equipment");
             var Type = _context.Type.Where(y => !y.IsDeleted && y.TypeGroupId == TypeGroup.FirstOrDefault().Id);
             var ZDSBName = await Type.FirstOrDefaultAsync(x => x.TypeName == "对接设备");
             AppSelectDto ZDDto = new AppSelectDto()
             {
                 Value = ZDSBName.TypeName
             };
-            list.Add(ZDDto);
+            list.Add(ZDDto);*/
 
             var Install = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
             //查出主表的所有设备
