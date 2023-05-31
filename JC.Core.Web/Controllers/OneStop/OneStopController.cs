@@ -60,7 +60,7 @@ namespace JC.Core.Web.Controllers.OneStop
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("行业客户入账审核-搜索页面")]
+        [Description("一站式服务-搜索页面")]
         public async Task<IActionResult> GetListWithPager(OneStopFilters filters)
         {
             await InitFilters(filters).ConfigureAwait(false);
@@ -75,7 +75,7 @@ namespace JC.Core.Web.Controllers.OneStop
         /// </summary>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("行业客户入账审核-查询即将到期的数量")]
+        [Description("一站式服务-查询即将到期的数量")]
         public async Task<IActionResult> GetWillExpireSum()
         {
             OneStopFilters filters = new();
