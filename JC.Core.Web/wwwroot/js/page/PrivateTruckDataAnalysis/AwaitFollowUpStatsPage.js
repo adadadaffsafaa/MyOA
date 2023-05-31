@@ -18,7 +18,7 @@ $("#fourthYear").click(function () {
     awaitFollowUp(month, 0, false);
 });
 
-$("#nextFollowTimeWillExpire").click(function () {
+$("#nextFollowTimeWillExpireTotal").click(function () {
     var month = $("#Month").val();
     awaitFollowUp(month, 0, true);
 });
