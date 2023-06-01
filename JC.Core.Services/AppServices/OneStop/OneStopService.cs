@@ -855,7 +855,7 @@ namespace JC.Core.Services.AppServices.OneStop
             for (var i = 1; i < filters.CarNum.Length; i++)
             {
                 var str = filters.CarNum.Substring(i,1);
-                if (System.Text.RegularExpressions.Regex.IsMatch(str, @"[\u4e00-\u9fbb]"))
+                if (System.Text.RegularExpressions.Regex.IsMatch(str, @"[\u4e00-\u9fbb]") &&  str != "挂")
                 {
                     carNumStr = carNumStr.Insert(i+j, ",");
                     j++;
