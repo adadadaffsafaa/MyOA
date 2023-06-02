@@ -65,6 +65,7 @@
                     <button id="btnQuit" type="button" class="btn btn-info">&nbsp;退网&nbsp;（<font id="fontQuit" style="color: #ffffff; "></font>）</button>
                     <button id="btnBatchFollow" type="button" class="btn btn-info">&nbsp;批量跟进&nbsp;</button>
                     <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                    <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
                 </div>
                 <div id="SelectDiv" style="display: none;">
                     <table>
@@ -75,7 +76,7 @@
                             <td>
                                 <input style="width: 180px;" id="CostomerUnit" name="CostomerUnit" type="text" class="input form-control" placeholder="" />
                             </td>
-                            <td  align="right">
+                            <td align="right">
                                 最后跟进时间
                             </td>
                             <td>
@@ -194,6 +195,7 @@
                 <input id="FollowRight" name="FollowRight" hidden="hidden" value="'@ViewBag.FollowRight'" />
                 <input id="HistoryRight" name="HistoryRight" hidden="hidden" value="'@ViewBag.HistoryRight'" />
                 <input id="BatchFollowRight" name="BatchFollowRight" hidden="hidden" value="'@ViewBag.BatchFollowRight'" />
+                <input id="ExportExcelRight" name="ExportExcelRight" hidden="hidden" value="'@ViewBag.ExportExcelRight'" />
                 <input id="Filter" name="Filter" hidden="hidden" value="" />
             </div>
         </div>

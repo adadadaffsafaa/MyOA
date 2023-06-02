@@ -19,6 +19,14 @@ namespace JC.Core.Interfaces
         Task<PagedResult<BasicInformationDto>> SearchAsync(PrivateTruckFilters filters, bool power);
 
         /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<bool> ExportExcel(PrivateTruckFilters filters);
+
+
+        /// <summary>
         /// 根据主键查询模型
         /// </summary>
         /// <param name="id">主键</param>

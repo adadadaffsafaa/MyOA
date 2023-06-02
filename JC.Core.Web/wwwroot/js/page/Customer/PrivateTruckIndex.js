@@ -1,6 +1,7 @@
 ﻿var followRight = $("#FollowRight").val();
 var historyRight = $("#HistoryRight").val();
 var batchFollowRight = $("#BatchFollowRight").val();
+var exportExcelRight = $("#ExportExcelRight").val();
 
 $('#NextTimePayDateStart').datetimepicker({
     format: 'yyyy-mm-dd',
@@ -159,6 +160,35 @@ $('#LicenseExpirationTimeEnd').datetimepicker({
     minView: 2,
     forceParse: 0
 });
+
+//导出
+function Exprot() {
+    if (exportExcelRight === "'False'") {
+        layer.msg("没有操作权限,需要请联系管理员！");
+        return false;
+    }
+
+    var json = filterJson();
+
+    var o = jQuery("#table_list");
+    var rowNum = o.jqGrid('getRowData'); //获取列表行数量
+    if (rowNum.length > 0) {
+        $('#loading').show();
+        layer.msg("正在导出...");
+        $.ajax({
+            url: '/PrivateTruck/ExportExcel',
+            data: json,
+            success: function (data) {
+                if (data) {
+                    window.location.href = "/UploadFile/个人货车表.xls";//数据的文件路径
+                    $('#loading').hide();
+                }
+            }
+        });
+    } else {
+        alert("无数据，无法导出！");
+    }
+}
 
 function followModel(id) {
     if (id != null) {

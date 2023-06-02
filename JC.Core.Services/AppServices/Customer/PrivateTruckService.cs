@@ -6,11 +6,14 @@ using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces;
 using JC.Core.Models;
 using JC.Core.Models.Filters;
+using Jcts.Core.Infrastructure.Utilities;
 using JctsSafe.Core.Infrastructure.Utilities;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -109,6 +112,74 @@ namespace JC.Core.Services.AppServices
                 page = filters.page,
                 pagesize = filters.rows
             };
+        }
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        public async Task<bool> ExportExcel(PrivateTruckFilters filters)
+        {
+            var queryList =await QueryCustomerArchives(filters, true).ToListAsync();
+
+            var privateTruckChangeContent = await _context.PrivateTruckChangeContent.ToListAsync();
+
+            var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
+
+            //对跟进情况进行过滤
+            if (filters.FollowRecord.IsNotBlank())
+            {
+                privateTruckChangeContent = privateTruckChangeContent.Where(x => x.ModifiedContent.Contains(filters.FollowRecord)).ToList();
+
+                var basicInformationIdArray = privateTruckChangeContent.Select(x => x.BasicInformationId).ToArray();
+
+                queryList = queryList.Where(x => basicInformationIdArray.Contains(x.Id)).ToList();
+            }
+
+            int count = 0;
+
+            var data = queryList.Select(x => new BasicInformationDto
+            {
+                NextTimePayDate = x.NextTimePayDate,
+                CostomerUnit = x.CostomerUnit,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                ContactMode = x.ContactMode,
+                FollowState = x.UseState == "在网" ? ((x.NextFollowTime < DateTime.Parse(currentTime) || x.NextFollowTime == null) ? "超期" : "未超期") : x.UseState,
+            }).ToList();
+
+            DataTable dt = new();
+            dt.Columns.Add("客户名称", typeof(string));
+            dt.Columns.Add("车牌号", typeof(string));
+            dt.Columns.Add("车载号", typeof(string));
+            dt.Columns.Add("车主联系电话", typeof(string));
+            dt.Columns.Add("下次缴费时间", typeof(string));
+            dt.Columns.Add("跟进状态", typeof(string));
+
+            foreach (var ve in data)
+            {
+                DataRow row = dt.NewRow();
+                row["客户名称"] = ve.CostomerUnit;
+                row["车牌号"] = ve.CarNum;
+                row["车载号"] = ve.TerminalID;
+                row["车主联系电话"] = ve.ContactMode;
+                row["下次缴费时间"] = ve.NextTimePayDate;
+                row["跟进状态"] = ve.FollowState;
+                dt.Rows.Add(row);
+            }
+            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "个人货车表.xls";
+            ExcelHelper eh = new(path);
+            var sheetname = "个人货车";
+            count = eh.DataTableToExcel(dt, sheetname, true, "A2:F2");
+
+            if (count == 0 || count == -1)
+            {
+                return false;
+            }
+            else
+            {
+                return true;
+            }
         }
 
         /// <summary>

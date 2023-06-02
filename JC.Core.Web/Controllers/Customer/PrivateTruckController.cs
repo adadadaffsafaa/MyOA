@@ -40,9 +40,11 @@ namespace JC.Core.Web.Controllers.Customer
             var followRight = _userService.HasRightAsync(userId, "/PrivateTruck/Follow").Result;
             var historyRight = _userService.HasRightAsync(userId, "/PrivateTruck/History").Result;
             var batchFollowRight = _userService.HasRightAsync(userId, "/PrivateTruck/BatchFollow").Result;
+            var exportExcelRight = _userService.HasRightAsync(userId, "/PrivateTruck/ExportExcel").Result;
             @ViewBag.FollowRight = followRight;
             @ViewBag.HistoryRight = historyRight;
             @ViewBag.BatchFollowRight = batchFollowRight;
+            @ViewBag.ExportExcelRight = exportExcelRight;
 
             return View();
         }
@@ -63,6 +65,22 @@ namespace JC.Core.Web.Controllers.Customer
             var result = await _privateTruckService.SearchAsync(filters, power).ConfigureAwait(false);
 
             return Json(result);
+        }
+
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("导出")]
+        public async Task<IActionResult> ExportExcel(PrivateTruckFilters filters)
+        {
+
+            var data = await _privateTruckService.ExportExcel(filters);
+
+            return Json(data);
         }
 
         /// <summary>
