@@ -1,0 +1,86 @@
+﻿@model JC.Core.Models.TechnicalServiceCommission.TechnicalServiceCommissionDto
+
+@{
+    ViewBag.Title = "设备提成添加";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .input-group1 {
+        width: 18px;
+        height: 18px;
+    }
+
+    .input-group2 {
+        width: 18px;
+        height: 18px;
+    }
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            @using (Html.BeginForm("AddEquipmentCommissionDate", "OneStop", FormMethod.Post, new { @class = "form-horizontal", id = "FromAddEquipmentCommission" }))
+            {
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EquipmentName)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.EquipmentName, new { @class = "form-control", placeholder = "设备名称" })
+                            @Html.ValidationMessageFor(m => m.EquipmentName)
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EquipmentCommission)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.EquipmentCommission, new { @class = "form-control", placeholder = "设备提成" })
+                            @Html.ValidationMessageFor(m => m.EquipmentCommission)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EquipmentType)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.EquipmentType, new { @class = "form-control", placeholder = "设备类型" })
+                            @Html.ValidationMessageFor(m => m.EquipmentType)
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:165px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnAddSave"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
+
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/TechnicalServiceCommission/AddEquipmentCommission.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/TechnicalServiceCommission/AddEquipmentCommission.min.js" asp-append-version="true"></script>
+    </environment>
+}

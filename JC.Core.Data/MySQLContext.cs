@@ -34,6 +34,7 @@ using log4net;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Data.Entity.Customer;
 using JC.Core.Data.Entity.OneStop;
+using JC.Core.Data.Entity.TechnicalServiceCommission;
 
 namespace JC.Core.Data
 {
@@ -737,6 +738,11 @@ namespace JC.Core.Data
         /// 实体类--一站式年审表  
         /// </summary>
         public DbSet<OneStopAnnualAuditEntity> OneStopAnnualAudit { get; set; }
+
+        /// <summary>
+        /// 实体类--设备单价提成表  
+        /// </summary>
+        public DbSet<EquipmentMonovalentCommissionEntity> EquipmentMonovalentCommission { get; set; }
         #endregion
     }
 }

@@ -73,6 +73,8 @@ using JC.Core.Services.AppServices.OneStop;
 using JC.Core.Interfaces.OneStop;
 using JC.Core.Interfaces.PrivateTruckDataAnalysis;
 using JC.Core.Services.AppServices.PrivateTruckDataAnalysis;
+using JC.Core.Interfaces.TechnicalServiceCommission;
+using JC.Core.Services.AppServices.TechnicalServiceCommission;
 
 namespace JC.Core.Web
 {
@@ -384,6 +386,9 @@ namespace JC.Core.Web
 
             //个人货车数据分析
             services.AddScoped<IPrivateTruckDataAnalysisService, PrivateTruckDataAnalysisService>();
+
+            //技服提成
+            services.AddScoped<ITechnicalServiceCommissionService, TechnicalServiceCommissionService>();
 
 
 
