@@ -201,7 +201,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             }
             var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "技服提成表.xls";
             ExcelHelper eh = new(path);
-            var sheetname = usersName+"提成";
+            var sheetname ="总提成（"+ technicalServiceCommissionDtoList.Sum(x=>x.Amount)+")," + usersName+"提成";
             count = eh.DataTableToExcel(dt, sheetname, true, "A2:I2");
 
             if (count == 0 || count == -1)
