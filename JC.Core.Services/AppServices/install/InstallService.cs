@@ -1836,11 +1836,16 @@ namespace JC.Core.Services.AppServices.Install
 
             var basicInformation = _mapper.Map<BasicInformationAddDto, BasicInformationEntity>(basicInformationAddDto);
 
+            if (basicInformation.InstallationMode == "移装")
+            {
+                basicInformation.IsOnAccount = false;
+            }
+
             //数据来源：PC端
             basicInformation.DataSource = DataSourceType.PC;
 
             _context.BasicInformation.Add(basicInformation);
-            if (basicInformation.IsOnAccount)
+            if (basicInformation.IsOnAccount)//安装模式为移装的不需要挂新装账
             {
                 InstallAccountAddDto installAccountAddDto = new()
                 {

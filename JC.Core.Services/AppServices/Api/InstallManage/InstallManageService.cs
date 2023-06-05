@@ -3,6 +3,7 @@ using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Api.Install;
 using JC.Core.Data.Entity.Install;
 using JC.Core.Data.Entity.OtherTasks;
+using JC.Core.Data.Entity.TechnicalServiceCommission;
 using JC.Core.Data.Entity.XJData;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Enums;
@@ -1279,8 +1280,15 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 basicInformation.MarketFee = null;
                 basicInformation.IsRead = false;
                 basicInformation.Remarks = "";
-                basicInformation.IsOnAccount = true;
                 basicInformation.InstallationMode = installEntity.InstallationMode;//安装模式
+                if (basicInformation.InstallationMode == "移装")//安装模式为移装的不需要挂新装账
+                {
+                    basicInformation.IsOnAccount = false;
+                }
+                else
+                {
+                    basicInformation.IsOnAccount = true;
+                }
                 basicInformation.ServiceFee = installEntity.ServiceFee;//服务费
                 basicInformation.ServiceFeeUnit = installEntity.ServiceFeeUnit;//服务费单位
                 basicInformation.PaymentMode = installEntity.PaymentMode;//缴费方式
@@ -2386,7 +2394,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <param name="cKSIMInfoEntityList">cKSIMInfo表数据</param>
         /// <param name="installEntity">新装单数据</param>
         /// 对传进来的cKSIMInfo表数据进行协调是否审核的判断
-        /// 已审核就将数据添加到基础资料跟新装挂账里(这个条件下如果基础基础跟新装挂账存在数据了则更新，不存在则是添加)
+        /// 已审核就将数据添加到基础资料跟新装挂账里(这个条件下如果基础资料跟新装挂账存在数据了则更新，不存在则是添加) 
+        ///       基础资料的安装模式为移装时要将已经存在的新装挂账删除，不为移装时存在新装挂账数据则更新、不存在则添加
         /// 未审核的数据，查询基础资料跟新装挂账表是否存在数据，存在就将他删除（这里主要的数据是1，2）
         /// 1.业务员将原有符合已审核的条件更改为不符合，这时候要将基础资料跟新装挂账表存在的数据删掉
         /// 2.业务员在前端将原有的车辆数据删除，这时候也要将库里基础资料跟新装挂账表存在的数据删掉
@@ -2429,11 +2438,23 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     var editBasicInformation = GetEditBasicInformation(queryBasicInformation, item, installEntity);
                     updateBasicInformationList.Add(editBasicInformation);
                     var installAccount = queryInstallAccountList.Where(x => x.BasicInformationId == queryBasicInformation.Id).FirstOrDefault();
-                    if (installAccount != null)
+                    if (installAccount != null && editBasicInformation.IsOnAccount) //如果存在新装挂账数据，并且需要挂账，则将新装挂账的数据更新
                     {
                         var updateInstallAccount = GetEditInstallAccount(editBasicInformation, installAccount);
 
                         updateInstallAccountList.Add(updateInstallAccount);
+                    }else if (installAccount != null && !editBasicInformation.IsOnAccount) //如果存在新装挂账数据，并且不需要挂账，则将新装挂账的数据删除
+                    {
+                        installAccount.Updater = installEntity.Updater;
+                        installAccount.UpdateTime = DateTime.Now;
+                        installAccount.IsDeleted = true;
+
+                        deleteInstallAccountList.Add(installAccount);
+                    }
+                    else if(installAccount == null && editBasicInformation.IsOnAccount)//如果不存在新装挂账数据，但需要挂账，则新增一条新装挂账数据
+                    {
+                        var addInstallAccount = AddDateToInstallAccount(editBasicInformation);
+                        installAccountEntityList.Add(addInstallAccount);
                     }
                 }
                 else if (item.XTYNExamine == "未审核" && queryBasicInformation != null) //未审核的状态的数据查询基础资料,新装挂账是否存在数据，存在数据则删除
@@ -2490,6 +2511,14 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             queryBasicInformation.InstallDate = item.installTime;
             queryBasicInformation.PlatformType = installEntity.PlatformName;
             queryBasicInformation.InstallationMode = installEntity.InstallationMode;//安装模式
+            if (queryBasicInformation.InstallationMode == "移装")//安装模式为移装的不需要挂新装账
+            {
+                queryBasicInformation.IsOnAccount = false;
+            }
+            else
+            {
+                queryBasicInformation.IsOnAccount = true;
+            }
             queryBasicInformation.ServiceFee = installEntity.ServiceFee;//服务费
             queryBasicInformation.ServiceFeeUnit = installEntity.ServiceFeeUnit;//服务费单位
             queryBasicInformation.PaymentMode = installEntity.PaymentMode;//缴费方式
@@ -2593,14 +2622,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         public async Task<bool> RepairBasicInformation()
         {
 
-            var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.NextTimePayDate == Convert.ToDateTime("2000-01-01") && x.InstallDate > Convert.ToDateTime("2000-01-02")).ToListAsync();
-
-            foreach(var item in basicInformationList)
-            {
-                item.NextTimePayDate = item.InstallDate;
-            }
-
-            return await _context.SaveChangesAsync() > 0;
+            return true;
         }
     }
 }
