@@ -62,6 +62,13 @@ namespace JC.Core.Interfaces.TechnicalServiceCommission
         Task<bool> EditEquipmentCommissionDate(TechnicalServiceCommissionFilters filters);
 
         /// <summary>
+        /// 判断设备名称是否存在
+        /// </summary>
+        /// <param name="equipmentName">设备名称</param>
+        /// <returns></returns>
+        Task<bool> IsExistEquipmentName(string equipmentName);
+
+        /// <summary>
         /// 设备提成添加操作
         /// </summary>
         /// <param name="filters">查询参数</param>

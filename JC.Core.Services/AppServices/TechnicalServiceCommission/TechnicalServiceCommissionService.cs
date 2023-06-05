@@ -665,6 +665,21 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         }
 
         /// <summary>
+        /// 判断设备名称是否存在
+        /// </summary>
+        /// <param name="equipmentName">设备名称</param>
+        /// <returns></returns>
+        public async Task<bool> IsExistEquipmentName(string equipmentName)
+        {
+            var query = await _context.EquipmentMonovalentCommission.FirstOrDefaultAsync(x => x.IsDeleted && x.EquipmentName == equipmentName);
+            if(query != null)
+            {
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
         /// 设备提成添加操作
         /// </summary>
         /// <param name="id">id</param>

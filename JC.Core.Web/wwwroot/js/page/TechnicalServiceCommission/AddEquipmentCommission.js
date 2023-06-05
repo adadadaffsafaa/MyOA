@@ -26,25 +26,36 @@
         return false;
     }
 
-    OneStopAnnualAuditEntryEdit();
+    OneStopAnnualAuditEntryEdit(equipmentName);
 });
 
 
-function OneStopAnnualAuditEntryEdit() {
-
+function OneStopAnnualAuditEntryEdit(equipmentName) {
     $.ajax({
-        url: '/TechnicalServiceCommission/AddEquipmentCommissionDate',
+        url: '/TechnicalServiceCommission/IsExistEquipmentName?equipmentName=' + equipmentName,
         dataType: "json",
         async: true,
-        type: "POST",
-        data: $('#FromAddEquipmentCommission').serialize(),
+        type: "Get",
         success: function (result) {
             if (result) {
-                parent.layer.msg('添加成功！');
-                var index = parent.layer.getFrameIndex(window.name);
-                parent.layer.close(index);
+                $.ajax({
+                    url: '/TechnicalServiceCommission/AddEquipmentCommissionDate',
+                    dataType: "json",
+                    async: true,
+                    type: "POST",
+                    data: $('#FromAddEquipmentCommission').serialize(),
+                    success: function (result) {
+                        if (result) {
+                            parent.layer.msg('添加成功！');
+                            var index = parent.layer.getFrameIndex(window.name);
+                            parent.layer.close(index);
+                        } else {
+                            parent.layer.msg('添加失败！');
+                        }
+                    },
+                });
             } else {
-                parent.layer.msg('添加失败！');
+                parent.layer.msg('该设备名称已经存在，请勿重复添加！');
             }
         },
     });
