@@ -88,19 +88,32 @@ namespace JC.Core.Services.AppServices.OneStop
         {
             var query = await GetOneStopDto();
 
-            var isUsers = true;
+            var isWhyuUsers = false;//是否王慧英账号
+            var isZlmUsers = false;//是否周兰妹账号
 
             //判断当前登录的用户是否是王慧英，是的话可以查看所有数据
-            var users = await _context.Users.Where(x => x.RealName == "王慧英").FirstOrDefaultAsync();
-            if (users != null && users.Id == filters.UserId)
+            var whyuUsers = await _context.Users.Where(x => x.RealName == "王慧英").FirstOrDefaultAsync();
+            if (whyuUsers != null && whyuUsers.Id == filters.UserId)
             {
-                isUsers = false;
+                isWhyuUsers = true;
+            }
+
+            //判断当前登录的用户是否是王慧英，是的话可以查看所有数据
+            var zlmUsers = await _context.Users.Where(x => x.RealName == "周兰妹").FirstOrDefaultAsync();
+            if (zlmUsers != null && zlmUsers.Id == filters.UserId)
+            {
+                isZlmUsers = true;
             }
 
             //查询当前小组的数据
-            if (isUsers && filters.BelongingBusinessIdArray != null && filters.BelongingBusinessIdArray.Length > 0)
+            if (!isWhyuUsers && filters.BelongingBusinessIdArray != null && filters.BelongingBusinessIdArray.Length > 0)
             {
                 query = query.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongsPersonId)).ToList();
+
+                if (!isZlmUsers)
+                { //如果不是周兰妹账号则屏蔽掉周兰妹数据(但王慧英账号可以看到全部)
+                    query = query.Where(item => item.BelongsPersonId != zlmUsers.Id).ToList();
+                }
             }
 
             var queryGroupBy = query.OrderByDescending(x => x.PurchaseDate).GroupBy(x => new { x.CarNum, x.ServiceTypes }).Select(x => x.FirstOrDefault()).ToList();
@@ -1005,19 +1018,31 @@ namespace JC.Core.Services.AppServices.OneStop
         {
             var query = await GetOneStopDto();
 
-            var isUsers = true;
+            var isWhyuUsers = false;//是否王慧英账号
+            var isZlmUsers = false;//是否周兰妹账号
 
             //判断当前登录的用户是否是王慧英，是的话可以查看所有数据
-            var users = await _context.Users.Where(x => x.RealName == "王慧英").FirstOrDefaultAsync();
-            if (users != null && users.Id == filters.UserId)
+            var whyuUsers = await _context.Users.Where(x => x.RealName == "王慧英").FirstOrDefaultAsync();
+            if (whyuUsers != null && whyuUsers.Id == filters.UserId)
             {
-                isUsers = false;
+                isWhyuUsers = true;
+            }
+
+            //判断当前登录的用户是否是王慧英，是的话可以查看所有数据
+            var zlmUsers = await _context.Users.Where(x => x.RealName == "周兰妹").FirstOrDefaultAsync();
+            if (zlmUsers != null && zlmUsers.Id == filters.UserId)
+            {
+                isZlmUsers = true;
             }
 
             //查询当前小组的数据
-            if (isUsers && filters.BelongingBusinessIdArray != null && filters.BelongingBusinessIdArray.Length > 0)
+            if (!isWhyuUsers && filters.BelongingBusinessIdArray != null && filters.BelongingBusinessIdArray.Length > 0)
             {
                 query = query.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongsPersonId)).ToList();
+
+                if (!isZlmUsers) { //如果不是周兰妹账号则屏蔽掉周兰妹数据(但王慧英账号可以看到全部)
+                    query = query.Where(item => item.BelongsPersonId != zlmUsers.Id).ToList();
+                }
             }
 
             if (filters.CarNum.IsNotBlank())
