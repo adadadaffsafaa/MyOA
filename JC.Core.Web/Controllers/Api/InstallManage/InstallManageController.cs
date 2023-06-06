@@ -233,13 +233,25 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         }
 
         /// <summary>
-        /// 添加安装单-获取所有客户信息
+        /// 添加安装单-获取行业客户信息
         /// </summary>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> GetCustomerUnitList()
+        public async Task<IActionResult> GetIndustryCustomerUnitList()
         {
-            var count = await _installManageService.GetCustomerUnitList();
+            var count = await _installManageService.GetIndustryCustomerUnitList();
+
+            return Json(count);
+        }
+
+        /// <summary>
+        /// 添加安装单-获取个人客户信息
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetPersonalCustomerUnitList()
+        {
+            var count = await _installManageService.GetPersonalCustomerUnitList();
 
             return Json(count);
         }

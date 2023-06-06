@@ -180,9 +180,14 @@ namespace JC.Core.Interfaces.Api.InstallManage
         Task<List<UserDto>> GetBusinessNameList();
 
         /// <summary>
-        /// 添加安装单,常规任务-获取所有客户信息
+        /// 添加安装单,常规任务-获取行业客户信息
         /// </summary>
-        Task<List<BasicInformationDto>> GetCustomerUnitList();
+        Task<List<BasicInformationDto>> GetIndustryCustomerUnitList();
+
+        /// <summary>
+        /// 添加安装单,常规任务-获取个人客户信息
+        /// </summary>
+        Task<List<BasicInformationDto>> GetPersonalCustomerUnitList();
 
         /// <summary>
         /// 添加安装单

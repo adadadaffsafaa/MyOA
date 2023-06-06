@@ -915,12 +915,33 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
-        /// 添加安装单,常规任务-获取所有客户信息
+        /// 添加安装单,常规任务-获取行业客户信息
         /// </summary>
-        public async Task<List<BasicInformationDto>> GetCustomerUnitList()
+        public async Task<List<BasicInformationDto>> GetIndustryCustomerUnitList()
         {
             List<BasicInformationDto> basicInformationDtoList = new();
-            var queryUserList = (await _context.BasicInformation.Where(x => !x.IsDeleted).ToListAsync()).GroupBy(x => x.CostomerUnit).Select(x => x.First());
+            var queryUserList = await _context.CustomerArchives.Where(x => !x.IsDeleted).ToListAsync();
+            foreach (var item in queryUserList)
+            {
+                if (!string.IsNullOrEmpty(item.CustomerUnit))
+                {
+                    BasicInformationDto basicInformationDto = new();
+                    basicInformationDto.Id = item.Id;
+                    basicInformationDto.CostomerUnit = item.CustomerUnit;
+                    basicInformationDtoList.Add(basicInformationDto);
+                }
+            }
+
+            return basicInformationDtoList;
+        }
+
+        /// <summary>
+        /// 添加安装单,常规任务-获取个人客户信息
+        /// </summary>
+        public async Task<List<BasicInformationDto>> GetPersonalCustomerUnitList()
+        {
+            List<BasicInformationDto> basicInformationDtoList = new();
+            var queryUserList = (await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆").ToListAsync()).GroupBy(x => x.CostomerUnit).Select(x => x.First());
             foreach (var item in queryUserList)
             {
                 if (!string.IsNullOrEmpty(item.CostomerUnit))
