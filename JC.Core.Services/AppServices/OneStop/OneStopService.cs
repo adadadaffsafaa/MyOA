@@ -1038,7 +1038,8 @@ namespace JC.Core.Services.AppServices.OneStop
             //查询当前小组的数据
             if (!isWhyuUsers && filters.BelongingBusinessIdArray != null && filters.BelongingBusinessIdArray.Length > 0)
             {
-                query = query.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongsPersonId)).ToList();
+                //屏蔽掉王慧英的数据
+                query = query.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongsPersonId) && item.BelongsPersonId != whyuUsers.Id).ToList();
 
                 if (!isZlmUsers) { //如果不是周兰妹账号则屏蔽掉周兰妹数据(但王慧英账号可以看到全部)
                     query = query.Where(item => item.BelongsPersonId != zlmUsers.Id).ToList();
