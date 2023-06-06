@@ -108,8 +108,15 @@ namespace JC.Core.Services.AppServices.Customer
 
             var queryIndustryCustomerMessageList = await queryIndustryCustomerMessage.ToListAsync();
 
+            List<IndustryCustomerMessageEntity> industryCustomerMessageEntityList = queryIndustryCustomerMessageList;
+
+            if (filters.CarNum != null)
+            {
+                industryCustomerMessageEntityList = queryIndustryCustomerMessageList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+            }
+
             //按照入账id分组只取第一条达到去重的效果
-            var queryGroup = queryIndustryCustomerMessageList.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First()).ToList();
+            var queryGroup = industryCustomerMessageEntityList.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First()).ToList();
 
             if (filters.sidx.IsNotBlank())
             {
@@ -147,8 +154,10 @@ namespace JC.Core.Services.AppServices.Customer
                 DataSourceStr = x.DataSource == DataSourceType.PC ? "PC" : "钉钉",
             }).Skip(skip).Take(filters.rows).ToList();
 
-            var totalMoney = queryIndustryCustomerMessageList.Sum(x => x.Money);
-            var totalCar= queryIndustryCustomerMessageList.Count;
+            var industryCustomerAccountIdArray = queryGroup.Select(x => x.IndustryCustomerAccountId).ToArray();
+
+            var totalMoney = queryIndustryCustomerMessageList.Where(x=>industryCustomerAccountIdArray.Contains(x.IndustryCustomerAccountId)).Sum(x => x.Money);
+            var totalCar= queryIndustryCustomerMessageList.Where(x => industryCustomerAccountIdArray.Contains(x.IndustryCustomerAccountId)).ToList().Count;
 
             foreach (var item in queryList)
             {

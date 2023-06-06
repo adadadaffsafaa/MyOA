@@ -70,15 +70,14 @@
                             行业客户全称
                         </td>
                         <td>
-                            <select id="CostomerUnit" style="width:230px" name="CustomerUnit" class="form-control"></select>
+                            <select id="CostomerUnit" style="width: 200px" name="CustomerUnit" class="form-control"></select>
                             <input id="CostomerUnitName" name="CostomerUnitName" type="hidden" value="">
                         </td>
                         <td align="right">
                             个人客户全称
                         </td>
                         <td>
-                            <select id="PersonalCostomerUnit" style="width:230px" name="PersonalCostomerUnit" class="form-control"></select>
-                            <input id="PersonalCostomerUnitName" name="PersonalCostomerUnitName" type="hidden" value="">
+                            <input style="width: 200px;" id="PersonalCostomerUnitName" name="PersonalCostomerUnitName" type="text" class="input form-control" placeholder="" />
                         </td>
                         <td align="right">
                             审核状态
@@ -104,13 +103,13 @@
                             入账时间从
                         </td>
                         <td>
-                            <input id="StartEntryTime" type="text" style="width: 230px" class="input form-control" />
+                            <input id="StartEntryTime" type="text" style="width: 200px" class="input form-control" />
                         </td>
                         <td style="text-align:center">
                             至
                         </td>
                         <td>
-                            <input id="EndEntryTime" type="text" style="width: 230px" class="input form-control" />
+                            <input id="EndEntryTime" type="text" style="width: 200px" class="input form-control" />
                         </td>
                         <td align="right">
                             入账来源
@@ -121,6 +120,12 @@
                                 <option value="PC">PC</option>
                                 <option value="钉钉">钉钉</option>
                             </select>
+                        </td>
+                        <td align="right">
+                            车牌号
+                        </td>
+                        <td>
+                            <input style="width: 180px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
                         </td>
                         <td>
                             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
