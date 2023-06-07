@@ -210,7 +210,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/IndustryCustomerRecorded/GetListWithPager',
-        colNames: ['操作', '审核状态', '入账来源', '客户全称', '车辆数', '应收金额（元）', '入账业务员/创建人', '入账时间', '所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人', "审核状态备注", "费用类型", "入账总金额", "入账总车辆数"],
+        colNames: ['操作', '审核状态', '入账来源', '客户全称', '车辆数', '应收金额（元）', '入账业务员/创建人', '实际收款人', '入账时间', '所属集团', "车辆类型", '客户类型', "费用类型", '第一签约人', '第一签约时间', '所属人', "审核状态备注", "入账总金额", "入账总车辆数"],
         colModel: [
             { name: 'All', index: 'All', width: 250, frozen: false, sortable: false },
             { name: 'entryAuditState', index: 'entryAuditState', width: 130, hidden: common.fieldVisible('AuditState') },
@@ -219,6 +219,7 @@ $(document).ready(function () {
             { name: 'carCount', index: 'carCount', width: 90, hidden: common.fieldVisible('CarCount') },
             { name: 'receivablesMoney', index: 'receivablesMoney', width: 120, hidden: common.fieldVisible('ReceivablesMoney') },
             { name: 'entryBusiness', index: 'entryBusiness', width: 150, hidden: common.fieldVisible('EntryBusiness') },
+            { name: 'realityCollectionPeople', index: 'realityCollectionPeople', width: 150, hidden: common.fieldVisible('realityCollectionPeople') },
             {
                 name: 'entryTime',
                 index: 'entryTime',
@@ -228,7 +229,9 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('EntryTime')
             },
             { name: 'memberShipGroup', index: 'memberShipGroup', width: 130, hidden: common.fieldVisible('MemberShipGroup') },
+            { name: 'carType', index: 'carType', width: 130, hidden: common.fieldVisible('CarType') },
             { name: 'costomerType', index: 'costomerType', width: 130, hidden: common.fieldVisible('CostomerType') },
+            { name: 'feeType', index: 'feeType', width: 130, hidden: common.fieldVisible('FeeType')},
             { name: 'firstSigner', index: 'firstSigner', width: 130, hidden: common.fieldVisible('FirstSigner') },
             {
                 name: 'firstSigningTime',
@@ -239,9 +242,7 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('FirstSigningTime')
             },
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 110, hidden: common.fieldVisible('BelongingBusiness') },
-           
             { name: 'entryAuditStateRemarks', index: 'entryAuditStateRemarks', width: 350, hidden: common.fieldVisible('EntryAuditStateRemarks') },
-            { name: 'feeType', index: 'feeType', width: 350, hidden: common.fieldVisible('FeeType'), hidden: true },
             { name: 'totalMoney', index: 'totalMoney', width: 350, hidden: common.fieldVisible('TotalMoney'), hidden: true },
             { name: 'totalCar', index: 'totalCar', width: 350, hidden: common.fieldVisible('TotalCar'), hidden: true },
         ], gridComplete: function () {

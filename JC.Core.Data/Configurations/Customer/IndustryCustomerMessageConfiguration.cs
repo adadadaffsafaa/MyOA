@@ -61,6 +61,8 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.IsNotInvoice);
             builder.Property(e => e.CarType);
             builder.Property(e => e.EntryRemarks);
+            builder.Property(e => e.RealityCollectionPeople);
+            builder.Property(e => e.RealityCollectionPeopleId);
             builder.ToTable("IndustryCustomerMessage");
         }
     }

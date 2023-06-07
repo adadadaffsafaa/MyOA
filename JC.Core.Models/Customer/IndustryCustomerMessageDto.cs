@@ -328,5 +328,11 @@ namespace JC.Core.Models.Customer
         /// </summary>
         [Display(Name = "数据来源字符串")]
         public String DataSourceStr { get; set; }
+
+        /// <summary>
+        /// 实际收款人
+        /// </summary>
+        [Display(Name = "实际收款人")]
+        public String RealityCollectionPeople { get; set; }
     }
 }

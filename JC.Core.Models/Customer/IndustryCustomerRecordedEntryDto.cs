@@ -142,11 +142,28 @@ namespace JC.Core.Models.Customer
         [Display(Name = "优惠月数")]
         public int PreferentialMonths { get; set; } = 0;
 
-
         /// <summary>
         /// 入账备注
         /// </summary>
         [Display(Name = "入账备注")]
         public String EntryRemarks { get; set; }
+
+        /// <summary>
+        /// 实际收款人
+        /// </summary>
+        [Display(Name = "实际收款人")]
+        public String RealityCollectionPeople { get; set; }
+
+        /// <summary>
+        /// 实际收款人扩展
+        /// </summary>
+        [Display(Name = "实际收款人扩展")]
+        public String RealityCollectionPeopleExt { get; set; }
+
+        /// <summary>
+        /// 实际收款人Id
+        /// </summary>
+        [Display(Name = "实际收款人Id")]
+        public String RealityCollectionPeopleId { get; set; }
     }
 }

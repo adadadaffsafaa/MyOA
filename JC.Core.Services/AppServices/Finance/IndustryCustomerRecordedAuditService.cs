@@ -548,6 +548,7 @@ namespace JC.Core.Services.AppServices.Finance
                                    DetailAuditState = m.DetailAuditState,
                                    CostomerType = m.CostomerType,
                                    CarType = m.CarType,
+                                   RealityCollectionPeople = m.RealityCollectionPeople,
                                    IndustryCustomerAccountId = m.IndustryCustomerAccountId,
                                    EntryRemarks = m.EntryRemarks,
                                }).ToListAsync();
@@ -569,6 +570,7 @@ namespace JC.Core.Services.AppServices.Finance
                                 DetailAuditState = m.DetailAuditState,
                                 CostomerType = m.CostomerType,
                                 CarType = "一站式",
+                                RealityCollectionPeople = m.RealityCollectionPeople,
                                 IndustryCustomerAccountId = m.IndustryCustomerAccountId,
                                 EntryRemarks = m.EntryRemarks,
                             }).ToList();
@@ -995,6 +997,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                RealityCollectionPeople = x.RealityCollectionPeople,
                 IndustryCustomerAccountId = x.BatchRecordedId ?? x.Id, //这里使用id作为批量id是为了单条入账的数据不合并
             }).ToList();
 
@@ -1027,6 +1030,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                RealityCollectionPeople = x.RealityCollectionPeople,
                 IndustryCustomerAccountId = x.Id,  //这里使用id作为批量id是为了单条入账的数据不合并
             }).ToList();
 
@@ -1059,6 +1063,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                RealityCollectionPeople = x.RealityCollectionPeople,
                 IndustryCustomerAccountId = x.Id,  //这里使用id作为批量id是为了单条入账的数据不合并
             }).ToList();
 
@@ -1091,6 +1096,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                RealityCollectionPeople = x.RealityCollectionPeople,
                 IndustryCustomerAccountId = x.BatchRecordedId ?? x.Id  //这里使用id作为批量id是为了单条入账的数据不合并
             }).ToList();
 
@@ -1123,6 +1129,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                RealityCollectionPeople = x.RealityCollectionPeople,
                 IndustryCustomerAccountId = x.Id,  //这里使用id作为批量id是为了单条入账的数据不合并
             }).ToList();
 
@@ -1155,6 +1162,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                RealityCollectionPeople = x.RealityCollectionPeople,
                 IndustryCustomerAccountId = x.Id,  //这里使用id作为批量id是为了单条入账的数据不合并
             }).ToList();
 

@@ -33,9 +33,30 @@ $("#EntryBusiness").on("change", function (e) {
         $("#EntryBusinessId").val($("#EntryBusiness").select2("data")[0].id);
     } else {
         $("#EntryBusinessName").val("");
-        $("#EntryBusinessId").val($("#EntryBusiness").select2("data")[0].Id);
+        $("#EntryBusinessId").val("");
     }
 });
+
+$('#RealityCollectionPeople').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_UserExt',
+        dataType: 'json'
+    }
+});
+
+$("#RealityCollectionPeople").on("change", function (e) {
+    var realityCollectionPeople = $(this).val();
+    if (realityCollectionPeople != "" && realityCollectionPeople != null) {
+        $("#RealityCollectionPeopleName").val($("#RealityCollectionPeople").select2("data")[0].text);
+        $("#RealityCollectionPeopleId").val($("#RealityCollectionPeople").select2("data")[0].id);
+    } else {
+        $("#RealityCollectionPeopleName").val("");
+        $("#RealityCollectionPeoplesId").val("");
+    }
+});
+
     
 //关闭当前页面
 function btnBack() {
@@ -53,6 +74,8 @@ function btnEntry() {
     var entryType = $("#EntryTypeName").val();
     var entryBusiness = $("#EntryBusinessName").val();
     var entryBusinessId = $("#EntryBusinessId").val();
+    var realityCollectionPeople = $("#RealityCollectionPeopleName").val();
+    var realityCollectionPeopleId = $("#RealityCollectionPeopleId").val();
     var receivablesMoney = $("#ReceivablesMoney").val();
     var industryCustomerAccountId = $("#IndustryCustomerAccountId").val();
     var entryRemarks = $("#EntryRemarks").val();
@@ -63,6 +86,10 @@ function btnEntry() {
     }
     if (common.isEmpty(entryBusiness)) {
         layer.msg("请选择入账业务员");
+        return false;
+    }
+    if (common.isEmpty(realityCollectionPeople)) {
+        layer.msg("请选择实际收款人");
         return false;
     }
     if (common.isEmpty(entryTime)) {
@@ -97,7 +124,7 @@ function btnEntry() {
                 type: 'POST',
                 traditional: true,
                 url: '/IndustryCustomerRecorded/CustomerEntry',	//这是后端接口的url
-                data: { CostomerUnit: costomerUnit, EntryBusiness: entryBusiness, EntryBusinessId: entryBusinessId, EntryType: entryType, EntryTime: entryTime, EntryMoney: entryMoney, IndustryCustomerAccountId: industryCustomerAccountId, ReceivedMoney: receivedMoney, ReceivablesMoney: receivablesMoney, NotReceivedMoney: notReceivedMoney, EntryRemarks: entryRemarks},
+                data: { CostomerUnit: costomerUnit, EntryBusiness: entryBusiness, EntryBusinessId: entryBusinessId, EntryType: entryType, EntryTime: entryTime, EntryMoney: entryMoney, IndustryCustomerAccountId: industryCustomerAccountId, ReceivedMoney: receivedMoney, ReceivablesMoney: receivablesMoney, NotReceivedMoney: notReceivedMoney, EntryRemarks: entryRemarks, RealityCollectionPeople: realityCollectionPeople, RealityCollectionPeopleId: realityCollectionPeopleId,},
                 success: function (data) {
                     if (data ) {
                         layer.msg("入账完毕")

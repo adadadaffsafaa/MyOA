@@ -255,5 +255,17 @@ namespace JC.Core.Data.Entity.Customer
         /// </summary>
         [Description("入账备注")]
         public string EntryRemarks { get; set; }
+
+        /// <summary>
+        /// 实际收款人
+        /// </summary>
+        [Description("实际收款人")]
+        public string RealityCollectionPeople { get; set; }
+
+        /// <summary>
+        /// 实际收款人id
+        /// </summary>
+        [Description("实际收款人id")]
+        public string RealityCollectionPeopleId { get; set; }
     }
 }

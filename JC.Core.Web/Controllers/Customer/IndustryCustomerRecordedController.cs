@@ -170,6 +170,8 @@ namespace JC.Core.Web.Controllers.Customer
             result.EntryTime = DateTime.Now.ToString("yyyy-MM-dd");
             result.EntryBusiness = User.Identity.GetLoginUserName();
             result.EntryBusinessId = User.Identity.GetLoginUserId();
+            result.RealityCollectionPeople = User.Identity.GetLoginUserName();
+            result.RealityCollectionPeopleId = User.Identity.GetLoginUserId();
             return View(result);
         }
 

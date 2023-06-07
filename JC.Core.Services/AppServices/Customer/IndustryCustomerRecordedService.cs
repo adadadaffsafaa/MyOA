@@ -143,6 +143,8 @@ namespace JC.Core.Services.AppServices.Customer
                 CostomerUnit = x.CostomerUnit,
                 FeeType = x.FeeType,
                 EntryBusiness = x.EntryBusiness.IsNotBlank() ? x.EntryBusiness : x.Creator,
+                RealityCollectionPeople = x.RealityCollectionPeople,
+                CarType = x.CarType,
                 EntryTime = x.EntryTime,
                 MemberShipGroup = x.MemberShipGroup,
                 CostomerType = x.CostomerType,
@@ -823,6 +825,8 @@ namespace JC.Core.Services.AppServices.Customer
                         ent.UpdateTime = currentTime;
                         ent.EntryBusinessId = filters.EntryBusinessId;
                         ent.EntryRemarks = filters.EntryRemarks;
+                        ent.RealityCollectionPeople = filters.RealityCollectionPeople;
+                        ent.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
                     }
                     _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
                 }

@@ -129,6 +129,23 @@
                     </div>
                 </div>
             </div>
+            <div class="row" style="margin-top: 30px">
+                <div class="form-group" style="margin-left: 30px">
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.RealityCollectionPeople)<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        <select id="RealityCollectionPeople" style="width:300px" name="RealityCollectionPeople" class="form-control">
+                            <option value="@Model.RealityCollectionPeople" selected="selected">@Model.RealityCollectionPeople</option>
+                        </select>
+                        <input id="RealityCollectionPeopleName" name="RealityCollectionPeopleName" type="hidden" value=@Model.RealityCollectionPeople>
+                    </div>
+                    <div class="col-sm-4" style="display: none;">
+                        <select id="RealityCollectionPeople" style="width:300px" name="RealityCollectionPeople" class="form-control">
+                            <option value="@Model.RealityCollectionPeopleId" selected="selected">@Model.RealityCollectionPeopleId</option>
+                        </select>
+                        <input id="RealityCollectionPeopleId" name="RealityCollectionPeopleId" type="hidden" value=@Model.RealityCollectionPeopleId>
+                    </div>
+                </div>
+            </div>
             <div class="row" style="margin-top: 30px; ">
                 <div class="form-group" style="margin-left: 30px">
                     <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryRemarks):</label>
