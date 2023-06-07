@@ -708,7 +708,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryType = x.EntryType,
                 EntryTime = x.EntryTime,
                 ServiceEndTime = x.ServiceEndTime,
-                EntryBusiness = x.EntryBusiness,
+                BelongingBusiness = x.EntryBusiness,
                 EntryAuditState = x.EntryAuditState,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 CarCount = x.CarCount,
@@ -730,7 +730,7 @@ namespace JC.Core.Services.AppServices.Finance
                 EntryType = x.EntryType,
                 EntryTime = x.EntryTime,
                 ServiceEndTime = x.ServiceEndTime,
-                EntryBusiness = x.EntryBusiness,
+                BelongingBusiness = x.BelongingBusiness,
                 EntryAuditState = x.EntryAuditState,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 CarCount = 1,
@@ -769,7 +769,7 @@ namespace JC.Core.Services.AppServices.Finance
             dt.Columns.Add("回款类型", typeof(string));
             dt.Columns.Add("入账车辆总数", typeof(string));
             dt.Columns.Add("入账总金额（元）", typeof(string));
-            dt.Columns.Add("入账业务员", typeof(string));
+            dt.Columns.Add("所属业务员", typeof(string));
             dt.Columns.Add("入账时间", typeof(string));
             dt.Columns.Add("入账方式", typeof(string));
             dt.Columns.Add("下次缴费时间", typeof(string));
@@ -785,7 +785,7 @@ namespace JC.Core.Services.AppServices.Finance
                 row["回款类型"] = ve.FeeType;
                 row["入账车辆总数"] = ve.CarCount;
                 row["入账总金额（元）"] = ve.EntryMoney;
-                row["入账业务员"] = ve.EntryBusiness;
+                row["所属业务员"] = ve.BelongingBusiness;
                 row["入账时间"] = ve.EntryTime == null ? "" : Convert.ToDateTime(ve.EntryTime).ToString("yyyy-MM-dd");
                 row["入账方式"] = ve.EntryType;
                 row["下次缴费时间"] = ve.ServiceEndTime == null ? "" : Convert.ToDateTime(ve.ServiceEndTime).ToString("yyyy-MM-dd");
