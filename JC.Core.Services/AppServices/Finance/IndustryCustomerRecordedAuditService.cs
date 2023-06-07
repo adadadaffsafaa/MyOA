@@ -542,7 +542,7 @@ namespace JC.Core.Services.AppServices.Finance
                                    EntryType = m.EntryType,
                                    EntryTime = m.EntryTime,
                                    ServiceEndTime = m.ServiceEndTime,
-                                   EntryBusiness = m.EntryBusiness,
+                                   BelongingBusiness = m.EntryBusiness,
                                    EntryAuditState = m.EntryAuditState,
                                    EntryAuditStateRemarks = m.EntryAuditStateRemarks,
                                    DetailAuditState = m.DetailAuditState,
@@ -563,7 +563,7 @@ namespace JC.Core.Services.AppServices.Finance
                                 EntryTime = m.EntryTime,
                                 EntryMoney = m.EntryMoney,
                                 ServiceEndTime = m.ServiceEndTime,
-                                EntryBusiness = m.EntryBusiness,
+                                BelongingBusiness = m.BelongingBusiness,
                                 EntryAuditState = m.EntryAuditState,
                                 EntryAuditStateRemarks = m.EntryAuditStateRemarks,
                                 DetailAuditState = m.DetailAuditState,
@@ -597,12 +597,16 @@ namespace JC.Core.Services.AppServices.Finance
 
             var queryList = queryGroup.Skip(skip).Take(filters.rows).ToList();
 
+            //查询入账总金额(GPS费用加上一站式费用)
+            var entryMoneySum = queryIndustryCustomerMessage.Sum(x => x.Money) + queryOneStop.Sum(x => x.EntryMoney);
+
             //把要统计的数据先查出来，避免在for里面每次都在所有数据里查询出相对应的数据进行统计（速度慢）
             var IndustryCustomerAccountIdArray = queryList.Select(x => x.IndustryCustomerAccountId).ToArray();
             var industryCustomerMessageList = queryIndustryCustomerMessage.Where(x => IndustryCustomerAccountIdArray.Contains(x.IndustryCustomerAccountId)).ToList();
 
             foreach (var item in queryList)
             {
+                item.EntryMoneySum = entryMoneySum;
 
                 if (item.CarType != "一站式")
                 {
@@ -985,8 +989,8 @@ namespace JC.Core.Services.AppServices.Finance
                 CostomerType = "",
                 EntryMoney = x.AnnualAuditFees,
                 ServiceEndTime = null,
-                EntryBusiness = x.Creator,
-                EntryBusinessId = queryUsers.Where(s => s.RealName == x.Creator).Select(x => x.Id).FirstOrDefault(),
+                BelongingBusiness = x.BelongsPerson,
+                BelongingBusinessId = x.BelongsPersonId,
                 EntryAuditState = x.RecordedState,
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
@@ -1017,8 +1021,8 @@ namespace JC.Core.Services.AppServices.Finance
                 CostomerType = "",
                 EntryMoney = x.DetectionFees,
                 ServiceEndTime = null,
-                EntryBusiness = x.Creator,
-                EntryBusinessId = queryUsers.Where(s => s.RealName == x.Creator).Select(x => x.Id).FirstOrDefault(),
+                BelongingBusiness = x.BelongsPerson,
+                BelongingBusinessId = x.BelongsPersonId,
                 EntryAuditState = x.RecordedState,
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
@@ -1049,8 +1053,8 @@ namespace JC.Core.Services.AppServices.Finance
                 CostomerType = "",
                 EntryMoney = x.BusinessLicenseFees,
                 ServiceEndTime = null,
-                EntryBusiness = x.Creator,
-                EntryBusinessId = queryUsers.Where(s => s.RealName == x.Creator).Select(x => x.Id).FirstOrDefault(),
+                BelongingBusiness = x.BelongsPerson,
+                BelongingBusinessId = x.BelongsPersonId,
                 EntryAuditState = x.RecordedState,
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
@@ -1081,8 +1085,8 @@ namespace JC.Core.Services.AppServices.Finance
                 CostomerType = "",
                 EntryMoney = x.CommissionOne - x.CommissionTwo,
                 ServiceEndTime = null,
-                EntryBusiness = x.Creator,
-                EntryBusinessId = queryUsers.Where(s => s.RealName == x.Creator).Select(x => x.Id).FirstOrDefault(),
+                BelongingBusiness = x.BelongsPerson,
+                BelongingBusinessId = x.BelongsPersonId,
                 EntryAuditState = x.RecordedState,
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
@@ -1113,8 +1117,8 @@ namespace JC.Core.Services.AppServices.Finance
                 CostomerType = "",
                 EntryMoney = x.Amount,
                 ServiceEndTime = null,
-                EntryBusiness = x.Creator,
-                EntryBusinessId = queryUsers.Where(s => s.RealName == x.Creator).Select(x => x.Id).FirstOrDefault(),
+                BelongingBusiness = x.BelongsPerson,
+                BelongingBusinessId = x.BelongsPersonId,
                 EntryAuditState = x.RecordedState,
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",
@@ -1145,8 +1149,8 @@ namespace JC.Core.Services.AppServices.Finance
                 CostomerType = "",
                 EntryMoney = x.TransferFees,
                 ServiceEndTime = null,
-                EntryBusiness = x.Creator,
-                EntryBusinessId = queryUsers.Where(s => s.RealName == x.Creator).Select(x => x.Id).FirstOrDefault(),
+                BelongingBusiness = x.BelongsPerson,
+                BelongingBusinessId = x.BelongsPersonId,
                 EntryAuditState = x.RecordedState,
                 EntryRemarks = x.Remarks,
                 DetailAuditState = "",

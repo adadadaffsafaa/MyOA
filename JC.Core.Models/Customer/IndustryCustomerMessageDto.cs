@@ -231,6 +231,12 @@ namespace JC.Core.Models.Customer
         /// 入账总金额
         /// </summary>
         [Display(Name = "入账总金额")]
+        public decimal? EntryMoneySum { get; set; }
+
+        /// <summary>
+        /// 入账总金额
+        /// </summary>
+        [Display(Name = "入账总金额")]
         public decimal? EntryMoneyTotal { get; set; }
 
         /// <summary>

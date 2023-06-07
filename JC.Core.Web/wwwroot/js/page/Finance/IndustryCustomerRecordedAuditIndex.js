@@ -379,7 +379,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/IndustryCustomerRecordedAudit/GetListWithPager',
-        colNames: ['金额审核', '明细审核', '客户全称', '车牌号', '回款类型', '下次缴费时间', '入账方式', '入账时间', '入账车辆总数', '入账总金额（元）', '优惠总金额(元)', '优惠总月数', '入账业务员', '业务员入账备注', '是否开票', '客户类型', '审核状态备注', '行业入账ID', '入账审核状态'],
+        colNames: ['金额审核', '明细审核', '客户全称', '车牌号', '回款类型', '下次缴费时间', '入账方式', '入账时间', '入账车辆总数', '入账总金额（元）', '优惠总金额(元)', '优惠总月数', '所属业务员', '业务员入账备注', '是否开票', '客户类型', '审核状态备注', '行业入账ID', '入账审核状态', '入账总金额'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'detailAuditState', index: 'detailAuditState', width: 100, hidden: common.fieldVisible('DetailAuditState') },
@@ -407,16 +407,24 @@ $(document).ready(function () {
             { name: 'entryMoney', index: 'entryMoney', width: 120, hidden: common.fieldVisible('EntryMoney') },
             { name: 'preferentialAmount', index: 'preferentialAmount', width: 120, hidden: common.fieldVisible('PreferentialAmount') },
             { name: 'preferentialMonths', index: 'preferentialMonths', width: 100, hidden: common.fieldVisible('PreferentialMonths') },
-            { name: 'entryBusiness', index: 'entryBusiness', width: 100, hidden: common.fieldVisible('EntryBusiness') },
+            { name: 'belongingBusiness', index: 'belongingBusiness', width: 100, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'entryRemarks', index: 'entryRemarks', width: 300, hidden: common.fieldVisible('EntryRemarks') },
             { name: 'isNotInvoiceStr', index: 'isNotInvoiceStr', width: 80, hidden: common.fieldVisible('IsNotInvoiceStr') },
             { name: 'costomerType', index: 'costomerType', width: 100, hidden: common.fieldVisible('CostomerType') },
             { name: 'entryAuditStateRemarks', index: 'entryAuditStateRemarks', width: 300, hidden: common.fieldVisible('EntryAuditStateRemarks') },
             { name: 'industryCustomerAccountId', index: 'industryCustomerAccountId', width: 180, hidden: true },
             { name: 'entryAuditState', index: 'entryAuditState', width: 180, hidden: true },
+            { name: 'entryMoneySum', index: 'entryMoneySum', width: 350, hidden: common.fieldVisible('EntryMoneySum'), hidden: true },
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
+
+            var entryMoneySum = 0;
+            if (dataIDs.length > 0) {
+                entryMoneySum = allRowsInGrid[0].entryMoneySum;
+            }
+            $("#EntryMoneySum").text(entryMoneySum);
+
             for (var i = 0; i < dataIDs.length; i++) {
                 var ids = dataIDs[i];
                 var id = ids.split("|");
