@@ -121,6 +121,8 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
             addRecordedDto.PreferentialAmount = queryIndustryCustomerMessage.PreferentialAmount > 0  ? queryIndustryCustomerMessage.PreferentialAmount : 0;
             addRecordedDto.PreferentialMonths = queryIndustryCustomerMessage.PreferentialMonths > 0 ? queryIndustryCustomerMessage.PreferentialMonths : 0;
             addRecordedDto.EntryRemarks = queryIndustryCustomerMessage.EntryRemarks;
+            addRecordedDto.RealityCollectionPeople = queryIndustryCustomerMessage.RealityCollectionPeople;
+            addRecordedDto.RealityCollectionPeopleId = queryIndustryCustomerMessage.RealityCollectionPeopleId;
             return addRecordedDto;
         }
 
@@ -250,6 +252,8 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 industryCustomerMessageEntity.DataSource = DataSourceType.DingTalk;
                 industryCustomerMessageEntity.IsNotInvoice = apiFilters.IsNotInvoice == "是";
                 industryCustomerMessageEntity.EntryRemarks = apiFilters.EntryRemarks;
+                industryCustomerMessageEntity.RealityCollectionPeople = apiFilters.RealityCollectionPeople;
+                industryCustomerMessageEntity.RealityCollectionPeopleId = apiFilters.RealityCollectionPeopleId;
                 if (queryBasicInformation != null)
                 {
                     industryCustomerMessageEntity.BasicinformationId = queryBasicInformation.Id;
@@ -364,6 +368,8 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 {
                     item.EntryBusiness = apiFilters.EntryBusiness;
                     item.EntryBusinessId = apiFilters.EntryBusinessId;
+                    item.RealityCollectionPeopleId = apiFilters.RealityCollectionPeopleId;
+                    item.RealityCollectionPeople = apiFilters.RealityCollectionPeople;
                     item.EntryType = apiFilters.EntryType;
                     item.FeeType = apiFilters.FeeType;
                     item.EntryMoney = entryMoney;

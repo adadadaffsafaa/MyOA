@@ -182,6 +182,16 @@
         public string EntryBusinessId { get; set; }
 
         /// <summary>
+        /// 实际收款人
+        /// </summary>
+        public string RealityCollectionPeople { get; set; }
+
+        /// <summary>
+        /// 实际收款人Id
+        /// </summary>
+        public string RealityCollectionPeopleId { get; set; }
+
+        /// <summary>
         /// 是否开票
         /// </summary>
         public string IsNotInvoice { get; set; }

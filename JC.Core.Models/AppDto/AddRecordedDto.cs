@@ -44,6 +44,18 @@ namespace JC.Core.Models.AppDto
         public string EntryBusinessId { get; set; }
 
         /// <summary>
+        /// 实际收款人
+        /// </summary>
+        [Display(Name = "实际收款人"), Required]
+        public string RealityCollectionPeople { get; set; }
+
+        /// <summary>
+        /// 实际收款人Id
+        /// </summary>
+        [Display(Name = "实际收款人Id"), Required]
+        public string RealityCollectionPeopleId { get; set; }
+
+        /// <summary>
         /// 费用类型
         /// </summary>
         [Display(Name = "费用类型"), Required]
