@@ -188,6 +188,14 @@
                             <select id="EntryType" name="EntryType" class="form-control" placeholder=""></select>
                             <input id="EntryTypeName" name="EntryTypeName" type="hidden" value="">
                         </div>
+
+                        @Html.HiddenFor(m => m.RealityCollectionPeopleId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.RealityCollectionPeople)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <select id="RealityCollectionPeople" name="RealityCollectionPeople" class="form-control">
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.RealityCollectionPeopleExt)
                     </div>
                 </div>
                 <div class="row">
@@ -225,6 +233,8 @@
                     <input style="width:200px;" id="EntryTypeNameStr" name=@Html.TextBoxFor(m => m.EntryTypeName) />
                     <input style="width:200px;" id="CommissionOneStateValue" name=@Html.TextBoxFor(m => m.CommissionOneState) />
                     <input style="width:200px;" id="CommissionTwoStateValue" name=@Html.TextBoxFor(m => m.CommissionTwoState) />
+                    <input style="width:200px;" id="RealityCollectionPeopleStr" name=@Html.TextBoxFor(m => m.RealityCollectionPeople) />
+                    <input style="width:200px;" id="RealityCollectionPeopleIdStr" name=@Html.TextBoxFor(m => m.RealityCollectionPeopleId) />
                 </div>
 
                 <div style="margin-bottom:165px;"></div>

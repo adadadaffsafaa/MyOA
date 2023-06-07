@@ -150,6 +150,8 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopQualificationEntity.IsNeedRemind = filters.IsNeedRemind == "是";
             oneStopQualificationEntity.RemindDeadline = filters.RemindDeadline;
             oneStopQualificationEntity.Remarks = filters.Remarks;
+            oneStopQualificationEntity.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
+            oneStopQualificationEntity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
             oneStopQualificationEntity.RecordedState = "已入账,未审核";
             oneStopQualificationEntity.DataSource = DataSourceType.PC;
 
@@ -183,6 +185,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopQualificationEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopQualificationEntity.RemindDeadline = filters.RemindDeadline;
                 oneStopQualificationEntity.Remarks = filters.Remarks;
+                oneStopQualificationEntity.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
+                oneStopQualificationEntity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
                 oneStopQualificationEntity.RecordedState = "已入账,未审核";
             }
 
@@ -215,6 +219,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopQualificationDto.Remarks = oneStopQualification.Remarks;
                 oneStopQualificationDto.RecordedState = oneStopQualification.RecordedState;
                 oneStopQualificationDto.OaOperator = oneStopQualification.Creator;
+                oneStopQualificationDto.RealityCollectionPeople = oneStopQualification.RealityCollectionPeople;
+                oneStopQualificationDto.RealityCollectionPeopleId = oneStopQualificationDto.RealityCollectionPeopleId;
             }
             return oneStopQualificationDto;
         }
@@ -257,6 +263,8 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopInSuranceEntity.IsNeedRemind = filters.IsNeedRemind == "是";
             oneStopInSuranceEntity.RemindDeadline = filters.RemindDeadline;
             oneStopInSuranceEntity.Remarks = filters.Remarks;
+            oneStopInSuranceEntity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
+            oneStopInSuranceEntity.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
             oneStopInSuranceEntity.RecordedState = "已入账,未审核";
             oneStopInSuranceEntity.DataSource = DataSourceType.PC;
 
@@ -304,6 +312,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopInSuranceDto.Remarks = OneStopInSurance.Remarks;
                 oneStopInSuranceDto.RecordedState = OneStopInSurance.RecordedState;
                 oneStopInSuranceDto.OaOperator = OneStopInSurance.Creator;
+                oneStopInSuranceDto.RealityCollectionPeople = OneStopInSurance.RealityCollectionPeople;
+                oneStopInSuranceDto.RealityCollectionPeopleId = OneStopInSurance.RealityCollectionPeopleId;
             }
             return oneStopInSuranceDto;
         }
@@ -345,6 +355,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopInSuranceEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopInSuranceEntity.RemindDeadline = filters.RemindDeadline;
                 oneStopInSuranceEntity.Remarks = filters.Remarks;
+                oneStopInSuranceEntity.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
+                oneStopInSuranceEntity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
                 oneStopInSuranceEntity.RecordedState = "已入账,未审核";
 
             }
@@ -382,6 +394,8 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopAnnualDetectionEntity.IsNeedRemind = filters.IsNeedRemind == "是";
             oneStopAnnualDetectionEntity.RemindDeadline = filters.RemindDeadline;
             oneStopAnnualDetectionEntity.Remarks = filters.Remarks;
+            oneStopAnnualDetectionEntity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
+            oneStopAnnualDetectionEntity.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
             oneStopAnnualDetectionEntity.RecordedState = "已入账,未审核";
             oneStopAnnualDetectionEntity.DataSource = DataSourceType.PC;
 
@@ -421,6 +435,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopAnnualDetectionDto.Remarks = oneStopAnnualDetection.Remarks;
                 oneStopAnnualDetectionDto.RecordedState = oneStopAnnualDetection.RecordedState;
                 oneStopAnnualDetectionDto.OaOperator = oneStopAnnualDetection.Creator;
+                oneStopAnnualDetectionDto.RealityCollectionPeople = oneStopAnnualDetection.RealityCollectionPeople;
+                oneStopAnnualDetectionDto.RealityCollectionPeopleId = oneStopAnnualDetection.RealityCollectionPeopleId;
             }
             return oneStopAnnualDetectionDto;
         }
@@ -455,6 +471,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopAnnualDetectionEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopAnnualDetectionEntity.RemindDeadline = filters.RemindDeadline;
                 oneStopAnnualDetectionEntity.Remarks = filters.Remarks;
+                oneStopAnnualDetectionEntity.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
+                oneStopAnnualDetectionEntity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
                 oneStopAnnualDetectionEntity.RecordedState = "已入账,未审核";
 
             }
@@ -489,6 +507,8 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopBusinessLicenseEntity.IsNeedRemind = filters.IsNeedRemind == "是";
             oneStopBusinessLicenseEntity.RemindDeadline = filters.RemindDeadline;
             oneStopBusinessLicenseEntity.Remarks = filters.Remarks;
+            oneStopBusinessLicenseEntity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
+            oneStopBusinessLicenseEntity.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
             oneStopBusinessLicenseEntity.RecordedState = "已入账,未审核";
             oneStopBusinessLicenseEntity.DataSource = DataSourceType.PC;
 
@@ -525,6 +545,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopBusinessLicenseDto.Remarks = oneStopBusinessLicense.Remarks;
                 oneStopBusinessLicenseDto.RecordedState = oneStopBusinessLicense.RecordedState;
                 oneStopBusinessLicenseDto.OaOperator = oneStopBusinessLicense.Creator;
+                oneStopBusinessLicenseDto.RealityCollectionPeople = oneStopBusinessLicense.RealityCollectionPeople;
+                oneStopBusinessLicenseDto.RealityCollectionPeopleId = oneStopBusinessLicense.RealityCollectionPeopleId;
             }
 
             return oneStopBusinessLicenseDto;
@@ -557,6 +579,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopBusinessLicenseEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopBusinessLicenseEntity.RemindDeadline = filters.RemindDeadline;
                 oneStopBusinessLicenseEntity.Remarks = filters.Remarks;
+                oneStopBusinessLicenseEntity.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
+                oneStopBusinessLicenseEntity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
                 oneStopBusinessLicenseEntity.RecordedState = "已入账,未审核";
 
             }
@@ -597,6 +621,8 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopTransferEntity.IsNeedRemind = filters.IsNeedRemind == "是";
             oneStopTransferEntity.RemindDeadline = filters.RemindDeadline;
             oneStopTransferEntity.Remarks = filters.Remarks;
+            oneStopTransferEntity.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
+            oneStopTransferEntity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
             oneStopTransferEntity.RecordedState = "已入账,未审核";
             oneStopTransferEntity.DataSource = DataSourceType.PC;
 
@@ -640,6 +666,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopTransferDto.Remarks = oneStopTransfer.Remarks;
                 oneStopTransferDto.RecordedState = oneStopTransfer.RecordedState;
                 oneStopTransferDto.OaOperator = oneStopTransfer.Creator;
+                oneStopTransferDto.RealityCollectionPeople = oneStopTransfer.RealityCollectionPeople;
+                oneStopTransferDto.RealityCollectionPeopleId = oneStopTransfer.RealityCollectionPeopleId;
             }
 
             return oneStopTransferDto;
@@ -679,6 +707,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopTransferEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopTransferEntity.RemindDeadline = filters.RemindDeadline;
                 oneStopTransferEntity.Remarks = filters.Remarks;
+                oneStopTransferEntity.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
+                oneStopTransferEntity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
                 oneStopTransferEntity.RecordedState = "已入账,未审核";
 
             }
@@ -715,6 +745,8 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopAnnualAuditEntity.IsNeedRemind = filters.IsNeedRemind == "是";
             oneStopAnnualAuditEntity.RemindDeadline = filters.RemindDeadline;
             oneStopAnnualAuditEntity.Remarks = filters.Remarks;
+            oneStopAnnualAuditEntity.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
+            oneStopAnnualAuditEntity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
             oneStopAnnualAuditEntity.RecordedState = "已入账,未审核";
             oneStopAnnualAuditEntity.DataSource = DataSourceType.PC;
 
@@ -753,6 +785,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopAnnualAuditDto.Remarks = oneStopAnnualAudit.Remarks;
                 oneStopAnnualAuditDto.RecordedState = oneStopAnnualAudit.RecordedState;
                 oneStopAnnualAuditDto.OaOperator = oneStopAnnualAudit.Creator;
+                oneStopAnnualAuditDto.RealityCollectionPeople = oneStopAnnualAudit.RealityCollectionPeople;
+                oneStopAnnualAuditDto.RealityCollectionPeopleId = oneStopAnnualAudit.RealityCollectionPeopleId;
             }
 
             return oneStopAnnualAuditDto;
@@ -788,6 +822,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopAnnualAuditEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopAnnualAuditEntity.RemindDeadline = filters.RemindDeadline;
                 oneStopAnnualAuditEntity.Remarks = filters.Remarks;
+                oneStopAnnualAuditEntity.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
+                oneStopAnnualAuditEntity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
                 oneStopAnnualAuditEntity.RecordedState = "已入账,未审核";
             }
 
@@ -834,6 +870,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopInSuranceEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopInSuranceEntity.RemindDeadline = filters.RemindDeadline;
                 oneStopInSuranceEntity.Remarks = filters.Remarks;
+                oneStopInSuranceEntity.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
+                oneStopInSuranceEntity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
                 oneStopInSuranceEntity.RecordedState = "已入账,未审核";
                 oneStopInSuranceEntity.DataSource = DataSourceType.PC;
                 oneStopInSuranceEntity.BatchRecordedId = batchRecordedId;
@@ -904,6 +942,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopAnnualAuditEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopAnnualAuditEntity.RemindDeadline = filters.RemindDeadline;
                 oneStopAnnualAuditEntity.Remarks = filters.Remarks;
+                oneStopAnnualAuditEntity.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
+                oneStopAnnualAuditEntity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
                 oneStopAnnualAuditEntity.RecordedState = "已入账,未审核";
                 oneStopAnnualAuditEntity.DataSource = DataSourceType.PC;
                 oneStopAnnualAuditEntity.BatchRecordedId = batchRecordedId;
@@ -1128,6 +1168,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 Money = x.AnnualAuditFees,
                 EntryAuditStateRemarks =x.EntryAuditStateRemarks,
                 EntryPerson = x.Creator,
+                RealityCollectionPeople = x.RealityCollectionPeople,
+                RealityCollectionPeopleId = x.RealityCollectionPeopleId
             }).ToList();
 
             var oneStopAnnualDetectionList = queryOneStopAnnualDetectionList.Select(x => new OneStopDto
@@ -1147,6 +1189,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 Money = x.DetectionFees,
                 EntryAuditStateRemarks =x.EntryAuditStateRemarks,
                 EntryPerson = x.Creator,
+                RealityCollectionPeople = x.RealityCollectionPeople,
+                RealityCollectionPeopleId = x.RealityCollectionPeopleId
             }).ToList();
 
             var oneStopBusinessLicenseList = queryOneStopBusinessLicenseList.Select(x => new OneStopDto
@@ -1166,6 +1210,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 Money = x.BusinessLicenseFees,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 EntryPerson = x.Creator,
+                RealityCollectionPeople = x.RealityCollectionPeople,
+                RealityCollectionPeopleId = x.RealityCollectionPeopleId
             }).ToList();
 
             var oneStopInSuranceList = queryOneStopInSuranceList.Select(x => new OneStopDto
@@ -1185,6 +1231,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 Money = x.InSuranceFees,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 EntryPerson = x.Creator,
+                RealityCollectionPeople = x.RealityCollectionPeople,
+                RealityCollectionPeopleId = x.RealityCollectionPeopleId
             }).ToList();
 
             var oneStopQualificationList = queryOneStopQualificationList.Select(x => new OneStopDto
@@ -1204,6 +1252,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 Money = x.Amount,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 EntryPerson = x.Creator,
+                RealityCollectionPeople = x.RealityCollectionPeople,
+                RealityCollectionPeopleId = x.RealityCollectionPeopleId
             }).ToList();
 
             var oneStopTransferList = queryOneStopTransferList.Select(x => new OneStopDto
@@ -1223,6 +1273,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 Money = x.TransferFees,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 EntryPerson = x.Creator,
+                RealityCollectionPeople = x.RealityCollectionPeople,
+                RealityCollectionPeopleId = x.RealityCollectionPeopleId
             }).ToList();
 
             //将一站式服务的表合并起来

@@ -1,7 +1,7 @@
 ﻿@model JC.Core.Models.OneStop.OneStopBusinessLicenseDto
 
 @{
-    ViewBag.Title = "一站式服务工商营业执照入账";
+    ViewBag.Title = "一站式服务工商营业执照入账编辑";
     Layout = "~/Views/Shared/_Layout_Content.cshtml";
 }
 
@@ -91,12 +91,24 @@
                         <div class="col-sm-4">
                             <input id="PurchaseDate" name="PurchaseDate" class="form-control" value="@Model.PurchaseDateStr" />
                         </div>
+                    </div>
+                </div>
 
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryType)<span class="red">*</span>:</label>
                         <div class="col-sm-4 input-group">
                             <select id="EntryType" name="EntryType" class="form-control" placeholder=""></select>
                             <input id="EntryTypeName" name="EntryTypeName" type="hidden" value="">
                         </div>
+
+                        @Html.HiddenFor(m => m.RealityCollectionPeopleId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.RealityCollectionPeople)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <select id="RealityCollectionPeople" name="RealityCollectionPeople" class="form-control">
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.RealityCollectionPeopleExt)
                     </div>
                 </div>
 
@@ -131,6 +143,8 @@
 
                 <div style="display: none;">
                     <input style="width:200px;" id="IsNeedRemindStr" name=@Html.TextBoxFor(m => m.IsNeedRemindStr) />
+                    <input style="width:200px;" id="RealityCollectionPeopleStr" name=@Html.TextBoxFor(m => m.RealityCollectionPeople) />
+                    <input style="width:200px;" id="RealityCollectionPeopleIdStr" name=@Html.TextBoxFor(m => m.RealityCollectionPeopleId) />
                     <input style="width:200px;" id="EntryTypeNameStr" name=@Html.TextBoxFor(m => m.EntryTypeName) />
                 </div>
 

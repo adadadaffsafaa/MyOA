@@ -116,5 +116,17 @@ namespace JC.Core.Data.Entity.OneStop
         /// </summary>
         [Description("备注")]
         public string Remarks { get; set; }
+
+        /// <summary>
+        /// 实际收款人
+        /// </summary>
+        [Description("实际收款人")]
+        public string RealityCollectionPeople { get; set; }
+
+        /// <summary>
+        /// 实际收款人id
+        /// </summary>
+        [Description("实际收款人id")]
+        public string RealityCollectionPeopleId { get; set; }
     }
 }

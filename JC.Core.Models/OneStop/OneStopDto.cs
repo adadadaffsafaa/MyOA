@@ -110,5 +110,23 @@ namespace JC.Core.Models.OneStop
         /// </summary>
         [Display(Name = "总金额")]
         public decimal TotalMoney { get; set; }
+
+        /// <summary>
+        /// 实际收款人
+        /// </summary>
+        [Display(Name = "实际收款人")]
+        public String RealityCollectionPeople { get; set; }
+
+        /// <summary>
+        /// 实际收款人扩展
+        /// </summary>
+        [Display(Name = "实际收款人扩展")]
+        public String RealityCollectionPeopleExt { get; set; }
+
+        /// <summary>
+        /// 实际收款人Id
+        /// </summary>
+        [Display(Name = "实际收款人Id")]
+        public String RealityCollectionPeopleId { get; set; }
     }
 }

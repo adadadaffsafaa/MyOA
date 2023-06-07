@@ -15,7 +15,7 @@ $('#BelongsPersonId').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
-        url: '/TypeGroup/GetTypes_UserExt',
+        url: '/TypeGroup/GetTypes_User',
         dataType: 'json'
     }
 });
@@ -24,7 +24,7 @@ $('#EntryPersonId').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
-        url: '/TypeGroup/GetTypes_UserExt',
+        url: '/TypeGroup/GetTypes_User',
         dataType: 'json'
     }
 });
@@ -281,7 +281,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/OneStop/GetListWithPager',
-        colNames: ['操作', '入账状态', "总金额", '服务类型', '车牌号/姓名', '金额', '入账金额', '所属人', '入账方式', '入账人', '购买时间', '到期时间', '入账审核状态备注'],
+        colNames: ['操作', '入账状态', "总金额", '服务类型', '车牌号/姓名', '金额', '入账金额', '所属人', '入账方式', '入账人', '实际收款人', '购买时间', '到期时间', '入账审核状态备注'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 180, frozen: false, sortable: false },
             { name: 'recordedState', index: 'recordedState', width: 140, hidden: common.fieldVisible('RecordedState') },
@@ -293,6 +293,7 @@ $(document).ready(function () {
             { name: 'belongsPerson', index: 'belongsPerson', width: 100, hidden: common.fieldVisible('BelongsPerson') },
             { name: 'entryType', index: 'entryType', width: 120, hidden: common.fieldVisible('EntryType') },
             { name: 'entryPerson', index: 'entryPerson', width: 120, hidden: common.fieldVisible('EntryPerson') },
+            { name: 'realityCollectionPeople', index: 'realityCollectionPeople', width: 100, hidden: common.fieldVisible('RealityCollectionPeople') },
             {
                 name: 'purchaseDate',
                 index: 'purchaseDate',

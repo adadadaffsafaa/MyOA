@@ -126,6 +126,27 @@ $("#TerminalID").bsSuggest({
 
 });
 
+$('#RealityCollectionPeople').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
+    }
+});
+
+$("#RealityCollectionPeople").on("change", function (e) {
+    var realityCollectionPeopleId = $(this).val();
+    if (!common.isEmpty(realityCollectionPeopleId)) {
+        $("#RealityCollectionPeopleId").val(realityCollectionPeopleId);
+        $("#RealityCollectionPeopleExt").val($("#RealityCollectionPeople").select2("data")[0].text);
+    }
+    else {
+        $("#RealityCollectionPeopleId").val("");
+        $("#RealityCollectionPeopleExt").val("");
+    }
+});
+
 $("#IsNeedRemind").click(function (e) {
     var isNeedRemind = "";
     isNeedRemind = $('#IsNeedRemind').val();
@@ -207,6 +228,12 @@ $("#btnAddSave").click(function (e) {
     var entryTypeName = $("#EntryTypeName").val();
     if (common.isEmpty(entryTypeName)) {
         layer.msg("入账方式不能为空");
+        return false;
+    }
+
+    var realityCollectionPeopleExt = $("#RealityCollectionPeopleExt").val();
+    if (common.isEmpty(realityCollectionPeopleExt)) {
+        layer.msg("实际收款人不能为空");
         return false;
     }
 

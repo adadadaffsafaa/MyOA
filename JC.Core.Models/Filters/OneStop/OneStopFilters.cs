@@ -284,5 +284,15 @@ namespace JC.Core.Models.Filters.OneStop
         /// 年审费
         /// </summary>
         public decimal AnnualAuditFees { get; set; }
+
+        /// <summary>
+        /// 实际收款人id
+        /// </summary>
+        public string RealityCollectionPeopleId { get; set; }
+
+        /// <summary>
+        /// 实际收款人扩展
+        /// </summary>
+        public string RealityCollectionPeopleExt { get; set; }
     }
 }
