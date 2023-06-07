@@ -132,6 +132,12 @@ namespace JC.Core.Models.Customer
         public string CostomerType { get; set; }
 
         /// <summary>
+        /// 车辆类型
+        /// </summary>
+        [Display(Name = "车辆类型")]
+        public string CarType { get; set; }
+
+        /// <summary>
         /// 第一签约人
         /// </summary>
         [Display(Name = "第一签约人")]
