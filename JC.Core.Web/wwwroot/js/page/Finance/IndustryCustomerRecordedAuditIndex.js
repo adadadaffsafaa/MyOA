@@ -51,24 +51,6 @@ $("#CostomerUnit").on("change", function (e) {
     }
 });
 
-$('#PersonalCostomerUnit').select2({
-    placeholder: "",
-    allowClear: true,
-    ajax: {
-        url: '/TypeGroup/GetTypes_PersonalCustomer',
-        dataType: 'json'
-    }
-});
-
-$("#PersonalCostomerUnit").on("change", function (e) {
-    var personalCustomerUnit = $(this).val();
-    if (personalCustomerUnit != "" && personalCustomerUnit != null) {
-        $("#PersonalCostomerUnitName").val($("#PersonalCostomerUnit").select2("data")[0].text);
-    } else {
-        $("#PersonalCostomerUnitName").val("");
-    }
-});
-
 $('#CostomerType').select2({
     placeholder: "",
     allowClear: true,
@@ -107,7 +89,16 @@ $("#EntryType").on("change", function (e) {
     }
 });
 
-$('#EntryBusinessId').select2({
+$('#BelongingBusinessId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_UserExt',
+        dataType: 'json'
+    }
+});
+
+$('#RealityCollectionPeopleId').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
@@ -154,7 +145,8 @@ function filterJson() {
         FeeType: $("#FeeType").val(),
         DetailAuditState: $("#DetailAuditState").val(),
         EntryType: $("#EntryTypeName").val(),
-        EntryBusinessId: $("#EntryBusinessId").val(),
+        BelongingBusinessId: $("#BelongingBusinessId").val(),
+        RealityCollectionPeopleId: $("#RealityCollectionPeopleId").val(),
         StartEntryTime: $("#StartEntryTime").val(),
         EndEntryTime: $("#EndEntryTime").val(),
         IsNotInvoice: $("#IsNotInvoice").val()

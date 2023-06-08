@@ -58,6 +58,11 @@ namespace JC.Core.Models.Filters.Customer
         public string EntryBusinessId { get; set; }
 
         /// <summary>
+        /// 所属业务员id
+        /// </summary>
+        public string BelongingBusinessId { get; set; }
+
+        /// <summary>
         /// 实际收款人
         /// </summary>
         public string RealityCollectionPeople { get; set; }

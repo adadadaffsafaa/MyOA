@@ -70,15 +70,14 @@
                             行业客户全称
                         </td>
                         <td>
-                            <select id="CostomerUnit" style="width:230px" name="CustomerUnit" class="form-control"></select>
+                            <select id="CostomerUnit" style="width: 200px" name="CustomerUnit" class="form-control"></select>
                             <input id="CostomerUnitName" name="CostomerUnitName" type="hidden" value="">
                         </td>
                         <td align="right">
                             个人客户全称
                         </td>
                         <td>
-                            <select id="PersonalCostomerUnit" style="width:230px" name="PersonalCustomerUnit" class="form-control"></select>
-                            <input id="PersonalCostomerUnitName" name="PersonalCostomerUnitName" type="hidden" value="">
+                            <input style="width: 200px;" id="PersonalCostomerUnitName" name="PersonalCostomerUnitName" type="text" class="input form-control" placeholder="" />
                         </td>
                         <td align="right">客户类型</td>
                         <td>
@@ -105,7 +104,7 @@
                             审核状态
                         </td>
                         <td>
-                            <select id="DetailAuditState" style="width:230px" name="DetailAuditState" class="form-control">
+                            <select id="DetailAuditState" style="width: 200px" name="DetailAuditState" class="form-control">
                                 <option value="全部">全部</option>
                                 <option value="已审核">已审核</option>
                                 <option value="未审核">未审核</option>
@@ -117,36 +116,42 @@
                             入账方式
                         </td>
                         <td>
-                            <select id="EntryType" style="width: 230px" name="EntryType" class="form-control" placeholder=""></select>
+                            <select id="EntryType" style="width: 200px" name="EntryType" class="form-control" placeholder=""></select>
                             <input id="EntryTypeName" name="EntryTypeName" type="hidden" value="">
                         </td>
                         <td align="right">
-                            入账业务员
+                            所属业务员
                         </td>
                         <td>
-                            <select id="EntryBusinessId" style="width: 180px" name="EntryBusinessId" class="form-control" placeholder=""></select>
+                            <select id="BelongingBusinessId" style="width: 180px" name="BelongingBusinessId" class="form-control" placeholder=""></select>
                         </td>
-                        <td align="right">是否开票</td>
+                        <td align="right">
+                            实际收款人
+                        </td>
                         <td>
-                            <select id="IsNotInvoice" style="width:180px" name="IsNotInvoice" class="form-control">
-                              <option value="全部">全部</option>
-                              <option value="是">是</option>
-                              <option value="否">否</option>
-                            </select>
+                            <select id="RealityCollectionPeopleId" style="width: 180px" name="RealityCollectionPeopleId" class="form-control" placeholder=""></select>
                         </td>
                     </tr>
                     <tr>
+                        <td align="right">是否开票</td>
+                        <td>
+                            <select id="IsNotInvoice" style="width:200px" name="IsNotInvoice" class="form-control">
+                                <option value="全部">全部</option>
+                                <option value="是">是</option>
+                                <option value="否">否</option>
+                            </select>
+                        </td>
                         <td align="right">
                             入账时间
                         </td>
                         <td>
-                            <input id="StartEntryTime" type="text" style="width: 230px" class="input form-control" />
+                            <input id="StartEntryTime" type="text" style="width: 200px" class="input form-control" />
                         </td>
                         <td style="text-align:center">
                             至
                         </td>
                         <td>
-                            <input id="EndEntryTime" type="text" style="width: 230px" class="input form-control" />
+                            <input id="EndEntryTime" type="text" style="width: 180px " class="input form-control" />
                         </td>
                         <td>
                             <button id="onEndEntryMonth" class="btn btn btn-info" type="button"> 上月 </button>
@@ -154,6 +159,7 @@
                         <td>
                             <button id="rootEndEntryMonth" class="btn btn btn-info" type="button"> 本月</button>
                         </td>
+
                         <td>
                             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
                         </td>

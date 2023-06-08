@@ -856,9 +856,14 @@ namespace JC.Core.Services.AppServices.Finance
                 query = query.Where(x => x.EntryType == filters.EntryType);
             }
 
-            if (filters.EntryBusinessId.IsNotBlank())
+            if (filters.BelongingBusinessId.IsNotBlank())
             {
-                query = query.Where(x => x.EntryBusinessId == filters.EntryBusinessId);
+                query = query.Where(x => x.EntryBusinessId == filters.BelongingBusinessId);
+            }
+
+            if (filters.RealityCollectionPeopleId.IsNotBlank())
+            {
+                query = query.Where(x => x.RealityCollectionPeopleId == filters.RealityCollectionPeopleId);
             }
 
             if (filters.StartEntryTime != null)
@@ -923,9 +928,14 @@ namespace JC.Core.Services.AppServices.Finance
                 query = query.Where(x => x.EntryType == filters.EntryType).ToList();
             }
 
-            if (filters.EntryBusinessId.IsNotBlank())
+            if (filters.BelongingBusinessId.IsNotBlank())
             {
-                query = query.Where(x => x.EntryBusinessId == filters.EntryBusinessId).ToList();
+                query = query.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId).ToList();
+            }
+
+            if (filters.RealityCollectionPeopleId.IsNotBlank())
+            {
+                query = query.Where(x => x.RealityCollectionPeopleId == filters.RealityCollectionPeopleId).ToList();
             }
 
             if (filters.StartEntryTime != null)
@@ -998,6 +1008,7 @@ namespace JC.Core.Services.AppServices.Finance
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 RealityCollectionPeople = x.RealityCollectionPeople,
+                RealityCollectionPeopleId = x.RealityCollectionPeopleId,
                 IndustryCustomerAccountId = x.BatchRecordedId ?? x.Id, //这里使用id作为批量id是为了单条入账的数据不合并
             }).ToList();
 
@@ -1031,6 +1042,7 @@ namespace JC.Core.Services.AppServices.Finance
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 RealityCollectionPeople = x.RealityCollectionPeople,
+                RealityCollectionPeopleId = x.RealityCollectionPeopleId,
                 IndustryCustomerAccountId = x.Id,  //这里使用id作为批量id是为了单条入账的数据不合并
             }).ToList();
 
@@ -1064,6 +1076,7 @@ namespace JC.Core.Services.AppServices.Finance
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 RealityCollectionPeople = x.RealityCollectionPeople,
+                RealityCollectionPeopleId = x.RealityCollectionPeopleId,
                 IndustryCustomerAccountId = x.Id,  //这里使用id作为批量id是为了单条入账的数据不合并
             }).ToList();
 
@@ -1097,6 +1110,7 @@ namespace JC.Core.Services.AppServices.Finance
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 RealityCollectionPeople = x.RealityCollectionPeople,
+                RealityCollectionPeopleId = x.RealityCollectionPeopleId,
                 IndustryCustomerAccountId = x.BatchRecordedId ?? x.Id  //这里使用id作为批量id是为了单条入账的数据不合并
             }).ToList();
 
@@ -1130,6 +1144,7 @@ namespace JC.Core.Services.AppServices.Finance
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 RealityCollectionPeople = x.RealityCollectionPeople,
+                RealityCollectionPeopleId = x.RealityCollectionPeopleId,
                 IndustryCustomerAccountId = x.Id,  //这里使用id作为批量id是为了单条入账的数据不合并
             }).ToList();
 
@@ -1163,6 +1178,7 @@ namespace JC.Core.Services.AppServices.Finance
                 DetailAuditState = "",
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 RealityCollectionPeople = x.RealityCollectionPeople,
+                RealityCollectionPeopleId = x.RealityCollectionPeopleId,
                 IndustryCustomerAccountId = x.Id,  //这里使用id作为批量id是为了单条入账的数据不合并
             }).ToList();
 
