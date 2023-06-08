@@ -145,7 +145,7 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopQualificationEntity.Name = filters.Name;
             oneStopQualificationEntity.Amount = filters.Amount;
             oneStopQualificationEntity.BusinessTypes = filters.BusinessTypes;
-            oneStopQualificationEntity.PurchaseDate = filters.PurchaseDate;
+            oneStopQualificationEntity.PurchaseDate = filters.PurchaseDate.Value;
             oneStopQualificationEntity.EntryType = filters.EntryTypeName;
             oneStopQualificationEntity.IsNeedRemind = filters.IsNeedRemind == "是";
             oneStopQualificationEntity.RemindDeadline = filters.RemindDeadline;
@@ -180,7 +180,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopQualificationEntity.Name = filters.Name;
                 oneStopQualificationEntity.Amount = filters.Amount;
                 oneStopQualificationEntity.BusinessTypes = filters.BusinessTypes;
-                oneStopQualificationEntity.PurchaseDate = filters.PurchaseDate;
+                oneStopQualificationEntity.PurchaseDate = filters.PurchaseDate.Value;
                 oneStopQualificationEntity.EntryType = filters.EntryTypeName;
                 oneStopQualificationEntity.IsNeedRemind = filters.IsNeedRemind == "是";
                 oneStopQualificationEntity.RemindDeadline = filters.RemindDeadline;
@@ -247,8 +247,8 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopInSuranceEntity.InSuranceCompanyName = filters.InSuranceCompanyName;
             oneStopInSuranceEntity.CarNum = filters.CarNum;
             oneStopInSuranceEntity.TerminalID = filters.TerminalID;
-            oneStopInSuranceEntity.PurchaseDate = filters.PurchaseDate;
-            oneStopInSuranceEntity.InSuranceExpireDate = filters.InSuranceExpireDate;
+            oneStopInSuranceEntity.PurchaseDate = filters.PurchaseDate.Value;
+            oneStopInSuranceEntity.InSuranceExpireDate = filters.InSuranceExpireDate.Value;
             oneStopInSuranceEntity.InSuranceTypes = filters.InSuranceTypes;
             oneStopInSuranceEntity.InSuranceFees = filters.InSuranceFees;
             oneStopInSuranceEntity.CommissionOneState = filters.CommissionOneState;
@@ -340,8 +340,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopInSuranceEntity.InSuranceCompanyName = filters.InSuranceCompanyName;
                 oneStopInSuranceEntity.CarNum = filters.CarNum;
                 oneStopInSuranceEntity.TerminalID = filters.TerminalID;
-                oneStopInSuranceEntity.PurchaseDate = filters.PurchaseDate;
-                oneStopInSuranceEntity.InSuranceExpireDate = filters.InSuranceExpireDate;
+                oneStopInSuranceEntity.PurchaseDate = filters.PurchaseDate.Value;
+                oneStopInSuranceEntity.InSuranceExpireDate = filters.InSuranceExpireDate.Value;
                 oneStopInSuranceEntity.InSuranceFees = filters.InSuranceFees;
                 oneStopInSuranceEntity.CommissionOneState = filters.CommissionOneState;
                 oneStopInSuranceEntity.CommissionOne = filters.CommissionOne;
@@ -384,7 +384,7 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopAnnualDetectionEntity.BelongsPersonId = filters.BelongsPersonId;
             oneStopAnnualDetectionEntity.CarNum = filters.CarNum;
             oneStopAnnualDetectionEntity.TerminalID = filters.TerminalID;
-            oneStopAnnualDetectionEntity.PurchaseDate = filters.PurchaseDate;
+            oneStopAnnualDetectionEntity.PurchaseDate = filters.PurchaseDate.Value;
             oneStopAnnualDetectionEntity.AnnualDetectionDate = filters.AnnualDetectionDate;
             oneStopAnnualDetectionEntity.ContactPerson = filters.ContactPerson;
             oneStopAnnualDetectionEntity.ContactNumber = filters.ContactNumber;
@@ -461,7 +461,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopAnnualDetectionEntity.OneStopCarType = filters.OneStopCarType;
                 oneStopAnnualDetectionEntity.CarNum = filters.CarNum;
                 oneStopAnnualDetectionEntity.TerminalID = filters.TerminalID;
-                oneStopAnnualDetectionEntity.PurchaseDate = filters.PurchaseDate;
+                oneStopAnnualDetectionEntity.PurchaseDate = filters.PurchaseDate.Value;
                 oneStopAnnualDetectionEntity.AnnualDetectionDate = filters.AnnualDetectionDate;
                 oneStopAnnualDetectionEntity.ContactPerson = filters.ContactPerson;
                 oneStopAnnualDetectionEntity.ContactNumber = filters.ContactNumber;
@@ -500,7 +500,7 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopBusinessLicenseEntity.BelongsPersonId = filters.BelongsPersonId;
             oneStopBusinessLicenseEntity.CarNum = filters.CarNum;
             oneStopBusinessLicenseEntity.TerminalID = filters.TerminalID;
-            oneStopBusinessLicenseEntity.PurchaseDate = filters.PurchaseDate;
+            oneStopBusinessLicenseEntity.PurchaseDate = filters.PurchaseDate.Value;
             oneStopBusinessLicenseEntity.Area = filters.Area;
             oneStopBusinessLicenseEntity.BusinessLicenseFees = filters.BusinessLicenseFees;
             oneStopBusinessLicenseEntity.EntryType = filters.EntryTypeName;
@@ -572,7 +572,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopBusinessLicenseEntity.CompanyName = filters.CompanyName;
                 oneStopBusinessLicenseEntity.CarNum = filters.CarNum;
                 oneStopBusinessLicenseEntity.TerminalID = filters.TerminalID;
-                oneStopBusinessLicenseEntity.PurchaseDate = filters.PurchaseDate;
+                oneStopBusinessLicenseEntity.PurchaseDate = filters.PurchaseDate.Value;
                 oneStopBusinessLicenseEntity.Area = filters.Area;
                 oneStopBusinessLicenseEntity.BusinessLicenseFees = filters.BusinessLicenseFees;
                 oneStopBusinessLicenseEntity.EntryType = filters.EntryTypeName;
@@ -612,8 +612,8 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopTransferEntity.TransferTypes = filters.TransferTypes;
             oneStopTransferEntity.IngoingArea = filters.IngoingArea;
             oneStopTransferEntity.MoveOutArea = filters.MoveOutArea;
-            oneStopTransferEntity.PurchaseDate = filters.PurchaseDate;
-            oneStopTransferEntity.AnnualAuditDate = filters.AnnualAuditDate;
+            oneStopTransferEntity.PurchaseDate = filters.PurchaseDate.Value;
+            oneStopTransferEntity.AnnualAuditDate = filters.AnnualAuditDate.Value;
             oneStopTransferEntity.ContactPerson = filters.ContactPerson;
             oneStopTransferEntity.ContactNumber = filters.ContactNumber;
             oneStopTransferEntity.TransferFees = filters.TransferFees;
@@ -698,8 +698,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopTransferEntity.TransferTypes = filters.TransferTypes;
                 oneStopTransferEntity.IngoingArea = filters.IngoingArea;
                 oneStopTransferEntity.MoveOutArea = filters.MoveOutArea;
-                oneStopTransferEntity.PurchaseDate = filters.PurchaseDate;
-                oneStopTransferEntity.AnnualAuditDate = filters.AnnualAuditDate;
+                oneStopTransferEntity.PurchaseDate = filters.PurchaseDate.Value;
+                oneStopTransferEntity.AnnualAuditDate = filters.AnnualAuditDate.Value;
                 oneStopTransferEntity.ContactPerson = filters.ContactPerson;
                 oneStopTransferEntity.ContactNumber = filters.ContactNumber;
                 oneStopTransferEntity.TransferFees = filters.TransferFees;
@@ -737,8 +737,8 @@ namespace JC.Core.Services.AppServices.OneStop
             oneStopAnnualAuditEntity.TerminalID = filters.TerminalID;
             oneStopAnnualAuditEntity.BusinessTypes = filters.BusinessTypes;
             oneStopAnnualAuditEntity.AnnualAuditFees = filters.AnnualAuditFees;
-            oneStopAnnualAuditEntity.PurchaseDate = filters.PurchaseDate;
-            oneStopAnnualAuditEntity.AnnualAuditDate = filters.AnnualAuditDate;
+            oneStopAnnualAuditEntity.PurchaseDate = filters.PurchaseDate.Value;
+            oneStopAnnualAuditEntity.AnnualAuditDate = filters.AnnualAuditDate.Value;
             oneStopAnnualAuditEntity.ContactPerson = filters.ContactPerson;
             oneStopAnnualAuditEntity.ContactNumber = filters.ContactNumber;
             oneStopAnnualAuditEntity.EntryType = filters.EntryTypeName;
@@ -814,8 +814,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopAnnualAuditEntity.TerminalID = filters.TerminalID;
                 oneStopAnnualAuditEntity.BusinessTypes = filters.BusinessTypes;
                 oneStopAnnualAuditEntity.AnnualAuditFees = filters.AnnualAuditFees;
-                oneStopAnnualAuditEntity.PurchaseDate = filters.PurchaseDate;
-                oneStopAnnualAuditEntity.AnnualAuditDate = filters.AnnualAuditDate;
+                oneStopAnnualAuditEntity.PurchaseDate = filters.PurchaseDate.Value;
+                oneStopAnnualAuditEntity.AnnualAuditDate = filters.AnnualAuditDate.Value;
                 oneStopAnnualAuditEntity.ContactPerson = filters.ContactPerson;
                 oneStopAnnualAuditEntity.ContactNumber = filters.ContactNumber;
                 oneStopAnnualAuditEntity.EntryType = filters.EntryTypeName;
@@ -857,8 +857,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopInSuranceEntity.BelongsPersonId = filters.BelongsPersonId;
                 oneStopInSuranceEntity.CustomerUnit = filters.CustomerUnit;
                 oneStopInSuranceEntity.InSuranceCompanyName = filters.InSuranceCompanyName;
-                oneStopInSuranceEntity.PurchaseDate = filters.PurchaseDate;
-                oneStopInSuranceEntity.InSuranceExpireDate = filters.InSuranceExpireDate;
+                oneStopInSuranceEntity.PurchaseDate = filters.PurchaseDate.Value;
+                oneStopInSuranceEntity.InSuranceExpireDate = filters.InSuranceExpireDate.Value;
                 oneStopInSuranceEntity.InSuranceTypes = filters.InSuranceTypes;
                 oneStopInSuranceEntity.CommissionOneState = filters.CommissionOneState;
                 oneStopInSuranceEntity.CommissionOneRatio = filters.CommissionOneRatio;
@@ -934,8 +934,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 oneStopAnnualAuditEntity.CarNum = item;
                 oneStopAnnualAuditEntity.BusinessTypes = filters.BusinessTypes;
                 oneStopAnnualAuditEntity.AnnualAuditFees = annualAuditFees;
-                oneStopAnnualAuditEntity.PurchaseDate = filters.PurchaseDate;
-                oneStopAnnualAuditEntity.AnnualAuditDate = filters.AnnualAuditDate;
+                oneStopAnnualAuditEntity.PurchaseDate = filters.PurchaseDate.Value;
+                oneStopAnnualAuditEntity.AnnualAuditDate = filters.AnnualAuditDate.Value;
                 oneStopAnnualAuditEntity.ContactPerson = filters.ContactPerson;
                 oneStopAnnualAuditEntity.ContactNumber = filters.ContactNumber;
                 oneStopAnnualAuditEntity.EntryType = filters.EntryTypeName;
@@ -1483,6 +1483,191 @@ namespace JC.Core.Services.AppServices.OneStop
                 }
             }
 
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 查询批量重新入账选择数据是否相同
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <param name="serviceTypes"></param>
+        /// <returns></returns>
+        public async Task<bool> GetSelectIsTypeEqualAsync(string[] ids, string serviceTypes)
+        {
+            var isBool = true;
+            if(serviceTypes == "年审")
+            {
+                var query = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+                isBool = query.Count == ids.Length;
+            }
+            else if (serviceTypes == "年检")
+            {
+                var query = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+                isBool = query.Count == ids.Length;
+            }
+            else if (serviceTypes == "保险")
+            {
+                var query = await _context.OneStopInSurance.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+                isBool = query.Count == ids.Length;
+            }
+            else if (serviceTypes == "从业资格证")
+            {
+                var query = await _context.OneStopQualification.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+                isBool = query.Count == ids.Length;
+            }
+            else if (serviceTypes == "过户")
+            {
+                var query = await _context.OneStopTransfer.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+                isBool = query.Count == ids.Length;
+            }
+            else if (serviceTypes == "工商营业执照")
+            {
+                var query = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+                isBool = query.Count == ids.Length;
+            }
+
+            return isBool;
+        }
+
+        /// <summary>
+        /// 保险批量重新入账页面
+        /// </summary>
+        /// <param name="ids">数组id字符串</param>
+        /// <returns></returns>
+        public async Task<OneStopInSuranceDto> OneStopInSuranceEntryBatchEditAsync(string ids)
+        {
+            var idArray = ids.Split(",");
+            var query = await _context.OneStopInSurance.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+            OneStopInSuranceDto oneStopInSuranceDto = new();
+            oneStopInSuranceDto.Ids = idArray;
+            oneStopInSuranceDto.CarNum = query.Select(x=>x.CarNum).ToArray().Join(",");
+
+            return oneStopInSuranceDto;
+        }
+
+        /// <summary>
+        /// 保险批量重新入账操作
+        /// </summary>
+        /// <param name="filters">前端修改参数</param>
+        /// <returns></returns>
+        public async Task<bool> OneStopInSuranceEntryBatchEditOperate(OneStopFilters filters)
+        {
+            var idArray = filters.Ids.Split(",");
+            var query = await _context.OneStopInSurance.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+            foreach (var item in query)
+            {
+                if (filters.BelongsPersonExt.IsNotBlank())
+                {
+                    item.BelongsPerson = filters.BelongsPersonExt;
+                    item.BelongsPersonId = filters.BelongsPersonId;
+                }
+                if (filters.CustomerUnit.IsNotBlank())
+                {
+                    item.CustomerUnit = filters.CustomerUnit;
+                }
+                if (filters.InSuranceCompanyName.IsNotBlank())
+                {
+                    item.InSuranceCompanyName = filters.InSuranceCompanyName;
+                }
+                if (filters.PurchaseDate != null)
+                {
+                    item.PurchaseDate = filters.PurchaseDate.Value;
+                }
+                if (filters.InSuranceExpireDate != null)
+                {
+                    item.InSuranceExpireDate = filters.InSuranceExpireDate.Value;
+                }
+                if (filters.ContactPerson.IsNotBlank())
+                {
+                    item.ContactPerson = filters.ContactPerson;
+                }
+                if (filters.ContactNumber.IsNotBlank())
+                {
+                    item.ContactNumber = filters.ContactNumber;
+                }
+                if (filters.EntryTypeName.IsNotBlank())
+                {
+                    item.EntryType = filters.EntryTypeName;
+                }
+                if (filters.RealityCollectionPeopleExt.IsNotBlank())
+                {
+                    item.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
+                    item.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
+                }
+                if (filters.Remarks.IsNotBlank())
+                {
+                    item.Remarks = item.Remarks.IsNotBlank() ? item.Remarks + "," + filters.Remarks : filters.Remarks;
+                }
+            }
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        ///<summary>
+        /// 年审批量重新入账页面
+        /// </summary>
+        /// <param name="ids">数组id字符串</param>
+        /// <returns></returns>
+        public async Task<OneStopAnnualAuditDto> OneStopAnnualAuditEntryBatchEditAsync(string ids)
+        {
+            var idArray = ids.Split(",");
+            var query = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+            OneStopAnnualAuditDto oneStopAnnualAuditDto = new();
+            oneStopAnnualAuditDto.Ids = idArray;
+            oneStopAnnualAuditDto.CarNum = query.Select(x => x.CarNum).ToArray().Join(",");
+
+            return oneStopAnnualAuditDto;
+        }
+
+        /// <summary>
+        /// 年审批量重新入账操作
+        /// </summary>
+        /// <param name="filters">前端修改参数</param>
+        /// <returns></returns>
+        public async Task<bool> OneStopAnnualAuditEntryBatchEditOperate(OneStopFilters filters)
+        {
+            var idArray = filters.Ids.Split(",");
+            var query = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+            foreach (var item in query)
+            {
+                if (filters.BelongsPersonExt.IsNotBlank())
+                {
+                    item.BelongsPerson = filters.BelongsPersonExt;
+                    item.BelongsPersonId = filters.BelongsPersonId;
+                }
+                if (filters.OneStopCarType.IsNotBlank())
+                {
+                    item.OneStopCarType = filters.OneStopCarType;
+                }
+                if (filters.ContactPerson.IsNotBlank())
+                {
+                    item.ContactPerson = filters.ContactPerson;
+                }
+                if (filters.ContactNumber.IsNotBlank())
+                {
+                    item.ContactNumber = filters.ContactNumber;
+                }
+                if (filters.AnnualAuditDate != null)
+                {
+                    item.AnnualAuditDate = filters.AnnualAuditDate.Value;
+                }
+                if (filters.PurchaseDate != null)
+                {
+                    item.PurchaseDate = filters.PurchaseDate.Value;
+                }
+                if (filters.EntryTypeName.IsNotBlank())
+                {
+                    item.EntryType = filters.EntryTypeName;
+                }
+                if (filters.RealityCollectionPeopleExt.IsNotBlank())
+                {
+                    item.RealityCollectionPeople = filters.RealityCollectionPeopleExt;
+                    item.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
+                }
+                if (filters.Remarks.IsNotBlank())
+                {
+                    item.Remarks = item.Remarks.IsNotBlank() ? item.Remarks + "," + filters.Remarks : filters.Remarks;
+                }
+            }
             return await _context.SaveChangesAsync() > 0;
         }
     }

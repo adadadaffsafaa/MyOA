@@ -214,5 +214,41 @@ namespace JC.Core.Interfaces.OneStop
         /// <returns></returns>
         Task<bool> BouncedExplainAsync(string id, string feeType, string auditStateRemarks, string updater);
 
+        /// <summary>
+        /// 一站式查询批量重新入账所选类型是否相同
+        /// </summary>
+        /// <param name="ids">ids</param>
+        /// <param name="serviceTypes">一站式类型</param>
+        /// <returns></returns>
+        Task<bool> GetSelectIsTypeEqualAsync(string[] ids,string serviceTypes);
+
+        /// <summary>
+        /// 保险批量重新入账页面
+        /// </summary>
+        /// <param name="ids">数组id字符串</param>
+        /// <returns></returns>
+        Task<OneStopInSuranceDto> OneStopInSuranceEntryBatchEditAsync(string ids);
+
+        /// <summary>
+        /// 保险批量重新入账操作
+        /// </summary>
+        /// <param name="filters">前端修改参数</param>
+        /// <returns></returns>
+        Task<bool> OneStopInSuranceEntryBatchEditOperate(OneStopFilters filters);
+
+        /// <summary>
+        /// 年审批量重新入账页面
+        /// </summary>
+        /// <param name="ids">数组id字符串</param>
+        /// <returns></returns>
+        Task<OneStopAnnualAuditDto> OneStopAnnualAuditEntryBatchEditAsync(string ids);
+
+        /// <summary>
+        /// 年审批量重新入账操作
+        /// </summary>
+        /// <param name="filters">前端修改参数</param>
+        /// <returns></returns>
+        Task<bool> OneStopAnnualAuditEntryBatchEditOperate(OneStopFilters filters);
+
     }
 }

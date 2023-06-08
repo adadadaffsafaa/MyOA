@@ -244,7 +244,7 @@ namespace JC.Core.Web.Controllers.OneStop
         }
 
         /// <summary>
-        /// 一站式服务从业资格证入账重新入账操作
+        /// 一站式服务保险入账重新入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -709,6 +709,80 @@ namespace JC.Core.Web.Controllers.OneStop
         {
             var updater = User.Identity.GetLoginUserName();
             var result = await _oneStopService.BouncedExplainAsync(id, feeType, auditStateRemarks, updater).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 一站式服务-查询批量重新入账选择的数据类型是否相同
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="serviceTypes">一站式类型</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("行业客户入账审核-查询批量重新入账选择的数据类型是否相同")]
+        public async Task<IActionResult> GetSelectIsTypeEqual(string[] ids, string serviceTypes)
+        {
+            var result = await _oneStopService.GetSelectIsTypeEqualAsync(ids, serviceTypes).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 一站式服务-保险批量重新入账页面
+        /// </summary>
+        /// <param name="ids">id数组字符串</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("行业客户入账审核-保险批量重新入账页面")]
+        public async Task<IActionResult> OneStopInSuranceEntryBatchEdit(string ids)
+        {
+            var result = await _oneStopService.OneStopInSuranceEntryBatchEditAsync(ids).ConfigureAwait(false);
+            return View(result);
+        }
+
+        /// <summary>
+        /// 一站式服务保险入账批量重新入账操作
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("一站式服务保险入账批量重新入账操作")]
+        public async Task<IActionResult> OneStopInSuranceEntryBatchEditOperate(OneStopFilters filters)
+        {
+            string userId = User.Identity.GetLoginUserId();
+            filters.UserId = userId;
+
+            var result = await _oneStopService.OneStopInSuranceEntryBatchEditOperate(filters).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 一站式服务-年审批量重新入账页面
+        /// </summary>
+        /// <param name="ids">id数组字符串</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("行业客户入账审核-年审批量重新入账页面")]
+        public async Task<IActionResult> OneStopAnnualAuditEntryBatchEdit(string ids)
+        {
+            var result = await _oneStopService.OneStopAnnualAuditEntryBatchEditAsync(ids).ConfigureAwait(false);
+            return View(result);
+        }
+
+        /// <summary>
+        /// 一站式服务年审入账批量重新入账操作
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("一站式服务年审入账批量重新入账操作")]
+        public async Task<IActionResult> OneStopAnnualAuditEntryBatchEditOperate(OneStopFilters filters)
+        {
+            string userId = User.Identity.GetLoginUserId();
+            filters.UserId = userId;
+
+            var result = await _oneStopService.OneStopAnnualAuditEntryBatchEditOperate(filters).ConfigureAwait(false);
             return Json(result);
         }
 

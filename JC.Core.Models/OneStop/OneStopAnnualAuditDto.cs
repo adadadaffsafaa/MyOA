@@ -16,6 +16,12 @@ namespace JC.Core.Models.OneStop
         public String Id { get; set; }
 
         /// <summary>
+        /// 主键Id数组
+        /// </summary>
+        [Display(Name = "主键Id数组")]
+        public String[] Ids { get; set; }
+
+        /// <summary>
         /// 所属人
         /// </summary>
         [Display(Name = "所属人")]

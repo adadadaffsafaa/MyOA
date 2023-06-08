@@ -182,9 +182,72 @@ function selectModel(id, serviceTypes) {
     } else {
         parent.layer.alert("请选择要查看的数据");
     }
-
 }
 
+$("#btnBatchEditRecorded").click(function () {
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    var idsArray = batchEditDatas.Data;
+
+    if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+        var serviceTypes = JucheapGrid.GetData().serviceTypes;
+        $.ajax({
+            type: 'POST',
+            url: '/OneStop/GetSelectIsTypeEqual',	//查询该客户下是否已经存在付款申请单
+            traditional: true,
+            data: { ids: idsArray, serviceTypes: serviceTypes },
+            dataType: 'json',
+            success: function (res) {
+                if (res) {
+                   /* var url = '/OneStop/OneStopQualificationEntryEdit';
+                    var titleName = "一站式服务从业资格证批量重新入账";
+*/
+                    //根据不同的选项进入不同的入账详情页面
+                   /* if (serviceTypes == "从业资格证") {
+                        url = '/OneStop/OneStopQualificationEntryEdit';
+                        titleName = "一站式服务从业资格证批量重新入账";
+
+                    } else */if (serviceTypes == "保险") {
+                        url = '/OneStop/OneStopInSuranceEntryBatchEdit';
+                        titleName = "一站式服务保险批量重新入账";
+
+                    } /*else if (serviceTypes == "年检") {
+                        url = '/OneStop/OneStopAnnualDetectionEntryEdit';
+                        titleName = "一站式服务年检批量重新入账";
+
+                    } else if (serviceTypes == "工商营业执照") {
+                        url = '/OneStop/OneStopBusinessLicenseEntryEdit';
+                        titleName = "一站式服务工商营业执照批量重新入账";
+
+                    } else if (serviceTypes == "过户") {
+                        url = '/OneStop/OneStopTransferEntryEdit';
+                        titleName = "一站式服务过户批量重新入账";
+
+                    }*/ else if (serviceTypes == "年审") {
+                        url = '/OneStop/OneStopAnnualAuditEntryBatchEdit';
+                        titleName = "一站式服务年审批量重新入账";
+                    }
+
+                    parent.layer.open({
+                        title: titleName,
+                        offset: 'auto',
+                        skin: 'demo-class',
+                        type: 2,
+                        content: [url + '?ids=' + idsArray],
+                        area: ['90%', '85%'],
+                        closeBtn: 1,
+                        end: function () {
+                            $("#table_list").trigger("reloadGrid");
+                        }
+                    });
+                } else {
+                    parent.layer.alert("请选择一站式类型相同的数据！");
+                }
+            }
+        });
+    } else {
+        parent.layer.alert("请选择要操作的数据！");
+    }
+});
 
 function editModel(id, serviceTypes) {
     if (id != null) {
@@ -281,7 +344,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/OneStop/GetListWithPager',
-        colNames: ['操作', '入账状态', "总金额", '服务类型', '车牌号/姓名', '金额', '入账金额', '所属人', '入账方式', '入账人', '实际收款人', '购买时间', '到期时间', '入账审核状态备注'],
+        colNames: ['操作', '入账状态', "总金额", '服务类型', '车牌号/姓名', '金额', '入账金额', '所属人', '入账方式', '下单人', '实际收款人', '购买时间', '到期时间', '入账审核状态备注'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 180, frozen: false, sortable: false },
             { name: 'recordedState', index: 'recordedState', width: 140, hidden: common.fieldVisible('RecordedState') },

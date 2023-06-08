@@ -1,0 +1,150 @@
+﻿@model JC.Core.Models.OneStop.OneStopAnnualAuditDto
+
+@{
+    ViewBag.Title = "一站式服务年审批量编辑入账";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .input-group1 {
+        width: 18px;
+        height: 18px;
+    }
+
+    .input-group2 {
+        width: 18px;
+        height: 18px;
+    }
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            @using (Html.BeginForm("OneStopAnnualAuditEntryBatchEditOperate", "OneStop", FormMethod.Post, new { @class = "form-horizontal", id = "FromOneStopAnnualAuditEntryBatchEdit" }))
+            {
+                @Html.HiddenFor(m => m.Ids)
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.OneStopCarType)</label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.OneStopCarType, new { @class = "form-control", placeholder = "车辆类型" })
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                            </div>
+                        </div>
+
+                        @Html.HiddenFor(m => m.BelongsPersonId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongsPerson)</label>
+                        <div class="col-sm-4">
+                            <select id="BelongsPerson" name="BelongsPerson" class="form-control">
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.BelongsPersonExt)
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarNum)</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.CarNum, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "", rows = "5" })
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PurchaseDate)</label>
+                        <div class="col-sm-4">
+                            <input id="PurchaseDate" name="PurchaseDate" class="form-control" value="@Model.PurchaseDateStr" />
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.AnnualAuditDate)</label>
+                        <div class="col-sm-4">
+                            <input id="AnnualAuditDate" name="AnnualAuditDate" class="form-control" value="@Model.AnnualAuditDateStr" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContactPerson)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.ContactPerson, new { @class = "form-control", placeholder = "联系人" })
+                            @Html.ValidationMessageFor(m => m.ContactPerson)
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContactNumber)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.ContactNumber, new { @class = "form-control", placeholder = "联系人电话" })
+                            @Html.ValidationMessageFor(m => m.ContactNumber)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryType):</label>
+                        <div class="col-sm-4 input-group">
+                            <select id="EntryType" name="EntryType" class="form-control" placeholder=""></select>
+                            <input id="EntryTypeName" name="EntryTypeName" type="hidden" value="">
+                        </div>
+
+                        @Html.HiddenFor(m => m.RealityCollectionPeopleId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.RealityCollectionPeople)</label>
+                        <div class="col-sm-4">
+                            <select id="RealityCollectionPeople" name="RealityCollectionPeople" class="form-control">
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.RealityCollectionPeopleExt)
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Remarks)</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "", rows = "5" })
+                            @Html.ValidationMessageFor(m => m.Remarks)
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:165px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnAddSave"><i class="fa fa-floppy-o"></i>入 账</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
+
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/OneStop/OneStopAnnualAuditEntryBatchEdit.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/OneStop/OneStopAnnualAuditEntryBatchEdit.min.js" asp-append-version="true"></script>
+    </environment>
+}

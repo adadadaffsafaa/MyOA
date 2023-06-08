@@ -14,6 +14,11 @@ namespace JC.Core.Models.Filters.OneStop
         public string Id { get; set; }
 
         /// <summary>
+        /// 主键idS
+        /// </summary>
+        public string Ids { get; set; }
+
+        /// <summary>
         /// 是否点击即将到期
         /// </summary>
         public string WillExpire { get; set; }
@@ -66,12 +71,12 @@ namespace JC.Core.Models.Filters.OneStop
         /// <summary>
         /// 购买时间
         /// </summary>
-        public DateTime PurchaseDate { get; set; }
+        public DateTime? PurchaseDate { get; set; }
 
         /// <summary>
         /// 保险到期时间
         /// </summary>
-        public DateTime InSuranceExpireDate { get; set; }
+        public DateTime? InSuranceExpireDate { get; set; }
 
 
         /// <summary>
@@ -273,7 +278,7 @@ namespace JC.Core.Models.Filters.OneStop
         /// <summary>
         /// 年审时间
         /// </summary>
-        public DateTime AnnualAuditDate { get; set; }
+        public DateTime? AnnualAuditDate { get; set; }
 
         /// <summary>
         /// 过户费

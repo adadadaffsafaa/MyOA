@@ -1,4 +1,25 @@
-﻿$('#PurchaseDate').datetimepicker({
+﻿$('#BelongsPerson').select2({
+    placeholder: "请选择所属人",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
+    }
+});
+
+$("#BelongsPerson").on("change", function (e) {
+    var belongsPersonId = $(this).val();
+    if (!common.isEmpty(belongsPersonId)) {
+        $("#BelongsPersonId").val(belongsPersonId);
+        $("#BelongsPersonExt").val($("#BelongsPerson").select2("data")[0].text);
+    }
+    else {
+        $("#BelongsPersonId").val("");
+        $("#BelongsPersonExt").val("");
+    }
+});
+
+$('#PurchaseDate').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
     weekStart: 1,
