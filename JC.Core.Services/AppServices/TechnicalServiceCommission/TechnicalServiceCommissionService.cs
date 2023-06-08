@@ -264,6 +264,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
                 }
 
                 //将安装人进行分割，用于计算提成比例
+                item.OversightPeople = item.OversightPeople.Replace("，", ",");
                 var oversightPeopleArray = item.OversightPeople?.Split(",");
                 if (oversightPeopleArray != null)
                 {

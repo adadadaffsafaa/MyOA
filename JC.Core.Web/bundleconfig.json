@@ -473,6 +473,14 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/OneStop/OneStopAnnualAuditEntryBatchEdit.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/OneStop/OneStopAnnualAuditEntryBatchEdit.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopAnnualDetectionEntry.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
@@ -518,6 +526,14 @@
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
       "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/OneStop/OneStopInSuranceEntryEdit.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/OneStop/OneStopInSuranceEntryBatchEdit.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/OneStop/OneStopInSuranceEntryBatchEdit.js"
     ]
   },
   {
