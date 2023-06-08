@@ -8,7 +8,7 @@ function btnSure() {
         layer.msg("退回说明不能为空");
         return false;
     }
-    if (industryCustomerAccountId != "0") { //不等于0是GPS费用
+    if (feeType == "服务费" || feeType == "安装费") { //不等于0是GPS费用
         $.ajax({
             type: 'POST',
             traditional: true,
