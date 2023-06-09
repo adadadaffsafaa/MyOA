@@ -2642,8 +2642,33 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <returns></returns>
         public async Task<bool> RepairBasicInformation()
         {
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted).ToListAsync();
+            var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted).ToListAsync();
+            foreach(var item in queryInstallAccountList)
+            {
+                var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
+                if (queryBasicInformation != null) {
+                    if (item.CarNum != queryBasicInformation.CarNum)
+                    {
+                        item.CarNum = queryBasicInformation.CarNum;
+                    }
+                    if (item.TerminalID != queryBasicInformation.TerminalID)
+                    {
+                        item.TerminalID = queryBasicInformation.TerminalID;
+                    }
+                    if (item.CostomerUnit != queryBasicInformation.CostomerUnit)
+                    {
+                        item.CostomerUnit = queryBasicInformation.CostomerUnit;
+                    }
+                    if (item.BelongingBusiness != queryBasicInformation.BelongingBusiness)
+                    {
+                        item.BelongingBusiness = queryBasicInformation.BelongingBusiness;
+                        item.BelongingBusinessId = queryBasicInformation.BelongingBusinessId;
+                    }
+                }
+            }
 
-            return true;
+            return await _context.SaveChangesAsync() > 0;
         }
     }
 }
