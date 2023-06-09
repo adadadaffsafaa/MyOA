@@ -18,6 +18,7 @@ using Microsoft.EntityFrameworkCore;
 using JC.Core.Models.CKSIMInfo;
 using Microsoft.VisualBasic;
 using JC.Core.Data.Entity.Finance;
+using JC.Core.Data.Entity.OneStop;
 
 namespace JC.Core.Services.AppServices
 {
@@ -46,17 +47,7 @@ namespace JC.Core.Services.AppServices
             if (filters == null)
                 return new PagedResult<SelectEntryDto>(1, 0);
 
-            /* var query_InstallPayment = from i in _context.InstallPayment
-                                        join b in _context.InstallAccount on i.InstallAccountId equals b.Id
-                                        where !i.IsDeleted && !b.IsDeleted
-                                        select i;*/
-
             var query_InstallPayment = _context.InstallPayment.Where(x => !x.IsDeleted);
-
-            /*var query_ServiceFeeRecords = from s in _context.ServiceFeeRecords
-                                          join b in _context.BasicInformation on s.BasicInformationId equals b.Id
-                                          where !s.IsDeleted && !b.IsDeleted
-                                          select s;*/
 
             var query_ServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted);
 
@@ -222,16 +213,19 @@ namespace JC.Core.Services.AppServices
                               PreferentialAmount = s.PreferentialAmount,
                               PreferentialMonths = s.PreferentialMonths,
                           };
+            
+            var oneStopDate =await GetOneStopDate(filters);
 
-            //将俩变数据整合到一起
+            //将数据整合到一起(服务费+安装费+一站式费用)
             var query = query_A.Concat(query_B);
+            query = query.Concat(oneStopDate);
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
             IEnumerable<SelectEntryDto> queryList = null;
 
             if (String.IsNullOrEmpty(filters.sidx))
             {
-                queryList = query.OrderByDescending(x => x.CreateDateTime);
+                queryList = query.OrderByDescending(x => x.EntryDate);
             }
             else
             {
@@ -301,6 +295,209 @@ namespace JC.Core.Services.AppServices
                 page = filters.page,
                 pagesize = filters.rows
             };
+        }
+
+        /// <summary>
+        /// 返回一站式入账的数据
+        /// </summary>
+        /// <returns></returns>
+        public async Task<List<SelectEntryDto>> GetOneStopDate(SelectEntryFilters filters)
+        {
+            //一站式入账
+            var query_OneStopAnnualAudit = _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.RecordedState == "已审核");
+            var query_OneStopAnnualDetection = _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && x.RecordedState == "已审核");
+            var query_OneStopBusinessLicense = _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && x.RecordedState == "已审核");
+            var query_OneStopInSurance = _context.OneStopInSurance.Where(x => !x.IsDeleted && x.RecordedState == "已审核");
+            var query_OneStopQualification = _context.OneStopQualification.Where(x => !x.IsDeleted && x.RecordedState == "已审核");
+            var query_OneStopTransfer = _context.OneStopTransfer.Where(x => !x.IsDeleted && x.RecordedState == "已审核");
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                query_OneStopAnnualAudit = query_OneStopAnnualAudit.Where(x => x.CarNum.Contains(filters.CarNum));
+                query_OneStopAnnualDetection = query_OneStopAnnualDetection.Where(x => x.CarNum.Contains(filters.CarNum));
+                query_OneStopBusinessLicense = query_OneStopBusinessLicense.Where(x => x.CarNum.Contains(filters.CarNum));
+                query_OneStopInSurance = query_OneStopInSurance.Where(x => x.CarNum.Contains(filters.CarNum));
+                query_OneStopQualification = query_OneStopQualification.Where(x => x.Id == "0");
+                query_OneStopTransfer = query_OneStopTransfer.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query_OneStopAnnualAudit = query_OneStopAnnualAudit.Where(x => x.TerminalID.Contains(filters.TerminalID));
+                query_OneStopAnnualDetection = query_OneStopAnnualDetection.Where(x => x.TerminalID.Contains(filters.TerminalID));
+                query_OneStopBusinessLicense = query_OneStopBusinessLicense.Where(x => x.TerminalID.Contains(filters.TerminalID));
+                query_OneStopInSurance = query_OneStopInSurance.Where(x => x.TerminalID.Contains(filters.TerminalID));
+                query_OneStopQualification = query_OneStopQualification.Where(x => x.Id == "0");
+                query_OneStopTransfer = query_OneStopTransfer.Where(x => x.TerminalID.Contains(filters.TerminalID));
+            }
+            if (filters.DepartmentId.IsNotBlank() || filters.BusinessId.IsNotBlank())
+            {
+                query_OneStopAnnualAudit = query_OneStopAnnualAudit.Where(x => x.Id == "0");
+                query_OneStopAnnualDetection = query_OneStopAnnualDetection.Where(x => x.Id == "0");
+                query_OneStopBusinessLicense = query_OneStopBusinessLicense.Where(x => x.Id == "0");
+                query_OneStopInSurance = query_OneStopInSurance.Where(x => x.Id == "0");
+                query_OneStopQualification = query_OneStopQualification.Where(x => x.Id == "0");
+                query_OneStopTransfer = query_OneStopTransfer.Where(x => x.Id == "0");
+            }
+            if (filters.EntryBusinessId.IsNotBlank())
+            {
+                query_OneStopAnnualAudit = query_OneStopAnnualAudit.Where(x => x.BelongsPersonId == filters.EntryBusinessId);
+                query_OneStopAnnualDetection = query_OneStopAnnualDetection.Where(x => x.BelongsPersonId == filters.EntryBusinessId);
+                query_OneStopBusinessLicense = query_OneStopBusinessLicense.Where(x => x.BelongsPersonId == filters.EntryBusinessId);
+                query_OneStopInSurance = query_OneStopInSurance.Where(x => x.BelongsPersonId == filters.EntryBusinessId);
+                query_OneStopQualification = query_OneStopQualification.Where(x => x.BelongsPersonId == filters.EntryBusinessId);
+                query_OneStopTransfer = query_OneStopTransfer.Where(x => x.BelongsPersonId == filters.EntryBusinessId);
+            }
+            if (filters.StartEntryDate != null)
+            {
+                query_OneStopAnnualAudit = query_OneStopAnnualAudit.Where(x => x.PurchaseDate >= filters.StartEntryDate);
+                query_OneStopAnnualDetection = query_OneStopAnnualDetection.Where(x => x.PurchaseDate >= filters.StartEntryDate);
+                query_OneStopBusinessLicense = query_OneStopBusinessLicense.Where(x => x.PurchaseDate >= filters.StartEntryDate);
+                query_OneStopInSurance = query_OneStopInSurance.Where(x => x.PurchaseDate >= filters.StartEntryDate);
+                query_OneStopQualification = query_OneStopQualification.Where(x => x.PurchaseDate >= filters.StartEntryDate);
+                query_OneStopTransfer = query_OneStopTransfer.Where(x => x.PurchaseDate >= filters.StartEntryDate);
+            }
+            if (filters.EndEntryDate != null)
+            {
+                query_OneStopAnnualAudit = query_OneStopAnnualAudit.Where(x => x.PurchaseDate <= filters.EndEntryDate);
+                query_OneStopAnnualDetection = query_OneStopAnnualDetection.Where(x => x.PurchaseDate <= filters.EndEntryDate);
+                query_OneStopBusinessLicense = query_OneStopBusinessLicense.Where(x => x.PurchaseDate <= filters.EndEntryDate);
+                query_OneStopInSurance = query_OneStopInSurance.Where(x => x.PurchaseDate <= filters.EndEntryDate);
+                query_OneStopQualification = query_OneStopQualification.Where(x => x.PurchaseDate <= filters.EndEntryDate);
+                query_OneStopTransfer = query_OneStopTransfer.Where(x => x.PurchaseDate <= filters.EndEntryDate);
+            }
+
+            var query_OneStopAnnualAuditList = await query_OneStopAnnualAudit.ToListAsync();
+            var query_OneStopAnnualDetectionList = await query_OneStopAnnualDetection.ToListAsync();
+            var query_OneStopBusinessLicenseList = await query_OneStopBusinessLicense.ToListAsync();
+            var query_OneStopInSuranceList = await query_OneStopInSurance.ToListAsync();
+            var query_OneStopQualificationList = await query_OneStopQualification.ToListAsync();
+            var query_OneStopTransferList = await query_OneStopTransfer.ToListAsync();
+
+            var convertOneStopDate = GetConvertOneStopDate(query_OneStopAnnualAuditList, query_OneStopAnnualDetectionList, query_OneStopBusinessLicenseList, query_OneStopInSuranceList, query_OneStopQualificationList, query_OneStopTransferList);
+
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                convertOneStopDate = convertOneStopDate.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit)).ToList();
+            }
+
+            return convertOneStopDate;
+        }
+
+        /// <summary>
+        /// 转化一站式数据
+        /// </summary>
+        /// <param name="oneStopAnnualAuditList">一站式年审数据集合</param>
+        /// <param name="oneStopAnnualDetectionList">一站式年检数据集合</param>
+        /// <param name="oneStopBusinessLicenseList">一站式工商营业执照数据集合</param>
+        /// <param name="oneStopInSuranceList">一站式保险数据集合</param>
+        /// <param name="pneStopQualificationList">一站式从业资格证数据集合</param>
+        /// <param name="oneStopTransferList">一站式过户数据集合</param>
+        /// <returns></returns>
+        public List<SelectEntryDto> GetConvertOneStopDate(List<OneStopAnnualAuditEntity> oneStopAnnualAuditList, List<OneStopAnnualDetectionEntity> oneStopAnnualDetectionList, List<OneStopBusinessLicenseEntity> oneStopBusinessLicenseList, List<OneStopInSuranceEntity> oneStopInSuranceList, List<OneStopQualificationEntity> oneStopQualificationList, List<OneStopTransferEntity> oneStopTransferList)
+        {
+            var queryOneStopAnnualAuditList = (from i in oneStopAnnualAuditList
+                                               select new SelectEntryDto()
+                                               {
+                                                   CostomerUnit = "一站式年审",
+                                                   CarNum = i.CarNum,
+                                                   TerminalID = i.TerminalID,
+                                                   EntryBusinessId = i.BelongsPersonId,
+                                                   EntryBusiness = i.BelongsPerson,
+                                                   Remarks = i.Remarks,
+                                                   EntryDate = i.PurchaseDate,
+                                                   Id = i.Id,
+                                                   EntryAmount = i.AnnualAuditFees,
+                                                   EntryType = i.EntryType,
+                                                   CostType = "年审",
+                                                   CheckStatus = "已审核",
+                                               }).ToList();
+            var queryOneStopAnnualDetectionList = (from i in oneStopAnnualDetectionList
+                                                   select new SelectEntryDto()
+                                                   {
+                                                       CostomerUnit = "一站式年检",
+                                                       CarNum = i.CarNum,
+                                                       TerminalID = i.TerminalID,
+                                                       EntryBusinessId = i.BelongsPersonId,
+                                                       EntryBusiness = i.BelongsPerson,
+                                                       Remarks = i.Remarks,
+                                                       EntryDate = i.PurchaseDate,
+                                                       Id = i.Id,
+                                                       EntryAmount = i.DetectionFees,
+                                                       EntryType = i.EntryType,
+                                                       CostType = "年检",
+                                                       CheckStatus = "已审核",
+                                                   }).ToList();
+            var queryOneStopBusinessLicenseList = (from i in oneStopBusinessLicenseList
+                                                   select new SelectEntryDto()
+                                                   {
+                                                       CostomerUnit = "一站式工商营业执照",
+                                                       CarNum = i.CarNum,
+                                                       TerminalID = i.TerminalID,
+                                                       EntryBusinessId = i.BelongsPersonId,
+                                                       EntryBusiness = i.BelongsPerson,
+                                                       Remarks = i.Remarks,
+                                                       EntryDate = i.PurchaseDate,
+                                                       Id = i.Id,
+                                                       EntryAmount = i.BusinessLicenseFees,
+                                                       EntryType = i.EntryType,
+                                                       CostType = "工商营业执照",
+                                                       CheckStatus = "已审核",
+                                                   }).ToList();
+            var queryOneStopInSuranceList = (from i in oneStopInSuranceList
+                                             select new SelectEntryDto()
+                                             {
+                                                 CostomerUnit = "一站式保险",
+                                                 CarNum = i.CarNum,
+                                                 TerminalID = i.TerminalID,
+                                                 EntryBusinessId = i.BelongsPersonId,
+                                                 EntryBusiness = i.BelongsPerson,
+                                                 Remarks = i.Remarks,
+                                                 EntryDate = i.PurchaseDate,
+                                                 Id = i.Id,
+                                                 EntryAmount = i.CommissionOne - i.CommissionTwo,
+                                                 EntryType = i.EntryType,
+                                                 CostType = "保险",
+                                                 CheckStatus = "已审核",
+                                             }).ToList();
+            var queryOneStopQualificationList = (from i in oneStopQualificationList
+                                                 select new SelectEntryDto()
+                                                 {
+                                                     CostomerUnit = "一站式从业资格证",
+                                                     CarNum = i.Name,
+                                                     EntryBusinessId = i.BelongsPersonId,
+                                                     EntryBusiness = i.BelongsPerson,
+                                                     Remarks = i.Remarks,
+                                                     EntryDate = i.PurchaseDate,
+                                                     Id = i.Id,
+                                                     EntryAmount = i.Amount,
+                                                     EntryType = i.EntryType,
+                                                     CostType = "从业资格证",
+                                                     CheckStatus = "已审核",
+                                                 }).ToList();
+            var queryOneStopTransferList = (from i in oneStopTransferList
+                                            select new SelectEntryDto()
+                                            {
+                                                CostomerUnit = "一站式过户",
+                                                CarNum = i.CarNum,
+                                                TerminalID = i.TerminalID,
+                                                EntryBusinessId = i.BelongsPersonId,
+                                                EntryBusiness = i.BelongsPerson,
+                                                Remarks = i.Remarks,
+                                                EntryDate = i.PurchaseDate,
+                                                Id = i.Id,
+                                                EntryAmount = i.TransferFees,
+                                                EntryType = i.EntryType,
+                                                CostType = "过户",
+                                                CheckStatus = "已审核",
+                                            }).ToList();
+            //将俩变数据整合到一起
+            var query = queryOneStopAnnualAuditList.Concat(queryOneStopAnnualDetectionList);
+            query = query.Concat(queryOneStopBusinessLicenseList);
+            query = query.Concat(queryOneStopInSuranceList);
+            query = query.Concat(queryOneStopQualificationList);
+            query = query.Concat(queryOneStopTransferList);
+
+            return query.ToList();
         }
 
         /// <summary>
@@ -393,15 +590,9 @@ namespace JC.Core.Services.AppServices
             bool flag = false;
             try
             {
-                var query_InstallPayment = from i in _context.InstallPayment
-                                           join b in _context.InstallAccount on i.InstallAccountId equals b.Id
-                                           where !i.IsDeleted && !b.IsDeleted
-                                           select i;
+                var query_InstallPayment = _context.InstallPayment.Where(x => !x.IsDeleted);
 
-                var query_ServiceFeeRecords = from s in _context.ServiceFeeRecords
-                                              join b in _context.BasicInformation on s.BasicInformationId equals b.Id
-                                              where !s.IsDeleted && !b.IsDeleted
-                                              select s;
+                var query_ServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted);
 
                 if (filters.CarNum.IsNotBlank())
                 {
@@ -564,6 +755,12 @@ namespace JC.Core.Services.AppServices
                                   SurplusCommissionAmount = x?.SurplusCommissionAmount
                               };
 
+                var oneStopDate = await GetOneStopDate(filters);
+
+                //将数据整合到一起(服务费+安装费+一站式费用)
+                var query = query_A.Concat(query_B);
+                query = query.Concat(oneStopDate);
+
                 //添加Excel列头
                 DataTable dt = new();
                 dt.Columns.Add("费用类型", typeof(string));
@@ -590,36 +787,7 @@ namespace JC.Core.Services.AppServices
                 dt.Columns.Add("车类型", typeof(string));
                 dt.Columns.Add("审核状态", typeof(string));
 
-                foreach (SelectEntryDto ve in query_A)
-                {
-                    DataRow row = dt.NewRow();
-                    row["费用类型"] = ve.CostType;
-                    row["部门"] = ve.DepartmentName;
-                    row["单位名称"] = ve.CostomerUnit;
-                    row["车牌号"] = ve.CarNum;
-                    row["车载号"] = ve.TerminalID;
-                    row["安装业务员"] = ve.Business;
-                    row["入账业务员"] = ve.EntryBusiness;
-                    row["第一签约人"] = ve.FirstSigner;
-                    row["第一签约时间"] = ve.FirstSigningTime == null ? "" : Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd");
-                    row["安装日期"] = ve.InstallDate == null ? "" : Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
-                    row["应回款时间"] = ve.ReceivablesTime == null ? "" : Convert.ToDateTime(ve.ReceivablesTime).ToString("yyyy-MM-dd");
-                    row["入账时间"] = ve.EntryDate == null ? "" : Convert.ToDateTime(ve.EntryDate).ToString("yyyy-MM-dd");
-                    row["入账方式"] = ve.EntryType;
-                    row["入账金额"] = String.Format("{0:N2}", ve.EntryAmount);
-                    row["下次缴费时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
-                    row["提成金额"] = String.Format("{0:N2}", ve.CommissionAmount);
-                    row["扣款金额"] = String.Format("{0:N2}", ve.DeductionAmount);
-                    row["部门经费"] = String.Format("{0:N2}", ve.DepartmentFee);
-                    row["剩余提成金额"] = String.Format("{0:N2}", ve.SurplusCommissionAmount);
-                    row["提成点数"] = ve.CommissionPoint;
-                    row["市场费"] = String.Format("{0:N2}", ve.MarketFee);
-                    row["车类型"] = ve.CarType;
-                    row["审核状态"] = string.IsNullOrEmpty(ve.CheckStatus) ? "未审核" : ve.CheckStatus;
-                    dt.Rows.Add(row);
-                }
-
-                foreach (SelectEntryDto ve in query_B)
+                foreach (SelectEntryDto ve in query)
                 {
                     DataRow row = dt.NewRow();
                     row["费用类型"] = ve.CostType;
