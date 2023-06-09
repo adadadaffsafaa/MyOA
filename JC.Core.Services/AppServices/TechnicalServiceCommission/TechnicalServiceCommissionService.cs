@@ -672,7 +672,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         /// <returns></returns>
         public async Task<bool> IsExistEquipmentName(string equipmentName)
         {
-            var query = await _context.EquipmentMonovalentCommission.FirstOrDefaultAsync(x => x.IsDeleted && x.EquipmentName == equipmentName);
+            var query = await _context.EquipmentMonovalentCommission.FirstOrDefaultAsync(x => !x.IsDeleted && x.EquipmentName == equipmentName);
             if(query != null)
             {
                 return false;
