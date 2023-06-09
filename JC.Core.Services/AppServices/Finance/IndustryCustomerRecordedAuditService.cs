@@ -100,6 +100,7 @@ namespace JC.Core.Services.AppServices.Finance
             var terminalIDList = queryList.Select(x => x.TerminalID).ToList();
 
             var queryServiceFeeRecordsList = await _context.ServiceFeeRecords.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToListAsync();
+            var queryInstallPaymentList = await _context.InstallPayment.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToListAsync();
 
             using (var transaction = _context.Database.BeginTransaction())
             {
@@ -112,8 +113,9 @@ namespace JC.Core.Services.AppServices.Finance
                     if (collection.CostType == "服务费")
                     {
                         var serviceFeeRecords = queryServiceFeeRecordsList.Where(x => x.CarNum == collection.CarNum || x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
+                        var installPayment = queryInstallPaymentList.Where(x => x.CarNum == collection.CarNum || x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
                         #region 使用回款表，经测试使用无Bug问题后，再删除
-                        AddServiceFeeRecords(collection, serviceFeeRecords);
+                        AddServiceFeeRecords(collection, serviceFeeRecords, installPayment);
                         #endregion
                         #region 使用回款表后，需要走的逻辑
                         // AddServiceCollection(collection, basicInformation);
@@ -155,7 +157,8 @@ namespace JC.Core.Services.AppServices.Finance
         /// </summary>
         /// <param name="collection">回款表实体数据</param>
         /// <param name="serviceFeeRecords">服务费回款表实体数据</param>
-        private void AddServiceFeeRecords(CollectionEntity collection, ServiceFeeRecordsEntity serviceFeeRecords)
+        /// <param name="installPayment">安装费回款表实体数据</param>
+        private void AddServiceFeeRecords(CollectionEntity collection, ServiceFeeRecordsEntity serviceFeeRecords, InstallPaymentEntity installPayment)
         {
             ServiceFeeRecordsEntity serviceFeeRecordsEntity = new();
 
@@ -198,6 +201,16 @@ namespace JC.Core.Services.AppServices.Finance
             {
                 serviceFeeRecordsEntity.LastEntryAmount = serviceFeeRecords.EntryAmount; //记录距离最近的入账单里入账金额是多少
                 serviceFeeRecordsEntity.LastRecordedNextTimePayDate = serviceFeeRecords.NextTimePayDate;//记录距离最近的入账单里下次缴费时间是多少
+            }
+
+            //如果为零说明不存在服务回款数据，需要取安装回款数据
+            if ((serviceFeeRecordsEntity.LastEntryAmount == null || serviceFeeRecordsEntity.LastEntryAmount == 0) && installPayment != null )
+            {
+                serviceFeeRecordsEntity.LastEntryAmount = installPayment.EntryAmount;
+            }
+            if (serviceFeeRecordsEntity.LastRecordedNextTimePayDate == null && installPayment != null)
+            {
+                serviceFeeRecordsEntity.LastRecordedNextTimePayDate = installPayment.NextTimePayDate;
             }
 
             _context.ServiceFeeRecords.Add(serviceFeeRecordsEntity);
