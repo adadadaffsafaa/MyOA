@@ -188,6 +188,8 @@ namespace JC.Core.Services.AppServices
                 ent.BelongingBusinessId = dto.BelongingBusinessId;
                 ent.BelongingBusiness = dto.BelongingBusiness;
                 ent.NextFollowRemindTerm = dto.NextFollowRemindTerm;
+                ent.IsIntention = dto.IsIntention;
+                ent.CustomerLevel = dto.CustomerLevel;
                 ent.Updater = dto.Updater;
                 ent.UpdateTime = dto.UpdateTime;
 
