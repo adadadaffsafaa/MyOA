@@ -32,7 +32,7 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         }
 
         /// <summary>
-        /// 获取客户车牌跟车载号列表
+        /// 获取客户车牌跟车载号列表(不需要修改下次缴费时间)
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
         /// <returns></returns>
@@ -40,6 +40,19 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         public async Task<IActionResult> GetCustomerUnitCarNumAndTerminalIDList([FromBody] ApiFilters apiFilters)
         {
             var proFessionalTitlesList = await _recordedService.GetCustomerUnitCarNumAndTerminalIDListAsync(apiFilters.FeeType);
+
+            return Json(proFessionalTitlesList);
+        }
+
+        /// <summary>
+        /// 获取客户车牌号列表(需要修改下次缴费时间)
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetTrueCarNumList([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _recordedService.GetTrueCarNumListAsync(apiFilters);
 
             return Json(proFessionalTitlesList);
         }

@@ -45,7 +45,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         }
 
         /// <summary>
-        /// 获取客户车牌号跟车载号列表
+        /// 获取客户车牌号跟车载号列表（不需要修改下次缴费时间）
         /// </summary>
         /// <param name="feeType">费用类型</param>
         /// <returns></returns>
@@ -71,6 +71,46 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 addRecordedDto.CarNum = item.CarNum;
                 addRecordedDto.TerminalID = item.TerminalID;
                 addRecordedDtoList.Add(addRecordedDto);
+            }
+
+            return addRecordedDtoList;
+        }
+
+        /// <summary>
+        /// 获取客户车牌号跟车载号列表（需要修改下次缴费时间）
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<List<AddRecordedDto>> GetTrueCarNumListAsync(ApiFilters apiFilters)
+        {
+            List<AddRecordedDto> addRecordedDtoList = new();
+
+            var queryBasicInformationList = (await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆").ToListAsync());
+
+            //判断当前客户下的车辆是安装费还是服务费
+            if (apiFilters.FeeType == "安装费")
+            {
+                //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
+                queryBasicInformationList = (from b in queryBasicInformationList
+                                             join a in _context.InstallAccount on b.Id equals a.BasicInformationId
+                                             where !a.IsDeleted
+                                             select b).ToList();
+            }
+
+            if (apiFilters.SearchValue.IsNotBlank())
+            {
+                queryBasicInformationList = queryBasicInformationList.Where(x => x.CarNum.Contains(apiFilters.SearchValue)).ToList();
+            }
+
+            foreach (var item in queryBasicInformationList)
+            {
+                AddRecordedDto addRecordedDto = new();
+                addRecordedDto.CarNum = item.CarNum +"("+item.TerminalID+")"; //拼接车载号是为了方便业务员识别入账的车辆
+                addRecordedDtoList.Add(addRecordedDto);
+                if(addRecordedDtoList.Count >= 15)
+                {
+                    break;
+                }
             }
 
             return addRecordedDtoList;
@@ -364,7 +404,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 item.Updater = usersName;
                 item.UpdateTime = DateTime.Now;
                 #region 将之前入账的车牌号存在前端重新入账的车牌号数组的数据进行数组更新
-                if (carNumArray.Contains(item.CarNum)) //
+                if (carNumArray.Contains(item.CarNum) && terminalIDArray.Contains(item.TerminalID)) //
                 {
                     item.EntryBusiness = apiFilters.EntryBusiness;
                     item.EntryBusinessId = apiFilters.EntryBusinessId;
