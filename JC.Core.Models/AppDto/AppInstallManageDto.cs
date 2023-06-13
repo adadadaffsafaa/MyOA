@@ -642,6 +642,13 @@ namespace JC.Core.Models.AppDto
         /// 安装联系电话
         /// </summary>
         [Display(Name ="安装联系电话")]
+        public string VehicleOwnerTel { get; set; }
+
+
+        /// <summary>
+        /// 车辆启动联系电话
+        /// </summary>
+        [Display(Name = "车辆启动联系电话")]
         public string VehicleContact { get; set; }
 
         /// <summary>

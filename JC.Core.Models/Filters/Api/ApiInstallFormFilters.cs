@@ -72,6 +72,11 @@ namespace JC.Core.Models.Filters.Api
         /// <summary>
         /// 安装联系电话
         /// </summary>
+        public string VehicleOwnerTel { get; set; }
+
+        /// <summary>
+        /// 车辆启动联系电话
+        /// </summary>
         public string VehicleContact { get; set; }
 
         /// <summary>

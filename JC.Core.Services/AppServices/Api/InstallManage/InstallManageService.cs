@@ -1025,6 +1025,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 installEntity.BusinessId = api.BusinessId;
                 installEntity.CostomerName = api.CostomerName;
                 installEntity.ContactTel = api.ContactTel;
+                installEntity.VehicleOwnerTel = api.VehicleOwnerTel;
                 installEntity.Costomerunit = api.CustomerUnit;
                 installEntity.InstallArea = api.InstallArea;
                 installEntity.InstallAddress = api.InstallAddress;
@@ -1646,6 +1647,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     appInstallManageDto.Installedcount = GetInstalledCount(id);
                     appInstallManageDto.CostomerName = installEntity.CostomerName;
                     appInstallManageDto.ContactTel = installEntity.ContactTel;
+                    appInstallManageDto.VehicleOwnerTel = installEntity.VehicleOwnerTel;
                     appInstallManageDto.CostomerType = installEntity.CostomerType;
                     appInstallManageDto.InstallLevelRegion = installEntity.InstallArea;
                     appInstallManageDto.InstallationMode = installEntity.InstallationMode;
@@ -2193,6 +2195,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
                 installEntity.CostomerName = api.CostomerName;
                 installEntity.ContactTel = api.ContactTel;
+                installEntity.VehicleOwnerTel = api.VehicleOwnerTel;
                 installEntity.InstallArea = api.InstallArea;
                 installEntity.InstallAddress = api.InstallAddress;
                 installEntity.CostomerType = api.CostomerType;
