@@ -545,8 +545,17 @@ namespace JC.Core.Services.AppServices.Finance
             var queryIndustryCustomerMessage = QueryFilterData(filters);
             var queryOneStop =await OneStopQueryFilterData(filters);
 
-             var query = await (from m in queryIndustryCustomerMessage
-                               select new IndustryCustomerMessageDto
+            List<IndustryCustomerMessageEntity> IndustryCustomerMessageEntityList =await queryIndustryCustomerMessage.ToListAsync();
+            List<IndustryCustomerMessageEntity> OneStopList = queryOneStop;
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                IndustryCustomerMessageEntityList = IndustryCustomerMessageEntityList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+                OneStopList = OneStopList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+            }
+
+            var query =  (from m in IndustryCustomerMessageEntityList
+                          select new IndustryCustomerMessageDto
                                {
                                    Id = m.Id,
                                    CostomerUnit = m.CostomerUnit,
@@ -564,9 +573,9 @@ namespace JC.Core.Services.AppServices.Finance
                                    RealityCollectionPeople = m.RealityCollectionPeople,
                                    IndustryCustomerAccountId = m.IndustryCustomerAccountId,
                                    EntryRemarks = m.EntryRemarks,
-                               }).ToListAsync();
+                               }).ToList();
 
-            var oneStop =  (from m in queryOneStop
+            var oneStop =  (from m in OneStopList
                             select new IndustryCustomerMessageDto
                             {
                                 Id = m.Id,
@@ -618,6 +627,7 @@ namespace JC.Core.Services.AppServices.Finance
             //把要统计的数据先查出来，避免在for里面每次都在所有数据里查询出相对应的数据进行统计（速度慢）
             var IndustryCustomerAccountIdArray = queryList.Select(x => x.IndustryCustomerAccountId).ToArray();
             var industryCustomerMessageList = queryIndustryCustomerMessage.Where(x => IndustryCustomerAccountIdArray.Contains(x.IndustryCustomerAccountId)).ToList();
+            var oneStopList = queryOneStop.Where(x => IndustryCustomerAccountIdArray.Contains(x.IndustryCustomerAccountId)).ToList();
 
             foreach (var item in queryList)
             {
@@ -641,7 +651,7 @@ namespace JC.Core.Services.AppServices.Finance
                 }
                 else
                 {
-                    var queryOneStopCount = queryOneStop.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId).ToList();
+                    var queryOneStopCount = oneStopList.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId).ToList();
 
                     //查出该笔入帐单下的优惠总金额跟优惠总月数
                     item.PreferentialAmount = 0;
@@ -668,7 +678,7 @@ namespace JC.Core.Services.AppServices.Finance
         /// <summary>
         /// 导出excel
         /// </summary>
-        /// <param name="filter">查询条件</param>
+        /// <param name="filters">查询条件</param>
         public async Task<bool> ExportExcel(IndustryCustomerRecordedFilters filters)
         {
             int count = 0;
@@ -830,7 +840,7 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         private IQueryable<IndustryCustomerMessageEntity> QueryFilterData(IndustryCustomerRecordedFilters filters)
         {
-            var query = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && (x.EntryAuditState == "已审核" || x.EntryAuditState == "已入账,未审核"));
+            var query = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.EntryAuditState != "未入账");
 
             if (filters.CostomerUnit.IsNotBlank())
             {
@@ -857,11 +867,18 @@ namespace JC.Core.Services.AppServices.Finance
 
             if (filters.DetailAuditState.IsNotBlank() && filters.DetailAuditState != "全部")
             {
-                query = query.Where(x => x.DetailAuditState == filters.DetailAuditState);
+                if (filters.DetailAuditState == "退回")
+                {
+                    query = query.Where(x => x.EntryAuditState.Equals(filters.DetailAuditState));
+                }
+                else
+                {
+                    query = query.Where(x => x.DetailAuditState == filters.DetailAuditState);
+                }
             }
             else
             {
-                query = query.Where(x => x.DetailAuditState != "已审核");
+                query = query.Where(x =>x.EntryAuditState != "退回" && x.DetailAuditState != "已审核");
             }
 
             if (filters.EntryType.IsNotBlank())

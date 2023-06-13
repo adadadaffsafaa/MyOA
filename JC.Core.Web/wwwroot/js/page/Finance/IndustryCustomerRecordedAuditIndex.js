@@ -149,7 +149,8 @@ function filterJson() {
         RealityCollectionPeopleId: $("#RealityCollectionPeopleId").val(),
         StartEntryTime: $("#StartEntryTime").val(),
         EndEntryTime: $("#EndEntryTime").val(),
-        IsNotInvoice: $("#IsNotInvoice").val()
+        IsNotInvoice: $("#IsNotInvoice").val(),
+        CarNum: $("#CarNum").val()
     };
 }
 
@@ -445,11 +446,13 @@ $(document).ready(function () {
                 } else if (detailAuditState == "未审核") {
                     auditAction += "<a onclick=\"cancelAuditModel('" + id + "','" + costomerUnit + "')\" style='color:#ed5565;margin-left:15px'>取消审核</a>";
                     auditStates += "<a onclick=\"selectModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7;margin-left:15px'>未审核</a>";
-                } else if (detailAuditState == "金额未审核") {
+                } else if (detailAuditState == "金额未审核" && entryAuditState  != "退回") {
                     auditAction += "<a onclick=\"auditModel('" + id + "','" + costomerUnit + "')\" style='color:#337ab7; margin-left:7px'>审核</a>";
                     auditAction += "<a onclick=\"bouncedModel('" + id + "','" + feeType + "','" + industryCustomerAccountId + "')\" style='color:#ed5565;margin-left:15px'>退回</a>";
                     auditStates += "<div style='margin-left:15px'>金额未审核</div>";
-                } else if (detailAuditState == "" && entryAuditState == "已入账,未审核") { //一站式的数据
+                } else if (entryAuditState == "退回") {
+                    auditAction += "<span)\" style='color:#337ab7; margin-left:7px'>已退回</span>"
+                }else if (detailAuditState == "" && entryAuditState == "已入账,未审核") { //一站式的数据
                     auditAction += "<a onclick=\"oneStopAuditModel('" + id + "','" + feeType + "')\" style='color:#337ab7; margin-left:7px'>审核</a>";
                     auditAction += "<a onclick=\"bouncedModel('" + id + "','" + feeType + "','" + industryCustomerAccountId + "')\" style='color:#ed5565;margin-left:15px'>退回</a>";
                 } else if (detailAuditState == "" && entryAuditState == "已审核") { //一站式的数据
