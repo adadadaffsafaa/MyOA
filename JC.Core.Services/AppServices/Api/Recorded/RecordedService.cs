@@ -106,6 +106,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
             {
                 AddRecordedDto addRecordedDto = new();
                 addRecordedDto.CarNum = item.CarNum +"("+item.TerminalID+")"; //拼接车载号是为了方便业务员识别入账的车辆
+                addRecordedDto.TerminalID = item.TerminalID; //拼接车载号是为了方便业务员识别入账的车辆
                 addRecordedDtoList.Add(addRecordedDto);
                 if(addRecordedDtoList.Count >= 15)
                 {
@@ -114,6 +115,25 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
             }
 
             return addRecordedDtoList;
+        }
+
+
+        /// <summary>
+        /// 获取车辆的起始跟截止时间
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="TerminalID">车载号</param>
+        /// <returns></returns>
+        public async Task<AddRecordedDto> GetServiceBeginTimeAndserviceEndTimeAsync(string carNum, string TerminalID)
+        {
+            AddRecordedDto addRecordedDto = new();
+            var query = await _context.BasicInformation.FirstOrDefaultAsync(x =>!x.IsDeleted && x.CarNum == carNum && x.TerminalID == TerminalID);
+            if(query != null)
+            {
+                addRecordedDto.ServiceBeginTime = query.NextTimePayDate?.ToString("yyyy-MM-dd"); ;
+                addRecordedDto.ServiceEndTime = query.NextTimePayDate?.AddYears(1).ToString("yyyy-MM-dd");
+            }
+            return addRecordedDto;
         }
 
         /// <summary>
@@ -222,6 +242,11 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         {
             var carNumArray = apiFilters.CarNumArray;
             var terminalIDArray = apiFilters.TerminalIDArray;
+            if(apiFilters.IsUpdateNextTimePayDate == "是")
+            {
+               apiFilters.ServiceBeginTimeArray = apiFilters.ServiceBeginTimeArrayStr.Split(",");
+               apiFilters.ServiceEndTimeArray = apiFilters.ServiceEndTimeArrayStr.Split(",");
+            }
 
             var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆" && carNumArray.Contains(x.CarNum) && terminalIDArray.Contains(x.TerminalID)).ToListAsync();
             List<string> basicInformationIdList = new();
@@ -305,8 +330,16 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                     industryCustomerMessageEntity.FirstSigningTime = queryBasicInformation.FirstSigningTime;
                     industryCustomerMessageEntity.MotorCade = queryBasicInformation.MotorCade;
                     industryCustomerMessageEntity.SelfMadeNumber = queryBasicInformation.SelfMadeNumber;
-                    industryCustomerMessageEntity.ServiceBeginTime = queryBasicInformation.NextTimePayDate;
-                    industryCustomerMessageEntity.ServiceEndTime = queryBasicInformation.NextTimePayDate?.AddYears(1);
+                    if (apiFilters.IsUpdateNextTimePayDate == "否")
+                    {
+                        industryCustomerMessageEntity.ServiceBeginTime = queryBasicInformation.NextTimePayDate;
+                        industryCustomerMessageEntity.ServiceEndTime = queryBasicInformation.NextTimePayDate?.AddYears(1);
+                    }
+                    else
+                    {
+                        industryCustomerMessageEntity.ServiceBeginTime = Convert.ToDateTime( apiFilters.ServiceBeginTimeArray[i]);
+                        industryCustomerMessageEntity.ServiceEndTime = Convert.ToDateTime( apiFilters.ServiceEndTimeArray[i]);
+                    }
                     industryCustomerMessageEntity.State = (queryBasicInformation.NextTimePayDate < DateTime.Now || queryBasicInformation.NextTimePayDate == null) ? "已过期" : queryBasicInformation.NextTimePayDate > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期";
                     industryCustomerMessageEntity.UseState = queryBasicInformation.UseState;
                     if (industryCustomerMessageEntity.FeeType == "安装费") //查出该车辆的新装挂账数据

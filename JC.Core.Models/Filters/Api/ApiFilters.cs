@@ -42,6 +42,11 @@
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 车载号
+        /// </summary>
+        public string TerminalID { get; set; }
+
+        /// <summary>
         /// 客户单位
         /// </summary>
         public string CostomerUnit { get; set; }
@@ -145,6 +150,31 @@
         /// 车载号数组
         /// </summary>
         public string[] TerminalIDArray { get; set; }
+
+        /// <summary>
+        /// 是否要更改下次缴费时间
+        /// </summary>
+        public string IsUpdateNextTimePayDate { get; set; }
+
+        /// <summary>
+        /// 服务截止时间数组字符串
+        /// </summary>
+        public string ServiceEndTimeArrayStr { get; set; }
+
+        /// <summary>
+        /// 服务截止时间数组
+        /// </summary>
+        public string[] ServiceEndTimeArray { get; set; }
+
+        /// <summary>
+        /// 服务起始时间数组字符串
+        /// </summary>
+        public string ServiceBeginTimeArrayStr { get; set; }
+
+        /// <summary>
+        /// 服务起始时间数组
+        /// </summary>
+        public string[] ServiceBeginTimeArray { get; set; }
 
         /// <summary>
         /// 车辆数

@@ -30,6 +30,14 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         Task<List<AddRecordedDto>> GetTrueCarNumListAsync(ApiFilters apiFilters);
 
         /// <summary>
+        /// 获取车辆的起始跟截止时间
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="TerminalID">车载号</param>
+        /// <returns></returns>
+        Task<AddRecordedDto> GetServiceBeginTimeAndserviceEndTimeAsync(string carNum,string TerminalID);
+
+        /// <summary>
         /// 获取之前入账的客户车牌号跟车载号列表
         /// </summary>
         /// <param name="customerUnit">客户名称</param>

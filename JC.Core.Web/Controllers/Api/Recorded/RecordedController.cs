@@ -58,6 +58,19 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         }
 
         /// <summary>
+        /// 获取车辆的服务起始跟截止时间
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetServiceBeginTimeAndserviceEndTime([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _recordedService.GetServiceBeginTimeAndserviceEndTimeAsync(apiFilters.CarNum,apiFilters.TerminalID);
+
+            return Json(proFessionalTitlesList);
+        }
+
+        /// <summary>
         /// 获取入账业务员列表
         /// </summary>
         /// <param name="apiFilters">API参数集</param>

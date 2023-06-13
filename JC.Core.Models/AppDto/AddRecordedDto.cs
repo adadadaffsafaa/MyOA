@@ -67,6 +67,17 @@ namespace JC.Core.Models.AppDto
         [Display(Name = "入账金额"), Required]
         public string EntryMoney { get; set; }
 
+        /// <summary>
+        /// 服务起始时间
+        /// </summary>
+        [Display(Name = "服务起始时间"), Required]
+        public string ServiceBeginTime { get; set; }
+
+        /// <summary>
+        /// 服务截止时间
+        /// </summary>
+        [Display(Name = "服务截止时间"), Required]
+        public string ServiceEndTime { get; set; }
 
         /// <summary>
         /// 入账方式
