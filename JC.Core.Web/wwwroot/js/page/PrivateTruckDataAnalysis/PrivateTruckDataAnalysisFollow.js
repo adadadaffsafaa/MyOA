@@ -58,12 +58,6 @@ function moveCompanyShowOrHide() {
 
 $("#btnSave").click(function () {
 
-    var nextFollowTime = $("#NextFollowTime").val();
-    if (common.isEmpty(nextFollowTime)) {
-        layer.msg("下次跟进时间不能为空");
-        return false;
-    }
-
     var nextFollowTime = $("#UseState").val();
     if (common.isEmpty(nextFollowTime)) {
         layer.msg("跟进状态不能为空");

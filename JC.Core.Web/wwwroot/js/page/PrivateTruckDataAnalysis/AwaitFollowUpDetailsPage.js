@@ -184,7 +184,6 @@ $("#btnBatchFollow").click(function (e) {
                         iframe.find("#ContactMode").val(res.contactMode);
                         iframe.find("#UseState").val(res.useState);
                         iframe.find("#BatchFollowIdArrays").val(res.batchFollowIdArrays);
-                        iframe.find("#NextFollowTime").val(res.nextFollowTimeStr);
                     },
                     end: function () {
                         $("#table_list").trigger("reloadGrid");

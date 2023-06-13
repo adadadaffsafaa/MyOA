@@ -737,7 +737,6 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 dto.EndCertifyTimeStr = dto.EndCertifyTime == null ? "" : Convert.ToDateTime(dto.EndCertifyTime).ToString("yyyy-MM-dd");
                 dto.LastPayDateStr = dto.LastPayDate == null ? "" : Convert.ToDateTime(dto.LastPayDate).ToString("yyyy-MM-dd");
                 dto.LicenseExpirationTimeStr = dto.LicenseExpirationTime == null ? "" : Convert.ToDateTime(dto.LicenseExpirationTime).ToString("yyyy-MM-dd");
-                dto.NextFollowTimeStr = DateTime.Now.ToString("yyyy-MM-dd");
             }
 
             return dto;
@@ -816,7 +815,6 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 BatchFollowCarNum = batchFollowCarNum.Remove(batchFollowCarNum.LastIndexOf(","), 1),
                 BatchFollowTerminalID = batchFollowTerminalID.Remove(batchFollowTerminalID.LastIndexOf(","), 1),
                 BatchFollowIdArrays = batchFollowIdArrays,
-                NextFollowTimeStr = DateTime.Now.ToString("yyyy-MM-dd"),
             };
 
             return ptfd;
