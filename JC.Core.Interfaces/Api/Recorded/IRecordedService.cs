@@ -38,12 +38,12 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         Task<AddRecordedDto> GetServiceBeginTimeAndserviceEndTimeAsync(string carNum,string TerminalID);
 
         /// <summary>
-        /// 获取之前入账的客户车牌号跟车载号列表
+        /// 返回之前入账的车辆信息
         /// </summary>
         /// <param name="customerUnit">客户名称</param>
         /// <param name="industryCustomerAccountId">入账id</param>
         /// <returns></returns>
-        Task<List<AddRecordedDto>> GetOldCustomerUnitCarNumAndTerminalIDListAsync(string customerUnit, string industryCustomerAccountId);
+        Task<List<AddRecordedDto>> GetOldCarMessage(string customerUnit, string industryCustomerAccountId);
 
         /// <summary>
         /// 返回之前客户入账的信息

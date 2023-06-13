@@ -114,5 +114,41 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "入账备注"), Required]
         public string EntryRemarks { get; set; }
+
+        /// <summary>
+        /// 车辆信息字符串
+        /// </summary>
+        [Display(Name = "车辆信息字符串"), Required]
+        public string CarMessageShowStr { get; set; }
+
+        /// <summary>
+        /// 车牌号数组字符串
+        /// </summary>
+        [Display(Name = "车牌号数组字符串"), Required]
+        public string CarNumArrayStr { get; set; }
+
+        /// <summary>
+        /// 车载号数组字符串
+        /// </summary>
+        [Display(Name = "车载号数组字符串"), Required]
+        public string TerminalIDArrayStr { get; set; }
+
+        /// <summary>
+        /// 服务起始时间数组字符串
+        /// </summary>
+        [Display(Name = "服务起始时间数组字符串"), Required]
+        public string ServiceBeginTimeArrayStr { get; set; }
+
+        /// <summary>
+        /// 服务截止数组字符串
+        /// </summary>
+        [Display(Name = "服务截止数组字符串"), Required]
+        public string ServiceEndTimeArrayStr { get; set; }
+
+        /// <summary>
+        /// 车辆数字符串
+        /// </summary>
+        [Display(Name = "车辆数字符串"), Required]
+        public string CarSum { get; set; }
     }
 }

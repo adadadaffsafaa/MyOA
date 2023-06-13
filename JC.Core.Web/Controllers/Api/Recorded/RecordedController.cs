@@ -149,14 +149,14 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         }
 
         /// <summary>
-        /// 返回之前入账的客户车牌号以及车载号列表
+        /// 返回之前入账的车辆信息
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> GetOldCustomerUnitCarNumAndTerminalIDList([FromBody] ApiFilters apiFilters)
+        public async Task<IActionResult> GetOldCarMessage([FromBody] ApiFilters apiFilters)
         {
-            var proFessionalTitlesList = await _recordedService.GetOldCustomerUnitCarNumAndTerminalIDListAsync(apiFilters.CustomerUnit,apiFilters.IndustryCustomerAccountId);
+            var proFessionalTitlesList = await _recordedService.GetOldCarMessage(apiFilters.CustomerUnit,apiFilters.IndustryCustomerAccountId);
 
             return Json(proFessionalTitlesList);
         }
