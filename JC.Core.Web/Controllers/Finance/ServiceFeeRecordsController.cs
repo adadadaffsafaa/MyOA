@@ -243,6 +243,7 @@ namespace JC.Core.Web.Finance.Controllers
                 model.InstallDateStr = model.InstallDate == null ? "" : Convert.ToDateTime(model.InstallDate).ToString("yyyy-MM-dd");
                 model.FirstSigningTimeStr = model.FirstSigningTime == null ? "" : Convert.ToDateTime(model.FirstSigningTime).ToString("yyyy-MM-dd");
                 model.NextTimePayDateStr = model.NextTimePayDate == null ? "" : Convert.ToDateTime(model.NextTimePayDate).ToString("yyyy-MM-dd");
+                model.ThisTimePayDateStr = model.ThisTimePayDate == null ? "" : Convert.ToDateTime(model.ThisTimePayDate).ToString("yyyy-MM-dd");
                 model.EntryDateStr = model.EntryDate == null ? "" : Convert.ToDateTime(model.EntryDate).ToString("yyyy-MM-dd");
             }
             return View(model);

@@ -85,11 +85,12 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallDate)</label>
-                        <div class="col-sm-4">
-                            <input id="InstallDate" name="InstallDate" class="form-control" value="@Model.InstallDateStr" />
+                        <label class="col-sm-2 control-label">服务起始时间</label>
+                        <div class="col-sm-4 input-group">
+                            <input id="ThisTimePayDate" name="ThisTimePayDate" class="form-control" value="@Model.ThisTimePayDateStr" />
                         </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextTimePayDate)</label>
+
+                        <label class="col-sm-2 control-label">服务截止时间</label>
                         <div class="col-sm-4 input-group">
                             <input id="NextTimePayDate" name="NextTimePayDate" class="form-control" value="@Model.NextTimePayDateStr" />
                         </div>
@@ -97,30 +98,39 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallDate)</label>
+                        <div class="col-sm-4">
+                            <input id="InstallDate" name="InstallDate" class="form-control" value="@Model.InstallDateStr" />
+                        </div>
+
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryAmount)</label>
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.EntryAmount, new { @class = "form-control", placeholder = "" })
                         </div>
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryDate)</label>
                         <div class="col-sm-4">
                             <input id="EntryDate" name="EntryDate" class="form-control" value="@Model.EntryDateStr" />
                         </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
+
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryType)</label>
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.EntryType, new { @class = "form-control", placeholder = "" })
                         </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PreferentialAmount)</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.PreferentialAmount, new { @class = "form-control", placeholder = "" })
-                        </div>
+
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PreferentialAmount)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.PreferentialAmount, new { @class = "form-control", placeholder = "" })
+                        </div>
+
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PreferentialMonths)</label>
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.PreferentialMonths, new { @class = "form-control", placeholder = "" })
