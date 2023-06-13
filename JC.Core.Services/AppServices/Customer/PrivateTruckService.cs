@@ -229,7 +229,6 @@ namespace JC.Core.Services.AppServices
                 BatchFollowCarNum = batchFollowCarNum.Remove(batchFollowCarNum.LastIndexOf(","), 1),
                 BatchFollowTerminalID = batchFollowTerminalID.Remove(batchFollowTerminalID.LastIndexOf(","), 1),
                 BatchFollowIdArrays = batchFollowIdArrays,
-                NextFollowTimeStr = DateTime.Now.ToString("yyyy-MM-dd"),
             };
 
             return ptfd;

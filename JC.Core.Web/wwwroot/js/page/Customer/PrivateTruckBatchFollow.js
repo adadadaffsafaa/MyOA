@@ -44,10 +44,6 @@ $("#btnSave").click(function () {
     batchFollowIdArrays = batchFollowIdArrays.split(",")
     var moveCompany = $("#MoveCompany").val();
     var nextFollowTime = $("#NextFollowTime").val();
-    if (common.isEmpty(nextFollowTime)) {
-        layer.msg("下次跟进时间不能为空");
-        return false;
-    }
 
     var useState = $("#UseState").val();
     if (common.isEmpty(useState)) {
