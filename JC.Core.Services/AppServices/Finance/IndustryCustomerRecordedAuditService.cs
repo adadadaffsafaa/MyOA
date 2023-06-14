@@ -417,8 +417,14 @@ namespace JC.Core.Services.AppServices.Finance
                     {
                         return false;
                     }
-                    _context.ServiceFeeRecords.RemoveRange(queryServiceFeeRecords);
 
+                    //删除服务费收款表数据
+                    foreach (var item in queryServiceFeeRecords)
+                    {
+                        item.UpdateTime = DateTime.Now;
+                        item.Updater = updater;
+                        item.IsDeleted = true;
+                    }
                 }
                 else if (feeType == "安装费")
                 {
@@ -443,7 +449,12 @@ namespace JC.Core.Services.AppServices.Finance
                     }
 
                     //删除新装回款表里的数据
-                    _context.InstallPayment.RemoveRange(queryInstallPayment);
+                    foreach (var item in queryInstallPayment)
+                    {
+                        item.UpdateTime = DateTime.Now;
+                        item.Updater = updater;
+                        item.IsDeleted = true;
+                    }
                 }
                 #endregion
                 #region 使用回款表后，需要走的逻辑
