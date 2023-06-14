@@ -803,8 +803,8 @@
                         //弹窗提示信息框
                         parent.layer.confirm("基础资料已经存在该车辆，是否还要添加车辆数据到基础资料", {
                             title: ['添加操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
-                            area: ['400px', '200px'],
-                            btn: ['确认', '取消']
+                            area: ['600px', '200px'],
+                            btn: ['确认审核（添加）', '确认审核（不添加）','取消审核']
                         }, function (index) {
                             parent.layer.open({
                                 title: "进行授权确认",
@@ -854,8 +854,11 @@
                            }, function (index) {
                             $("#IsAddBasicInformationStr").val("否");
                             Examine(jsYNComplete, onThePlatform, yNTechnologyScene);
+                           }, function (index) {
+                              
                            }
                         );
+
                     }
                 }
 
