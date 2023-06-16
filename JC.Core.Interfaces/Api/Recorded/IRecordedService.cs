@@ -111,5 +111,12 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         /// <param name="carNum">车牌号</param>
         /// <returns></returns>
         Task<List<RecordEntryIndustryDto>> GetCarRecordedMessageAsync(string carNum);
+
+        /// <summary>
+        /// 返回业务员入账异常单量
+        /// </summary>
+        /// <param name="userId">用户id</param>
+        /// <returns></returns>
+        Task<int> GetAbnormalEntryCountAsync(string userId);
     }
 }

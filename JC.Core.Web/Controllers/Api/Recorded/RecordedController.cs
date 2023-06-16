@@ -186,5 +186,18 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
 
             return Json(proFessionalTitlesList);
         }
+
+        /// <summary>
+        /// 返回业务员入账异常单量
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetAbnormalEntryCount([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _recordedService.GetAbnormalEntryCountAsync(apiFilters.UserId);
+
+            return Json(proFessionalTitlesList);
+        }
     }
 }

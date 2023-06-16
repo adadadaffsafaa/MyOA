@@ -723,5 +723,19 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
 
             return queryList;
         }
+
+        /// <summary>
+        /// 返回业务员入账异常单量
+        /// </summary>
+        /// <param name="userId">用户id</param>
+        /// <returns></returns>
+        public async Task<int> GetAbnormalEntryCountAsync(string userId)
+        {
+            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.DingTalk && x.EntryBusinessId == userId && x.EntryAuditState == "退回").ToListAsync();
+
+            var query = queryIndustryCustomerMessageList.GroupBy(x => x.IndustryCustomerAccountId).ToList();
+
+            return query.Count;
+        }
     }
 }
