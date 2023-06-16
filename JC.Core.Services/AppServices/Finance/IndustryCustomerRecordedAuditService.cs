@@ -729,6 +729,7 @@ namespace JC.Core.Services.AppServices.Finance
                                    c.CarCount,
                                    m.CarType,
                                    m.CarNum,
+                                   m.RealityCollectionPeople,
                                }).ToListAsync();
 
             var queryGroup = query.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
@@ -753,6 +754,7 @@ namespace JC.Core.Services.AppServices.Finance
                 DetailAuditState = x.DetailAuditState,
                 EntryRemarks = x.EntryRemarks,
                 CarType = x.CarType,
+                RealityCollectionPeople = x.RealityCollectionPeople,
             }).ToList();
 
             //一站式费用
@@ -774,6 +776,7 @@ namespace JC.Core.Services.AppServices.Finance
                 CreateDateTime = x.CreateDateTime,
                 DetailAuditState = x.DetailAuditState,
                 EntryRemarks = x.EntryRemarks,
+                RealityCollectionPeople = x.RealityCollectionPeople,
                 CarType = "一站式",
             }).ToList();
             var queryOneStopGroup = queryOneStop.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
@@ -806,6 +809,7 @@ namespace JC.Core.Services.AppServices.Finance
             dt.Columns.Add("入账车辆总数", typeof(string));
             dt.Columns.Add("入账总金额（元）", typeof(string));
             dt.Columns.Add("所属业务员", typeof(string));
+            dt.Columns.Add("实际收款人", typeof(string));
             dt.Columns.Add("入账时间", typeof(string));
             dt.Columns.Add("入账方式", typeof(string));
             dt.Columns.Add("下次缴费时间", typeof(string));
@@ -822,6 +826,7 @@ namespace JC.Core.Services.AppServices.Finance
                 row["入账车辆总数"] = ve.CarCount;
                 row["入账总金额（元）"] = ve.EntryMoney;
                 row["所属业务员"] = ve.BelongingBusiness;
+                row["实际收款人"] = ve.RealityCollectionPeople;
                 row["入账时间"] = ve.EntryTime == null ? "" : Convert.ToDateTime(ve.EntryTime).ToString("yyyy-MM-dd");
                 row["入账方式"] = ve.EntryType;
                 row["下次缴费时间"] = ve.ServiceEndTime == null ? "" : Convert.ToDateTime(ve.ServiceEndTime).ToString("yyyy-MM-dd");
@@ -832,7 +837,7 @@ namespace JC.Core.Services.AppServices.Finance
             var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "行业客户入账审核.xls";
             ExcelHelper eh = new(path);
             var sheetname = "行业客户入账审核表";
-            count = eh.DataTableToExcel(dt, sheetname, true, "A2:M2");
+            count = eh.DataTableToExcel(dt, sheetname, true, "A2:N2");
 
             if (count == 0 || count == -1)
             {
