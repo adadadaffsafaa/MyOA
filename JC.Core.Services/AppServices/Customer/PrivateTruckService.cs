@@ -241,7 +241,16 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         private IQueryable<BasicInformationEntity> QueryCustomerArchives(PrivateTruckFilters filters, bool power)
         {
-            var query = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆" && item.UseState != "退网");
+            //获取当前年份
+            var dateTimeYear = DateTime.Now.Year.ToString();
+            //获取当前月份
+            var dateTimeMonth = DateTime.Now.Month.ToString();
+
+            DateTime AssemblDate = Convert.ToDateTime(dateTimeYear + "-" + dateTimeMonth + "-" + "01");  // 组装当前年月份
+            var dateTime = AssemblDate.AddDays(1 - AssemblDate.Day);  // 返回指定当前月份的第一天
+
+            //只取当前月1号之前的数据
+            var query = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆" && item.UseState != "退网" && item.InstallDate < dateTime);
             var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
 
             if (filters.Filter.IsNotBlank())

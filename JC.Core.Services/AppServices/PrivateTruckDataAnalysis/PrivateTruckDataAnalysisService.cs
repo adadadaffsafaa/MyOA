@@ -44,6 +44,8 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
 
             //获取当前年份
             var dateTimeYear = DateTime.Now.Year.ToString();
+            //获取当前月份
+            var dateTimeMonth = DateTime.Now.Month.ToString();
 
             //存储最近四年的年份
             string[] dateTimeStringArray = new string[4];
@@ -59,7 +61,11 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             //获取四年前的第一天
             var fourYearFirstDate = GetCurMonthFirstDay(dateTimeStringArray[3], "1");
 
-            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextTimePayDate >= fourYearFirstDate && x.CarType == "个人车辆").ToListAsync();
+            //获取当月的第一天
+            var dateTimeFirstDate = GetCurMonthFirstDay(dateTimeYear, dateTimeMonth);
+
+            //只取当前月1号之前的数据
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextTimePayDate >= fourYearFirstDate && x.CarType == "个人车辆" && x.InstallDate < dateTimeFirstDate).ToListAsync();
 
             //查询出基础资料的数据（用于统计待跟进数量）
             var queryBasicInformationAwaitFollowUpList = queryBasicInformationList.Where(x => x.UseState != "退网").ToList();
@@ -450,10 +456,10 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
         {
             List<PrivateTruckDataAnalysisDto> privateTruckDataAnalysisDtoList = new();
 
-            var queryBasicInformationAwaitFollowUpList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆" && x.UseState != "退网").ToListAsync();
-
             //获取当前年份
             var dateTimeYear = DateTime.Now.Year.ToString();
+            //获取当前月份
+            var dateTimeMonth = DateTime.Now.Month.ToString();
 
             //存储最近四年的年份
             string[] dateTimeStringArray = new string[4];
@@ -461,6 +467,13 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             dateTimeStringArray[1] = (Convert.ToInt32(dateTimeYear) - 1).ToString();
             dateTimeStringArray[2] = (Convert.ToInt32(dateTimeYear) - 2).ToString();
             dateTimeStringArray[3] = (Convert.ToInt32(dateTimeYear) - 3).ToString();
+
+            //获取当前月的第一天
+            var dateTimeFirstDate = GetCurMonthFirstDay(dateTimeYear, dateTimeMonth);
+
+            //只取当前月1号之前的数据
+            var queryBasicInformationAwaitFollowUpList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆" && x.UseState != "退网" && x.InstallDate < dateTimeFirstDate).ToListAsync();
+
 
             foreach (var item in dateTimeStringArray)
             {
