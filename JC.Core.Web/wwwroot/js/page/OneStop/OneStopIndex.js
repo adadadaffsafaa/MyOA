@@ -78,6 +78,7 @@ $('#EndExpireDate').datetimepicker({
 });
 
 function searchData() {
+    $("#IsOnAbnormalEntryCount").val("false");
     $("#WillExpire").val("false");
     var json = filterJson();
     XPage.Search(json);
@@ -97,11 +98,20 @@ function filterJson() {
         EndExpireDate: $("#EndExpireDate").val(),
         RecordedState: $("#RecordedState").val(),
         WillExpire: $("#WillExpire").val(),
+        IsOnAbnormalEntryCount: $("#IsOnAbnormalEntryCount").val(),
     };
 }
 
 $("#btnWillExpire").click(function () {
     $("#WillExpire").val("true");
+    $("#IsOnAbnormalEntryCount").val("false");
+    var json = filterJson();
+    XPage.Search(json);
+});
+
+$("#btnAbnormalEntry").click(function () {
+    $("#IsOnAbnormalEntryCount").val("true");
+    $("#WillExpire").val("false");
     var json = filterJson();
     XPage.Search(json);
 });
@@ -344,7 +354,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/OneStop/GetListWithPager',
-        colNames: ['操作', '入账状态', "总金额", '服务类型', '车牌号/姓名', '金额', '入账金额', '所属人', '入账方式', '下单人', '实际收款人', '购买时间', '到期时间', '入账审核状态备注'],
+        colNames: ['操作', '入账状态', "总金额", '服务类型', '车牌号/姓名', '金额', '入账金额', '所属人', '入账方式', '下单人', '实际收款人', '购买时间', '到期时间', '入账审核状态备注', "入账异常车辆数（退回）"],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 180, frozen: false, sortable: false },
             { name: 'recordedState', index: 'recordedState', width: 140, hidden: common.fieldVisible('RecordedState') },
@@ -374,14 +384,18 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('ExpireDate')
             },
             { name: 'entryAuditStateRemarks', index: 'entryAuditStateRemarks', width: 350, hidden: common.fieldVisible('EentryAuditStateRemarks') },
+            { name: 'abnormalEntryCount', index: 'abnormalEntryCount', width: 350, hidden: common.fieldVisible('TotalCar'), hidden: true },
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
             var totalMoney = 0;
+            var abnormalEntryCount = 0;
             if (dataIDs.length > 0) {
-                 totalMoney = allRowsInGrid[0].totalMoney;
+                totalMoney = allRowsInGrid[0].totalMoney;
+                abnormalEntryCount = allRowsInGrid[0].abnormalEntryCount;
             }
             $("#TotalMoney").text(totalMoney);
+            $("#AbnormalEntryCount").text(abnormalEntryCount);
 
             for (var i = 0; i < dataIDs.length; i++) {
                 var ids = dataIDs[i];

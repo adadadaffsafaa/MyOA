@@ -112,6 +112,12 @@ namespace JC.Core.Models.OneStop
         public decimal TotalMoney { get; set; }
 
         /// <summary>
+        /// 异常车辆数（退回）
+        /// </summary>
+        [Display(Name = "异常车辆数（退回）")]
+        public int AbnormalEntryCount { get; set; }
+
+        /// <summary>
         /// 实际收款人
         /// </summary>
         [Display(Name = "实际收款人")]

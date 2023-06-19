@@ -39,6 +39,8 @@ namespace JC.Core.Services.AppServices.OneStop
         public async Task<PagedResult<OneStopDto>> SearchAsync(OneStopFilters filters)
         {
             var totalMoney = 0.00M;
+            var abnormalEntryCount = 0;
+
             var queryOneStopDto = await QueryFilterData(filters);
             if (filters.sidx.IsNotBlank())
             {
@@ -59,6 +61,12 @@ namespace JC.Core.Services.AppServices.OneStop
             if (queryOneStopDto.Count > 0)
             {
                 totalMoney = queryOneStopDto.Sum(x => x.Money);
+                abnormalEntryCount = queryOneStopDto.Where(x => x.RecordedState == "退回").ToList().Count;
+            }
+
+            if(filters.IsOnAbnormalEntryCount == "true")
+            {
+                queryOneStopDto = queryOneStopDto.Where(x => x.RecordedState == "退回").ToList();
             }
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
@@ -68,6 +76,7 @@ namespace JC.Core.Services.AppServices.OneStop
             foreach(var item in queryList)
             {
                 item.TotalMoney = totalMoney;
+                item.AbnormalEntryCount = abnormalEntryCount;
             }
 
             return new PagedResult<OneStopDto>
@@ -1554,6 +1563,7 @@ namespace JC.Core.Services.AppServices.OneStop
         {
             var idArray = filters.Ids.Split(",");
             var query = await _context.OneStopInSurance.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+            var queryUser = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.UserId);
             foreach (var item in query)
             {
                 if (filters.BelongsPersonExt.IsNotBlank())
@@ -1598,6 +1608,12 @@ namespace JC.Core.Services.AppServices.OneStop
                 {
                     item.Remarks = item.Remarks.IsNotBlank() ? item.Remarks + "," + filters.Remarks : filters.Remarks;
                 }
+                if(queryUser != null)
+                {
+                    item.Updater = queryUser.RealName;
+                }
+                item.UpdateTime = DateTime.Now;
+                item.RecordedState = "已入账,未审核";
             }
             return await _context.SaveChangesAsync() > 0;
         }
@@ -1627,6 +1643,7 @@ namespace JC.Core.Services.AppServices.OneStop
         {
             var idArray = filters.Ids.Split(",");
             var query = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+            var queryUser = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.UserId);
             foreach (var item in query)
             {
                 if (filters.BelongsPersonExt.IsNotBlank())
@@ -1667,6 +1684,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 {
                     item.Remarks = item.Remarks.IsNotBlank() ? item.Remarks + "," + filters.Remarks : filters.Remarks;
                 }
+                item.UpdateTime = DateTime.Now;
+                item.RecordedState = "已入账,未审核";
             }
             return await _context.SaveChangesAsync() > 0;
         }

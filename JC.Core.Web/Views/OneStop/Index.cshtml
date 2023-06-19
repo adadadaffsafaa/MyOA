@@ -62,6 +62,7 @@
                 <button id="btnBatchRecorded" type="button" class="btn btn-info">批量入账</button>
                 <button id="btnBatchEditRecorded" type="button" class="btn btn-info">批量重新入账</button>
                 <button id="btnWillExpire" type="button" class="btn btn-info">&nbsp;即将到期&nbsp;（<font id="willExpireSum" style="color:#ffffff;"></font>）</button>
+                <button id="btnAbnormalEntry" type="button" class="btn btn-info">&nbsp;入账单被退回&nbsp;（<font id="AbnormalEntryCount" style="color: #ffffff; "></font>）</button>
                 <span align="right">
                     <span class="a" id="aSearch">&nbsp;总金额&nbsp;:&nbsp; <font id="TotalMoney" color="red" size="5" face="宋体"> 0 </font> 元 </span>
                 </span>
@@ -151,6 +152,7 @@
                             <input id="SelectRight" name="SelectRight" hidden="hidden" value="'@ViewBag.SelectRight'" />
                             <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
                             <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
+                            <input id="IsOnAbnormalEntryCount" name="IsOnAbnormalEntryCount" hidden="hidden" value="" />
                             <input id="WillExpire" name="WillExpire" hidden="hidden" value="" />
                         </td>
                     </tr>

@@ -299,5 +299,10 @@ namespace JC.Core.Models.Filters.OneStop
         /// 实际收款人扩展
         /// </summary>
         public string RealityCollectionPeopleExt { get; set; }
+
+        /// <summary>
+        /// 是否点击异常车辆数按钮
+        /// </summary>
+        public string IsOnAbnormalEntryCount { get; set; }
     }
 }
