@@ -137,10 +137,14 @@ namespace JC.Core.Models.Filters.Customer
         /// </summary>
         public string DataSourceStr { get; set; }
 
-
         /// <summary>
         /// 车牌号
         /// </summary>
         public string CarNum { get; set; }
+
+        /// <summary>
+        /// 是否点击异常车辆数按钮
+        /// </summary>
+        public string IsOnAbnormalEntryCount { get; set; }
     }
 }

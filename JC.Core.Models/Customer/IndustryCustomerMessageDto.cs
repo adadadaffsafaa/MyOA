@@ -252,6 +252,12 @@ namespace JC.Core.Models.Customer
         public int TotalCar { get; set; }
 
         /// <summary>
+        /// 入账异常车辆数（退回）
+        /// </summary>
+        [Display(Name = "入账异常车辆数（退回）")]
+        public int AbnormalEntryCount { get; set; }
+
+        /// <summary>
         /// 入账时间
         /// </summary>
         [Display(Name ="入账时间")]

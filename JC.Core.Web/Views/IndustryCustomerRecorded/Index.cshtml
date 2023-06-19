@@ -58,6 +58,7 @@
         <div class="ibox-content">
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info">查询</button>
+                <button id="btnAbnormalEntry" type="button" class="btn btn-info">&nbsp;入账单被退回&nbsp;（<font id="AbnormalEntryCount" style="color: #ffffff; "></font>）</button>
                 <span align="right">
                     <span class="a" id="aSearch">&nbsp;入账总金额&nbsp;:&nbsp; <font id="TotalMoney" color="red" size="5" face="宋体"> 0 </font> 元， </span>
                     <span class="a" id="aSearch">&nbsp;入账总车辆数&nbsp;:&nbsp; <font id="TotalCar" color="red" size="5" face="宋体"> 0 </font> 辆 </span>
@@ -135,6 +136,8 @@
                             <input id="EntryRight" name="EntryRight" hidden="hidden" value="'@ViewBag.EntryRight'" />
                             <input id="CancelEntryRight" name="CancelEntryRight" hidden="hidden" value="'@ViewBag.CancelEntryRight'" />
                             <input id="EditFiledRight" name="EditFiledRight" hidden="hidden" value="'@ViewBag.EditFiledRight'" />
+                            <input id="IsOnAbnormalEntryCount" name="IsOnAbnormalEntryCount" hidden="hidden" value="" />
+
                         </td>
                     </tr>
                 </table>

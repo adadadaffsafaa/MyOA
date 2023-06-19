@@ -118,6 +118,12 @@ namespace JC.Core.Services.AppServices.Customer
             //按照入账id分组只取第一条达到去重的效果
             var queryGroup = industryCustomerMessageEntityList.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First()).ToList();
 
+            if (filters.IsOnAbnormalEntryCount == "true")
+            {
+                queryGroup = queryGroup.Where(x => x.EntryAuditState == "退回").ToList();
+            }
+            
+
             if (filters.sidx.IsNotBlank())
             {
                 if (filters.sord.Equals("asc"))
@@ -160,6 +166,7 @@ namespace JC.Core.Services.AppServices.Customer
 
             var totalMoney = queryIndustryCustomerMessageList.Where(x=>industryCustomerAccountIdArray.Contains(x.IndustryCustomerAccountId)).Sum(x => x.Money);
             var totalCar= queryIndustryCustomerMessageList.Where(x => industryCustomerAccountIdArray.Contains(x.IndustryCustomerAccountId)).ToList().Count;
+            var abnormalEntryCount = queryGroup.Where(x =>x.EntryAuditState == "退回").ToList().Count;
 
             foreach (var item in queryList)
             {
@@ -168,6 +175,7 @@ namespace JC.Core.Services.AppServices.Customer
                 item.ReceivablesMoney = query.Sum(x => x.Money);
                 item.TotalMoney = totalMoney;
                 item.TotalCar = totalCar;
+                item.AbnormalEntryCount = abnormalEntryCount;
             }
 
             return new PagedResult<IndustryCustomerMessageDto>

@@ -63,7 +63,14 @@ $('#EntryBusinessId').select2({
     }
 });
 
+$("#btnAbnormalEntry").click(function () {
+    $("#IsOnAbnormalEntryCount").val("true");
+    var json = filterJson();
+    XPage.Search(json);
+});
+
 function searchData() {
+    $("#IsOnAbnormalEntryCount").val("false");
     var json = filterJson();
     XPage.Search(json);
 }
@@ -78,6 +85,7 @@ function filterJson() {
         StartEntryTime: $("#StartEntryTime").val(),
         EndEntryTime: $("#EndEntryTime").val(),
         DataSourceStr: $("#DataSourceStr").val(),
+        IsOnAbnormalEntryCount: $("#IsOnAbnormalEntryCount").val(),
     };
 }
 
@@ -210,7 +218,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/IndustryCustomerRecorded/GetListWithPager',
-        colNames: ['操作', '审核状态', '入账来源', '客户全称', '车辆数', '应收金额（元）', '入账业务员/创建人', '实际收款人', '入账时间', '所属集团', "车辆类型", '客户类型', "费用类型", '第一签约人', '第一签约时间', '所属人', "审核状态备注", "入账总金额", "入账总车辆数"],
+        colNames: ['操作', '审核状态', '入账来源', '客户全称', '车辆数', '应收金额（元）', '入账业务员/创建人', '实际收款人', '入账时间', '所属集团', "车辆类型", '客户类型', "费用类型", '第一签约人', '第一签约时间', '所属人', "审核状态备注", "入账总金额", "入账总车辆数","入账异常车辆数（退回）"],
         colModel: [
             { name: 'All', index: 'All', width: 250, frozen: false, sortable: false },
             { name: 'entryAuditState', index: 'entryAuditState', width: 130, hidden: common.fieldVisible('AuditState') },
@@ -245,6 +253,7 @@ $(document).ready(function () {
             { name: 'entryAuditStateRemarks', index: 'entryAuditStateRemarks', width: 350, hidden: common.fieldVisible('EntryAuditStateRemarks') },
             { name: 'totalMoney', index: 'totalMoney', width: 350, hidden: common.fieldVisible('TotalMoney'), hidden: true },
             { name: 'totalCar', index: 'totalCar', width: 350, hidden: common.fieldVisible('TotalCar'), hidden: true },
+            { name: 'abnormalEntryCount', index: 'abnormalEntryCount', width: 350, hidden: common.fieldVisible('TotalCar'), hidden: true },
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
@@ -254,12 +263,15 @@ $(document).ready(function () {
 
                 var totalMoney = 0;
                 var totalCar = 0;
+                var abnormalEntryCount = 0;
                 if (dataIDs.length > 0) {
                     totalMoney = allRowsInGrid[0].totalMoney;
                     totalCar = allRowsInGrid[0].totalCar;
+                    abnormalEntryCount = allRowsInGrid[0].abnormalEntryCount;
                 }
                 $("#TotalMoney").text(totalMoney);
                 $("#TotalCar").text(totalCar);
+                $("#AbnormalEntryCount").text(abnormalEntryCount);
 
                 var entryAuditState = allRowsInGrid[i].entryAuditState;
                 var costomerUnit = allRowsInGrid[i].costomerUnit;
