@@ -627,12 +627,18 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
         /// <returns></returns>
         private IQueryable<BasicInformationEntity> QueryCustomerArchives(PrivateTruckDataAnalysisFilters filters)
         {
-            var query = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆" && item.UseState != "退网");
-            var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
-            
             //获取当前年份
             var dateTimeYear = DateTime.Now.Year.ToString();
-            var dateTimeYearStr= (Convert.ToInt32(dateTimeYear) - filters.FrontFewYear).ToString();
+            var dateTimeYearStr = (Convert.ToInt32(dateTimeYear) - filters.FrontFewYear).ToString();
+            //获取当前月份
+            var dateTimeMonth = DateTime.Now.Month.ToString();
+            //获取当前月的第一天
+            var dateTimeFirstDate = GetCurMonthFirstDay(dateTimeYear, dateTimeMonth);
+             
+            var query = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆" && item.UseState != "退网" && item.InstallDate < dateTimeFirstDate);
+            var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
+            
+
 
             //获取指定年份月份的第一天
             var firstDate = GetCurMonthFirstDay(dateTimeYearStr, filters.Month.ToString());
