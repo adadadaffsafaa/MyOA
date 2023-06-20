@@ -5,12 +5,14 @@ using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
+using JC.Core.Interfaces;
 using JC.Core.Interfaces.Customer;
 using JC.Core.Models;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Customer;
 using log4net;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -26,15 +28,17 @@ namespace JC.Core.Services.AppServices.Customer
     {
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
         private readonly MySQLContext _context;
+        private readonly IDataCacheService _dataCacheService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>   
-        public IndustryCustomerMessageService(MySQLContext context)
+        public IndustryCustomerMessageService(MySQLContext context, IDataCacheService dataCacheService)
         {
             _context = context;
+            _dataCacheService = dataCacheService;
         }
 
         /// <summary>
@@ -333,6 +337,7 @@ namespace JC.Core.Services.AppServices.Customer
             if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 query = query.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum)));
+                CacheNoExistCarNum(filters, query);
             }
             if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
             {
@@ -364,6 +369,27 @@ namespace JC.Core.Services.AppServices.Customer
             }).ToList();
 
             return queryList;
+        }
+
+        /// <summary>
+        /// 缓存不存在的车牌号
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="queryList"></param>
+        private  void CacheNoExistCarNum(IndustryCustomerMessageEditFilters filters, IQueryable<BasicInformationEntity> query)
+        {
+            string[] queryCarNumArray =  query.Select(a => a.CarNum.Trim()).ToArray();
+            string[] queryCarNum_queryArray =  query.Select(a => a.CarNum_query.Trim()).ToArray();
+            string[] carNumArray = queryCarNumArray.Union(queryCarNum_queryArray).ToArray<string>(); //剔除重复项
+            string[] differenceCarNumArray = filters.CarNumArray.Except(carNumArray).ToArray();//filters.CarNumArray中有carNumArray中没有的
+            var differenceCarNumArrayString = differenceCarNumArray.Join(",");
+            if (string.IsNullOrEmpty(differenceCarNumArrayString))
+                differenceCarNumArrayString = "空值";
+            MemoryCacheEntryOptions options = new()
+            {
+                AbsoluteExpiration = DateTime.Now.AddSeconds(120)
+            };
+            _dataCacheService.AddDataCache(filters.BatchQueryId, differenceCarNumArrayString, options);
         }
 
         /// <summary>

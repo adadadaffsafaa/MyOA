@@ -15,6 +15,12 @@ namespace JC.Core.Models.Filters.Customer
         public string[] SelectedIdArray { get; set; }
 
         /// <summary>
+        /// 批量查询ID
+        /// </summary>
+        public string BatchQueryId { get; set; }
+
+
+        /// <summary>
         /// 批量主键id字符串
         /// </summary>
         public string IdArray { get; set; }

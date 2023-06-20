@@ -273,6 +273,13 @@ $(document).ready(function () {
             },
             { name: 'useState', index: 'useState', width: 197, hidden: common.fieldVisible('UseState') },
         ],
+        gridComplete: function () {
+            
+            var batchQueryId = $("#BatchQueryId").val();
+            $("#BatchQueryId").val("");
+            if (!common.isEmpty(batchQueryId))
+                common.NotFoundCarNums(batchQueryId);
+        },
     };
 
     JucheapGrid.Load(config);
@@ -284,3 +291,13 @@ $(document).ready(function () {
     $(".frozen-div").css("top", "0px");
     $(".frozen-bdiv").css("top", "38.5px");
 });
+
+//回调函数
+//批量查询车牌号时会回调这个方法，提示未发现的车牌号
+function SetBatchQueryData(json) {
+    $("#BatchQueryId").val(json.BatchQueryId);
+    $("#Field").val(json.Field);
+    $("#Separator").val(json.Separator);
+    $("#Content").val(json.Content);
+}
+

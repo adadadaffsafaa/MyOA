@@ -554,7 +554,6 @@ var common = {
                 var res = window["layui-layer-iframe" + index].callbackdata();
                 var field = res["Field"];
                 var separator = res["Separator"];
-                var checkstatus = res["CheckStatus"];
                 var content = res["Content"];
                 //去掉空格
                 content = content.replace(/\ +/g, "");
@@ -565,7 +564,6 @@ var common = {
                     BatchQueryId: batchQueryId,
                     Field: field,
                     Separator: separator,
-                    CheckStatus: checkstatus,
                     Content: content
                 };
 
@@ -574,7 +572,7 @@ var common = {
                 //最后关闭弹出层
                 layer.close(index);
 
-                if (field == "车牌号")
+                if (field == "车牌")
                     common.CallbackFunction("SetBatchQueryData", json);
 
                 common.CallbackFunction("BatchQueryCalculateSum", json);
