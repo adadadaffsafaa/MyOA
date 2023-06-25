@@ -1181,21 +1181,58 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == installEntity.Bussiness); //获取业务负责人在用户表中的实体数据
                 var departmentsEntityList = await _context.Departments.Where(x => !x.IsDeleted).ToListAsync();
 
+                //获取该笔安装单中存在基础资料的车辆数据以及新装挂账的数据
+                var cKSIMInfoEntityListCarNumArray = cKSIMInfoEntityList.Select(x => x.CarNum).ToArray();
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && cKSIMInfoEntityListCarNumArray.Contains(x.CarNum)).ToListAsync();
+                var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && cKSIMInfoEntityListCarNumArray.Contains(x.CarNum)).ToListAsync();
+
                 List<BasicInformationEntity> basicInformationEntityList = new();
+                List<BasicInformationEntity> updateBasicInformationEntityList = new();
                 List<InstallAccountEntity> installAccountEntityList = new();
+                List<InstallAccountEntity> updateInstallAccountEntityList = new();
                 foreach (var item in cKSIMInfoEntityList)
                 {
                     if (item.XTYNExamine == "已审核")
                     {
                         //安装模式是移装、平移、安装、对接+新安装、对接都进基础资料表
+                        //网约车=》1.如果基础资料存在该车牌号数据则更新车载号跟安装时间字段，不存在则添加数据
+                        //         2.存在基础资料的情况下同时存在新装挂账数据，则更新新装挂账数据，不存在新装挂账数据，则新增一条新装挂账数据
                         if (installEntity.InstallationMode == "移装" || installEntity.InstallationMode == "平移" || installEntity.InstallationMode == "安装" || installEntity.InstallationMode == "对接+新安装" || installEntity.InstallationMode == "对接")
                         {
-                            var basicInformation = AddDateToBasicInformation(customerInfo, userEntity, departmentsEntityList, installEntity, item);
-                            basicInformationEntityList.Add(basicInformation);
-                            if (basicInformation.IsOnAccount)
+                            var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.CarNum == item.CarNum);
+                            if (queryBasicInformation != null && installEntity.CostomerType == "网约车") {
+                                queryBasicInformation.InstallDate = item.installTime;
+                                queryBasicInformation.TerminalID = item.EquipmentID;
+                                queryBasicInformation.Updater = item.Creator;
+                                queryBasicInformation.UpdateTime = DateTime.Now;
+                                queryBasicInformation.InstallId = installEntity.Id;
+                                queryBasicInformation.CKSIMInfoId = item.Id;
+                                updateBasicInformationEntityList.Add(queryBasicInformation);
+
+                                var queryInstallAccount = queryInstallAccountList.FirstOrDefault(x => x.CarNum == item.CarNum);
+                                if (queryInstallAccount == null)
+                                {
+                                    var installAccount = AddDateToInstallAccount(queryBasicInformation);
+                                    installAccountEntityList.Add(installAccount);
+                                }
+                                else
+                                {
+                                    queryInstallAccount.InstallDate = item.installTime;
+                                    queryInstallAccount.TerminalID = item.EquipmentID;
+                                    queryInstallAccount.Updater = item.Creator;
+                                    queryInstallAccount.UpdateTime = DateTime.Now;
+                                    updateInstallAccountEntityList.Add(queryInstallAccount);
+                                }
+                            }
+                            else
                             {
-                                var installAccount = AddDateToInstallAccount(basicInformation);
-                                installAccountEntityList.Add(installAccount);
+                                var basicInformation = AddDateToBasicInformation(customerInfo, userEntity, departmentsEntityList, installEntity, item);
+                                basicInformationEntityList.Add(basicInformation);
+                                if (basicInformation.IsOnAccount)
+                                {
+                                    var installAccount = AddDateToInstallAccount(basicInformation);
+                                    installAccountEntityList.Add(installAccount);
+                                }
                             }
                         }
                     }
@@ -1208,6 +1245,14 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 if (installAccountEntityList.Count > 0)
                 {
                     _context.InstallAccount.AddRange(installAccountEntityList);
+                }
+                if (updateBasicInformationEntityList.Count > 0)
+                {
+                    _context.BasicInformation.UpdateRange(updateBasicInformationEntityList);
+                }
+                if (updateInstallAccountEntityList.Count > 0)
+                {
+                    _context.InstallAccount.UpdateRange(updateInstallAccountEntityList);
                 }
             }
         }

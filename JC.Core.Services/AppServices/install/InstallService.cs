@@ -341,6 +341,11 @@ namespace JC.Core.Services.AppServices.Install
             //向仓库sim卡表添加车
             if (postData != "[]")
             {
+                //获取该笔安装单中存在基础资料的车辆数据以及新装挂账的数据
+                var cKSIMInfoEntityListCarNumArray = motorCadeInfos.Select(x => x.CarNum).ToArray();
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && cKSIMInfoEntityListCarNumArray.Contains(x.CarNum)).ToListAsync();
+                var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && cKSIMInfoEntityListCarNumArray.Contains(x.CarNum)).ToListAsync();
+                
                 foreach (var item in motorCadeInfos)
                 {
                     //组装前端列表数据
@@ -363,15 +368,7 @@ namespace JC.Core.Services.AppServices.Install
                     entity.Creator = install.Creator;
                     entity.JFSFWCAZ = "未完成";
                     entity.JSYNComplete = "未结单";//是否结单
-                                                //于2022/5/23号注释
-                    /*if (dto.OnThePlatform=="是"&& dto.YNTechnologyScene == false &&item.CarInfoISComplete== true)
-                    {
-                        entity.XTYNExamine = "已审核";//已审核
-                    }
-                    else
-                    {
-                        entity.XTYNExamine = "未审核";//未审核
-                    }*/
+                                               
                     entity.XTYNExamine = "未审核";//现在所有的车辆信息必须经过协调审核
                     entity.YNPlatform = "否";//是否上平台
                     entity.installLevel = "立即";//安装等级
@@ -393,13 +390,33 @@ namespace JC.Core.Services.AppServices.Install
 
                         //本来只有安装单进入基础资料表
                         //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
+                        //网约车=》1.如果基础资料存在该车牌号数据则更新车载号跟安装时间字段，不存在则添加数据
+                        //         2.存在基础资料的情况下同时存在新装挂账数据，则更新新装挂账数据，不存在新装挂账数据，则新增一条新装挂账数据
                         if (install.InstallationMode == "移装" || install.InstallationMode == "平移" || install.InstallationMode == "安装" || install.InstallationMode == "对接+新安装" || install.InstallationMode == "对接")
                         {
-                            InstallCKSIMInfoDto installCKSIMInfoDto = new();
-                            installCKSIMInfoDto.Costomerunit = install.Costomerunit;
-                            installCKSIMInfoDto.BasicInformationId = Guid.NewGuid().ToString("N");
-                            installCKSIMInfoDto.InstallAccountId = Guid.NewGuid().ToString("N");
-                            await AddDateToBasicInformation(install.Creator, install, entity, installCKSIMInfoDto);
+                            var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.CarNum == item.CarNum);
+                            if (queryBasicInformation != null && install.CostomerType == "网约车")
+                            {
+                                UpdateBasicInformation(queryBasicInformation, install, entity);
+
+                                var queryInstallAccount = queryInstallAccountList.FirstOrDefault(x => x.CarNum == item.CarNum);
+                                if (queryInstallAccount == null)
+                                {
+                                   await AddInstallAccount(install, queryBasicInformation);
+                                }
+                                else
+                                {
+                                    UpdateInstallAccount(queryInstallAccount, queryBasicInformation);
+                                }
+                            }
+                            else
+                            {
+                                InstallCKSIMInfoDto installCKSIMInfoDto = new();
+                                installCKSIMInfoDto.Costomerunit = install.Costomerunit;
+                                installCKSIMInfoDto.BasicInformationId = Guid.NewGuid().ToString("N");
+                                installCKSIMInfoDto.InstallAccountId = Guid.NewGuid().ToString("N");
+                                await AddDateToBasicInformation(install.Creator, install, entity, installCKSIMInfoDto);
+                            }
                         }
                         else
                             await AddFinanceOtherTasks(install.Creator, install, entity);
@@ -407,6 +424,107 @@ namespace JC.Core.Services.AppServices.Install
 
                 }
             }
+        }
+
+        /// <summary>
+        /// 更新基础资料数据
+        /// </summary>
+        /// <param name="basicInformation">基础资料</param>
+        /// <param name="entity">安装单表</param>
+        /// <param name="cKSIMInfo">sim卡表</param>
+        public void UpdateBasicInformation(BasicInformationEntity basicInformation, InstallEntity entity, CKSIMInfoEntity cKSIMInfo)
+        {
+            basicInformation.InstallId = entity.Id;
+            basicInformation.CKSIMInfoId = cKSIMInfo.Id;
+            basicInformation.TerminalID = cKSIMInfo.EquipmentID;
+            basicInformation.InstallDate = cKSIMInfo.installTime;
+            basicInformation.Updater = cKSIMInfo.Creator;
+            basicInformation.UpdateTime = DateTime.Now;
+            _context.BasicInformation.UpdateRange(basicInformation);
+        }
+
+        /// <summary>
+        /// 更新新装挂账数据
+        /// </summary>
+        /// <param name="installAccount">新装挂账数据</param>
+        /// <param name="basicInformation">基础资料</param>
+        public void UpdateInstallAccount(InstallAccountEntity installAccount, BasicInformationEntity basicInformation)
+        {
+            installAccount.InstallId = basicInformation.InstallId;
+            installAccount.TerminalID = basicInformation.TerminalID;
+            installAccount.InstallDate = basicInformation.InstallDate;
+            installAccount.Updater = basicInformation.Updater;
+            installAccount.UpdateTime = DateTime.Now;
+            _context.InstallAccount.UpdateRange(installAccount);
+        }
+
+        /// <summary>
+        /// 添加新装挂账数据
+        /// </summary>
+        /// <param name="entity">安装单数据</param>
+        /// <param name="basicInformation">基础资料数据</param>
+        public async Task AddInstallAccount(InstallEntity entity, BasicInformationEntity basicInformation)
+        {
+
+            string belongingBusiness = null;//所属业务员
+            string belongingBusinessid = null;//所属业务员ID
+
+            var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == entity.Bussiness); //获取业务负责人在用户表中的实体数据
+
+            //客户单位在客户档案中若存在且安装单为行业车，则获取此条数据的第所属业务员
+            if (entity.CarType == "行业车")
+            {
+                var customerInfo = await _context.CustomerArchives.FirstOrDefaultAsync(b => !b.IsDeleted && b.CustomerUnit == entity.Costomerunit);
+                if (null != customerInfo)
+                {
+                    belongingBusinessid = customerInfo.BelongingBusinessId;
+                    belongingBusiness = customerInfo.BelongingBusiness;
+                }
+            }
+            else //若不存在，则第一签约人为安装任务中业务负责人、第一签约时间为此任务中安装日期
+            {
+                belongingBusiness = entity.Bussiness;
+                if (userEntity != null) {
+                    belongingBusinessid = userEntity.Id;
+                }
+            }
+
+            InstallAccountAddDto installAccountAddDto = new()
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Creator = entity.Creator,
+                BasicInformationId = basicInformation.Id,
+                InstallId = basicInformation.InstallId,
+                CostomerUnit = basicInformation.CostomerUnit,
+                MotorCade = basicInformation.MotorCade,
+                CarNum = basicInformation.CarNum,
+                CarNum_query = basicInformation.CarNum_query,
+                SelfMadeNumber = basicInformation.SelfMadeNumber,
+                TerminalID = basicInformation.TerminalID,
+                EquipmentName = basicInformation.EquipmentName,
+                DepartmentId = basicInformation.DepartmentId,
+                DepartmentName = basicInformation.DepartmentName,
+                BusinessId = basicInformation.BusinessId,
+                Business = basicInformation.Business,
+                EntryBusinessId = basicInformation.EntryBusinessId,
+                EntryBusiness = basicInformation.EntryBusiness,
+                FirstSignerId = basicInformation.FirstSignerId,
+                FirstSigner = basicInformation.FirstSigner,
+                FirstSigningTime = basicInformation.FirstSigningTime,
+                InstallDate = basicInformation.InstallDate,
+                PaymentMode = basicInformation.PaymentMode,
+                InstallFee = basicInformation.InstallFee,
+                ServiceFee = basicInformation.ServiceFee,
+                ReceivableAmount = basicInformation.InstallFee,
+                MarketFee = basicInformation.MarketFee,
+                NotReceivedAmount = basicInformation.InstallFee,
+                Remarks = basicInformation.Creator + "审核安装单后并同步信息到基础资料，并挂账了； " + basicInformation.Remarks,
+                BelongingBusinessId = belongingBusinessid,
+                BelongingBusiness = belongingBusiness
+            };
+            var ibaEntity = _mapper.Map<InstallAccountAddDto, InstallAccountEntity>(installAccountAddDto);
+            ibaEntity.DataSource = DataSourceType.PC;//数据来源：PC端
+            _context.InstallAccount.Add(ibaEntity);
         }
 
         /// <summary>
@@ -1931,8 +2049,30 @@ namespace JC.Core.Services.AppServices.Install
                     if (dto.IsAddBasicInformationStr == "是") {
                         //本来只有安装单进入基础资料表
                         //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
+                        //网约车=》1.如果基础资料存在该车牌号数据则更新车载号跟安装时间字段，不存在则添加数据
+                        //         2.存在基础资料的情况下同时存在新装挂账数据，则更新新装挂账数据，不存在新装挂账数据，则新增一条新装挂账数据
                         if (installdata.InstallationMode == "移装" || installdata.InstallationMode == "平移" || installdata.InstallationMode == "安装" || installdata.InstallationMode == "对接+新安装" || installdata.InstallationMode == "对接")
-                            await AddDateToBasicInformation(username, installdata, data, dto);
+                        {
+                            var queryBasicInformation = _context.BasicInformation.FirstOrDefault(x =>!x.IsDeleted && x.CarNum == dto.CarNum);
+                            if (queryBasicInformation != null && installdata.CostomerType == "网约车")
+                            {
+                                UpdateBasicInformation(queryBasicInformation, installdata, data);
+
+                                var queryInstallAccount = _context.InstallAccount.FirstOrDefault(x => x.CarNum == dto.CarNum);
+                                if (queryInstallAccount == null)
+                                {
+                                    await AddInstallAccount(installdata, queryBasicInformation);
+                                }
+                                else
+                                {
+                                    UpdateInstallAccount(queryInstallAccount, queryBasicInformation);
+                                }
+                            }
+                            else
+                            {
+                                await AddDateToBasicInformation(username, installdata, data, dto);
+                            }
+                        }
                         else
                             await AddFinanceOtherTasks(username, installdata, data);
                     }
