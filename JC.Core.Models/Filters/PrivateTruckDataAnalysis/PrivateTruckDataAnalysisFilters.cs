@@ -59,6 +59,11 @@ namespace JC.Core.Models.Filters.PrivateTruckDataAnalysis
         public string FollowState { get; set; }
 
         /// <summary>
+        /// 车辆状态
+        /// </summary>
+        public string CarState { get; set; }
+
+        /// <summary>
         /// 客户全称
         /// </summary>
         public string CostomerUnit { get; set; }

@@ -556,7 +556,7 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 queryList = queryList.OrderByDescending(x => x.CreateDateTime).ToList();
             }
 
-            var data = queryList.Select(x => new BasicInformationDto
+            var queryBasicInformationDtoList = queryList.Select(x => new BasicInformationDto
             {
                 Id = x.Id,
                 UseState = x.UseState,
@@ -567,17 +567,46 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
                 ContactMode = x.ContactMode,
-                FollowState = x.UseState == "在网" ? ((x.NextFollowTime < DateTime.Parse(currentTime) || x.NextFollowTime == null) ? "超期" : "未超期") : x.UseState,
+                CarState = x.UseState == "在网" ? ((x.NextFollowTime < DateTime.Parse(currentTime) || x.NextFollowTime == null) ? "超期" : "未超期") : x.UseState,
                 EndCertifyTime = x.EndCertifyTime,
                 EndFollowTime = x.EndFollowTime,
                 NextFollowTime = x.NextFollowTime,
                 LicenseExpirationTime = x.LicenseExpirationTime,
-            }).Skip((filters.page - 1) * filters.rows).Take(filters.rows).ToList();
+            }).ToList();
+
+            //获取当前年份
+            var dateTimeYear = DateTime.Now.Year.ToString();
+            //获取当前月份
+            var dateTimeMonth = DateTime.Now.Month.ToString();
+            //获取当前月的第一天
+            var dateTimeFirstDate = GetCurMonthFirstDay(dateTimeYear, dateTimeMonth);
+
+            if (filters.FollowState.IsNotBlank() && filters.FollowState != "全部")
+            {
+                if (filters.FollowState == "已跟进") {
+                    queryBasicInformationDtoList = queryBasicInformationDtoList.Where(x => x.EndFollowTime >= dateTimeFirstDate).ToList();
+                }
+                else
+                {
+                    queryBasicInformationDtoList = queryBasicInformationDtoList.Where(x => x.EndFollowTime == null || x.EndFollowTime < dateTimeFirstDate).ToList();
+                }
+            }
+
+            var data = queryBasicInformationDtoList.Skip((filters.page - 1) * filters.rows).Take(filters.rows).ToList();
 
             foreach (var basicInformation in data)
             {
                 basicInformation.FollowRecord = privateTruckChangeContent.Where(x => x.BasicInformationId == basicInformation.Id).OrderByDescending(c => c.CreateDateTime).Select(x => x.ModifiedContent).Skip(0).Take(3).Join("") ?? "";
                 basicInformation.FollowRecordExt = basicInformation.FollowRecord.Length > 10 ? basicInformation.FollowRecord[..10] + "..." : basicInformation.FollowRecord;
+
+                if (basicInformation.EndFollowTime == null || basicInformation.EndFollowTime < dateTimeFirstDate)
+                {
+                    basicInformation.FollowState = "待跟进";
+                }
+                else
+                {
+                    basicInformation.FollowState = "已跟进";
+                }
 
                 var oneStopAnnualAudit = oneStopAnnualAuditList.FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
                 if(oneStopAnnualAudit != null)
@@ -614,7 +643,7 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             return new PagedResult<BasicInformationDto>
             {
                 rows = data,
-                records = queryList.Count,
+                records = queryBasicInformationDtoList.Count,
                 page = filters.page,
                 pagesize = filters.rows
             };
@@ -714,13 +743,13 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 query = query.Where(x => x.LicenseExpirationTime.Value <= filters.LicenseExpirationTimeEnd);
             }
             
-            if (filters.FollowState.IsNotBlank())
+            if (filters.CarState.IsNotBlank())
             {
-                if (filters.FollowState == "超期")
+                if (filters.CarState == "超期")
                 {
                     query = query.Where(x => (x.NextFollowTime < DateTime.Parse(currentTime) || x.NextFollowTime == null) && x.UseState == "在网");
                 }
-                else if (filters.FollowState == "未超期")
+                else if (filters.CarState == "未超期")
                 {
                     query = query.Where(x => x.NextFollowTime >= DateTime.Parse(currentTime) && x.UseState == "在网");
                 }

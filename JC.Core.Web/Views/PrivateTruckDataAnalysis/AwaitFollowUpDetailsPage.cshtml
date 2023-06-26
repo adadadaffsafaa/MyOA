@@ -151,13 +151,23 @@
                             <input id="LicenseExpirationTimeEnd" type="text" style="width:120px" class="input form-control" />
                         </td>
                         <td align="right">
+                            车辆状态
+                        </td>
+                        <td>
+                            <select id="CarState" name="CarState" class="input form-control">
+                                <option value="">全部</option>
+                                <option value="超期">超期</option>
+                                <option value="未超期">未超期</option>
+                            </select>
+                        </td>
+                        <td align="right">
                             跟进状态
                         </td>
                         <td>
                             <select id="FollowState" name="FollowState" class="input form-control">
                                 <option value="">全部</option>
-                                <option value="超期">超期</option>
-                                <option value="未超期">未超期</option>
+                                <option value="待跟进">待跟进</option>
+                                <option value="已跟进">已跟进</option>
                             </select>
                         </td>
                         <td style="display: none;">

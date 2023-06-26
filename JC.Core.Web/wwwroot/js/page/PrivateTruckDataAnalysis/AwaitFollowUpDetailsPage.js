@@ -212,6 +212,7 @@ function filterJson() {
         CarNum: $("#CarNum").val(),
         TerminalID: $("#TerminalID").val(),
         ContactMode: $("#ContactMode").val(),
+        CarState: $("#CarState").val(),
         FollowState: $("#FollowState").val(),
         CostomerUnit: $("#CostomerUnit").val(),
         NextTimePayDateStart: $("#NextTimePayDateStart").val(),
@@ -238,9 +239,10 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/PrivateTruckDataAnalysis/GetAwaitFollowUpDetailsDate?Month=' + month + "&&FrontFewYear=" + frontFewYear + "&&IsOnNextTimePayDate=" + isOnNextTimePayDate,
-        colNames: ['操作', '最后跟进时间', '客户全称', '车牌号', '车载号', '一站式购买记录', '车主联系方式', '下次缴费时间', '最近三次跟进状态', '最近三次跟进状态缩写', '下次跟进时间', '行驶证到期时间', '跟进状态', '客户类型', '最后开证明时间', '最后回款时间', '使用状态'],
+        colNames: ['操作', '跟进状态', '最后跟进时间', '客户全称', '车牌号', '车载号', '一站式购买记录', '车主联系方式', '下次缴费时间', '最近三次跟进状态', '最近三次跟进状态缩写', '下次跟进时间', '行驶证到期时间', '车辆状态', '客户类型', '最后开证明时间', '最后回款时间', '使用状态'],
         colModel: [
             { name: 'All', index: 'All', width: 150, frozen: false, sortable: false },
+            { name: 'followState', index: 'followState', width: 180, hidden: common.fieldVisible('FollowState') },
             {
                 name: 'endFollowTime',
                 index: 'endFollowTime',
@@ -280,7 +282,7 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('LicenseExpirationTime')
             },
-            { name: 'followState', index: 'followState', width: 80, sortable: false, hidden: common.fieldVisible('FollowState') },
+            { name: 'carState', index: 'carState', width: 80, sortable: false, hidden: common.fieldVisible('CarState') },
             { name: 'costomerType', index: 'costomerType', width: 180, hidden: common.fieldVisible('CustomerType') },
             {
                 name: 'endCertifyTime',

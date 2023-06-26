@@ -352,6 +352,12 @@ namespace JC.Core.Models
         public string FollowState { get; set; }
 
         /// <summary>
+        /// 车辆状态
+        /// </summary>
+        [Display(Name = "车辆状态")]
+        public string CarState { get; set; }
+
+        /// <summary>
         /// 跟进记录
         /// </summary>
         [Display(Name = "跟进记录")]
