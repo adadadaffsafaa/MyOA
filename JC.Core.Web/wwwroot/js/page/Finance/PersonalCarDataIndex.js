@@ -30,7 +30,7 @@ $('#BusinessId').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
-        url: '/TypeGroup/GetTypes_UserExt',
+        url: '/TypeGroup/GetTypes_User',
         dataType: 'json'
     }
 });
@@ -39,7 +39,7 @@ $('#BelongingBusinessId').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
-        url: '/TypeGroup/GetTypes_UserExt',
+        url: '/TypeGroup/GetTypes_User',
         dataType: 'json'
     }
 });
