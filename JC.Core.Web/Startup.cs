@@ -75,6 +75,8 @@ using JC.Core.Interfaces.PrivateTruckDataAnalysis;
 using JC.Core.Services.AppServices.PrivateTruckDataAnalysis;
 using JC.Core.Interfaces.TechnicalServiceCommission;
 using JC.Core.Services.AppServices.TechnicalServiceCommission;
+using JC.Core.Interfaces.DingTalkConfiguration;
+using JC.Core.Services.AppServices.DingTalkConfiguration;
 
 namespace JC.Core.Web
 {
@@ -389,6 +391,9 @@ namespace JC.Core.Web
 
             //技服提成
             services.AddScoped<ITechnicalServiceCommissionService, TechnicalServiceCommissionService>();
+
+            //钉钉菜单
+            services.AddScoped<IDingTalkMenuService, DingTalkMenuService>();
 
 
 

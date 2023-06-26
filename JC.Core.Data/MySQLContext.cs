@@ -35,6 +35,7 @@ using JC.Core.Infrastructure.Utilities;
 using JC.Core.Data.Entity.Customer;
 using JC.Core.Data.Entity.OneStop;
 using JC.Core.Data.Entity.TechnicalServiceCommission;
+using JC.Core.Data.Entity.DingTalkConfiguration;
 
 namespace JC.Core.Data
 {
@@ -743,6 +744,21 @@ namespace JC.Core.Data
         /// 实体类--设备单价提成表  
         /// </summary>
         public DbSet<EquipmentMonovalentCommissionEntity> EquipmentMonovalentCommission { get; set; }
+
+        /// <summary>
+        /// 实体类--钉钉角色表  
+        /// </summary>
+        public DbSet<DingTalkRolesEntity> DingTalkRoles { get; set; }
+
+        /// <summary>
+        /// 实体类--钉钉菜单表  
+        /// </summary>
+        public DbSet<DingTalkMenusEntity> DingTalkMenus { get; set; }
+
+        /// <summary>
+        /// 实体类--钉钉菜单跟角色关系表  
+        /// </summary>
+        public DbSet<DingTalkRolesMenuEntity> DingTalkRolesMenu { get; set; }
         #endregion
     }
 }
