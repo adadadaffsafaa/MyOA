@@ -92,6 +92,43 @@ namespace JC.Core.Web.Finance.Controllers
         }
 
         /// <summary>
+        /// 个人车辆数据列表页
+        /// </summary>
+        /// <returns></returns>
+        [Description("基础资料控制器-个人车辆数据列表页")]
+        public IActionResult PersonalCarDataIndex()
+        {
+            return View();
+        }
+
+        /// <summary>
+        /// 返回个人车辆数据集合
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("基础资料控制器-返回个人车辆数据集合")]
+        public async Task<IActionResult> GetPersonalCarDataList(BasicInformationFilters filters)
+        {
+            BatchQueryFilters batchQueryFilters = new()
+            {
+                Field = filters.Field,
+                Separator = filters.Separator,
+                Content = filters.Content
+            };
+
+            FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
+
+            filters.CarNumArray = batchQueryFilters.CarNumArray;
+            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+
+            var result = await _basicinformationService.GetPersonalCarDataListAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+
+        /// <summary>
         /// 服务费记账
         /// </summary>
         /// <returns></returns>

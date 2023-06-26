@@ -655,6 +655,30 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Finance/PersonalCarDataIndex.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Finance/PersonalCarDataIndex.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/DingTalkMenu/Add.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/DingTalkMenu/Add.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/DingTalkMenu/Index.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/DingTalkMenu/Index.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/DingTalkMenu/Edit.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/DingTalkMenu/Edit.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",

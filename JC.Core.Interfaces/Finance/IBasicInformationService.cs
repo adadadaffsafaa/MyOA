@@ -98,6 +98,13 @@ namespace JC.Core.Interfaces
         Task<PagedResult<BasicInformationDto>> SearchAsync(BasicInformationFilters filters);
 
         /// <summary>
+        /// 返回个人车辆数据集合
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<PagedResult<BasicInformationDto>> GetPersonalCarDataListAsync(BasicInformationFilters filters);
+
+        /// <summary>
         /// 分页搜索异常数据
         /// </summary>
         /// <param name="filters">查询过滤参数</param>

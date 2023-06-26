@@ -818,6 +818,64 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 返回个人车辆数据集合
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<BasicInformationDto>> GetPersonalCarDataListAsync(BasicInformationFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<BasicInformationDto>(1, 1);
+
+            filters.CarType = "个人车辆";
+
+            var query = await QueryBasicinformation(filters, true);
+
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                query = query.OrderByDescending(x => x.CreateDateTime);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    query = query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                }
+                else
+                {
+                    query = query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                }
+            }
+
+            var querySelect = query.Select(x => new BasicInformationDto
+            {
+                Id = x.Id,
+                InstallId = x.InstallId,
+                InstallationMode = x.InstallationMode,
+                CarNum = x.CarNum,
+                CostomerUnit = x.CostomerUnit,
+                CostomerType = x.CostomerType,
+                TerminalID = x.TerminalID,
+                Business = x.Business,
+                NextTimePayDate = x.NextTimePayDate,
+                UseState = x.UseState,
+                BelongingBusiness = x.BelongingBusiness,
+            });
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList =await  querySelect.Skip(skip).Take(filters.rows).ToListAsync() ;
+
+            return new PagedResult<BasicInformationDto>
+            {
+                rows = queryList,
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
         /// 分页搜索异常数据
         /// </summary>
         /// <param name="filters">查询过滤参数</param>
