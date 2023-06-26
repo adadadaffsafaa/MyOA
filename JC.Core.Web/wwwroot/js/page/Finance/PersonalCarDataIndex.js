@@ -35,6 +35,15 @@ $('#BusinessId').select2({
     }
 });
 
+$('#BelongingBusinessId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_UserExt',
+        dataType: 'json'
+    }
+});
+
 $('#StartNextTimePayDate').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
@@ -103,6 +112,7 @@ function searchData() {
         CostomerUnit: $("#CostomerUnit").val(),
         CostomerType: $("#CostomerTypeName").val(),
         BusinessId: $("#BusinessId").val(),
+        BelongingBusinessId: $("#BelongingBusinessId").val(),
         StartNextTimePayDate: $("#StartNextTimePayDate").val(),
         EndNextTimePayDate: $("#EndNextTimePayDate").val(),
         TerminalID: $("#TerminalID").val(),

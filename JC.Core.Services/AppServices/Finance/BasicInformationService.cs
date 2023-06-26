@@ -831,23 +831,28 @@ namespace JC.Core.Services.AppServices
 
             var query = await QueryBasicinformation(filters, true);
 
-            if (String.IsNullOrEmpty(filters.sidx))
-            {
-                query = query.OrderByDescending(x => x.CreateDateTime);
-            }
-            else
+            var queryList = await query.ToListAsync();
+
+
+            if (filters.sidx.IsNotBlank())
             {
                 if (filters.sord.Equals("asc"))
                 {
-                    query = query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                    queryList = queryList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
                 }
                 else
                 {
-                    query = query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                    queryList = queryList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
                 }
             }
+            else
+            {
+                queryList = queryList.OrderByDescending(x => x.CreateDateTime).ToList();
+            }
 
-            var querySelect = query.Select(x => new BasicInformationDto
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var querySelect = queryList.Select(x => new BasicInformationDto
             {
                 Id = x.Id,
                 InstallId = x.InstallId,
@@ -860,16 +865,12 @@ namespace JC.Core.Services.AppServices
                 NextTimePayDate = x.NextTimePayDate,
                 UseState = x.UseState,
                 BelongingBusiness = x.BelongingBusiness,
-            });
-
-            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
-
-            var queryList =await  querySelect.Skip(skip).Take(filters.rows).ToListAsync() ;
+            }).Skip(skip).Take(filters.rows).ToList();
 
             return new PagedResult<BasicInformationDto>
             {
-                rows = queryList,
-                records = query.Count(),
+                rows = querySelect,
+                records = queryList.Count(),
                 page = filters.page,
                 pagesize = filters.rows
             };
