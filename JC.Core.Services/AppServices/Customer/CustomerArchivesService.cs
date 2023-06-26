@@ -167,6 +167,8 @@ namespace JC.Core.Services.AppServices
                 {
                     item.BelongingBusiness = dto.BelongingBusiness;
                     item.BelongingBusinessId = dto.BelongingBusinessId;
+                    item.FirstSigner = dto.FirstSignerExt;
+                    item.FirstSignerId = dto.FirstSignerId;
                 }
                 
                 if(ent.CustomerUnit != dto.CustomerUnit)
@@ -176,6 +178,7 @@ namespace JC.Core.Services.AppServices
                         item.CostomerUnit = dto.CustomerUnit;
                     }
                 }
+
                 ent.CustomerUnit = dto.CustomerUnit;
                 ent.MemberShipGroup = dto.MemberShipGroup;
                 ent.CustomerType = dto.CustomerType;
