@@ -1,0 +1,71 @@
+﻿@{
+    ViewBag.Title = "钉钉角色授权";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+@section styles{
+
+    <environment names="Development">
+        <link href="~/css/plugins/ztree/metroStyle.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/ztree.min.css" asp-append-version="true" />
+    </environment>
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/plugins/ztree/jquery.ztree.all.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/page/DingTalkRolesMenus/DingTalkAuthen.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/ztree.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/DingTalkRolesMenus/DingTalkAuthen.min.js" asp-append-version="true"></script>
+    </environment>
+}
+    <script language="javascript" type="text/javascript">
+        function SetDivHeight() {
+            document.getElementById('hei').style.height = (document.documentElement.clientHeight * 0.82) + 'px';
+            
+        }
+    </script>
+    <div class="clear"></div>
+<div class=" wrapper-content">
+    <div class="ibox float-e-margins"  >
+        <div class="ibox-content">
+            <div class="row">
+                <div class="col-sm-12">
+                    <button id="btnSave" class="btn btn-w-m btn-info" type="button">保存</button>
+                    <button id="btnClear" class="btn btn-w-m btn-info" type="button">清空</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="panel panel-info">
+                        <div class="panel-heading">
+                            角色列表
+                        </div>
+                        <div class="panel-body">
+                            <ul id="roleTree" class="ztree"></ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-8">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            权限菜单
+                        </div>
+                        <div class="panel-body" id="hei" style=" overflow-y:auto">
+                            <ul id="menuTree" class="ztree"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+       
+    SetDivHeight();
+    </script>

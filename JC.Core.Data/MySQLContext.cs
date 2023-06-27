@@ -758,7 +758,7 @@ namespace JC.Core.Data
         /// <summary>
         /// 实体类--钉钉菜单跟角色关系表  
         /// </summary>
-        public DbSet<DingTalkRolesMenuEntity> DingTalkRolesMenu { get; set; }
+        public DbSet<DingTalkRolesMenusEntity> DingTalkRolesMenus { get; set; }
         #endregion
     }
 }

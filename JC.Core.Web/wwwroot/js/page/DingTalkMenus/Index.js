@@ -10,7 +10,7 @@ $("#btnAdd").click(function () {
             skin: 'demo-class',
             type: 2,
             content: ['/DingTalkMenus/Add'],
-            area: ['50%', '40%'],
+            area: ['60%', '40%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");
@@ -57,7 +57,7 @@ function editModel(id) {
             skin: 'demo-class',
             type: 2,
             content: ['/DingTalkMenus/Edit?id=' + id],
-            area: ['50%', '40%'],
+            area: ['60%', '40%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");

@@ -6,7 +6,7 @@ namespace JC.Core.Data.Entity.DingTalkConfiguration
     /// 钉钉角色菜单关系实体
     /// </summary>
     [Description("钉钉角色菜单关系实体")]
-    public class DingTalkRolesMenuEntity : BaseEntity
+    public class DingTalkRolesMenusEntity : BaseEntity
     {
 
         /// <summary>

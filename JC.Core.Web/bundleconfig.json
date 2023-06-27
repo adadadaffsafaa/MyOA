@@ -697,6 +697,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/DingTalkRolesMenus/DingTalkAuthen.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/DingTalkRolesMenus/DingTalkAuthen.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",

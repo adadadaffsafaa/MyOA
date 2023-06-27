@@ -24,6 +24,7 @@ using JC.Core.Data.Entity.OtherTasks;
 using JC.Core.Models.RoutineTask;
 using JC.Core.Models.Customer;
 using JC.Core.Data.Entity.Customer;
+using JC.Core.Data.Entity.DingTalkConfiguration;
 
 namespace JC.CoreServices
 {
@@ -351,6 +352,14 @@ namespace JC.CoreServices
             //行业客户信息
             config.CreateMap<BasicInformationEntity, IndustryCustomerMessageIndexDto>().ReverseMap();
             config.CreateMap<IndustryCustomerMessageEntity, IndustryCustomerMessageDto>().ReverseMap();
+
+            //钉钉角色授权
+            config.CreateMap<DingTalkRolesEntity, TreeDto>()
+                .ForMember(m => m.id, e => e.MapFrom(item => item.Id))
+                .ForMember(m => m.name, e => e.MapFrom(item => item.Name));
+            config.CreateMap<DingTalkMenusEntity, TreeDto>()
+                .ForMember(m => m.id, e => e.MapFrom(item => item.Id))
+                .ForMember(m => m.name, e => e.MapFrom(item => item.Name));
 
         }
     }

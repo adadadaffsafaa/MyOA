@@ -7,9 +7,9 @@ namespace JC.Core.Data.Configurations.DingTalkConfiguration
     /// <summary>
     /// DingTalkRolesMenu表信息配置
     /// </summary>
-    public class DingTalkRolesMenuConfiguration : IEntityTypeConfiguration<DingTalkRolesMenuEntity>
+    public class DingTalkRolesMenusConfiguration : IEntityTypeConfiguration<DingTalkRolesMenusEntity>
     {
-        public void Configure(EntityTypeBuilder<DingTalkRolesMenuEntity> builder)
+        public void Configure(EntityTypeBuilder<DingTalkRolesMenusEntity> builder)
         {
             builder.HasKey(e => e.Id);
             builder.Property(e => e.Id).HasMaxLength(36).ValueGeneratedNever();
@@ -20,7 +20,7 @@ namespace JC.Core.Data.Configurations.DingTalkConfiguration
             builder.Property(e => e.IsDeleted).IsRequired();
             builder.Property(e => e.DingTalkRoleId).HasMaxLength(36).IsRequired();
             builder.Property(e => e.DingTalkMenuId).HasMaxLength(36).IsRequired();
-            builder.ToTable("DingTalkRolesMenu");
+            builder.ToTable("DingTalkRolesMenus");
         }
     }
 }

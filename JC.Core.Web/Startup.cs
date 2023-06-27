@@ -398,6 +398,9 @@ namespace JC.Core.Web
             //¶¤¶¤½ÇÉ«
             services.AddScoped<IDingTalkRoleService, DingTalkRolesService>();
 
+            //¶¤¶¤½ÇÉ«ÊÚÈ¨
+            services.AddScoped<IDingTalkRolesMenusService, DingTalkRolesMenusService>();
+
 
 
             //ElasticSearch
