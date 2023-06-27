@@ -1,5 +1,4 @@
-﻿using JC.Core.Data.Entity;
-using JC.Core.Data.Entity.DingTalkConfiguration;
+﻿using JC.Core.Data.Entity.DingTalkConfiguration;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

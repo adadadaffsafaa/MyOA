@@ -1,9 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JC.Core.Models.DingTalkConfiguration
 {
@@ -21,7 +17,13 @@ namespace JC.Core.Models.DingTalkConfiguration
 		[Display(Name = "名称")]
         public String Name { get; set; }
 
-        /// <summary>
+		/// <summary>
+		/// 描述
+		/// </summary>
+		[Display(Name = "描述")]
+		public String Description { get; set; }
+
+		/// <summary>
 		/// 创建人
 		/// </summary>
 		[Display(Name = "创建人")]

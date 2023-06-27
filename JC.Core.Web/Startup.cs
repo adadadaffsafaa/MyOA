@@ -393,7 +393,10 @@ namespace JC.Core.Web
             services.AddScoped<ITechnicalServiceCommissionService, TechnicalServiceCommissionService>();
 
             //¶¤¶¤²Ëµ¥
-            services.AddScoped<IDingTalkMenuService, DingTalkMenuService>();
+            services.AddScoped<IDingTalkMenusService, DingTalkMenusService>();
+
+            //¶¤¶¤½ÇÉ«
+            services.AddScoped<IDingTalkRoleService, DingTalkRolesService>();
 
 
 

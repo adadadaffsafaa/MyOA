@@ -9,7 +9,7 @@ $("#btnAdd").click(function () {
             offset: 'auto',
             skin: 'demo-class',
             type: 2,
-            content: ['/DingTalkMenu/Add'],
+            content: ['/DingTalkMenus/Add'],
             area: ['50%', '40%'],
             closeBtn: 1,
             end: function () {
@@ -33,7 +33,7 @@ function deleteModel(id) {
             $.ajax({
                 type: 'POST',
                 traditional: true,
-                url: '/DingTalkMenu/Delete?id=' + id,	//这是后端接口的url
+                url: '/DingTalkMenus/Delete?id=' + id,	//这是后端接口的url
                 data: { id: id },
                 success: function (data) {
                     if (data) {
@@ -56,7 +56,7 @@ function editModel(id) {
             offset: 'auto',
             skin: 'demo-class',
             type: 2,
-            content: ['/DingTalkMenu/Edit?id=' + id],
+            content: ['/DingTalkMenus/Edit?id=' + id],
             area: ['50%', '40%'],
             closeBtn: 1,
             end: function () {
@@ -89,7 +89,7 @@ $(document).ready(function () {
         frozen: true,
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
-        url: '/DingTalkMenu/GetListWithPager',
+        url: '/DingTalkMenus/GetListWithPager',
         colNames: ['操作', '菜单名称', '创建人', '修改人'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },

@@ -2,19 +2,25 @@
 
     var name = $("#Name").val();
     if (common.isEmpty(name)) {
-        layer.msg("菜单名称不能为空");
+        layer.msg("角色名称不能为空");
+        return false;
+    }
+
+    var description = $("#Description").val();
+    if (common.isEmpty(description)) {
+        layer.msg("描述不能为空");
         return false;
     }
 
     $.ajax({
-        url: '/DingTalkMenu/IsExistName?name=' + name,
+        url: '/DingTalkRoles/IsExistName?name=' + name,
         dataType: "json",
         async: true,
         type: "Get",
         success: function (result) {
             if (result) {
                 $.ajax({
-                    url: '/DingTalkMenu/AddDate',
+                    url: '/DingTalkRoles/AddDate',
                     dataType: "json",
                     async: true,
                     type: "POST",

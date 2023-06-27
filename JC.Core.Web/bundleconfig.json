@@ -661,21 +661,39 @@
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/DingTalkMenu/Add.min.js",
+    "outputFileName": "wwwroot/js/page/DingTalkMenus/Add.min.js",
     "inputFiles": [
-      "wwwroot/js/page/DingTalkMenu/Add.js"
+      "wwwroot/js/page/DingTalkMenus/Add.js"
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/DingTalkMenu/Index.min.js",
+    "outputFileName": "wwwroot/js/page/DingTalkMenus/Index.min.js",
     "inputFiles": [
-      "wwwroot/js/page/DingTalkMenu/Index.js"
+      "wwwroot/js/page/DingTalkMenus/Index.js"
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/DingTalkMenu/Edit.min.js",
+    "outputFileName": "wwwroot/js/page/DingTalkMenus/Edit.min.js",
     "inputFiles": [
-      "wwwroot/js/page/DingTalkMenu/Edit.js"
+      "wwwroot/js/page/DingTalkMenus/Edit.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/DingTalkRoles/Edit.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/DingTalkRoles/Edit.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/DingTalkRoles/Add.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/DingTalkRoles/Add.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/DingTalkRoles/Index.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/DingTalkRoles/Index.js"
     ]
   },
   {

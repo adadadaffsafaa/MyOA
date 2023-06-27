@@ -5,10 +5,7 @@ using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.DingTalkConfiguration
@@ -17,12 +14,12 @@ namespace JC.Core.Web.Controllers.DingTalkConfiguration
     /// 钉钉菜单配置控制器
     /// </summary>
     [Authorize]
-    public class DingTalkMenuController : Controller
+    public class DingTalkMenusController : Controller
     {
-        private readonly IDingTalkMenuService _dingTalkMenuService;
+        private readonly IDingTalkMenusService _dingTalkMenuService;
         private readonly IUserService _userService;
 
-        public DingTalkMenuController(IUserService userService, IDingTalkMenuService dingTalkMenuService)
+        public DingTalkMenusController(IUserService userService, IDingTalkMenusService dingTalkMenuService)
         {
             _userService = userService;
             _dingTalkMenuService = dingTalkMenuService;
@@ -35,9 +32,9 @@ namespace JC.Core.Web.Controllers.DingTalkConfiguration
         public IActionResult Index()
         {
             var userid = User.Identity.GetLoginUserId();
-            var addRight = _userService.HasRightAsync(userid, "/DingTalkMenu/Add").Result;
-            var editRight = _userService.HasRightAsync(userid, "/DingTalkMenu/Edit").Result;
-            var deleteRight = _userService.HasRightAsync(userid, "/DingTalkMenu/Delete").Result;
+            var addRight = _userService.HasRightAsync(userid, "/DingTalkMenus/Add").Result;
+            var editRight = _userService.HasRightAsync(userid, "/DingTalkMenus/Edit").Result;
+            var deleteRight = _userService.HasRightAsync(userid, "/DingTalkMenus/Delete").Result;
             @ViewBag.AddRight = addRight;
             @ViewBag.EditRight = editRight;
             @ViewBag.DeleteRight = deleteRight;
@@ -83,7 +80,7 @@ namespace JC.Core.Web.Controllers.DingTalkConfiguration
         /// <summary>
         /// 添加菜单操作
         /// </summary>
-        /// <param name="name">菜单名称</param>
+        /// <param name="filters">查询参数</param>
         /// <returns></returns>
         [Description("钉钉菜单-添加菜单操作")]
         public async Task<IActionResult> AddDate(DingTalkConfigurationFilters filters)
@@ -119,11 +116,11 @@ namespace JC.Core.Web.Controllers.DingTalkConfiguration
         }
 
         /// <summary>
-        /// 添加菜单操作
+        /// 修改菜单操作
         /// </summary>
-        /// <param name="name">菜单名称</param>
+        /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        [Description("钉钉菜单-添加菜单操作")]
+        [Description("钉钉菜单-修改菜单操作")]
         public async Task<IActionResult> EditDate(DingTalkConfigurationFilters filters)
         {
             var userName = User.Identity.GetLoginUserName();

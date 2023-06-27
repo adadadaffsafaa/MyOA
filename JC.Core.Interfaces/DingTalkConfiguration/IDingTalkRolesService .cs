@@ -1,18 +1,14 @@
 ﻿using JC.Core.Infrastructure;
 using JC.Core.Models.DingTalkConfiguration;
 using JC.Core.Models.Filters.DingTalkConfiguration;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.DingTalkConfiguration
 {
     /// <summary>
-    /// 钉钉菜单接口
+    /// 钉钉角色接口
     /// </summary>
-    public interface IDingTalkMenuService
+    public interface IDingTalkRoleService
     {
         /// <summary>
         /// 分页搜索
@@ -22,22 +18,23 @@ namespace JC.Core.Interfaces.DingTalkConfiguration
         public Task<PagedResult<DingTalkConfigurationDto>> SearchAsync(DingTalkConfigurationFilters filters);
 
         /// <summary>
-        /// 判断该菜单是否已经存在数据库了
+        /// 判断该角色是否已经存在数据库了
         /// </summary>
-        /// <param name="name">菜单名称</param>
+        /// <param name="name">角色名称</param>
         /// <returns></returns>
         public Task<bool> IsExistNameAsync(string name);
 
         /// <summary>
-        /// 添加菜单操作
+        /// 添加角色操作
         /// </summary>
-        /// <param name="name">菜单名称</param>
+        /// <param name="name">角色名称</param>
+        /// <param name="description">描述</param>
         /// <param name="userName">操作人名称</param>
         /// <returns></returns>
-        public Task<bool> AddAsync(string name, string userName);
+        public Task<bool> AddAsync(string name, string description, string userName);
 
         /// <summary>
-        /// 删除菜单操作
+        /// 删除角色操作
         /// </summary>
         /// <param name="id">主键id</param>
         /// <param name="userName">操作人名称</param>
@@ -45,19 +42,20 @@ namespace JC.Core.Interfaces.DingTalkConfiguration
         public Task<bool> Delete(string id, string userName);
 
         /// <summary>
-        /// 修改菜单名称页面数据
+        /// 修改角色名称页面数据
         /// </summary>
         /// <param name="id">主键id</param>
         /// <returns></returns>
         public Task<DingTalkConfigurationDto> EditAsync(string id);
 
         /// <summary>
-        /// 修改菜单名称操作
+        /// 修改角色名称操作
         /// </summary>
         /// <param name="id">主键id</param>
-        /// <param name="name">菜单名称</param>
+        /// <param name="name">角色名称</param>
+        /// <param name="description">描述</param>
         /// <param name="userName">操作人名称</param>
         /// <returns></returns>
-        public Task<bool> EditDateAsync(string id, string name, string userName);
+        public Task<bool> EditDateAsync(string id, string name, string description, string userName);
     }
 }

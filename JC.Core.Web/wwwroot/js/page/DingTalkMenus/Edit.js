@@ -7,7 +7,7 @@
     }
             
     $.ajax({
-        url: '/DingTalkMenu/EditDate',
+        url: '/DingTalkMenus/EditDate',
         dataType: "json",
         async: true,
         type: "POST",

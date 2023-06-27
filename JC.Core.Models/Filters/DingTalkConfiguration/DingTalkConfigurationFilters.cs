@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace JC.Core.Models.Filters.DingTalkConfiguration
+﻿namespace JC.Core.Models.Filters.DingTalkConfiguration
 {
     /// <summary>
     /// 钉钉设置查询类
@@ -20,6 +14,11 @@ namespace JC.Core.Models.Filters.DingTalkConfiguration
         /// 名称
         /// </summary>
         public string Name { get; set; }
+
+        /// <summary>
+        /// 描述
+        /// </summary>
+        public string Description { get; set; }
 
         /// <summary>
         /// 主键id

@@ -10,7 +10,6 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace JC.Core.Services.AppServices.DingTalkConfiguration
@@ -18,7 +17,7 @@ namespace JC.Core.Services.AppServices.DingTalkConfiguration
     /// <summary>
     /// 钉钉菜单接口实现
     /// </summary>
-    public class DingTalkMenuService : IDingTalkMenuService
+    public class DingTalkMenusService : IDingTalkMenusService
     {
         private readonly MySQLContext _context;
 
@@ -27,7 +26,7 @@ namespace JC.Core.Services.AppServices.DingTalkConfiguration
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public DingTalkMenuService(MySQLContext context)
+        public DingTalkMenusService(MySQLContext context)
         {
             _context = context;
         }
@@ -39,14 +38,14 @@ namespace JC.Core.Services.AppServices.DingTalkConfiguration
         /// <returns></returns>
         public async Task<PagedResult<DingTalkConfigurationDto>> SearchAsync(DingTalkConfigurationFilters filters)
         {
-            var queryDingTalkMenus = await _context.DingTalkMenus.Where(item => !item.IsDeleted).ToListAsync();
+            var queryDingTalkMenus = _context.DingTalkMenus.Where(item => !item.IsDeleted);
 
             if (filters.TxtSearchKey.IsNotBlank())
             {
-                queryDingTalkMenus = queryDingTalkMenus.Where(x => x.Name.Contains(filters.TxtSearchKey)).ToList();
+                queryDingTalkMenus = queryDingTalkMenus.Where(x => x.Name.Contains(filters.TxtSearchKey));
             }
 
-            //var queryDingTalkMenusList = await queryDingTalkMenus.ToListAsync();
+            var queryDingTalkMenusList = await queryDingTalkMenus.ToListAsync();
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
@@ -61,7 +60,7 @@ namespace JC.Core.Services.AppServices.DingTalkConfiguration
             return new PagedResult<DingTalkConfigurationDto>
             {
                 rows = queryList.ToList(),
-                records = queryDingTalkMenus.Count,
+                records = queryDingTalkMenusList.Count,
                 page = filters.page,
                 pagesize = filters.rows
             };
