@@ -72,12 +72,30 @@ namespace JC.CoreInterfaces
         Task<bool> GiveAsync(string userId, string roleId);
 
         /// <summary>
+        /// 用户角色授权(钉钉)
+        /// </summary>
+        /// <param name="userId">用户ID</param>
+        /// <param name="roleId">角色ID</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> GiveDingTalkAsync(string userId, string roleId,string userName);
+
+        /// <summary>
         /// 用户角色取消
         /// </summary>
         /// <param name="userId">用户ID</param>
         /// <param name="roleId">角色ID</param>
         /// <returns></returns>
         Task<bool> CancelAsync(string userId, string roleId);
+
+        /// <summary>
+        /// 用户角色取消(钉钉)
+        /// </summary>
+        /// <param name="userId">用户ID</param>
+        /// <param name="roleId">角色ID</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> CancelDingTalkAsync(string userId, string roleId, string userName);
 
         /// <summary>
         /// 分页搜索

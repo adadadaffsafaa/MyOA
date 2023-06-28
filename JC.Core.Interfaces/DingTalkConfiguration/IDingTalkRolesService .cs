@@ -1,5 +1,6 @@
 ﻿using JC.Core.Infrastructure;
 using JC.Core.Models.DingTalkConfiguration;
+using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.DingTalkConfiguration;
 using System.Threading.Tasks;
 
@@ -16,6 +17,13 @@ namespace JC.Core.Interfaces.DingTalkConfiguration
         /// <param name="filters"></param>
         /// <returns></returns>
         public Task<PagedResult<DingTalkConfigurationDto>> SearchAsync(DingTalkConfigurationFilters filters);
+
+        /// <summary>
+        /// 用户授权角色分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<PagedResult<DingTalkConfigurationDto>> UserRoleSearchAsync(RoleFilters filters);
 
         /// <summary>
         /// 判断该角色是否已经存在数据库了

@@ -15,6 +15,7 @@ using System;
 using JctsSafe.Core.Infrastructure.Utilities;
 using HanSa.Core.Models.Sys;
 using JC.Core.Interfaces;
+using JC.Core.Data.Entity.DingTalkConfiguration;
 
 namespace JC.CoreServices.AppServices
 {
@@ -224,6 +225,28 @@ namespace JC.CoreServices.AppServices
         }
 
         /// <summary>
+        /// 用户角色授权（钉钉）
+        /// </summary>
+        /// <param name="userId">用户ID</param>
+        /// <param name="roleId">角色ID</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> GiveDingTalkAsync(string userId, string roleId, string userName)
+        {
+            if (await _context.DingTalkUserRoles.AnyAsync(item => !item.IsDeleted  && item.UserId == userId && item.DingTalkRoleId == roleId))
+                return true;
+            _context.DingTalkUserRoles.Add(new DingTalkUserRolesEntity
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Creator = userName,
+                CreateDateTime = DateTime.Now,
+                UserId = userId,
+                DingTalkRoleId = roleId
+            });
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
         /// 用户角色取消
         /// </summary>
         /// <param name="userId">用户ID</param>
@@ -233,6 +256,25 @@ namespace JC.CoreServices.AppServices
         {
             var userRole = await _context.UserRoles.FirstOrDefaultAsync(item => item.UserId == userId && item.RoleId == roleId);
             _context.UserRoles.Remove(userRole);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 用户角色取消（钉钉）
+        /// </summary>
+        /// <param name="userId">用户ID</param>
+        /// <param name="roleId">角色ID</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> CancelDingTalkAsync(string userId, string roleId, string userName)
+        {
+            var dingTalkUserRoles = await _context.DingTalkUserRoles.FirstOrDefaultAsync(item => !item.IsDeleted  && item.UserId == userId && item.DingTalkRoleId == roleId);
+           if(dingTalkUserRoles != null)
+            {
+                dingTalkUserRoles.IsDeleted = true;
+                dingTalkUserRoles.Updater = userName;
+                dingTalkUserRoles.UpdateTime = DateTime.Now;
+            }
             return await _context.SaveChangesAsync() > 0;
         }
 

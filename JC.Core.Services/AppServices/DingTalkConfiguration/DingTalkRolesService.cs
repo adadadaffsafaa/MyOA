@@ -5,6 +5,7 @@ using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.DingTalkConfiguration;
 using JC.Core.Models.DingTalkConfiguration;
+using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.DingTalkConfiguration;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -172,6 +173,38 @@ namespace JC.Core.Services.AppServices.DingTalkConfiguration
             }
 
             return isBool;
+        }
+
+        /// <summary>
+        /// 用户授权角色分页搜索
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        public async Task<PagedResult<DingTalkConfigurationDto>> UserRoleSearchAsync(RoleFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<DingTalkConfigurationDto>(0, 0);
+
+            var query = _context.DingTalkRoles.Where(item => !item.IsDeleted);
+
+            if (filters.UserId.IsNotBlank())
+            {
+                var userRoles = _context.DingTalkUserRoles;
+                var myRoleIds = userRoles.Where(item =>!item.IsDeleted && item.UserId == filters.UserId)
+                                .Select(item => item.DingTalkRoleId)
+                                .ToList();
+                query = filters.ExcludeMyRoles
+                    ? query.Where(item => !myRoleIds.Contains(item.Id))
+                    : query.Where(item => myRoleIds.Contains(item.Id));
+            }
+
+            return await query.OrderByDescending(item => item.CreateDateTime)
+                .Select(item => new DingTalkConfigurationDto
+                {
+                    Id = item.Id,
+                    Name = item.Name,
+                    Description = item.Description
+                }).PagingAsync(filters.page, filters.rows);
         }
     }
 }

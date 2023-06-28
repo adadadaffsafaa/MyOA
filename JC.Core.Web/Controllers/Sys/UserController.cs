@@ -12,6 +12,7 @@ using JC.Core.Infrastructure.Extentions;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using HanSa.Core.Models.Sys;
+using JC.Core.Interfaces.DingTalkConfiguration;
 
 namespace JC.Core.Web.Controllers
 {
@@ -23,12 +24,14 @@ namespace JC.Core.Web.Controllers
     {
         private readonly IUserService _userService;
         private readonly IRoleService _roleService;
+        private readonly IDingTalkRoleService _dingTalkRoleService;
         private readonly IMapper _mapper;
 
-        public UserController(IUserService userSvc, IRoleService roleSvc, IMapper mapper)
+        public UserController(IUserService userSvc, IRoleService roleSvc, IDingTalkRoleService dingTalkRoleService, IMapper mapper)
         {
             _userService = userSvc;
             _roleService = roleSvc;
+            _dingTalkRoleService = dingTalkRoleService;
             _mapper = mapper;
         }
 
@@ -46,6 +49,19 @@ namespace JC.Core.Web.Controllers
         /// </summary>
         /// <returns></returns>
         public IActionResult Authen(string id)
+        {
+            var user = new UserDto
+            {
+                Id = id
+            };
+            return View(user);
+        }
+
+        /// <summary>
+        /// 钉钉用户角色授权
+        /// </summary>
+        /// <returns></returns>
+        public IActionResult DingTalkAuthen(string id)
         {
             var user = new UserDto
             {
@@ -197,6 +213,18 @@ namespace JC.Core.Web.Controllers
         }
 
         /// <summary>
+        /// 我的角色(钉钉)
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> GetDingTalkMyRoles(RoleFilters filters)
+        {
+            var result = await _dingTalkRoleService.UserRoleSearchAsync(filters);
+            return Json(result);
+        }
+
+        /// <summary>
         /// 我尚未拥有的角色
         /// </summary>
         /// <param name="filters">查询参数</param>
@@ -206,6 +234,19 @@ namespace JC.Core.Web.Controllers
         {
             filters.ExcludeMyRoles = true;
             var result = await _roleService.SearchAsync(filters);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 我尚未拥有的角色(钉钉)
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> GetNotDingTalkMyRoles(RoleFilters filters)
+        {
+            filters.ExcludeMyRoles = true;
+            var result = await _dingTalkRoleService.UserRoleSearchAsync(filters);
             return Json(result);
         }
 
@@ -226,6 +267,24 @@ namespace JC.Core.Web.Controllers
         }
 
         /// <summary>
+        /// 用户角色授权(钉钉)
+        /// </summary>
+        /// <param name="id">角色ID</param>
+        /// <param name="userId">用户Id</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GiveDingTalkRight(string id, string userId)
+        {
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = new JsonResultModel<bool>
+            {
+                flag = await _userService.GiveDingTalkAsync(userId, id, userName)
+            };
+            return Json(result);
+        }
+
+        /// <summary>
         /// 用户角色取消
         /// </summary>
         /// <param name="id">角色ID</param>
@@ -237,6 +296,24 @@ namespace JC.Core.Web.Controllers
             var result = new JsonResultModel<bool>
             {
                 flag = await _userService.CancelAsync(userId, id)
+            };
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 用户角色取消（钉钉）
+        /// </summary>
+        /// <param name="id">角色ID</param>
+        /// <param name="userId">用户Id</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> CancelDingTalkRight(string id, string userId)
+        {
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = new JsonResultModel<bool>
+            {
+                flag = await _userService.CancelDingTalkAsync(userId, id, userName)
             };
             return Json(result);
         }

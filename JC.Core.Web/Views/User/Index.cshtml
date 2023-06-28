@@ -22,11 +22,12 @@
                 <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
                     <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
                 </button>
-                <button id="btnSetRole" type="button" class="btn btn-info "><i class="fa fa-user"></i> 角色设置</button>
+                <button id="btnSetRole" type="button" class="btn btn-info "><i class="fa fa-user"></i> PC角色设置</button>
+                <button id="btnDingTalkSetRole" type="button" class="btn btn-info "><i class="fa fa-user"></i> 钉钉角色设置</button>
                 <button id="btnSetGroup" type="button" class="btn btn-info"><i class="fa fa-user"></i> 分组设置</button>
 
                 &nbsp;&nbsp;
-                <input id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />
+                <input style="width:300px;" id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />
                 <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>
             </div>
             <div class="mb15"></div>
@@ -112,6 +113,23 @@
                         title: "用户角色授权",
                         type: 2,
                         content: '@Url.Action("Authen")/' + row.id + "?username=" + row.loginName,
+                        area: ['800px', '600px'],
+                        maxmin: true
+                    });
+                    parent.layer.full(layerIndex);
+                } else {
+                    parent.layer.alert("请选择要授权的用户");
+                }
+            });
+
+            $("#btnDingTalkSetRole").bind("click", function () {
+                var row = JucheapGrid.GetData();
+                if (row != null) {
+                    //弹出即全屏
+                    var layerIndex = parent.parent.layer.open({
+                        title: "钉钉用户角色授权",
+                        type: 2,
+                        content: '@Url.Action("DingTalkAuthen")/' + row.id + "?username=" + row.loginName,
                         area: ['800px', '600px'],
                         maxmin: true
                     });
