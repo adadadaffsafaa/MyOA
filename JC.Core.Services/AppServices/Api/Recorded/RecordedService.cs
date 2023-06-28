@@ -104,8 +104,9 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
 
             foreach (var item in queryBasicInformationList)
             {
+                var useState = item.UseState == "退网" ? "退" : "在";
                 AddRecordedDto addRecordedDto = new();
-                addRecordedDto.CarNum = item.CarNum +"("+item.TerminalID+")"; //拼接车载号是为了方便业务员识别入账的车辆
+                addRecordedDto.CarNum = item.CarNum +"("+item.TerminalID+ useState+")"; //拼接车载号跟状态是为了方便业务员识别入账的车辆
                 addRecordedDto.TerminalID = item.TerminalID; //拼接车载号是为了方便业务员识别入账的车辆
                 addRecordedDtoList.Add(addRecordedDto);
                 if(addRecordedDtoList.Count >= 15)
