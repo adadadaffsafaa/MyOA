@@ -764,6 +764,9 @@ namespace JC.Core.Data
         /// 实体类--用户跟钉钉角色关系表  
         /// </summary>
         public DbSet<DingTalkUserRolesEntity> DingTalkUserRoles { get; set; }
+
+
+        public DbSet<RepairBelongingBusinessEntity> RepairBelongingBusiness { get; set; }
         #endregion
     }
 }

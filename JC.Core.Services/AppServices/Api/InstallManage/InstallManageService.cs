@@ -2690,32 +2690,38 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <returns></returns>
         public async Task<bool> RepairBasicInformation()
         {
-            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted).ToListAsync();
-            var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted).ToListAsync();
-            foreach(var item in queryInstallAccountList)
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
-                if (queryBasicInformation != null) {
-                    if (item.CarNum != queryBasicInformation.CarNum)
+                var queryRepairBelongingBusinessList = await _context.RepairBelongingBusiness.ToListAsync();
+                var queryCustomerArchivesList = await _context.CustomerArchives.Where(x=>!x.IsDeleted).ToListAsync();
+                var queryUsersList = await _context.Users.Where(x => !x.IsDeleted).ToListAsync();
+
+
+                var rTerminalID = queryRepairBelongingBusinessList.Select(x => x.TerminalID).ToArray();
+
+                var querybb = await _context.BasicInformation.Where(x => !x.IsDeleted && rTerminalID.Contains(x.TerminalID)).ToListAsync();
+
+                foreach (var item in querybb)
+                {
+                    item.UpdateTime = DateTime.Now;
+                    item.Updater = "超级管理员";
+
+                    var queryRepairBelongingBusiness = queryRepairBelongingBusinessList.FirstOrDefault(x => x.TerminalID == item.TerminalID);
+                    var queryUser = queryUsersList.FirstOrDefault(x => x.RealName == queryRepairBelongingBusiness.BelongingBusiness);
+
+                    item.BelongingBusiness = queryRepairBelongingBusiness.BelongingBusiness;
+                    item.BelongingBusinessId = queryUser.Id;
+
+                    var queryCustomerArchives = queryCustomerArchivesList.FirstOrDefault(x => x.CustomerUnit == item.CostomerUnit);
+                    if(queryCustomerArchives != null)
                     {
-                        item.CarNum = queryBasicInformation.CarNum;
-                    }
-                    if (item.TerminalID != queryBasicInformation.TerminalID)
-                    {
-                        item.TerminalID = queryBasicInformation.TerminalID;
-                    }
-                    if (item.CostomerUnit != queryBasicInformation.CostomerUnit)
-                    {
-                        item.CostomerUnit = queryBasicInformation.CostomerUnit;
-                    }
-                    if (item.BelongingBusiness != queryBasicInformation.BelongingBusiness)
-                    {
-                        item.BelongingBusiness = queryBasicInformation.BelongingBusiness;
-                        item.BelongingBusinessId = queryBasicInformation.BelongingBusinessId;
+                        queryCustomerArchives.BelongingBusiness = queryRepairBelongingBusiness.BelongingBusiness;
+                        queryCustomerArchives.BelongingBusinessId = queryUser.Id;
                     }
                 }
-            }
 
+                transaction.Commit();
+            }
             return await _context.SaveChangesAsync() > 0;
         }
     }
