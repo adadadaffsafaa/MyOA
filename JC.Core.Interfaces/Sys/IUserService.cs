@@ -49,6 +49,7 @@ namespace JC.CoreInterfaces
         /// <returns></returns>
         Task<UserDto> FindByDUserIdAsync(string DUserId);
 
+
         /// <summary>
         /// 登陆
         /// </summary>
@@ -103,6 +104,13 @@ namespace JC.CoreInterfaces
         /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
         Task<PagedResult<UserDto>> SearchAsync(UserFilters filters);
+
+        /// <summary>
+        /// 根据用户id查询是否拥有该菜单的权限
+        /// </summary>
+        /// <param name="userId">用户id</param>
+        /// <returns></returns>
+        Task<bool> GetDingTalkAuthorityDataAsync(string userId,string menuName);
 
         /// <summary>
         /// 是否拥有此权限

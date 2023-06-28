@@ -522,5 +522,33 @@ namespace JC.CoreServices.AppServices
 
             return null;
         }
+
+        /// <summary>
+        /// 根据用户id查询是否拥有该菜单的权限
+        /// </summary>
+        /// <param name="userId">用户名</param>
+        /// <param name="menuName">菜单名</param>
+        /// <returns></returns>
+        public async Task<bool> GetDingTalkAuthorityDataAsync(string userId, string menuName)
+        {
+            var isbool = false;
+
+            var queryDingTalkMenus = await _context.DingTalkMenus.FirstOrDefaultAsync(x => !x.IsDeleted && x.Name == menuName);
+
+            var queryDingTalkUserRolesList = await _context.DingTalkUserRoles.Where(x => !x.IsDeleted && x.UserId == userId).ToListAsync();
+
+            var dingTalkRoleIdArray = queryDingTalkUserRolesList.Select(x => x.DingTalkRoleId).ToArray();
+
+            if (queryDingTalkMenus != null)
+            {
+                var query = await _context.DingTalkRolesMenus.FirstOrDefaultAsync(x => !x.IsDeleted && dingTalkRoleIdArray.Contains(x.DingTalkRoleId) && x.DingTalkMenuId == queryDingTalkMenus.Id);
+                if(query != null)
+                {
+                    isbool = true;
+                }
+            }
+
+            return isbool;
+        }
     }
 }

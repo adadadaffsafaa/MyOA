@@ -14,5 +14,15 @@
         /// 当前网页的URL，不包含#及其后面部分
         /// </summary>
         public string Url { get; set; }
+
+        /// <summary>
+        /// 当前网页的URL，不包含#及其后面部分
+        /// </summary>
+        public string UserId { get; set; }
+
+        /// <summary>
+        /// 当前网页的URL，不包含#及其后面部分
+        /// </summary>
+        public string MenuName { get; set; }
     }
 }

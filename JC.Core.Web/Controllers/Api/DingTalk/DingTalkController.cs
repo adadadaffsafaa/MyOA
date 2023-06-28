@@ -88,5 +88,18 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
 
             return belongingBusinessIdList;
         }
+
+        /// <summary>
+        /// 根据id获取用户的权限
+        /// </summary>
+        /// <param name="ddApiFilters">钉钉H5页面的参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetAuthorityData([FromBody] DDApiFilters ddApiFilters)
+        {
+            var result = await _userService.GetDingTalkAuthorityDataAsync(ddApiFilters.UserId, ddApiFilters.MenuName).ConfigureAwait(false);
+
+            return Json(result);
+        }
     }
 }
