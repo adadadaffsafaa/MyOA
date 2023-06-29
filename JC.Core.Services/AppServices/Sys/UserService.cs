@@ -69,7 +69,7 @@ namespace JC.CoreServices.AppServices
         /// <returns></returns>
         public async Task<bool> UpdateAsync(UserUpdateDto dto)
         {
-            var entity = _context.Users.FirstOrDefault(u => u.Id == dto.Id);
+            var entity = _context.Users.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
             entity.LoginName = dto.LoginName;
             entity.RealName = dto.RealName;
             entity.Email = dto.Email;
@@ -94,7 +94,7 @@ namespace JC.CoreServices.AppServices
         /// <returns></returns>
         public async Task<bool> UpdateUserPwdAsync(UserPwdDto dto)
         {
-            var entity = _context.Users.FirstOrDefault(u => u.Id == dto.Id);
+            var entity = _context.Users.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
             entity.Password = dto.Password.ToMd5();
             return await _context.SaveChangesAsync() > 0;
         }
@@ -106,8 +106,8 @@ namespace JC.CoreServices.AppServices
         /// <returns></returns>
         public async Task<UserDto> FindAsync(string id)
         {
-            var entity = await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
-            var Department = await _context.Departments.FirstOrDefaultAsync(u => u.Id == entity.DepartmentId);
+            var entity = await _context.Users.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == id);
+            var Department = await _context.Departments.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == entity.DepartmentId);
             //if (Department != null)
             //    entity.Department = Department;
 
@@ -130,7 +130,7 @@ namespace JC.CoreServices.AppServices
             var entity = await _context.Users.FirstOrDefaultAsync(u =>!u.IsDeleted && u.DUserId == DUserId);
             if (null != entity)
             {
-                var Department = await _context.Departments.FirstOrDefaultAsync(u => !u.IsDeleted && u.Id == entity.DepartmentId);
+                var Department = await _context.Departments.FirstOrDefaultAsync(u =>!u.IsDeleted && u.Id == entity.DepartmentId);
                 dto = _mapper.Map<UserEntity, UserDto>(entity);
                 if (Department != null)
                 {
@@ -148,7 +148,7 @@ namespace JC.CoreServices.AppServices
         /// <returns></returns>
         public async Task<bool> DeleteAsync(IEnumerable<string> ids)
         {
-            var entities = _context.Users.Where(item => ids.Contains(item.Id));
+            var entities = _context.Users.Where(item => !item.IsDeleted && ids.Contains(item.Id));
             entities.ForEach(item => item.IsDeleted = true);
             return await _context.SaveChangesAsync() > 0;
         }
@@ -163,7 +163,7 @@ namespace JC.CoreServices.AppServices
             var reslt = new UserLoginDto();
             var logDbSet = _context.LoginLogs;
             var loginName = dto.LoginName.Trim();
-            var entity = await _context.Users.FirstOrDefaultAsync(item => item.LoginName == loginName && item.IsDeleted == false);
+            var entity = await _context.Users.FirstOrDefaultAsync(item => !item.IsDeleted && item.LoginName == loginName && item.IsDeleted == false);
             var loginLog = new LoginLogEntity
             {
                 Id = Guid.NewGuid().ToString("N"),
@@ -188,7 +188,7 @@ namespace JC.CoreServices.AppServices
                     reslt.User = _mapper.Map<UserEntity, UserDto>(entity);
                     if (!string.IsNullOrEmpty(entity.DepartmentId))
                     {
-                        var department = await _context.Departments.FirstOrDefaultAsync(item => item.Id == entity.DepartmentId);
+                        var department = await _context.Departments.FirstOrDefaultAsync(item => !item.IsDeleted && item.Id == entity.DepartmentId);
                         reslt.User.DepartmentName = department.Name;
                     }
                 }
