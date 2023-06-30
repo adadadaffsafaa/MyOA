@@ -6,6 +6,7 @@ var selectRight = $("#SelectRight").val();
 var batchPaymentRight = $("#BatchPaymentRight").val();
 var dataLogRight = $("#DataLogRight").val();
 var entryRight = $("#EntryRight").val();
+var removeAccountRight = $("#RemoveAccountRight").val();
 
 
 if (deleteRight == "'False'") {
@@ -15,6 +16,11 @@ if (deleteRight == "'False'") {
 if (batchPaymentRight == "'False'") {
     $("#btnBatchPayment").hide();
 }
+
+if (removeAccountRight == "'False'") {
+    $("#removeAccount").hide();
+}
+
 
 function addModel() {
     parent.layer.open({
@@ -107,6 +113,50 @@ function EditMarketFee(id) {
         parent.layer.alert("请选择要查看的数据");
     }
 }
+
+$("#removeAccount").click(function () {
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    var idsArray = batchEditDatas.Data;
+
+    if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+        $.ajax({
+            type: 'POST',
+            traditional: true,
+            url: '/InstallAccount/IsAbsentStopCollectionData',	//这是后端接口的url
+            data: { ids: idsArray },
+            success: function (data) {
+                if (data) {
+                    //弹窗提示信息框
+                    parent.layer.confirm("是否取消挂账", {
+                        title: ['取消挂账操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+                        area: ['400px', '200px'],
+                        btn: ['确认', '取消']
+                    }, function (index) {
+                        parent.layer.close(index);
+                        $.ajax({
+                            type: 'POST',
+                            traditional: true,
+                            url: '/InstallAccount/RemoveAccount',	//这是后端接口的url
+                            data: { ids: idsArray },
+                            success: function (data) {
+                                if (data) {
+                                    layer.msg("取消完成");
+                                    $("#table_list").trigger("reloadGrid");
+                                }
+                            },
+                        });
+                    }
+                    );
+                } else {
+                    layer.msg("存在不属于未回款的数据，无法取消挂账");
+                    $("#table_list").trigger("reloadGrid");
+                }
+            },
+        });
+    } else {
+        parent.layer.alert("请选择要取消的数据");
+    }
+});
 
 function Exprot() { //导出
     var ImportExcel = $("#ImportExcel").val();

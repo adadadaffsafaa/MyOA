@@ -430,5 +430,63 @@ namespace JC.Core.Services.AppServices
 
             return query;
         }
+
+        /// <summary>
+        /// 取消挂账
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <param name="userName">用户名称</param>
+        /// <returns></returns>
+        public async Task<bool> RemoveAccountAsync(string[] ids , string userName)
+        {
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+
+                var basicInformationIdArray = queryInstallAccountList.Select(x => x.BasicInformationId).ToArray();
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.Id)).ToListAsync();
+
+                foreach(var item in queryInstallAccountList)
+                {
+                    item.Updater = userName;
+                    item.UpdateTime = DateTime.Now;
+                    item.IsDeleted = true;
+                }
+
+                foreach (var item in queryBasicInformationList)
+                {
+                    item.Updater = userName;
+                    item.UpdateTime = DateTime.Now;
+                    item.IsOnAccount = false;
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 检测是否存在已回款数据
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <returns></returns>
+        public async Task<bool> IsAbsentStopCollectionDataAsync(string[] ids)
+        {
+            var isBool = true;
+
+            var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+
+            var query = queryInstallAccountList.FirstOrDefault(x => x.PaymentState != "未回款");
+
+            if(query != null)
+            {
+                isBool = false;
+            }
+
+            return isBool;
+        }
     }
 }

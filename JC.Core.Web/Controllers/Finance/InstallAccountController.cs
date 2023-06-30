@@ -63,6 +63,7 @@ namespace JC.Core.Web.Finance.Controllers
             var dataLogRight = _userService.HasRightAsync(userid, "/InstallAccount/DataLog").Result;
             var entryRight = _userService.HasRightAsync(userid, "/InstallAccount/NewInstallEntry").Result;
             var ImportExcel = _userService.HasRightAsync(userid, "/InstallAccount/ImportExcel").Result;
+            var removeAccountRight = _userService.HasRightAsync(userid, "/InstallAccount/RemoveAccount").Result;
             @ViewBag.AddRight = AddRight;
             @ViewBag.EditRight = editRight;
             @ViewBag.EditMarketFee = editMarketFee;
@@ -72,6 +73,7 @@ namespace JC.Core.Web.Finance.Controllers
             @ViewBag.DataLogRight = dataLogRight;
             @ViewBag.EntryRight = entryRight;
             @ViewBag.ImportExcel = ImportExcel;
+            @ViewBag.RemoveAccountRight = removeAccountRight;
             return View();
         }
 
@@ -223,6 +225,35 @@ namespace JC.Core.Web.Finance.Controllers
             {
                 result.flag = await _installAccountService.DeleteAsync(ids).ConfigureAwait(false);
             }
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 检测是否存在已回款数据
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("新装挂账控制器--检测是否存在已回款数据")]
+        public async Task<IActionResult> IsAbsentStopCollectionData(string[] ids)
+        {
+            var result = await _installAccountService.IsAbsentStopCollectionDataAsync(ids).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 取消挂账
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("新装挂账控制器--取消挂账")]
+        public async Task<IActionResult> RemoveAccount(string[] ids)
+        {
+            var userName = User.Identity.GetLoginUserName();
+            var result = await _installAccountService.RemoveAccountAsync(ids, userName).ConfigureAwait(false);
+            
             return Json(result);
         }
 

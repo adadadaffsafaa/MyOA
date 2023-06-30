@@ -45,6 +45,7 @@
                 <button id="btnBatchQuery" type="button" class="btn btn-info" onclick="common.batchQuery()">
                     <i class="fa fa-search"></i><span class="bold">批量查询</span>
                 </button>
+                <button id="removeAccount" type="button" class="btn btn-info" onclick="removeAccount()"><img src="/images/tianjia.png">&nbsp;取消挂账</button>
                 <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="/images/tianjia.png">&nbsp;添加</button>
                 <button id="btnBatchPayment" type="button" class="btn btn-info" onclick="batchPayment()">
                     <img src="~/images/tianjia.png"><span class="bold">&nbsp;批量回款</span>
@@ -161,6 +162,7 @@
             <input id="DataLogRight" name="DataLogRight" hidden="hidden" value="'@ViewBag.DataLogRight'" />
             <input id="EntryRight" name="EntryRight" hidden="hidden" value="'@ViewBag.EntryRight'" />
             <input id="ImportExcel" name="ImportExcel" hidden="hidden" value="'@ViewBag.ImportExcel'" />
+            <input id="RemoveAccountRight" name="RemoveAccountRight" hidden="hidden" value="'@ViewBag.RemoveAccountRight'" />
             <input id="BatchQueryId" name="BatchQueryId" hidden="hidden" value="" />
             <input id="Field" name="Field" hidden="hidden" value="" />
             <input id="Separator" name="Separator" hidden="hidden" value="" />

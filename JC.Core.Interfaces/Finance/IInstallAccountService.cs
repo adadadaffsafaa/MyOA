@@ -44,6 +44,21 @@ namespace JC.Core.Interfaces
         Task<bool> DeleteAsync(IEnumerable<string> ids);
 
         /// <summary>
+        /// 检测是否存在已回款数据
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <returns></returns>
+        Task<bool> IsAbsentStopCollectionDataAsync(string[] ids);
+
+        /// <summary>
+        /// 取消挂账
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <param name="userName">用户名称</param>
+        /// <returns></returns>
+        Task<bool> RemoveAccountAsync(string[] ids, string userName);
+
+        /// <summary>
         /// 是否存在已回款数据
         /// </summary>
         /// <param name="ids">主键ID集合</param>
