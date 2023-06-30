@@ -148,7 +148,7 @@ $("#removeAccount").click(function () {
                     }
                     );
                 } else {
-                    layer.msg("存在不属于未回款的数据，无法取消挂账");
+                    layer.msg("存在已回款数据，无法取消挂账");
                     $("#table_list").trigger("reloadGrid");
                 }
             },

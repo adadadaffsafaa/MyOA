@@ -479,7 +479,7 @@ namespace JC.Core.Services.AppServices
 
             var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
 
-            var query = queryInstallAccountList.FirstOrDefault(x => x.PaymentState != "未回款");
+            var query = queryInstallAccountList.FirstOrDefault(x => x.PaymentState == "已回款");
 
             if(query != null)
             {
