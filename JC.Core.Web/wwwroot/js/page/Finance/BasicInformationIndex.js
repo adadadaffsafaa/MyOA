@@ -361,6 +361,15 @@ $('#BusinessId').select2({
     }
 });
 
+$('#BelongingBusinessId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_UserExt',
+        dataType: 'json'
+    }
+});
+
 $('#StartInstallDate').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
@@ -568,7 +577,7 @@ function searchData() {
         FirstSignerId: $("#FirstSignerId").val(),
         StartEntryDate: $("#StartEntryDate").val(),
         EndEntryDate: $("#EndEntryDate").val(),
-        CheckStatus: $("#CheckStatus").val(),
+        BelongingBusinessId: $("#BelongingBusinessId").val(),
         DepartmentId: $("#DepartmentId").val(),
         PaymentMode: $("#PaymentModeName").val(),
         UseState: $("#UseStateName").val(),
@@ -577,6 +586,7 @@ function searchData() {
         TerminalID: $("#TerminalID").val(),
         InstallationMode: $("#InstallationModeName").val(),
         CarType: $("#CarTypeName").val(),
+        UploadFilesIds: $("#UploadFilesIds").val(),
         BatchQueryId: "",
         Field: "",
         Separator: "",
@@ -817,13 +827,23 @@ function Upload() {
         processData: false,
         data: data,
         success: function (message) {
+            var str1 = message.indexOf("-ids:");
+            var result = "";
+
+            if (str1 != -1) { // 存在-ids字样说明是导入成功了，需要切割除两个字段，第一个字段result是本次导入的基础资料id，第二个字段message是用于展示给业务员看的
+                let index = message.indexOf("-ids:");
+                result = message.substr(index + 5, message.length);
+
+                message = message.substr(0, index);
+            }
             alert(message);
             //console.log("返回的信息：" + message);
             $("#btnUpload").show();
             $("#btnUpload1").hide();
             var str = message.indexOf("导入成功");
             if (str != -1) {
-                document.location.reload();
+                $("#UploadFilesIds").val(result);
+                searchData();
             }
         },
         error: function () {

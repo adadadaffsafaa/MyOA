@@ -140,19 +140,34 @@
                             <div class="col-sm-4">
                                 <input id="NextTimePayDate" name="NextTimePayDate" class="form-control" value="" />
                             </div>
+
+                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallationMode)</label>
+                            <div class="col-sm-4 input-group">
+                                <input asp-for="InstallationMode" class="form-control" />
+                                <span asp-validation-for="InstallationMode"></span>
+                                <div class="input-group-btn">
+                                    <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                        <span class="caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                                </div>
+                            </div>
                         }
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.UseState)</label>
                         <div class="col-sm-4">
                             <select id="UseState" name="UseState" class="form-control">
                             </select>
                             <input id="UseStateName" name="UseStateName" type="hidden" value="">
                         </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
+
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarType)</label>
                         <div class="col-sm-4 input-group">
+
                             @Html.TextBoxFor(m => m.CarType, new { @class = "form-control", placeholder = "车类型" })
                             <div class="input-group-btn">
                                 <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">

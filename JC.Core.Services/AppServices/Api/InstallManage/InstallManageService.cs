@@ -2690,8 +2690,33 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <returns></returns>
         public async Task<bool> RepairBasicInformation()
         {
-           
-            return true;
+            var query = await (from i in _context.InstallAccount
+                                join b in _context.BasicInformation on i.BasicInformationId equals b.Id
+                                where !i.IsDeleted && !b.IsDeleted && i.PaymentState != "已回款" && b.BelongingBusiness != i.BelongingBusiness
+                                select new
+                                {
+                                    i.Id,
+                                    i.BasicInformationId
+                                }).ToListAsync();
+
+            var ids = query.Select(x => x.Id).ToArray();
+            var basicInformationIds = query.Select(x => x.BasicInformationId).ToArray();
+
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && basicInformationIds.Contains(x.Id)).ToListAsync();
+            var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && ids.Contains(x.Id)).ToListAsync();
+
+            foreach(var item in queryInstallAccountList)
+            {
+                var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
+
+                if(queryBasicInformation != null && item.BelongingBusiness != queryBasicInformation.BelongingBusiness)
+                {
+                    item.BelongingBusiness = queryBasicInformation.BelongingBusiness;
+                    item.BelongingBusinessId = queryBasicInformation.BelongingBusinessId;
+                }
+            }
+
+            return await _context.SaveChangesAsync() > 0;   
         }
     }
 }

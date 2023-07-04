@@ -536,6 +536,7 @@ namespace JC.Core.Services.AppServices
                     var oldCarType = item.CarType; //车类型【行业车或是个人车辆】
                     var oldBelongingBusiness = item.BelongingBusiness; //旧所属业务员
                     var oldCostomerType = item.CostomerType; //旧客户类型
+                    var oldInstallationMode = item.InstallationMode; //旧客户类型
 
                     var remarks = " 【本次批量操作号为：" + BatchId + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据，";
 
@@ -675,6 +676,13 @@ namespace JC.Core.Services.AppServices
                         item.BelongingBusinessId = dto.BelongingBusinessId;
                         item.BelongingBusiness = dto.BelongingBusinessExt;
                         remarks += "所属业务员：由" + oldBelongingBusiness + "变更为" + item.BelongingBusiness + "；";
+                    }
+
+                    if (!string.IsNullOrEmpty(dto.InstallationMode))
+                    {
+                        item.InstallationMode = dto.InstallationMode;
+                     
+                        remarks += "安装模式：由" + oldInstallationMode + "变更为" + item.InstallationMode + "；";
                     }
 
                     if (installAccountEntity != null)
@@ -1914,8 +1922,9 @@ namespace JC.Core.Services.AppServices
             int sum = 0;
             DataRow dr;
             long size = files.Length;
+            string ids = "";
             //验证车辆信息表列表字段  间隔符用英文，
-            string column = "车牌号(必填),第二车牌号,自编号,客户单位名称(必填),客户类型,SIM卡号,车载号(必填),车架号,隶属车队,设备名称,安装日期(必填),部门(必填),安装业务员(必填),入账业务员(拥有此条数据权限的人员),第一签约人(必填),第一签约时间(必填),平台名称,服务费(必填),服务费单位(必填),缴费方式(必填),安装费(必填),上次缴费时间,下次缴费时间(必填),最后入账时间,使用状态,退网/暂停时间,车主联系方式,市场费,车类型,所属业务员";
+            string column = "安装模式(必填),车牌号(必填),第二车牌号,自编号,客户单位名称(必填),客户类型,SIM卡号,车载号(必填),车架号,隶属车队,设备名称,安装日期(必填),部门(必填),安装业务员(必填),入账业务员(拥有此条数据权限的人员),第一签约人(必填),第一签约时间(必填),平台名称,服务费(必填),服务费单位(必填),缴费方式(必填),安装费(必填),上次缴费时间,下次缴费时间(必填),最后入账时间,使用状态,退网/暂停时间,车主联系方式,市场费,车类型,所属业务员";
             try
             {
                 var formFile = files;
@@ -1929,6 +1938,14 @@ namespace JC.Core.Services.AppServices
                     bool flag = ExcelHelper.ContainAllColumns(data, column);
                     //列表字段不符合直接返回
                     if (!flag) return "列表字段不符合，请核对财务基础资料表列表字段";
+
+                    //获取安装模式的字典数据
+                    List<string> installationModeTypeNameList = new();
+                    var queryTypeGroupCode = await _context.TypeGroup.FirstOrDefaultAsync(x => x.TypeGroupCode == "InstallationMode");
+                    if (queryTypeGroupCode != null) {
+                        var queryType = await _context.Type.Where(x => !x.IsDeleted && x.TypeGroupId == queryTypeGroupCode.Id).ToListAsync();
+                        installationModeTypeNameList = queryType.Select(x => x.TypeName).ToList();
+                    }
 
                     using (var transaction = _context.Database.BeginTransaction())
                     {
@@ -1944,6 +1961,20 @@ namespace JC.Core.Services.AppServices
                                 dr = rows;
 
                                 BasicInformationEntity sptBasicInformation = new BasicInformationEntity();
+                                if (rows["安装模式(必填)"].ToString() == null || rows["安装模式(必填)"].ToString() == "")
+                                {
+
+                                    return "第" + sum + "条数据 -" + "安装模式必填";
+                                }
+                                else
+                                {
+                                    if (!installationModeTypeNameList.Contains(rows["安装模式(必填)"].ToString()))
+                                    {
+                                        return "系统不存在：" + "第" + sum + "条数据 -" + "安装模式--" + rows["安装模式(必填)"].ToString() + "\r\n" + "请和系统管理员了解相关信息";
+                                    }
+
+                                    sptBasicInformation.InstallationMode = rows["安装模式(必填)"].ToString();
+                                }
                                 if (rows["车牌号(必填)"].ToString() == null || rows["车牌号(必填)"].ToString() == "")
                                 {
 
@@ -2433,6 +2464,16 @@ namespace JC.Core.Services.AppServices
                                 //数据来源：PC端
                                 sptBasicInformation.DataSource = DataSourceType.PC;
 
+                                //记录导入的id
+                                if (ids != "")
+                                {
+                                    ids += "," + sptBasicInformation.Id ;
+                                }
+                                else
+                                {
+                                    ids = sptBasicInformation.Id;
+                                }
+
                                 await _context.BasicInformation.AddAsync(sptBasicInformation);
 
                                 //sptGPSInfo.CarInfoID = spt.Id;
@@ -2468,7 +2509,7 @@ namespace JC.Core.Services.AppServices
 
                     if (sum > 1)
                     {
-                        return "导入成功 " + "导入：" + (sum - 1) + "条数据 -";
+                        return "导入成功 " + "导入：" + (sum - 1) + "条数据-ids:"+ ids;
                     }
                     else
                     {
@@ -2648,10 +2689,6 @@ namespace JC.Core.Services.AppServices
             {
                 query = query.Where(x => x.LastPayDate.Value <= filters.EndEntryDate);
             }
-            if (filters.CheckStatus.IsNotBlank())
-            {
-                query = query.Where(x => x.CheckStatus == filters.CheckStatus);
-            }
             if (filters.TerminalID.IsNotBlank())
             {
                 query = query.Where(x => x.TerminalID == filters.TerminalID);
@@ -2671,7 +2708,11 @@ namespace JC.Core.Services.AppServices
                 if (isCache)
                     await CacheNoExistCarNum(filters, query);
             }
-
+            if (filters.UploadFilesIds.IsNotBlank())
+            {
+                var idArray = filters.UploadFilesIds.Split(",");
+                query = query.Where(x => idArray.Contains(x.Id));
+            }
             return query;
         }
 

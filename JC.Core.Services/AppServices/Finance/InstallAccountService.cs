@@ -217,6 +217,8 @@ namespace JC.Core.Services.AppServices
                 DepartmentName = x.DepartmentName,
                 BusinessId = x.BusinessId,
                 Business = x.Business,
+                BelongingBusiness = x.BelongingBusiness,
+                BelongingBusinessId = x.BelongingBusinessId,
                 EntryBusinessId = x.EntryBusinessId,
                 EntryBusiness = x.EntryBusiness,
                 FirstSignerId = x.FirstSignerId,
@@ -382,6 +384,10 @@ namespace JC.Core.Services.AppServices
             if (filters.EquipmentName.IsNotBlank())
             {
                 query = query.Where(x => x.EquipmentName != null && x.EquipmentName.Contains(filters.EquipmentName));
+            }
+            if (filters.BelongingBusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
             }
             if (filters.BusinessId.IsNotBlank())
             {

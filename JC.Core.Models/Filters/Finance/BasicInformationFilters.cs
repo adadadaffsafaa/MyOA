@@ -10,6 +10,11 @@ namespace JC.Core.Models.Filters
         public string InstallationMode { get; set; }
 
         /// <summary>
+        /// 批量导入Id数组字符串
+        /// </summary>
+        public string UploadFilesIds { get; set; }
+
+        /// <summary>
         /// 车类型
         /// </summary>
         public string CarType { get; set; }

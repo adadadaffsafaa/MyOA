@@ -54,6 +54,22 @@ $("#CostomerType").bsSuggest({
 
 });
 
+$("#InstallationMode").bsSuggest({
+    allowNoKeyword: true,
+    multiWord: true,
+    showHeader: true,
+    effectiveFieldsAlias: { typeName: "安装模式" },
+    effectiveFields: ["typeName"],
+    getDataMethod: "url",
+    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=InstallationMode&typeGroupName=",
+    idField: "typeCode",
+    keyField: "typeName"
+}).on('onSetSelectValue', function (e, data) {
+
+}).on('onUnsetSelectValue', function () {
+
+});
+
 $('#BelongingBusiness').select2({
     placeholder: "请选择所属业务员",
     allowClear: true,
@@ -211,9 +227,9 @@ $("#btnInformationSave").click(function () {
     var costomerType = $("#CostomerType").val();//客户类型
     var belongingBusinessId = $("#BelongingBusinessId").val();//所属业务员Id
     var BelongingBusinessExt = $("#BelongingBusinessExt").val();//所属业务员名称
+    var installationMode = $("#InstallationMode").val();
 
-
-    if (common.isEmpty(costomerUnit) && common.isEmpty(useState) && common.isEmpty(equipmentName) && common.isEmpty(departmentId) && common.isEmpty(entryBusinessId) && common.isEmpty(firstSignerId) && common.isEmpty(firstSigningTime) && common.isEmpty(nextTimePayDate) && common.isEmpty(serviceFee) && common.isEmpty(serviceFeeUnit) && common.isEmpty(paymentMode) && common.isEmpty(installFee) && common.isEmpty(carType) && common.isEmpty(costomerType) && common.isEmpty(BelongingBusinessExt) && common.isEmpty(belongingBusinessId)) {
+    if (common.isEmpty(costomerUnit) && common.isEmpty(useState) && common.isEmpty(equipmentName) && common.isEmpty(departmentId) && common.isEmpty(entryBusinessId) && common.isEmpty(firstSignerId) && common.isEmpty(firstSigningTime) && common.isEmpty(nextTimePayDate) && common.isEmpty(serviceFee) && common.isEmpty(serviceFeeUnit) && common.isEmpty(paymentMode) && common.isEmpty(installFee) && common.isEmpty(carType) && common.isEmpty(costomerType) && common.isEmpty(BelongingBusinessExt) && common.isEmpty(belongingBusinessId) && common.isEmpty(installationMode)) {
         layer.msg("不能全部都为空");
         return false;
     }

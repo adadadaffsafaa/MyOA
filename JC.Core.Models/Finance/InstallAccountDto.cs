@@ -83,6 +83,19 @@ namespace JC.Core.Models
         [Display(Name = "安装业务员")]
         public String Business { get; set; }
 
+
+        /// <summary>
+        /// 所属业务员ID
+        /// </summary>
+        [Display(Name = "所属业务员ID")]
+        public String BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 所属业务员
+        /// </summary>
+        [Display(Name = "所属业务员")]
+        public String BelongingBusiness { get; set; }
+
         /// <summary>
         /// 入账业务员ID
         /// </summary>

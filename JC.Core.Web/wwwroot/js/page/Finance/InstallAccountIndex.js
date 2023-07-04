@@ -325,6 +325,7 @@ function getJsonData() {
         TerminalID: $("#TerminalID").val(),
         EquipmentName: $("#EquipmentName").val(),
         BusinessId: $("#BusinessId").val(),
+        BelongingBusinessId: $("#BelongingBusinessId").val(),
         EntryBusinessId: $("#EntryBusinessId").val(),
         FirstSignerId: $("#FirstSignerId").val(),
         StartInstallDate: $("#StartInstallDate").val(),
@@ -364,6 +365,15 @@ $('#EndInstallDate').datetimepicker({
 });
 
 $('#BusinessId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_UserExt',
+        dataType: 'json'
+    }
+});
+
+$('#BelongingBusinessId').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
@@ -420,7 +430,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/InstallAccount/GetListWithPager',
-        colNames: ['查看', '编辑', '入账', '操作记录', '单位名称', '车牌号', '主键', '基础资料表Id', '新装表Id', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '是否删除', '添加时间', '回款状态值', '回款状态', '隶属车队', '自编号', '车载号', '设备名称', '业务员', '第一签约人', '第一签约时间', '安装日期', '缴费方式', '市场费值', '市场费', '安装费', '服务费', '应收金额', '已收金额', '未收金额'],
+        colNames: ['查看', '编辑', '入账', '操作记录', '单位名称', '车牌号', '主键', '基础资料表Id', '新装表Id', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '是否删除', '添加时间', '回款状态值', '回款状态', '隶属车队', '自编号', '车载号', '设备名称', '所属业务员', '安装业务员', '第一签约人', '第一签约时间', '安装日期', '缴费方式', '市场费值', '市场费', '安装费', '服务费', '应收金额', '已收金额', '未收金额'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, sortable: false, frozen: true },
             { name: 'Edit', index: 'Edit', width: 50, sortable: false, frozen: true },
@@ -469,6 +479,7 @@ $(document).ready(function () {
             { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 150, hidden: common.fieldVisible('SelfMadeNumber') },
             { name: 'terminalID', index: 'terminalID', width: 150, hidden: common.fieldVisible('TerminalID') },
             { name: 'equipmentName', index: 'equipmentName', width: 150, hidden: common.fieldVisible('EquipmentName') },
+            { name: 'belongingBusiness', index: 'belongingBusiness', width: 100 },
             { name: 'business', index: 'business', width: 100, hidden: common.fieldVisible('Business') },
             { name: 'firstSigner', index: 'firstSigner', width: 100, hidden: common.fieldVisible('FirstSigner') },
             {

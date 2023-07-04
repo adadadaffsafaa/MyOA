@@ -144,6 +144,8 @@ namespace JC.Core.Services.AppServices
                                 DepartmentName = item.DepartmentName,
                                 BusinessId = item.BusinessId,
                                 Business = item.Business,
+                                BelongingBusiness = item.BelongingBusiness,
+                                BelongingBusinessId = item.BelongingBusinessId,
                                 EntryBusinessId = item.EntryBusinessId,
                                 EntryBusiness = item.EntryBusiness,
                                 FirstSignerId = item.FirstSignerId,

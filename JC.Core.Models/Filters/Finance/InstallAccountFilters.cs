@@ -35,6 +35,11 @@ namespace JC.Core.Models.Filters
         public string EquipmentName { get; set; }
 
         /// <summary>
+        /// 所属业务员ID
+        /// </summary>
+        public string BelongingBusinessId { get; set; }
+
+        /// <summary>
         /// 安装业务员ID
         /// </summary>
         public string BusinessId { get; set; }
