@@ -1,0 +1,581 @@
+﻿using JC.Core.Data;
+using JC.Core.Data.Entity;
+using JC.Core.Data.Entity.OtherTasks;
+using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Extentions;
+using JC.Core.Interfaces;
+using JC.Core.Interfaces.ExitWebTask;
+using JC.Core.Models.ExitWebTask;
+using JC.Core.Models.Filters;
+using JctsSafe.Core.Infrastructure.Utilities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JC.Core.Services.AppServices.ExitWebTask
+{
+    public  class ExitWebTaskService : IExitWebTaskService
+    {
+        private readonly MySQLContext _context;
+        private readonly IDataCacheService _dataCacheService;
+
+        /// <summary>
+        /// ctor
+        /// </summary>
+        /// <param name="context"></param>
+        public ExitWebTaskService(MySQLContext context, IDataCacheService dataCacheService)
+        {
+            _context = context;
+            _dataCacheService = dataCacheService;
+
+        }
+
+        /// <summary>
+        /// 退网任务分页搜索
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<ExitWebTaskDto>> SearchAsync(ExitWebTaskFiters filters)
+        {
+            var queryExitWebTaskList = await QueryFilterData(filters);
+
+            List<ExitWebTaskEntity> exitWebTaskEntityList = queryExitWebTaskList;
+
+            if (filters.sidx.IsNotBlank())
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    queryExitWebTaskList = queryExitWebTaskList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+                else
+                {
+                    queryExitWebTaskList = queryExitWebTaskList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+            }
+            else
+            {
+                queryExitWebTaskList = queryExitWebTaskList.OrderByDescending(x => x.CreateDateTime).ToList();
+            }
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                exitWebTaskEntityList = queryExitWebTaskList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+            }
+
+            //根据处理状态进行排序，这样可以只要这笔单中有一辆车没处理，分组后的状态值就是待处理
+            var queryExitWebTaskGroupBy = exitWebTaskEntityList.OrderBy(x => x.HandleState).GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList();
+
+            var queryList = queryExitWebTaskGroupBy.Select(x => new ExitWebTaskDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CostomerType = x.CostomerType,
+                BelongingBusiness = x.BelongingBusiness,
+                BelongingBusinessId = x.BelongingBusinessId,
+                CreateDateTime = x.CreateDateTime,
+                Creator = x.Creator,
+                BatchPlaceOrderId = x.BatchPlaceOrderId,
+                Remarks = x.Remarks,
+                HandleRemarks = x.HandleRemarks,
+                HandleState = x.HandleState,
+            }).Skip(skip).Take(filters.rows).ToList();
+
+            //查询出分页后的数据id，这样查询退网任务数据就会跟分页数量一致，在查询所需数据时只需要在少量数据中寻找，达到提升加载速度的作用
+            var idArray = queryList.Select(x => x.BatchPlaceOrderId).ToArray();
+
+            //查询未对车牌进行过滤的集合，这样子才能统计正确的下单车辆数
+            var exitWebTaskList = queryExitWebTaskList.Where(x => idArray.Contains(x.BatchPlaceOrderId)).ToList();
+
+            foreach (var item in queryList)
+            {
+                item.CarSum = exitWebTaskList.Where(x => x.BatchPlaceOrderId == item.BatchPlaceOrderId).Count();
+            }
+
+            return new PagedResult<ExitWebTaskDto>
+            {
+                rows = queryList.ToList(),
+                records = queryExitWebTaskGroupBy.Count,
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 退完任务添加页面数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<ExitWebTaskDto>> AddDataAsync(ExitWebTaskFiters filters)
+        {
+            var queryBasicInformationEntity = QueryFilterAddData(filters);
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList =await queryBasicInformationEntity.Select(x => new ExitWebTaskDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CostomerType = x.CostomerType,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                CarType = x.CarType,
+                UseState = x.UseState,
+            }).Skip(skip).Take(filters.rows).ToListAsync();
+
+            //查询出分页后的数据id，这样查询退网任务数据就会跟分页数量一致，在查询是否下过单的时候只需要在少量数据中寻找所需数据，达到提升加载速度的作用
+            var basicInformationIdArray = queryList.Select(x => x.Id).ToArray();
+            var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.HandleState != "已处理" && basicInformationIdArray.Contains(x.BasicInformationId)).ToListAsync();
+
+            //查询车辆是否已经下过退网单，增加识别，避免重复下单
+            foreach (var item in queryList)
+            {
+                var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.BasicInformationId == item.Id);
+                if (queryExitWebTask != null)
+                {
+                    item.PlaceOrderState = "已下单";
+                }
+                else
+                {
+                    item.PlaceOrderState = "未下单";
+                }
+
+            }
+
+            return new PagedResult<ExitWebTaskDto>
+            {
+                rows = queryList.ToList(),
+                records = queryBasicInformationEntity.Count(),
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 退完任务查看页面数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<ExitWebTaskDto>> SelectDataAsync(ExitWebTaskFiters filters)
+        {
+            var queryExitWebTaskEntityList = _context.ExitWebTask.Where(x => !x.IsDeleted && x.BatchPlaceOrderId == filters.BatchPlaceOrderId);
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList = await queryExitWebTaskEntityList.Select(x => new ExitWebTaskDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CostomerType = x.CostomerType,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                CarType = x.CarType,
+                HandleState = x.HandleState,
+                BasicInformationId = x.BasicInformationId,
+            }).Skip(skip).Take(filters.rows).ToListAsync();
+
+            //查询出分页后的数据id，这样查询退网任务数据就会跟分页数量一致，在查询所需数据时只需要在少量数据中寻找，达到提升加载速度的作用
+            var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => basicInformationIdArray.Contains(x.Id)).ToListAsync();
+
+            foreach(var item in queryList)
+            {
+                var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
+
+                item.UseState = queryBasicInformation.UseState;
+            }
+
+            return new PagedResult<ExitWebTaskDto>
+            {
+                rows = queryList.ToList(),
+                records = queryExitWebTaskEntityList.Count(),
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 添加页面数据查询过滤（对基础资料数据进行过滤查询）
+        /// </summary>
+        /// <param name="filters">查询条件</param>
+        /// <returns></returns>
+        private IQueryable<BasicInformationEntity> QueryFilterAddData(ExitWebTaskFiters filters)
+        {
+            var query = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网");
+
+            //0c278629f9944a248803db1087ae944f是超级管理员账号id，除了管理员外，其余人只能查看自己的车辆数据
+            if (filters.UserId.IsNotBlank() && filters.UserId != "0c278629f9944a248803db1087ae944f")
+            {
+                query = query.Where(x => x.BelongingBusinessId == filters.UserId);
+            }
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.CostomerType.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerType.Contains(filters.CostomerType));
+            }
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
+            }
+            if (filters.CarType.IsNotBlank() && filters.CarType != "全部")
+            {
+                query = query.Where(x => x.CarType.Contains(filters.CarType));
+            }
+            if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum)));
+                CacheNoExistCarNum(filters, query);
+            }
+            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
+            }
+
+            return query;
+
+        }
+
+        /// <summary>
+        /// 缓存不存在的车牌号
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="queryList"></param>
+        private void CacheNoExistCarNum(ExitWebTaskFiters filters, IQueryable<BasicInformationEntity> query)
+        {
+            string[] queryCarNumArray = query.Select(a => a.CarNum.Trim()).ToArray();
+            string[] queryCarNum_queryArray = query.Select(a => a.CarNum_query.Trim()).ToArray();
+            string[] carNumArray = queryCarNumArray.Union(queryCarNum_queryArray).ToArray<string>(); //剔除重复项
+            string[] differenceCarNumArray = filters.CarNumArray.Except(carNumArray).ToArray();//filters.CarNumArray中有carNumArray中没有的
+            var differenceCarNumArrayString = differenceCarNumArray.Join(",");
+            if (string.IsNullOrEmpty(differenceCarNumArrayString))
+                differenceCarNumArrayString = "空值";
+            MemoryCacheEntryOptions options = new()
+            {
+                AbsoluteExpiration = DateTime.Now.AddSeconds(120)
+            };
+            _dataCacheService.AddDataCache(filters.BatchQueryId, differenceCarNumArrayString, options);
+        }
+
+
+        /// <summary>
+        /// 查询过滤（对退网任务数据进行查询过滤）
+        /// </summary>
+        /// <param name="filters">查询条件</param>
+        /// <returns></returns>
+        private async Task<List<ExitWebTaskEntity>> QueryFilterData(ExitWebTaskFiters filters)
+        {
+            var query = _context.ExitWebTask.Where(x => !x.IsDeleted);
+
+            //0c278629f9944a248803db1087ae944f是超级管理员账号id，除了管理员外，其余人只能查看自己的车辆数据
+            if (filters.UserId.IsNotBlank() && filters.UserId != "0c278629f9944a248803db1087ae944f")
+            {
+                query = query.Where(x => x.BelongingBusinessId == filters.UserId);
+            }
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.CostomerType.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerType.Contains(filters.CostomerType));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
+            }
+            if (filters.HandleState.IsNotBlank() && filters.HandleState != "全部")
+            {
+                query = query.Where(x => x.HandleState.Contains(filters.HandleState));
+            }
+            if (filters.StartCreateDateTime != null)
+            {
+                query = query.Where(x => x.CreateDateTime >= filters.StartCreateDateTime);
+            }
+            if (filters.EndCreateDateTime != null)
+            {
+                query = query.Where(x => x.CreateDateTime <= filters.EndCreateDateTime);
+            }
+            if (filters.BatchPlaceOrderId.IsNotBlank())
+            {
+                query = query.Where(x => x.BatchPlaceOrderId == filters.BatchPlaceOrderId);
+            }
+
+            var queryList = await query.ToListAsync();
+
+            return queryList;
+        }
+
+        /// <summary>
+        /// 返回选中车牌数据
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <returns></returns>
+        public async Task<string> GetCarNumDateAsync(string[] ids)
+        {
+            //判断车辆是否已经下过退网单了，如已经下过则不允许重复下单
+            var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.HandleState != "已处理" && ids.Contains(x.BasicInformationId)).ToListAsync();
+            if(queryExitWebTaskList.Count >0)
+            {
+                var carNum = queryExitWebTaskList.Select(x => x.CarNum).ToArray().Join(",");
+                return carNum+ "已经下过退网单，请不要重复下单";
+            }
+
+            //没下过单就正常返回
+            var query = await _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && ids.Contains(x.Id)).ToListAsync();
+
+            var carNumArray = query.Select(x => x.CarNum).ToArray();
+
+            var carNumString = carNumArray.Join(",");
+
+            return carNumString;
+        }
+
+        /// <summary>
+        /// 存储退网任务数据
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> AddExitTaskAsync(string[] ids, string remarks, string userName)
+        {
+            var query = await _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+
+            List<ExitWebTaskEntity> exitWebTaskEntityList = new();
+
+            var batchPlaceOrderId = Guid.NewGuid().ToString("N");
+
+            foreach (var item in query)
+            {
+                ExitWebTaskEntity exitWebTaskEntity = new();
+                exitWebTaskEntity.Init();
+                exitWebTaskEntity.Creator = userName;
+                exitWebTaskEntity.BasicInformationId = item.Id;
+                exitWebTaskEntity.CostomerUnit = item.CostomerUnit;
+                exitWebTaskEntity.CostomerType = item.CostomerType;
+                exitWebTaskEntity.CarNum = item.CarNum;
+                exitWebTaskEntity.TerminalID = item.TerminalID;
+                exitWebTaskEntity.CarType = item.CarType;
+                exitWebTaskEntity.BelongingBusiness = item.BelongingBusiness;
+                exitWebTaskEntity.BelongingBusinessId = item.BelongingBusinessId;
+                exitWebTaskEntity.Remarks = remarks;
+                exitWebTaskEntity.BatchPlaceOrderId = batchPlaceOrderId;
+                exitWebTaskEntity.HandleState = "待处理";
+
+                exitWebTaskEntityList.Add(exitWebTaskEntity);
+            }
+
+            await _context.ExitWebTask.AddRangeAsync(exitWebTaskEntityList);
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 删除退网任务数据
+        /// </summary>
+        /// <param name="batchPlaceOrderId">批量下单id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> DeleteExitTaskAsync(string batchPlaceOrderId, string userName)
+        {
+            var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.BatchPlaceOrderId == batchPlaceOrderId).ToListAsync();
+
+            var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.HandleState == "已处理");
+            if(queryExitWebTask != null)
+            {
+                return false;
+            }
+
+            foreach(var item in queryExitWebTaskList)
+            {
+                item.Updater = userName;
+                item.IsDeleted = true;
+                item.UpdateTime = DateTime.Now;
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 退完任务处理操作页面数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<ExitWebTaskDto>> ExitWebTaskDetailsHandleDataAsync(ExitWebTaskFiters filters)
+        {
+            var queryExitWebTaskEntityList = await QueryFilterData(filters);
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                queryExitWebTaskEntityList = queryExitWebTaskEntityList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+            }
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList = queryExitWebTaskEntityList.Select(x => new ExitWebTaskDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                CostomerType = x.CostomerType,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                CarType = x.CarType,
+                HandleState = x.HandleState,
+                BasicInformationId = x.BasicInformationId,
+            }).Skip(skip).Take(filters.rows).ToList();
+
+            //查询出分页后的数据id，这样查询退网任务数据就会跟分页数量一致，在查询所需数据时只需要在少量数据中寻找，达到提升加载速度的作用
+            var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted  && basicInformationIdArray.Contains(x.Id)).ToListAsync();
+
+            foreach (var item in queryList)
+            {
+                var queryExitWebTask = queryBasicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
+                if (queryExitWebTask != null) {
+                    item.UseState = queryExitWebTask.UseState;
+                }
+            }
+
+            return new PagedResult<ExitWebTaskDto>
+            {
+                rows = queryList.ToList(),
+                records = queryExitWebTaskEntityList.Count,
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 查询所选批量处理的车辆中是否有已处理的车
+        /// </summary>
+        /// <param name="ids">所选主键id</param>
+        /// <returns></returns>
+        public async Task<bool> IsHandleExitWebTaskAsync(string[] ids)
+        {
+            var isBool = false;
+
+            var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+
+            var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.HandleState == "已处理");
+
+            if (queryExitWebTask == null)
+            {
+                isBool = true;
+            }
+
+            return isBool;
+        }
+
+        /// <summary>
+        /// 批量处理退网任务操作
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        public async Task<bool> BatchHandleExitWebTaskOperateAsync(string[] ids, string userid)
+        {
+            var boolFlag = false;
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var batchId = Guid.NewGuid().ToString("N");
+
+                var queryUsers =await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
+                var userName = queryUsers.RealName;
+                var loginName = queryUsers.LoginName;
+                var updateTime = DateTime.Now;
+
+                var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+
+                var queryBasicInformationIdArray = queryExitWebTaskList.Select(x => x.BasicInformationId).ToList();
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.Id)).ToListAsync();
+
+                foreach(var item in queryExitWebTaskList)
+                {
+                    item.Updater = userName;
+                    item.UpdateTime = updateTime;
+                    item.HandleName = userName;
+                    item.HandleNameId = userid;
+                    item.HandleTime = updateTime;
+                    item.HandleRemarks = "在" + updateTime + "时刻，" + loginName + "对该车辆进行了处理";
+                    item.HandleState = "已处理";
+                }
+
+                foreach (var item in queryBasicInformationList)
+                {
+                    if (item.UseState != "退网") {
+                        item.Updater = userName;
+                        item.UpdateTime = updateTime;
+                        item.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将使用状态由" + item.UseState + "更改为退网】";
+                        item.UseState = "退网";
+                    }
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 处理退网任务操作
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        public async Task<bool> HandleExitWebTaskOperateAsync(string id, string userid)
+        {
+            var boolFlag = false;
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var batchId = Guid.NewGuid().ToString("N");
+
+                var queryUsers = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
+                var userName = queryUsers.RealName;
+                var loginName = queryUsers.LoginName;
+                var updateTime = DateTime.Now;
+
+                var queryExitWebTask = await _context.ExitWebTask.FirstOrDefaultAsync(x => !x.IsDeleted && id == x.Id);
+
+                var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
+                
+                queryExitWebTask.Updater = userName;
+                queryExitWebTask.UpdateTime = updateTime;
+                queryExitWebTask.HandleName = userName;
+                queryExitWebTask.HandleNameId = userid;
+                queryExitWebTask.HandleTime = updateTime;
+                queryExitWebTask.HandleRemarks = "在" + updateTime + "时刻，" + loginName + "对该车辆进行了处理";
+                queryExitWebTask.HandleState = "已处理";
+                
+                if (queryBasicInformation.UseState != "退网")
+                {
+                    queryBasicInformation.Updater = userName;
+                    queryBasicInformation.UpdateTime = updateTime;
+                    queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将使用状态由" + queryBasicInformation.UseState + "更改为退网】";
+                    queryBasicInformation.UseState = "退网";
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
+
+      
+    }
+}

@@ -703,6 +703,42 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/AddExitTaskConfirm.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/AddExitTaskConfirm.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/ExitWebTaskAdd.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/ExitWebTaskAdd.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/ExitWebTaskDetailsHandle.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/ExitWebTaskDetailsHandle.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/ExitWebTaskHandleIndex.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/ExitWebTaskHandleIndex.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/ExitWebTaskIndex.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/ExitWebTaskIndex.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/ExitWebTaskSelect.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/ExitWebTaskSelect.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",

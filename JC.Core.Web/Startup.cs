@@ -77,6 +77,8 @@ using JC.Core.Interfaces.TechnicalServiceCommission;
 using JC.Core.Services.AppServices.TechnicalServiceCommission;
 using JC.Core.Interfaces.DingTalkConfiguration;
 using JC.Core.Services.AppServices.DingTalkConfiguration;
+using JC.Core.Interfaces.ExitWebTask;
+using JC.Core.Services.AppServices.ExitWebTask;
 
 namespace JC.Core.Web
 {
@@ -401,6 +403,8 @@ namespace JC.Core.Web
             //¶¤¶¤½ÇÉ«ÊÚÈ¨
             services.AddScoped<IDingTalkRolesMenusService, DingTalkRolesMenusService>();
 
+            //¶¤¶¤½ÇÉ«ÊÚÈ¨
+            services.AddScoped<IExitWebTaskService, ExitWebTaskService>();
 
 
             //ElasticSearch

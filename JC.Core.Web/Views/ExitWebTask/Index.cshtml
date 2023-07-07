@@ -1,0 +1,152 @@
+﻿@{
+    ViewBag.Title = "退完任务列表首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+<environment names="Development">
+    <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+</environment>
+<environment names="Staging,Production">
+    <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+</environment>
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info">查询</button>
+                <button id="btnAdd" type="button" class="btn btn-info">下单</button>
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right">
+                            客户名称
+                        </td>
+                        <td>
+                            <input style="width: 160px;" id="CostomerUnit" name="CostomerUnit" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            客户类型
+                        </td>
+                        <td>
+                            <select id="CostomerType" style="width:200px" name="CostomerType" class="form-control" placeholder=""></select>
+                            <input id="CostomerTypeName" name="CostomerTypeName" type="hidden" value="">
+                        </td>
+                        <td>
+                            下单时间从
+                        </td>
+                        <td>
+                            <input id="StartCreateDateTime" type="text" style="width: 160px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndCreateDateTime" type="text" style="width: 160px" class="input form-control" />
+                        </td>
+                        <td align="right">处理状态</td>
+                        <td>
+                            <select style="width: 160px;" id="HandleState" name="HandleState" class="form-control">
+                                <option value="全部">全部</option>
+                                <option value="待处理">待处理</option>
+                                <option value="已处理">已处理</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right">
+                            车牌号
+                        </td>
+                        <td>
+                            <input id="CarNum" style="width: 160px " name="CarNum" type="text" class="input form-control" placeholder=""/>
+                        </td>
+                      
+                        <td align="right">
+                            车载号
+                        </td>
+                        <td>
+                            <input id="TerminalID" style="width: 200px " name="TerminalID" type="text" class="input form-control" placeholder=""/>
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+
+                        <td style="display: none;">
+                            <input style="width:200px;" id="CarType" name=CarType />
+                        </td>
+                        <td style="display: none;">
+                            <input id="SelectRight" name="SelectRight" hidden="hidden" value="'@ViewBag.SelectRight'" />
+                            <input id="AddRight" name="AddRight" hidden="hidden" value="'@ViewBag.AddRight'" />
+                            <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts
+{
+<environment names="Development">
+    <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+    <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+    <script src="~/js/jqgrid-list.js"></script>
+    <script src="~/js/json2.js"></script>
+    <script src="~/js/base.js" asp-append-version="true"></script>
+    <script src="~/js/page/ExitWebTask/ExitWebTaskIndex.js" asp-append-version="true"></script>
+</environment>
+<environment names="Staging,Production">
+    <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    <script src="~/js/base.min.js" asp-append-version="true"></script>
+    <script src="~/js/page/ExitWebTask/ExitWebTaskIndex.min.js" asp-append-version="true"></script>
+</environment>
+}

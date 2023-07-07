@@ -764,6 +764,11 @@ namespace JC.Core.Data
         /// 实体类--用户跟钉钉角色关系表  
         /// </summary>
         public DbSet<DingTalkUserRolesEntity> DingTalkUserRoles { get; set; }
+
+        /// <summary>
+        /// 实体类--退网任务表  
+        /// </summary>
+        public DbSet<ExitWebTaskEntity> ExitWebTask { get; set; }
         #endregion
     }
 }

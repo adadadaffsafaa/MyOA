@@ -1,0 +1,93 @@
+﻿using JC.Core.Infrastructure;
+using JC.Core.Models.ExitWebTask;
+using JC.Core.Models.Filters;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JC.Core.Interfaces.ExitWebTask
+{
+    /// <summary>
+    /// 退网任务接口
+    /// </summary>
+    public interface IExitWebTaskService
+    {
+
+        /// <summary>
+        /// 退网任务分页搜索
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<PagedResult<ExitWebTaskDto>> SearchAsync(ExitWebTaskFiters filters);
+
+        /// <summary>
+        /// 退网任务添加页面数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<PagedResult<ExitWebTaskDto>> AddDataAsync(ExitWebTaskFiters filters);
+
+        /// <summary>
+        /// 退网任务查看页面数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<PagedResult<ExitWebTaskDto>> SelectDataAsync(ExitWebTaskFiters filters);
+
+        /// <summary>
+        /// 返回选中车牌数据
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <returns></returns>
+        Task<string> GetCarNumDateAsync(string[] ids);
+
+        /// <summary>
+        /// 存储退网任务数据
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> AddExitTaskAsync(string[] ids, string remarks, string userName);
+
+        /// <summary>
+        /// 删除退网任务数据
+        /// </summary>
+        /// <param name="batchPlaceOrderId">批量下单id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> DeleteExitTaskAsync(string batchPlaceOrderId, string userName);
+
+        /// <summary>
+        /// 退网任务处理操作页面数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<PagedResult<ExitWebTaskDto>> ExitWebTaskDetailsHandleDataAsync(ExitWebTaskFiters filters);
+
+        /// <summary>
+        /// 查询所选批量处理的车辆中是否有已处理的车
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <returns></returns>
+        Task<bool> IsHandleExitWebTaskAsync(string[] ids);
+
+        /// <summary>
+        /// 批量处理退网任务操作
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        Task<bool> BatchHandleExitWebTaskOperateAsync(string[] ids, string userid);
+
+        /// <summary>
+        /// 处理退网任务操作
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        Task<bool> HandleExitWebTaskOperateAsync(string id, string userid);
+    }
+}
