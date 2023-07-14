@@ -812,7 +812,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             List<InstallEntity> queryInstallList = new();
             List<CKSIMInfoEntity> queryCKSIMInfoList = new();
             List<AppInstallManageDto> appInstallManageDtoList = new();
-            var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
+            var queryUsers = await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
 
             if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {

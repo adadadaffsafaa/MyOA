@@ -357,7 +357,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             //行业入账
             var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(it => belongingBusinessIdArray.Contains(it.BelongingBusinessId) && it.CarType == "行业车" && it.EntryDate >= startDate && it.EntryDate < endDate).ToListAsync();
             
-            var queryUsersList = await _context.Users.Where(x => !x.IsDeleted).ToListAsync();
+            var queryUsersList = await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
             
             //个人货车入账
             var queryPersonalRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(item => belongingBusinessIdArray.Contains(item.EntryBusinessId) && item.CarType == "个人车辆" && item.EntryDate >= startDate && item.EntryDate < endDate).ToListAsync();
