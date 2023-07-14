@@ -432,12 +432,12 @@ $(document).ready(function () {
         url: '/InstallAccount/GetListWithPager',
         colNames: ['查看', '编辑', '入账', '操作记录', '单位名称', '车牌号', '主键', '基础资料表Id', '新装表Id', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '是否删除', '添加时间', '回款状态值', '回款状态', '隶属车队', '自编号', '车载号', '设备名称', '所属业务员', '安装业务员', '第一签约人', '第一签约时间', '安装日期', '缴费方式', '市场费值', '市场费', '安装费', '服务费', '应收金额', '已收金额', '未收金额'],
         colModel: [
-            { name: 'Select', index: 'Select', width: 50, sortable: false, frozen: true },
-            { name: 'Edit', index: 'Edit', width: 50, sortable: false, frozen: true },
-            { name: 'Entry', index: 'Entry', width: 80, sortable: false, frozen: true },
-            { name: 'DataLog', index: 'DataLog', width: 80, sortable: false, frozen: true },
-            { name: 'costomerUnit', index: 'costomerUnit', width: 60, width: 150, frozen: true, hidden: common.fieldVisible('CostomerUnit') },
-            { name: 'carNum', index: 'carNum', width: 120, frozen: true, hidden: common.fieldVisible('CarNum') },
+            { name: 'Select', index: 'Select', width: 80, sortable: false, frozen: false },
+            { name: 'Edit', index: 'Edit', width: 80, sortable: false, frozen: false },
+            { name: 'Entry', index: 'Entry', width: 80, sortable: false, frozen: false },
+            { name: 'DataLog', index: 'DataLog', width: 100, sortable: false, frozen: false },
+            { name: 'costomerUnit', index: 'costomerUnit', width: 60, width: 150, frozen: false, hidden: common.fieldVisible('CostomerUnit') },
+            { name: 'carNum', index: 'carNum', width: 120, frozen: false, hidden: common.fieldVisible('CarNum') },
             { name: 'id', index: 'id', width: 60, key: true, hidden: true },
             { name: 'basicInformationId', index: 'basicInformationId', width: 60, hidden: true },
             { name: 'installId', index: 'installId', width: 60, hidden: true },
@@ -518,7 +518,7 @@ $(document).ready(function () {
                 var entry = "";
                 var marketFeeBtn = "";
                 if (selectRight == "'True'") {
-                    select = "<div class=\"btnPrice\" onclick=\"selectModel('" + id[0] + "')\"></div>";
+                    select = "<a style='color:#337ab7; onclick=\"selectModel('" + id[0] + "')\">查看</a>";
                 } else {
                     $("#table_list").setGridParam().hideCol("Select");
                 }
@@ -526,17 +526,17 @@ $(document).ready(function () {
                 var rowData = $("#table_list").jqGrid("getRowData", id);//根据上面的id获得本行的所有数据
                 var val = rowData["paymentState"]; //获得制定列的值 （paymentState 为colModel的name）
                 if (editRight == "'True'" && val != "部分回款" && val != "已回款") {
-                    edit = "<div class=\"btnexit\" onclick=\"editModel('" + id[0] + "')\"></div>";
+                    edit = "<a style='color:#337ab7; onclick=\"editModel('" + id[0] + "')\">编辑</a>";
                 }
 
                 if (dataLogRight == "'True'") {
-                    datalog = "<div class=\"btnPrice\" onclick=\"getDataLog('" + id[0] + "')\"></div>";
+                    datalog = "<a style='color:#337ab7; onclick=\"getDataLog('" + id[0] + "')\">操作记录</a>";
                 } else {
                     $("#table_list").setGridParam().hideCol("DataLog");
                 }
 
                 if (entryRight == "'True'" && val != "已回款") {
-                    entry = "<div class=\"btnexit\" onclick=\"entry('" + id[0] + "')\"></div>";
+                    entry = "<a style='color:#337ab7; onclick=\"entry('" + id[0] + "')\">入账</a>";
                 }
 
                 if (editMarketFee == "'True'") {
