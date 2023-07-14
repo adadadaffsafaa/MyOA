@@ -31,6 +31,13 @@ $("#btnBack").bind("click", function () {
     parent.layer.close(index);
 });
 
+$("#alreadyPaid").bind("click", function () {
+    $('#FollowCondition').val("此车今年已缴费")
+});
+$("#beOutPlatform").bind("click", function () {
+    $('#FollowCondition').val("此车不在我们货运平台")
+});
+
 $("#UseState").bsSuggest({
     allowNoKeyword: true,
     multiWord: true,
@@ -38,7 +45,7 @@ $("#UseState").bsSuggest({
     effectiveFieldsAlias: { typeName: "使用状态" },
     effectiveFields: ["typeName"],
     getDataMethod: "url",
-    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=UseState&typeGroupName=",
+    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=PrivateUseState&typeGroupName=",
     idField: "typeCode",
     keyField: "typeName"
 }).on('onSetSelectValue', function (e, data) {

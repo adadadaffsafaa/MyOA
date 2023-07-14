@@ -22,7 +22,7 @@ $("#UseState").bsSuggest({
     effectiveFieldsAlias: { typeName: "使用状态" },
     effectiveFields: ["typeName"],
     getDataMethod: "url",
-    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=UseState&typeGroupName=",
+    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=PrivateUseState&typeGroupName=",
     idField: "typeCode",
     keyField: "typeName"
 }).on('onSetSelectValue', function (e, data) {
