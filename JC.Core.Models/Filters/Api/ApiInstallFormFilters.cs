@@ -369,5 +369,56 @@ namespace JC.Core.Models.Filters.Api
         /// </summary>
         public string CarMessageShowStr { get; set; }
 
+        /// <summary>
+        /// 时间状态
+        /// </summary>
+        public string TimeScope { get; set; }
+
+        /// <summary>
+        /// 派单状态
+        /// </summary>
+        public string DispatchScope { get; set; }
+
+        /// <summary>
+        /// 故障描述
+        /// </summary>
+        public string TroubleMess { get; set; }
+
+        /// <summary>
+        /// 维护注意事项
+        /// </summary>
+        public string MaintainMatter { get; set; }
+
+        /// <summary>
+        /// 维护时间
+        /// </summary>
+        public string MaintainDate { get; set; }
+
+        /// <summary>
+        /// 维护级别
+        /// </summary>
+        public string Maintainlevel { get; set; }
+
+        /// <summary>
+        /// 负责人
+        /// </summary>
+        public string DutyMan { get; set; }
+
+        /// <summary>
+        /// 技服1
+        /// </summary>
+        public string WorkManOne { get; set; }
+
+        /// <summary>
+        /// 技服2
+        /// </summary>
+        public string WorkManTwo { get; set; }
+
+        /// <summary>
+        /// 本次跟进情况
+        /// </summary>
+        public string ThisMaintainMess { get; set; }
+
+
     }
 }

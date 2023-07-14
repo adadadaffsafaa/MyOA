@@ -323,5 +323,17 @@ namespace JC.Core.Data.Entity.XJData
         [Description("录单时间")]
         public string RecorderTime { get; set; }
 
+        /// <summary>
+        /// 派单时间
+        /// </summary>
+        [Description("派单时间")]
+        public DateTime? DetailsDate { get; set; }
+
+        /// <summary>
+        /// 派单人
+        /// </summary>
+        [Description("派单人")]
+        public string DetailsName { get; set; }
+
     }
 }

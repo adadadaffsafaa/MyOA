@@ -1287,6 +1287,8 @@ namespace JC.CoreServices.AppServices
                 Entity_MaintainData.WorkMan = dto.WorkMan;//技服1
                 Entity_MaintainData.WorkMan1 = dto.WorkMan1;//技服2
                 Entity_MaintainData.MaintainDate = dto.MaintainDate;
+                Entity_MaintainData.DetailsDate = DateTime.Now;
+                Entity_MaintainData.DetailsName = entity_User.RealName;
 
                 if (null != oilabnormalentity)
                 {
@@ -1762,6 +1764,7 @@ namespace JC.CoreServices.AppServices
             if (idsArrary != null)
             {
                 var entity = await _context.MaintainData.Where(u => idsArrary.Contains(u.Id) && !u.IsDeleted).ToListAsync();
+                var users = await _context.Users.FirstOrDefaultAsync(u => u.Id == dto.UserID && !u.IsDeleted);
 
                 if (entity != null)
                 {
@@ -1780,6 +1783,10 @@ namespace JC.CoreServices.AppServices
                             item.DutyMan = dto.DutyMan;
                             item.WorkMan = dto.WorkMan;
                             item.WorkMan1 = dto.WorkMan1;
+                            item.DetailsDate = DateTime.Now;
+                            item.DetailsName = users.RealName;
+                            item.UpdateTime = DateTime.Now;
+                            item.Updater = users.RealName;
                             var oilabnormalentity = _context.OilAbnormal.FirstOrDefault(x => !x.IsDeleted && x.Id == item.CarAbnormal_ID);
                             if (dto.IsMaintain == "已安排")
                             {

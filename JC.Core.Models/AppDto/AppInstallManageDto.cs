@@ -615,6 +615,18 @@ namespace JC.Core.Models.AppDto
         public string MaintainDateStr { get; set; }
 
         /// <summary>
+        /// 派单日期字符串
+        /// </summary>
+        [Display(Name = "派单日期字符串")]
+        public string DetailsDateStr { get; set; }
+
+        /// <summary>
+        /// 派单人
+        /// </summary>
+        [Display(Name = "派单人")]
+        public string DetailsName { get; set; }
+
+        /// <summary>
         /// 设备种类
         /// </summary>
         [Display(Name = "设备种类")]
@@ -686,5 +698,77 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "是否查阅")]
         public string YNConsult { get; set; }
+
+        /// <summary>
+        /// 下单时间字符串
+        /// </summary>
+        [Display(Name = "下单时间字符串")]
+        public string CreateDateTimeString { get; set; }
+
+        /// <summary>
+        /// 下单人
+        /// </summary>
+        [Display(Name = "下单人")]
+        public string Creator { get; set; }
+
+        /// <summary>
+        /// 技服1
+        /// </summary>
+        [Display(Name = "技服1")]
+        public string WorkMan { get; set; }
+
+        /// <summary>
+        /// 技服2
+        /// </summary>
+        [Display(Name = "技服2")]
+        public string WorkMan2 { get; set; }
+
+        /// <summary>
+        /// 负责人
+        /// </summary>
+        [Display(Name = "负责人")]
+        public string DutyMan { get; set; }
+
+        /// <summary>
+        /// 故障描述
+        /// </summary>
+        [Display(Name = "故障描述")]
+        public string TroubleMess { get; set; }
+
+        /// <summary>
+        /// 负责人
+        /// </summary>
+        [Display(Name = "维护注意事项")]
+        public string MaintainMatter { get; set; }
+
+        /// <summary>
+        /// 本次跟进情况
+        /// </summary>
+        [Display(Name = "本次跟进情况")]
+        public string ThisMaintainMess { get; set; }
+
+        /// <summary>
+        /// 故障类型
+        /// </summary>
+        [Display(Name = "故障类型")]
+        public string FaultType { get; set; }
+
+        /// <summary>
+        /// 异常情况
+        /// </summary>
+        [Display(Name = "异常情况")]
+        public string AbnormalSituation { get; set; }
+
+        /// <summary>
+        /// 下次预约时间字符串
+        /// </summary>
+        [Display(Name = "下次预约时间字符串")]
+        public string NexTimeOfAppointmentStr { get; set; }
+
+        /// <summary>
+        /// 技术建议
+        /// </summary>
+        [Display(Name = "技术建议")]
+        public string TechnicalProposal { get; set; }
     }
 }

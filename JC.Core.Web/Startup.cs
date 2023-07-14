@@ -79,6 +79,8 @@ using JC.Core.Interfaces.DingTalkConfiguration;
 using JC.Core.Services.AppServices.DingTalkConfiguration;
 using JC.Core.Interfaces.ExitWebTask;
 using JC.Core.Services.AppServices.ExitWebTask;
+using JC.Core.Services.AppServices.Api.Harmonize;
+using JC.Core.Interfaces.Api.Harmonize;
 
 namespace JC.Core.Web
 {
@@ -434,6 +436,8 @@ namespace JC.Core.Web
             services.AddScoped<IRecordedService, RecordedService>();
 
             services.AddScoped<IInstallManageService, InstallManageService>();
+
+            services.AddScoped<IHarmonizeService, HarmonizeService>();
 
             //´úÂëÉú³ÉÆ÷
             services.AddScoped<ICodeGenertor, CodeGenerator>();
