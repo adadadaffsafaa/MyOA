@@ -33,14 +33,13 @@ namespace JC.Core.Services.AppServices.install
             _mapper = mapper;
             _context = context;
         }
+
         public async Task<PagedResult<InstallAbnormalRecordDto>> SearchAsync(InstallAbnormalRecordFilters filters)
         {
             if (filters == null)
                 return new PagedResult<InstallAbnormalRecordDto>(1, 0);
 
             var query = _context.InstallAbnormalRecord.Where(item => !item.IsDeleted);
-            var installList = _context.Install.Where(item => !item.IsDeleted);
-            var cksiminfoList = _context.CKSIMInfo.Where(item => !item.IsDeleted);
 
             if (filters.keywords.IsNotBlank())
             {
@@ -52,8 +51,6 @@ namespace JC.Core.Services.AppServices.install
             {
                 CKSimInfoID = x.CKSimInfoID,
                 CarNum = x.CarNum,
-                Costomerunit = installList.FirstOrDefault(item=> item.Id == cksiminfoList.FirstOrDefault(u=> u.Id== x.CKSimInfoID).InstallID).Costomerunit,
-                Bussiness = installList.FirstOrDefault(item => item.Id == cksiminfoList.FirstOrDefault(u => u.Id == x.CKSimInfoID).InstallID).Bussiness,
                 AbnormalType = x.AbnormalType,
                 AbnormalSituation = x.AbnormalSituation,
                 NexTimeOfAppointment = x.NexTimeOfAppointment,
@@ -85,6 +82,28 @@ namespace JC.Core.Services.AppServices.install
                 }
             }
             querySelect = querySelect.Skip(skip).Take(filters.rows).ToList();
+
+            var queryCKSimInfoIDArray = querySelect.Select(x => x.CKSimInfoID).ToArray(); //查找出分页后的sim卡表id用于查询符合条件的车辆数据，避免查出全部车辆数据影响加载速度
+            var cksiminfoList = await _context.CKSIMInfo.Where(item => !item.IsDeleted && queryCKSimInfoIDArray.Contains(item.Id)).ToListAsync();
+
+            var queryInstallIDArray = cksiminfoList.Select(x => x.InstallID).ToArray();//查找出车辆数据中的安装表id用于查询符合条件的安装单数据，避免查出全部安装单数据影响加载速度
+            var installList = await _context.Install.Where(item => !item.IsDeleted && queryInstallIDArray.Contains(item.Id)).ToListAsync();
+
+            foreach (var item in querySelect)
+            {
+                var cksiminfo = cksiminfoList.FirstOrDefault(x => x.Id == item.CKSimInfoID);
+                if(cksiminfo != null) //避免查询不到数据报错
+                {
+                    var install = installList.FirstOrDefault(x => x.Id == cksiminfo.InstallID);
+
+                    if (install != null)//避免查询不到数据报错
+                    {
+                        item.Costomerunit = install.Costomerunit;
+                        item.Bussiness = install.Bussiness;
+                    }
+                }
+            }
+
             return new PagedResult<InstallAbnormalRecordDto>
             {
                 rows = querySelect.ToList(),
