@@ -455,6 +455,25 @@ namespace JC.Core.Services.AppServices.Install
         }
 
         /// <summary>
+        /// 编辑操作更新新装挂账数据
+        /// </summary>
+        /// <param name="basicInformation">基础资料</param>
+        /// <param name="entity">新装挂账</param>
+        public void EditUpdateInstallAccount(BasicInformationEntity basicInformation, InstallAccountEntity entity)
+        {
+            entity.InstallDate = basicInformation.InstallDate;
+            entity.PaymentMode = basicInformation.PaymentMode;
+            entity.InstallFee = basicInformation.InstallFee;
+            entity.ServiceFee = basicInformation.ServiceFee;
+            entity.ReceivableAmount = basicInformation.InstallFee;
+            entity.MarketFee = basicInformation.MarketFee;
+            entity.NotReceivedAmount = basicInformation.InstallFee;
+            entity.Updater = basicInformation.Updater;
+            entity.UpdateTime =DateTime.Now;
+            _context.InstallAccount.UpdateRange(entity);
+        }
+
+        /// <summary>
         /// 更新基础资料数据
         /// </summary>
         /// <param name="basicInformation">基础资料</param>
@@ -1667,6 +1686,7 @@ namespace JC.Core.Services.AppServices.Install
             var queryCarNumArray = cksiminfoentitys.Select(x => x.CarNum).ToArray();
             var queryEquipmentIDArray = cksiminfoentitys.Select(x => x.EquipmentID).ToArray();
             var queryBasicInformationList = await _context.BasicInformation.Where(x =>!x.IsDeleted && x.UseState != "退网" && queryCarNumArray.Contains(x.CarNum) && queryEquipmentIDArray.Contains(x.TerminalID)).ToListAsync();
+            var queryInstallAccountList = await _context.InstallAccount.Where(x =>!x.IsDeleted && queryCarNumArray.Contains(x.CarNum) && queryEquipmentIDArray.Contains(x.TerminalID)).ToListAsync();
             
             foreach (var cksiminfoentity in cksiminfoentitys)
             {
@@ -1681,9 +1701,15 @@ namespace JC.Core.Services.AppServices.Install
 
                     //如果基础资料已经存在该辆车的数据，则更新基础资料的数据
                     var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.CarNum == cksiminfoentity.CarNum && x.TerminalID == cksiminfoentity.EquipmentID);
+                    var queryInstallAccount = queryInstallAccountList.FirstOrDefault(x => x.CarNum == cksiminfoentity.CarNum && x.TerminalID == cksiminfoentity.EquipmentID);
                     if (queryBasicInformation != null)
                     {
                         EditUpdateBasicInformation(queryBasicInformation, entity, cksiminfoentity);
+
+                        if(queryInstallAccount != null)//如果新装挂账已经存在数据，则更新新装挂账的数据
+                        {
+                            EditUpdateInstallAccount(queryBasicInformation, queryInstallAccount);
+                        }
                     }
                     else
                     {
