@@ -2302,7 +2302,6 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// 3.前端不存在，数据库存在的则删除
         /// 例：前端传过来5个设备，数据库存在5个中的3个，有一个不存在前端传过来的值中，则更新三条数据，删除一条数据，添加两条数据
         /// <returns></returns>
-
         private void EditPartsEntity(List<partsEntity> queryPartsEntityList, InstallEntity installEntity, string partsType, string[] nameStrArray, string[] numStrArray)
         {
 
@@ -2577,7 +2576,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             queryBasicInformation.FrameNumber = item.FrameNumber;
             queryBasicInformation.MotorCade = installEntity.SubjectionMotorcade;
             queryBasicInformation.EquipmentName = item.CKSimEquipment;
-            queryBasicInformation.InstallDate = item.installTime;
+            queryBasicInformation.InstallDate = item.installTime == null ? installEntity.PlannedInstallationTime : item.installTime ;
             queryBasicInformation.PlatformType = installEntity.PlatformName;
             queryBasicInformation.InstallationMode = installEntity.InstallationMode;//安装模式
             if (queryBasicInformation.InstallationMode == "移装")//安装模式为移装的不需要挂新装账
