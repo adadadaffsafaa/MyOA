@@ -427,6 +427,34 @@ namespace JC.Core.Services.AppServices.Install
         }
 
         /// <summary>
+        /// 编辑操作更新基础资料数据
+        /// </summary>
+        /// <param name="basicInformation">基础资料</param>
+        /// <param name="entity">安装单表</param>
+        /// <param name="cKSIMInfo">sim卡表</param>
+        public void EditUpdateBasicInformation(BasicInformationEntity basicInformation, InstallEntity entity, CKSIMInfoEntity cKSIMInfo)
+        {
+            basicInformation.InstallId = entity.Id;
+            basicInformation.CKSIMInfoId = cKSIMInfo.Id;
+            basicInformation.InstallDate = cKSIMInfo.installTime == null ? entity.PlannedInstallationTime : cKSIMInfo.installTime;
+            basicInformation.CostomerType = entity.CostomerType;
+            basicInformation.SimID = cKSIMInfo.SimNumber;
+            basicInformation.FrameNumber = cKSIMInfo.FrameNumber;
+            basicInformation.MotorCade = entity.SubjectionMotorcade;
+            basicInformation.EquipmentName = cKSIMInfo.CKSimEquipment;
+            basicInformation.PlatformType = entity.PlatformName;
+            basicInformation.InstallationMode = entity.InstallationMode;//安装模式
+            basicInformation.ServiceFee = entity.ServiceFee;//服务费
+            basicInformation.ServiceFeeUnit = entity.ServiceFeeUnit;//服务费单位
+            basicInformation.PaymentMode = entity.PaymentMode;//缴费方式
+            basicInformation.InstallFee = entity.InstallFee;//安装费
+            basicInformation.CarType = entity.CarType;
+            basicInformation.Updater = cKSIMInfo.Creator;
+            basicInformation.UpdateTime = DateTime.Now;
+            _context.BasicInformation.UpdateRange(basicInformation);
+        }
+
+        /// <summary>
         /// 更新基础资料数据
         /// </summary>
         /// <param name="basicInformation">基础资料</param>
@@ -1635,6 +1663,11 @@ namespace JC.Core.Services.AppServices.Install
 
 
             var cksiminfoentitys =await _context.CKSIMInfo.Where(u => u.InstallID == entity.Id).ToListAsync();
+
+            var queryCarNumArray = cksiminfoentitys.Select(x => x.CarNum).ToArray();
+            var queryEquipmentIDArray = cksiminfoentitys.Select(x => x.EquipmentID).ToArray();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x =>!x.IsDeleted && x.UseState != "退网" && queryCarNumArray.Contains(x.CarNum) && queryEquipmentIDArray.Contains(x.TerminalID)).ToListAsync();
+            
             foreach (var cksiminfoentity in cksiminfoentitys)
             {
                 if (dto.OnThePlatform == "是" && dto.YNTechnologyScene == false && cksiminfoentity.CarInfoISComplete == true)
@@ -1646,18 +1679,27 @@ namespace JC.Core.Services.AppServices.Install
                         entity.ShStartTime = cksiminfoentity.ShCompleteTime;
                     }
 
-                    //本来只有安装单进入基础资料表
-                    //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
-                    if (entity.InstallationMode == "移装" || entity.InstallationMode == "平移" || entity.InstallationMode == "安装" || entity.InstallationMode == "对接+新安装" || entity.InstallationMode == "对接")
+                    //如果基础资料已经存在该辆车的数据，则更新基础资料的数据
+                    var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.CarNum == cksiminfoentity.CarNum && x.TerminalID == cksiminfoentity.EquipmentID);
+                    if (queryBasicInformation != null)
                     {
-                        InstallCKSIMInfoDto installCKSIMInfoDto = new();
-                        installCKSIMInfoDto.Costomerunit = dto.Costomerunit;
-                        installCKSIMInfoDto.BasicInformationId = Guid.NewGuid().ToString("N");
-                        installCKSIMInfoDto.InstallAccountId= Guid.NewGuid().ToString("N");
-                        await AddDateToBasicInformation(dto.Updater, entity, cksiminfoentity, installCKSIMInfoDto);
+                        EditUpdateBasicInformation(queryBasicInformation, entity, cksiminfoentity);
                     }
                     else
-                        await AddFinanceOtherTasks(dto.Updater, entity, cksiminfoentity);
+                    {
+                        //本来只有安装单进入基础资料表
+                        //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
+                        if (entity.InstallationMode == "移装" || entity.InstallationMode == "平移" || entity.InstallationMode == "安装" || entity.InstallationMode == "对接+新安装" || entity.InstallationMode == "对接")
+                        {
+                            InstallCKSIMInfoDto installCKSIMInfoDto = new();
+                            installCKSIMInfoDto.Costomerunit = dto.Costomerunit;
+                            installCKSIMInfoDto.BasicInformationId = Guid.NewGuid().ToString("N");
+                            installCKSIMInfoDto.InstallAccountId = Guid.NewGuid().ToString("N");
+                            await AddDateToBasicInformation(dto.Updater, entity, cksiminfoentity, installCKSIMInfoDto);
+                        }
+                        else
+                            await AddFinanceOtherTasks(dto.Updater, entity, cksiminfoentity);
+                    }
                 }
                 //else
                 //{
@@ -1897,10 +1939,14 @@ namespace JC.Core.Services.AppServices.Install
 
             DateTime? installTime = CKSIMInfo.installTime;
 
-            // 如果安装时间为空且不需要技服现场安装，将协调审核时间赋予安装时间
+            // 如果安装时间为空且不需要技服现场安装，将协调审核时间赋予安装时间，协调审核时间为空时将计划安装时间赋给安装时间（针对新增跟编辑操作符合三个特定条件的数据）
             if (CKSIMInfo.installTime == null && entity.YNTechnologyScene == false && CKSIMInfo.ShCompleteTime != null)
             {
                 installTime = Convert.ToDateTime(Convert.ToDateTime(CKSIMInfo.ShCompleteTime).ToString("yyyy-MM-dd"));
+            }
+            else if(CKSIMInfo.installTime == null && CKSIMInfo.ShCompleteTime == null)
+            {
+                installTime = entity.PlannedInstallationTime;
             }
 
             BasicInformationAddDto basicInformationAddDto = new()
