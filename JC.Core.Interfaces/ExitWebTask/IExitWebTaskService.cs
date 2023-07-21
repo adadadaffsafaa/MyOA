@@ -61,6 +61,13 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<bool> DeleteExitTaskAsync(string batchPlaceOrderId, string userName);
 
         /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        /// <returns></returns>
+        Task<bool> ImportExcelAsync(ExitWebTaskFiters filter);
+
+        /// <summary>
         /// 退网任务处理操作页面数据
         /// </summary>
         /// <param name="filters">查询参数</param>

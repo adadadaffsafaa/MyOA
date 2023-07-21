@@ -7,11 +7,14 @@ using JC.Core.Interfaces;
 using JC.Core.Interfaces.ExitWebTask;
 using JC.Core.Models.ExitWebTask;
 using JC.Core.Models.Filters;
+using Jcts.Core.Infrastructure.Utilities;
 using JctsSafe.Core.Infrastructure.Utilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -294,6 +297,10 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
             }
+            if (filters.BelongingBusiness.IsNotBlank())
+            {
+                query = query.Where(x => x.BelongingBusiness.Contains(filters.BelongingBusiness));
+            }
             if (filters.HandleState.IsNotBlank() && filters.HandleState != "全部")
             {
                 query = query.Where(x => x.HandleState.Contains(filters.HandleState));
@@ -406,6 +413,65 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             return await _context.SaveChangesAsync() > 0;
         }
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        public async Task<bool> ImportExcelAsync(ExitWebTaskFiters filter)
+        {
+            int count = 0;
+            try
+            {
+                var queryExitWebTaskList = await QueryFilterData(filter);
+
+                var exitWebTaskEntityList = queryExitWebTaskList.OrderByDescending(x=>x.CreateDateTime).ToList();
+
+                //添加Excel列头
+                DataTable dt = new();
+                dt.Columns.Add("客户名称", typeof(string));
+                dt.Columns.Add("车牌号", typeof(string));
+                dt.Columns.Add("车载号", typeof(string));
+                dt.Columns.Add("车类型", typeof(string));
+                dt.Columns.Add("所属业务员", typeof(string));
+                dt.Columns.Add("下单人", typeof(string));
+                dt.Columns.Add("下单时间", typeof(string));
+                foreach (var ve in exitWebTaskEntityList)
+                {
+                    //添加Excel值
+                    DataRow row = dt.NewRow();
+                    row["客户名称"] = ve.CostomerUnit;
+                    row["车牌号"] = ve.CarNum;
+                    row["车载号"] = ve.TerminalID;
+                    row["车类型"] = ve.CarType;
+                    row["所属业务员"] = ve.BelongingBusiness;
+                    row["下单人"] = ve.Creator;
+                    row["下单时间"] = ve.CreateDateTime.ToString("yyyy-MM-dd");              
+                    dt.Rows.Add(row);
+                }
+                //IO文件流
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "异常任务单.xls";
+                //引用样式
+                ExcelHelper eh = new(path);
+                var sheetname = "异常任务单";//title
+                count = eh.DataTableToExcel(dt, sheetname, true, "A2:G2");
+
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("UploadFiles Exception: " + ex.Message);
+            }
+
+            if (count == 0 || count == -1)
+            {
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
+
 
         /// <summary>
         /// 退完任务处理操作页面数据

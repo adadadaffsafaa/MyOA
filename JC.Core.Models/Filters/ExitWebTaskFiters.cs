@@ -47,6 +47,11 @@ namespace JC.Core.Models.Filters
         public string TerminalID { get; set; }
 
         /// <summary>
+        /// 所属业务员
+        /// </summary>
+        public string BelongingBusiness { get; set; }
+
+        /// <summary>
         /// 车类型
         /// </summary>
         public string CarType { get; set; }

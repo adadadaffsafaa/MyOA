@@ -1,4 +1,5 @@
 ﻿var handleRight = $("#HandleRight").val();
+var selectHandleRight = $("#SelectHandleRight").val();
 
 $("#Select").click(function (e) {
     if ($("#SelectDiv").attr("style") == "display: none;") {
@@ -54,11 +55,63 @@ $("#CostomerType").on("change", function (e) {
 
 function handleModel(batchPlaceOrderId) {
     parent.layer.open({
-        title: "退网任务单详情",
+        title: "处理退网任务单",
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
         content: ['/ExitWebTask/ExitWebTaskDetailsHandle?batchPlaceOrderId=' + batchPlaceOrderId],
+        area: ['90%', '85%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
+function Exprot() { //导出
+    var importExcelRight = $("#ImportExcelRight").val();
+    var filters = new Object();
+    filters.CarNum= $("#CarNum").val();
+    filters.TerminalID=$("#TerminalID").val();
+    filters.BelongingBusiness= $("#BelongingBusiness").val();
+    filters.CostomerUnit= $("#CostomerUnit").val();
+    filters.CostomerType= $("#CostomerTypeName").val();
+    filters.EndCreateDateTime= $("#EndCreateDateTime").val();
+    filters.StartCreateDateTime= $("#StartCreateDateTime").val();
+    filters.HandleState= $("#HandleState").val();
+
+    if (importExcelRight == "'True'") {
+        var o = jQuery("#table_list");
+        var rowNum = o.jqGrid('getRowData'); //获取列表行数量
+        if (rowNum.length > 0) {
+            $('#loading').show();
+            layer.msg("正在导出...");
+            $.ajax({
+                url: '/ExitWebTask/ImportExcel',
+                data: filters,
+                success: function (data) {
+                    if (data) {
+                        window.location.href = "/UploadFile/异常任务单.xls";//数据的文件路径
+                        $('#loading').hide();
+                    }
+                }
+            });
+        } else {
+            alert("无数据，无法导出！");
+        }
+    } else {
+        layer.msg("没有导出权限，请联系管理员...");
+    }
+}
+
+
+function selectModel(batchPlaceOrderId) {
+    parent.layer.open({
+        title: "退网单详情",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/ExitWebTask/Select?batchPlaceOrderId=' + batchPlaceOrderId],
         area: ['90%', '85%'],
         closeBtn: 1,
         end: function () {
@@ -77,6 +130,7 @@ function filterJson() {
     return {
         CarNum: $("#CarNum").val(),
         TerminalID: $("#TerminalID").val(),
+        BelongingBusiness: $("#BelongingBusiness").val(),
         CostomerUnit: $("#CostomerUnit").val(),
         CostomerType: $("#CostomerTypeName").val(),
         EndCreateDateTime: $("#EndCreateDateTime").val(),
@@ -98,7 +152,7 @@ $(document).ready(function () {
         url: '/ExitWebTask/ExitWebTaskHandleGetListWithPager',
         colNames: ['操作', '处理情况', '业务备注', "客户名称", '客户类型', '所属业务员', '下单人', '下单时间', '车辆数', '处理备注', '批量下单id'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 100, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 150, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 140, hidden: common.fieldVisible('HandleState') },
             { name: 'remarks', index: 'remarks', width: 350, hidden: common.fieldVisible('Remarks') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 250, hidden: common.fieldVisible('CostomerUnit') },
@@ -130,8 +184,12 @@ $(document).ready(function () {
 
                 auditAction += "<div style='text-align: center;'>";
 
+                if (selectHandleRight == "'True'") {
+                    auditAction += "<a onclick=\"selectModel('" + batchPlaceOrderId + "')\" style='color:#337ab7'>查看</a>";
+                }
+
                 if (handleRight == "'True'") {
-                    auditAction += "<a onclick=\"handleModel('" + batchPlaceOrderId + "')\" style='color:#337ab7'>处理</a>";
+                    auditAction += "<a onclick=\"handleModel('" + batchPlaceOrderId + "')\" style='color:#337ab7;margin-left:25px'>处理</a>";
                 }
 
                 auditAction += "</div>";

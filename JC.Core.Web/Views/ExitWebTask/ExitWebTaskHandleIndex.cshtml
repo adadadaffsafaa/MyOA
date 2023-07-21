@@ -58,6 +58,7 @@
         <div class="ibox-content">
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info">查询</button>
+                <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
             </div>
             <div id="SelectDiv" style="display: none;">
                 <table>
@@ -101,24 +102,31 @@
                             车牌号
                         </td>
                         <td>
-                            <input id="CarNum" style="width: 160px " name="CarNum" type="text" class="input form-control" placeholder=""/>
+                            <input id="CarNum" style="width: 160px " name="CarNum" type="text" class="input form-control" placeholder="" />
                         </td>
-                      
+
                         <td align="right">
                             车载号
                         </td>
                         <td>
-                            <input id="TerminalID" style="width: 200px " name="TerminalID" type="text" class="input form-control" placeholder=""/>
+                            <input id="TerminalID" style="width: 200px " name="TerminalID" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            所属业务员
+                        </td>
+                        <td>
+                            <input id="BelongingBusiness" style="width: 160px " name="BelongingBusiness" type="text" class="input form-control" placeholder="" />
                         </td>
                         <td>
                             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
                         </td>
-
                         <td style="display: none;">
                             <input style="width:200px;" id="CarType" name=CarType />
                         </td>
                         <td style="display: none;">
                             <input id="HandleRight" name="HandleRight" hidden="hidden" value="'@ViewBag.HandleRight'" />
+                            <input id="SelectHandleRight" name="SelectHandleRight" hidden="hidden" value="'@ViewBag.SelectHandleRight'" />
+                            <input id="ImportExcelRight" name="ImportExcelRight" hidden="hidden" value="'@ViewBag.ImportExcelRight'" />
                         </td>
                     </tr>
                 </table>

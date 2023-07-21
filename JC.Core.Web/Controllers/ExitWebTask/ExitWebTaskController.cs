@@ -111,7 +111,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务下单-查看退网任务页面数据")]
         public async Task<IActionResult> SelectData(ExitWebTaskFiters filters)
         {
-            filters.UserId = User.Identity.GetLoginUserId();
 
             var result = await _exitWebTaskService.SelectDataAsync(filters).ConfigureAwait(false);
 
@@ -216,7 +215,11 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         {
             var userid = User.Identity.GetLoginUserId();
             var handleRight = _userService.HasRightAsync(userid, "/ExitWebTask/Handle").Result;
+            var selectHandleRight = _userService.HasRightAsync(userid, "/ExitWebTask//ExitWebTaskHandleSelect").Result;
+            var importExcelRight = _userService.HasRightAsync(userid, "/ExitWebTask//ImportExcelRight").Result;
             @ViewBag.HandleRight = handleRight;
+            @ViewBag.SelectHandleRight = selectHandleRight;
+            @ViewBag.ImportExcelRight = importExcelRight;
             return View();
         }
 
@@ -232,6 +235,20 @@ namespace JC.Core.Web.Controllers.ExitWebTask
             var result = await _exitWebTaskService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
+        }
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> ImportExcel(ExitWebTaskFiters filters)
+        {
+
+            var data = await _exitWebTaskService.ImportExcelAsync(filters);
+
+            return Json(data);
         }
 
         /// <summary>
