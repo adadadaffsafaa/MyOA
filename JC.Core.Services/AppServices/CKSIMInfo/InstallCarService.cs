@@ -154,7 +154,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             if (filters.installArea.IsNotBlank() && filters.installArea != "全部")
             {
                 var type_areaName = await _context.DistributionArea.FirstOrDefaultAsync(m => m.Id == filters.installArea);
-                query = query.Where(x => x.InstallArea == type_areaName.AreaName);
+                query = query.Where(x => x.InstallArea.Contains(type_areaName.AreaName));
             }
 
             var queryList = query.ToList();
