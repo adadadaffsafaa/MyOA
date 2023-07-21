@@ -55,6 +55,13 @@ function moveCompanyShowOrHide() {
     }
 }
 
+$("#alreadyPaid").bind("click", function () {
+    $('#FollowCondition').val("此车今年已缴费")
+});
+$("#beOutPlatform").bind("click", function () {
+    $('#FollowCondition').val("此车不在我们货运平台")
+});
+
 $("#btnSave").click(function () {
 
     var nextFollowTime = $("#UseState").val();

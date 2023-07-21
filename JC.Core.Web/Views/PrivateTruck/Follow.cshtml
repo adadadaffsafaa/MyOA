@@ -63,6 +63,15 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.BelongingBusiness, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车牌号" })
+                            @Html.ValidationMessageFor(m => m.BelongingBusiness)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">近3次跟进情况</label>
                         <div class="col-sm-10">
                             @Html.TextAreaFor(m => m.FollowRecord, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "", rows = "5" })
@@ -103,22 +112,31 @@
                         </div>
                     </div>
                 </div>
-                    <div class="row">
-                        <div class="form-group">
-                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FollowCondition)<span class="red">*</span></label>
-                            <div class="col-sm-10">
-                                @Html.TextAreaFor(m => m.FollowCondition, new { @class = "form-control", placeholder = "", rows = "5" })
-                                @Html.ValidationMessageFor(m => m.FollowCondition)
-                            </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">跟进情况状态</label>
+                        <div class="col-sm-4">
+                            <button class="btn btn-info" type="button" id="alreadyPaid">已缴费</button>
+                            <button class="btn btn-info" type="button" id="beOutPlatform">不在平台</button>
                         </div>
                     </div>
-                    <div style="margin-bottom:165px;"></div>
-                    <div class="box_btm" style="margin-top:100px">
-                        <button class="btn btn-info" type="button" id="btnSave"><i class="fa fa-floppy-o"></i>保 存</button>
-                        <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
-                    </div>
-                    }
                 </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FollowCondition)<span class="red">*</span></label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.FollowCondition, new { @class = "form-control", placeholder = "", rows = "5" })
+                            @Html.ValidationMessageFor(m => m.FollowCondition)
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-bottom:165px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnSave"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            }
+        </div>
     </div>
 </div>
 

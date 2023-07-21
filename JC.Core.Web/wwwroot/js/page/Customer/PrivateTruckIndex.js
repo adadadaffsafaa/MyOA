@@ -371,7 +371,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/PrivateTruck/GetListWithPager',
-        colNames: ['操作', '最后跟进时间', '客户全称', '车牌号', '车载号', '车主联系方式', '下次缴费时间', '最近三次跟进状态', '最近三次跟进状态缩写', '下次跟进时间', '行驶证到期时间', '跟进状态', '客户类型', '最后开证明时间', '最后回款时间', '使用状态'],
+        colNames: ['操作', '最后跟进时间', '客户全称', '车牌号', '车载号', '所属业务员', '车主联系方式', '下次缴费时间', '最近三次跟进状态', '最近三次跟进状态缩写', '下次跟进时间', '行驶证到期时间', '跟进状态', '客户类型', '最后开证明时间', '最后回款时间', '使用状态'],
         colModel: [
             { name: 'All', index: 'All', width: 150, frozen: false, sortable: false },
             {
@@ -385,6 +385,7 @@ $(document).ready(function () {
             { name: 'costomerUnit', index: 'costomerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 140, hidden: common.fieldVisible('TerminalID') },
+            { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'contactMode', index: 'contactMode', width: 160, hidden: common.fieldVisible('ContactMode') },
             {
                 name: 'nextTimePayDate',

@@ -97,6 +97,7 @@ namespace JC.Core.Services.AppServices
                 EndFollowTime = x.EndFollowTime,
                 NextFollowTime = x.NextFollowTime,
                 LicenseExpirationTime = x.LicenseExpirationTime,
+                BelongingBusiness = x.BelongingBusiness,
             }).Skip((filters.page - 1) * filters.rows).Take(filters.rows).ToList();
 
             foreach (var basicInformation in data)

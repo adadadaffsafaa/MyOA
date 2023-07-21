@@ -150,5 +150,12 @@ namespace JC.Core.Models
         [Display(Name = "转入公司")]
         public String MoveCompany { get; set; }
 
+        /// <summary>
+        /// 所属业务员
+        /// </summary>
+        [Display(Name = "所属业务员")]
+        [MaxLength(20)]
+        public string BelongingBusiness { get; set; }
+
     }
 }
