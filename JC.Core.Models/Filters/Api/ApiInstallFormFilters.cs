@@ -380,6 +380,11 @@ namespace JC.Core.Models.Filters.Api
         public string DispatchScope { get; set; }
 
         /// <summary>
+        /// 异常状态
+        /// </summary>
+        public string AbnormalScope { get; set; }
+
+        /// <summary>
         /// 故障描述
         /// </summary>
         public string TroubleMess { get; set; }
@@ -418,6 +423,56 @@ namespace JC.Core.Models.Filters.Api
         /// 本次跟进情况
         /// </summary>
         public string ThisMaintainMess { get; set; }
+
+        /// <summary>
+        /// SIM卡号
+        /// </summary>
+        public string SimNumber { get; set; }
+
+        /// <summary>
+        /// 合同号
+        /// </summary>
+        public string ContractNo { get; set; }
+
+        /// <summary>
+        /// 合同编号
+        /// </summary>
+        public string CertificateNo { get; set; }
+
+        /// <summary>
+        /// 安装区域
+        /// </summary>
+        public string InstallLevelRegion { get; set; }
+
+        /// <summary>
+        /// 安装级别
+        /// </summary>
+        public string InstallLevel { get; set; }
+
+        /// <summary>
+        /// 安装时间
+        /// </summary>
+        public string InstallTime { get; set; }
+
+        /// <summary>
+        /// 安装联系电话
+        /// </summary>
+        public string VehicleUserPhone { get; set; }
+
+        /// <summary>
+        /// 新装表id
+        /// </summary>
+        public string InstallId { get; set; }
+
+        /// <summary>
+        /// 项目负责人
+        /// </summary>
+        public string XmPerson { get; set; }
+
+        /// <summary>
+        /// 是否要添加到基础资料
+        /// </summary>
+        public string IsAddBasicInformationStr { get; set; }
 
 
     }

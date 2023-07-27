@@ -1689,7 +1689,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 if (installEntity != null)
                 {
                     appInstallManageDto.Bussiness = installEntity.Bussiness;
-                    appInstallManageDto.Installedcount = GetInstalledCount(id);
+                    appInstallManageDto.Installedcount = GetInstalledJFSFWCAZCount(id);
+                    appInstallManageDto.FinishDispatchQuantity = GetInstalledXTYNDistributeLeafletsCount(id);
                     appInstallManageDto.CostomerName = installEntity.CostomerName;
                     appInstallManageDto.ContactTel = installEntity.ContactTel;
                     appInstallManageDto.VehicleOwnerTel = installEntity.VehicleOwnerTel;
@@ -1726,6 +1727,15 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     appInstallManageDto.NewAccount = installEntity.NewAccount;
                     appInstallManageDto.SubjectionMotorcade = installEntity.SubjectionMotorcade;
                     appInstallManageDto.Costomerunit = installEntity.Costomerunit;
+                    appInstallManageDto.PTRemarks = installEntity.PTRemarks;
+                    if(appInstallManageDto.NewAndOldCostomer == "新客户")
+                    {
+                        appInstallManageDto.ChebaiRoadAccountNumber = installEntity.NewAccount;
+                    }
+                    if (appInstallManageDto.NewAndOldCostomer == "老客户")
+                    {
+                        appInstallManageDto.ChebaiRoadAccountNumber = installEntity.JoinAccount;
+                    }
 
                     //查询出设备的信息
                     if (installEntity.YNCKStockUp)
@@ -1879,13 +1889,29 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// </summary>
         /// <param name="id">安装主表ID</param>
         /// <returns></returns>
-        private string GetInstalledCount(string id)
+        private string GetInstalledJFSFWCAZCount(string id)
         {
             int InstallCount = 0; //已安装数
             var entities = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == id).ToList();
             if (null != entities && entities.Count > 0)
             {
                 InstallCount = entities.Where(a => a.JFSFWCAZ == "已完成").Count();
+            }
+            return InstallCount.ToString();
+        }
+
+        /// <summary>
+        /// 根据安装主表ID，获取已派单数量
+        /// </summary>
+        /// <param name="id">安装主表ID</param>
+        /// <returns></returns>
+        private string GetInstalledXTYNDistributeLeafletsCount(string id)
+        {
+            int InstallCount = 0; //已安装数
+            var entities = _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == id).ToList();
+            if (null != entities && entities.Count > 0)
+            {
+                InstallCount = entities.Where(a => a.XTYNDistributeLeaflets == "是").Count();
             }
             return InstallCount.ToString();
         }

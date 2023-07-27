@@ -131,8 +131,6 @@ namespace JC.Core.Models.AppDto
         [Display(Name = "安装标准")]
         public string InstallationStandard { get; set; }
 
-
-
         // <summary>
         /// 安装时间字符串
         /// </summary>
@@ -218,6 +216,12 @@ namespace JC.Core.Models.AppDto
         [Display(Name = "新老客户")]
         public string NewAndOldCostomer { get; set; }
 
+        /// <summary>
+        /// 车百路账号
+        /// </summary>
+        [Display(Name = "车百路账号")]
+        public string ChebaiRoadAccountNumber { get; set; }
+
         // <summary>
         /// 平台名称
         /// </summary>
@@ -229,6 +233,12 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "平台要求")]
         public string PlatformRequirement { get; set; }
+
+        /// <summary>
+        /// 平台备注
+        /// </summary>
+        [Display(Name = "平台备注")]
+        public string PTRemarks { get; set; }
 
         /// <summary>
         /// 是否需要仓库备货
@@ -290,11 +300,17 @@ namespace JC.Core.Models.AppDto
         [Display(Name = "车类型")]
         public string CarType { get; set; }
 
-        // <summary>
+        /// <summary>
         /// 已安装的数量
         /// </summary>
         [Display(Name = "已安装的数量")]
         public string Installedcount { get; set; }
+
+        /// <summary>
+        /// 已派单的数量
+        /// </summary>
+        [Display(Name = "已派单的数量")]
+        public string FinishDispatchQuantity { get; set; }
 
         /// <summary>
         /// 设备类型名字
@@ -417,6 +433,12 @@ namespace JC.Core.Models.AppDto
         public string EquipmentIdStr { get; set; }
 
         /// <summary>
+        /// 设备型号
+        /// </summary>
+        [Display(Name = "设备型号")]
+        public string EquipmentModel { get; set; }
+
+        /// <summary>
         /// 车辆资料是否齐全字符串
         /// </summary>
         [Display(Name = "车辆资料是否齐全字符串")]
@@ -439,6 +461,18 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "SIM卡号")]
         public string SimNumber { get; set; }
+
+        /// <summary>
+        /// 合同号
+        /// </summary>
+        [Display(Name = "合同号")]
+        public string ContractNo { get; set; }
+
+        /// <summary>
+        /// 证明编号
+        /// </summary>
+        [Display(Name = "证明编号")]
+        public string CertificateNo { get; set; }
 
         /// <summary>
         /// 车架号
@@ -470,6 +504,13 @@ namespace JC.Core.Models.AppDto
         [Display(Name = "协调是否派单")]
         public string XTYNDistributeLeaflets { get; set; }
 
+
+        /// <summary>
+        /// 协调是否派单跟技服名称
+        /// </summary>
+        [Display(Name = "协调是否派单跟技服名称")]
+        public string XTYNDistributeLeafletsAndWorkMan { get; set; }
+
         /// <summary>
         /// 派单协调
         /// </summary>
@@ -499,6 +540,12 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "安装人")]
         public string InstallersPeople { get; set; }
+
+        /// <summary>
+        /// 安装联系电话
+        /// </summary>
+        [Display(Name = "安装联系电话")]
+        public string VehicleUserPhone { get; set; }
 
         /// <summary>
         /// 技术是否结单(已结单/未结单)
@@ -700,6 +747,12 @@ namespace JC.Core.Models.AppDto
         public string YNConsult { get; set; }
 
         /// <summary>
+        /// 是否异常单
+        /// </summary>
+        [Display(Name = "是否异常单")]
+        public string InstallAbnormal { get; set; }
+
+        /// <summary>
         /// 下单时间字符串
         /// </summary>
         [Display(Name = "下单时间字符串")]
@@ -770,5 +823,41 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "技术建议")]
         public string TechnicalProposal { get; set; }
+
+        /// <summary>
+        /// 油针（长宽高）
+        /// </summary>
+        [Display(Name = "油针（长宽高）")]
+        public string OilNeedle { get; set; }
+
+        /// <summary>
+        /// 异常备注
+        /// </summary>
+        [Display(Name = "异常备注")]
+        public string AbnormalRegister { get; set; }
+
+        /// <summary>
+        /// 技服备注
+        /// </summary>
+        [Display(Name = "技服备注")]
+        public string JFRemarks { get; set; }
+
+        /// <summary>
+        /// 是否收款
+        /// </summary>
+        [Display(Name = "是否收款")]
+        public string CollectionOrNot { get; set; }
+
+        /// <summary>
+        /// 收款金额
+        /// </summary>
+        [Display(Name = "收款金额")]
+        public string AmountCollectedStr { get; set; }
+
+        /// <summary>
+        /// 未收款原因
+        /// </summary>
+        [Display(Name = "未收款原因")]
+        public string UncollectedReason { get; set; }
     }
 }
