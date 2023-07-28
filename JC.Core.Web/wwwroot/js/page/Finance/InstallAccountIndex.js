@@ -518,7 +518,7 @@ $(document).ready(function () {
                 var entry = "";
                 var marketFeeBtn = "";
                 if (selectRight == "'True'") {
-                    select = "<a style='color:#337ab7; onclick=\"selectModel('" + id[0] + "')\">查看</a>";
+                    select = "<a style='color:#337ab7' onclick=\"selectModel('" + id[0] + "')\">查看</a>";
                 } else {
                     $("#table_list").setGridParam().hideCol("Select");
                 }
@@ -526,17 +526,17 @@ $(document).ready(function () {
                 var rowData = $("#table_list").jqGrid("getRowData", id);//根据上面的id获得本行的所有数据
                 var val = rowData["paymentState"]; //获得制定列的值 （paymentState 为colModel的name）
                 if (editRight == "'True'" && val != "部分回款" && val != "已回款") {
-                    edit = "<a style='color:#337ab7; onclick=\"editModel('" + id[0] + "')\">编辑</a>";
+                    edit = "<a style='color:#337ab7' onclick=\"editModel('" + id[0] + "')\">编辑</a>";
                 }
 
                 if (dataLogRight == "'True'") {
-                    datalog = "<a style='color:#337ab7; onclick=\"getDataLog('" + id[0] + "')\">操作记录</a>";
+                    datalog = "<a style='color:#337ab7' onclick=\"getDataLog('" + id[0] + "')\">操作记录</a>";
                 } else {
                     $("#table_list").setGridParam().hideCol("DataLog");
                 }
 
                 if (entryRight == "'True'" && val != "已回款") {
-                    entry = "<a style='color:#337ab7; onclick=\"entry('" + id[0] + "')\">入账</a>";
+                    entry = "<a style='color:#337ab7' onclick=\"entry('" + id[0] + "')\">入账</a>";
                 }
 
                 if (editMarketFee == "'True'") {
