@@ -339,12 +339,18 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
                     oversightPeopleList.Add(item.WorkMan1);
                 }
 
+                var maintenanceCommissionMoney = 10.00m;//默认维护提成价格为10块钱，只有批量巡检的价格为5块钱
+                if (item.AbnormalType == "批量排查")
+                {
+                    maintenanceCommissionMoney = 5.00m;
+                }
+
                 if (oversightPeopleList != null && oversightPeopleList.Count > 0)
                 {
                     oversightPeopleList = oversightPeopleList.Distinct().ToList(); //对技服人员进行去重，得到真实负责维护的技服人数
                     
                     var moneyRatio = 1.00m/oversightPeopleList.Count; //金额的比例 = 1/技服人数
-                    var amount = 10.00m / oversightPeopleList.Count;//总提成金额 = 10/技服人数（10是维护单提成固定为10）
+                    var amount = maintenanceCommissionMoney / oversightPeopleList.Count;//总提成金额 =维护提成价格/技服人数
 
                     //根据技服人数将一笔维护单提成数据分为多笔数据
                     foreach (var oversightPeople in oversightPeopleList)
