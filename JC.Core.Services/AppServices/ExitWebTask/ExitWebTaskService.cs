@@ -48,21 +48,6 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             List<ExitWebTaskEntity> exitWebTaskEntityList = queryExitWebTaskList;
 
-            if (filters.sidx.IsNotBlank())
-            {
-                if (filters.sord.Equals("asc"))
-                {
-                    queryExitWebTaskList = queryExitWebTaskList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
-                }
-                else
-                {
-                    queryExitWebTaskList = queryExitWebTaskList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
-                }
-            }
-            else
-            {
-                queryExitWebTaskList = queryExitWebTaskList.OrderByDescending(x => x.CreateDateTime).ToList();
-            }
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
             if (filters.CarNum.IsNotBlank())
@@ -72,6 +57,22 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             //根据处理状态进行排序，这样可以只要这笔单中有一辆车没处理，分组后的状态值就是待处理
             var queryExitWebTaskGroupBy = exitWebTaskEntityList.OrderBy(x => x.HandleState).GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList();
+
+            if (filters.sidx.IsNotBlank() && filters.sidx != "carSum")
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    queryExitWebTaskGroupBy = queryExitWebTaskGroupBy.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+                else
+                {
+                    queryExitWebTaskGroupBy = queryExitWebTaskGroupBy.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+            }
+            else
+            {
+                queryExitWebTaskGroupBy = queryExitWebTaskGroupBy.OrderByDescending(x => x.CreateDateTime).ToList();
+            }
 
             var queryList = queryExitWebTaskGroupBy.Select(x => new ExitWebTaskDto
             {
@@ -165,7 +166,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <returns></returns>
         public async Task<PagedResult<ExitWebTaskDto>> SelectDataAsync(ExitWebTaskFiters filters)
         {
-            var queryExitWebTaskEntityList = _context.ExitWebTask.Where(x => !x.IsDeleted && x.BatchPlaceOrderId == filters.BatchPlaceOrderId);
+            var queryExitWebTaskEntityList = _context.ExitWebTask.Where(x => !x.IsDeleted && x.BatchPlaceOrderId == filters.BatchPlaceOrderId).OrderByDescending(x=>x.CarNum);
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
@@ -481,6 +482,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         public async Task<PagedResult<ExitWebTaskDto>> ExitWebTaskDetailsHandleDataAsync(ExitWebTaskFiters filters)
         {
             var queryExitWebTaskEntityList = await QueryFilterData(filters);
+
+            queryExitWebTaskEntityList = queryExitWebTaskEntityList.OrderByDescending(x => x.CarNum).ToList();
 
             if (filters.CarNum.IsNotBlank())
             {
