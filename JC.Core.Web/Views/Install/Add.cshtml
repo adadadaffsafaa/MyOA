@@ -337,7 +337,7 @@
                         </select>
                     </div>
                 </div>
-                <div id="YNCKStockUp_DIV" hidden>
+                <div id="YNCKStockUp_DIV">
 
                     <div class="form-group" id="SB_1">
                         <input type="button" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row_SB()" value="+设备" />
@@ -639,20 +639,20 @@
 
         //仓库是否备货加载事件
         var CKSFBH = $("#YNCKStockUp").val();
-        if (CKSFBH == "true") {
+        @*if (CKSFBH == "true") {
             $("#YNCKStockUp_DIV").show();
         } else {
             $("#YNCKStockUp_DIV").hide();
-        }
+        }*@
 
         //仓库是否备货响应事件
         function IsYNCKStockUp(value) {
-            if (value == "true") {
+           @* if (value == "true") {
                 $("#YNCKStockUp_DIV").show();
                 layer.msg("请进行仓库备货");
             } else {
                 $("#YNCKStockUp_DIV").hide();
-            }
+            }*@
         }
 
         //是否上平台加载事件
@@ -1368,9 +1368,9 @@
                 layer.msg("请选择客户付款情况")
                 $("#CustomerPayment").focus();
                 return false;
-            } else if ($("#YNCKStockUp").val() == "true" && (Stringarr_boxSB == "" && Stringarr_boxCGPJ == "" && Stringarr_box_SXTPJ == "" && Stringarr_box_CCPJ == "")) {
+            } else if (Stringarr_boxSB == "" && Stringarr_boxCGPJ == "" && Stringarr_box_SXTPJ == "" && Stringarr_box_CCPJ == "") {
                 //是否需要仓库备货
-                layer.msg("仓库备货不可为空！请检查后重新提交...");
+                layer.msg("至少选择一款设备或配件！请检查后重新提交...");
                 return false;
             } else if ($("#OnThePlatform").val() == "否" && $("#YNTechnologyScene").val() == "false") {
                 layer.msg("不上平台且不在派技服到现场的额情况不在此处下单！")

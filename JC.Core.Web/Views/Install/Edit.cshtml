@@ -369,7 +369,7 @@
                         <label style="color:red;text-align:left" class="col-sm-4 control-label">仓库需要备货时以下设备或配件必有一项不能为空.</label>
                     </div>
 
-                    <div id="YNCKStockUp_DIV" hidden>
+                    <div id="YNCKStockUp_DIV">
                         <div class="form-group">
                             <input type="button" class="layui-btn" style="margin-left:5%;width:10%;" onclick="insert_row_SB()" value="+设备" />
                         </div>
@@ -952,19 +952,19 @@
 
         //加载仓库是否备货
         var YNCKStockUp = $("#YNCKStockUp").val();
-        if (YNCKStockUp == "true") {
+      @*  if (YNCKStockUp == "true") {
             $("#YNCKStockUp_DIV").show();
         } else {
             $("#YNCKStockUp_DIV").hide();
-        }
+        }*@
         //仓库是否备货响应事件
         function IsYNCKStockUp(value) {
-            if (value == "true") {
+           @* if (value == "true") {
                 $("#YNCKStockUp_DIV").show();
                 layer.msg("请进行仓库备货");
             } else {
                 $("#YNCKStockUp_DIV").hide();
-            }
+            }*@
         }
 
         //加载是否上平台
@@ -1726,6 +1726,10 @@
 
                 layer.msg("【移装】模式下，必须有车且旧车牌不可为空！");
 
+            } else if (Stringarr_SBbox == "" && Stringarr_box == "" && Stringarr_box_SXTPJ == "" && Stringarr_box_CCPJ == "") {
+                //是否需要仓库备货
+                layer.msg("至少选择一款设备或配件！请检查后重新提交...");
+                return false;
             }
             //else if ($("#InstallationMode").val() == "平移" && Car_FrameNumber == null) {
 

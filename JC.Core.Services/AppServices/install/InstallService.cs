@@ -83,17 +83,15 @@ namespace JC.Core.Services.AppServices.Install
                 //默认数量正常
                 entity.NumberYNAbnormal = "数量正常";
 
-                //是否需要仓库备货
-                if (install.YNCKStockUp == true)
-                {
-                    #region--------------------------添加配件表----------------------------
-                    var SBID = "";
-                    var CGID = "";
-                    var SXTID = "";
-                    var CCID = "";
 
-                    //设备
-                    if (install.Equipment != null)
+                #region--------------------------添加配件表----------------------------
+                var SBID = "";
+                var CGID = "";
+                var SXTID = "";
+                var CCID = "";
+
+                //设备
+                if (install.Equipment != null)
                     {
                         //判断设备进行添加到配件表【设备】
                         if (install.Equipment.IndexOf(',') != -1)
@@ -143,9 +141,9 @@ namespace JC.Core.Services.AppServices.Install
                         }
                         SBID = SBID.ToString().TrimEnd(',');
                     }
-                    entity.EquipmentID = SBID;
+                entity.EquipmentID = SBID;
 
-                    if (install.RegularAccessories != null)
+                if (install.RegularAccessories != null)
                     {
                         //判断配件进行添加到配件表【常规配件】
                         if (install.RegularAccessories.IndexOf(',') != -1)
@@ -199,9 +197,9 @@ namespace JC.Core.Services.AppServices.Install
                         }
                         CGID = CGID.ToString().TrimEnd(',');
                     }
-                    entity.RegularAccessoriesID = CGID;
+                entity.RegularAccessoriesID = CGID;
 
-                    if (install.CameraAccessories != null)
+                if (install.CameraAccessories != null)
                     {
                         //判断配件进行添加到配件表【摄像头配件】
                         if (install.CameraAccessories.IndexOf(',') != -1)
@@ -252,9 +250,9 @@ namespace JC.Core.Services.AppServices.Install
                         }
                         SXTID = SXTID.ToString().TrimEnd(',');
                     }
-                    entity.CameraAccessoriesID = SXTID;
+                entity.CameraAccessoriesID = SXTID;
 
-                    if (install.StorageAccessories != null)
+                if (install.StorageAccessories != null)
                     {
                         //判断配件进行添加到配件表【存储配件】
                         if (install.StorageAccessories.IndexOf(',') != -1)
@@ -305,10 +303,10 @@ namespace JC.Core.Services.AppServices.Install
                         }
                         CCID = CCID.ToString().TrimEnd(',');
                     }
-                    entity.StorageAccessoriesID = CCID;
+                entity.StorageAccessoriesID = CCID;
 
-                    #endregion
-                }
+                #endregion
+                
 
                 //是否上平台
                 if (install.OnThePlatform == "否")
@@ -637,11 +635,10 @@ namespace JC.Core.Services.AppServices.Install
 
             //是否需要仓库备货
             entity.YNCKStockUp = dto.YNCKStockUp;
-            if (dto.YNCKStockUp == true)
-            {
-                #region--------------------------更新配件表----------------------------
-
-                //设备
+           
+            #region--------------------------更新配件表----------------------------
+            
+            //设备
                 if (dto.EquipmentID != null)
                 {
                     //存放不删除的配件id
@@ -795,7 +792,7 @@ namespace JC.Core.Services.AppServices.Install
                         entity.EquipmentNumber = dto.EquipmentNumber;
                     }
                 }
-                else
+            else
                 {
                     //当设备id为空，设备不为空时，为新增
                     if (dto.Equipment != null)
@@ -887,9 +884,9 @@ namespace JC.Core.Services.AppServices.Install
                         }
                     }
                 }
-
-                //常规配件
-                if (dto.RegularAccessoriesID != null)
+            
+            //常规配件
+            if (dto.RegularAccessoriesID != null)
                 {
                     //存放不删除的配件id
                     List<string> IDList = new List<string>();
@@ -1048,7 +1045,7 @@ namespace JC.Core.Services.AppServices.Install
 
 
                 }
-                else
+            else
                 {
                     //当常规配件id为空，配件名不为空时，为新增
                     if (dto.RegularAccessories != null)
@@ -1141,9 +1138,9 @@ namespace JC.Core.Services.AppServices.Install
                         }
                     }
                 }
-
-                //摄像头配件
-                if (dto.CameraAccessoriesID != null)
+            
+            //摄像头配件
+            if (dto.CameraAccessoriesID != null)
                 {
                     //存放不删除的配件id
                     List<string> IDList = new List<string>();
@@ -1296,7 +1293,7 @@ namespace JC.Core.Services.AppServices.Install
                         entity.CameraAccessoriesNumber = dto.CameraAccessoriesNumber;
                     }
                 }
-                else
+            else
                 {
                     //当常规配件id为空，配件名不为空时，为新增
                     if (dto.CameraAccessories != null)
@@ -1390,9 +1387,9 @@ namespace JC.Core.Services.AppServices.Install
                         }
                     }
                 }
-
-                //存储配件
-                if (dto.StorageAccessoriesID != null)
+            
+            //存储配件
+            if (dto.StorageAccessoriesID != null)
                 {
                     //存放不删除的配件id
                     List<string> IDList = new List<string>();
@@ -1545,7 +1542,7 @@ namespace JC.Core.Services.AppServices.Install
                         entity.StorageAccessoriesNumber = dto.StorageAccessoriesNumber;
                     }
                 }
-                else
+            else
                 {
                     //当存储配件id为空，配件名不为空时，为新增
                     if (dto.StorageAccessories != null)
@@ -1639,9 +1636,9 @@ namespace JC.Core.Services.AppServices.Install
                         }
                     }
                 }
-
-                #endregion
-            }
+            
+            #endregion
+            
 
             //进行安装单编辑时，如需计算安装数量是否异常，则在更新配件步骤之后(2022/3/28)
             #region 计算安装数量是否异常

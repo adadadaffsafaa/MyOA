@@ -1104,26 +1104,23 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             List<partsEntity> partsEntityList = new();
 
-            if (installEntity.YNCKStockUp)
+            var max = nameStrArray == null ? 0 : nameStrArray.Length;
+            
+            for (var i = 0; i < max; i++)
             {
-                var max = nameStrArray == null ? 0 : nameStrArray.Length;
-
-                for (var i = 0; i < max; i++)
-                {
-                    partsEntity parts = new();
-                    parts.Init();
-                    //当创建人为空时说明该条数据是添加安装单过来的，反之则是编辑安装单过来的，所以配件表创建人应等于安装单的修改人
-                    parts.Creator = installEntity.Updater ?? installEntity.Creator;
-                    parts.InstallID = installEntity.Id;
-                    parts.PartsName = nameStrArray[i];
-                    parts.PartsNum = numStrArray[i];
-                    parts.PartsType = partsType;
-                    parts.DataSource = DataSourceType.DingTalk;
-
-                    partsEntityList.Add(parts);
-                }
-                _context.parts.AddRange(partsEntityList);
+                partsEntity parts = new();
+                parts.Init();
+                //当创建人为空时说明该条数据是添加安装单过来的，反之则是编辑安装单过来的，所以配件表创建人应等于安装单的修改人
+                parts.Creator = installEntity.Updater ?? installEntity.Creator;
+                parts.InstallID = installEntity.Id;
+                parts.PartsName = nameStrArray[i];
+                parts.PartsNum = numStrArray[i];
+                parts.PartsType = partsType;
+                parts.DataSource = DataSourceType.DingTalk;
+            
+                partsEntityList.Add(parts);
             }
+            _context.parts.AddRange(partsEntityList);
         }
 
         /// <summary>
@@ -1738,13 +1735,9 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     }
 
                     //查询出设备的信息
-                    if (installEntity.YNCKStockUp)
-                    {
-                        var partsList = await _context.parts.Where(x => !x.IsDeleted && x.InstallID == id).ToListAsync();
-
-                        GetEquipmentMessage(appInstallManageDto, partsList);
-                    }
-
+                    var partsList = await _context.parts.Where(x => !x.IsDeleted && x.InstallID == id).ToListAsync();
+                    GetEquipmentMessage(appInstallManageDto, partsList);
+                    
                     //查询出车辆的信息
                     var cKSIMInfoList = await _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == id).ToListAsync();
                     GetCarMessage(appInstallManageDto, cKSIMInfoList);
@@ -2170,73 +2163,63 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 {
                     var queryPartsEntityList = await _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id).ToListAsync();
 
-                    if (installEntity.YNCKStockUp)//需要仓库备货时去更新配件表数据
+                    if (apiInstallFormFilters.EquipmentNameStr.IsNotBlank() && apiInstallFormFilters.EquipmentNumStr.IsNotBlank())
                     {
-
-                        if (apiInstallFormFilters.EquipmentNameStr.IsNotBlank() && apiInstallFormFilters.EquipmentNumStr.IsNotBlank())
+                        var nameStrArray = apiInstallFormFilters.EquipmentNameStr.Split(",");
+                        var numStrArray = apiInstallFormFilters.EquipmentNumStr.Split(",");
+                        EditPartsEntity(queryPartsEntityList, installEntity, "设备", nameStrArray, numStrArray);
+                    }
+                    else//前端传过来的设备字符为空时将配件表中该安装单的设备删除
+                    {
+                        var entities =await _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "设备").ToListAsync();
+                        if (entities.Count > 0)
                         {
-                            var nameStrArray = apiInstallFormFilters.EquipmentNameStr.Split(",");
-                            var numStrArray = apiInstallFormFilters.EquipmentNumStr.Split(",");
-                            EditPartsEntity(queryPartsEntityList, installEntity, "设备", nameStrArray, numStrArray);
-                        }
-                        else//前端传过来的设备字符为空时将配件表中该安装单的设备删除
-                        {
-                            var entities =await _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "设备").ToListAsync();
-                            if (entities.Count > 0)
-                            {
-                                entities.ForEach(item => item.IsDeleted = true);
-                            }
-                        }
-
-                        if (apiInstallFormFilters.RoutineFittingsNameStr.IsNotBlank() && apiInstallFormFilters.RoutineFittingsNumStr.IsNotBlank())
-                        {
-                            var nameStrArray = apiInstallFormFilters.RoutineFittingsNameStr.Split(",");
-                            var numStrArray = apiInstallFormFilters.RoutineFittingsNumStr.Split(",");
-                            EditPartsEntity(queryPartsEntityList, installEntity, "常规配件", nameStrArray, numStrArray);
-                        }
-                        else//前端传过来的常规配件字符为空时将配件表中该安装单的常规配件删除
-                        {
-                            var entities =await _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "常规配件").ToListAsync();
-                            if (entities.Count >0)
-                            {
-                                entities.ForEach(item => item.IsDeleted = true);
-                            }
-                        }
-
-                        if (apiInstallFormFilters.CameraFittingsNameStr.IsNotBlank() && apiInstallFormFilters.CameraFittingsNumStr.IsNotBlank())
-                        {
-                            var nameStrArray = apiInstallFormFilters.CameraFittingsNameStr.Split(",");
-                            var numStrArray = apiInstallFormFilters.CameraFittingsNumStr.Split(",");
-                            EditPartsEntity(queryPartsEntityList, installEntity, "摄像头配件", nameStrArray, numStrArray);
-                        }
-                        else//前端传过来的摄像头配件字符为空时将配件表中该安装单的摄像头配件删除
-                        {
-                            var entities =await _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "摄像头配件").ToListAsync();
-                            if (entities.Count > 0)
-                            {
-                                entities.ForEach(item => item.IsDeleted = true);
-                            }
-                        }
-
-                        if (apiInstallFormFilters.StorageFittingsNameStr.IsNotBlank() && apiInstallFormFilters.StorageFittingsNumStr.IsNotBlank())
-                        {
-                            var nameStrArray = apiInstallFormFilters.StorageFittingsNameStr.Split(",");
-                            var numStrArray = apiInstallFormFilters.StorageFittingsNumStr.Split(",");
-                            EditPartsEntity(queryPartsEntityList, installEntity, "存储配件", nameStrArray, numStrArray);
-                        }
-                        else//前端传过来的存储配件字符为空时将配件表中该安装单的存储配件删除
-                        {
-                            var entities =await _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "存储配件").ToListAsync();
-                            if (entities.Count > 0)
-                            {
-                                entities.ForEach(item => item.IsDeleted = true);
-                            }
+                            entities.ForEach(item => item.IsDeleted = true);
                         }
                     }
-                    else //不需要仓库备货时将该安装单下所有配件删除
+
+                    if (apiInstallFormFilters.RoutineFittingsNameStr.IsNotBlank() && apiInstallFormFilters.RoutineFittingsNumStr.IsNotBlank())
                     {
-                        if (queryPartsEntityList.Count > 0) {
-                            queryPartsEntityList.ForEach(item => item.IsDeleted = true);
+                        var nameStrArray = apiInstallFormFilters.RoutineFittingsNameStr.Split(",");
+                        var numStrArray = apiInstallFormFilters.RoutineFittingsNumStr.Split(",");
+                        EditPartsEntity(queryPartsEntityList, installEntity, "常规配件", nameStrArray, numStrArray);
+                    }
+                    else//前端传过来的常规配件字符为空时将配件表中该安装单的常规配件删除
+                    {
+                        var entities =await _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "常规配件").ToListAsync();
+                        if (entities.Count >0)
+                        {
+                            entities.ForEach(item => item.IsDeleted = true);
+                        }
+                    }
+
+                    if (apiInstallFormFilters.CameraFittingsNameStr.IsNotBlank() && apiInstallFormFilters.CameraFittingsNumStr.IsNotBlank())
+                    {
+                        var nameStrArray = apiInstallFormFilters.CameraFittingsNameStr.Split(",");
+                        var numStrArray = apiInstallFormFilters.CameraFittingsNumStr.Split(",");
+                        EditPartsEntity(queryPartsEntityList, installEntity, "摄像头配件", nameStrArray, numStrArray);
+                    }
+                    else//前端传过来的摄像头配件字符为空时将配件表中该安装单的摄像头配件删除
+                    {
+                        var entities =await _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "摄像头配件").ToListAsync();
+                        if (entities.Count > 0)
+                        {
+                            entities.ForEach(item => item.IsDeleted = true);
+                        }
+                    }
+
+                    if (apiInstallFormFilters.StorageFittingsNameStr.IsNotBlank() && apiInstallFormFilters.StorageFittingsNumStr.IsNotBlank())
+                    {
+                        var nameStrArray = apiInstallFormFilters.StorageFittingsNameStr.Split(",");
+                        var numStrArray = apiInstallFormFilters.StorageFittingsNumStr.Split(",");
+                        EditPartsEntity(queryPartsEntityList, installEntity, "存储配件", nameStrArray, numStrArray);
+                    }
+                    else//前端传过来的存储配件字符为空时将配件表中该安装单的存储配件删除
+                    {
+                        var entities =await _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id && x.PartsType == "存储配件").ToListAsync();
+                        if (entities.Count > 0)
+                        {
+                            entities.ForEach(item => item.IsDeleted = true);
                         }
                     }
 
@@ -2343,7 +2326,6 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             //需要添加设备的数量  == 前端传过来的数组 减去 数据库里存在前端传过来数组里的设备数据长度
             //例如：前端传过来5个设备，数据库存在该5个中的3个那么要添加的设备数量就为2
             var addNum = nameStrArray.Length - queryPartsEntityList.Where(x => nameStrArray.Contains(x.PartsName)).ToList().Count;
-
 
             //存放需要添加的设备名称跟设备数量数组
             string[] addNameStrArray = new string[addNum];
