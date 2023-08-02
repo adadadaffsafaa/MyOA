@@ -239,7 +239,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public List<IndustryCustomerMessageDto> GetPaymentFiledList(string industryCustomerAccountId)
         {
-            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) );
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) ).OrderByDescending(x=>x.CarNum);
 
             var queryList = queryIndustryCustomerMessage.Select(x => new IndustryCustomerMessageDto
             {
@@ -434,7 +434,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public List<IndustryCustomerMessageDto> FindFiledCar(IndustryCustomerMessageEditFilters filters)
         {
-            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId.Equals(filters.IndustryCustomerAccountId) );
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId.Equals(filters.IndustryCustomerAccountId) ).OrderByDescending(x=>x.CarNum);
             var querySum = from i in queryIndustryCustomerMessage
                            group i by new { i.IndustryCustomerAccountId } into grp
                            select new
@@ -544,6 +544,7 @@ namespace JC.Core.Services.AppServices.Customer
                     item.InstallFee = installFee == 0 ? item.InstallFee : installFee;
                 }
             }
+
             return queryList;
         }
 

@@ -10,6 +10,7 @@ using JC.Core.Interfaces.Customer;
 using JC.Core.Models;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Customer;
+using JctsSafe.Core.Infrastructure.Utilities;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -368,6 +369,22 @@ namespace JC.Core.Services.AppServices.Customer
                 Id = x.Id,
             }).ToList();
 
+            if (filters.sidx.IsNotBlank() && filters.sidx != "carSum")
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    queryList = queryList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+                else
+                {
+                    queryList = queryList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+            }
+            else
+            {
+                queryList = queryList.OrderByDescending(x => x.CarNum).ToList();
+            }
+
             return queryList;
         }
 
@@ -691,22 +708,7 @@ namespace JC.Core.Services.AppServices.Customer
             //应收金额除于总车辆得到平均每辆车的金额
             var averageMoeny = filters.Money / Convert.ToDecimal(queryCount);
 
-            //当应收金额是车辆数的刚好倍数时，没有小数点，就给平均金额加上小数点
-            /* if (!averageMoeny.ToString().Contains("."))
-             {
-                 averageMoeny = Convert.ToDecimal(averageMoeny + ".0");
-             }*/
             averageMoeny = averageMoeny < 0 ? 0 : averageMoeny;
-            /*averageMoeny = Math.Round(Convert.ToDecimal(averageMoeny), 2, MidpointRounding.AwayFromZero);*/
-
-            /*//将平均后的金额*100，再转为字符串为了保留两包小数不四舍五入
-            var averageMoenyString = (averageMoeny * 100).ToString();
-            //将小数点后面的字符去掉，这样就可以去掉两位小数后面的数字
-            if (averageMoenyString.IndexOf(".") != -1) {
-                averageMoenyString = averageMoenyString.Substring(0, averageMoenyString.LastIndexOf("."));
-            }
-            //再将字符串转为为Decimal类型并除于100得到我们最终想要的保留两位小数
-            averageMoeny = Convert.ToDecimal(averageMoenyString) / 100;*/
 
             averageMoeny = Math.Floor(averageMoeny);
 
@@ -758,6 +760,9 @@ namespace JC.Core.Services.AppServices.Customer
                 //将重新赋值的最后一个元素添加到集合里
                 queryList.Add(lastInt);
             }
+
+            queryList = queryList.OrderByDescending(x => x.CarNum).ToList();
+
             return queryList;
         }
 
