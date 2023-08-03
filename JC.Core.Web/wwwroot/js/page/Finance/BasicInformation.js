@@ -220,7 +220,6 @@ $("#btnSave").click(function () {
             }
         },
     });
-    parent.layer.closeAll();
 });
 
 $("#btnSaveCheck").click(function () {

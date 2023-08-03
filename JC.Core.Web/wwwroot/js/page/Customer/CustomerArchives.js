@@ -269,7 +269,6 @@ $("#btnSave").click(function () {
             }
         },
     });
-    parent.layer.closeAll();
 });
 
 $("#btnBack").bind("click", function (e) {
