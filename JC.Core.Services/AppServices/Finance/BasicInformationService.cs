@@ -1941,7 +1941,7 @@ namespace JC.Core.Services.AppServices
 
                     //获取安装模式的字典数据
                     List<string> installationModeTypeNameList = new();
-                    var queryTypeGroupCode = await _context.TypeGroup.FirstOrDefaultAsync(x => x.TypeGroupCode == "InstallationMode");
+                    var queryTypeGroupCode = await _context.TypeGroup.FirstOrDefaultAsync(x =>!x.IsDeleted && x.TypeGroupCode == "InstallationMode");
                     if (queryTypeGroupCode != null) {
                         var queryType = await _context.Type.Where(x => !x.IsDeleted && x.TypeGroupId == queryTypeGroupCode.Id).ToListAsync();
                         installationModeTypeNameList = queryType.Select(x => x.TypeName).ToList();
