@@ -796,30 +796,32 @@ namespace JC.Core.Services.AppServices
                 ChargeStatus = x.ChargeStatus
             });
 
+            var querySelectList = await querySelect.ToListAsync();
+
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
             if (String.IsNullOrEmpty(filters.sidx))
             {
-                querySelect = querySelect.OrderByDescending(x => x.CreateDateTime);
+                querySelectList = querySelectList.OrderByDescending(x => x.CreateDateTime).ToList();
             }
             else
             {
                 if (filters.sord.Equals("asc"))
                 {
-                    querySelect = querySelect.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                    querySelectList = querySelectList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..])).ToList();
                 }
                 else
                 {
-                    querySelect = querySelect.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                    querySelectList = querySelectList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..])).ToList();
                 }
             }
 
-            querySelect = querySelect.Skip(skip).Take(filters.rows);
+            var queryList = querySelectList.Skip(skip).Take(filters.rows).ToList();
 
             return new PagedResult<BasicInformationDto>
             {
-                rows = await querySelect.ToListAsync(),
-                records = query.Count(),
+                rows = queryList,
+                records = querySelectList.Count,
                 page = filters.page,
                 pagesize = filters.rows
             };
