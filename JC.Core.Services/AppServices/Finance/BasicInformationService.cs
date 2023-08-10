@@ -515,7 +515,7 @@ namespace JC.Core.Services.AppServices
             {
                 var BatchId = Guid.NewGuid().ToString("N");
                 var entity = _context.BasicInformation.Where(u => !u.IsDeleted && dto.Ids.Contains(u.Id));
-                var installAccountEntityList =await _context.InstallAccount.Where(x => dto.Ids.Contains(x.BasicInformationId)).ToListAsync();
+                var installAccountEntityList =await _context.InstallAccount.Where(x =>!x.IsDeleted && dto.Ids.Contains(x.BasicInformationId)).ToListAsync();
 
                 foreach (var item in entity)
                 {
