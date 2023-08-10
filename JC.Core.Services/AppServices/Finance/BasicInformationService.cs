@@ -119,7 +119,7 @@ namespace JC.Core.Services.AppServices
             using (var transaction = _context.Database.BeginTransaction())
             {
                 var entity = _context.BasicInformation.FirstOrDefault(u => u.Id == dto.Id);
-                var installAccountEntity = _context.InstallAccount.FirstOrDefault(x => x.BasicInformationId == entity.Id);
+                var installAccountEntity = _context.InstallAccount.FirstOrDefault(x =>!x.IsDeleted && x.BasicInformationId == entity.Id);
 
                 //变更内容
                 var str = "";

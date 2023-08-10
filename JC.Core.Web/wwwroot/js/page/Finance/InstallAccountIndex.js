@@ -126,27 +126,18 @@ $("#removeAccount").click(function () {
             data: { ids: idsArray },
             success: function (data) {
                 if (data) {
-                    //弹窗提示信息框
-                    parent.layer.confirm("是否取消挂账", {
-                        title: ['取消挂账操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
-                        area: ['400px', '200px'],
-                        btn: ['确认', '取消']
-                    }, function (index) {
-                        parent.layer.close(index);
-                        $.ajax({
-                            type: 'POST',
-                            traditional: true,
-                            url: '/InstallAccount/RemoveAccount',	//这是后端接口的url
-                            data: { ids: idsArray },
-                            success: function (data) {
-                                if (data) {
-                                    layer.msg("取消完成");
-                                    $("#table_list").trigger("reloadGrid");
-                                }
-                            },
-                        });
-                    }
-                    );
+                    parent.layer.open({
+                        title: "取消挂账",
+                        offset: 'auto',
+                        skin: 'demo-class',
+                        type: 2,
+                        content: ['/InstallAccount/RemoveAccount?ids=' + idsArray],
+                        area: ['35%', '50%'],
+                        closeBtn: 1,
+                        end: function () {
+                            $("#table_list").trigger("reloadGrid");
+                        },
+                    });
                 } else {
                     layer.msg("存在已回款数据，无法取消挂账");
                     $("#table_list").trigger("reloadGrid");

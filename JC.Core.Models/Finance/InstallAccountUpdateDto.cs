@@ -6,6 +6,12 @@ namespace JC.Core.Models
     public class InstallAccountUpdateDto
     {
         /// <summary>
+        /// 主键id数组字符串
+        /// </summary>
+        [Display(Name = "主键id数组字符串")]
+        public String Ids { get; set; }
+
+        /// <summary>
         /// 基础资料表Id
         /// </summary>
         [Display(Name = "基础资料表Id")]
@@ -252,5 +258,11 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "是否删除")]
         public Boolean IsDeleted { get; set; }
+
+        /// <summary>
+        /// 车牌号字符串
+        /// </summary>
+        [Display(Name = "车牌号字符串")]
+        public String CarNumStr { get; set; }
     }
 }

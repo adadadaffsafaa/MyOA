@@ -442,13 +442,15 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="ids">主键id数组</param>
         /// <param name="userName">用户名称</param>
+        /// <param name="remarks">备注</param>
         /// <returns></returns>
-        public async Task<bool> RemoveAccountAsync(string[] ids , string userName)
+        public async Task<bool> RemoveAccountAsync(string ids , string userName, string remarks)
         {
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
-                var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+                var idArray = ids.Split(",");
+                var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
 
                 var basicInformationIdArray = queryInstallAccountList.Select(x => x.BasicInformationId).ToArray();
 
@@ -459,6 +461,11 @@ namespace JC.Core.Services.AppServices
                     item.Updater = userName;
                     item.UpdateTime = DateTime.Now;
                     item.IsDeleted = true;
+                    item.Remarks += "\n"+ userName +"在"+ DateTime.Now+"操作了取消挂账";
+                    if (remarks.IsNotBlank())
+                    {
+                        item.Remarks += "并备注：" + remarks;
+                    }
                 }
 
                 foreach (var item in queryBasicInformationList)
@@ -466,6 +473,11 @@ namespace JC.Core.Services.AppServices
                     item.Updater = userName;
                     item.UpdateTime = DateTime.Now;
                     item.IsOnAccount = false;
+                    item.Remarks += "\n" + userName + "在" + DateTime.Now + "操作了取消挂账";
+                    if (remarks.IsNotBlank())
+                    {
+                        item.Remarks += "并备注：" + remarks;
+                    }
                 }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
@@ -493,6 +505,24 @@ namespace JC.Core.Services.AppServices
             }
 
             return isBool;
+        }
+
+        /// <summary>
+        /// 返回车辆信息
+        /// </summary>
+        /// <param name="ids">主键id数组字符串</param>
+        /// <returns></returns>
+        public async Task<InstallAccountUpdateDto> GetCarMessageAsync(string ids)
+        {
+            InstallAccountUpdateDto installAccountUpdateDto = new();
+            var idArray = ids.Split(",");
+
+            var query = await _context.InstallAccount.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+
+            installAccountUpdateDto.CarNumStr = query.Select(x => x.CarNum).ToArray().Join(",");
+            installAccountUpdateDto.Ids = ids;
+
+            return installAccountUpdateDto;
         }
     }
 }

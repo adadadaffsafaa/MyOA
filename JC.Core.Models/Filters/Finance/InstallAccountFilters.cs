@@ -5,6 +5,11 @@ namespace JC.Core.Models.Filters
     public class InstallAccountFilters :BaseFilter
     {
         /// <summary>
+        /// 主键id数组字符串
+        /// </summary>
+        public string Ids { get; set; }
+
+        /// <summary>
         /// 客户单位
         /// </summary>
         public string CostomerUnit { get; set; }
@@ -118,5 +123,10 @@ namespace JC.Core.Models.Filters
         /// 车载号数组
         /// </summary>
         public string[] TerminalIDArray { get; set; }
+
+        /// <summary>
+        /// 备注
+        /// </summary>
+        public string Remarks { get; set; }
     }
 }

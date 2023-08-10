@@ -388,7 +388,7 @@ namespace JC.Core.Web.Finance.Controllers
             if (null != model)
             {
                 model.IsRead = true;
-                await _basicinformationService.UpdateAsync(model).ConfigureAwait(false);
+                //await _basicinformationService.UpdateAsync(model).ConfigureAwait(false);
                 model.DepartmentNameExt = model.DepartmentName;
                 model.BusinessExt = model.Business;
                 model.FirstSignerExt = model.FirstSigner;

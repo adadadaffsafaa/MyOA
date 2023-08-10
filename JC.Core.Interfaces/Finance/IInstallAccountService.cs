@@ -51,12 +51,20 @@ namespace JC.Core.Interfaces
         Task<bool> IsAbsentStopCollectionDataAsync(string[] ids);
 
         /// <summary>
+        /// 返回车辆信息
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <returns></returns>
+        Task<InstallAccountUpdateDto> GetCarMessageAsync(string ids);
+
+        /// <summary>
         /// 取消挂账
         /// </summary>
         /// <param name="ids">主键ID集合</param>
         /// <param name="userName">用户名称</param>
+        /// <param name="remarks">备注</param>
         /// <returns></returns>
-        Task<bool> RemoveAccountAsync(string[] ids, string userName);
+        Task<bool> RemoveAccountAsync(string ids, string userName, string remarks);
 
         /// <summary>
         /// 是否存在已回款数据

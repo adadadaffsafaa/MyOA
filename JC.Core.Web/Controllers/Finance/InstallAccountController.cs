@@ -249,10 +249,25 @@ namespace JC.Core.Web.Finance.Controllers
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("新装挂账控制器--取消挂账")]
-        public async Task<IActionResult> RemoveAccount(string[] ids)
+        public async Task<IActionResult> RemoveAccount(string ids)
+        {
+            var result = await _installAccountService.GetCarMessageAsync(ids).ConfigureAwait(false);
+
+            return View(result);
+        }
+
+        /// <summary>
+        /// 取消挂账
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("新装挂账控制器--取消挂账")]
+        public async Task<IActionResult> RemoveAccount(string ids, string remarks)
         {
             var userName = User.Identity.GetLoginUserName();
-            var result = await _installAccountService.RemoveAccountAsync(ids, userName).ConfigureAwait(false);
+            var result = await _installAccountService.RemoveAccountAsync(ids, userName, remarks).ConfigureAwait(false);
             
             return Json(result);
         }

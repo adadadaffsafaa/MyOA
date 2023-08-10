@@ -201,6 +201,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Finance/RemoveAccount.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Finance/RemoveAccount.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Finance/FinanceOtherTaskIndex.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
