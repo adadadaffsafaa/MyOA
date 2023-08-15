@@ -163,20 +163,25 @@ namespace JC.Core.Services.AppServices
 
 
                 var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == ent.CustomerUnit).ToListAsync();
+                var queryIdArray = queryBasicInformationList.Select(x => x.Id).ToArray();
+                var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && queryIdArray.Contains(x.BasicInformationId)).ToListAsync();
                 foreach(var item in queryBasicInformationList)
                 {
+                    item.CostomerUnit = dto.CustomerUnit;
                     item.BelongingBusiness = dto.BelongingBusiness;
                     item.BelongingBusinessId = dto.BelongingBusinessId;
                     item.FirstSigner = dto.FirstSignerExt;
                     item.FirstSignerId = dto.FirstSignerId;
+                    item.FirstSigningTime = dto.FirstSigningTime;
                 }
-                
-                if(ent.CustomerUnit != dto.CustomerUnit)
+                foreach(var item in queryInstallAccountList)
                 {
-                    foreach (var item in queryBasicInformationList)
-                    {
-                        item.CostomerUnit = dto.CustomerUnit;
-                    }
+                    item.CostomerUnit = dto.CustomerUnit;
+                    item.BelongingBusiness = dto.BelongingBusiness;
+                    item.BelongingBusinessId = dto.BelongingBusinessId;
+                    item.FirstSigner = dto.FirstSignerExt;
+                    item.FirstSignerId = dto.FirstSignerId;
+                    item.FirstSigningTime = dto.FirstSigningTime;
                 }
 
                 ent.CustomerUnit = dto.CustomerUnit;
