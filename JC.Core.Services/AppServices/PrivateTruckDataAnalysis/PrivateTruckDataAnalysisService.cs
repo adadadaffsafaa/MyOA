@@ -914,6 +914,7 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                         item.UpdateTime = dto.UpdateTime;
                         item.EndFollowTime = dto.UpdateTime;
                         item.MoveCompany = dto.MoveCompany;
+                        item.ContactMode = dto.ContactMode;
                     }
                 }
 

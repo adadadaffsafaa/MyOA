@@ -471,6 +471,7 @@ namespace JC.Core.Services.AppServices
                         item.UpdateTime = currentTime;
                         item.EndFollowTime = currentTime;
                         item.MoveCompany = dto.MoveCompany;
+                        item.ContactMode = dto.ContactMode;
                     }
                     _context.BasicInformation.UpdateRange(queryBasicInformationList);
                 }

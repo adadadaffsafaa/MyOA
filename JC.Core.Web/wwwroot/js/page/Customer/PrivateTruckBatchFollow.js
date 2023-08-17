@@ -44,6 +44,7 @@ $("#btnSave").click(function () {
     batchFollowIdArrays = batchFollowIdArrays.split(",")
     var moveCompany = $("#MoveCompany").val();
     var nextFollowTime = $("#NextFollowTime").val();
+    var contactMode = $("#ContactMode").val();
 
     var useState = $("#UseState").val();
     if (common.isEmpty(useState)) {
@@ -61,7 +62,7 @@ $("#btnSave").click(function () {
         type: 'POST',
         url: '/PrivateTruck/StorageBatchFollowData',	//这是后端接口的url
         traditional: true,
-        data: { BatchFollowIdArrays: batchFollowIdArrays, NextFollowTime: nextFollowTime, UseState: useState, FollowCondition: followCondition, MoveCompany: moveCompany},
+        data: { BatchFollowIdArrays: batchFollowIdArrays, NextFollowTime: nextFollowTime, UseState: useState, FollowCondition: followCondition, MoveCompany: moveCompany, ContactMode: contactMode},
         dataType: 'json',
         success: function (res) {
             if (res) {
