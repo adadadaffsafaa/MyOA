@@ -21,24 +21,16 @@ namespace JC.Core.Data.Configurations.OneStop
             builder.Property(e => e.DataSource);
             builder.Property(e => e.CarType);
             builder.Property(e => e.CustomerUnit);
-            builder.Property(e => e.CarNum);
-            builder.Property(e => e.TerminalID);
             builder.Property(e => e.BelongsPerson);
             builder.Property(e => e.BelongsPersonId);
             builder.Property(e => e.PurchaseDate);
             builder.Property(e => e.InSuranceExpireDate);
-            builder.Property(e => e.InSuranceTypes);
-            builder.Property(e => e.InSuranceFees);
-            builder.Property(e => e.CommissionOneState);
-            builder.Property(e => e.CommissionOne);
-            builder.Property(e => e.CommissionOneRatio);
-            builder.Property(e => e.CommissionTwoState);
-            builder.Property(e => e.CommissionTwo);
-            builder.Property(e => e.CommissionTwoRatio);
             builder.Property(e => e.ContactPerson);
             builder.Property(e => e.ContactNumber);
             builder.Property(e => e.InSuranceCompanyName);
             builder.Property(e => e.EntryType);
+            builder.Property(e => e.CommissionOneState);
+            builder.Property(e => e.CommissionTwoState);
             builder.Property(e => e.IsNeedRemind);
             builder.Property(e => e.RemindDeadline);
             builder.Property(e => e.RecordedState);
@@ -46,7 +38,6 @@ namespace JC.Core.Data.Configurations.OneStop
             builder.Property(e => e.Remarks);
             builder.Property(e => e.RealityCollectionPeople);
             builder.Property(e => e.RealityCollectionPeopleId);
-            builder.Property(e => e.BatchRecordedId);
 
             builder.ToTable("OneStopInSurance");
         }

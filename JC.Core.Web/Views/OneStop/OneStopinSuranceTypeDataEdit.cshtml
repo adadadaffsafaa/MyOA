@@ -1,0 +1,115 @@
+﻿@model JC.Core.Models.OneStop.OneStopinSurancePurchaseTypesDto
+
+@{
+    ViewBag.Title = "一站式服务保险类型编辑页面";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<style type="text/css">
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .input-group1 {
+        width: 18px;
+        height: 18px;
+    }
+
+    .input-group2 {
+        width: 18px;
+        height: 18px;
+    }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            @using (Html.BeginForm("OneStopinSuranceTypeDataEdit", "OneStop", FormMethod.Post, new { @class = "form-horizontal", id = "FromOneStopinSuranceTypeDataEdit" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InSuranceTypes)<span class="red">*</span>:</label>
+                        <div class="col-sm-4 input-group">
+                            <select id="InSuranceTypes" name="InSuranceTypes" class="form-control" placeholder=""></select>
+                            <input id="InSuranceTypesName" name="InSuranceTypesName" type="hidden" value="">
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InSuranceFees)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.InSuranceFees, new { @class = "form-control", placeholder = "保险费用" })
+                            @Html.ValidationMessageFor(m => m.InSuranceFees)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">提成1比例<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CommissionOneRatio, new { @class = "form-control", placeholder = "提成1比例" })
+                            @Html.ValidationMessageFor(m => m.CommissionOneRatio)
+                        </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionOneMoney)<span class="red">*</span></label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.CommissionOneMoney, new { @class = "form-control", placeholder = "提成1金额" })
+                            @Html.ValidationMessageFor(m => m.CommissionOneMoney)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">提成2比例<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CommissionTwoRatio, new { @class = "form-control", placeholder = "提成2比例" })
+                            @Html.ValidationMessageFor(m => m.CommissionTwoRatio)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionTwoMoney)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CommissionTwoMoney, new { @class = "form-control", placeholder = "提成2金额" })
+                            @Html.ValidationMessageFor(m => m.CommissionTwoMoney)
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: none;">
+                    <input style="width:200px;" id="InSuranceTypesStr" name=@Html.TextBoxFor(m => m.InSuranceTypes) />
+                </div>
+
+                <div style="margin-bottom:165px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnAddSave"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/OneStop/OneStopinSuranceTypeDataEdit.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/OneStop/OneStopinSuranceTypeDataEdit.min.js" asp-append-version="true"></script>
+    </environment>
+}

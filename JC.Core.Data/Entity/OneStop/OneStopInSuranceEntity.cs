@@ -30,18 +30,6 @@ namespace JC.Core.Data.Entity.OneStop
         public string CustomerUnit { get; set; }
 
         /// <summary>
-        ///  车牌号
-        /// </summary>
-        [Description("车牌号")]
-        public string CarNum { get; set; }
-
-        /// <summary>
-        ///  车载号
-        /// </summary>
-        [Description("车载号")]
-        public string TerminalID { get; set; }
-
-        /// <summary>
         /// 所属人
         /// </summary>
         [Description("所属人")]
@@ -66,54 +54,6 @@ namespace JC.Core.Data.Entity.OneStop
         public DateTime InSuranceExpireDate { get; set; }
 
         /// <summary>
-        /// 保险种类
-        /// </summary>
-        [Description("保险种类")]
-        public string InSuranceTypes { get; set; }
-
-        /// <summary>
-        /// 保险费用
-        /// </summary>
-        [Description("保险费用")]
-        public decimal InSuranceFees { get; set; }
-
-        /// <summary>
-        /// 提成1状态
-        /// </summary>
-        [Description("提成1状态")]
-        public string CommissionOneState { get; set; }
-
-        /// <summary>
-        /// 提成1
-        /// </summary>
-        [Description("提成1")]
-        public decimal CommissionOne { get; set; }
-
-        /// <summary>
-        /// 提成1比例
-        /// </summary>
-        [Description("提成1比例")]
-        public decimal CommissionOneRatio { get; set; }
-
-        /// <summary>
-        /// 提成2状态
-        /// </summary>
-        [Description("提成2状态")]
-        public string CommissionTwoState { get; set; }
-
-        /// <summary>
-        /// 提成2
-        /// </summary>
-        [Description("提成2")]
-        public decimal CommissionTwo { get; set; }
-
-        /// <summary>
-        /// 提成2比例
-        /// </summary>
-        [Description("提成2比例")]
-        public decimal CommissionTwoRatio { get; set; }
-
-        /// <summary>
         /// 联系人
         /// </summary>
         [Description("联系人")]
@@ -136,6 +76,18 @@ namespace JC.Core.Data.Entity.OneStop
         /// </summary>
         [Description("入账方式")]
         public string EntryType { get; set; }
+
+        /// <summary>
+        /// 保险一状态
+        /// </summary>
+        [Description("保险一状态")]
+        public string CommissionOneState { get; set; }
+
+        /// <summary>
+        /// 保险二状态
+        /// </summary>
+        [Description("保险二状态")]
+        public string CommissionTwoState { get; set; }
 
         /// <summary>
         /// 是否需要提醒
@@ -178,11 +130,5 @@ namespace JC.Core.Data.Entity.OneStop
         /// </summary>
         [Description("实际收款人id")]
         public string RealityCollectionPeopleId { get; set; }
-
-        /// <summary>
-        /// 批量入账id
-        /// </summary>
-        [Description("批量入账id")]
-        public string BatchRecordedId { get; set; }
     }
 }

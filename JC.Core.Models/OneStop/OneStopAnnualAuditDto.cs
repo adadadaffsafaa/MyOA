@@ -171,5 +171,11 @@ namespace JC.Core.Models.OneStop
         [Display(Name = "实际收款人Id")]
         public String RealityCollectionPeopleId { get; set; }
 
+        /// <summary>
+        /// 批量入账id
+        /// </summary>
+        [Display(Name = "批量入账id")]
+        public String BatchRecordedId { get; set; }
+
     }
 }

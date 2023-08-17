@@ -55,17 +55,11 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarNum)</label>
-                        <div class="col-sm-4 input-group">
-                            @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.TerminalID)</label>
-                        <div class="col-sm-4 input-group">
-                            @Html.TextBoxFor(m => m.TerminalID, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.CarNum, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "", rows = "2" })
                         </div>
                     </div>
                 </div>

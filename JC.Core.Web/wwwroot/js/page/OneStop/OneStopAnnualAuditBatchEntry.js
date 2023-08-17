@@ -266,12 +266,14 @@ function OneStopAnnualAuditEntry() {
         type: "POST",
         data: $('#FromOneStopAnnualAuditBatchEntry').serialize(),
         success: function (result) {
-            if (result) {
-                parent.layer.msg('添加成功！');
+           
+            if (result == "添加成功!") {
+                parent.layer.msg(result);
                 var index = parent.layer.getFrameIndex(window.name);
                 parent.layer.close(index);
-            } else {
-                parent.layer.msg('添加失败！');
+            }
+            else {
+                alert(result);
             }
         },
     });

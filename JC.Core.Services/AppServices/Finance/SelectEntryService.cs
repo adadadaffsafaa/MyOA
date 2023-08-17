@@ -47,8 +47,116 @@ namespace JC.Core.Services.AppServices
             if (filters == null)
                 return new PagedResult<SelectEntryDto>(1, 0);
 
-            var query_InstallPayment = _context.InstallPayment.Where(x => !x.IsDeleted);
+            var gpsData =await GetGPSEntryDataList(filters); //查询Gps费用数据
+            var oneStopData =await GetOneStopData(filters); //查询一站式费用数据
 
+            //将数据整合到一起(Gps费用+一站式费用)
+            var query = gpsData.Concat(oneStopData);
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                query = query.OrderByDescending(x => x.EntryDate);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    query = query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                }
+                else
+                {
+                    query = query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                }
+            }
+
+            var querySkipList = query.Select(x => new SelectEntryDto
+            {
+                BasicInformationId = x.BasicInformationId,
+                InstallId = x.InstallId,
+                BatchId = x.BatchId,
+                CostomerUnit = x.CostomerUnit,
+                MotorCade = x.MotorCade,
+                CarNum = x.CarNum,
+                SelfMadeNumber = x.SelfMadeNumber,
+                TerminalID = x.TerminalID,
+                EquipmentName = x.EquipmentName,
+                DepartmentId = x.DepartmentId,
+                DepartmentName = x.DepartmentName,
+                BusinessId = x.BusinessId,
+                Business = x.Business,
+                EntryDate = x.EntryDate,
+                EntryBusinessId = x.EntryBusinessId,
+                EntryBusiness = x.EntryBusiness,
+                FirstSignerId = x.FirstSignerId,
+                FirstSigner = x.FirstSigner,
+                FirstSigningTime = x.FirstSigningTime,
+                InstallDate = x.InstallDate,
+                InstallFee = x.InstallFee,
+                ReceivableAmount = x.ReceivableAmount,
+                Remarks = x.Remarks,
+                MarketFee = x.MarketFee,
+                Id = x.Id,
+                CreateDateTime = x.CreateDateTime,
+                Creator = x.Creator,
+                Updater = x.Updater,
+                UpdateTime = x.UpdateTime,
+                IsDeleted = x.IsDeleted,
+                CostType = x.CostType,
+                NextTimePayDate = x.NextTimePayDate,
+                EntryAmount = x.EntryAmount,
+                EntryType = x.EntryType,
+                CheckStatus = x.CheckStatus,
+                ReceivablesTime = x.ReceivablesTime,
+                CollectionDate = x.CollectionDate,
+                CommissionAmount = x.CommissionAmount,
+                DeductionAmount = x.DeductionAmount,
+                DepartmentFee = x.DepartmentFee,
+                CommissionPoint = x.CommissionPoint,
+                SurplusCommissionAmount = x.SurplusCommissionAmount,
+                PreferentialAmount=x.PreferentialAmount,
+                PreferentialMonths=x.PreferentialMonths,
+            }).Skip(skip).Take(filters.rows).ToList();
+
+            var queryIdArray = querySkipList.Where(x=>x.CostType == "安装费" || x.CostType == "服务费").Select(x => x.Id).ToArray();
+            var commissionList = await _context.Commission.Where(x => !x.IsDeleted && queryIdArray.Contains(x.ForeignKeysId)).ToListAsync();
+
+            //先按创建时间降序排序，然后根据外键分组，相同的组，只取第一条数据，这样就起到了，按外键去重的效果
+            var commission = commissionList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.ForeignKeysId).Select(g => g.First()).ToList();
+            foreach(var item in querySkipList)
+            {
+                if (item.CostType == "安装费" || item.CostType == "服务费") {
+                    var queryCommission = commission.FirstOrDefault(x => x.ForeignKeysId == item.Id);
+                    if (queryCommission != null)
+                    {
+                        item.ReceivablesTime = queryCommission.ReceivablesTime;
+                        item.CollectionDate = queryCommission.CollectionDate;
+                        item.CommissionAmount = queryCommission.CommissionAmount;
+                        item.DeductionAmount = queryCommission.DeductionAmount;
+                        item.DepartmentFee = queryCommission.DepartmentFee;
+                        item.CommissionPoint = queryCommission.CommissionPoint;
+                        item.SurplusCommissionAmount = queryCommission.SurplusCommissionAmount;
+                    }
+                }
+            }
+
+            return new PagedResult<SelectEntryDto>
+            {
+                rows = querySkipList.ToList(),
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
+        /// 返回Gps入账数据集合
+        /// </summary>
+        /// <returns></returns>
+        public async Task<List<SelectEntryDto>> GetGPSEntryDataList(SelectEntryFilters filters)
+        {
+            var query_InstallPayment = _context.InstallPayment.Where(x => !x.IsDeleted);
             var query_ServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted);
 
             if (filters.CarNum.IsNotBlank())
@@ -107,237 +215,36 @@ namespace JC.Core.Services.AppServices
                 query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.EntryDate.Value <= filters.EndEntryDate);
             }
 
-            var query_InstallPaymentList = await query_InstallPayment.ToListAsync();
-            var query_ServiceFeeRecordsList = await query_ServiceFeeRecords.ToListAsync();
+            //获取安装费回款，服务费回款转化后的数据方便将集合数据进行合并
+            var queryInstallPaymentData = await GetInstallPaymentList(query_InstallPayment);
+            var queryServiceFeeRecordsData = await GetServiceFeeRecordsList(query_ServiceFeeRecords);
 
-            var commissionList = await _context.Commission.Where(x => !x.IsDeleted).ToListAsync();
+            //将数据整合到一起(服务费+安装费)
+            var query = queryInstallPaymentData.Concat(queryServiceFeeRecordsData);
 
-            //先按创建时间降序排序，然后根据外键分组，相同的组，只取第一条数据，这样就起到了，按外键去重的效果
-            var commission = commissionList.OrderByDescending(x => x.CreateDateTime).GroupBy(x=>x.ForeignKeysId).Select(g => g.First());
-
-            var query_A = from i in query_InstallPaymentList
-                          join c in commission on i.Id equals c.ForeignKeysId into gj
-                          from x in gj.DefaultIfEmpty()
-                          select new SelectEntryDto()
-                          {
-                              BasicInformationId = i.BasicInformationId,
-                              InstallId = i.InstallId,
-                              BatchId = i.BatchId,
-                              CostomerUnit = i.CostomerUnit,
-                              MotorCade = i.MotorCade,
-                              CarNum = i.CarNum,
-                              SelfMadeNumber = i.SelfMadeNumber,
-                              TerminalID = i.TerminalID,
-                              EquipmentName = i.EquipmentName,
-                              DepartmentId = i.DepartmentId,
-                              DepartmentName = i.DepartmentName,
-                              BusinessId = i.BusinessId,
-                              Business = i.Business,
-                              EntryBusinessId = i.EntryBusinessId,
-                              EntryBusiness = i.EntryBusiness,
-                              FirstSignerId = i.FirstSignerId,
-                              FirstSigner = i.FirstSigner,
-                              FirstSigningTime = i.FirstSigningTime,
-                              InstallDate = i.InstallDate,
-                              InstallFee = i.InstallFee,
-                              Remarks = i.Remarks,
-                              EntryDate = i.EntryDate,
-                              MarketFee = i.MarketFee,
-                              Id = i.Id,
-                              CreateDateTime = i.CreateDateTime,
-                              Creator = i.Creator,
-                              Updater = i.Updater,
-                              UpdateTime = i.UpdateTime,
-                              IsDeleted = i.IsDeleted,
-                              NextTimePayDate = i.NextTimePayDate,
-                              EntryAmount = i.EntryAmount,
-                              EntryType = i.EntryType,
-                              CostType = i.CostType,
-                              CheckStatus = i.CheckStatus,
-                              ReceivablesTime = x?.ReceivablesTime,
-                              CollectionDate = x?.CollectionDate,
-                              CommissionAmount = x?.CommissionAmount,
-                              DeductionAmount = x?.DeductionAmount,
-                              DepartmentFee = x?.DepartmentFee,
-                              CommissionPoint = x?.CommissionPoint,
-                              SurplusCommissionAmount = x?.SurplusCommissionAmount,
-                              PreferentialAmount = i.PreferentialAmount,
-                              PreferentialMonths = i.PreferentialMonths,
-                          };
-
-            var query_B = from s in query_ServiceFeeRecordsList
-                          join c in commission on s.Id equals c.ForeignKeysId into gj
-                          from x in gj.DefaultIfEmpty()
-                          select new SelectEntryDto()
-                          {
-                              BasicInformationId = s.BasicInformationId,
-                              InstallId = s.InstallId,
-                              BatchId = s.BatchId,
-                              CostomerUnit = s.CostomerUnit,
-                              MotorCade = s.MotorCade,
-                              CarNum = s.CarNum,
-                              SelfMadeNumber = s.SelfMadeNumber,
-                              TerminalID = s.TerminalID,
-                              EquipmentName = s.EquipmentName,
-                              DepartmentId = s.DepartmentId,
-                              DepartmentName = s.DepartmentName,
-                              BusinessId = s.BusinessId,
-                              Business = s.Business,
-                              EntryDate = s.EntryDate,
-                              EntryBusinessId = s.EntryBusinessId,
-                              EntryBusiness = s.EntryBusiness,
-                              FirstSignerId = s.FirstSignerId,
-                              FirstSigner = s.FirstSigner,
-                              FirstSigningTime = s.FirstSigningTime,
-                              InstallDate = s.InstallDate,
-                              Remarks = s.Remarks,
-                              MarketFee = s.MarketFee,
-                              Id = s.Id,
-                              CreateDateTime = s.CreateDateTime,
-                              Creator = s.Creator,
-                              Updater = s.Updater,
-                              UpdateTime = s.UpdateTime,
-                              IsDeleted = s.IsDeleted,
-                              NextTimePayDate = s.NextTimePayDate,
-                              EntryAmount = s.EntryAmount,
-                              EntryType = s.EntryType,
-                              CostType = s.CostType,
-                              CheckStatus = s.CheckStatus,
-                              ReceivablesTime = x?.ReceivablesTime,
-                              CollectionDate = x?.CollectionDate,
-                              CommissionAmount = x?.CommissionAmount,
-                              DeductionAmount = x?.DeductionAmount,
-                              DepartmentFee = x?.DepartmentFee,
-                              CommissionPoint = x?.CommissionPoint,
-                              SurplusCommissionAmount = x?.SurplusCommissionAmount,
-                              PreferentialAmount = s.PreferentialAmount,
-                              PreferentialMonths = s.PreferentialMonths,
-                          };
-            
-            var oneStopDate =await GetOneStopDate(filters);
-
-            //将数据整合到一起(服务费+安装费+一站式费用)
-            var query = query_A.Concat(query_B);
-            query = query.Concat(oneStopDate);
-
-            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
-            IEnumerable<SelectEntryDto> queryList = null;
-
-            if (String.IsNullOrEmpty(filters.sidx))
-            {
-                queryList = query.OrderByDescending(x => x.EntryDate);
-            }
-            else
-            {
-                if (filters.sord.Equals("asc"))
-                {
-                    queryList = query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
-                }
-                else
-                {
-                    queryList = query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
-                }
-            }
-
-            var querySkipList = queryList.Select(x => new SelectEntryDto
-            {
-                BasicInformationId = x.BasicInformationId,
-                InstallId = x.InstallId,
-                BatchId = x.BatchId,
-                CostomerUnit = x.CostomerUnit,
-                MotorCade = x.MotorCade,
-                CarNum = x.CarNum,
-                SelfMadeNumber = x.SelfMadeNumber,
-                TerminalID = x.TerminalID,
-                EquipmentName = x.EquipmentName,
-                DepartmentId = x.DepartmentId,
-                DepartmentName = x.DepartmentName,
-                BusinessId = x.BusinessId,
-                Business = x.Business,
-                EntryDate = x.EntryDate,
-                EntryBusinessId = x.EntryBusinessId,
-                EntryBusiness = x.EntryBusiness,
-                FirstSignerId = x.FirstSignerId,
-                FirstSigner = x.FirstSigner,
-                FirstSigningTime = x.FirstSigningTime,
-                InstallDate = x.InstallDate,
-                InstallFee = x.InstallFee,
-                ReceivableAmount = x.ReceivableAmount,
-                Remarks = x.Remarks,
-                MarketFee = x.MarketFee,
-                Id = x.Id,
-                CreateDateTime = x.CreateDateTime,
-                Creator = x.Creator,
-                Updater = x.Updater,
-                UpdateTime = x.UpdateTime,
-                IsDeleted = x.IsDeleted,
-                CostType = x.CostType,
-                NextTimePayDate = x.NextTimePayDate,
-                EntryAmount = x.EntryAmount,
-                EntryType = x.EntryType,
-                CheckStatus = x.CheckStatus,
-                ReceivablesTime = x.ReceivablesTime,
-                CollectionDate = x.CollectionDate,
-                CommissionAmount = x.CommissionAmount,
-                DeductionAmount = x.DeductionAmount,
-                DepartmentFee = x.DepartmentFee,
-                CommissionPoint = x.CommissionPoint,
-                SurplusCommissionAmount = x.SurplusCommissionAmount,
-                PreferentialAmount=x.PreferentialAmount,
-                PreferentialMonths=x.PreferentialMonths,
-
-            }).Skip(skip).Take(filters.rows).ToList();
-
-            return new PagedResult<SelectEntryDto>
-            {
-                rows = querySkipList.ToList(),
-                records = queryList.Count(),
-                page = filters.page,
-                pagesize = filters.rows
-            };
+            return query.ToList();
         }
 
         /// <summary>
         /// 返回一站式入账的数据
         /// </summary>
         /// <returns></returns>
-        public async Task<List<SelectEntryDto>> GetOneStopDate(SelectEntryFilters filters)
+        public async Task<List<SelectEntryDto>> GetOneStopData(SelectEntryFilters filters)
         {
+            if (filters.DepartmentId.IsNotBlank() || filters.BusinessId.IsNotBlank())
+            {
+                List<SelectEntryDto> selectEntryDtoList = new();
+                return selectEntryDtoList;
+            }
+
             //一站式入账
             var query_OneStopAnnualAudit = _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.RecordedState == "已审核");
             var query_OneStopAnnualDetection = _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && x.RecordedState == "已审核");
             var query_OneStopBusinessLicense = _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && x.RecordedState == "已审核");
-            var query_OneStopInSurance = _context.OneStopInSurance.Where(x => !x.IsDeleted && x.RecordedState == "已审核");
             var query_OneStopQualification = _context.OneStopQualification.Where(x => !x.IsDeleted && x.RecordedState == "已审核");
             var query_OneStopTransfer = _context.OneStopTransfer.Where(x => !x.IsDeleted && x.RecordedState == "已审核");
+            var query_OneStopInSurance = _context.OneStopInSurance.Where(x => !x.IsDeleted && x.RecordedState == "已审核");
 
-            if (filters.CarNum.IsNotBlank())
-            {
-                query_OneStopAnnualAudit = query_OneStopAnnualAudit.Where(x => x.CarNum.Contains(filters.CarNum));
-                query_OneStopAnnualDetection = query_OneStopAnnualDetection.Where(x => x.CarNum.Contains(filters.CarNum));
-                query_OneStopBusinessLicense = query_OneStopBusinessLicense.Where(x => x.CarNum.Contains(filters.CarNum));
-                query_OneStopInSurance = query_OneStopInSurance.Where(x => x.CarNum.Contains(filters.CarNum));
-                query_OneStopQualification = query_OneStopQualification.Where(x => x.Id == "0");
-                query_OneStopTransfer = query_OneStopTransfer.Where(x => x.CarNum.Contains(filters.CarNum));
-            }
-            if (filters.TerminalID.IsNotBlank())
-            {
-                query_OneStopAnnualAudit = query_OneStopAnnualAudit.Where(x => x.TerminalID.Contains(filters.TerminalID));
-                query_OneStopAnnualDetection = query_OneStopAnnualDetection.Where(x => x.TerminalID.Contains(filters.TerminalID));
-                query_OneStopBusinessLicense = query_OneStopBusinessLicense.Where(x => x.TerminalID.Contains(filters.TerminalID));
-                query_OneStopInSurance = query_OneStopInSurance.Where(x => x.TerminalID.Contains(filters.TerminalID));
-                query_OneStopQualification = query_OneStopQualification.Where(x => x.Id == "0");
-                query_OneStopTransfer = query_OneStopTransfer.Where(x => x.TerminalID.Contains(filters.TerminalID));
-            }
-            if (filters.DepartmentId.IsNotBlank() || filters.BusinessId.IsNotBlank())
-            {
-                query_OneStopAnnualAudit = query_OneStopAnnualAudit.Where(x => x.Id == "0");
-                query_OneStopAnnualDetection = query_OneStopAnnualDetection.Where(x => x.Id == "0");
-                query_OneStopBusinessLicense = query_OneStopBusinessLicense.Where(x => x.Id == "0");
-                query_OneStopInSurance = query_OneStopInSurance.Where(x => x.Id == "0");
-                query_OneStopQualification = query_OneStopQualification.Where(x => x.Id == "0");
-                query_OneStopTransfer = query_OneStopTransfer.Where(x => x.Id == "0");
-            }
             if (filters.EntryBusinessId.IsNotBlank())
             {
                 query_OneStopAnnualAudit = query_OneStopAnnualAudit.Where(x => x.BelongsPersonId == filters.EntryBusinessId);
@@ -366,52 +273,193 @@ namespace JC.Core.Services.AppServices
                 query_OneStopTransfer = query_OneStopTransfer.Where(x => x.PurchaseDate <= filters.EndEntryDate);
             }
 
-            var query_OneStopAnnualAuditList = await query_OneStopAnnualAudit.ToListAsync();
-            var query_OneStopAnnualDetectionList = await query_OneStopAnnualDetection.ToListAsync();
-            var query_OneStopBusinessLicenseList = await query_OneStopBusinessLicense.ToListAsync();
-            var query_OneStopInSuranceList = await query_OneStopInSurance.ToListAsync();
-            var query_OneStopQualificationList = await query_OneStopQualification.ToListAsync();
-            var query_OneStopTransferList = await query_OneStopTransfer.ToListAsync();
+            var queryOneStopInSuranceList = await GetOneStopInSurance(query_OneStopInSurance);
 
-            var convertOneStopDate = GetConvertOneStopDate(query_OneStopAnnualAuditList, query_OneStopAnnualDetectionList, query_OneStopBusinessLicenseList, query_OneStopInSuranceList, query_OneStopQualificationList, query_OneStopTransferList);
+            if (filters.CarNum.IsNotBlank())
+            {
+                query_OneStopAnnualAudit = query_OneStopAnnualAudit.Where(x => x.CarNum.Contains(filters.CarNum));
+                query_OneStopAnnualDetection = query_OneStopAnnualDetection.Where(x => x.CarNum.Contains(filters.CarNum));
+                query_OneStopBusinessLicense = query_OneStopBusinessLicense.Where(x => x.CarNum.Contains(filters.CarNum));
+                queryOneStopInSuranceList = queryOneStopInSuranceList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+                query_OneStopQualification = query_OneStopQualification.Where(x => x.Id == "0");
+                query_OneStopTransfer = query_OneStopTransfer.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query_OneStopAnnualAudit = query_OneStopAnnualAudit.Where(x => x.TerminalID.Contains(filters.TerminalID));
+                query_OneStopAnnualDetection = query_OneStopAnnualDetection.Where(x => x.TerminalID.Contains(filters.TerminalID));
+                query_OneStopBusinessLicense = query_OneStopBusinessLicense.Where(x => x.TerminalID.Contains(filters.TerminalID));
+                queryOneStopInSuranceList = queryOneStopInSuranceList.Where(x => x.TerminalID.Contains(filters.TerminalID)).ToList();
+                query_OneStopQualification = query_OneStopQualification.Where(x => x.Id == "0");
+                query_OneStopTransfer = query_OneStopTransfer.Where(x => x.TerminalID.Contains(filters.TerminalID));
+            }
+
+            var queryOneStopAnnualAuditList = await GetOneStopAnnualAudit(query_OneStopAnnualAudit);
+            var queryOneStopAnnualDetectionList = await GetOneStopAnnualDetection(query_OneStopAnnualDetection);
+            var queryOneStopBusinessLicenseList = await GetOneStopBusinessLicense(query_OneStopBusinessLicense);
+            var queryOneStopQualificationList = await GetOneStopQualification(query_OneStopQualification);
+            var queryOneStopTransferList = await GetOneStopTransfer(query_OneStopTransfer);
+
+
+            //将俩变数据整合到一起
+            var query = queryOneStopAnnualAuditList.Concat(queryOneStopAnnualDetectionList);
+            query = query.Concat(queryOneStopBusinessLicenseList);
+            query = query.Concat(queryOneStopInSuranceList);
+            query = query.Concat(queryOneStopQualificationList);
+            query = query.Concat(queryOneStopTransferList);
 
             if (filters.CostomerUnit.IsNotBlank())
             {
-                convertOneStopDate = convertOneStopDate.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit)).ToList();
+                query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
             }
 
-            return convertOneStopDate;
+            return query.ToList();
+        }
+
+        
+        /// <summary>
+        /// 将安装费回款的数据转化为新装回款表Dto
+        /// </summary>
+        /// <param name="query_InstallPayment">安装费回款数据</param>
+        /// <returns></returns>
+        private static async Task<List<SelectEntryDto>> GetInstallPaymentList(IQueryable<InstallPaymentEntity> query_InstallPayment)
+        {
+            var queryInstallPaymentList = await (from s in query_InstallPayment
+                                                    select new SelectEntryDto()
+                                                    {
+                                                        BasicInformationId = s.BasicInformationId,
+                                                        InstallId = s.InstallId,
+                                                        BatchId = s.BatchId,
+                                                        CostomerUnit = s.CostomerUnit,
+                                                        MotorCade = s.MotorCade,
+                                                        CarNum = s.CarNum,
+                                                        SelfMadeNumber = s.SelfMadeNumber,
+                                                        TerminalID = s.TerminalID,
+                                                        EquipmentName = s.EquipmentName,
+                                                        DepartmentId = s.DepartmentId,
+                                                        DepartmentName = s.DepartmentName,
+                                                        BusinessId = s.BusinessId,
+                                                        Business = s.Business,
+                                                        EntryDate = s.EntryDate,
+                                                        EntryBusinessId = s.EntryBusinessId,
+                                                        EntryBusiness = s.EntryBusiness,
+                                                        FirstSignerId = s.FirstSignerId,
+                                                        FirstSigner = s.FirstSigner,
+                                                        FirstSigningTime = s.FirstSigningTime,
+                                                        InstallDate = s.InstallDate,
+                                                        Remarks = s.Remarks,
+                                                        MarketFee = s.MarketFee,
+                                                        Id = s.Id,
+                                                        CreateDateTime = s.CreateDateTime,
+                                                        Creator = s.Creator,
+                                                        Updater = s.Updater,
+                                                        UpdateTime = s.UpdateTime,
+                                                        IsDeleted = s.IsDeleted,
+                                                        NextTimePayDate = s.NextTimePayDate,
+                                                        EntryAmount = s.EntryAmount,
+                                                        EntryType = s.EntryType,
+                                                        CostType = s.CostType,
+                                                        CheckStatus = s.CheckStatus,
+                                                        PreferentialMonths = s.PreferentialMonths,
+                                                    }).ToListAsync();
+
+            return queryInstallPaymentList;
         }
 
         /// <summary>
-        /// 转化一站式数据
+        /// 将服务费回款的数据转化为新装回款表Dto
         /// </summary>
-        /// <param name="oneStopAnnualAuditList">一站式年审数据集合</param>
-        /// <param name="oneStopAnnualDetectionList">一站式年检数据集合</param>
-        /// <param name="oneStopBusinessLicenseList">一站式工商营业执照数据集合</param>
-        /// <param name="oneStopInSuranceList">一站式保险数据集合</param>
-        /// <param name="pneStopQualificationList">一站式从业资格证数据集合</param>
-        /// <param name="oneStopTransferList">一站式过户数据集合</param>
+        /// <param name="query_ServiceFeeRecords">服务费回款数据</param>
         /// <returns></returns>
-        public List<SelectEntryDto> GetConvertOneStopDate(List<OneStopAnnualAuditEntity> oneStopAnnualAuditList, List<OneStopAnnualDetectionEntity> oneStopAnnualDetectionList, List<OneStopBusinessLicenseEntity> oneStopBusinessLicenseList, List<OneStopInSuranceEntity> oneStopInSuranceList, List<OneStopQualificationEntity> oneStopQualificationList, List<OneStopTransferEntity> oneStopTransferList)
+        private static async Task<List<SelectEntryDto>> GetServiceFeeRecordsList(IQueryable<ServiceFeeRecordsEntity> query_ServiceFeeRecords)
         {
-            var queryOneStopAnnualAuditList = (from i in oneStopAnnualAuditList
+            var queryServiceFeeRecordsList = await (from s in query_ServiceFeeRecords
+                                 select new SelectEntryDto()
+                                 {
+                                     BasicInformationId = s.BasicInformationId,
+                                     InstallId = s.InstallId,
+                                     BatchId = s.BatchId,
+                                     CostomerUnit = s.CostomerUnit,
+                                     MotorCade = s.MotorCade,
+                                     CarNum = s.CarNum,
+                                     SelfMadeNumber = s.SelfMadeNumber,
+                                     TerminalID = s.TerminalID,
+                                     EquipmentName = s.EquipmentName,
+                                     DepartmentId = s.DepartmentId,
+                                     DepartmentName = s.DepartmentName,
+                                     BusinessId = s.BusinessId,
+                                     Business = s.Business,
+                                     EntryDate = s.EntryDate,
+                                     EntryBusinessId = s.EntryBusinessId,
+                                     EntryBusiness = s.EntryBusiness,
+                                     FirstSignerId = s.FirstSignerId,
+                                     FirstSigner = s.FirstSigner,
+                                     FirstSigningTime = s.FirstSigningTime,
+                                     InstallDate = s.InstallDate,
+                                     Remarks = s.Remarks,
+                                     MarketFee = s.MarketFee,
+                                     Id = s.Id,
+                                     CreateDateTime = s.CreateDateTime,
+                                     Creator = s.Creator,
+                                     Updater = s.Updater,
+                                     UpdateTime = s.UpdateTime,
+                                     IsDeleted = s.IsDeleted,
+                                     NextTimePayDate = s.NextTimePayDate,
+                                     EntryAmount = s.EntryAmount,
+                                     EntryType = s.EntryType,
+                                     CostType = s.CostType,
+                                     CheckStatus = s.CheckStatus,
+                                     PreferentialMonths = s.PreferentialMonths,
+                                 }).ToListAsync();
+
+            return queryServiceFeeRecordsList;
+        }
+
+        /// <summary>
+        /// 将一站式年审的数据转化为新装回款表Dto
+        /// </summary>
+        /// <param name="oneStopAnnualAudit">年审数据</param>
+        /// <returns></returns>
+        private static async Task<List<SelectEntryDto>> GetOneStopAnnualAudit(IQueryable<OneStopAnnualAuditEntity> oneStopAnnualAudit)
+        {
+            var oneStopAnnualAuditList = await oneStopAnnualAudit.ToListAsync();
+            var oneStopAnnualAuditGroupByList = oneStopAnnualAuditList.GroupBy(x => x.BatchRecordedId).Select(x => x.FirstOrDefault()).ToList();
+
+            var queryOneStopAnnualAuditList = (from i in oneStopAnnualAuditGroupByList
                                                select new SelectEntryDto()
                                                {
                                                    CostomerUnit = "一站式年审",
-                                                   CarNum = i.CarNum,
-                                                   TerminalID = i.TerminalID,
                                                    EntryBusinessId = i.BelongsPersonId,
                                                    EntryBusiness = i.BelongsPerson,
                                                    Remarks = i.Remarks,
                                                    EntryDate = i.PurchaseDate,
                                                    Id = i.Id,
-                                                   EntryAmount = i.AnnualAuditFees,
                                                    EntryType = i.EntryType,
                                                    CostType = "年审",
                                                    CheckStatus = "已审核",
+                                                   BatchId = i.BatchRecordedId,
+                                                   TerminalID =""
+                                                   
                                                }).ToList();
-            var queryOneStopAnnualDetectionList = (from i in oneStopAnnualDetectionList
+
+            foreach(var item in queryOneStopAnnualAuditList)
+            {
+                var queryList = oneStopAnnualAuditList.Where(x => x.BatchRecordedId == item.BatchId).ToList();
+                item.CarNum = queryList.Select(x => x.CarNum)?.Join(",");
+                item.EntryAmount = queryList.Sum(x => x.AnnualAuditFees);
+            }
+
+            return queryOneStopAnnualAuditList;
+        }
+
+        /// <summary>
+        /// 将一站式年检的数据转化为新装回款表Dto
+        /// </summary>
+        /// <param name="oneStopAnnualDetection">年检数据</param>
+        /// <returns></returns>
+        private static async Task<List<SelectEntryDto>> GetOneStopAnnualDetection(IQueryable<OneStopAnnualDetectionEntity> oneStopAnnualDetection)
+        {
+            var queryOneStopAnnualDetectionList =await (from i in oneStopAnnualDetection
                                                    select new SelectEntryDto()
                                                    {
                                                        CostomerUnit = "一站式年检",
@@ -426,8 +474,19 @@ namespace JC.Core.Services.AppServices
                                                        EntryType = i.EntryType,
                                                        CostType = "年检",
                                                        CheckStatus = "已审核",
-                                                   }).ToList();
-            var queryOneStopBusinessLicenseList = (from i in oneStopBusinessLicenseList
+                                                   }).ToListAsync();
+
+            return queryOneStopAnnualDetectionList;
+        }
+
+        /// <summary>
+        /// 将一站式一站式工商营业执照的数据转化为新装回款表Dto
+        /// </summary>
+        /// <param name="oneStopBusinessLicense">工商营业执照数据</param>
+        /// <returns></returns>
+        private static async Task<List<SelectEntryDto>> GetOneStopBusinessLicense(IQueryable<OneStopBusinessLicenseEntity> oneStopBusinessLicense)
+        {
+            var queryOneStopBusinessLicenseList =await (from i in oneStopBusinessLicense
                                                    select new SelectEntryDto()
                                                    {
                                                        CostomerUnit = "一站式工商营业执照",
@@ -442,24 +501,20 @@ namespace JC.Core.Services.AppServices
                                                        EntryType = i.EntryType,
                                                        CostType = "工商营业执照",
                                                        CheckStatus = "已审核",
-                                                   }).ToList();
-            var queryOneStopInSuranceList = (from i in oneStopInSuranceList
-                                             select new SelectEntryDto()
-                                             {
-                                                 CostomerUnit = "一站式保险",
-                                                 CarNum = i.CarNum,
-                                                 TerminalID = i.TerminalID,
-                                                 EntryBusinessId = i.BelongsPersonId,
-                                                 EntryBusiness = i.BelongsPerson,
-                                                 Remarks = i.Remarks,
-                                                 EntryDate = i.PurchaseDate,
-                                                 Id = i.Id,
-                                                 EntryAmount = i.CommissionOne - i.CommissionTwo,
-                                                 EntryType = i.EntryType,
-                                                 CostType = "保险",
-                                                 CheckStatus = "已审核",
-                                             }).ToList();
-            var queryOneStopQualificationList = (from i in oneStopQualificationList
+                                                   }).ToListAsync();
+
+            return queryOneStopBusinessLicenseList;
+        }
+
+        /// <summary>
+        /// 将一站式从业资格证的数据转化为新装回款表Dto
+        /// </summary>
+        /// <param name="oneStopQualification">从业资格证数据</param>
+        /// <returns></returns>
+        private static async Task<List<SelectEntryDto>> GetOneStopQualification(IQueryable<OneStopQualificationEntity> oneStopQualification)
+        {
+
+            var queryOneStopQualificationList =await (from i in oneStopQualification
                                                  select new SelectEntryDto()
                                                  {
                                                      CostomerUnit = "一站式从业资格证",
@@ -473,8 +528,19 @@ namespace JC.Core.Services.AppServices
                                                      EntryType = i.EntryType,
                                                      CostType = "从业资格证",
                                                      CheckStatus = "已审核",
-                                                 }).ToList();
-            var queryOneStopTransferList = (from i in oneStopTransferList
+                                                 }).ToListAsync();
+
+            return queryOneStopQualificationList;
+        }
+
+        /// <summary>
+        /// 将一站式过户的数据转化为新装回款表Dto
+        /// </summary>
+        /// <param name="oneStopTransfer">过户数据</param>
+        /// <returns></returns>
+        private static async Task<List<SelectEntryDto>> GetOneStopTransfer(IQueryable<OneStopTransferEntity> oneStopTransfer)
+        {
+            var queryOneStopTransferList =await (from i in oneStopTransfer
                                             select new SelectEntryDto()
                                             {
                                                 CostomerUnit = "一站式过户",
@@ -489,15 +555,48 @@ namespace JC.Core.Services.AppServices
                                                 EntryType = i.EntryType,
                                                 CostType = "过户",
                                                 CheckStatus = "已审核",
-                                            }).ToList();
-            //将俩变数据整合到一起
-            var query = queryOneStopAnnualAuditList.Concat(queryOneStopAnnualDetectionList);
-            query = query.Concat(queryOneStopBusinessLicenseList);
-            query = query.Concat(queryOneStopInSuranceList);
-            query = query.Concat(queryOneStopQualificationList);
-            query = query.Concat(queryOneStopTransferList);
+                                            }).ToListAsync();
 
-            return query.ToList();
+            return queryOneStopTransferList;
+        }
+
+        /// <summary>
+        /// 将一站式保险的数据转化为新装回款表Dto
+        /// </summary>
+        /// <param name="oneStopInSuranceList">保险数据</param>
+        /// <param name="oneStopinSurancePurchaseTypes">保险类型数据</param>
+        /// <returns></returns>
+        private async Task<List<SelectEntryDto>> GetOneStopInSurance(IQueryable<OneStopInSuranceEntity> oneStopInSuranceList)
+        {
+
+            var queryOneStopInSuranceList = await (from i in oneStopInSuranceList
+                                                  select new SelectEntryDto()
+                                                  {
+                                                      CostomerUnit = "一站式保险",
+                                                      EntryBusinessId = i.BelongsPersonId,
+                                                      EntryBusiness = i.BelongsPerson,
+                                                      Remarks = i.Remarks,
+                                                      EntryDate = i.PurchaseDate,
+                                                      Id = i.Id,
+                                                      EntryType = i.EntryType,
+                                                      CostType = "保险",
+                                                      CheckStatus = "已审核",
+                                                      TerminalID = ""
+                                                  }).ToListAsync();
+
+            var qeuryIdArray = oneStopInSuranceList.Select(x => x.Id).ToArray();
+            var queryOneStopinSurancePurchaseTypesList = await _context.OneStopinSurancePurchaseTypes.Where(x => !x.IsDeleted && qeuryIdArray.Contains(x.OneStopinSuranceId)).ToListAsync();
+
+            foreach (var item in queryOneStopInSuranceList)
+            {
+                var typeList = queryOneStopinSurancePurchaseTypesList.Where(x => x.OneStopinSuranceId == item.Id).ToList();
+                var typeGroupByList = typeList.GroupBy(x => x.CarNum).Select(x => x.FirstOrDefault()).ToList();
+
+                item.CarNum = typeGroupByList.Select(x => x.CarNum)?.Join(",");
+                item.EntryAmount = typeList.Sum(x=>x.CommissionOneMoney);
+            }
+
+            return queryOneStopInSuranceList;
         }
 
         /// <summary>
@@ -590,176 +689,44 @@ namespace JC.Core.Services.AppServices
             bool flag = false;
             try
             {
-                var query_InstallPayment = _context.InstallPayment.Where(x => !x.IsDeleted);
+                var gpsData = await GetGPSEntryDataList(filters);
+                var oneStopData = await GetOneStopData(filters);
 
-                var query_ServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted);
+                //将数据整合到一起(Gps费用+一站式费用)
+                var query = gpsData.Concat(oneStopData);
 
-                if (filters.CarNum.IsNotBlank())
-                {
-                    query_InstallPayment = query_InstallPayment.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum));
-                    query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum));
-                }
-                if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
-                {
-                    query_InstallPayment = query_InstallPayment.Where(x => x.CarNum != null && filters.CarNumArray.Contains(x.CarNum));
-                    query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.CarNum != null && filters.CarNumArray.Contains(x.CarNum));
-                }
-                if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
-                {
-                    query_InstallPayment = query_InstallPayment.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
-                    query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
-                }
-                if (filters.DepartmentId.IsNotBlank())
-                {
-                    query_InstallPayment = query_InstallPayment.Where(x => x.DepartmentId.Contains(filters.DepartmentId));
-                    query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.DepartmentId.Contains(filters.DepartmentId));
-                }
-                if (filters.BusinessId.IsNotBlank())
-                {
-                    query_InstallPayment = query_InstallPayment.Where(x => x.BusinessId.Contains(filters.BusinessId));
-                    query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.BusinessId.Contains(filters.BusinessId));
-                }
-                if (filters.EntryBusinessId.IsNotBlank())
-                {
-                    query_InstallPayment = query_InstallPayment.Where(x => x.EntryBusinessId.Contains(filters.EntryBusinessId));
-                    query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.EntryBusinessId.Contains(filters.EntryBusinessId));
-                }
-                if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
-                {
-                    query_InstallPayment = query_InstallPayment.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
-                    query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
-                }
-                if (filters.CostomerUnit.IsNotBlank())
-                {
-                    query_InstallPayment = query_InstallPayment.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
-                    query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
-                }
-                if (filters.StartEntryDate != null)
-                {
-                    query_InstallPayment = query_InstallPayment.Where(x => x.EntryDate.Value >= filters.StartEntryDate);
-                    query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.EntryDate.Value >= filters.StartEntryDate);
-                }
-                if (filters.EndEntryDate != null)
-                {
-                    query_InstallPayment = query_InstallPayment.Where(x => x.EntryDate.Value <= filters.EndEntryDate);
-                    query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.EntryDate.Value <= filters.EndEntryDate);
-                }
+                var querySkipList = query.ToList();
 
-                var query_InstallPaymentList = await query_InstallPayment.ToListAsync();
-                var query_ServiceFeeRecordsList = await query_ServiceFeeRecords.ToListAsync();
+                var queryIdArray = querySkipList.Where(x => x.CostType == "安装费" || x.CostType == "服务费").Select(x => x.Id).ToArray();
+                var queryBasicInformationIdArray = querySkipList.Where(x => x.CostType == "安装费" || x.CostType == "服务费").Select(x => x.BasicInformationId).ToArray();
+                var commissionList = await _context.Commission.Where(x => !x.IsDeleted && queryIdArray.Contains(x.ForeignKeysId)).ToListAsync();
+                var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.Id)).ToListAsync();
 
-                var commissionList = await _context.Commission.Where(x => !x.IsDeleted).ToListAsync();
                 //先按创建时间降序排序，然后根据外键分组，相同的组，只取第一条数据，这样就起到了，按外键去重的效果
-                var commission = commissionList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.ForeignKeysId).Select(g => g.First());
+                var commission = commissionList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.ForeignKeysId).Select(g => g.First()).ToList();
+                foreach (var item in querySkipList)
+                {
+                    if (item.CostType == "安装费" || item.CostType == "服务费")
+                    {
+                        var queryCommission = commission.FirstOrDefault(x => x.ForeignKeysId == item.Id);
+                        if (queryCommission != null)
+                        {
+                            item.ReceivablesTime = queryCommission.ReceivablesTime;
+                            item.CollectionDate = queryCommission.CollectionDate;
+                            item.CommissionAmount = queryCommission.CommissionAmount;
+                            item.DeductionAmount = queryCommission.DeductionAmount;
+                            item.DepartmentFee = queryCommission.DepartmentFee;
+                            item.CommissionPoint = queryCommission.CommissionPoint;
+                            item.SurplusCommissionAmount = queryCommission.SurplusCommissionAmount;
+                        }
 
-                var BasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted).ToListAsync();
-
-                var query_A = from i in query_InstallPaymentList
-                              join c in commission on i.Id equals c.ForeignKeysId into gj
-                              from x in gj.DefaultIfEmpty()
-                              join b in BasicInformationList on i.BasicInformationId equals b.Id into bi
-                              from y in bi.DefaultIfEmpty()
-                              select new SelectEntryDto()
-                              {
-                                  BasicInformationId = i.BasicInformationId,
-                                  InstallId = i.InstallId,
-                                  BatchId = i.BatchId,
-                                  CostomerUnit = i.CostomerUnit,
-                                  MotorCade = i.MotorCade,
-                                  CarType = y?.CarType,
-                                  CarNum = i.CarNum,
-                                  SelfMadeNumber = i.SelfMadeNumber,
-                                  TerminalID = i.TerminalID,
-                                  EquipmentName = i.EquipmentName,
-                                  DepartmentId = i.DepartmentId,
-                                  DepartmentName = i.DepartmentName,
-                                  BusinessId = i.BusinessId,
-                                  Business = i.Business,
-                                  EntryBusinessId = i.EntryBusinessId,
-                                  EntryBusiness = i.EntryBusiness,
-                                  FirstSignerId = i.FirstSignerId,
-                                  FirstSigner = i.FirstSigner,
-                                  FirstSigningTime = i.FirstSigningTime,
-                                  InstallDate = i.InstallDate,
-                                  InstallFee = i.InstallFee,
-                                  Remarks = i.Remarks,
-                                  EntryDate = i.EntryDate,
-                                  MarketFee = i.MarketFee,
-                                  Id = i.Id,
-                                  CreateDateTime = i.CreateDateTime,
-                                  Creator = i.Creator,
-                                  Updater = i.Updater,
-                                  UpdateTime = i.UpdateTime,
-                                  IsDeleted = i.IsDeleted,
-                                  NextTimePayDate = i.NextTimePayDate,
-                                  EntryAmount = i.EntryAmount,
-                                  EntryType = i.EntryType,
-                                  CostType = i.CostType,
-                                  CheckStatus = i.CheckStatus,
-                                  ReceivablesTime = x?.ReceivablesTime,
-                                  CollectionDate = x?.CollectionDate,
-                                  CommissionAmount = x?.CommissionAmount,
-                                  DeductionAmount = x?.DeductionAmount,
-                                  DepartmentFee = x?.DepartmentFee,
-                                  CommissionPoint = x?.CommissionPoint,
-                                  SurplusCommissionAmount = x?.SurplusCommissionAmount
-                              };
-
-                var query_B = from s in query_ServiceFeeRecordsList
-                              join c in commission on s.Id equals c.ForeignKeysId into gj
-                              from x in gj.DefaultIfEmpty()
-                              join b in BasicInformationList on s.BasicInformationId equals b.Id into bi
-                              from y in bi.DefaultIfEmpty()
-                              select new SelectEntryDto()
-                              {
-                                  BasicInformationId = s.BasicInformationId,
-                                  InstallId = s.InstallId,
-                                  BatchId = s.BatchId,
-                                  CostomerUnit = s.CostomerUnit,
-                                  MotorCade = s.MotorCade,
-                                  CarType = y?.CarType,
-                                  CarNum = s.CarNum,
-                                  SelfMadeNumber = s.SelfMadeNumber,
-                                  TerminalID = s.TerminalID,
-                                  EquipmentName = s.EquipmentName,
-                                  DepartmentId = s.DepartmentId,
-                                  DepartmentName = s.DepartmentName,
-                                  BusinessId = s.BusinessId,
-                                  Business = s.Business,
-                                  EntryDate = s.EntryDate,
-                                  EntryBusinessId = s.EntryBusinessId,
-                                  EntryBusiness = s.EntryBusiness,
-                                  FirstSignerId = s.FirstSignerId,
-                                  FirstSigner = s.FirstSigner,
-                                  FirstSigningTime = s.FirstSigningTime,
-                                  InstallDate = s.InstallDate,
-                                  Remarks = s.Remarks,
-                                  MarketFee = s.MarketFee,
-                                  Id = s.Id,
-                                  CreateDateTime = s.CreateDateTime,
-                                  Creator = s.Creator,
-                                  Updater = s.Updater,
-                                  UpdateTime = s.UpdateTime,
-                                  IsDeleted = s.IsDeleted,
-                                  NextTimePayDate = s.NextTimePayDate,
-                                  EntryAmount = s.EntryAmount,
-                                  EntryType = s.EntryType,
-                                  CostType = s.CostType,
-                                  CheckStatus = s.CheckStatus,
-                                  ReceivablesTime = x?.ReceivablesTime,
-                                  CollectionDate = x?.CollectionDate,
-                                  CommissionAmount = x?.CommissionAmount,
-                                  DeductionAmount = x?.DeductionAmount,
-                                  DepartmentFee = x?.DepartmentFee,
-                                  CommissionPoint = x?.CommissionPoint,
-                                  SurplusCommissionAmount = x?.SurplusCommissionAmount
-                              };
-
-                var oneStopDate = await GetOneStopDate(filters);
-
-                //将数据整合到一起(服务费+安装费+一站式费用)
-                var query = query_A.Concat(query_B);
-                query = query.Concat(oneStopDate);
+                        var basicInformation = basicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
+                        if (basicInformation != null)
+                        {
+                            item.CarType = basicInformation.CarType;
+                        }
+                    }
+                }
 
                 //添加Excel列头
                 DataTable dt = new();

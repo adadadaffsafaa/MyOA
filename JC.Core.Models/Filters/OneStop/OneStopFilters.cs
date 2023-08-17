@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JC.Core.Models.OneStop;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -19,6 +20,11 @@ namespace JC.Core.Models.Filters.OneStop
         public string Ids { get; set; }
 
         /// <summary>
+        /// 批量入账id
+        /// </summary>
+        public string BatchRecordedId { get; set; }
+
+        /// <summary>
         /// 是否点击即将到期
         /// </summary>
         public string WillExpire { get; set; }
@@ -27,6 +33,11 @@ namespace JC.Core.Models.Filters.OneStop
         /// 用户Id
         /// </summary>
         public string UserId { get; set; }
+
+        /// <summary>
+        /// 用户名称
+        /// </summary>
+        public string UserName { get; set; }
 
         /// <summary>
         /// 所属业务员id数组
@@ -168,7 +179,7 @@ namespace JC.Core.Models.Filters.OneStop
         /// <summary>
         /// 保险种类
         /// </summary>
-        public string InSuranceTypes { get; set; }
+        public string InSuranceTypesName { get; set; }
 
         /// <summary>
         /// 保险费用
@@ -183,7 +194,7 @@ namespace JC.Core.Models.Filters.OneStop
         /// <summary>
         /// 提成1
         /// </summary>
-        public decimal CommissionOne { get; set; }
+        public decimal CommissionOneMoney { get; set; }
 
         /// <summary>
         /// 提成1比例
@@ -198,7 +209,7 @@ namespace JC.Core.Models.Filters.OneStop
         /// <summary>
         /// 提成2
         /// </summary>
-        public decimal CommissionTwo { get; set; }
+        public decimal CommissionTwoMoney { get; set; }
 
         /// <summary>
         /// 提成2比例
@@ -304,5 +315,15 @@ namespace JC.Core.Models.Filters.OneStop
         /// 是否点击异常车辆数按钮
         /// </summary>
         public string IsOnAbnormalEntryCount { get; set; }
+
+        /// <summary>
+        /// 导入数据字符串
+        /// </summary>
+        public string UploadFilesDataStr { get; set; }
+
+        /// <summary>
+        /// 车辆购买保险种类Dto
+        /// </summary>
+        public List<OneStopinSurancePurchaseTypesDto> OneStopinSurancePurchaseTypesDtoList { get; set; }
     }
 }

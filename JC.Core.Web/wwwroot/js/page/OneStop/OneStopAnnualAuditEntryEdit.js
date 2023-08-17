@@ -168,6 +168,8 @@ $("#btnAddSave").click(function (e) {
         layer.msg("车牌号不能为空");
         return false;
     }
+    var result = removeSpecialCharacters(carNum);
+    $("#CarNum").val(result);
 
     var businessTypes = $("#BusinessTypes").val();
     if (common.isEmpty(businessTypes)) {
@@ -262,15 +264,20 @@ function OneStopAnnualAuditEntryEdit() {
         type: "POST",
         data: $('#FromOneStopAnnualAuditEntryEdit').serialize(),
         success: function (result) {
-            if (result) {
-                parent.layer.msg('编辑成功！');
+            if (result == "编辑成功") {
+                parent.layer.msg(result);
                 var index = parent.layer.getFrameIndex(window.name);
                 parent.layer.close(index);
             } else {
-                parent.layer.msg('编辑失败！');
+                alert(result);
             }
         },
     });
+}
+
+function removeSpecialCharacters(str) {
+    // 使用正则表达式匹配除了中文、字母和数字之外的所有字符，并将其替换为空字符串
+    return str.replace(/[^\u4E00-\u9FA5a-zA-Z0-9]/g, '');
 }
 
 $("#btnBack").bind("click", function (e) {

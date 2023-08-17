@@ -2,6 +2,7 @@
 using JC.Core.Models;
 using JC.Core.Models.Filters.OneStop;
 using JC.Core.Models.OneStop;
+using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -50,26 +51,6 @@ namespace JC.Core.Interfaces.OneStop
         /// <returns></returns>
         Task<bool> OneStopQualificationEntryEdit(OneStopFilters filters);
 
-        /// <summary>
-        /// 查看一站式服务保险入账详情页面
-        /// </summary>
-        /// <param name="id">id</param>
-        /// <returns></returns>
-        Task<OneStopInSuranceDto> SelectOneStopInSuranceEntryDetail(string id);
-
-        /// <summary>
-        /// 一站式服务保险入账操作
-        /// </summary>
-        /// <param name="filters">查询参数</param>
-        /// <returns></returns>
-        Task<bool> OneStopInSuranceEntry(OneStopFilters filters);
-
-        /// <summary>
-        /// 一站式服务保险入账重新入账操作
-        /// </summary>
-        /// <param name="filters">查询参数</param>
-        /// <returns></returns>
-        Task<bool> OneStopInSuranceEntryEdit(OneStopFilters filters);
 
         /// <summary>
         /// 查看一站式服务年检入账详情页面
@@ -153,30 +134,23 @@ namespace JC.Core.Interfaces.OneStop
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        Task<bool> OneStopAnnualAuditEntryEdit(OneStopFilters filters);
-
-        /// <summary>
-        /// 一站式服务保险批量入账操作
-        /// </summary>
-        /// <param name="filters">查询参数</param>
-        /// <returns></returns>
-        Task<bool> OneStopInSuranceBatchEntry(OneStopFilters filters);
+        Task<string> OneStopAnnualAuditEntryEdit(OneStopFilters filters);
 
         /// <summary>
         /// 一站式服务年审批量入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        Task<bool> OneStopAnnualAuditBatchEntry(OneStopFilters filters);
+        Task<string> OneStopAnnualAuditBatchEntry(OneStopFilters filters);
 
         /// <summary>
         /// 一站式服务删除操作
         /// </summary>
         /// <param name="id">id</param>
         /// <param name="serviceTypes">服务类型</param>
-        /// <param name="userId">操作人id</param>
+        /// <param name="userName">操作人</param>
         /// <returns></returns>
-        Task<bool> OneStopDelete(string id,string serviceTypes,string userId);
+        Task<bool> OneStopDelete(string id,string serviceTypes,string userName);
 
         /// <summary>
         /// 根据类型获取数据列表(车牌号或者车载号)
@@ -215,40 +189,100 @@ namespace JC.Core.Interfaces.OneStop
         Task<bool> BouncedExplainAsync(string id, string feeType, string auditStateRemarks, string updater);
 
         /// <summary>
-        /// 一站式查询批量重新入账所选类型是否相同
+        /// 一站式保险导入excel校验格式
         /// </summary>
-        /// <param name="ids">ids</param>
-        /// <param name="serviceTypes">一站式类型</param>
+        /// <param name="files"></param>
         /// <returns></returns>
-        Task<bool> GetSelectIsTypeEqualAsync(string[] ids,string serviceTypes);
+        Task<string> UploadFilesCheck(IFormFile files);
 
         /// <summary>
-        /// 保险批量重新入账页面
+        /// 返回一站式保险导入excel数据
         /// </summary>
-        /// <param name="ids">数组id字符串</param>
+        /// <param name="files"></param>
         /// <returns></returns>
-        Task<OneStopInSuranceDto> OneStopInSuranceEntryBatchEditAsync(string ids);
+        List<OneStopinSurancePurchaseTypesDto> GteUploadFilesData(IFormFile files);
 
         /// <summary>
-        /// 保险批量重新入账操作
+        /// 保存一站式保险导入excel数据
         /// </summary>
-        /// <param name="filters">前端修改参数</param>
+        /// <param name="files"></param>
+        /// <param name="oneStopinSuranceId">保险表id</param>
+        /// <param name="userName">操作人</param>
         /// <returns></returns>
-        Task<bool> OneStopInSuranceEntryBatchEditOperate(OneStopFilters filters);
+        Task<string> SaveUploadFilesData(IFormFile files, string oneStopinSuranceId, string userName);
 
         /// <summary>
-        /// 年审批量重新入账页面
+        /// 一站式保险入账操作
         /// </summary>
-        /// <param name="ids">数组id字符串</param>
+        /// <param name="filters"></param>
         /// <returns></returns>
-        Task<OneStopAnnualAuditDto> OneStopAnnualAuditEntryBatchEditAsync(string ids);
+        Task<bool> OneStopInSuranceEntryAsync(OneStopFilters filters);
 
         /// <summary>
-        /// 年审批量重新入账操作
+        /// 一站式保险重新入账操作
         /// </summary>
-        /// <param name="filters">前端修改参数</param>
+        /// <param name="filters"></param>
         /// <returns></returns>
-        Task<bool> OneStopAnnualAuditEntryBatchEditOperate(OneStopFilters filters);
+        Task<bool> OneStopInSuranceEntryEditAsync(OneStopFilters filters);
+
+        /// <summary>
+        /// 一站式保险入账详情
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        Task<OneStopInSuranceDto> SelectOneStopInSuranceEntryDetail(string id);
+
+        /// <summary>
+        /// 返回一站式保险类型数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        Task<OneStopinSurancePurchaseTypesDto> GetOneStopinSuranceTypeDataEditAsync(string id);
+
+        /// <summary>
+        /// 一站式服务保险车牌号编辑操作
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        Task<bool> OneStopinSuranceCarNumEditAsync(OneStopFilters filters);
+
+        /// <summary>
+        /// 一站式服务保险类型编辑操作
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        Task<bool> OneStopinSuranceTypeDataEditAsync(OneStopFilters filters);
+
+        /// <summary>
+        /// 删除一站式服务保险车辆操作
+        /// </summary>
+        /// <param name="oneStopinSuranceId">保险表id</param>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> DelOneStopinSuranceCarDataAsync(string oneStopinSuranceId, string carNum, string userName);
+
+        /// <summary>
+        /// 删除一站式服务保险类型操作
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> DelOneStopinSuranceTypeDataAsync(string id, string userName);
+
+        /// <summary>
+        /// 返回一站式保险车辆数据
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        Task<PagedResult<OneStopinSurancePurchaseTypesDto>> GteOneStopinSuranceCarDataAsync(OneStopFilters filters);
+
+        /// <summary>
+        /// 返回一站式保险类型数据
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        Task<PagedResult<OneStopinSurancePurchaseTypesDto>> GteOneStopinSuranceTypeDataAsync(OneStopFilters filters);
 
     }
 }

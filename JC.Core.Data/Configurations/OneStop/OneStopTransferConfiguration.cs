@@ -4,6 +4,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace JC.Core.Data.Configurations.OneStop
 {
+    /// <summary>
+    /// 一站式过户
+    /// </summary>
     public class OneStopTransferConfiguration : IEntityTypeConfiguration<OneStopTransferEntity>
     {
         public void Configure(EntityTypeBuilder<OneStopTransferEntity> builder)

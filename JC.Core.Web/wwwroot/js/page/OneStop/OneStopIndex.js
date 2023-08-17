@@ -194,77 +194,12 @@ function selectModel(id, serviceTypes) {
     }
 }
 
-$("#btnBatchEditRecorded").click(function () {
-    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
-    var idsArray = batchEditDatas.Data;
-
-    if (batchEditDatas.Len > 0 && idsArray.length > 0) {
-        var serviceTypes = JucheapGrid.GetData().serviceTypes;
-        $.ajax({
-            type: 'POST',
-            url: '/OneStop/GetSelectIsTypeEqual',	//查询该客户下是否已经存在付款申请单
-            traditional: true,
-            data: { ids: idsArray, serviceTypes: serviceTypes },
-            dataType: 'json',
-            success: function (res) {
-                if (res) {
-                   /* var url = '/OneStop/OneStopQualificationEntryEdit';
-                    var titleName = "一站式服务从业资格证批量重新入账";
-*/
-                    //根据不同的选项进入不同的入账详情页面
-                   /* if (serviceTypes == "从业资格证") {
-                        url = '/OneStop/OneStopQualificationEntryEdit';
-                        titleName = "一站式服务从业资格证批量重新入账";
-
-                    } else */if (serviceTypes == "保险") {
-                        url = '/OneStop/OneStopInSuranceEntryBatchEdit';
-                        titleName = "一站式服务保险批量重新入账";
-
-                    } /*else if (serviceTypes == "年检") {
-                        url = '/OneStop/OneStopAnnualDetectionEntryEdit';
-                        titleName = "一站式服务年检批量重新入账";
-
-                    } else if (serviceTypes == "工商营业执照") {
-                        url = '/OneStop/OneStopBusinessLicenseEntryEdit';
-                        titleName = "一站式服务工商营业执照批量重新入账";
-
-                    } else if (serviceTypes == "过户") {
-                        url = '/OneStop/OneStopTransferEntryEdit';
-                        titleName = "一站式服务过户批量重新入账";
-
-                    }*/ else if (serviceTypes == "年审") {
-                        url = '/OneStop/OneStopAnnualAuditEntryBatchEdit';
-                        titleName = "一站式服务年审批量重新入账";
-                    }
-
-                    parent.layer.open({
-                        title: titleName,
-                        offset: 'auto',
-                        skin: 'demo-class',
-                        type: 2,
-                        content: [url + '?ids=' + idsArray],
-                        area: ['90%', '85%'],
-                        closeBtn: 1,
-                        end: function () {
-                            $("#table_list").trigger("reloadGrid");
-                        }
-                    });
-                } else {
-                    parent.layer.alert("请选择一站式类型相同的数据！");
-                }
-            }
-        });
-    } else {
-        parent.layer.alert("请选择要操作的数据！");
-    }
-});
-
 function editModel(id, serviceTypes) {
     if (id != null) {
         var url = '/OneStop/OneStopQualificationEntryEdit';
         var titleName = "一站式服务从业资格证入账重新入账";
 
-        //根据不同的选项进入不同的入账详情页面
+        //根据不同的选项进入不同的重新入账页面
         if (serviceTypes == "从业资格证") {
             url = '/OneStop/OneStopQualificationEntryEdit';
             titleName = "一站式服务从业资格证入账重新入账";
@@ -310,7 +245,7 @@ function editModel(id, serviceTypes) {
 function deleteModel(id, serviceTypes,carNum) {
     //弹窗提示信息框
     parent.layer.confirm("是否删除车牌号/姓名为" + carNum + "的数据", {
-        title: ['审核操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+        title: ['删除操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
         area: ['400px', '200px'],
         btn: ['确认', '取消']
     }, function (index) {
@@ -354,7 +289,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/OneStop/GetListWithPager',
-        colNames: ['操作', '入账状态', "总金额", '服务类型', '车牌号/姓名', '金额', '入账金额', '所属人', '入账方式', '下单人', '实际收款人', '购买时间', '到期时间', '入账审核状态备注', "入账异常车辆数（退回）"],
+        colNames: ['操作', '入账状态', "总金额", '服务类型', '车牌号/姓名', '金额', '入账金额', '入账车辆数', '所属人', '入账方式', '下单人', '实际收款人', '购买时间', '到期时间', '入账审核状态备注', "入账异常车辆数（退回）"],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 180, frozen: false, sortable: false },
             { name: 'recordedState', index: 'recordedState', width: 140, hidden: common.fieldVisible('RecordedState') },
@@ -362,7 +297,8 @@ $(document).ready(function () {
             { name: 'serviceTypes', index: 'serviceTypes', width: 100, hidden: common.fieldVisible('ServiceTypes') },
             { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
             { name: 'money', index: 'money', width: 70, hidden: common.fieldVisible('Money') },
-            { name: 'entryMoney', index: 'entryMoney', width: 70, hidden: common.fieldVisible('EntryMoney') },
+            { name: 'entryMoney', index: 'entryMoney', width: 100, hidden: common.fieldVisible('EntryMoney') },
+            { name: 'entryCarSum', index: 'entryCarSum', width: 100, hidden: common.fieldVisible('EntryCarSum') },
             { name: 'belongsPerson', index: 'belongsPerson', width: 100, hidden: common.fieldVisible('BelongsPerson') },
             { name: 'entryType', index: 'entryType', width: 120, hidden: common.fieldVisible('EntryType') },
             { name: 'entryPerson', index: 'entryPerson', width: 120, hidden: common.fieldVisible('EntryPerson') },

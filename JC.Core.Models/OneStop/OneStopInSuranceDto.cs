@@ -34,18 +34,6 @@ namespace JC.Core.Models.OneStop
         public String CustomerUnit { get; set; }
 
         /// <summary>
-        ///  车牌号
-        /// </summary>
-        [Display(Name ="车牌号")]
-        public String CarNum { get; set; }
-
-        /// <summary>
-        ///  车载号
-        /// </summary>
-        [Display(Name ="车载号")]
-        public String TerminalID { get; set; }
-
-        /// <summary>
         /// 所属人
         /// </summary>
         [Display(Name = "所属人")]
@@ -86,55 +74,6 @@ namespace JC.Core.Models.OneStop
         /// </summary>
         [Display(Name = "保险到期时间字符串")]
         public String InSuranceExpireDateStr { get; set; }
-
-        /// <summary>
-        /// 保险种类
-        /// </summary>
-        [Display(Name ="保险种类")]
-        public String InSuranceTypes { get; set; }
-
-        /// <summary>
-        /// 保险费用
-        /// </summary>
-        [Display(Name ="保险费用")]
-        public decimal InSuranceFees { get; set; }
-
-        /// <summary>
-        /// 提成1状态
-        /// </summary>
-        [Display(Name = "提成1状态")]
-        public String CommissionOneState { get; set; }
-
-        /// <summary>
-        /// 提成1(金额)
-        /// </summary>
-        [Display(Name ="提成1(金额)")]
-        public decimal CommissionOne { get; set; }
-
-        /// <summary>
-        /// 提成1比例(百分比)
-        /// </summary>
-        [Display(Name = "提成1比例(百分比)")]
-        public decimal CommissionOneRatio { get; set; }
-
-
-        /// <summary>
-        /// 提成2状态
-        /// </summary>
-        [Display(Name = "提成2状态")]
-        public String CommissionTwoState { get; set; }
-
-        /// <summary>
-        /// 提成2(金额)
-        /// </summary>
-        [Display(Name = "提成2(金额)")]
-        public decimal CommissionTwo { get; set; }
-
-        /// <summary>
-        /// 提成2比例(百分比)
-        /// </summary>
-        [Display(Name = "提成2比例(百分比)")]
-        public decimal CommissionTwoRatio { get; set; }
 
         /// <summary>
         /// 联系人
@@ -191,16 +130,22 @@ namespace JC.Core.Models.OneStop
         public String Remarks { get; set; }
 
         /// <summary>
-        /// 车辆信息数组字符串
-        /// </summary>
-        [Display(Name = "车辆信息数组字符串")]
-        public String CarMessageArrayStr { get; set; }
-
-        /// <summary>
         /// 入账状态
         /// </summary>
         [Display(Name = "入账状态")]
         public String RecordedState { get; set; }
+
+        /// <summary>
+        /// 提成1状态
+        /// </summary>
+        [Display(Name = "提成1状态")]
+        public String CommissionOneState { get; set; }
+
+        /// <summary>
+        /// 提成2状态
+        /// </summary>
+        [Display(Name = "提成2状态")]
+        public String CommissionTwoState { get; set; }
 
         /// <summary>
         /// 下单人
@@ -225,6 +170,12 @@ namespace JC.Core.Models.OneStop
         /// </summary>
         [Display(Name = "实际收款人Id")]
         public String RealityCollectionPeopleId { get; set; }
+
+        /// <summary>
+        /// 导入数据字符串
+        /// </summary>
+        [Display(Name = "导入数据字符串")]
+        public String UploadFilesDataStr { get; set; }
 
     }
 }

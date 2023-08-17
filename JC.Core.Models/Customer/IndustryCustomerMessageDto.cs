@@ -340,5 +340,11 @@ namespace JC.Core.Models.Customer
         /// </summary>
         [Display(Name = "实际收款人")]
         public String RealityCollectionPeople { get; set; }
+
+        /// <summary>
+        /// 实际收款人Id
+        /// </summary>
+        [Display(Name = "实际收款人Id")]
+        public String RealityCollectionPeopleId { get; set; }
     }
 }

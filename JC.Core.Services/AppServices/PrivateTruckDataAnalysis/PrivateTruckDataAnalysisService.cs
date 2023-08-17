@@ -529,12 +529,11 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             var carNumArray = query.Select(x => x.CarNum).ToArray();
 
             //查询一站式表数据（用于查询该辆车历史是否有购买过一站式服务）
-            var oneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x=> carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
-            var oneStopAnnualDetectionList = await _context.OneStopAnnualDetection.Where(x => carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
-            var oneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
-            var oneStopInSuranceList = await _context.OneStopInSurance.Where(x => carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
-            var oneStopTransferList = await _context.OneStopTransfer.Where(x => carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
-
+            var oneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x=>!x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
+            var oneStopAnnualDetectionList = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
+            var oneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
+            var oneStopinSurancePurchaseTypesList = await _context.OneStopinSurancePurchaseTypes.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum)).ToListAsync();
+            var oneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
 
             var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
 
@@ -623,8 +622,8 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 {
                     basicInformation.BuyOneStopRecord += "工商营业执照,";
                 }
-                var oneStopInSurance = oneStopInSuranceList.FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
-                if (oneStopInSurance != null)
+                var oneStopinSurancePurchaseTypes = oneStopinSurancePurchaseTypesList.FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
+                if (oneStopinSurancePurchaseTypes != null)
                 {
                     basicInformation.BuyOneStopRecord += "保险,";
                 }

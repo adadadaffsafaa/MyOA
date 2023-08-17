@@ -29,6 +29,28 @@
         <div class="ibox-content" style="width:98%">
             @using (Html.BeginForm("OneStopInSuranceEntry", "OneStop", FormMethod.Post, new { @class = "form-horizontal", id = "FromOneStopInSuranceEntry" }))
             {
+                @Html.HiddenFor(m => m.UploadFilesDataStr)
+                <!--导入数据操作层-->
+                <div id="import" class="modal fade bs-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary">
+                                <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
+                                <h4 class="modal-title">文件导入</h4>
+                            </div>
+                            <div class="modal-body">
+                                <a href="~/UploadFile/一站式保险导入模板.xls" download="一站式保险导入模板.xls" style="color: #ff0000; text-decoration: none;"><u>Excel模板下载</u></a>
+                                <input style="margin-top:10px" id="input-b9" name="input-b9[]" multiple type="file" />
+                                <div id="kartik-file-errors"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" id="btnUpload" class="btn btn-info" style="width:100px" onclick="Upload()">上 传</button>
+                                <button type="button" id="btnUpload1" class="btn btn-info" style="display:none; width:100px;">上 传 中...</button>
+                                <button type="button" class="btn btn-info" style="width:100px" data-dismiss="modal">关 闭</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarType)<span class="red">*</span></label>
@@ -70,31 +92,6 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarNum)<span class="red">*</span></label>
-                        <div class="col-sm-4 input-group">
-                            @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", placeholder = "车牌号" })
-                            <div class="input-group-btn">
-                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right"></ul>
-                            </div>
-                        </div>
-
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.TerminalID)</label>
-                        <div class="col-sm-4 input-group">
-                            @Html.TextBoxFor(m => m.TerminalID, new { @class = "form-control", placeholder = "车载号" })
-                            <div class="input-group-btn">
-                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right"></ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PurchaseDate)<span class="red">*</span></label>
                         <div class="col-sm-4">
                             <input id="PurchaseDate" name="PurchaseDate" class="form-control" value="@Model.PurchaseDateStr" />
@@ -102,22 +99,6 @@
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InSuranceExpireDate)<span class="red">*</span></label>
                         <div class="col-sm-4">
                             <input id="InSuranceExpireDate" name="InSuranceExpireDate" class="form-control" value="@Model.InSuranceExpireDateStr" />
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">保险种类<span class="red">*</span></label>
-                        <div class="col-sm-4 input-group">
-                            <input type="hidden" id="InSuranceTypes" name="InSuranceTypes" />
-                            <select id="multipleSelect" name="multipleSelect" class="form-control select2" multiple="multiple">
-                            </select>
-                        </div>
-
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InSuranceFees)<span class="red">*</span></label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.InSuranceFees, new { @class = "form-control", placeholder = "保险费用" })
-                            @Html.ValidationMessageFor(m => m.InSuranceFees)
                         </div>
                     </div>
                 </div>
@@ -137,36 +118,6 @@
                                 <option value="税前">税前</option>
                                 <option value="税后">税后</option>
                             </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionOneRatio)</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CommissionOneRatio, new { @class = "form-control", placeholder = "提成1比例(百分比)" })
-                            @Html.ValidationMessageFor(m => m.CommissionOneRatio)
-                        </div>
-
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionOne)</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CommissionOne, new { @class = "form-control  text-background-color", placeholder = "提成1" })
-                            @Html.ValidationMessageFor(m => m.CommissionOne)
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionTwoRatio)</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CommissionTwoRatio, new { @class = "form-control", placeholder = "提成2比例(百分比)" })
-                            @Html.ValidationMessageFor(m => m.CommissionTwoRatio)
-                        </div>
-
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionTwo)</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CommissionTwo, new { @class = "form-control text-background-color", placeholder = "提成2" })
-                            @Html.ValidationMessageFor(m => m.CommissionTwo)
                         </div>
                     </div>
                 </div>
@@ -225,11 +176,36 @@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Remarks)</label>
                         <div class="col-sm-10">
-                            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "", rows = "5" })
+                            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "", rows = "2" })
                             @Html.ValidationMessageFor(m => m.Remarks)
                         </div>
                     </div>
                 </div>
+
+                <div class="tool-div">
+                    <button id="btnUp" type="button" class="btn btn-info" data-toggle="modal" data-target="#import"><i class="fa fa-download"></i>批量导入</button>
+                    <span align="right">
+                        <span class="a" id="aSearch">&nbsp;入账总金额&nbsp;:&nbsp; <font id="EntryMoneySum" color="red" size="5" face="宋体"> 0 </font> 元 </span>
+                    </span>
+                </div>
+                <table id="J_Table" style="border-right: 1px solid #e5e5e5; border-bottom: 1px solid #e5e5e5">
+                    <thead>
+                        <tr>
+                            <td style="width: 40px; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5 "><input id="all" type="checkbox" style="margin-left:14px"></td>
+                            <td style="width: 70px;  height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">序号</td>
+                            <td style="width: 120px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">车牌号</td>
+                            <td style="width: 120px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">车载号</td>
+                            <td style="width: 140px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">保险种类</td>
+                            <td style="width: 140px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">保险费用</td>
+                            <td style="width: 140px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">提成1比例</td>
+                            <td style="width: 130px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">提成1金额</td>
+                            <td style="width: 130px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">提成2比例</td>
+                            <td style="width: 130px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">提成2金额</td>
+                        </tr>
+                    </thead>
+                    <tbody id="J_TbData">
+                    </tbody>
+                </table>
 
 
                 <div style="margin-bottom:165px;"></div>

@@ -1,11 +1,40 @@
 ﻿@model JC.Core.Models.OneStop.OneStopInSuranceDto
 
 @{
-    ViewBag.Title = "一站式服务保险入账编辑";
+    ViewBag.Title = "一站式服务保险重新入账页面";
     Layout = "~/Views/Shared/_Layout_Content.cshtml";
 }
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
 
-<style>
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
     .form-group .input-group {
         padding-left: 15px;
         padding-right: 15px;
@@ -20,30 +49,75 @@
         width: 18px;
         height: 18px;
     }
+
     .text-background-color {
         background-color: #e5e6e7;
     }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
 </style>
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
-        <div class="ibox-content" style="width:98%">
+        <div class="ibox-content">
             @using (Html.BeginForm("OneStopInSuranceEntryEdit", "OneStop", FormMethod.Post, new { @class = "form-horizontal", id = "FromOneStopInSuranceEntryEdit" }))
             {
                 @Html.HiddenFor(m => m.Id)
+                <!--导入数据操作层-->
+                <div id="import" class="modal fade bs-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary">
+                                <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
+                                <h4 class="modal-title">文件导入</h4>
+                            </div>
+                            <div class="modal-body">
+                                <a href="~/UploadFile/一站式保险导入模板.xls" download="一站式保险导入模板.xls" style="color: #ff0000; text-decoration: none;"><u>Excel模板下载</u></a>
+                                <input style="margin-top:10px" id="input-b9" name="input-b9[]" multiple type="file" />
+                                <div id="kartik-file-errors"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" id="btnUpload" class="btn btn-info" style="width:100px" onclick="Upload()">上 传</button>
+                                <button type="button" id="btnUpload1" class="btn btn-info" style="display:none; width:100px;">上 传 中...</button>
+                                <button type="button" class="btn btn-info" style="width:100px" data-dismiss="modal">关 闭</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarType)<span class="red">*</span></label>
                         <div class="col-sm-4 input-group">
                             <select id="CarType" name="CarType" class="form-control">
-                                <option value="行业车">行业车</option>
+                                <option value="行业车" selected="selected">行业车</option>
                                 <option value="个人车辆">个人车辆</option>
                             </select>
                         </div>
 
+                        @Html.HiddenFor(m => m.BelongsPersonId)
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongsPerson)<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.BelongsPerson, new { @class = "form-control text-background-color", disabled = "disabled" })
+                            <select id="BelongsPerson" name="BelongsPerson" class="form-control">
+                            </select>
                         </div>
+                        @Html.HiddenFor(m => m.BelongsPersonExt)
                     </div>
                 </div>
                 <div class="row">
@@ -68,31 +142,6 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarNum)<span class="red">*</span></label>
-                        <div class="col-sm-4 input-group">
-                            @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", placeholder = "车牌号" })
-                            <div class="input-group-btn">
-                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right"></ul>
-                            </div>
-                        </div>
-
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.TerminalID)</label>
-                        <div class="col-sm-4 input-group">
-                            @Html.TextBoxFor(m => m.TerminalID, new { @class = "form-control", placeholder = "车载号" })
-                            <div class="input-group-btn">
-                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right"></ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PurchaseDate)<span class="red">*</span></label>
                         <div class="col-sm-4">
                             <input id="PurchaseDate" name="PurchaseDate" class="form-control" value="@Model.PurchaseDateStr" />
@@ -100,20 +149,6 @@
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InSuranceExpireDate)<span class="red">*</span></label>
                         <div class="col-sm-4">
                             <input id="InSuranceExpireDate" name="InSuranceExpireDate" class="form-control" value="@Model.InSuranceExpireDateStr" />
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InSuranceTypes)<span class="red">*</span></label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.InSuranceTypes, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InSuranceFees)<span class="red">*</span></label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.InSuranceFees, new { @class = "form-control", placeholder = "保险费用" })
-                            @Html.ValidationMessageFor(m => m.InSuranceFees)
                         </div>
                     </div>
                 </div>
@@ -133,36 +168,6 @@
                                 <option value="税前">税前</option>
                                 <option value="税后">税后</option>
                             </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionOneRatio)</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CommissionOneRatio, new { @class = "form-control", placeholder = "提成1比例(百分比)" })
-                            @Html.ValidationMessageFor(m => m.CommissionOneRatio)
-                        </div>
-
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionOne)</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CommissionOne, new { @class = "form-control text-background-color", placeholder = "提成1" })
-                            @Html.ValidationMessageFor(m => m.CommissionOne)
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionTwoRatio)</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CommissionTwoRatio, new { @class = "form-control", placeholder = "提成2比例(百分比)" })
-                            @Html.ValidationMessageFor(m => m.CommissionTwoRatio)
-                        </div>
-
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionTwo)</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CommissionTwo, new { @class = "form-control  text-background-color", placeholder = "提成2" })
-                            @Html.ValidationMessageFor(m => m.CommissionTwo)
                         </div>
                     </div>
                 </div>
@@ -221,48 +226,70 @@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Remarks)</label>
                         <div class="col-sm-10">
-                            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "", rows = "5" })
+                            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "", rows = "2" })
                             @Html.ValidationMessageFor(m => m.Remarks)
                         </div>
                     </div>
                 </div>
-
                 <div style="display: none;">
+                    <input style="width:200px;" id="CarTypeStr" name=@Html.TextBoxFor(m => m.CarType) />
+                    <input style="width:200px;" id="BelongsPersonStr" name=@Html.TextBoxFor(m => m.BelongsPerson) />
+                    <input style="width:200px;" id="BelongsPersonIdStr" name=@Html.TextBoxFor(m => m.BelongsPersonId) />
                     <input style="width:200px;" id="IsNeedRemindStr" name=@Html.TextBoxFor(m => m.IsNeedRemindStr) />
-                    <input style="width:200px;" id="CarTypeValue" name=@Html.TextBoxFor(m => m.CarType) />
-                    <input style="width:200px;" id="EntryTypeNameStr" name=@Html.TextBoxFor(m => m.EntryTypeName) />
-                    <input style="width:200px;" id="CommissionOneStateValue" name=@Html.TextBoxFor(m => m.CommissionOneState) />
-                    <input style="width:200px;" id="CommissionTwoStateValue" name=@Html.TextBoxFor(m => m.CommissionTwoState) />
+                    <input style="width:200px;" id="CommissionOneStateStr" name=@Html.TextBoxFor(m => m.CommissionOneState) />
+                    <input style="width:200px;" id="CommissionTwoStateStr" name=@Html.TextBoxFor(m => m.CommissionTwoState) />
                     <input style="width:200px;" id="RealityCollectionPeopleStr" name=@Html.TextBoxFor(m => m.RealityCollectionPeople) />
                     <input style="width:200px;" id="RealityCollectionPeopleIdStr" name=@Html.TextBoxFor(m => m.RealityCollectionPeopleId) />
+                    <input style="width:200px;" id="EntryTypeNameStr" name=@Html.TextBoxFor(m => m.EntryTypeName) />
                 </div>
 
+                <div id="SelectDiv">
+                    <table>
+                        <tr>
+                            <td align="right">
+                                车牌号
+                            </td>
+                            <td>
+                                <input style="width: 160px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                            </td>
+                            <td>
+                                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                                <button id="btnUp" type="button" class="btn btn-info" data-toggle="modal" data-target="#import"><i class="fa fa-download"></i>批量导入</button>
+                            </td>
+
+                        </tr>
+                    </table>
+                </div>
+                <div class="mb15"></div>
+                <div class="jqGrid_wrapper">
+                    <table id="table_list"></table>
+                    <div id="pager_list"></div>
+                </div>
                 <div style="margin-bottom:165px;"></div>
                 <div class="box_btm" style="margin-top:100px">
-                    <button class="btn btn-info" type="button" id="btnAddSave"><i class="fa fa-floppy-o"></i>入 账</button>
+                    <button class="btn btn-info" type="button" id="btnAddSave"><i class="fa fa-floppy-o"></i>保 存</button>
                     <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
                 </div>
             }
-
         </div>
     </div>
 </div>
-
-@section styles{
-    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
-}
-
-@section scripts{
+@section scripts
+{
     <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
         <script src="~/js/jquery.validate.js"></script>
         <script src="~/js/jquery.validate.unobtrusive.js"></script>
-        <script src="~/js/base.js" asp-append-version="true"></script>
         <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
         <script src="~/js/plugins/select2/js/select2.js"></script>
         <script src="~/js/page/OneStop/OneStopInSuranceEntryEdit.js" asp-append-version="true"></script>
     </environment>
     <environment names="Staging,Production">
-        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
         <script src="~/js/base.min.js" asp-append-version="true"></script>
         <script src="~/js/page/OneStop/OneStopInSuranceEntryEdit.min.js" asp-append-version="true"></script>
     </environment>

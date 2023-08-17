@@ -479,14 +479,6 @@
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/OneStop/OneStopAnnualAuditEntryBatchEdit.min.js",
-    "inputFiles": [
-      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
-      "wwwroot/js/plugins/select2/js/select2.js",
-      "wwwroot/js/page/OneStop/OneStopAnnualAuditEntryBatchEdit.js"
-    ]
-  },
-  {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopAnnualDetectionEntry.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
@@ -527,6 +519,14 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/OneStop/OneStopinSuranceTypeDataEdit.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/OneStop/OneStopinSuranceTypeDataEdit.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopInSuranceEntryEdit.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
@@ -535,11 +535,15 @@
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/OneStop/OneStopInSuranceEntryBatchEdit.min.js",
+    "outputFileName": "wwwroot/js/page/OneStop/SelectOneStopInSuranceEntryDetail.min.js",
     "inputFiles": [
-      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
-      "wwwroot/js/plugins/select2/js/select2.js",
-      "wwwroot/js/page/OneStop/OneStopInSuranceEntryBatchEdit.js"
+      "wwwroot/js/page/OneStop/SelectOneStopInSuranceEntryDetail.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/OneStop/OneStopinSuranceCarNumEdit.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/OneStop/OneStopinSuranceCarNumEdit.js"
     ]
   },
   {
@@ -572,14 +576,6 @@
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
       "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/OneStop/OneStopTransferEntryEdit.js"
-    ]
-  },
-  {
-    "outputFileName": "wwwroot/js/page/OneStop/OneStopInSuranceBatchEntry.min.js",
-    "inputFiles": [
-      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
-      "wwwroot/js/plugins/select2/js/select2.js",
-      "wwwroot/js/page/OneStop/OneStopInSuranceBatchEntry.js"
     ]
   },
   {

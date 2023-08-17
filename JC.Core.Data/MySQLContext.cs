@@ -726,6 +726,11 @@ namespace JC.Core.Data
         public DbSet<OneStopInSuranceEntity> OneStopInSurance { get; set; }
 
         /// <summary>
+        /// 实体类--一站式保险购买种类表  
+        /// </summary>
+        public DbSet<OneStopinSurancePurchaseTypesEntity> OneStopinSurancePurchaseTypes { get; set; }
+
+        /// <summary>
         /// 实体类--一站式年检表  
         /// </summary>
         public DbSet<OneStopAnnualDetectionEntity> OneStopAnnualDetection { get; set; }
