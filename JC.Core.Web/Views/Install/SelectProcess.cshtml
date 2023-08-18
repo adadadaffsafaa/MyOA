@@ -36,6 +36,25 @@
     .form-control, input[type="text"] {
         background-color: #e5e6e7;
     }
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
 </style>
 
 <div class="wra-content">
@@ -132,13 +151,13 @@
                     </div>
                     @*<div class="form-group">
 
-                        <label class="col-sm-2 control-label">客户付款情况：<span class="red">*</span></label>
-                        <div class="col-sm-3">
-                            @Html.TextBoxFor(m => m.CustomerPayment, new { @class = "form-control", disabled = "disabled" })
-                            @Html.ValidationMessageFor(m => m.CustomerPayment)
-                        </div>
+                            <label class="col-sm-2 control-label">客户付款情况：<span class="red">*</span></label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.CustomerPayment, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.CustomerPayment)
+                            </div>
 
-                    </div>*@
+                        </div>*@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">现场要求：</label>
                         <div class="col-sm-8">
@@ -621,7 +640,7 @@
         <input id="Authorizer" asp-for="Authorizer" hidden="hidden" />
         <input id="BasicInformationId" asp-for="BasicInformationId" hidden="hidden" />
         <input id="InstallAccountId" asp-for="InstallAccountId" hidden="hidden" />
-        <div class="box_btm">
+        <div class="box_btm" id="onButton">
             <button class="btn btn-info" type="button" id="btnEdit" onclick="editModel()"><i class="fa fa-floppy-o"></i>编辑</button>
             <button class="btn btn-info" type="button" id="btnSave" onclick="saveModel()" style="display:none"><i class="fa fa-floppy-o"></i>保存</button>
             <button class="btn btn-info" type="button" id="shbox"><i class="fa fa-reply"></i>审 核</button>
@@ -630,14 +649,17 @@
 
 
             @*<div id="qxshenhe" style="display:none">
-                <button class="btn btn-info" type="button" id="qxBack" ><i class="fa fa-reply"></i>取消审核</button>
-            </div>*@
+                    <button class="btn btn-info" type="button" id="qxBack" ><i class="fa fa-reply"></i>取消审核</button>
+                </div>*@
         </div>
+
 
 
     </form>
 
-
+    <div id="loading" style="display:none">
+        <img src="~/img/loading.gif">
+    </div>
 </div>
 
 @section scripts
@@ -868,6 +890,9 @@
         function Examine(jsYNComplete, onThePlatform, yNTechnologyScene) {
 
             if (jsYNComplete == "已结单") {
+                $('#loading').show();
+                $('#onButton').hide();
+                layer.msg("正在审核中...");
                 //提交表单
                 $.ajax({
                     url: '/Install/Examine',    //请求的url地址
@@ -878,7 +903,8 @@
                     success: function (result) {
                         //请求成功时处理
                         //alert("返回值：" + result);
-
+                        $('#loading').hide();
+                        $('#onButton').show();
                         if (result == "yes") {
                             parent.layer.msg('审核通过！', { icon: 1 });
                             //关闭弹窗
@@ -891,27 +917,30 @@
                 });
             }
             else if (onThePlatform == "是" && yNTechnologyScene == "否") {
-
-                    $.ajax({
-                        url: '/Install/Examine',    //请求的url地址
-                        dataType: "json",   //返回格式为json
-                        async: true,//请求是否异步，默认为异步，这也是ajax重要特性
-                        type: "POST",   //请求方式
-                        data: $('#FromAddInstall').serialize(),
-                        success: function (result) {
-                            //请求成功时处理
-                            //alert("返回值：" + result);
-
-                            if (result == "yes") {
-                                parent.layer.msg('审核成功！', { icon: 1 });
-                                //关闭弹窗
-                                var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
-                                parent.layer.close(index); //再执行关闭
-                            } else {
-                                parent.layer.msg('审核失败！', { icon: 2 });
-                            }
-                        },
-                    });
+                $('#loading').show();
+                $('#onButton').hide();
+                layer.msg("正在审核中...");
+                $.ajax({
+                    url: '/Install/Examine',    //请求的url地址
+                    dataType: "json",   //返回格式为json
+                    async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                    type: "POST",   //请求方式
+                    data: $('#FromAddInstall').serialize(),
+                    success: function (result) {
+                        //请求成功时处理
+                        //alert("返回值：" + result);
+                        $('#loading').hide();
+                        $('#onButton').show();
+                        if (result == "yes") {
+                            parent.layer.msg('审核成功！', { icon: 1 });
+                            //关闭弹窗
+                            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
+                            parent.layer.close(index); //再执行关闭
+                        } else {
+                            parent.layer.msg('审核失败！', { icon: 2 });
+                        }
+                    },
+                });
             }
             else {
                 alert("技术未结单,还不能审核");
