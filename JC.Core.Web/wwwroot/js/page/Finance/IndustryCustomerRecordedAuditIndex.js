@@ -181,6 +181,8 @@ function auditModel(id, costomerUnit) {
             btn: ['确认', '取消']
         }, function (index) {
             parent.layer.close(index);
+            $('#loading').show();
+            layer.msg("正在审核中...");
             $.ajax({
                 type: 'POST',
                 traditional: true,
@@ -188,6 +190,7 @@ function auditModel(id, costomerUnit) {
                 data: { id: auditId },
                 success: function (data) {
                     if (data) {
+                        $('#loading').hide();
                         layer.msg("审核完成");
                         $("#table_list").trigger("reloadGrid");
                     }
@@ -211,6 +214,8 @@ function oneStopAuditModel(id, feeType) {
             btn: ['确认', '取消']
         }, function (index) {
             parent.layer.close(index);
+            $('#loading').show();
+            layer.msg("正在审核中...");
             $.ajax({
                 type: 'POST',
                 traditional: true,
@@ -218,6 +223,7 @@ function oneStopAuditModel(id, feeType) {
                 data: { id: auditId, feeType: feeType},
                 success: function (data) {
                     if (data) {
+                        $('#loading').hide();
                         layer.msg("审核完成");
                         $("#table_list").trigger("reloadGrid");
                     }
