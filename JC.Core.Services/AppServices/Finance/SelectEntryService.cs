@@ -63,61 +63,15 @@ namespace JC.Core.Services.AppServices
             {
                 if (filters.sord.Equals("asc"))
                 {
-                    query = query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                    query = query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..]));
                 }
                 else
                 {
-                    query = query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                    query = query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..]));
                 }
             }
 
-            var querySkipList = query.Select(x => new SelectEntryDto
-            {
-                BasicInformationId = x.BasicInformationId,
-                InstallId = x.InstallId,
-                BatchId = x.BatchId,
-                CostomerUnit = x.CostomerUnit,
-                MotorCade = x.MotorCade,
-                CarNum = x.CarNum,
-                SelfMadeNumber = x.SelfMadeNumber,
-                TerminalID = x.TerminalID,
-                EquipmentName = x.EquipmentName,
-                DepartmentId = x.DepartmentId,
-                DepartmentName = x.DepartmentName,
-                BusinessId = x.BusinessId,
-                Business = x.Business,
-                EntryDate = x.EntryDate,
-                EntryBusinessId = x.EntryBusinessId,
-                EntryBusiness = x.EntryBusiness,
-                FirstSignerId = x.FirstSignerId,
-                FirstSigner = x.FirstSigner,
-                FirstSigningTime = x.FirstSigningTime,
-                InstallDate = x.InstallDate,
-                InstallFee = x.InstallFee,
-                ReceivableAmount = x.ReceivableAmount,
-                Remarks = x.Remarks,
-                MarketFee = x.MarketFee,
-                Id = x.Id,
-                CreateDateTime = x.CreateDateTime,
-                Creator = x.Creator,
-                Updater = x.Updater,
-                UpdateTime = x.UpdateTime,
-                IsDeleted = x.IsDeleted,
-                CostType = x.CostType,
-                NextTimePayDate = x.NextTimePayDate,
-                EntryAmount = x.EntryAmount,
-                EntryType = x.EntryType,
-                CheckStatus = x.CheckStatus,
-                ReceivablesTime = x.ReceivablesTime,
-                CollectionDate = x.CollectionDate,
-                CommissionAmount = x.CommissionAmount,
-                DeductionAmount = x.DeductionAmount,
-                DepartmentFee = x.DepartmentFee,
-                CommissionPoint = x.CommissionPoint,
-                SurplusCommissionAmount = x.SurplusCommissionAmount,
-                PreferentialAmount=x.PreferentialAmount,
-                PreferentialMonths=x.PreferentialMonths,
-            }).Skip(skip).Take(filters.rows).ToList();
+            var querySkipList = query.Skip(skip).Take(filters.rows).ToList();
 
             var queryIdArray = querySkipList.Where(x=>x.CostType == "安装费" || x.CostType == "服务费").Select(x => x.Id).ToArray();
             var commissionList = await _context.Commission.Where(x => !x.IsDeleted && queryIdArray.Contains(x.ForeignKeysId)).ToListAsync();
