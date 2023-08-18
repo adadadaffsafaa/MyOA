@@ -506,7 +506,6 @@ namespace JC.Core.Interfaces.Api.FollowUp
             };
         }
 
-
         /// <summary>
         /// 获取预约即将到期的意向客户数量
         /// </summary>
@@ -715,17 +714,15 @@ namespace JC.Core.Interfaces.Api.FollowUp
         {
             List<CustomerArchivesEntity> customerArchivesList = new();
             var queryCustomerArchivesListAsync = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.IsIntention == isIntention && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
-            var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
-            var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
+            var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.LastFollowUpDate >= endDate && x.LastFollowUpDate < endDate.AddMonths(1)).ToListAsync();
 
             foreach (var item in queryCustomerArchivesListAsync)
             {
-                var queryCustomerFollowRecord = queryCustomerFollowRecordList.Where(x => x.CustomerArchivesId == item.Id && x.LastFollowUpDate >= endDate && x.LastFollowUpDate < endDate.AddMonths(1)).FirstOrDefault();
+                var queryCustomerFollowRecord = queryCustomerFollowRecordListAsync.Where(x => x.CustomerArchivesId == item.Id).FirstOrDefault();
 
                 if (queryCustomerFollowRecord != null)
                 {
                     customerArchivesList.Add(item);
-
                 }
             }
             return customerArchivesList;
@@ -859,7 +856,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
             }
 
             var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
-            var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
+            var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.Where(x =>x.LastFollowUpDate >= endDate && x.LastFollowUpDate < endDate.AddMonths(1)).ToList();
 
             foreach (var item in queryCustomerArchivesListAsync)
             {
@@ -966,7 +963,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
             }
 
             var queryCustomerFollowRecordListAsync = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted).ToListAsync();
-            var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerArchivesId).Select(x => x.First());
+            var queryCustomerFollowRecordList = queryCustomerFollowRecordListAsync.Where(x=> x.LastFollowUpDate >= endDate && x.LastFollowUpDate < endDate.AddMonths(1)).ToList();
 
             foreach (var item in queryCustomerArchivesListAsync)
             {
@@ -975,10 +972,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 if (queryCustomerFollowRecord != null)
                 {
                     //要获取的数据：1.当月有跟进记录的客户数据
-                    if (queryCustomerFollowRecord.LastFollowUpDate >= endDate && queryCustomerFollowRecord.LastFollowUpDate < endDate.AddMonths(1))
-                    {
-                        customerArchivesList.Add(item);
-                    }
+                    customerArchivesList.Add(item);
                 }
             }
 
