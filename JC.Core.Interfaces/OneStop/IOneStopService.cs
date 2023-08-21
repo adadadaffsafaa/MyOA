@@ -1,5 +1,6 @@
 ﻿using JC.Core.Infrastructure;
 using JC.Core.Models;
+using JC.Core.Models.Filters.Customer;
 using JC.Core.Models.Filters.OneStop;
 using JC.Core.Models.OneStop;
 using Microsoft.AspNetCore.Http;
@@ -283,6 +284,14 @@ namespace JC.Core.Interfaces.OneStop
         /// <param name="filters"></param>
         /// <returns></returns>
         Task<PagedResult<OneStopinSurancePurchaseTypesDto>> GteOneStopinSuranceTypeDataAsync(OneStopFilters filters);
+
+        /// <summary>
+        /// 一站式-批量审核操作
+        /// </summary>
+        /// <param name="oneStopDataList">要审核的一站式数据集合</param>
+        /// <param name="updater">修改人</param>
+        /// <returns></returns>
+        Task<bool> BatchAuditArray(List<IndustryCustomerRecordedFilters> oneStopDataList, string updater);
 
     }
 }

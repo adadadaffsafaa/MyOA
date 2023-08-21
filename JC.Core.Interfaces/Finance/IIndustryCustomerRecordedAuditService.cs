@@ -23,7 +23,7 @@ namespace JC.Core.Interfaces.Finance
         /// <param name="id">id</param>
         /// <param name="updater">修改人</param>
         /// <returns></returns>
-        Task<bool> AuditAsync(string id , string updater);
+        Task<bool> AuditAsync(string industryCustomerAccountId, string updater);
 
         /// <summary>
         /// 行业客户入账审核-取消审核操作
@@ -31,7 +31,15 @@ namespace JC.Core.Interfaces.Finance
         /// <param name="id">id</param>
         /// <param name="updater">修改人</param>
         /// <returns></returns>
-        Task<bool> CancelAuditAsync(string id, string updater);
+        Task<bool> CancelAuditAsync(string industryCustomerAccountId, string updater);
+
+        /// <summary>
+        /// 行业客户入账审核-批量审核操作
+        /// </summary>
+        /// <param name="gpsDataList">要审核的Gps数据集合</param>
+        /// <param name="updater">修改人</param>
+        /// <returns></returns>
+        Task<bool> BatchAuditArray(List<IndustryCustomerRecordedFilters> gpsDataList, string updater);
 
         /// <summary>
         /// 行业客户入账审核-退回说明

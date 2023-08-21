@@ -6,6 +6,7 @@ using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.OneStop;
 using JC.Core.Models;
+using JC.Core.Models.Filters.Customer;
 using JC.Core.Models.Filters.OneStop;
 using JC.Core.Models.OneStop;
 using Jcts.Core.Infrastructure.Utilities;
@@ -1966,6 +1967,110 @@ namespace JC.Core.Services.AppServices.OneStop
             }
 
             return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 一站式-批量审核操作
+        /// </summary>
+        /// <param name="oneStopDataList">要审核的一站式数据</param>
+        /// <param name="updater">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> BatchAuditArray(List<IndustryCustomerRecordedFilters> oneStopDataList, string updater)
+        {
+            var boolFlag = false;
+
+            var queryFeeTypeList = oneStopDataList.GroupBy(x => x.FeeType).Select(x => x.First()).ToList().Select(x=>x.FeeType).ToArray();
+
+            var updateTime = DateTime.Now;
+            var recordedState = "已审核";
+            var entryAuditStateRemarks = "该笔单于" + string.Format("{0:g}", updateTime) + "由" + updater + "已审核";
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                if (queryFeeTypeList.Contains("年审"))
+                {
+                    var queryIds = oneStopDataList.Where(x => x.FeeType == "年审").Select(x => x.Id).ToArray();
+                    var queryBatchRecordedIdArray = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && queryIds.Contains(x.Id)).Select(x => x.BatchRecordedId).ToArrayAsync();
+                    var query = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && queryBatchRecordedIdArray.Contains(x.BatchRecordedId)).ToListAsync();
+
+                    foreach (var item in query)
+                    {
+                        item.Updater = updater;
+                        item.UpdateTime = updateTime;
+                        item.RecordedState = recordedState;
+                        item.EntryAuditStateRemarks = entryAuditStateRemarks;
+                    }
+                }
+                if (queryFeeTypeList.Contains("年检"))
+                {
+                    var queryIds = oneStopDataList.Where(x => x.FeeType == "年检").Select(x => x.Id).ToArray();
+                    var query = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && queryIds.Contains(x.Id)).ToListAsync();
+
+                    foreach (var item in query)
+                    {
+                        item.Updater = updater;
+                        item.UpdateTime = updateTime;
+                        item.RecordedState = recordedState;
+                        item.EntryAuditStateRemarks = entryAuditStateRemarks;
+                    }
+                }
+                if (queryFeeTypeList.Contains("保险"))
+                {
+                    var queryIds = oneStopDataList.Where(x => x.FeeType == "保险").Select(x => x.Id).ToArray();
+                    var query = await _context.OneStopInSurance.Where(x => !x.IsDeleted && queryIds.Contains(x.Id)).ToListAsync();
+
+                    foreach (var item in query)
+                    {
+                        item.Updater = updater;
+                        item.UpdateTime = updateTime;
+                        item.RecordedState = recordedState;
+                        item.EntryAuditStateRemarks = entryAuditStateRemarks;
+                    }
+                }
+                if (queryFeeTypeList.Contains("从业资格证"))
+                {
+                    var queryIds = oneStopDataList.Where(x => x.FeeType == "从业资格证").Select(x => x.Id).ToArray();
+                    var query = await _context.OneStopQualification.Where(x => !x.IsDeleted && queryIds.Contains(x.Id)).ToListAsync();
+
+                    foreach (var item in query)
+                    {
+                        item.Updater = updater;
+                        item.UpdateTime = updateTime;
+                        item.RecordedState = recordedState;
+                        item.EntryAuditStateRemarks = entryAuditStateRemarks;
+                    }
+                }
+                if (queryFeeTypeList.Contains("过户"))
+                {
+                    var queryIds = oneStopDataList.Where(x => x.FeeType == "过户").Select(x => x.Id).ToArray();
+                    var query = await _context.OneStopTransfer.Where(x => !x.IsDeleted && queryIds.Contains(x.Id)).ToListAsync();
+
+                    foreach (var item in query)
+                    {
+                        item.Updater = updater;
+                        item.UpdateTime = updateTime;
+                        item.RecordedState = recordedState;
+                        item.EntryAuditStateRemarks = entryAuditStateRemarks;
+                    }
+                }
+                if (queryFeeTypeList.Contains("工商营业执照"))
+                {
+                    var queryIds = oneStopDataList.Where(x => x.FeeType == "工商营业执照").Select(x => x.Id).ToArray();
+                    var query = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && queryIds.Contains(x.Id)).ToListAsync();
+
+                    foreach (var item in query)
+                    {
+                        item.Updater = updater;
+                        item.UpdateTime = updateTime;
+                        item.RecordedState = recordedState;
+                        item.EntryAuditStateRemarks = entryAuditStateRemarks;
+                    }
+                }
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
         }
     }
 }

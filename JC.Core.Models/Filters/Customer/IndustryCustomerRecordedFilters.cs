@@ -8,6 +8,11 @@ namespace JC.Core.Models.Filters.Customer
     public class IndustryCustomerRecordedFilters : BaseFilter
     {
         /// <summary>
+        /// 主键id
+        /// </summary>
+        public string Id { get; set; }
+
+        /// <summary>
         /// 客户单位
         /// </summary>
         public string CostomerUnit { get; set; }

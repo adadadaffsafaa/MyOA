@@ -58,6 +58,7 @@
         <div class="ibox-content">
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                <button id="BatchAudit" type="button" class="btn btn-info" onclick="batchAuditCheck()">批量审核</button>
                 <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
                 <span align="right">
                     <span class="a" id="aSearch">&nbsp;入账总金额&nbsp;:&nbsp; <font id="EntryMoneySum" color="red" size="5" face="宋体"> 0 </font> 元 </span>
@@ -182,6 +183,7 @@
             <input id="CancelAuditRight" name="CancelAuditRight" hidden="hidden" value="'@ViewBag.CancelAuditRight'" />
             <input id="BouncedRight" name="BouncedRight" hidden="hidden" value="'@ViewBag.BouncedRight'" />
             <input id="ExportRight" name="ExportRight" hidden="hidden" value="'@ViewBag.ExportRight'" />
+            <input id="BatchCancelCheckRight" name="BatchCancelCheckRight" hidden="hidden" value="'@ViewBag.BatchCancelCheckRight'" />
         </div>
         <div id="loading" style="display:none">
             <img src="~/img/loading.gif">

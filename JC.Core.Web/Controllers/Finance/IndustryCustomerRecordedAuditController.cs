@@ -1,6 +1,7 @@
 ﻿using JC.Core.Interfaces;
 using JC.Core.Interfaces.Finance;
 using JC.Core.Interfaces.FinanceExportRecord;
+using JC.Core.Interfaces.OneStop;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Customer;
@@ -9,6 +10,8 @@ using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -24,14 +27,16 @@ namespace JC.Core.Web.Controllers.Finance
     {
 
         private readonly IIndustryCustomerRecordedAuditService _industryCustomerRecordedAuditService;
+        private readonly IOneStopService _oneStopService;
         private readonly IUserService _userService;
         private readonly IRoleService _roleService;
         private readonly IUsersGroupRelationService _usersGroupRelationService;
         private readonly IFinanceExportRecordService _financeExportRecordService;
 
-        public IndustryCustomerRecordedAuditController(IIndustryCustomerRecordedAuditService industryCustomerRecordedAuditService, IUserService userService, IUsersGroupRelationService usersGroupRelationService, IRoleService roleService, IFinanceExportRecordService financeExportRecordSvc)
+        public IndustryCustomerRecordedAuditController(IIndustryCustomerRecordedAuditService industryCustomerRecordedAuditService, IOneStopService oneStopService, IUserService userService, IUsersGroupRelationService usersGroupRelationService, IRoleService roleService, IFinanceExportRecordService financeExportRecordSvc)
         {
             _industryCustomerRecordedAuditService = industryCustomerRecordedAuditService;
+            _oneStopService = oneStopService;
             _userService = userService;
             _roleService = roleService;
             _usersGroupRelationService = usersGroupRelationService;
@@ -50,10 +55,12 @@ namespace JC.Core.Web.Controllers.Finance
             var cancelAuditRight = _userService.HasRightAsync(userid, "/IndustryCustomerRecordedAudit/CancelAudit").Result;
             var bouncedRight = _userService.HasRightAsync(userid, "/IndustryCustomerRecordedAudit/Bounced").Result;
             var exportRight = _userService.HasRightAsync(userid, "/IndustryCustomerRecordedAudit/ExportExcel").Result;
+            var batchCancelCheckRight = _userService.HasRightAsync(userid, "/IndustryCustomerRecordedAudit/BatchCancelCheck").Result;
             @ViewBag.AuditRight = auditRight;
             @ViewBag.CancelAuditRight = cancelAuditRight;
             @ViewBag.BouncedRight = bouncedRight;
             @ViewBag.ExportRight = exportRight;
+            @ViewBag.BatchCancelCheckRight = batchCancelCheckRight;
             return View();
         }
 
@@ -141,11 +148,11 @@ namespace JC.Core.Web.Controllers.Finance
         /// <param name="id">id</param>
         /// <returns></returns>
         [Description("行业客户入账审核-审核操作")]
-        public async Task<IActionResult> Audit(string id)
+        public async Task<IActionResult> Audit(string industryCustomerAccountId)
         {
             var updater= User.Identity.GetLoginUserName();
             
-            var result = await _industryCustomerRecordedAuditService.AuditAsync(id, updater).ConfigureAwait(false);
+            var result = await _industryCustomerRecordedAuditService.AuditAsync(industryCustomerAccountId, updater).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -156,10 +163,41 @@ namespace JC.Core.Web.Controllers.Finance
         /// <param name="id">id</param>
         /// <returns></returns>
         [Description("行业客户入账审核-取消审核操作")]
-        public async Task<IActionResult> CancelAudit(string id)
+        public async Task<IActionResult> CancelAudit(string industryCustomerAccountId)
         {
             var updater = User.Identity.GetLoginUserName();
-            var result = await _industryCustomerRecordedAuditService.CancelAuditAsync(id, updater).ConfigureAwait(false);
+            var result = await _industryCustomerRecordedAuditService.CancelAuditAsync(industryCustomerAccountId, updater).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 批量审核
+        /// </summary>
+        /// <param name="gpsDataList">要审核的gps数据</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("行业客户信息-批量审核")]
+        public async Task<IActionResult> BatchAudit(string gpsDataListStr, string oneStopDataListStr)
+        {
+            var result = true;
+
+            var updater = User.Identity.GetLoginUserName();
+
+            if (gpsDataListStr != "[]") {
+                //Gps信息数组
+                var gpsDataList = JsonConvert.DeserializeObject<List<IndustryCustomerRecordedFilters>>(gpsDataListStr);
+
+                result = await _industryCustomerRecordedAuditService.BatchAuditArray(gpsDataList, updater).ConfigureAwait(false);
+            }
+
+            if(oneStopDataListStr != "[]")
+            {
+                //一站式信息数组
+                var oneStopDataList = JsonConvert.DeserializeObject<List<IndustryCustomerRecordedFilters>>(oneStopDataListStr);
+
+                result = await _oneStopService.BatchAuditArray(oneStopDataList, updater).ConfigureAwait(false);
+            }
+
             return Json(result);
         }
 

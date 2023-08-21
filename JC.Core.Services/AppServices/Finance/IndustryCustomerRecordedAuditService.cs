@@ -41,14 +41,12 @@ namespace JC.Core.Services.AppServices.Finance
         /// <param name="id">id</param>
         /// <param name="updater">修改人</param>
         /// <returns></returns>
-        public async Task<bool> AuditAsync(string id, string updater)
+        public async Task<bool> AuditAsync(string industryCustomerAccountId, string updater)
         {
             var boolFlag = false;
 
-            //查出当前入账id
-            var industryCustomerAccountId = _context.IndustryCustomerMessage.Where(x => x.Id == id).Select(x => x.IndustryCustomerAccountId).FirstOrDefault();
-
             var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) && !x.IsDeleted);
+          
             var basicinformationIds = queryIndustryCustomerMessage.Select(x => x.BasicinformationId).ToList();
             var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && basicinformationIds.Contains(x.Id));
             var queryList = await (from m in queryIndustryCustomerMessage
@@ -72,7 +70,7 @@ namespace JC.Core.Services.AppServices.Finance
                                        CostType = m.FeeType,
                                        NextTimePayDate = m.ServiceEndTime,
                                        ThisTimePayDate = m.ServiceBeginTime,
-                                       Remarks = m.Remarks,
+                                       Remarks = m.EntryRemarks,
                                        CreateDateTime = m.CreateDateTime,
                                        Creator = m.Creator,
                                        Updater = m.Updater,
@@ -93,6 +91,7 @@ namespace JC.Core.Services.AppServices.Finance
                                        InstallFee = m.InstallFee,
                                        PreferentialAmount = m.PreferentialAmount,
                                        PreferentialMonths = m.PreferentialMonths,
+                                       
                                    }).ToListAsync();
 
             var costomerUnitList = queryList.Select(x => x.CostomerUnit).ToList();
@@ -197,6 +196,7 @@ namespace JC.Core.Services.AppServices.Finance
             serviceFeeRecordsEntity.IndustryCustomerAccountId = collection.IndustryCustomerAccountId;
             serviceFeeRecordsEntity.PreferentialAmount=collection.PreferentialAmount;
             serviceFeeRecordsEntity.PreferentialMonths = collection.PreferentialMonths;
+            serviceFeeRecordsEntity.Remarks = collection.Remarks;
             if (serviceFeeRecords != null)
             {
                 serviceFeeRecordsEntity.LastEntryAmount = serviceFeeRecords.EntryAmount; //记录距离最近的入账单里入账金额是多少
@@ -392,10 +392,8 @@ namespace JC.Core.Services.AppServices.Finance
         /// <param name="id">id</param>
         /// <param name="updater">修改人</param>
         /// <returns></returns>
-        public async Task<bool> CancelAuditAsync(string id, string updater)
+        public async Task<bool> CancelAuditAsync(string industryCustomerAccountId, string updater)
         {
-
-            var industryCustomerAccountId = _context.IndustryCustomerMessage.Where(s => s.Id == id).Select(x=>x.IndustryCustomerAccountId).FirstOrDefault();
             var InstallAccountIdList = _context.IndustryCustomerMessage.Where(s => s.IndustryCustomerAccountId == industryCustomerAccountId).Select(x=>x.InstallAccountId).ToList();
 
             //将行业信息表中该入帐单的车辆数据查出来
@@ -507,6 +505,113 @@ namespace JC.Core.Services.AppServices.Finance
                 boolFlag=await _context.SaveChangesAsync() > 0;
                 transaction.Commit();
              }
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 行业客户入账审核-批量审核操作
+        /// </summary>
+        /// <param name="gpsDataList">要审核的Gps数据</param>
+        /// <param name="updater">修改人</param>
+        /// <returns></returns>
+        public async Task<bool> BatchAuditArray(List<IndustryCustomerRecordedFilters> gpsDataList, string updater)
+        {
+            var boolFlag = false;
+
+            var industryCustomerAccountIdArray = gpsDataList.Select(x => x.IndustryCustomerAccountId).ToArray();
+
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => industryCustomerAccountIdArray.Contains(x.IndustryCustomerAccountId) && !x.IsDeleted);
+
+            var basicinformationIds = queryIndustryCustomerMessage.Select(x => x.BasicinformationId).ToList();
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && basicinformationIds.Contains(x.Id));
+            var queryList = await (from m in queryIndustryCustomerMessage
+                                   join b in queryBasicInformation on m.BasicinformationId equals b.Id
+                                   select new CollectionEntity
+                                   {
+                                       BasicInformationId = m.BasicinformationId,
+                                       CostomerUnit = b.CostomerUnit,
+                                       MotorCade = m.MotorCade,
+                                       CarNum = m.CarNum,
+                                       CarNum_query = m.CarNum == null ? "" : Regex.Replace(m.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
+                                       SelfMadeNumber = m.SelfMadeNumber,
+                                       TerminalID = m.TerminalID,
+                                       EntryBusiness = m.EntryBusiness,
+                                       FirstSigner = m.FirstSigner,
+                                       FirstSigningTime = m.FirstSigningTime,
+                                       ReceivableAmount = m.ReceivablesMoney,
+                                       EntryAmount = m.Money,
+                                       EntryDate = m.EntryTime,
+                                       EntryType = m.EntryType,
+                                       CostType = m.FeeType,
+                                       NextTimePayDate = m.ServiceEndTime,
+                                       ThisTimePayDate = m.ServiceBeginTime,
+                                       Remarks = m.EntryRemarks,
+                                       CreateDateTime = m.CreateDateTime,
+                                       Creator = m.Creator,
+                                       Updater = m.Updater,
+                                       UpdateTime = m.UpdateTime,
+                                       IsDeleted = m.IsDeleted,
+                                       InstallAccountId = m.InstallAccountId,
+                                       EquipmentName = b.EquipmentName,
+                                       InstallDate = b.InstallDate,
+                                       DepartmentId = b.DepartmentId,
+                                       DepartmentName = b.DepartmentName,
+                                       BusinessId = b.BusinessId,
+                                       Business = b.Business,
+                                       EntryBusinessId = m.EntryBusinessId,
+                                       FirstSignerId = b.FirstSignerId,
+                                       MarketFee = b.MarketFee,
+                                       InstallId = b.InstallId,
+                                       IndustryCustomerAccountId = m.IndustryCustomerAccountId,
+                                       InstallFee = m.InstallFee,
+                                       PreferentialAmount = m.PreferentialAmount,
+                                       PreferentialMonths = m.PreferentialMonths,
+                                   }).ToListAsync();
+
+            var costomerUnitList = queryList.Select(x => x.CostomerUnit).ToList();
+            var carNumList = queryList.Select(x => x.CarNum).ToList();
+            var terminalIDList = queryList.Select(x => x.TerminalID).ToList();
+
+            var queryServiceFeeRecordsList = await _context.ServiceFeeRecords.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToListAsync();
+            var queryInstallPaymentList = await _context.InstallPayment.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToListAsync();
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                foreach (var collection in queryList)
+                {
+                    #region 使用回款表，经测试使用无Bug问题后，再删除
+                    collection.OldId = Guid.NewGuid().ToString("N"); //回款表的 OldId，是 ServiceFeeRecords 或是 InstallPayment 的表Id
+                    #endregion
+                    var basicInformation = queryBasicInformation.FirstOrDefault(x => x.Id == collection.BasicInformationId);
+                    if (collection.CostType == "服务费")
+                    {
+                        var serviceFeeRecords = queryServiceFeeRecordsList.Where(x => x.CarNum == collection.CarNum || x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
+                        var installPayment = queryInstallPaymentList.Where(x => x.CarNum == collection.CarNum || x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
+                        AddServiceFeeRecords(collection, serviceFeeRecords, installPayment);
+                    }
+                    else if (collection.CostType == "安装费")
+                    {
+                        //添加新装回款记录
+                        AddInstallPayment(collection);
+                        //更新新装挂账记录为已收款
+                        UpdaterInstallAccount(collection, updater);
+                    }
+                }
+
+                var currentTime = DateTime.Now;
+                //修改行业客户信息表的车辆审核状态
+                foreach (var ent in queryIndustryCustomerMessage)
+                {
+                    ent.Updater = updater;
+                    ent.UpdateTime = currentTime;
+                    ent.EntryAuditState = "已审核";
+                    ent.DetailAuditState = "未审核";
+                    ent.EntryAuditStateRemarks = "该客户于" + string.Format("{0:g}", currentTime) + "由" + updater + "已审核";
+                }
+                _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
             return boolFlag;
         }
 

@@ -582,8 +582,10 @@ $(document).ready(function () {
         ],
         gridComplete: function () {
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
-            for (i = 0; i < allRowsInGrid.length; i++) {
-                var id = allRowsInGrid[i].id;
+            var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
+
+            for (i = 0; i < dataIDs.length; i++) {
+                var id = dataIDs[i];
                 var checkStatus = allRowsInGrid[i].checkStatus;
                 var industrycustomerAccountId = allRowsInGrid[i].industryCustomerAccountId;
                 var select = "";
