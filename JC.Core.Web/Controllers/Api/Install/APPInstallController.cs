@@ -474,13 +474,13 @@ namespace JC.Core.Web.Controllers.Api
                         }
 
                         //add主表配件
-                        var partsList = _context.parts.Where(x => !x.IsDeleted && x.InstallID == item_.Id).ToList().GroupBy(x => x.PartsNum);
-                        foreach (var item_Parts in partsList.OrderBy(z => z.FirstOrDefault().PartsNum))
+                        var partsList = _context.parts.Where(x => !x.IsDeleted && x.InstallID == item_.Id).OrderBy(x=>x.PartsName).ToList();
+                        foreach (var item_Parts in partsList)
                         {
                             AppPartstDto PartsDto = new AppPartstDto();
-                            PartsDto.id = item_Parts.FirstOrDefault().Id;
-                            PartsDto.PartsName = item_Parts.FirstOrDefault().PartsName;
-                            PartsDto.PartsNum = item_Parts.FirstOrDefault().PartsNum;
+                            PartsDto.id = item_Parts.Id;
+                            PartsDto.PartsName = item_Parts.PartsName;
+                            PartsDto.PartsNum = item_Parts.PartsNum;
                             PartstList.Add(PartsDto);
 
                             InstallDto.AppPartstList = PartstList;
@@ -3139,13 +3139,13 @@ namespace JC.Core.Web.Controllers.Api
                         }
 
                         //add主表配件
-                        var partsList = _context.parts.Where(x => !x.IsDeleted && x.InstallID == item_.Id).ToList().GroupBy(x => x.PartsNum);
-                        foreach (var item_Parts in partsList.OrderBy(z => z.FirstOrDefault().PartsNum))
+                        var partsList = _context.parts.Where(x => !x.IsDeleted && x.InstallID == item_.Id).OrderBy(z => z.PartsName).ToList();
+                        foreach (var item_Parts in partsList)
                         {
                             AppPartstDto PartsDto = new AppPartstDto();
-                            PartsDto.id = item_Parts.FirstOrDefault().Id;
-                            PartsDto.PartsName = item_Parts.FirstOrDefault().PartsName;
-                            PartsDto.PartsNum = item_Parts.FirstOrDefault().PartsNum;
+                            PartsDto.id = item_Parts.Id;
+                            PartsDto.PartsName = item_Parts.PartsName;
+                            PartsDto.PartsNum = item_Parts.PartsNum;
                             PartstList.Add(PartsDto);
 
                             InstallDto.AppPartstList = PartstList;
