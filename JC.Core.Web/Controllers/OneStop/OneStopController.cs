@@ -876,7 +876,7 @@ namespace JC.Core.Web.Controllers.OneStop
             string userId = User.Identity.GetLoginUserId();
             filters.UserId = userId;
 
-            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "超级管理员").ConfigureAwait(false);
+            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看一站式所有").ConfigureAwait(false);
 
             string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
 

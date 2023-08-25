@@ -173,7 +173,8 @@ namespace JC.Core.Web.Controllers.Finance
         /// <summary>
         /// 批量审核
         /// </summary>
-        /// <param name="gpsDataList">要审核的gps数据</param>
+        /// <param name="gpsDataListStr">要审核的gps数据</param>
+        /// <param name="oneStopDataListStr">要审核的一站式数据</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("行业客户信息-批量审核")]

@@ -61,8 +61,8 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             //获取四年前的第一天
             var fourYearFirstDate = GetCurMonthFirstDay(dateTimeStringArray[3], "1");
 
-            //获取当月的第一天
-            var dateTimeFirstDate = GetCurMonthFirstDay(dateTimeYear, dateTimeMonth);
+            //获取今年的第一天
+            var dateTimeFirstDate = GetCurMonthFirstDay(dateTimeYear, "1");
 
             //只取当前月1号之前的数据
             var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextTimePayDate >= fourYearFirstDate && x.CarType == "个人车辆" && x.InstallDate < dateTimeFirstDate).ToListAsync();
@@ -469,11 +469,10 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             dateTimeStringArray[3] = (Convert.ToInt32(dateTimeYear) - 3).ToString();
 
             //获取当前月的第一天
-            var dateTimeFirstDate = GetCurMonthFirstDay(dateTimeYear, dateTimeMonth);
+            var dateTimeFirstDate = GetCurMonthFirstDay(dateTimeYear, "1");
 
-            //只取当前月1号之前的数据
+            //只取今年1号之前的数据
             var queryBasicInformationAwaitFollowUpList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆" && x.UseState != "退网" && x.InstallDate < dateTimeFirstDate).ToListAsync();
-
 
             foreach (var item in dateTimeStringArray)
             {
@@ -493,7 +492,7 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
         }
 
         /// <summary>
-        /// 获取下次缴费时间指定月份即将到期的数量
+        /// 获取下次跟进时间指定月份即将到期的数量
         /// </summary>
         /// <param name="month">月份</param>
         /// <returns></returns>
@@ -506,7 +505,11 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             var nextTimePayFirstDate = GetCurMonthFirstDay(dateTimeYear, month.ToString());
             var nextTimePayLastDate = GetCurMonthLastDay(dateTimeYear, month.ToString());
 
-            var queryBasicInformationAwaitFollowUpList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextFollowTime >= nextTimePayFirstDate && x.NextFollowTime <= nextTimePayLastDate && x.CarType == "个人车辆" && x.UseState != "退网").ToListAsync();
+            //获取当年第一天
+            var dateTimeYearFirstDate = GetCurMonthFirstDay(dateTimeYear, "1");
+
+            //只取安装时间为今年以前的数据
+            var queryBasicInformationAwaitFollowUpList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextFollowTime >= nextTimePayFirstDate && x.NextFollowTime <= nextTimePayLastDate && x.InstallDate < dateTimeYearFirstDate && x.CarType == "个人车辆" && x.UseState != "退网").ToListAsync();
 
             var waitFollowUpCount = queryBasicInformationAwaitFollowUpList.Count;
 
@@ -658,10 +661,9 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             //获取当前年份
             var dateTimeYear = DateTime.Now.Year.ToString();
             var dateTimeYearStr = (Convert.ToInt32(dateTimeYear) - filters.FrontFewYear).ToString();
-            //获取当前月份
-            var dateTimeMonth = DateTime.Now.Month.ToString();
-            //获取当前月的第一天
-            var dateTimeFirstDate = GetCurMonthFirstDay(dateTimeYear, dateTimeMonth);
+
+            //获取今年的第一天
+            var dateTimeFirstDate = GetCurMonthFirstDay(dateTimeYear, "1");
              
             var query = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆" && item.UseState != "退网" && item.InstallDate < dateTimeFirstDate);
             var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";

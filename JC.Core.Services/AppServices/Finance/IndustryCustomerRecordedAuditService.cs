@@ -670,26 +670,26 @@ namespace JC.Core.Services.AppServices.Finance
                 OneStopList = OneStopList.Where(x => x.CarNumString.Contains(filters.CarNum)).ToList();
             }
 
-            var query =  (from m in IndustryCustomerMessageEntityList
-                          select new IndustryCustomerMessageDto
-                               {
-                                   Id = m.Id,
-                                   CostomerUnit = m.CostomerUnit,
-                                   IsNotInvoiceStr = m.IsNotInvoice == true ? "是" : "否",
-                                   FeeType = m.FeeType,
-                                   EntryType = m.EntryType,
-                                   EntryTime = m.EntryTime,
-                                   ServiceEndTime = m.ServiceEndTime,
-                                   BelongingBusiness = m.EntryBusiness,
-                                   EntryAuditState = m.EntryAuditState,
-                                   EntryAuditStateRemarks = m.EntryAuditStateRemarks,
-                                   DetailAuditState = m.DetailAuditState,
-                                   CostomerType = m.CostomerType,
-                                   CarType = m.CarType,
-                                   RealityCollectionPeople = m.RealityCollectionPeople,
-                                   IndustryCustomerAccountId = m.IndustryCustomerAccountId,
-                                   EntryRemarks = m.EntryRemarks,
-                               }).ToList();
+            var query = (from m in IndustryCustomerMessageEntityList
+                         select new IndustryCustomerMessageDto
+                         {
+                             Id = m.Id,
+                             CostomerUnit = m.CostomerUnit,
+                             IsNotInvoiceStr = m.IsNotInvoice == true ? "是" : "否",
+                             FeeType = m.FeeType,
+                             EntryType = m.EntryType,
+                             EntryTime = m.EntryTime,
+                             ServiceEndTime = m.ServiceEndTime,
+                             BelongingBusiness = m.EntryBusiness,
+                             EntryAuditState = m.EntryAuditState,
+                             EntryAuditStateRemarks = m.EntryAuditStateRemarks,
+                             DetailAuditState = m.DetailAuditState,
+                             CostomerType = m.CostomerType,
+                             CarType = m.CarType,
+                             RealityCollectionPeople = m.RealityCollectionPeople,
+                             IndustryCustomerAccountId = m.IndustryCustomerAccountId,
+                             EntryRemarks = m.EntryRemarks,
+                         }).ToList();
 
             var queryGroup = query.OrderByDescending(x=>x.EntryAuditStateRemarks).GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First()).ToList();
             queryGroup = queryGroup.Concat(OneStopList).ToList();
