@@ -511,39 +511,47 @@
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/OneStop/OneStopInSuranceEntry.min.js",
+    "outputFileName": "wwwroot/js/page/InSurance/InSuranceIndex.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
       "wwwroot/js/plugins/select2/js/select2.js",
-      "wwwroot/js/page/OneStop/OneStopInSuranceEntry.js"
+      "wwwroot/js/page/InSurance/InSuranceIndex.js"
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/OneStop/OneStopinSuranceTypeDataEdit.min.js",
+    "outputFileName": "wwwroot/js/page/InSurance/OneStopInSuranceEntry.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
       "wwwroot/js/plugins/select2/js/select2.js",
-      "wwwroot/js/page/OneStop/OneStopinSuranceTypeDataEdit.js"
+      "wwwroot/js/page/InSurance/OneStopInSuranceEntry.js"
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/OneStop/OneStopInSuranceEntryEdit.min.js",
+    "outputFileName": "wwwroot/js/page/InSurance/OneStopinSuranceTypeDataEdit.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
       "wwwroot/js/plugins/select2/js/select2.js",
-      "wwwroot/js/page/OneStop/OneStopInSuranceEntryEdit.js"
+      "wwwroot/js/page/InSurance/OneStopinSuranceTypeDataEdit.js"
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/OneStop/SelectOneStopInSuranceEntryDetail.min.js",
+    "outputFileName": "wwwroot/js/page/InSurance/OneStopInSuranceEntryEdit.min.js",
     "inputFiles": [
-      "wwwroot/js/page/OneStop/SelectOneStopInSuranceEntryDetail.js"
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/InSurance/OneStopInSuranceEntryEdit.js"
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/OneStop/OneStopinSuranceCarNumEdit.min.js",
+    "outputFileName": "wwwroot/js/page/InSurance/SelectOneStopInSuranceEntryDetail.min.js",
     "inputFiles": [
-      "wwwroot/js/page/OneStop/OneStopinSuranceCarNumEdit.js"
+      "wwwroot/js/page/InSurance/SelectOneStopInSuranceEntryDetail.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/InSurance/OneStopinSuranceCarNumEdit.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/InSurance/OneStopinSuranceCarNumEdit.js"
     ]
   },
   {

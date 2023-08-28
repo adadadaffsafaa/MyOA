@@ -22,7 +22,7 @@ $(document).ready(function () {
         frozen: true,
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
-        url: '/OneStop/GteOneStopinSuranceCarData?Id=' + id,
+        url: '/InSurance/GteOneStopinSuranceCarData?Id=' + id,
         colNames: ['车牌号', '车载号', '购买保险种类数', "入账总金额", '总保费'],
         colModel: [
             { name: 'carNum', index: 'carNum', width: 220, hidden: common.fieldVisible('CarNum') },
@@ -54,7 +54,7 @@ $(document).ready(function () {
             $("#" + table_id).jqGrid({
                 rownumbers: false,  //隐藏序列号
                 rownumWidth: 50,　　//序号列宽
-                url: "/OneStop/GteOneStopinSuranceTypeData?id=" + row_id ,  // (7)子表格数据对应的url，注意传入的contact.id参数
+                url: "/InSurance/GteOneStopinSuranceTypeData?id=" + row_id ,  // (7)子表格数据对应的url，注意传入的contact.id参数
                 datatype: "json",
                 colNames: ['保险种类', '保险费用', '提成1比例', '提成1金额', '提成2比例', '提成2金额'],
                 colModel: [

@@ -81,6 +81,8 @@ using JC.Core.Interfaces.ExitWebTask;
 using JC.Core.Services.AppServices.ExitWebTask;
 using JC.Core.Services.AppServices.Api.Harmonize;
 using JC.Core.Interfaces.Api.Harmonize;
+using JC.Core.Interfaces.InSurance;
+using JC.Core.Services.AppServices.InSurance;
 
 namespace JC.Core.Web
 {
@@ -389,6 +391,9 @@ namespace JC.Core.Web
 
             //一站式服务
             services.AddScoped<IOneStopService, OneStopService>();
+
+            //保险服务
+            services.AddScoped<IInSuranceService, InSuranceService>();
 
             //个人货车数据分析
             services.AddScoped<IPrivateTruckDataAnalysisService, PrivateTruckDataAnalysisService>();

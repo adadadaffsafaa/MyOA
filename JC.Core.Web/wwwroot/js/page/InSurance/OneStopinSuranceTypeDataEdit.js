@@ -93,7 +93,7 @@ function GetCheckFieldResult(field, name) {
 function OneStopinSuranceTypeDataEdit() {
 
     $.ajax({
-        url: '/OneStop/OneStopinSuranceTypeDataEdit',
+        url: '/InSurance/OneStopinSuranceTypeDataEdit',
         dataType: "json",
         async: true,
         type: "POST",

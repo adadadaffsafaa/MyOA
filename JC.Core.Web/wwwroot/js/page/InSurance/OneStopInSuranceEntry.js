@@ -207,7 +207,7 @@ $("#btnAddSave").click(function (e) {
 function OneStopInSuranceEntry() {
 
     $.ajax({
-        url: '/OneStop/OneStopInSuranceEntry',
+        url: '/InSurance/OneStopInSuranceEntry',
         dataType: "json",
         async: true,
         type: "POST",
@@ -248,7 +248,7 @@ function Upload() {
 
     $.ajax({
         type: "POST",
-        url: "/OneStop/UploadFilesCheck",
+        url: "/InSurance/UploadFilesCheck",
         contentType: false,
         processData: false,
         data: data,
@@ -288,7 +288,7 @@ function GteUploadFilesData(data) {
     let entryMoneySum = 0;
     $.ajax({
         type: 'POST',
-        url: "/OneStop/GteUploadFilesData",	//这是后端接口的url
+        url: "/InSurance/GteUploadFilesData",	//这是后端接口的url
         contentType: false,
         processData: false,
         data: data,

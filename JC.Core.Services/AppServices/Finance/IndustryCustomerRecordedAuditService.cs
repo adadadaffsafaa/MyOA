@@ -6,7 +6,6 @@ using JC.Core.Data.Entity.OneStop;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Finance;
-using JC.Core.Models;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Customer;
 using Jcts.Core.Infrastructure.Utilities;
@@ -1115,7 +1114,7 @@ namespace JC.Core.Services.AppServices.Finance
                 BelongingBusiness = m.BelongsPerson,
                 EntryAuditState = m.RecordedState,
                 EntryAuditStateRemarks = m.EntryAuditStateRemarks,
-                DetailAuditState = m.EntryAuditStateRemarks,
+                DetailAuditState = "",
                 CostomerType = "",
                 CarType = "一站式",
                 RealityCollectionPeople = m.RealityCollectionPeople,
@@ -1158,7 +1157,7 @@ namespace JC.Core.Services.AppServices.Finance
                 BelongingBusiness = m.BelongsPerson,
                 EntryAuditState = m.RecordedState,
                 EntryAuditStateRemarks = m.EntryAuditStateRemarks,
-                DetailAuditState = m.EntryAuditStateRemarks,
+                DetailAuditState = "",
                 CostomerType = "",
                 CarType = "一站式",
                 RealityCollectionPeople = m.RealityCollectionPeople,
@@ -1190,7 +1189,7 @@ namespace JC.Core.Services.AppServices.Finance
                 BelongingBusiness = m.BelongsPerson,
                 EntryAuditState = m.RecordedState,
                 EntryAuditStateRemarks = m.EntryAuditStateRemarks,
-                DetailAuditState = m.EntryAuditStateRemarks,
+                DetailAuditState = "",
                 CostomerType = "",
                 CarType = "一站式",
                 RealityCollectionPeople = m.RealityCollectionPeople,
@@ -1226,7 +1225,7 @@ namespace JC.Core.Services.AppServices.Finance
                 BelongingBusiness = m.BelongsPerson,
                 EntryAuditState = m.RecordedState,
                 EntryAuditStateRemarks = m.EntryAuditStateRemarks,
-                DetailAuditState = m.EntryAuditStateRemarks,
+                DetailAuditState = "",
                 CostomerType = "",
                 CarType = "一站式",
                 RealityCollectionPeople = m.RealityCollectionPeople,
@@ -1269,7 +1268,7 @@ namespace JC.Core.Services.AppServices.Finance
                 BelongingBusiness = m.BelongsPerson,
                 EntryAuditState = m.RecordedState,
                 EntryAuditStateRemarks = m.EntryAuditStateRemarks,
-                DetailAuditState = m.EntryAuditStateRemarks,
+                DetailAuditState = "",
                 CostomerType = "",
                 CarType = "一站式",
                 RealityCollectionPeople = m.RealityCollectionPeople,
@@ -1305,7 +1304,7 @@ namespace JC.Core.Services.AppServices.Finance
                 BelongingBusiness = m.BelongsPerson,
                 EntryAuditState = m.RecordedState,
                 EntryAuditStateRemarks = m.EntryAuditStateRemarks,
-                DetailAuditState = m.EntryAuditStateRemarks,
+                DetailAuditState = "",
                 CostomerType = "",
                 CarType = "一站式",
                 RealityCollectionPeople = m.RealityCollectionPeople,

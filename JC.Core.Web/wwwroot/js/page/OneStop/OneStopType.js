@@ -1,11 +1,7 @@
-﻿var oneStopType = "保险";
+﻿var oneStopType = "年审";
 
 $("#OneStopQualification").click(function () {
     oneStopType = $("#OneStopQualification").val();
-});
-
-$("#OneStopInSurance").click(function () {
-    oneStopType = $("#OneStopInSurance").val();
 });
 
 $("#OneStopAnnualDetection").click(function () {
@@ -33,11 +29,6 @@ $("#btnSearch").click(function (e) {
     {
         url = '/OneStop/OneStopQualificationEntry';
         titleName = "一站式服务从业资格证入账";
-
-    } else if (oneStopType == "保险")
-    {
-        url = '/OneStop/OneStopInSuranceEntry';
-        titleName = "一站式服务保险入账";
 
     } else if (oneStopType == "年检")
     {

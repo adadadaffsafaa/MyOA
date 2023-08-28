@@ -239,7 +239,7 @@ $("#btnAddSave").click(function (e) {
 function OneStopInSuranceEntryEdit() {
 
     $.ajax({
-        url: '/OneStop/OneStopInSuranceEntryEdit',
+        url: '/InSurance/OneStopInSuranceEntryEdit',
         dataType: "json",
         async: true,
         type: "POST",
@@ -293,7 +293,7 @@ function Upload() {
 
     $.ajax({
         type: "POST",
-        url: "/OneStop/UploadFilesCheck",
+        url: "/InSurance/UploadFilesCheck",
         contentType: false,
         processData: false,
         data: data,
@@ -305,7 +305,7 @@ function Upload() {
             else {
                 $.ajax({
                     type: 'POST',
-                    url: "/OneStop/SaveUploadFilesData",	//这是后端接口的url
+                    url: "/InSurance/SaveUploadFilesData",	//这是后端接口的url
                     contentType: false,
                     processData: false,
                     data: data,
@@ -340,7 +340,7 @@ function deleteCarModel(oneStopinSuranceId, carNum) {
         $.ajax({
             type: 'POST',
             traditional: true,
-            url: '/OneStop/DelOneStopinSuranceCarData',	//这是后端接口的url
+            url: '/InSurance/DelOneStopinSuranceCarData',	//这是后端接口的url
             data: { oneStopinSuranceId: oneStopinSuranceId, carNum: carNum},
             success: function (data) {
                 if (data) {
@@ -357,7 +357,7 @@ function editCarNumModel(id, carNum) {
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/OneStop/OneStopinSuranceCarNumEdit?id=' + id + "&carNum=" + carNum],
+        content: ['/InSurance/OneStopinSuranceCarNumEdit?id=' + id + "&carNum=" + carNum],
         area: ['60%', '40%'],
         closeBtn: 1,
         end: function () {
@@ -377,7 +377,7 @@ function deletSuranceTypeseModel(id, carNum, inSuranceTypes) {
         $.ajax({
             type: 'POST',
             traditional: true,
-            url: '/OneStop/DelOneStopinSuranceTypeData',	//这是后端接口的url
+            url: '/InSurance/DelOneStopinSuranceTypeData',	//这是后端接口的url
             data: { id: id },
             success: function (data) {
                 if (data) {
@@ -395,7 +395,7 @@ function editSuranceTypesModel(id) {
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/OneStop/OneStopinSuranceTypeDataEdit?Id=' + id],
+        content: ['/InSurance/OneStopinSuranceTypeDataEdit?Id=' + id],
         area: ['90%', '85%'],
         closeBtn: 1,
         end: function () {
@@ -415,7 +415,7 @@ $(document).ready(function () {
         frozen: true,
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
-        url: '/OneStop/GteOneStopinSuranceCarData?Id=' + id,
+        url: '/InSurance/GteOneStopinSuranceCarData?Id=' + id,
         colNames: ['操作','车牌号', '车载号', '购买保险种类数', "入账总金额", '总保费','保险表id'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 180, frozen: false, sortable: false },
@@ -463,7 +463,7 @@ $(document).ready(function () {
             $("#" + table_id).jqGrid({
                 rownumbers: false,  //隐藏序列号
                 rownumWidth: 50,　　//序号列宽
-                url: "/OneStop/GteOneStopinSuranceTypeData?id=" + row_id ,  // (7)子表格数据对应的url，注意传入的contact.id参数
+                url: "/InSurance/GteOneStopinSuranceTypeData?id=" + row_id ,  // (7)子表格数据对应的url，注意传入的contact.id参数
                 datatype: "json",
                 colNames: ['操作', '保险种类', '保险费用', '提成1比例', '提成1金额', '提成2比例', '提成2金额', '车牌号'],
                 colModel: [

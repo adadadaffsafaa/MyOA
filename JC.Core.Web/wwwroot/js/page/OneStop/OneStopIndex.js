@@ -156,10 +156,6 @@ function selectModel(id, serviceTypes) {
             url = '/OneStop/SelectOneStopQualificationEntryDetail';
             titleName = "一站式服务从业资格证入账详情";
 
-        } else if (serviceTypes == "保险") {
-            url = '/OneStop/SelectOneStopInSuranceEntryDetail';
-            titleName = "一站式服务保险入账详情";
-
         } else if (serviceTypes == "年检") {
             url = '/OneStop/SelectOneStopAnnualDetectionEntryDetail';
             titleName = "一站式服务年检入账详情";
@@ -203,10 +199,6 @@ function editModel(id, serviceTypes) {
         if (serviceTypes == "从业资格证") {
             url = '/OneStop/OneStopQualificationEntryEdit';
             titleName = "一站式服务从业资格证入账重新入账";
-
-        } else if (serviceTypes == "保险") {
-            url = '/OneStop/OneStopInSuranceEntryEdit';
-            titleName = "一站式服务保险入账重新入账";
 
         } else if (serviceTypes == "年检") {
             url = '/OneStop/OneStopAnnualDetectionEntryEdit';

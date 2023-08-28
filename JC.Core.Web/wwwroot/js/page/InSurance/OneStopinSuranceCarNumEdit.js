@@ -12,7 +12,7 @@
 function OneStopinSuranceCarNumEdit() {
 
     $.ajax({
-        url: '/OneStop/OneStopinSuranceCarNumEdit',
+        url: '/InSurance/OneStopinSuranceCarNumEdit',
         dataType: "json",
         async: true,
         type: "POST",

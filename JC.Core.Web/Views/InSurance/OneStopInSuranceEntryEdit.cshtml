@@ -1,11 +1,40 @@
 ﻿@model JC.Core.Models.OneStop.OneStopInSuranceDto
 
 @{
-    ViewBag.Title = "一站式服务保险入账";
+    ViewBag.Title = "一站式服务保险重新入账页面";
     Layout = "~/Views/Shared/_Layout_Content.cshtml";
 }
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
 
-<style>
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
     .form-group .input-group {
         padding-left: 15px;
         padding-right: 15px;
@@ -20,16 +49,37 @@
         width: 18px;
         height: 18px;
     }
+
     .text-background-color {
         background-color: #e5e6e7;
     }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
 </style>
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
-        <div class="ibox-content" style="width:98%">
-            @using (Html.BeginForm("OneStopInSuranceEntry", "OneStop", FormMethod.Post, new { @class = "form-horizontal", id = "FromOneStopInSuranceEntry" }))
+        <div class="ibox-content">
+            @using (Html.BeginForm("OneStopInSuranceEntryEdit", "OneStop", FormMethod.Post, new { @class = "form-horizontal", id = "FromOneStopInSuranceEntryEdit" }))
             {
-                @Html.HiddenFor(m => m.UploadFilesDataStr)
+                @Html.HiddenFor(m => m.Id)
                 <!--导入数据操作层-->
                 <div id="import" class="modal fade bs-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
                     <div class="modal-dialog modal-lg">
@@ -158,11 +208,11 @@
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.IsNeedRemind)<span class="red">*</span></label>
                         <div class="col-sm-4">
                             <select id="IsNeedRemind" name="IsNeedRemind" class="form-control">
-                                <option value="是" selected="selected">是</option>
+                                <option value="是">是</option>
                                 <option value="否">否</option>
                             </select>
                         </div>
-                        <div id="OnRemindDeadline">
+                        <div id="OnRemindDeadline" style="display: none;">
                             <label class="col-sm-2 control-label">@Html.LabelFor(m => m.RemindDeadline)<span class="red">*</span></label>
                             <div class="col-sm-4">
                                 @Html.TextBoxFor(m => m.RemindDeadline, new { @class = "form-control", placeholder = "提醒的期限(日)" })
@@ -181,60 +231,66 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="tool-div">
-                    <button id="btnUp" type="button" class="btn btn-info" data-toggle="modal" data-target="#import"><i class="fa fa-download"></i>批量导入</button>
-                    <span align="right">
-                        <span class="a" id="aSearch">&nbsp;入账总金额&nbsp;:&nbsp; <font id="EntryMoneySum" color="red" size="5" face="宋体"> 0 </font> 元 </span>
-                    </span>
+                <div style="display: none;">
+                    <input style="width:200px;" id="CarTypeStr" name=@Html.TextBoxFor(m => m.CarType) />
+                    <input style="width:200px;" id="BelongsPersonStr" name=@Html.TextBoxFor(m => m.BelongsPerson) />
+                    <input style="width:200px;" id="BelongsPersonIdStr" name=@Html.TextBoxFor(m => m.BelongsPersonId) />
+                    <input style="width:200px;" id="IsNeedRemindStr" name=@Html.TextBoxFor(m => m.IsNeedRemindStr) />
+                    <input style="width:200px;" id="CommissionOneStateStr" name=@Html.TextBoxFor(m => m.CommissionOneState) />
+                    <input style="width:200px;" id="CommissionTwoStateStr" name=@Html.TextBoxFor(m => m.CommissionTwoState) />
+                    <input style="width:200px;" id="RealityCollectionPeopleStr" name=@Html.TextBoxFor(m => m.RealityCollectionPeople) />
+                    <input style="width:200px;" id="RealityCollectionPeopleIdStr" name=@Html.TextBoxFor(m => m.RealityCollectionPeopleId) />
+                    <input style="width:200px;" id="EntryTypeNameStr" name=@Html.TextBoxFor(m => m.EntryTypeName) />
                 </div>
-                <table id="J_Table" style="border-right: 1px solid #e5e5e5; border-bottom: 1px solid #e5e5e5">
-                    <thead>
+
+                <div id="SelectDiv">
+                    <table>
                         <tr>
-                            <td style="width: 40px; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5 "><input id="all" type="checkbox" style="margin-left:14px"></td>
-                            <td style="width: 70px;  height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">序号</td>
-                            <td style="width: 120px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">车牌号</td>
-                            <td style="width: 120px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">车载号</td>
-                            <td style="width: 140px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">保险种类</td>
-                            <td style="width: 140px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">保险费用</td>
-                            <td style="width: 140px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">提成1比例</td>
-                            <td style="width: 130px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">提成1金额</td>
-                            <td style="width: 130px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">提成2比例</td>
-                            <td style="width: 130px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">提成2金额</td>
+                            <td align="right">
+                                车牌号
+                            </td>
+                            <td>
+                                <input style="width: 160px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                            </td>
+                            <td>
+                                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                                <button id="btnUp" type="button" class="btn btn-info" data-toggle="modal" data-target="#import"><i class="fa fa-download"></i>批量导入</button>
+                            </td>
+
                         </tr>
-                    </thead>
-                    <tbody id="J_TbData">
-                    </tbody>
-                </table>
-
-
+                    </table>
+                </div>
+                <div class="mb15"></div>
+                <div class="jqGrid_wrapper">
+                    <table id="table_list"></table>
+                    <div id="pager_list"></div>
+                </div>
                 <div style="margin-bottom:165px;"></div>
                 <div class="box_btm" style="margin-top:100px">
                     <button class="btn btn-info" type="button" id="btnAddSave"><i class="fa fa-floppy-o"></i>保 存</button>
                     <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
                 </div>
             }
-
         </div>
     </div>
 </div>
-
-@section styles{
-    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
-}
-
-@section scripts{
+@section scripts
+{
     <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
         <script src="~/js/jquery.validate.js"></script>
         <script src="~/js/jquery.validate.unobtrusive.js"></script>
-        <script src="~/js/base.js" asp-append-version="true"></script>
         <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
         <script src="~/js/plugins/select2/js/select2.js"></script>
-        <script src="~/js/page/OneStop/OneStopInSuranceEntry.js" asp-append-version="true"></script>
+        <script src="~/js/page/InSurance/OneStopInSuranceEntryEdit.js" asp-append-version="true"></script>
     </environment>
     <environment names="Staging,Production">
-        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
         <script src="~/js/base.min.js" asp-append-version="true"></script>
-        <script src="~/js/page/OneStop/OneStopInSuranceEntry.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/InSurance/OneStopInSuranceEntryEdit.min.js" asp-append-version="true"></script>
     </environment>
 }

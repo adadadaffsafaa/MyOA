@@ -1,5 +1,4 @@
-﻿using JC.Core.Data;
-using JC.Core.Interfaces;
+﻿using JC.Core.Interfaces;
 using JC.Core.Interfaces.OneStop;
 using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.OneStop;
@@ -7,13 +6,9 @@ using JC.Core.Models.OneStop;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.OneStop
@@ -42,7 +37,7 @@ namespace JC.Core.Web.Controllers.OneStop
         /// 列表页
         /// </summary>
         /// <returns></returns>
-        [Description("行业客户入账审核-列表页")]
+        [Description("一站式服务-列表页")]
         public IActionResult Index()
         {
             var userid = User.Identity.GetLoginUserId();
@@ -181,269 +176,6 @@ namespace JC.Core.Web.Controllers.OneStop
             filters.UserName = userName;
 
             var result = await _oneStopService.OneStopQualificationEntryEdit(filters).ConfigureAwait(false);
-            return Json(result);
-        }
-
-        /// <summary>
-        /// 一站式服务保险入账页面
-        /// </summary>
-        /// <returns></returns>
-        [IgnoreRightFilter]
-        [Description("一站式服务保险入账页面")]
-        public IActionResult OneStopInSuranceEntry()
-        {
-            OneStopInSuranceDto oneStopInSuranceDto = new();
-
-            oneStopInSuranceDto.PurchaseDateStr = DateTime.Now.ToString("yyyy-MM-dd");
-            oneStopInSuranceDto.InSuranceExpireDateStr = DateTime.Now.AddMonths(3).ToString("yyyy-MM-dd");
-            return View(oneStopInSuranceDto);
-        }
-
-        /// <summary>
-        /// 一站式保险导入excel校验格式
-        /// </summary>
-        /// <returns></returns>
-        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
-        [Description("一站式保险导入excel校验格式")]
-        public async Task<IActionResult> UploadFilesCheck()
-        {
-            var file = Request.Form.Files;
-            foreach (var f in file)
-            {
-                var flg = await _oneStopService.UploadFilesCheck(f);
-                return Json(flg);
-            }
-            return Json("导入失败");
-        }
-
-        /// <summary>
-        /// 返回一站式保险导入excel数据
-        /// </summary>
-        /// <returns></returns>
-        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限
-        [Description("返回一站式保险导入excel数据")]
-        public IActionResult GteUploadFilesData()
-        {
-            var file = Request.Form.Files;
-            foreach (var f in file)
-            {
-                var flg =  _oneStopService.GteUploadFilesData(f);
-                return Json(flg);
-            }
-            return Json("导入失败");
-        }
-
-        /// <summary>
-        /// 保存一站式保险导入excel数据
-        /// </summary>
-        /// <returns></returns>
-        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限
-        [Description("保存一站式保险导入excel数据")]
-        public async Task<IActionResult> SaveUploadFilesData()
-        {
-            //获取前端传过来的保险表id
-            var oneStopinSuranceId = "";
-            if(Request.Form.TryGetValue("保险表id", out var id)) //该方法是获取指定key的值，第一个参数是key的名字，第二个参数out是必带 跟着的参数是要接受key值的变量
-            {
-                oneStopinSuranceId = id;
-            }
-            if (oneStopinSuranceId == "")
-            {
-                return Json("保险id为空，请联系管理员");
-            }
-
-            var file = Request.Form.Files;
-
-            string userName = User.Identity.GetLoginUserName();
-            foreach (var f in file)
-            {
-                var flg =await _oneStopService.SaveUploadFilesData(f, oneStopinSuranceId, userName).ConfigureAwait(false);
-                return Json(flg);
-            }
-
-            return Json("导入失败");
-        }
-
-        /// <summary>
-        /// 一站式服务保险入账操作
-        /// </summary>
-        /// <returns></returns>
-        [HttpPost]
-        [IgnoreRightFilter]
-        [Description("一站式服务保险入账操作")]
-        public async Task<IActionResult> OneStopInSuranceEntry(OneStopFilters filters)
-        {
-            string userName = User.Identity.GetLoginUserName();
-            filters.UserName = userName;
-
-            var oneStopinSurancePurchaseTypesDtoList = JsonConvert.DeserializeObject<List<OneStopinSurancePurchaseTypesDto>>(filters.UploadFilesDataStr);
-            filters.OneStopinSurancePurchaseTypesDtoList = oneStopinSurancePurchaseTypesDtoList;
-
-            var result = await _oneStopService.OneStopInSuranceEntryAsync(filters).ConfigureAwait(false);
-            return Json(result);
-        }
-
-        /// <summary>
-        /// 一站式服务保险重新入账操作
-        /// </summary>
-        /// <returns></returns>
-        [HttpPost]
-        [IgnoreRightFilter]
-        [Description("一站式服务保险重新入账操作")]
-        public async Task<IActionResult> OneStopInSuranceEntryEdit(OneStopFilters filters)
-        {
-            string userName = User.Identity.GetLoginUserName();
-            filters.UserName = userName;
-
-            var result = await _oneStopService.OneStopInSuranceEntryEditAsync(filters).ConfigureAwait(false);
-            return Json(result);
-        }
-
-        /// <summary>
-        /// 一站式服务保险入账详情页面
-        /// </summary>
-        /// <returns></returns>
-        [IgnoreRightFilter]
-        [Description("一站式服务保险入账详情页面")]
-        public async Task<IActionResult> SelectOneStopInSuranceEntryDetail(string id)
-        {
-            var result = await _oneStopService.SelectOneStopInSuranceEntryDetail(id).ConfigureAwait(false);
-
-            return View(result);
-        }
-
-        /// <summary>
-        /// 一站式服务保险重新入账页面
-        /// </summary>
-        /// <returns></returns>
-        [IgnoreRightFilter]
-        [Description("一站式服务保险重新入账页面")]
-        public async Task<IActionResult> OneStopInSuranceEntryEdit(string id)
-        {
-            var result = await _oneStopService.SelectOneStopInSuranceEntryDetail(id).ConfigureAwait(false);
-
-            return View(result);
-        }
-
-        /// <summary>
-        /// 一站式服务保险车牌号编辑页面
-        /// </summary>
-        /// <returns></returns>
-        [IgnoreRightFilter]
-        [Description("一站式服务保险车牌号编辑页面")]
-        public IActionResult OneStopinSuranceCarNumEdit(string id, string carNum)
-        {
-            OneStopinSurancePurchaseTypesDto dto = new();
-            dto.Id = id;
-            dto.CarNum = carNum;
-
-            return View(dto);
-        }
-
-        /// <summary>
-        /// 一站式服务保险车牌号编辑操作
-        /// </summary>
-        /// <returns></returns>
-        [HttpPost]
-        [IgnoreRightFilter]
-        [Description("一站式服务保险车牌号编辑操作")]
-        public async Task<IActionResult> OneStopinSuranceCarNumEdit(OneStopFilters filters)
-        {
-            string userName = User.Identity.GetLoginUserName();
-            filters.UserName = userName;
-
-            var result = await _oneStopService.OneStopinSuranceCarNumEditAsync(filters).ConfigureAwait(false);
-
-            return Json(result);
-        }
-
-        /// <summary>
-        /// 一站式服务保险类型编辑页面
-        /// </summary>
-        /// <returns></returns>
-        [IgnoreRightFilter]
-        [Description("一站式服务保险类型编辑页面")]
-        public async Task<IActionResult> OneStopinSuranceTypeDataEdit(string id)
-        {
-            var result = await _oneStopService.GetOneStopinSuranceTypeDataEditAsync(id).ConfigureAwait(false);
-
-            return View(result);
-        }
-
-        /// <summary>
-        /// 一站式服务保险类型编辑操作
-        /// </summary>
-        /// <returns></returns>
-        [HttpPost]
-        [IgnoreRightFilter]
-        [Description("一站式服务保险类型编辑操作")]
-        public async Task<IActionResult> OneStopinSuranceTypeDataEdit(OneStopFilters filters)
-        {
-            string userName = User.Identity.GetLoginUserName();
-            filters.UserName = userName;
-
-            var result = await _oneStopService.OneStopinSuranceTypeDataEditAsync(filters).ConfigureAwait(false);
-
-            return Json(result);
-        }
-
-        /// <summary>
-        /// 删除一站式服务保险车辆操作
-        /// </summary>
-        /// <returns></returns>
-        [HttpPost]
-        [IgnoreRightFilter]
-        [Description("删除一站式服务保险类型操作")]
-        public async Task<IActionResult> DelOneStopinSuranceCarData(string oneStopinSuranceId, string carNum)
-        {
-            string userName = User.Identity.GetLoginUserName();
-
-            var result = await _oneStopService.DelOneStopinSuranceCarDataAsync(oneStopinSuranceId, carNum, userName).ConfigureAwait(false);
-            return Json(result);
-        }
-
-        /// <summary>
-        /// 删除一站式服务保险类型操作
-        /// </summary>
-        /// <returns></returns>
-        [HttpPost]
-        [IgnoreRightFilter]
-        [Description("删除一站式服务保险类型操作")]
-        public async Task<IActionResult> DelOneStopinSuranceTypeData(string id)
-        {
-            string userName = User.Identity.GetLoginUserName();
-
-            var result = await _oneStopService.DelOneStopinSuranceTypeDataAsync(id, userName).ConfigureAwait(false);
-            return Json(result);
-        }
-
-        /// <summary>
-        /// 返回一站式保险车辆数据
-        /// </summary>
-        /// <param name="filters">查询参数</param>
-        /// <returns></returns>
-        [IgnoreRightFilter]
-        [Description("返回一站式保险车辆数据")]
-        public async Task<IActionResult> GteOneStopinSuranceCarData(OneStopFilters filters)
-        {
-
-            var result = await _oneStopService.GteOneStopinSuranceCarDataAsync(filters).ConfigureAwait(false);
-
-            return Json(result);
-        }
-
-        /// <summary>
-        /// 返回一站式保险类型数据
-        /// </summary>
-        /// <param name="filters">查询参数</param>
-        /// <returns></returns>
-        [IgnoreRightFilter]
-        [Description("返回一站式保险类型数据")]
-        public async Task<IActionResult> GteOneStopinSuranceTypeData(OneStopFilters filters)
-        {
-
-            var result = await _oneStopService.GteOneStopinSuranceTypeDataAsync(filters).ConfigureAwait(false);
-
             return Json(result);
         }
 
