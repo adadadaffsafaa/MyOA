@@ -21,6 +21,12 @@ namespace JC.Core.Models.AppDto
         public string CustomerUnit { get; set; }
 
         /// <summary>
+        /// 是否意向客户
+        /// </summary>
+        [Display(Name = "是否意向客户"), Required]
+        public bool IsIntention { get; set; }
+
+        /// <summary>
         /// 是否意向客户字符串
         /// </summary>
         [Display(Name = "是否意向客户字符串"), Required]
@@ -175,6 +181,12 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "意向已跟进客户数量"), Required]
         public string IntentionAlReadyFollowUpCount { get; set; }
+
+        /// <summary>
+        ///  下次提醒期限
+        /// </summary>
+        [Display(Name = "下次提醒期限"), Required]
+        public int NextFollowRemindTerm { get; set; }
 
     }
 }
