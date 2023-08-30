@@ -230,6 +230,7 @@ function Exprot() { //导出
     filters.CostomerUnit = $("#CostomerUnit").val();
     filters.CostomerType = $("#CostomerTypeName").val();
     filters.BusinessId = $("#BusinessId").val();
+    filters.BelongingBusinessId = $("#BelongingBusinessId").val();
     filters.StartInstallDate = $("#StartInstallDate").val();
     filters.EndInstallDate = $("#EndInstallDate").val();
     filters.StartNextTimePayDate = $("#StartNextTimePayDate").val();

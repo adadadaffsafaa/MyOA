@@ -161,6 +161,7 @@ function Exprot() { //导出
     filters.TerminalID = $("#TerminalID").val();
     filters.EquipmentName = $("#EquipmentName").val();
     filters.BusinessId = $("#BusinessId").val();
+    filters.BelongingBusinessId = $("#BelongingBusinessId").val();
     filters.EntryBusinessId = $("#EntryBusinessId").val();
     filters.FirstSignerId = $("#FirstSignerId").val();
     filters.StartInstallDate = $("#StartInstallDate").val();
