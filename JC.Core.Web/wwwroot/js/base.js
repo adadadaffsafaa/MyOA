@@ -474,10 +474,8 @@ var common = {
                 var separator = res["Separator"];
                 var checkstatus = res["CheckStatus"];
                 var content = res["Content"];
-                //去掉空格
-                content = content.replace(/\ +/g, "");
-                //去掉回车换行        
-                content = content.replace(/[\r\n]/g, "");
+                //去掉空格,换行，tab键，标点符号
+                content = content.replace(/[\s\.,\/#!$%\^&\*;:{}=\-_`~()\[\]\\\|！@￥（）+?><"'|【】；’、。，《》？——！@=·~``……：”‘]/g, '');
                 var batchQueryId = common.GuidValue();
                 var json = {
                     BatchQueryId: batchQueryId,
@@ -515,10 +513,8 @@ var common = {
                 var field = res["Field"];
                 var separator = res["Separator"];
                 var content = res["Content"];
-                //去掉空格
-                content = content.replace(/\ +/g, "");
-                //去掉回车换行        
-                content = content.replace(/[\r\n]/g, "");
+                //去掉空格,换行，tab键，标点符号
+                content = content.replace(/[\s\.,\/#!$%\^&\*;:{}=\-_`~()\[\]\\\|！@￥（）+?><"'|【】；’、。，《》？——！@=·~``……：”‘]/g, '');
                 var batchQueryId = common.GuidValue();
                 var json = {
                     BatchQueryId: batchQueryId,
@@ -555,10 +551,8 @@ var common = {
                 var field = res["Field"];
                 var separator = res["Separator"];
                 var content = res["Content"];
-                //去掉空格
-                content = content.replace(/\ +/g, "");
-                //去掉回车换行        
-                content = content.replace(/[\r\n]/g, "");
+                //去掉空格,换行，tab键，标点符号
+                content = content.replace(/[\s\.,\/#!$%\^&\*;:{}=\-_`~()\[\]\\\|！@￥（）+?><"'|【】；’、。，《》？——！@=·~``……：”‘]/g, '');
                 var batchQueryId = common.GuidValue();
                 var json = {
                     BatchQueryId: batchQueryId,
