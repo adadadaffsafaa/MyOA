@@ -42,7 +42,6 @@ namespace JC.Core.Services.AppServices.InSurance
         /// <returns></returns>
         public async Task<PagedResult<OneStopDto>> SearchAsync(OneStopFilters filters)
         {
-            var totalMoney = 0.00M;
             var abnormalEntryCount = 0;
 
             if (filters.EntryPersonId.IsNotBlank())

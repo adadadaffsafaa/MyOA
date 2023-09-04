@@ -813,7 +813,6 @@ namespace JC.Core.Services.AppServices
                             basicInformationEntity.InstallPayOldContent = obj.ToString();
                             basicInformationEntity.SelfMadeNumber = entity.SelfMadeNumber;
                             basicInformationEntity.CostomerUnit = entity.CostomerUnit;
-                            basicInformationEntity.TerminalID = entity.TerminalID;
                             basicInformationEntity.EquipmentName = entity.EquipmentName;
                             basicInformationEntity.InstallDate = entity.InstallDate;
                             basicInformationEntity.DepartmentId = entity.DepartmentId;
@@ -826,15 +825,21 @@ namespace JC.Core.Services.AppServices
                             basicInformationEntity.FirstSigner = entity.FirstSigner;
                             basicInformationEntity.FirstSigningTime = entity.FirstSigningTime;
                             basicInformationEntity.InstallFee = entity.InstallFee;
-                            basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
+                            //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
+                            if (entity.NextTimePayDate > basicInformationEntity.NextTimePayDate) {
+                                basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
+                            }
                             basicInformationEntity.MarketFee = entity.MarketFee;
                             var str = basicInformationEntity.ModifiedContents;
                             if (basicInformationEntity.CarNum != entity.CarNum)
                                 str += " 【" + DateTime.Now + "|原车牌：" + basicInformationEntity.CarNum + "|" + entity.Updater + "】";
                             if (basicInformationEntity.MotorCade != entity.MotorCade)
                                 str += " 【" + DateTime.Now + "|原车队：" + basicInformationEntity.MotorCade + "|" + entity.Updater + "】";
+                            if (basicInformationEntity.TerminalID != entity.TerminalID)
+                                str += " 【" + DateTime.Now + "|原车载号：" + basicInformationEntity.TerminalID + "|" + entity.Updater + "】";
                             basicInformationEntity.CarNum = entity.CarNum;
                             basicInformationEntity.CarNum_query = entity.CarNum_query;
+                            basicInformationEntity.TerminalID = entity.TerminalID;
                             basicInformationEntity.MotorCade = entity.MotorCade;
                             basicInformationEntity.LastPayDate = entity.EntryDate;
                             basicInformationEntity.ModifiedContents = str;
@@ -935,7 +940,6 @@ namespace JC.Core.Services.AppServices
                     basicInformationEntity.InstallPayOldContent = obj.ToString();
                     basicInformationEntity.SelfMadeNumber = entity.SelfMadeNumber;
                     basicInformationEntity.CostomerUnit = entity.CostomerUnit;
-                    basicInformationEntity.TerminalID = entity.TerminalID;
                     basicInformationEntity.EquipmentName = entity.EquipmentName;
                     basicInformationEntity.InstallDate = entity.InstallDate;
                     basicInformationEntity.DepartmentId = entity.DepartmentId;
@@ -948,15 +952,22 @@ namespace JC.Core.Services.AppServices
                     basicInformationEntity.FirstSigner = entity.FirstSigner;
                     basicInformationEntity.FirstSigningTime = entity.FirstSigningTime;
                     basicInformationEntity.InstallFee = entity.InstallFee;
-                    basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
+                    //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
+                    if (entity.NextTimePayDate > basicInformationEntity.NextTimePayDate)
+                    {
+                        basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
+                    }
                     basicInformationEntity.MarketFee = entity.MarketFee;
                     var str = basicInformationEntity.ModifiedContents;
                     if (basicInformationEntity.CarNum != entity.CarNum)
                         str += " 【" + DateTime.Now + "|原车牌：" + basicInformationEntity.CarNum + "|" + entity.Updater + "】";
-                    if (basicInformationEntity.MotorCade != entity.MotorCade)
+                    if ((!basicInformationEntity.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && basicInformationEntity.MotorCade != entity.MotorCade)
                         str += " 【" + DateTime.Now + "|原车队：" + basicInformationEntity.MotorCade + "|" + entity.Updater + "】";
+                    if (basicInformationEntity.TerminalID != entity.TerminalID)
+                        str += " 【" + DateTime.Now + "|车载号：" + basicInformationEntity.TerminalID + "|" + entity.Updater + "】";
                     basicInformationEntity.CarNum = entity.CarNum;
                     basicInformationEntity.CarNum_query = entity.CarNum_query;
+                    basicInformationEntity.TerminalID = entity.TerminalID;
                     basicInformationEntity.MotorCade = entity.MotorCade;
                     basicInformationEntity.LastPayDate = entity.EntryDate;
                     basicInformationEntity.ModifiedContents = str;
@@ -1044,6 +1055,7 @@ namespace JC.Core.Services.AppServices
         /// 填充 JObject
         /// </summary>
         /// <param name="basicInformationEntity">基础资料数据</param>
+        /// <param name="entity">新装挂账数据</param>
         /// <returns></returns>
         private static JObject FillJObject(BasicInformationEntity basicInformationEntity)
         {
