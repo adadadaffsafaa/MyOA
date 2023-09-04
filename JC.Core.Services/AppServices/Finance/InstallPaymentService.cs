@@ -833,7 +833,7 @@ namespace JC.Core.Services.AppServices
                             var str = basicInformationEntity.ModifiedContents;
                             if (basicInformationEntity.CarNum != entity.CarNum)
                                 str += " 【" + DateTime.Now + "|原车牌：" + basicInformationEntity.CarNum + "|" + entity.Updater + "】";
-                            if (basicInformationEntity.MotorCade != entity.MotorCade)
+                            if ((!basicInformationEntity.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && basicInformationEntity.MotorCade != entity.MotorCade)
                                 str += " 【" + DateTime.Now + "|原车队：" + basicInformationEntity.MotorCade + "|" + entity.Updater + "】";
                             if (basicInformationEntity.TerminalID != entity.TerminalID)
                                 str += " 【" + DateTime.Now + "|原车载号：" + basicInformationEntity.TerminalID + "|" + entity.Updater + "】";

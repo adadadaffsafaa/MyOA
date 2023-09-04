@@ -493,7 +493,6 @@ namespace JC.Core.Services.AppServices
                         {
                             basicInformationEntity.SelfMadeNumber = entity.SelfMadeNumber;
                             basicInformationEntity.CostomerUnit = entity.CostomerUnit;
-                            basicInformationEntity.TerminalID = entity.TerminalID;
                             basicInformationEntity.EquipmentName = entity.EquipmentName;
                             basicInformationEntity.InstallDate = entity.InstallDate;
                             basicInformationEntity.DepartmentId = entity.DepartmentId;
@@ -507,17 +506,24 @@ namespace JC.Core.Services.AppServices
                             var str = basicInformationEntity.ModifiedContents;
                             if (basicInformationEntity.CarNum != entity.CarNum)
                                 str += " 【" + DateTime.Now + "|原车牌：" + basicInformationEntity.CarNum + "|" + entity.Updater + "】";
-                            if (basicInformationEntity.MotorCade != entity.MotorCade)
+                            if ((!basicInformationEntity.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && basicInformationEntity.MotorCade != entity.MotorCade)
                                 str += " 【" + DateTime.Now + "|原车队：" + basicInformationEntity.MotorCade + "|" + entity.Updater + "】";
+                            if (basicInformationEntity.TerminalID != entity.TerminalID)
+                                str += " 【" + DateTime.Now + "|原车载号：" + basicInformationEntity.TerminalID + "|" + entity.Updater + "】";
                             basicInformationEntity.CarNum = entity.CarNum;
                             basicInformationEntity.CarNum_query = entity.CarNum_query;
+                            basicInformationEntity.TerminalID = entity.TerminalID;
                             basicInformationEntity.MotorCade = entity.MotorCade;
                             basicInformationEntity.ModifiedContents = str;
 
                             basicInformationEntity.OldContent = "ThisTimePayDate：" + basicInformationEntity.ThisTimePayDate + "|NextTimePayDate：" + basicInformationEntity.NextTimePayDate + "|LastPayDate：" + basicInformationEntity.LastPayDate
                                                + "|MarketFee：" + basicInformationEntity.MarketFee + "|EntryBusinessId：" + basicInformationEntity.EntryBusinessId + "|EntryBusiness：" + basicInformationEntity.EntryBusiness;
-                            basicInformationEntity.ThisTimePayDate = entity.ThisTimePayDate;
-                            basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
+                            
+                            //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
+                            if (entity.NextTimePayDate > basicInformationEntity.NextTimePayDate) {
+                                basicInformationEntity.ThisTimePayDate = entity.ThisTimePayDate;
+                                basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
+                            }
                             basicInformationEntity.LastPayDate = entity.EntryDate;
                             basicInformationEntity.MarketFee = entity.MarketFee;
                             basicInformationEntity.EntryBusinessId = entity.EntryBusinessId;
@@ -619,7 +625,6 @@ namespace JC.Core.Services.AppServices
                 {
                     basicInformationEntity.SelfMadeNumber = entity.SelfMadeNumber;
                     basicInformationEntity.CostomerUnit = entity.CostomerUnit;
-                    basicInformationEntity.TerminalID = entity.TerminalID;
                     basicInformationEntity.EquipmentName = entity.EquipmentName;
                     basicInformationEntity.InstallDate = entity.InstallDate;
                     basicInformationEntity.DepartmentId = entity.DepartmentId;
@@ -633,17 +638,25 @@ namespace JC.Core.Services.AppServices
                     var str = basicInformationEntity.ModifiedContents;
                     if (basicInformationEntity.CarNum != entity.CarNum)
                         str += " 【" + DateTime.Now + "|原车牌：" + basicInformationEntity.CarNum + "|" + entity.Updater + "】";
-                    if (basicInformationEntity.MotorCade != entity.MotorCade)
+                    if ((!basicInformationEntity.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && basicInformationEntity.MotorCade != entity.MotorCade)
                         str += " 【" + DateTime.Now + "|原车队：" + basicInformationEntity.MotorCade + "|" + entity.Updater + "】";
+                    if (basicInformationEntity.TerminalID != entity.TerminalID)
+                        str += " 【" + DateTime.Now + "|原车载号：" + basicInformationEntity.TerminalID + "|" + entity.Updater + "】";
                     basicInformationEntity.CarNum = entity.CarNum;
                     basicInformationEntity.CarNum_query = entity.CarNum_query;
+                    basicInformationEntity.TerminalID = entity.TerminalID;
                     basicInformationEntity.MotorCade = entity.MotorCade;
                     basicInformationEntity.ModifiedContents = str;
 
                     basicInformationEntity.OldContent = "ThisTimePayDate：" + basicInformationEntity.ThisTimePayDate + "|NextTimePayDate：" + basicInformationEntity.NextTimePayDate + "|LastPayDate：" + basicInformationEntity.LastPayDate
                                                + "|MarketFee：" + basicInformationEntity.MarketFee + "|EntryBusinessId：" + basicInformationEntity.EntryBusinessId + "|EntryBusiness：" + basicInformationEntity.EntryBusiness;
-                    basicInformationEntity.ThisTimePayDate = entity.ThisTimePayDate;
-                    basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
+
+                    //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
+                    if (entity.NextTimePayDate > basicInformationEntity.NextTimePayDate)
+                    {
+                        basicInformationEntity.ThisTimePayDate = entity.ThisTimePayDate;
+                        basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
+                    }
                     basicInformationEntity.LastPayDate = entity.EntryDate;
                     basicInformationEntity.MarketFee = entity.MarketFee;
                     basicInformationEntity.EntryBusinessId = entity.EntryBusinessId;
