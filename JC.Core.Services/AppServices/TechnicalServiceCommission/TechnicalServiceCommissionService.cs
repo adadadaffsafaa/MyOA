@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace JC.Core.Services.AppServices.TechnicalServiceCommission
@@ -263,9 +264,8 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
                     }
                 }
 
-                //将安装人进行分割，用于计算提成比例
-                item.OversightPeople = item.OversightPeople.Replace("，", ",");
-                var oversightPeopleArray = item.OversightPeople?.Split(",");
+                //要判断安装人是否为空，为空的数据为错误数据要筛掉，并且要将字符串的特殊符号转为逗号，方便将安装人进行分割，用于计算提成比例
+                var oversightPeopleArray = item.OversightPeople.IsBlank()? null : GetDisposeString(item.OversightPeople).Split(","); 
                 if (oversightPeopleArray != null)
                 {
                     amount /= oversightPeopleArray.Length; //总提成金额根据人数平分                    
@@ -401,8 +401,9 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             //合理的数据存在设备名称就应该存在设备数量，同理存在设备数量就应该存在设备名称并且是一个设备名称要对应一个设备数量
             if (cKSIMInfoEntity.CKSimEquipment.IsNotBlank() && cKSIMInfoEntity.CKSimEquipmentNumber.IsNotBlank())
             {
-                var cKSimEquipmentArray = cKSIMInfoEntity.CKSimEquipment.Split(",");
-                var cKSimEquipmentNumberArray = cKSIMInfoEntity.CKSimEquipmentNumber.Split(",");
+
+                var cKSimEquipmentArray = GetDisposeString(cKSIMInfoEntity.CKSimEquipment).Split(",");
+                var cKSimEquipmentNumberArray = GetDisposeString(cKSIMInfoEntity.CKSimEquipmentNumber).Split(",");
                 if (cKSimEquipmentArray.Length == cKSimEquipmentNumberArray.Length)
                 {
                     for (var i = 0; i < cKSimEquipmentArray.Length; i++)
@@ -414,8 +415,8 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             }
             if (cKSIMInfoEntity.RegularAccessories.IsNotBlank() && cKSIMInfoEntity.RegularAccessoriesNumber.IsNotBlank())
             {
-                var regularAccessoriesArray = cKSIMInfoEntity.RegularAccessories.Split(",");
-                var regularAccessoriesNumberArray = cKSIMInfoEntity.RegularAccessoriesNumber.Split(",");
+                var regularAccessoriesArray = GetDisposeString(cKSIMInfoEntity.RegularAccessories).Split(",");
+                var regularAccessoriesNumberArray = GetDisposeString(cKSIMInfoEntity.RegularAccessoriesNumber).Split(",");
                 if (regularAccessoriesArray.Length == regularAccessoriesNumberArray.Length)
                 {
                     for (var i = 0; i < regularAccessoriesArray.Length; i++)
@@ -427,8 +428,8 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             }
             if (cKSIMInfoEntity.CameraAccessories.IsNotBlank() && cKSIMInfoEntity.CameraAccessoriesNumber.IsNotBlank())
             {
-                var cameraAccessoriesArray = cKSIMInfoEntity.CameraAccessories.Split(",");
-                var cameraAccessoriesNumberArray = cKSIMInfoEntity.CameraAccessoriesNumber.Split(",");
+                var cameraAccessoriesArray = GetDisposeString(cKSIMInfoEntity.CameraAccessories).Split(",");
+                var cameraAccessoriesNumberArray = GetDisposeString(cKSIMInfoEntity.CameraAccessoriesNumber).Split(",");
                 if (cameraAccessoriesArray.Length == cameraAccessoriesNumberArray.Length)
                 {
                     for (var i = 0; i < cameraAccessoriesArray.Length; i++)
@@ -440,8 +441,8 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             }
             if (cKSIMInfoEntity.StorageAccessories.IsNotBlank() && cKSIMInfoEntity.StorageAccessoriesNumber.IsNotBlank())
             {
-                var storageAccessoriesArray = cKSIMInfoEntity.StorageAccessories.Split(",");
-                var storageAccessoriesNumberArray = cKSIMInfoEntity.StorageAccessoriesNumber.Split(",");
+                var storageAccessoriesArray = GetDisposeString(cKSIMInfoEntity.StorageAccessories).Split(",");
+                var storageAccessoriesNumberArray = GetDisposeString(cKSIMInfoEntity.StorageAccessoriesNumber).Split(",");
                 if (storageAccessoriesArray.Length == storageAccessoriesNumberArray.Length)
                 {
                     for (var i = 0; i < storageAccessoriesArray.Length; i++)
@@ -749,6 +750,24 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         {
             DateTime AssemblDate = Convert.ToDateTime(year + "-" + mon + "-" + "01");  // 组装当前指定月份
             return AssemblDate.AddDays(1 - AssemblDate.Day).AddMonths(1).AddDays(-1);  // 返回指定当前月份的最后一天
+        }
+
+        /// <summary>
+        /// 返回要处理特殊符号后的字符串
+        /// </summary>
+        /// <param name="str">要处理的字符串</param>
+        /// <returns></returns>
+        public static string GetDisposeString(string str)
+        {
+            str = str.Replace(" ", ""); //去除空格
+
+            str = str.Replace("\n", "");//去除换行
+
+            string pattern = "[.、。，]+";
+            Regex regex = new(pattern);
+            str = regex.Replace(str, ",");//将.、。，符号转为逗号
+
+            return str;
         }
     }
 }
