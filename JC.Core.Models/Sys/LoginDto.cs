@@ -19,7 +19,7 @@ namespace JC.Core.Models
         /// 密码
         /// </summary>
         [Display(Name = "登录密码")]
-        [Required(ErrorMessage = "登陆密码不能为空"), MinLength(6, ErrorMessage = "登录账号必须大于6位"), MaxLength(12, ErrorMessage = "登录账号必须小于20位")]
+        [Required(ErrorMessage = "登陆密码不能为空"), MinLength(6, ErrorMessage = "登录密码必须大于6位"), MaxLength(12, ErrorMessage = "登录密码必须小于12位")]
         public string Password { get; set; }
 
         /// <summary>
