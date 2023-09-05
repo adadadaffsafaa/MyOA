@@ -1139,6 +1139,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                         Address = c.Address,
                                                         ContactPerson = dept.ContactPerson,
                                                         ProFessionalTitles = dept.ProFessionalTitles,
+                                                        ContactNumber = dept.ContactNumber,
                                                     }).ToListAsync();
             }
 
