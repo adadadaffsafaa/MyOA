@@ -657,6 +657,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 EntryDate = x.PurchaseDate,
                 EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
                 EntryType = x.EntryType,
+                EntryAuditState = x.RecordedState,
             }).ToListAsync();
 
             var queryOneStopAnnualDetectionList = await queryOneStopAnnualDetection.Select(x => new RecordEntryIndustryDto
@@ -668,6 +669,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 EntryDate = x.PurchaseDate,
                 EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
                 EntryType = x.EntryType,
+                EntryAuditState = x.RecordedState,
             }).ToListAsync();
 
             var queryOneStopBusinessLicenseList = await queryOneStopBusinessLicense.Select(x => new RecordEntryIndustryDto
@@ -679,6 +681,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 EntryDate = x.PurchaseDate,
                 EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
                 EntryType = x.EntryType,
+                EntryAuditState = x.RecordedState,
             }).ToListAsync();
 
             var queryOneStopQualificationList = await queryOneStopQualification.Select(x => new RecordEntryIndustryDto
@@ -690,6 +693,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 EntryDate = x.PurchaseDate,
                 EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
                 EntryType = x.EntryType,
+                EntryAuditState = x.RecordedState,
             }).ToListAsync();
 
             var queryOneStopTransferList = await queryOneStopTransfer.Select(x => new RecordEntryIndustryDto
@@ -701,6 +705,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 EntryDate = x.PurchaseDate,
                 EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
                 EntryType = x.EntryType,
+                EntryAuditState = x.RecordedState,
             }).ToListAsync();
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
@@ -759,6 +764,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                                    EntryType = s.EntryType,
                                    InSuranceType = o.InSuranceTypes,
                                    EntryAmounts = o.CommissionOneMoney,
+                                   EntryAuditState = s.RecordedState,
                                }).ToListAsync();
 
             //根据保险主表id跟车牌分组，一辆车购买多个险种只展示一辆车，如果一辆车入过多次保险，也展示多次
