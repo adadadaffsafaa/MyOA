@@ -120,5 +120,29 @@ namespace JC.Core.Models.Customer
         /// </summary>
         [Display(Name = "下次缴费时间字符串")]
         public string NextTimePayDateStr { get; set; }
+
+        /// <summary>
+        /// 入账审核状态
+        /// </summary>
+        [Display(Name = "入账审核状态")]
+        public string EntryAuditState { get; set; }
+
+        /// <summary>
+        /// 基础资料id
+        /// </summary>
+        [Display(Name = "基础资料id")]
+        public string BasicinformationId { get; set; }
+
+        /// <summary>
+        /// 保险id
+        /// </summary>
+        [Display(Name = "保险id")]
+        public string OneStopinSuranceId { get; set; }
+
+        /// <summary>
+        /// 保险种类
+        /// </summary>
+        [Display(Name = "保险种类")]
+        public string InSuranceType { get; set; }
     }
 }

@@ -313,5 +313,10 @@
         /// 结束日期字符串(只含年月)
         /// </summary>
         public string EndDateStr { get; set; }
+
+        /// <summary>
+        /// 入账状态
+        /// </summary>
+        public string EntryAuditState { get; set; }
     }
 }

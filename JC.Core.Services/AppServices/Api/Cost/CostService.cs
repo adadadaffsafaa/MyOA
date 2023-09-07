@@ -6,6 +6,7 @@ using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Api.Cost;
 using JC.Core.Models;
 using JC.Core.Models.Customer;
+using JC.Core.Models.OneStop;
 using Microsoft.EntityFrameworkCore;
 using NPOI.OpenXmlFormats.Wordprocessing;
 using System;
@@ -326,150 +327,227 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <summary>
         /// 获取登录用户所属小组名下该月的入账总金额
         /// </summary>
-        /// <param name="dateStr">日期字符串</param>
+        /// <param name="startDateStr">开始日期字符串</param>
+        /// <param name="endDateStr">结束日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<decimal> GetRecordedAmountAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<decimal> GetRecordedAmountAsync(string startDateStr, string endDateStr, string[] belongingBusinessIdArray)
         {
-            var startDate = DateTime.Parse(dateStr);
+            var startDate = DateTime.Parse(startDateStr);
+            var endDate = DateTime.Parse(endDateStr);
 
-            var endDate = startDate.AddMonths(1);
-            
-            decimal? amount = await _context.RecordEntryFoundation.Where(it =>belongingBusinessIdArray.Contains(it.BelongingBusinessId) && it.EntryDate >= startDate && it.EntryDate < endDate).SumAsync(x=>x.EntryAmount);
+            //入账已审核费用
+            var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(it => belongingBusinessIdArray.Contains(it.EntryBusinessId) && it.EntryDate >= startDate && it.EntryDate <= endDate).ToListAsync();
+            //入账未审核费用
+            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.EntryAuditState == "已入账,未审核" && belongingBusinessIdArray.Contains(x.EntryBusinessId) && x.EntryTime >= startDate && x.EntryTime <= endDate).ToListAsync();
+            //年审入账费用
+            var queryOneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            //年检入账费用
+            var queryOneStopAnnualDetectionList = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            //从业资格证入账费用
+            var queryOneStopQualificationList = await _context.OneStopQualification.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            //过户入账费用
+            var queryOneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            //工商营业执照入账费用
+            var queryOneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            //保险入账费用
+            var queryOneStopInSuranceList = await (from x in _context.OneStopInSurance
+                                                   join s in _context.OneStopinSurancePurchaseTypes
+                                                   on x.Id equals s.OneStopinSuranceId
+                                                   where !x.IsDeleted && !s.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate 
+                                                   select new OneStopDto
+                                                   {
+                                                       EntryMoney = s.CommissionOneMoney,
+                                                       BelongsPerson = x.BelongsPerson,
+                                                       BelongsPersonId = x.BelongsPersonId
+                                                   }).ToListAsync();
 
-            return amount == null ? 0 : (decimal)amount;
+            var mount = queryIndustryCustomerMessageList.Sum(x => x.Money) + queryRecordEntryFoundationList.Sum(x => x.EntryAmount) + queryOneStopAnnualAuditList.Sum(x => x.AnnualAuditFees) + queryOneStopAnnualDetectionList.Sum(x => x.DetectionFees) + queryOneStopQualificationList.Sum(x => x.Amount) + queryOneStopTransferList.Sum(x => x.TransferFees) + queryOneStopBusinessLicenseList.Sum(x => x.BusinessLicenseFees) + queryOneStopInSuranceList.Sum(x => x.EntryMoney);
+
+            return mount == null ? 0 : mount.Value;
         }
 
         /// <summary>
         /// 获取登录用户所属小组名下各业务员该月的入账金额
         /// </summary>
-        /// <param name="dateStr">日期字符串</param>
+        /// <param name="startDateStr">开始日期字符串</param>
+        /// <param name="endDateStr">结束日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<List<RecordEntryFoundationDto>> GetbelongingBusinessIdRecordedAmountListAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<List<RecordEntryFoundationDto>> GetbelongingBusinessIdRecordedAmountListAsync(string startDateStr, string endDateStr, string[] belongingBusinessIdArray)
         {
-            var startDate = DateTime.Parse(dateStr);
+            var startDate = DateTime.Parse(startDateStr);
+            var endDate = DateTime.Parse(endDateStr);
 
-            var endDate = startDate.AddMonths(1);
+            List<RecordEntryFoundationDto> queryList = new();
 
-            List<RecordEntryFoundationDto> recordEntryFoundationList = new(); 
+            //入账已审核费用
+            var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(it => belongingBusinessIdArray.Contains(it.EntryBusinessId) && it.EntryDate >= startDate && it.EntryDate <= endDate).ToListAsync();
+            //入账未审核费用
+            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.EntryAuditState == "已入账,未审核" && belongingBusinessIdArray.Contains(x.EntryBusinessId) && x.EntryTime >= startDate && x.EntryTime <= endDate).ToListAsync();
+            //年审入账费用
+            var queryOneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            //年检入账费用
+            var queryOneStopAnnualDetectionList = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            //从业资格证入账费用
+            var queryOneStopQualificationList = await _context.OneStopQualification.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            //过户入账费用
+            var queryOneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            //工商营业执照入账费用
+            var queryOneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            //保险入账费用
+            var queryOneStopInSuranceList = await (from x in _context.OneStopInSurance
+                               join s in _context.OneStopinSurancePurchaseTypes
+                               on x.Id equals s.OneStopinSuranceId
+                               where !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate && !s.IsDeleted
+                               select new OneStopDto
+                               {
+                                   EntryMoney = s.CommissionOneMoney,
+                                   BelongsPerson = x.BelongsPerson,
+                                   BelongsPersonId = x.BelongsPersonId
+                               }).ToListAsync();
 
-            //行业入账
-            var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(it => belongingBusinessIdArray.Contains(it.BelongingBusinessId) && it.CarType == "行业车" && it.EntryDate >= startDate && it.EntryDate < endDate).ToListAsync();
-            
+            //获取用户信息
             var queryUsersList = await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
-            
-            //个人货车入账
-            var queryPersonalRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(item => belongingBusinessIdArray.Contains(item.EntryBusinessId) && item.CarType == "个人车辆" && item.EntryDate >= startDate && item.EntryDate < endDate).ToListAsync();
             
             foreach (var item in belongingBusinessIdArray)
             {
-                var queryRecordEntryFoundation = queryRecordEntryFoundationList.Where(x => x.BelongingBusinessId == item);
-                var queryPersonalRecordEntryFoundation = queryPersonalRecordEntryFoundationList.Where(x => x.EntryBusinessId == item);
+                //行业入账
+                var industryCustomerMessageList = queryIndustryCustomerMessageList.Where(x => x.EntryBusinessId == item && x.CarType == "行业车").ToList();
+                var recordEntryFoundationList = queryRecordEntryFoundationList.Where(x => x.EntryBusinessId == item && x.CarType == "行业车").ToList();
+
+                //个人入账
+                var personalIndustryCustomerMessageList = queryIndustryCustomerMessageList.Where(x => x.EntryBusinessId == item && x.CarType == "个人车辆");
+                var personalRecordEntryFoundationList = queryRecordEntryFoundationList.Where(x => x.EntryBusinessId == item && x.CarType == "个人车辆").ToList();
+
+                //一站式入账(年审+年检+从业资格证+工商营业执照+过户)
+                var oneStopAnnualAuditList = queryOneStopAnnualAuditList.Where(x => x.BelongsPersonId == item).ToList();
+                var oneStopAnnualDetectionList = queryOneStopAnnualDetectionList.Where(x => x.BelongsPersonId == item).ToList();
+                var oneStopQualificationList = queryOneStopQualificationList.Where(x => x.BelongsPersonId == item).ToList();
+                var oneStopTransferList = queryOneStopTransferList.Where(x => x.BelongsPersonId == item).ToList();
+                var oneStopBusinessLicenseList = queryOneStopBusinessLicenseList.Where(x => x.BelongsPersonId == item).ToList();
+
+                //保险入账
+                var oneStopInSuranceList = queryOneStopInSuranceList.Where(x => x.BelongsPersonId == item).ToList();
 
                 RecordEntryFoundationDto recordEntryFoundationDto = new();
                 recordEntryFoundationDto.BelongingBusinessId = item;
                 recordEntryFoundationDto.BelongingBusinessName = queryUsersList.Where(x => x.Id == item).FirstOrDefault().RealName;
+                recordEntryFoundationDto.EntryAmount = industryCustomerMessageList.Sum(x=>x.Money) + recordEntryFoundationList.Sum(x=>x.EntryAmount) ;
+                recordEntryFoundationDto.PersonalEntryAmount = personalIndustryCustomerMessageList.Sum(x => x.Money) + personalRecordEntryFoundationList.Sum(x => x.EntryAmount);
+                recordEntryFoundationDto.OneStopEntryAmount = oneStopAnnualAuditList.Sum(x=>x.AnnualAuditFees) + oneStopAnnualDetectionList.Sum(x=>x.DetectionFees) + oneStopQualificationList.Sum(x=>x.Amount) + oneStopTransferList.Sum(x=>x.TransferFees)+ oneStopBusinessLicenseList.Sum(x=>x.BusinessLicenseFees);
+                recordEntryFoundationDto.InSuranceEntryAmount = oneStopInSuranceList.Sum(x=>x.EntryMoney);
 
-                if (queryRecordEntryFoundation.ToList().Count > 0)
-                {
-                    decimal? entryAmount = queryRecordEntryFoundation.Sum(x => x.EntryAmount);
-                    recordEntryFoundationDto.EntryAmount = (entryAmount == null ? 0 : (decimal)entryAmount);
-                }
-                else
-                {
-                    recordEntryFoundationDto.EntryAmount = 0 ;
-                }
-
-                if (queryPersonalRecordEntryFoundation.ToList().Count > 0)
-                {
-                    decimal? personalEntryAmount = queryPersonalRecordEntryFoundation.Sum(x => x.EntryAmount);
-                    recordEntryFoundationDto.PersonalEntryAmount = (personalEntryAmount == null ? 0 : (decimal)personalEntryAmount);
-                }
-                else
-                {
-                    recordEntryFoundationDto.PersonalEntryAmount = 0;
-                }
-
-                recordEntryFoundationList.Add(recordEntryFoundationDto);
+                queryList.Add(recordEntryFoundationDto);
 
             }
 
-            return recordEntryFoundationList;
+            return queryList;
         }
-
 
         /// <summary>
         /// 获取用户该月的行业入账客户列表
         /// </summary>
-        /// <param name="dateStr">日期字符串</param>
+        /// <param name="startDateStr">开始日期字符串</param>
+        /// <param name="endDateStr">结束日期字符串</param>
         /// <param name="belongingBusinessId">业务员Id</param>
         /// <param name="searchValue">查询条件</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<RecordEntryIndustryDto>> GetbelongingBusinessIdRecordedCustomerListAsync(string dateStr, string belongingBusinessId, string searchValue, int pageIndex, int pageSize)
+        public async Task<PagedResult<RecordEntryIndustryDto>> GetbelongingBusinessIdRecordedCustomerListAsync(string startDateStr, string endDateStr, string belongingBusinessId, string searchValue, int pageIndex, int pageSize)
         {
-            var startDate = DateTime.Parse(dateStr);
-
-            var endDate = startDate.AddMonths(1);
+            var startDate = DateTime.Parse(startDateStr);
+            var endDate = DateTime.Parse(endDateStr);
 
             //查询入账记录查询基础数据
-            var queryRecordEntryFoundationList =await _context.RecordEntryFoundation.Where(it =>it.BelongingBusinessId == belongingBusinessId && it.CarType == "行业车" && it.EntryDate >= startDate && it.EntryDate < endDate).ToListAsync();
+            var queryRecordEntryFoundation = _context.RecordEntryFoundation.Where(it =>it.EntryBusinessId == belongingBusinessId && it.CarType == "行业车" && it.EntryDate >= startDate && it.EntryDate <= endDate);
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(it =>!it.IsDeleted && it.EntryAuditState == "已入账,未审核" && it.EntryBusinessId == belongingBusinessId && it.CarType == "行业车" && it.EntryTime >= startDate && it.EntryTime <= endDate);
             if (!string.IsNullOrEmpty(searchValue))
             {
-                queryRecordEntryFoundationList = queryRecordEntryFoundationList.Where(x => x.CostomerUnit.Contains(searchValue)).ToList();
+                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(x => x.CostomerUnit.Contains(searchValue));
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(searchValue));
             }
 
-            //查询入账记录查询行业表数据
-            var queryRecordEntryIndustryList =await _context.RecordEntryIndustry.Where(x=>x.BelongingBusinessId == belongingBusinessId).ToListAsync();
+            var queryRecordEntryIndustryList = await (from f in _context.RecordEntryIndustry
+                                                      join e in queryRecordEntryFoundation
+                                                      on f.IndustryCustomerAccountId equals e.IndustryCustomerAccountId
+                                                      where f.CostomerUnit == e.CostomerUnit && f.BelongingBusinessId == belongingBusinessId && f.CostType == e.CostType
+                                                      select new RecordEntryIndustryDto
+                                                      {
+                                                          CostomerUnit = f.CostomerUnit,
+                                                          CarSum = f.CarSum,
+                                                          IndustryCustomerAccountId = f.IndustryCustomerAccountId,
+                                                          CostType = f.CostType,
+                                                          EntryAmounts = e.EntryAmount,
+                                                          EntryDate = f.EntryDate,
+                                                          EntryDateStr = e.EntryDate == null ? "" : e.EntryDate.Value.ToString("yyyy-MM-dd"),
+                                                          EntryBusiness = e.EntryBusiness,
+                                                          EntryType = e.EntryType,
+                                                          EntryAuditState = "已审核"
+                                                      }).ToListAsync();
+            var queryRecordEntryFoundationGroupBy = queryRecordEntryIndustryList.GroupBy(x => new { x.CostomerUnit, x.CostType, x.IndustryCustomerAccountId }).Select(x => x.First()).ToList();
 
-            var queryRecordEntryFoundationGroupBy = queryRecordEntryFoundationList.GroupBy(x => new { x.CostomerUnit, x.CostType, x.IndustryCustomerAccountId }).Select(x => x.First()).ToList();
+            var queryIndustryCustomerMessageList = await (from i in queryIndustryCustomerMessage
+                                                          select new RecordEntryIndustryDto
+                                                          {
+                                                              CostomerUnit = i.CostomerUnit,
+                                                              IndustryCustomerAccountId = i.IndustryCustomerAccountId,
+                                                              CostType = i.FeeType,
+                                                              EntryAmounts = i.Money,
+                                                              EntryDate = i.EntryTime,
+                                                              EntryDateStr = i.EntryTime == null ? "" : i.EntryTime.Value.ToString("yyyy-MM-dd"),
+                                                              EntryBusiness = i.EntryBusiness,
+                                                              EntryType = i.EntryType,
+                                                              EntryAuditState = "未审核",
+                                                              BasicinformationId = i.BasicinformationId
+                                                          }).ToListAsync();
+            var queryIndustryCustomerMessageListGroupBy = queryIndustryCustomerMessageList.GroupBy(x => new { x.IndustryCustomerAccountId }).Select(x => x.First()).ToList();
 
-            var query = from f in queryRecordEntryIndustryList
-                        from e in queryRecordEntryFoundationGroupBy
-                        where f.CostomerUnit == e.CostomerUnit && f.IndustryCustomerAccountId == e.IndustryCustomerAccountId && f.CostType == e.CostType
-                        select new
-                        {
-                            f.CostomerUnit,
-                            f.CarSum,
-                            f.IndustryCustomerAccountId,
-                            f.CostType,
-                            f.EntryAmounts,
-                            e.EntryDate,
-                            e.EntryBusiness,
-                            e.EntryType,
-                        };
+
+            var query = queryRecordEntryFoundationGroupBy.Concat(queryIndustryCustomerMessageListGroupBy).ToList();
 
             //按入账时间倒序排序
-            query = query.OrderByDescending(x => x.EntryDate);
+            query = query.OrderByDescending(x => x.EntryDate).ToList();
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
             //分页
-            var queryList = query.Select(x => new RecordEntryIndustryDto
-            {
-                CostomerUnit = x.CostomerUnit,
-                EntryAmounts = x.EntryAmounts,
-                CarSum = x.CarSum,
-                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
-                EntryDateStr = x.EntryDate.Value.ToString("yyyy-MM-dd"),
-                CostType = x.CostType,
-                EntryBusiness=x.EntryBusiness,
-                EntryType=x.EntryType,
-            }).Skip(skip).Take(pageSize).ToList();
+            var queryList = query.Skip(skip).Take(pageSize).ToList();
 
-            foreach(var item in queryList)
+            //未审核的车辆数据从基础资料取
+            var queryCostomerUnitArray = queryList.Where(x => x.EntryAuditState == "未审核").Select(x => x.CostomerUnit).ToArray();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => queryCostomerUnitArray.Contains(x.CostomerUnit)).ToListAsync();
+            var queryIndustryCustomerAccountIdArray = queryList.Where(x => x.EntryAuditState == "未审核").Select(x => x.IndustryCustomerAccountId).ToArray();
+            var industryCustomerMessageList = queryIndustryCustomerMessageList.Where(x => queryIndustryCustomerAccountIdArray.Contains(x.IndustryCustomerAccountId)).ToList();
+
+            //已审核的车辆数据从入账记录查询基础表取
+            var industryCustomerAccountIdArray = queryList.Where(x => x.EntryAuditState == "已审核").Select(x => x.IndustryCustomerAccountId).ToArray();
+            var recordEntryFoundationList = queryRecordEntryIndustryList.Where(x => industryCustomerAccountIdArray.Contains(x.IndustryCustomerAccountId)).ToList();
+
+            foreach (var item in queryList)
             {
-                var entryCarNumList = queryRecordEntryFoundationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).ToList();
-                item.EntryCarNum = entryCarNumList.GroupBy(a => new { a.CarNum }).Select(b => b.First()).Count().ToString();
-                item.EntryAmounts = entryCarNumList.Sum(a => a.EntryAmount);
+                if (item.EntryAuditState == "已审核")
+                {
+                    var entryCarNumList = recordEntryFoundationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.IndustryCustomerAccountId == item.IndustryCustomerAccountId && x.CostType == item.CostType).ToList();
+                    item.EntryCarNum = entryCarNumList.Count.ToString();
+                    item.EntryAmounts = entryCarNumList.Sum(a => a.EntryAmounts);
+                }
+                else if(item.EntryAuditState == "未审核")
+                {
+                    var basicInformationList = queryBasicInformationList.Where(x => x.CostomerUnit == item.CostomerUnit).ToList();
+                    item.CarSum = basicInformationList.GroupBy(x => x.CarNum).Select(x => x.First()).ToList().Count.ToString();
+
+                    var entryCarNumList = industryCustomerMessageList.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId).ToList();
+                    item.EntryCarNum = entryCarNumList.Count.ToString();
+                    item.EntryAmounts = entryCarNumList.Sum(x=>x.EntryAmounts);
+                }
             }
 
             return new PagedResult<RecordEntryIndustryDto>
             {
                 rows = queryList,
-                records = query.Count(),
+                records = query.Count,
                 page = pageIndex,
                 pagesize = pageSize
             };
@@ -479,42 +557,60 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <summary>
         /// 获取用户该月的个人货车入账客户列表
         /// </summary>
-        /// <param name="dateStr">日期字符串</param>
+        /// <param name="startDateStr">开始日期字符串</param>
+        /// <param name="endDateStr">结束日期字符串</param>
         /// <param name="belongingBusinessId">业务员Id</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<RecordEntryVehicleDto>> GetbelongingBusinessIdPersonalRecordedCustomerListAsync(string dateStr, string belongingBusinessId, string searchValue, int pageIndex, int pageSize)
+        public async Task<PagedResult<RecordEntryIndustryDto>> GetbelongingBusinessIdPersonalRecordedCustomerListAsync(string startDateStr, string endDateStr, string belongingBusinessId, string searchValue, int pageIndex, int pageSize)
         {
-            var startDate = DateTime.Parse(dateStr);
+            var startDate = DateTime.Parse(startDateStr);
+            var endDate = DateTime.Parse(endDateStr);
 
-            var endDate = startDate.AddMonths(1);
-
-            //个人货车入账
-            var queryPersonalRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(item => belongingBusinessId==item.EntryBusinessId && item.CarType == "个人车辆" && item.EntryDate >= startDate && item.EntryDate < endDate).ToListAsync();
+            //已审核的车辆数据从入账记录查询基础表取
+            var queryPersonalRecordEntryFoundation = _context.RecordEntryFoundation.Where(item => belongingBusinessId==item.EntryBusinessId && item.CarType == "个人车辆" && item.EntryDate >= startDate && item.EntryDate <= endDate);
+            //未审核的数据从行业入账审核表取
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => belongingBusinessId==item.EntryBusinessId && item.EntryAuditState == "已入账,未审核" && item.EntryTime >= startDate && item.EntryTime <= endDate);
             if (!string.IsNullOrEmpty(searchValue))
             {
-                queryPersonalRecordEntryFoundationList = queryPersonalRecordEntryFoundationList.Where(x => x.CostomerUnit.Contains(searchValue)).ToList();
+                queryPersonalRecordEntryFoundation = queryPersonalRecordEntryFoundation.Where(x => x.CostomerUnit.Contains(searchValue));
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(searchValue));
             }
-
-            //按入账时间倒序排序
-            queryPersonalRecordEntryFoundationList = queryPersonalRecordEntryFoundationList.OrderByDescending(x => x.EntryDate).ToList();
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
-            //分页
-            var queryList = queryPersonalRecordEntryFoundationList.Select(x => new RecordEntryVehicleDto
+            //已审核的数据
+            var queryPersonalRecordEntryFoundationList = await queryPersonalRecordEntryFoundation.Select(x => new RecordEntryIndustryDto
             {
-                Id=x.Id,
+                Id = x.Id,
                 CostomerUnit = x.CostomerUnit,
-                EntryAmount = x.EntryAmount,
-                CarNum=x.CarNum,
+                EntryAmounts = x.EntryAmount,
+                CarNum = x.CarNum,
                 CostType = x.CostType,
-                EntryDateStr =x.EntryDate.Value.ToString("yyyy-MM-dd"),
-                EntryType=x.EntryType,
-            }).Skip(skip).Take(pageSize).ToList();
+                EntryDateStr = x.EntryDate == null ? "" : x.EntryDate.Value.ToString("yyyy-MM-dd"),
+                NextTimePayDateStr = x.NextTimePayDate == null ? "" : x.NextTimePayDate.Value.ToString("yyyy-MM-dd"),
+                EntryType = x.EntryType,
+            }).ToListAsync();
 
-            return new PagedResult<RecordEntryVehicleDto>
+            //未审核的数据
+            var queryIndustryCustomerMessageList = await queryIndustryCustomerMessage.Select(x => new RecordEntryIndustryDto
+            {
+                Id = x.Id,
+                CostomerUnit = x.CostomerUnit,
+                EntryAmounts = x.Money,
+                CarNum = x.CarNum,
+                CostType = x.FeeType,
+                EntryDateStr = x.EntryTime == null ? "" : x.EntryTime.Value.ToString("yyyy-MM-dd"),
+                NextTimePayDateStr = x.ServiceEndTime == null ? "" : x.ServiceEndTime.Value.ToString("yyyy-MM-dd"),
+                EntryType = x.EntryType,
+            }).ToListAsync();
+
+            var query = queryPersonalRecordEntryFoundationList.Concat(queryIndustryCustomerMessageList).ToList();
+
+            var queryList =query.Skip(skip).Take(pageSize).ToList();
+
+            return new PagedResult<RecordEntryIndustryDto>
             {
                 rows = queryList,
                 records = queryPersonalRecordEntryFoundationList.Count,
@@ -524,41 +620,228 @@ namespace JC.Core.Services.AppServices.Api.Cost
         }
 
         /// <summary>
-        /// 获取客户该批次的车辆明细列表
+        /// 获取用户该月的一站式入账车辆列表
         /// </summary>
-        /// <param name="industryCustomerAccountId">入账id</param>
-        /// <param name="costomerUnit">客户名称</param>
-        /// <param name="costType">费用类型</param>
-        /// <param name="dateStr">日期字符串</param>
+        /// <param name="startDateStr">开始日期字符串</param>
+        /// <param name="endDateStr">结束日期字符串</param>
+        /// <param name="belongingBusinessId">业务员Id</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<RecordEntryDetailedDto>> GetRecordedCustomerDetailedListAsync(string industryCustomerAccountId, string costomerUnit, string costType,string dateStr, int pageIndex, int pageSize)
+        public async Task<PagedResult<RecordEntryIndustryDto>> GetBelongingBusinessIdOneStopCarListAsync(string startDateStr, string endDateStr, string belongingBusinessId, string searchValue, int pageIndex, int pageSize)
         {
-            var startDate = DateTime.Parse(dateStr);
+            var startDate = DateTime.Parse(startDateStr);
+            var endDate = DateTime.Parse(endDateStr);
 
-            var endDate = startDate.AddMonths(1);
+            //查询出一站式五个类型的表数据
+            var queryOneStopAnnualAudit = _context.OneStopAnnualAudit.Where(item =>!item.IsDeleted && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
+            var queryOneStopAnnualDetection = _context.OneStopAnnualDetection.Where(item => !item.IsDeleted && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
+            var queryOneStopBusinessLicense = _context.OneStopBusinessLicense.Where(item => !item.IsDeleted && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
+            var queryOneStopQualification = _context.OneStopQualification.Where(item => !item.IsDeleted && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
+            var queryOneStopTransfer = _context.OneStopTransfer.Where(item => !item.IsDeleted && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
+            if (!string.IsNullOrEmpty(searchValue))
+            {
+                queryOneStopAnnualAudit = queryOneStopAnnualAudit.Where(x => x.CarNum.Contains(searchValue));
+                queryOneStopAnnualDetection = queryOneStopAnnualDetection.Where(x => x.CarNum.Contains(searchValue));
+                queryOneStopBusinessLicense = queryOneStopBusinessLicense.Where(x => x.CarNum.Contains(searchValue));
+                queryOneStopQualification = queryOneStopQualification.Where(x => x.Name.Contains(searchValue));
+                queryOneStopTransfer = queryOneStopTransfer.Where(x => x.CarNum.Contains(searchValue));
+            }
 
-            industryCustomerAccountId = ( industryCustomerAccountId == "null" ? null : industryCustomerAccountId);
+            var queryOneStopAnnualAuditList = await queryOneStopAnnualAudit.Select(x => new RecordEntryIndustryDto
+            {
+                Id = x.Id,
+                EntryAmounts = x.AnnualAuditFees,
+                CarNum = x.CarNum,
+                CostType = "年审",
+                EntryDate = x.PurchaseDate,
+                EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
+                EntryType = x.EntryType,
+            }).ToListAsync();
 
-            var queryRecordEntryFoundationList = _context.RecordEntryFoundation.Where(item => item.CostomerUnit == costomerUnit && item.IndustryCustomerAccountId == industryCustomerAccountId && item.CostType == costType && item.CarType == "行业车" && item.EntryDate >= startDate && item.EntryDate < endDate);
+            var queryOneStopAnnualDetectionList = await queryOneStopAnnualDetection.Select(x => new RecordEntryIndustryDto
+            {
+                Id = x.Id,
+                EntryAmounts = x.DetectionFees,
+                CarNum = x.CarNum,
+                CostType = "年检",
+                EntryDate = x.PurchaseDate,
+                EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
+                EntryType = x.EntryType,
+            }).ToListAsync();
+
+            var queryOneStopBusinessLicenseList = await queryOneStopBusinessLicense.Select(x => new RecordEntryIndustryDto
+            {
+                Id = x.Id,
+                EntryAmounts = x.BusinessLicenseFees,
+                CarNum = x.CarNum,
+                CostType = "工商营业执照",
+                EntryDate = x.PurchaseDate,
+                EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
+                EntryType = x.EntryType,
+            }).ToListAsync();
+
+            var queryOneStopQualificationList = await queryOneStopQualification.Select(x => new RecordEntryIndustryDto
+            {
+                Id = x.Id,
+                EntryAmounts = x.Amount,
+                CarNum = x.Name,
+                CostType = "从业资格证",
+                EntryDate = x.PurchaseDate,
+                EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
+                EntryType = x.EntryType,
+            }).ToListAsync();
+
+            var queryOneStopTransferList = await queryOneStopTransfer.Select(x => new RecordEntryIndustryDto
+            {
+                Id = x.Id,
+                EntryAmounts = x.TransferFees,
+                CarNum = x.CarNum,
+                CostType = "过户",
+                EntryDate = x.PurchaseDate,
+                EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
+                EntryType = x.EntryType,
+            }).ToListAsync();
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
-            var queryList = await queryRecordEntryFoundationList.Select(x => new RecordEntryDetailedDto
+            //将五个类型的数据进行拼接
+            var query = queryOneStopAnnualAuditList.Concat(queryOneStopAnnualDetectionList).ToList();
+            query = query.Concat(queryOneStopBusinessLicenseList).ToList();
+            query = query.Concat(queryOneStopQualificationList).ToList();
+            query = query.Concat(queryOneStopTransferList).ToList();
+
+            var queryList = query.OrderByDescending(x => x.EntryDate).Skip(skip).Take(pageSize).ToList();
+
+            return new PagedResult<RecordEntryIndustryDto>
             {
-                Id = x.Id,
-                CarNum = x.CarNum,
-                NextTimePayDateStr = x.NextTimePayDate.Value.ToString("yyyy-MM-dd"),
-                EntryDateStr = x.EntryDate.Value.ToString("yyyy-MM-dd"),
-                EntryBusiness = x.EntryBusiness,
-                EntryAmount = x.EntryAmount,
-            }).Skip(skip).Take(pageSize).ToListAsync();
+                rows = queryList,
+                records = query.Count,
+                page = pageIndex,
+                pagesize = pageSize
+            };
+        }
+
+        /// <summary>
+        /// 获取用户该月的保险入账车辆列表
+        /// </summary>
+        /// <param name="startDateStr">开始日期字符串</param>
+        /// <param name="endDateStr">结束日期字符串</param>
+        /// <param name="belongingBusinessId">业务员Id</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<RecordEntryIndustryDto>> GetBelongingBusinessIdInSuranceCarListAsync(string startDateStr, string endDateStr, string belongingBusinessId, string searchValue, int pageIndex, int pageSize)
+        {
+            var startDate = DateTime.Parse(startDateStr);
+            var endDate = DateTime.Parse(endDateStr);
+
+            //保险入账
+            var queryOneStopAnnualAudit = _context.OneStopInSurance.Where(item => !item.IsDeleted && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
+            var queryOneStopinSurancePurchaseTypes = _context.OneStopinSurancePurchaseTypes.Where(item => !item.IsDeleted);
+          
+            if (!string.IsNullOrEmpty(searchValue))
+            {
+                queryOneStopinSurancePurchaseTypes = queryOneStopinSurancePurchaseTypes.Where(x => x.CarNum.Contains(searchValue));
+            }
+
+            var query = await (from s in queryOneStopAnnualAudit
+                               join o in queryOneStopinSurancePurchaseTypes
+                               on s.Id equals o.OneStopinSuranceId
+                               select new RecordEntryIndustryDto
+                               {
+                                   Id = o.Id,
+                                   OneStopinSuranceId = s.Id,
+                                   CarNum = o.CarNum,
+                                   CostomerUnit = s.CustomerUnit,
+                                   EntryDate = s.PurchaseDate,
+                                   EntryDateStr = s.PurchaseDate.ToString("yyyy-MM-dd"),
+                                   EntryType = s.EntryType,
+                                   InSuranceType = o.InSuranceTypes,
+                                   EntryAmounts = o.CommissionOneMoney,
+                               }).ToListAsync();
+
+            //根据保险主表id跟车牌分组，一辆车购买多个险种只展示一辆车，如果一辆车入过多次保险，也展示多次
+            var queryGroup = query.GroupBy(x => new { x.OneStopinSuranceId, x.CarNum }).Select(x => x.First()).ToList();
+
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+            var queryList = queryGroup.OrderByDescending(x => x.EntryDate).Skip(skip).Take(pageSize).ToList();
+
+            //只查询分页后对应主表id的保险种类数据
+            var queryOneStopinSuranceIdArray = queryList.Select(x => x.OneStopinSuranceId).ToArray();
+            var oneStopinSurancePurchaseTypesList = query.Where(x => queryOneStopinSuranceIdArray.Contains(x.OneStopinSuranceId)).ToList();
+            foreach (var item in queryList)
+            {
+                var list = oneStopinSurancePurchaseTypesList.Where(x => x.OneStopinSuranceId == item.OneStopinSuranceId && x.CarNum == item.CarNum).ToList();
+                item.InSuranceType = list.Select(x => x.InSuranceType).Join(","); //拼接该辆车购买的险种
+                item.EntryAmounts = list.Sum(x => x.EntryAmounts);//计算出该辆车的入账费用==该辆车所有购买险种的提成1之和
+            }
+
+            return new PagedResult<RecordEntryIndustryDto>
+            {
+                rows = queryList,
+                records = query.Count,
+                page = pageIndex,
+                pagesize = pageSize
+            };
+        }
+
+        /// <summary>
+        /// 获取客户该批次的车辆明细列表
+        /// </summary>
+        /// <param name="entryAuditState">入账状态</param>
+        /// <param name="industryCustomerAccountId">入账id</param>
+        /// <param name="costomerUnit">客户名称</param>
+        /// <param name="costType">费用类型</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<RecordEntryDetailedDto>> GetRecordedCustomerDetailedListAsync(string entryAuditState, string industryCustomerAccountId, string costomerUnit, string costType, int pageIndex, int pageSize)
+        {
+
+            industryCustomerAccountId = ( industryCustomerAccountId == "null" ? null : industryCustomerAccountId);
+
+            List<RecordEntryDetailedDto> queryList = new();
+            int records = 0;
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+            if (entryAuditState == "已审核")
+            {
+                var queryRecordEntryFoundationList = _context.RecordEntryFoundation.Where(item => item.CostomerUnit == costomerUnit && item.IndustryCustomerAccountId == industryCustomerAccountId && item.CostType == costType && item.CarType == "行业车");
+
+                queryList = await queryRecordEntryFoundationList.Select(x => new RecordEntryDetailedDto
+                {
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    NextTimePayDateStr = x.NextTimePayDate.Value.ToString("yyyy-MM-dd"),
+                    EntryDateStr = x.EntryDate.Value.ToString("yyyy-MM-dd"),
+                    EntryBusiness = x.EntryBusiness,
+                    EntryAmount = x.EntryAmount,
+                }).Skip(skip).Take(pageSize).ToListAsync();
+
+                records = queryRecordEntryFoundationList.Count();
+            }
+            else if(entryAuditState == "未审核")
+            {
+                var queryRecordEntryFoundationList = _context.IndustryCustomerMessage.Where(item => item.IndustryCustomerAccountId == industryCustomerAccountId && item.EntryAuditState == "已入账,未审核");
+
+                queryList = await queryRecordEntryFoundationList.Select(x => new RecordEntryDetailedDto
+                {
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    NextTimePayDateStr = x.ServiceEndTime == null ? "" : x.ServiceEndTime.Value.ToString("yyyy-MM-dd"),
+                    EntryDateStr = x.EntryTime == null ? "" : x.EntryTime.Value.ToString("yyyy-MM-dd"),
+                    EntryBusiness = x.EntryBusiness,
+                    EntryAmount = x.Money,
+                }).Skip(skip).Take(pageSize).ToListAsync();
+
+                records = queryRecordEntryFoundationList.Count();
+            }
 
             return new PagedResult<RecordEntryDetailedDto>
             {
                 rows = queryList,
-                records = queryRecordEntryFoundationList.Count(),
+                records = records,
                 page = pageIndex,
                 pagesize = pageSize
             };

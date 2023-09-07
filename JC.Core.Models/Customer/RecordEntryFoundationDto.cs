@@ -40,6 +40,18 @@ namespace JC.Core.Models.Customer
         public decimal? PersonalEntryAmount { get; set; }
 
         /// <summary>
+        /// 一站式入账金额
+        /// </summary>
+        [Display(Name = "一站式入账金额")]
+        public decimal? OneStopEntryAmount { get; set; }
+
+        /// <summary>
+        /// 保险入账金额
+        /// </summary>
+        [Display(Name = "保险入账金额")]
+        public decimal? InSuranceEntryAmount { get; set; }
+
+        /// <summary>
         /// 客户类型
         /// </summary>
         [Display(Name = "客户类型")]

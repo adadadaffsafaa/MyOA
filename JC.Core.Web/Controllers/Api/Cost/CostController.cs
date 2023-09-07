@@ -154,7 +154,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetRecordedAmount([FromBody] ApiFilters apiFilters)
         {
-            var amount = await _costService.GetRecordedAmountAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+            var amount = await _costService.GetRecordedAmountAsync(apiFilters.StartDateStr, apiFilters.EndDateStr, apiFilters.BelongingBusinessIdArray);
 
             return Json(amount);
         }
@@ -167,7 +167,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetbelongingBusinessIdRecordedAmountList([FromBody] ApiFilters apiFilters)
         {
-            var belongingBusinessRecordEntryList = await _costService.GetbelongingBusinessIdRecordedAmountListAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+            var belongingBusinessRecordEntryList = await _costService.GetbelongingBusinessIdRecordedAmountListAsync(apiFilters.StartDateStr, apiFilters.EndDateStr, apiFilters.BelongingBusinessIdArray);
 
             return Json(belongingBusinessRecordEntryList);
         }
@@ -180,7 +180,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetbelongingBusinessIdRecordedCustomerList([FromBody] ApiFilters apiFilters)
         {
-            var belongingBusinessRecordEntryList = await _costService.GetbelongingBusinessIdRecordedCustomerListAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId,apiFilters.SearchValue,apiFilters.page,apiFilters.rows);
+            var belongingBusinessRecordEntryList = await _costService.GetbelongingBusinessIdRecordedCustomerListAsync(apiFilters.StartDateStr, apiFilters.EndDateStr, apiFilters.BelongingBusinessId,apiFilters.SearchValue,apiFilters.page,apiFilters.rows);
 
             return Json(belongingBusinessRecordEntryList);
         }
@@ -193,7 +193,20 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetbelongingBusinessIdPersonalRecordedCustomerList([FromBody] ApiFilters apiFilters)
         {
-            var belongingBusinessRecordEntryList = await _costService.GetbelongingBusinessIdPersonalRecordedCustomerListAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId,apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
+            var belongingBusinessRecordEntryList = await _costService.GetbelongingBusinessIdPersonalRecordedCustomerListAsync(apiFilters.StartDateStr, apiFilters.EndDateStr, apiFilters.BelongingBusinessId,apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
+
+            return Json(belongingBusinessRecordEntryList);
+        }
+
+        /// <summary>
+        /// 获取业务员该月的保险入账车辆列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetBelongingBusinessIdInSuranceCarList([FromBody] ApiFilters apiFilters)
+        {
+            var belongingBusinessRecordEntryList = await _costService.GetBelongingBusinessIdInSuranceCarListAsync(apiFilters.StartDateStr, apiFilters.EndDateStr, apiFilters.BelongingBusinessId, apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
 
             return Json(belongingBusinessRecordEntryList);
         }
@@ -207,7 +220,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetRecordedCustomerDetailedList([FromBody] ApiFilters apiFilters)
         {
-            var belongingBusinessRecordEntryList = await _costService.GetRecordedCustomerDetailedListAsync(apiFilters.IndustryCustomerAccountId, apiFilters.CostomerUnit,apiFilters.CostType,apiFilters.DateStr, apiFilters.page, apiFilters.rows);
+            var belongingBusinessRecordEntryList = await _costService.GetRecordedCustomerDetailedListAsync(apiFilters.EntryAuditState, apiFilters.IndustryCustomerAccountId, apiFilters.CostomerUnit,apiFilters.CostType, apiFilters.page, apiFilters.rows);
 
             return Json(belongingBusinessRecordEntryList);
         }
