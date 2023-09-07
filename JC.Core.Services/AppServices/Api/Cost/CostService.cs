@@ -386,26 +386,26 @@ namespace JC.Core.Services.AppServices.Api.Cost
             //入账未审核费用
             var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.EntryAuditState == "已入账,未审核" && belongingBusinessIdArray.Contains(x.EntryBusinessId) && x.EntryTime >= startDate && x.EntryTime <= endDate).ToListAsync();
             //年审入账费用
-            var queryOneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            var queryOneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.RecordedState != "退回" && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
             //年检入账费用
-            var queryOneStopAnnualDetectionList = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            var queryOneStopAnnualDetectionList = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && x.RecordedState != "退回" && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
             //从业资格证入账费用
-            var queryOneStopQualificationList = await _context.OneStopQualification.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            var queryOneStopQualificationList = await _context.OneStopQualification.Where(x => !x.IsDeleted && x.RecordedState != "退回" && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
             //过户入账费用
-            var queryOneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            var queryOneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && x.RecordedState != "退回" && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
             //工商营业执照入账费用
-            var queryOneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
+            var queryOneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && x.RecordedState != "退回" && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate).ToListAsync();
             //保险入账费用
             var queryOneStopInSuranceList = await (from x in _context.OneStopInSurance
-                               join s in _context.OneStopinSurancePurchaseTypes
-                               on x.Id equals s.OneStopinSuranceId
-                               where !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate && !s.IsDeleted
-                               select new OneStopDto
-                               {
-                                   EntryMoney = s.CommissionOneMoney,
-                                   BelongsPerson = x.BelongsPerson,
-                                   BelongsPersonId = x.BelongsPersonId
-                               }).ToListAsync();
+                                                   join s in _context.OneStopinSurancePurchaseTypes
+                                                   on x.Id equals s.OneStopinSuranceId
+                                                   where !x.IsDeleted && x.RecordedState != "退回" && belongingBusinessIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= startDate && x.PurchaseDate <= endDate && !s.IsDeleted
+                                                   select new OneStopDto
+                                                   {
+                                                       EntryMoney = s.CommissionOneMoney,
+                                                       BelongsPerson = x.BelongsPerson,
+                                                       BelongsPersonId = x.BelongsPersonId
+                                                   }).ToListAsync();
 
             //获取用户信息
             var queryUsersList = await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
@@ -503,7 +503,6 @@ namespace JC.Core.Services.AppServices.Api.Cost
                                                               BasicinformationId = i.BasicinformationId
                                                           }).ToListAsync();
             var queryIndustryCustomerMessageListGroupBy = queryIndustryCustomerMessageList.GroupBy(x => new { x.IndustryCustomerAccountId }).Select(x => x.First()).ToList();
-
 
             var query = queryRecordEntryFoundationGroupBy.Concat(queryIndustryCustomerMessageListGroupBy).ToList();
 
@@ -636,11 +635,11 @@ namespace JC.Core.Services.AppServices.Api.Cost
             var endDate = DateTime.Parse(endDateStr);
 
             //查询出一站式五个类型的表数据
-            var queryOneStopAnnualAudit = _context.OneStopAnnualAudit.Where(item =>!item.IsDeleted && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
-            var queryOneStopAnnualDetection = _context.OneStopAnnualDetection.Where(item => !item.IsDeleted && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
-            var queryOneStopBusinessLicense = _context.OneStopBusinessLicense.Where(item => !item.IsDeleted && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
-            var queryOneStopQualification = _context.OneStopQualification.Where(item => !item.IsDeleted && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
-            var queryOneStopTransfer = _context.OneStopTransfer.Where(item => !item.IsDeleted && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
+            var queryOneStopAnnualAudit = _context.OneStopAnnualAudit.Where(item =>!item.IsDeleted && item.RecordedState != "退回" && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
+            var queryOneStopAnnualDetection = _context.OneStopAnnualDetection.Where(item => !item.IsDeleted && item.RecordedState != "退回" && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
+            var queryOneStopBusinessLicense = _context.OneStopBusinessLicense.Where(item => !item.IsDeleted && item.RecordedState != "退回" && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
+            var queryOneStopQualification = _context.OneStopQualification.Where(item => !item.IsDeleted && item.RecordedState != "退回" && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
+            var queryOneStopTransfer = _context.OneStopTransfer.Where(item => !item.IsDeleted && item.RecordedState != "退回" && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
             if (!string.IsNullOrEmpty(searchValue))
             {
                 queryOneStopAnnualAudit = queryOneStopAnnualAudit.Where(x => x.CarNum.Contains(searchValue));
@@ -659,7 +658,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 EntryDate = x.PurchaseDate,
                 EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
                 EntryType = x.EntryType,
-                EntryAuditState = x.RecordedState,
+                EntryAuditState = x.RecordedState == "已审核" ? x.RecordedState : "未审核",
             }).ToListAsync();
 
             var queryOneStopAnnualDetectionList = await queryOneStopAnnualDetection.Select(x => new RecordEntryIndustryDto
@@ -671,7 +670,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 EntryDate = x.PurchaseDate,
                 EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
                 EntryType = x.EntryType,
-                EntryAuditState = x.RecordedState,
+                EntryAuditState = x.RecordedState == "已审核" ? x.RecordedState : "未审核",
             }).ToListAsync();
 
             var queryOneStopBusinessLicenseList = await queryOneStopBusinessLicense.Select(x => new RecordEntryIndustryDto
@@ -683,7 +682,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 EntryDate = x.PurchaseDate,
                 EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
                 EntryType = x.EntryType,
-                EntryAuditState = x.RecordedState,
+                EntryAuditState = x.RecordedState == "已审核" ? x.RecordedState : "未审核",
             }).ToListAsync();
 
             var queryOneStopQualificationList = await queryOneStopQualification.Select(x => new RecordEntryIndustryDto
@@ -695,7 +694,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 EntryDate = x.PurchaseDate,
                 EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
                 EntryType = x.EntryType,
-                EntryAuditState = x.RecordedState,
+                EntryAuditState = x.RecordedState == "已审核" ? x.RecordedState : "未审核",
             }).ToListAsync();
 
             var queryOneStopTransferList = await queryOneStopTransfer.Select(x => new RecordEntryIndustryDto
@@ -707,7 +706,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 EntryDate = x.PurchaseDate,
                 EntryDateStr = x.PurchaseDate.ToString("yyyy-MM-dd"),
                 EntryType = x.EntryType,
-                EntryAuditState = x.RecordedState,
+                EntryAuditState = x.RecordedState == "已审核" ? x.RecordedState : "未审核",
             }).ToListAsync();
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
@@ -744,7 +743,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             var endDate = DateTime.Parse(endDateStr);
 
             //保险入账
-            var queryOneStopAnnualAudit = _context.OneStopInSurance.Where(item => !item.IsDeleted && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
+            var queryOneStopAnnualAudit = _context.OneStopInSurance.Where(item => !item.IsDeleted && item.RecordedState != "退回" && belongingBusinessId == item.BelongsPersonId && item.PurchaseDate >= startDate && item.PurchaseDate <= endDate);
             var queryOneStopinSurancePurchaseTypes = _context.OneStopinSurancePurchaseTypes.Where(item => !item.IsDeleted);
           
             if (!string.IsNullOrEmpty(searchValue))
@@ -766,7 +765,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                                    EntryType = s.EntryType,
                                    InSuranceType = o.InSuranceTypes,
                                    EntryAmounts = o.CommissionOneMoney,
-                                   EntryAuditState = s.RecordedState,
+                                   EntryAuditState = s.RecordedState == "已审核" ? s.RecordedState : "未审核",
                                }).ToListAsync();
 
             //根据保险主表id跟车牌分组，一辆车购买多个险种只展示一辆车，如果一辆车入过多次保险，也展示多次
