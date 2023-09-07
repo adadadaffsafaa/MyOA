@@ -591,6 +591,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 EntryDateStr = x.EntryDate == null ? "" : x.EntryDate.Value.ToString("yyyy-MM-dd"),
                 NextTimePayDateStr = x.NextTimePayDate == null ? "" : x.NextTimePayDate.Value.ToString("yyyy-MM-dd"),
                 EntryType = x.EntryType,
+                EntryAuditState = "已审核"
             }).ToListAsync();
 
             //未审核的数据
@@ -604,6 +605,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 EntryDateStr = x.EntryTime == null ? "" : x.EntryTime.Value.ToString("yyyy-MM-dd"),
                 NextTimePayDateStr = x.ServiceEndTime == null ? "" : x.ServiceEndTime.Value.ToString("yyyy-MM-dd"),
                 EntryType = x.EntryType,
+                EntryAuditState = "未审核"
             }).ToListAsync();
 
             var query = queryPersonalRecordEntryFoundationList.Concat(queryIndustryCustomerMessageList).ToList();

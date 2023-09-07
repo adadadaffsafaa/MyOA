@@ -199,6 +199,19 @@ namespace JC.Core.Web.Controllers.Api.Cost
         }
 
         /// <summary>
+        /// 获取业务员该月的一站式入账车辆列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetBelongingBusinessIdOneStopCarList([FromBody] ApiFilters apiFilters)
+        {
+            var belongingBusinessRecordEntryList = await _costService.GetBelongingBusinessIdOneStopCarListAsync(apiFilters.StartDateStr, apiFilters.EndDateStr, apiFilters.BelongingBusinessId, apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
+
+            return Json(belongingBusinessRecordEntryList);
+        }
+
+        /// <summary>
         /// 获取业务员该月的保险入账车辆列表
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
@@ -210,7 +223,6 @@ namespace JC.Core.Web.Controllers.Api.Cost
 
             return Json(belongingBusinessRecordEntryList);
         }
-
 
         /// <summary>
         /// 获取客户该批次的车辆明细列表
