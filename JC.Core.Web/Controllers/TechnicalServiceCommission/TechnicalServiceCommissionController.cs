@@ -136,12 +136,12 @@ namespace JC.Core.Web.Controllers.TechnicalServiceCommission
         }
 
         /// <summary>
-        /// 设备提成添加操作
+        /// 判断该设备名称是否已经存在表里面了
         /// </summary>
         /// <param name="equipmentName">设备名称</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("设备提成添加操作")]
+        [Description("判断设备名称是否存在")]
         public async Task<IActionResult> IsExistEquipmentName(string equipmentName)
         {
             var result = await _technicalServiceCommissionService.IsExistEquipmentName(equipmentName).ConfigureAwait(false);
@@ -150,12 +150,12 @@ namespace JC.Core.Web.Controllers.TechnicalServiceCommission
         }
 
         /// <summary>
-        /// 判断该设备名称是否已经存在表里面了
+        /// 设备提成添加操作
         /// </summary>
         /// <param name="filters">前端参数</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("判断设备名称是否存在")]
+        [Description("设备提成添加操作")]
         public async Task<IActionResult> AddEquipmentCommissionDate(TechnicalServiceCommissionFilters filters)
         {
             filters.UserName = User.Identity.GetLoginUserName();
