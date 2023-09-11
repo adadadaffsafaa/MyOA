@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JC.Core.Models.Filters
+namespace JC.Core.Models.Filters.ExitWebTask
 {
     /// <summary>
     /// 退网任务搜查询字段

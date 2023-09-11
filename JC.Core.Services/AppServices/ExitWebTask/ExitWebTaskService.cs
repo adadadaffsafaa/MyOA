@@ -6,7 +6,7 @@ using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.ExitWebTask;
 using JC.Core.Models.ExitWebTask;
-using JC.Core.Models.Filters;
+using JC.Core.Models.Filters.ExitWebTask;
 using Jcts.Core.Infrastructure.Utilities;
 using JctsSafe.Core.Infrastructure.Utilities;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +16,6 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace JC.Core.Services.AppServices.ExitWebTask

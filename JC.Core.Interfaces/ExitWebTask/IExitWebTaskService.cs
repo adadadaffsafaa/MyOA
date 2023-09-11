@@ -1,10 +1,6 @@
 ﻿using JC.Core.Infrastructure;
 using JC.Core.Models.ExitWebTask;
-using JC.Core.Models.Filters;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using JC.Core.Models.Filters.ExitWebTask;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.ExitWebTask
