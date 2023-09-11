@@ -587,6 +587,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 EntryAmounts = x.EntryAmount,
                 CarNum = x.CarNum,
                 CostType = x.CostType,
+                EntryDate = x.EntryDate,
                 EntryDateStr = x.EntryDate == null ? "" : x.EntryDate.Value.ToString("yyyy-MM-dd"),
                 NextTimePayDateStr = x.NextTimePayDate == null ? "" : x.NextTimePayDate.Value.ToString("yyyy-MM-dd"),
                 EntryType = x.EntryType,
@@ -601,6 +602,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 EntryAmounts = x.Money,
                 CarNum = x.CarNum,
                 CostType = x.FeeType,
+                EntryDate = x.EntryTime,
                 EntryDateStr = x.EntryTime == null ? "" : x.EntryTime.Value.ToString("yyyy-MM-dd"),
                 NextTimePayDateStr = x.ServiceEndTime == null ? "" : x.ServiceEndTime.Value.ToString("yyyy-MM-dd"),
                 EntryType = x.EntryType,
@@ -608,6 +610,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
             }).ToListAsync();
 
             var query = queryPersonalRecordEntryFoundationList.Concat(queryIndustryCustomerMessageList).ToList();
+
+            //按入账时间倒序排序
+            query = query.OrderByDescending(x => x.EntryDate).ToList();
 
             var queryList =query.Skip(skip).Take(pageSize).ToList();
 
