@@ -83,6 +83,8 @@ using JC.Core.Services.AppServices.Api.Harmonize;
 using JC.Core.Interfaces.Api.Harmonize;
 using JC.Core.Interfaces.InSurance;
 using JC.Core.Services.AppServices.InSurance;
+using JC.Core.Interfaces.Prove;
+using JC.Core.Services.AppServices.Prove;
 
 namespace JC.Core.Web
 {
@@ -412,6 +414,9 @@ namespace JC.Core.Web
 
             //钉钉角色授权
             services.AddScoped<IExitWebTaskService, ExitWebTaskService>();
+
+            //入网证明设备信息
+            services.AddScoped<INetworkAccessProveEquipmentMessageService, NetworkAccessProveEquipmentMessageService>();
 
 
             //ElasticSearch

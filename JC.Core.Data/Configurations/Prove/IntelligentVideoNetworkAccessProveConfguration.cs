@@ -1,0 +1,33 @@
+﻿using JC.Core.Data.Entity.Prove;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace JC.Core.Data.Configurations.Prove
+{
+    public class IntelligentVideoNetworkAccessProveConfguration : IEntityTypeConfiguration<IntelligentVideoNetworkAccessProveEntity>
+	{
+		public void Configure(EntityTypeBuilder<IntelligentVideoNetworkAccessProveEntity> builder)
+		{
+			builder.HasKey(e => e.Id);
+			builder.Property(e => e.Id).HasMaxLength(36).ValueGeneratedNever();
+			builder.Property(e => e.IsDeleted).IsRequired();
+			builder.Property(e => e.CreateDateTime).IsRequired();
+			builder.Property(e => e.Creator).IsRequired();
+			builder.Property(e => e.UpdateTime);
+			builder.Property(e => e.Updater);
+			builder.Property(e => e.PrintedTime);
+			builder.Property(e => e.Printed);
+			builder.Property(e => e.CarOwner);
+			builder.Property(e => e.Contacts);
+			builder.Property(e => e.ContactPhone);
+			builder.Property(e => e.CarNum);
+			builder.Property(e => e.FrameNumber);
+			builder.Property(e => e.MonitoringDeviceModel);
+			builder.Property(e => e.NetworkAccessDate);
+			builder.Property(e => e.CameraNum);
+			builder.Property(e => e.HandleState);
+
+			builder.ToTable("IntelligentVideoNetworkAccessProve");
+		}
+	}
+}

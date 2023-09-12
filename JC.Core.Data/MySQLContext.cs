@@ -36,6 +36,7 @@ using JC.Core.Data.Entity.Customer;
 using JC.Core.Data.Entity.OneStop;
 using JC.Core.Data.Entity.TechnicalServiceCommission;
 using JC.Core.Data.Entity.DingTalkConfiguration;
+using JC.Core.Data.Entity.Prove;
 
 namespace JC.Core.Data
 {
@@ -774,6 +775,21 @@ namespace JC.Core.Data
         /// 实体类--退网任务表  
         /// </summary>
         public DbSet<ExitWebTaskEntity> ExitWebTask { get; set; }
+
+        /// <summary>
+        /// 实体类--GPS入网证明表  
+        /// </summary>
+        public DbSet<GpsNetworkAccessProveEntity> GpsNetworkAccessProve { get; set; }
+
+        /// <summary>
+        /// 实体类--智能视频入网证明表  
+        /// </summary>
+        public DbSet<IntelligentVideoNetworkAccessProveEntity> IntelligentVideoNetworkAccessProve { get; set; }
+
+        /// <summary>
+        /// 实体类--入网证明设备信息表  
+        /// </summary>
+        public DbSet<NetworkAccessProveEquipmentMessageEntity> NetworkAccessProveEquipmentMessage { get; set; }
         #endregion
     }
 }
