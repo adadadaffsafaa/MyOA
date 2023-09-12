@@ -54,7 +54,7 @@ namespace JC.Core.Services.AppServices.Customer
             if (filters.BelongingBusinessIdArray != null && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 //查询行业客户信息数据
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) || filters.BelongingBusinessIdArray.Contains(item.EntryBusinessId));
             }
 
             //对行业客户信息数据进行过滤
