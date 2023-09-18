@@ -39,10 +39,10 @@ namespace JC.Core.Web.Controllers.Prove
             var userid = User.Identity.GetLoginUserId();
             var addEquipmentRight = _userService.HasRightAsync(userid, "/NetworkAccessProveEquipmentMessage/AddEquipment").Result;
             var editEquipmentRight = _userService.HasRightAsync(userid, "/NetworkAccessProveEquipmentMessage/EditEquipment").Result;
-            var DeleteEquipmentRight = _userService.HasRightAsync(userid, "/NetworkAccessProveEquipmentMessage/DeleteEquipment").Result;
+            var deleteEquipmentRight = _userService.HasRightAsync(userid, "/NetworkAccessProveEquipmentMessage/DeleteEquipment").Result;
             @ViewBag.AddEquipmentRight = addEquipmentRight;
             @ViewBag.EditEquipmentRight = editEquipmentRight;
-            @ViewBag.DeleteEquipmentRight = DeleteEquipmentRight;
+            @ViewBag.DeleteEquipmentRight = deleteEquipmentRight;
             return View();
         }
 

@@ -47,7 +47,7 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Batch)<span class="red">*</span></label>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Batch)</label>
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.Batch, new { @class = "form-control", placeholder = "批次" })
                             @Html.ValidationMessageFor(m => m.Batch)

@@ -1,0 +1,204 @@
+﻿var selectRight = $("#SelectRight").val();
+var editRight = $("#EditRight").val();
+var addRight = $("#AddRight").val();
+var deleteRight = $("#DeleteRight").val();
+
+$('#CreatorId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_UserExt',
+        dataType: 'json'
+    }
+});
+
+$('#StartCreateDateTime').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#EndCreateDateTime').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$("#Select").click(function (e) {
+    if ($("#SelectDiv").attr("style") == "display: none;") {
+        $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
+    } else {
+        $("#table_list").setGridHeight($(window).height() * 0.7);
+    }
+    $("#SelectDiv").toggle();
+});
+
+function searchData() {
+    var json = {
+        CreatorId: $("#CreatorId").val(),
+        HandleState: $("#HandleState").val(),
+        NetworkAccessProveType: $("#NetworkAccessProveType").val(),
+        CarOwner: $("#CarOwner").val(),
+        StartCreateDateTime: $("#StartCreateDateTime").val(),
+        EndCreateDateTime: $("#EndCreateDateTime").val(),
+    };
+    XPage.Search(json);
+    document.getElementById("Select").click();
+}
+
+$("#btnAdd").click(function () {
+    if (addRight != "'True'") {
+        parent.layer.alert("没有操作权限");
+    }
+    else {
+        window.location.href = "/NetworkAccessProve/Add";
+    }
+});
+
+//删除操作方法
+function deleteModel(batchPlaceAnOrderId, carOwner, networkAccessProveType) {
+    //弹窗提示信息框
+    parent.layer.confirm("是否删除车主为" + carOwner + "的数据", {
+        title: ['删除操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+        area: ['400px', '200px'],
+        btn: ['确认', '取消']
+    }, function (index) {
+        $.ajax({
+            type: 'POST',
+            traditional: true,
+            url: '/NetworkAccessProve/DeleteNetworkAccessProve',	//这是后端接口的url
+            data: { batchPlaceAnOrderId: batchPlaceAnOrderId, networkAccessProveType: networkAccessProveType },
+            success: function (data) {
+                parent.layer.close(index);
+                if (data) {
+                    layer.msg("删除完成");
+                    $("#table_list").trigger("reloadGrid");
+                } else {
+                    layer.msg("该入网证明已有单被处理，无法删除");
+                }
+            },
+        });
+    });
+}
+
+//编辑操作方法
+function editModel(batchPlaceAnOrderId, networkAccessProveType) {
+    if (networkAccessProveType == "GPS入网证明") {
+        parent.layer.open({
+            title: "编辑GPS入网证明",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/NetworkAccessProve/EditGPSNetworkAccessProve?batchPlaceAnOrderId=' + batchPlaceAnOrderId],
+            area: ['90%', '95%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    }
+    else {
+        parent.layer.open({
+            title: "编辑智能视频入网证明",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/NetworkAccessProve/EditIntelligentVideoNetworkAccessProve?batchPlaceAnOrderId=' + batchPlaceAnOrderId],
+            area: ['90%', '95%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    }
+   
+    
+}
+
+$(document).ready(function () {
+    var config = {
+        title: '列表',
+        shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
+        autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
+        autoScroll: false,
+        frozen: true,
+        url: '/NetworkAccessProve/GetListWithPager',
+        colNames: ['操作', '处理状态', '车主', '入网类型', '车辆数', '下单人', '下单时间', '打印人', '打印时间', '批量下单id'],
+        colModel: [
+            { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
+            { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
+            { name: 'carOwner', index: 'carOwner', width: 200, hidden: common.fieldVisible('CarOwner') },
+            { name: 'networkAccessProveType', index: 'networkAccessProveType', width: 200, hidden: common.fieldVisible('NetworkAccessProveType') },
+            { name: 'carSum', index: 'carSum', width: 150, hidden: common.fieldVisible('CarSum') },
+            { name: 'creator', index: 'creator', width: 120, hidden: common.fieldVisible('Creator') },
+            {
+                name: 'createDateTime',
+                index: 'createDateTime',
+                width: 120,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('CreateDateTime')
+            },
+            { name: 'printed', index: 'printed', width: 120, hidden: common.fieldVisible('Printed') },
+            {
+                name: 'printedTime',
+                index: 'printedTime',
+                width: 120,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('PrintedTime')
+            },
+            { name: 'batchPlaceAnOrderId', index: 'batchPlaceAnOrderId', width: 350, hidden: common.fieldVisible('BatchPlaceAnOrderId'), hidden: true },
+        ],
+        gridComplete: function () {
+            var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
+            var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
+            for (var i = 0; i < dataIDs.length; i++) {
+                var batchPlaceAnOrderId = allRowsInGrid[i].batchPlaceAnOrderId;
+                var handleState = allRowsInGrid[i].handleState;
+                var carOwner = allRowsInGrid[i].carOwner;
+                var networkAccessProveType = allRowsInGrid[i].networkAccessProveType;
+
+                var auditAction = "";
+                //更新行的值，rowid为行id。
+                //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
+                //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
+                jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
+
+                auditAction += "<div style='text-align: center;'>";
+
+                if (editRight == "'True'") {
+                    auditAction += "<a onclick=\"editModel('" + batchPlaceAnOrderId + "','" + networkAccessProveType + "')\" style='color:#337ab7'>编辑</a>";
+                }
+                if (deleteRight == "'True'" && handleState == "已下单,未处理") {
+                    auditAction += "<a onclick=\"deleteModel('" + batchPlaceAnOrderId + "','" + carOwner + "','" + networkAccessProveType + "')\" style='color:#ed5565; margin-left:15px'>删除</a>";
+                }
+               
+
+                auditAction += "</div>";
+
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { auditAction: auditAction });
+            }
+        },
+    };
+    JucheapGrid.Load(config);
+
+    $("#btnSearch").bind("click", searchData);
+    $("#table_list").setGridHeight($(window).height() * 0.7);
+    //冻结列
+    $("#table_list").jqGrid('setFrozenColumns');
+    $(".frozen-div").css("top", "0px");
+    $(".frozen-bdiv").css("top", "38.5px");
+});

@@ -1,0 +1,149 @@
+﻿using JC.Core.Data.Entity.Prove;
+using JC.Core.Infrastructure;
+using JC.Core.Models;
+using JC.Core.Models.Filters.Prove;
+using JC.Core.Models.Prove;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace JC.Core.Interfaces.Prove
+{
+    /// <summary>
+    /// 入网证明接口
+    /// </summary>
+    public interface INetworkAccessProveService
+    {
+        /// <summary>
+        /// 入网证明分页搜索
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<PagedResult<NetworkAccessProveDto>> SearchAsync(NetworkAccessProveFiters filters);
+
+        /// <summary>
+        /// 返回基础资料数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<PagedResult<BasicInformationDto>> GetBasicInformationAsync(NetworkAccessProveFiters filters);
+
+        /// <summary>
+        /// 返回要开GPS入网证明的车辆集合
+        /// </summary>
+        /// <param name="idArrayStr">基础资料主键id数组字符串</param>
+        /// <returns></returns>
+        Task<List<NetworkAccessProveDto>> GetGPSNetworkAccessProveCarDataListAsync(string idArrayStr);
+
+        /// <summary>
+        /// 返回要开智能视频入网证明的车辆集合
+        /// </summary>
+        /// <param name="idArrayStr">基础资料主键id数组字符串</param>
+        /// <returns></returns>
+        Task<List<NetworkAccessProveDto>> GetIntelligentVideoNetworkAccessProveDataListAsync(string idArrayStr);
+
+        /// <summary>
+        /// 存储要开GPS入网证明的数据
+        /// </summary>
+        /// <param name="gpsNetworkAccessProveDataList">要下单的gps入网证明数据集合</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> GPSNetworkAccessProvePlaceAnOrderAsync(List<NetworkAccessProveDto> gpsNetworkAccessProveDataList, string userName);
+
+        /// <summary>
+        /// 存储要开智能视频入网证明的数据
+        /// </summary>
+        /// <param name="intelligentVideoNetworkAccessProveDataList">要下单的智能视频入网证明数据集合</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> IntelligentVideoNetworkAccessProvePlaceAnOrderAsync(List<NetworkAccessProveDto> intelligentVideoNetworkAccessProveDataList, string userName);
+
+        /// <summary>
+        /// 返回GPS入网证明数据集合
+        /// </summary>
+        /// <param name="filters">查询过滤</param>
+        /// <returns></returns>
+        Task<PagedResult<NetworkAccessProveDto>> GetGPSNetworkAccessProveListAsync(NetworkAccessProveFiters filters);
+
+        /// <summary>
+        /// 返回智能视频入网证明数据集合
+        /// </summary>
+        /// <param name="filters">查询过滤</param>
+        /// <returns></returns>
+        Task<PagedResult<NetworkAccessProveDto>> GetIntelligentVideoNetworkAccessProveListAsync(NetworkAccessProveFiters filters);
+
+        /// <summary>
+        /// 返回GPS入网证明数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        Task<NetworkAccessProveDto> GetGPSNetworkAccessProveAsync(string id);
+
+        /// <summary>
+        /// 返回智能视频入网证明的数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        Task<NetworkAccessProveDto> GetIntelligentVideoNetworkAccessProveAsync(string id);
+
+        /// <summary>
+        /// 编辑GPS入网证明数据
+        /// </summary>
+        /// <param name="data">更新的数据</param>
+        /// <param name="id">主键id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> EditGPSNetworkAccessProveDataAsync(NetworkAccessProveDto data, string id, string userName);
+
+        /// <summary>
+        /// 编辑智能视频入网证明数据
+        /// </summary>
+        /// <param name="data">更新的数据</param>
+        /// <param name="id">主键id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> EditIntelligentVideoNetworkAccessProveDataAsync(NetworkAccessProveDto data, string id, string userName);
+
+        /// <summary>
+        /// 批量编辑GPS入网证明数据
+        /// </summary>
+        /// <param name="data">更新的数据</param>
+        /// <param name="id[]">主键id数组</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> BatchEditGPSNetworkAccessProveDataAsync(NetworkAccessProveDto data, string[] id, string userName);
+
+        /// <summary>
+        /// 批量编辑智能视频入网证明数据
+        /// </summary>
+        /// <param name="data">更新的数据</param>
+        /// <param name="id[]">主键id数组</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> BatchEditIntelligentVideoNetworkAccessProveDataAsync(NetworkAccessProveDto data, string[] id, string userName);
+
+        /// <summary>
+        /// 删除GPS入网证明的数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="batchPlaceAnOrderId">要删除数据的批量下单id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> DeleteGPSNetworkAccessProveAsync(string id, string batchPlaceAnOrderId, string userName);
+
+        /// <summary>
+        /// 删除智能视频入网证明的数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="batchPlaceAnOrderId">要删除数据的批量下单id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> DeleteIntelligentVideoNetworkAccessProveAsync(string id, string batchPlaceAnOrderId, string userName);
+
+        /// <summary>
+        /// 入网证明设备型号，生产厂家，批次的字典
+        /// </summary>
+        /// <param name="q">查询关键字</param>
+        /// <returns></returns>
+        Task<List<NetworkAccessProveEquipmentMessageDto>> GetNetworkAccessProveEquipmentMessageDataAsync(string q);
+    }
+}

@@ -1,0 +1,257 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JC.Core.Models.Prove
+{
+    /// <summary>
+    /// 入网证明Dto
+    /// </summary>
+    [Display(Name = "入网证明Dto")]
+    public class NetworkAccessProveDto
+    {
+		/// <summary>
+		/// 主键id
+		/// </summary>
+		[Display(Name = "主键id")]
+        public String Id { get; set; }
+
+		/// <summary>
+		/// 主键id数组字符串
+		/// </summary>
+		[Display(Name = "主键id数组字符串")]
+		public String IdArrayStr { get; set; }
+
+		/// <summary>
+		/// 处理状态
+		/// </summary>
+		[Display(Name = "处理状态")]
+        public String HandleState { get; set; }
+
+		/// <summary>
+		/// 入网类型
+		/// </summary>
+		[Display(Name = "入网类型")]
+		public String NetworkAccessProveType { get; set; }
+
+		/// <summary>
+		/// 车主
+		/// </summary>
+		[Display(Name = "车主")]
+        public String CarOwner { get; set; }
+
+		/// <summary>
+		/// 车辆数
+		/// </summary>
+		[Display(Name = "车辆数")]
+        public int CarSum { get; set; }
+
+		/// <summary>
+		/// 创建者
+		/// </summary>
+		[Display(Name = "创建者")]
+		public String Creator { get; set; }
+
+		/// <summary>
+		/// 批量id
+		/// </summary>
+		[Display(Name = "批量id")]
+		public String BatchPlaceAnOrderId { get; set; }
+
+		/// <summary>
+		/// 创建时间
+		/// </summary>
+		[Display(Name = "创建时间")]
+		public DateTime CreateDateTime { get; set; }
+
+		/// <summary>
+		/// 打印人
+		/// </summary>
+		[Display(Name = "打印人")]
+		public String Printed { get; set; }
+
+		/// <summary>
+		/// 打印时间
+		/// </summary>
+		[Display(Name = "打印时间")]
+		public DateTime? PrintedTime { get; set; }
+
+        /// <summary>
+        /// 联系人
+        /// </summary>
+        [Display(Name = "联系人")]
+        public string Contacts { get; set; }
+
+        /// <summary>
+        /// 联系手机
+        /// </summary>
+        [Display(Name = "联系手机")]
+        public string ContactPhone { get; set; }
+
+        /// <summary>
+        /// 车牌号
+        /// </summary>
+        [Display(Name = "车牌号")]
+        public string CarNum { get; set; }
+
+        /// <summary>
+        /// 车载号
+        /// </summary>
+        [Display(Name = "车载号")]
+        public string TerminalID { get; set; }
+
+        /// <summary>
+        /// 车辆类型
+        /// </summary>
+        [Display(Name = "车辆类型")]
+        public string CarType { get; set; }
+
+        /// <summary>
+        /// 车辆类型扩展
+        /// </summary>
+        [Display(Name = "车辆类型扩展")]
+        public string CarTypeExt { get; set; }
+
+        /// <summary>
+        /// 车辆品牌
+        /// </summary>
+        [Display(Name = "车辆品牌")]
+        public string CarBrand { get; set; }
+
+        /// <summary>
+        /// 车辆型号
+        /// </summary>
+        [Display(Name = "车辆型号")]
+        public string CarModel { get; set; }
+
+        /// <summary>
+        /// 车架号
+        /// </summary>
+        [Display(Name = "车架号")]
+        public string FrameNumber { get; set; }
+
+        /// <summary>
+        /// 准牵引总质量
+        /// </summary>
+        [Display(Name = "准牵引总质量")]
+        public decimal? QuasiTractionTotalMass { get; set; }
+
+        /// <summary>
+        /// 核定载质量
+        /// </summary>
+        [Display(Name = "核定载质量")]
+        public decimal? ApprovedLoadCapacity { get; set; }
+
+        /// <summary>
+        /// 核定载客数
+        /// </summary>
+        [Display(Name = "核定载客数")]
+        public decimal? ApprovedPassengerCapacity { get; set; }
+
+        /// <summary>
+        /// 车载终端型号
+        /// </summary>
+        [Display(Name = "车载终端型号")]
+        public string VehicleTerminalModel { get; set; }
+
+        /// <summary>
+        /// 车载终端型号扩展
+        /// </summary>
+        [Display(Name = "车载终端型号扩展")]
+        public string VehicleTerminalModelExt { get; set; }
+
+        /// <summary>
+        /// 生产厂家
+        /// </summary>
+        [Display(Name = "生产厂家")]
+        public string ProduceFactory { get; set; }
+
+        /// <summary>
+        /// 交通运输部公告批次   
+        /// </summary>
+        [Display(Name = "交通运输部公告批次")]
+        public string AnnouncementBatch { get; set; }
+
+        /// <summary>
+        /// Sim卡号
+        /// </summary>
+        [Display(Name = "Sim卡号")]
+        public string SimCardNumber { get; set; }
+
+        /// <summary>
+        /// 入网时间
+        /// </summary>
+        [Display(Name = "入网时间")]
+        public DateTime? NetworkAccessDate { get; set; }
+
+        /// <summary>
+        /// 经办人
+        /// </summary>
+        [Display(Name = "经办人")]
+        public string HandledBy { get; set; }
+
+        /// <summary>
+        /// 经办人手机
+        /// </summary>
+        [Display(Name = "经办人手机")]
+        public string HandledByPhone { get; set; }
+
+        /// <summary>
+        /// 监控装置型号
+        /// </summary>
+        [Display(Name = "监控装置型号")]
+        public string MonitoringDeviceModel { get; set; }
+
+        /// <summary>
+        /// 监控装置型号扩展
+        /// </summary>
+        [Display(Name = "监控装置型号扩展")]
+        public string MonitoringDeviceModelExt { get; set; }
+
+        /// <summary>
+        /// 生产厂家
+        /// </summary>
+        [Display(Name = "生产厂家")]
+        public string Manufacturer { get; set; }
+
+        /// <summary>
+        /// 摄像头数量
+        /// </summary>
+        [Display(Name = "摄像头数量")]
+        public int CameraNum { get; set; }
+
+        /// <summary>
+        /// 备注
+        /// </summary>
+        [Display(Name = "备注")]
+        public string Remarks { get; set; }
+
+        /// <summary>
+        /// 批量展示备注
+        /// </summary>
+        [Display(Name = "批量展示备注")]
+        public string ShowRemarks { get; set; }
+
+        /// <summary>
+        /// 设备名称
+        /// </summary>
+        [Display(Name = "设备名称")]
+        public string EquipmentName { get; set; }
+
+        /// <summary>
+        /// 批量查询分隔符
+        /// </summary>
+        [Display(Name = "批量查询分隔符")]
+        public string Separator { get; set; }
+
+        /// <summary>
+        /// 批量查询内容
+        /// </summary>
+        [Display(Name = "批量查询内容")]
+        public string Content { get; set; }
+    }
+}

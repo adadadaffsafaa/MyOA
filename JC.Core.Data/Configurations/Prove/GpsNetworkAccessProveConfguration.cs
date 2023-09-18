@@ -21,18 +21,25 @@ namespace JC.Core.Data.Configurations.Prove
 			builder.Property(e => e.Contacts);
 			builder.Property(e => e.ContactPhone);
 			builder.Property(e => e.CarNum);
+			builder.Property(e => e.TerminalID);
 			builder.Property(e => e.CarType);
 			builder.Property(e => e.CarBrand);
 			builder.Property(e => e.CarModel);
 			builder.Property(e => e.FrameNumber);
+			builder.Property(e => e.QuasiTractionTotalMass);
+			builder.Property(e => e.ApprovedLoadCapacity);
+			builder.Property(e => e.ApprovedPassengerCapacity);
 			builder.Property(e => e.VehicleTerminalModel);
 			builder.Property(e => e.ProduceFactory);
 			builder.Property(e => e.AnnouncementBatch);
 			builder.Property(e => e.SimCardNumber);
+			builder.Property(e => e.EquipmentName);
 			builder.Property(e => e.NetworkAccessDate);
 			builder.Property(e => e.HandledBy);
 			builder.Property(e => e.HandledByPhone);
 			builder.Property(e => e.HandleState);
+			builder.Property(e => e.BatchPlaceAnOrderId);
+			builder.Property(e => e.Remarks);
 
 			builder.ToTable("GpsNetworkAccessProve");
 		}

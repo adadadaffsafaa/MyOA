@@ -49,6 +49,12 @@ namespace JC.Core.Data.Entity.Prove
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 车载号
+        /// </summary>
+        [Description("车载号")]
+        public string TerminalID { get; set; }
+
+        /// <summary>
         /// 车辆类型
         /// </summary>
         [Description("车辆类型")]
@@ -71,6 +77,24 @@ namespace JC.Core.Data.Entity.Prove
         /// </summary>
         [Description("车架号")]
         public string FrameNumber { get; set; }
+
+        /// <summary>
+        /// 准牵引总质量
+        /// </summary>
+        [Description("准牵引总质量")]
+        public decimal? QuasiTractionTotalMass { get; set; }
+
+        /// <summary>
+        /// 核定载质量
+        /// </summary>
+        [Description("核定载质量")]
+        public decimal? ApprovedLoadCapacity { get; set; }
+
+        /// <summary>
+        /// 核定载客数
+        /// </summary>
+        [Description("核定载客数")]
+        public decimal? ApprovedPassengerCapacity { get; set; }
 
         /// <summary>
         /// 车载终端型号
@@ -97,6 +121,12 @@ namespace JC.Core.Data.Entity.Prove
         public string SimCardNumber { get; set; }
 
         /// <summary>
+        /// 设备名称
+        /// </summary>
+        [Description("设备名称")]
+        public string EquipmentName { get; set; }
+
+        /// <summary>
         /// 入网时间
         /// </summary>
         [Description("入网时间")]
@@ -119,5 +149,17 @@ namespace JC.Core.Data.Entity.Prove
         /// </summary>
         [Description("处理状态")]
         public string HandleState { get; set; }
+
+        /// <summary>
+        /// 批量下单id
+        /// </summary>
+        [Description("批量下单id")]
+        public string BatchPlaceAnOrderId { get; set; }
+
+        /// <summary>
+        /// 备注
+        /// </summary>
+        [Description("备注")]
+        public string Remarks { get; set; }
     }
 }

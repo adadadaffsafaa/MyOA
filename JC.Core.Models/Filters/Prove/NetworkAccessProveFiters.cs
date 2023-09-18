@@ -1,0 +1,139 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JC.Core.Models.Filters.Prove
+{
+    /// <summary>
+    /// 入网证明查询过滤类
+    /// </summary>
+    public class NetworkAccessProveFiters : BaseFilter
+    {
+        /// <summary>
+        /// 主键id
+        /// </summary>
+        public string Id { get; set; }
+
+        /// <summary>
+        /// 操作人
+        /// </summary>
+        public string UserName { get; set; }
+
+        /// <summary>
+        /// 车主
+        /// </summary>
+        public string CarOwner { get; set; }
+
+        /// <summary>
+        /// 处理状态
+        /// </summary>
+        public string HandleState { get; set; }
+
+        /// <summary>
+        /// 入网证明类型
+        /// </summary>
+        public string NetworkAccessProveType { get; set; }
+
+        /// <summary>
+        /// 下单人
+        /// </summary>
+        public string CreatorId { get; set; }
+
+        /// <summary>
+        /// 下单日期开始
+        /// </summary>
+        public DateTime? StartCreateDateTime { get; set; }
+
+        /// <summary>
+        /// 下单日期结束
+        /// </summary>
+        public DateTime? EndCreateDateTime { get; set; }
+
+        /// <summary>
+        /// 车牌号
+        /// </summary>
+        public string CarNum { get; set; }
+
+        /// <summary>
+        /// 车载号
+        /// </summary>
+        public string TerminalID { get; set; }
+
+        /// <summary>
+        /// 车架号
+        /// </summary>
+        public string FrameNumber { get; set; }
+
+        /// <summary>
+        /// 客户单位名称
+        /// </summary>
+        public string CostomerUnit { get; set; }
+
+        /// <summary>
+        /// 所属业务员ID
+        /// </summary>
+        public string BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 所属业务员
+        /// </summary>
+        public string BelongingBusiness { get; set; }
+
+        /// <summary>
+        /// 安装业务员ID
+        /// </summary>
+        public string BusinessId { get; set; }
+
+        /// <summary>
+        /// 安装业务员
+        /// </summary>
+        public string Business { get; set; }
+
+        /// <summary>
+        /// 安装日期开始
+        /// </summary>
+        public DateTime? StartInstallDate { get; set; }
+
+        /// <summary>
+        /// 安装日期结束
+        /// </summary>
+        public DateTime? EndInstallDate { get; set; }
+
+        /// <summary>
+        /// 车牌号数组
+        /// </summary>
+        public string[] CarNumArray { get; set; }
+
+        /// <summary>
+        /// 车载号数组
+        /// </summary>
+        public string[] TerminalIDArray { get; set; }
+
+        /// <summary>
+        /// 批量查询ID
+        /// </summary>
+        public string BatchQueryId { get; set; }
+
+        /// <summary>
+        /// 字段
+        /// </summary>
+        public string Field { get; set; }
+
+        /// <summary>
+        /// 分隔符
+        /// </summary>
+        public string Separator { get; set; }
+
+        /// <summary>
+        /// 车牌/ID字符串
+        /// </summary>
+        public string Content { get; set; }
+
+        /// <summary>
+        /// 批量下单id
+        /// </summary>
+        public string BatchPlaceAnOrderId { get; set; }
+    }
+}

@@ -21,11 +21,15 @@ namespace JC.Core.Data.Configurations.Prove
 			builder.Property(e => e.Contacts);
 			builder.Property(e => e.ContactPhone);
 			builder.Property(e => e.CarNum);
+			builder.Property(e => e.TerminalID);
+			builder.Property(e => e.EquipmentName);
 			builder.Property(e => e.FrameNumber);
 			builder.Property(e => e.MonitoringDeviceModel);
 			builder.Property(e => e.NetworkAccessDate);
 			builder.Property(e => e.CameraNum);
 			builder.Property(e => e.HandleState);
+			builder.Property(e => e.BatchPlaceAnOrderId);
+			builder.Property(e => e.Remarks);
 
 			builder.ToTable("IntelligentVideoNetworkAccessProve");
 		}

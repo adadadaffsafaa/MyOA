@@ -21,6 +21,12 @@ namespace JC.Core.Models.Prove
         public String Id { get; set; }
 
 		/// <summary>
+		/// 设备型号拼接批次
+		/// </summary>
+		[Display(Name = "设备型号拼接批次")]
+		public String EquipmentModelAndBatch { get; set; }
+
+		/// <summary>
 		/// 设备型号
 		/// </summary>
 		[Display(Name = "设备型号")]
@@ -43,6 +49,12 @@ namespace JC.Core.Models.Prove
 		/// </summary>
 		[Display(Name = "创建者")]
 		public String Creator { get; set; }
+
+		/// <summary>
+		/// 创建时间
+		/// </summary>
+		[Display(Name = "创建时间")]
+		public DateTime CreateDateTime { get; set; }
 
 		/// <summary>
 		/// 更新人

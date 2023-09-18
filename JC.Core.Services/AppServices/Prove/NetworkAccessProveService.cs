@@ -1,0 +1,860 @@
+﻿using JC.Core.Data;
+using JC.Core.Data.Entity;
+using JC.Core.Data.Entity.Prove;
+using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Extentions;
+using JC.Core.Interfaces;
+using JC.Core.Interfaces.Prove;
+using JC.Core.Models;
+using JC.Core.Models.Filters.Prove;
+using JC.Core.Models.Prove;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace JC.Core.Services.AppServices.Prove
+{
+    public class NetworkAccessProveService : INetworkAccessProveService
+    {
+        private readonly MySQLContext _context;
+        private readonly IDataCacheService _dataCacheService;
+
+        /// <summary>
+        /// ctor
+        /// </summary>
+        /// <param name="context"></param>
+        public NetworkAccessProveService(MySQLContext context, IDataCacheService dataCacheService)
+        {
+            _context = context;
+            _dataCacheService = dataCacheService;
+        }
+
+        /// <summary>
+        /// 入网证明分页搜索
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        public async Task<PagedResult<NetworkAccessProveDto>> SearchAsync(NetworkAccessProveFiters filters)
+        {
+            var queryGpsNetworkAccessProve = _context.GpsNetworkAccessProve.Where(x => !x.IsDeleted); //GPS入网数据
+            var queryIntelligentVideoNetworkAccessProve = _context.IntelligentVideoNetworkAccessProve.Where(x => !x.IsDeleted); //智能视频入网数据
+
+            if (filters.CarOwner.IsNotBlank())
+            {
+                queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.CarOwner.Contains(filters.CarOwner));
+                queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProve.Where(x => x.CarOwner.Contains(filters.CarOwner));
+            }
+            if (filters.HandleState.IsNotBlank() && filters.HandleState != "全部")
+            {
+                queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.HandleState == filters.HandleState);
+                queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProve.Where(x => x.HandleState == filters.HandleState);
+            }
+            if (filters.NetworkAccessProveType.IsNotBlank() && filters.NetworkAccessProveType != "全部")
+            {
+                if(filters.NetworkAccessProveType == "GPS入网证明")
+                {
+                    queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProve.Where(x => x.Id == "0");
+                }
+                else if(filters.NetworkAccessProveType == "智能视频入网证明")
+                {
+                    queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.Id == "0");
+                }
+            }
+            if (filters.StartCreateDateTime != null)
+            {
+                queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.CreateDateTime >= filters.StartCreateDateTime);
+                queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProve.Where(x => x.CreateDateTime >= filters.StartCreateDateTime);
+            }
+            if (filters.EndCreateDateTime != null)
+            {
+                queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.CreateDateTime <= filters.EndCreateDateTime);
+                queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProve.Where(x => x.CreateDateTime <= filters.EndCreateDateTime);
+            }
+            if (filters.CreatorId.IsNotBlank())
+            {
+                var userName = await _context.Users.Where(x => x.Id == filters.CreatorId).Select(x=>x.RealName).FirstOrDefaultAsync();
+
+                queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.Creator == userName);
+                queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProve.Where(x => x.Creator == userName);
+            }
+
+            var queryGpsNetworkAccessProveList = await (from g in queryGpsNetworkAccessProve
+                                                        select new NetworkAccessProveDto
+                                                        {
+                                                            Id = g.Id,
+                                                            CarOwner=g.CarOwner,
+                                                            HandleState = g.HandleState,
+                                                            Creator = g.Creator,
+                                                            CreateDateTime =g.CreateDateTime,
+                                                            NetworkAccessProveType="GPS入网证明",
+                                                            BatchPlaceAnOrderId = g.BatchPlaceAnOrderId,
+                                                            Printed = g.Printed,
+                                                            PrintedTime = g.PrintedTime,
+                                                        }).ToListAsync();
+
+            var queryIntelligentVideoNetworkAccessProveList = await (from g in queryIntelligentVideoNetworkAccessProve
+                                                                     select new NetworkAccessProveDto
+                                                                     {
+                                                                         Id = g.Id,
+                                                                         CarOwner = g.CarOwner,
+                                                                         HandleState = g.HandleState,
+                                                                         Creator = g.Creator,
+                                                                         CreateDateTime = g.CreateDateTime,
+                                                                         NetworkAccessProveType = "智能视频入网证明",
+                                                                         BatchPlaceAnOrderId = g.BatchPlaceAnOrderId,
+                                                                         Printed = g.Printed,
+                                                                         PrintedTime = g.PrintedTime,
+                                                                     }).ToListAsync();
+
+            var queryNetworkAccessProveList = queryGpsNetworkAccessProveList.Concat(queryIntelligentVideoNetworkAccessProveList);
+
+            var queryGroupByList = queryNetworkAccessProveList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.BatchPlaceAnOrderId).Select(x => x.FirstOrDefault()).ToList();
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList = queryGroupByList.Skip(skip).Take(filters.rows).ToList();
+
+            var queryBatchPlaceAnOrderIdArray = queryList.Select(x => x.BatchPlaceAnOrderId).ToArray();
+            var networkAccessProveList = queryNetworkAccessProveList.Where(x => queryBatchPlaceAnOrderIdArray.Contains(x.BatchPlaceAnOrderId)).ToList();
+
+            foreach(var item in queryList)
+            {
+                item.CarSum = networkAccessProveList.Where(x => x.BatchPlaceAnOrderId == item.BatchPlaceAnOrderId).Count();
+                item.HandleState = networkAccessProveList.FirstOrDefault(x => x.HandleState == "已下单,未处理") != null ? "已下单,未处理" : "已处理";
+            }
+
+            return new PagedResult<NetworkAccessProveDto>
+            {
+                rows = queryList.ToList(),
+                records = queryNetworkAccessProveList.Count(),
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+    
+
+        /// <summary>
+        /// 返回基础资料数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<BasicInformationDto>> GetBasicInformationAsync(NetworkAccessProveFiters filters)
+        {
+            var query =await QueryBasicInformation(filters);
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList = await (from i in query
+                                   select new BasicInformationDto
+                                   {
+                                       Id = i.Id,
+                                       CarNum = i.CarNum,
+                                       TerminalID = i.TerminalID,
+                                       SimID = i.SimID,
+                                       CostomerUnit = i.CostomerUnit,
+                                       EquipmentName = i.EquipmentName,
+                                       BelongingBusiness = i.BelongingBusiness,
+                                       Business = i.Business,
+                                       InstallDate = i.InstallDate,
+                                       FrameNumber = i.FrameNumber
+                                   }).OrderByDescending(x => x.InstallDate).Skip(skip).Take(filters.rows).ToListAsync();
+
+            return new PagedResult<BasicInformationDto>
+            {
+                rows = queryList.ToList(),
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 查询过滤
+        /// </summary>
+        /// <param name="filters">过滤类</param>
+        /// <returns></returns>
+        private async Task<IQueryable<BasicInformationEntity>> QueryBasicInformation(NetworkAccessProveFiters filters)
+        {
+            var query = _context.BasicInformation.Where(item => !item.IsDeleted && item.UseState == "在网");
+
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
+            }
+            if (filters.BelongingBusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
+            }
+            if (filters.BusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BusinessId == filters.BusinessId);
+            }
+            if (filters.StartInstallDate != null)
+            {
+                query = query.Where(x => x.InstallDate.Value >= filters.StartInstallDate);
+            }
+            if (filters.EndInstallDate != null)
+            {
+                query = query.Where(x => x.InstallDate.Value <= filters.EndInstallDate);
+            }
+            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
+            }
+            if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum)));
+
+                await CacheNoExistCarNum(filters, query);
+            }
+            return query;
+        }
+
+        /// <summary>
+        /// 缓存不存在的车牌号
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="queryList"></param>
+        private async Task CacheNoExistCarNum(NetworkAccessProveFiters filters, IQueryable<BasicInformationEntity> query)
+        {
+            string[] queryCarNumArray = await query.Select(a => a.CarNum.Trim()).ToArrayAsync();
+            string[] queryCarNum_queryArray = await query.Select(a => a.CarNum_query.Trim()).ToArrayAsync();
+            string[] carNumArray = queryCarNumArray.Union(queryCarNum_queryArray).ToArray<string>(); //剔除重复项
+            string[] differenceCarNumArray = filters.CarNumArray.Except(carNumArray).ToArray();//filters.CarNumArray中有carNumArray中没有的
+            var differenceCarNumArrayString = differenceCarNumArray.Join(",");
+            if (string.IsNullOrEmpty(differenceCarNumArrayString))
+                differenceCarNumArrayString = "空值";
+            MemoryCacheEntryOptions options = new()
+            {
+                AbsoluteExpiration = DateTime.Now.AddSeconds(120)
+            };
+            _dataCacheService.AddDataCache(filters.BatchQueryId, differenceCarNumArrayString, options);
+        }
+
+        /// <summary>
+        /// 返回要开GPS入网证明的车辆集合
+        /// </summary>
+        /// <param name="idArrayStr">基础资料主键id数组字符串</param>
+        /// <returns></returns>
+        public async Task<List<NetworkAccessProveDto>> GetGPSNetworkAccessProveCarDataListAsync(string idArrayStr)
+        {
+            List<NetworkAccessProveDto> list = new();
+
+            var idArray = idArrayStr.Split(",");
+
+            if(idArray != null && idArray.Length > 0)
+            {
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+
+                foreach(var item in queryBasicInformationList)
+                {
+                    NetworkAccessProveDto dto = new();
+                    dto.Id = item.Id;
+                    dto.CarNum = item.CarNum;
+                    dto.TerminalID = item.TerminalID;
+                    dto.SimCardNumber = item.SimID;
+                    dto.FrameNumber = item.FrameNumber;
+                    dto.EquipmentName = item.EquipmentName;
+                    dto.NetworkAccessDate = item.InstallDate;
+                    dto.VehicleTerminalModel = "";
+                    dto.QuasiTractionTotalMass = 0;
+                    dto.ApprovedLoadCapacity = 0;
+                    dto.ApprovedPassengerCapacity = 0;
+                    dto.CarOwner = "";
+                    dto.Contacts = "";
+                    dto.ContactPhone = "";
+                    dto.CarType = "";
+                    dto.CarBrand = "";
+                    dto.CarModel = "";
+                    dto.ProduceFactory = "";
+                    dto.AnnouncementBatch = "";
+                    dto.HandledBy = "林先业"; //GPS入网证明经办人默认为林先业，电话为66669549，后续发生变化请在此处更改
+                    dto.HandledByPhone = "66669549";
+                    dto.Remarks = "";
+
+                    list.Add(dto);
+                }
+            }
+
+            return list;
+        }
+
+        /// <summary>
+        /// 返回要开智能视频入网证明的车辆集合
+        /// </summary>
+        /// <param name="idArrayStr">基础资料主键id数组字符串</param>
+        /// <returns></returns>
+        public async Task<List<NetworkAccessProveDto>> GetIntelligentVideoNetworkAccessProveDataListAsync(string idArrayStr)
+        {
+            List<NetworkAccessProveDto> list = new();
+
+            var idArray = idArrayStr.Split(",");
+
+            if (idArray != null && idArray.Length > 0)
+            {
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+
+                foreach (var item in queryBasicInformationList)
+                {
+                    NetworkAccessProveDto dto = new();
+                    dto.Id = item.Id;
+                    dto.CarNum = item.CarNum;
+                    dto.TerminalID = item.TerminalID;
+                    dto.FrameNumber = item.FrameNumber;
+                    dto.EquipmentName = item.EquipmentName;
+                    dto.NetworkAccessDate = item.InstallDate;
+                    dto.CarOwner = "";
+                    dto.Contacts = "";
+                    dto.ContactPhone = "";
+                    dto.MonitoringDeviceModel = "";
+                    dto.Manufacturer = "";
+                    dto.CameraNum = 0;
+                    dto.Remarks = "";
+
+                    list.Add(dto);
+                }
+            }
+
+            return list;
+        }
+
+        /// <summary>
+        /// 存储要开GPS入网证明的数据
+        /// </summary>
+        /// <param name="gpsNetworkAccessProveDataList">要下单的gps入网证明数据集合</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> GPSNetworkAccessProvePlaceAnOrderAsync(List<NetworkAccessProveDto> gpsNetworkAccessProveDataList, string userName)
+        {
+            List<GpsNetworkAccessProveEntity> entityList = new();
+
+            var batchPlaceAnOrderId = Guid.NewGuid().ToString("N");
+
+            foreach (var item in gpsNetworkAccessProveDataList)
+            {
+                GpsNetworkAccessProveEntity entity = new();
+                entity.Init();
+                entity.BatchPlaceAnOrderId = batchPlaceAnOrderId;
+                entity.Creator = userName;
+                entity.CarNum = item.CarNum;
+                entity.FrameNumber = item.FrameNumber;
+                entity.TerminalID = item.TerminalID;
+                entity.SimCardNumber = item.SimCardNumber;
+                entity.EquipmentName = item.EquipmentName;
+                entity.NetworkAccessDate = item.NetworkAccessDate;
+                entity.CarOwner = item.CarOwner;
+                entity.Contacts = item.Contacts;
+                entity.ContactPhone = item.ContactPhone;
+                entity.CarType = item.CarType;
+                entity.CarBrand = item.CarBrand;
+                entity.QuasiTractionTotalMass = item.QuasiTractionTotalMass;
+                entity.ApprovedLoadCapacity = item.ApprovedLoadCapacity;
+                entity.ApprovedPassengerCapacity = item.ApprovedPassengerCapacity;
+                entity.CarModel = item.CarModel;
+                entity.VehicleTerminalModel = item.VehicleTerminalModel;
+                entity.ProduceFactory = item.ProduceFactory;
+                entity.AnnouncementBatch = item.AnnouncementBatch;
+                entity.HandledBy = item.HandledBy;
+                entity.HandledByPhone = item.HandledByPhone;
+                entity.HandleState = "已下单,未处理";
+                entity.Remarks = item.Remarks;
+
+                entityList.Add(entity);
+            }
+
+            await _context.GpsNetworkAccessProve.AddRangeAsync(entityList);
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 存储要开智能视频入网证明的数据
+        /// </summary>
+        /// <param name="intelligentVideoNetworkAccessProveDataList">要下单的智能视频入网证明数据集合</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> IntelligentVideoNetworkAccessProvePlaceAnOrderAsync(List<NetworkAccessProveDto> intelligentVideoNetworkAccessProveDataList, string userName)
+        {
+            List<IntelligentVideoNetworkAccessProveEntity> entityList = new();
+
+            var batchPlaceAnOrderId = Guid.NewGuid().ToString("N");
+
+            foreach (var item in intelligentVideoNetworkAccessProveDataList)
+            {
+                IntelligentVideoNetworkAccessProveEntity entity = new();
+                entity.Init();
+                entity.BatchPlaceAnOrderId = batchPlaceAnOrderId;
+                entity.Creator = userName;
+                entity.CarNum = item.CarNum;
+                entity.FrameNumber = item.FrameNumber;
+                entity.TerminalID = item.TerminalID;
+                entity.EquipmentName = item.EquipmentName;
+                entity.NetworkAccessDate = item.NetworkAccessDate;
+                entity.CarOwner = item.CarOwner;
+                entity.Contacts = item.Contacts;
+                entity.ContactPhone = item.ContactPhone;
+                entity.MonitoringDeviceModel = item.MonitoringDeviceModel;
+                entity.Manufacturer = item.Manufacturer;
+                entity.CameraNum = item.CameraNum;
+                entity.HandleState = "已下单,未处理";
+                entity.Remarks = item.Remarks;
+
+                entityList.Add(entity);
+            }
+
+            await _context.IntelligentVideoNetworkAccessProve.AddRangeAsync(entityList);
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 返回GPS入网证明数据集合
+        /// </summary>
+        /// <param name="filters">查询过滤</param>
+        /// <returns></returns>
+        public async Task<PagedResult<NetworkAccessProveDto>> GetGPSNetworkAccessProveListAsync(NetworkAccessProveFiters filters)
+        {
+            var query = _context.GpsNetworkAccessProve.Where(x => !x.IsDeleted && x.BatchPlaceAnOrderId == filters.BatchPlaceAnOrderId);
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
+            }
+
+            if (filters.FrameNumber.IsNotBlank())
+            {
+                query = query.Where(x => x.FrameNumber.Contains(filters.FrameNumber));
+            }
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList = await query.Select(x => new NetworkAccessProveDto
+            {
+                Id = x.Id,
+                HandleState = x.HandleState,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                FrameNumber = x.FrameNumber,
+                SimCardNumber = x.SimCardNumber,
+                EquipmentName = x.EquipmentName,
+                NetworkAccessDate = x.NetworkAccessDate,
+                CarOwner = x.CarOwner,
+                Contacts = x.Contacts,
+                ContactPhone = x.ContactPhone,
+                CarType = x.CarType,
+                CarBrand = x.CarBrand,
+                CarModel = x.CarModel,
+                QuasiTractionTotalMass = x.QuasiTractionTotalMass,
+                ApprovedLoadCapacity = x.ApprovedLoadCapacity,
+                ApprovedPassengerCapacity = x.ApprovedPassengerCapacity,
+                VehicleTerminalModel = x.VehicleTerminalModel,
+                ProduceFactory = x.ProduceFactory,
+                AnnouncementBatch = x.AnnouncementBatch,
+                HandledBy = x.HandledBy,
+                HandledByPhone = x.HandledByPhone,
+                Remarks = x.Remarks,
+            }).Skip(skip).Take(filters.rows).ToListAsync();
+
+            return new PagedResult<NetworkAccessProveDto>
+            {
+                rows = queryList,
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 返回智能视频入网证明数据集合
+        /// </summary>
+        /// <param name="filters">查询过滤</param>
+        /// <returns></returns>
+        public async Task<PagedResult<NetworkAccessProveDto>> GetIntelligentVideoNetworkAccessProveListAsync(NetworkAccessProveFiters filters)
+        {
+            var query = _context.IntelligentVideoNetworkAccessProve.Where(x => !x.IsDeleted && x.BatchPlaceAnOrderId == filters.BatchPlaceAnOrderId);
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
+            }
+
+            if (filters.FrameNumber.IsNotBlank())
+            {
+                query = query.Where(x => x.FrameNumber.Contains(filters.FrameNumber));
+            }
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList = await query.Select(x => new NetworkAccessProveDto
+            {
+                Id = x.Id,
+                HandleState = x.HandleState,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                FrameNumber = x.FrameNumber,
+                EquipmentName = x.EquipmentName,
+                NetworkAccessDate = x.NetworkAccessDate,
+                CarOwner = x.CarOwner,
+                Contacts = x.Contacts,
+                ContactPhone = x.ContactPhone,
+                MonitoringDeviceModel = x.MonitoringDeviceModel,
+                Manufacturer = x.Manufacturer,
+                CameraNum = x.CameraNum,
+                Remarks = x.Remarks,
+            }).Skip(skip).Take(filters.rows).ToListAsync();
+
+            return new PagedResult<NetworkAccessProveDto>
+            {
+                rows = queryList,
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 返回GPS入网证明数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        public async Task<NetworkAccessProveDto> GetGPSNetworkAccessProveAsync(string id)
+        {
+            NetworkAccessProveDto dto = new();
+            var query =await _context.GpsNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+
+            if(query != null)
+            {
+                dto.Id = query.Id;
+                dto.HandleState = query.HandleState;
+                dto.CarNum = query.CarNum;
+                dto.TerminalID = query.TerminalID;
+                dto.FrameNumber = query.FrameNumber;
+                dto.SimCardNumber = query.SimCardNumber;
+                dto.EquipmentName = query.EquipmentName;
+                dto.NetworkAccessDate = query.NetworkAccessDate;
+                dto.CarOwner = query.CarOwner;
+                dto.Contacts = query.Contacts;
+                dto.ContactPhone = query.ContactPhone;
+                dto.CarType = query.CarType;
+                dto.CarBrand = query.CarBrand;
+                dto.CarModel = query.CarModel;
+                dto.QuasiTractionTotalMass = query.QuasiTractionTotalMass;
+                dto.ApprovedLoadCapacity = query.ApprovedLoadCapacity;
+                dto.ApprovedPassengerCapacity = query.ApprovedPassengerCapacity;
+                dto.VehicleTerminalModel = query.VehicleTerminalModel;
+                dto.ProduceFactory = query.ProduceFactory;
+                dto.AnnouncementBatch = query.AnnouncementBatch;
+                dto.HandledBy = query.HandledBy;
+                dto.HandledByPhone = query.HandledByPhone;
+                dto.Remarks = query.Remarks;
+            }
+
+            return dto;
+        }
+
+        /// <summary>
+        /// 返回智能视频入网证明的数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        public async Task<NetworkAccessProveDto> GetIntelligentVideoNetworkAccessProveAsync(string id)
+        {
+            NetworkAccessProveDto dto = new();
+            var query = await _context.IntelligentVideoNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+
+            if (query != null)
+            {
+                dto.Id = query.Id;
+                dto.HandleState = query.HandleState;
+                dto.CarNum = query.CarNum;
+                dto.TerminalID = query.TerminalID;
+                dto.FrameNumber = query.FrameNumber;
+                dto.EquipmentName = query.EquipmentName;
+                dto.NetworkAccessDate = query.NetworkAccessDate;
+                dto.CarOwner = query.CarOwner;
+                dto.Contacts = query.Contacts;
+                dto.ContactPhone = query.ContactPhone;
+                dto.MonitoringDeviceModel = query.MonitoringDeviceModel;
+                dto.Manufacturer = query.Manufacturer;
+                dto.CameraNum = query.CameraNum;
+                dto.Remarks = query.Remarks;
+            }
+
+            return dto;
+        }
+
+        /// <summary>
+        /// 编辑GPS入网证明数据
+        /// </summary>
+        /// <param name="data">更新的数据</param>
+        /// <param name="id">主键id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> EditGPSNetworkAccessProveDataAsync(NetworkAccessProveDto data, string id, string userName)
+        {
+            var query = await _context.GpsNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+
+            if(query != null && data != null)
+            {
+                query.Updater = userName;
+                query.UpdateTime = DateTime.Now;
+                query.NetworkAccessDate = data.NetworkAccessDate;
+                query.CarOwner = data.CarOwner;
+                query.Contacts = data.Contacts;
+                query.ContactPhone = data.ContactPhone;
+                query.CarType = data.CarType;
+                query.CarBrand = data.CarBrand;
+                query.CarModel = data.CarModel;
+                query.QuasiTractionTotalMass = data.QuasiTractionTotalMass;
+                query.ApprovedLoadCapacity = data.ApprovedLoadCapacity;
+                query.ApprovedPassengerCapacity = data.ApprovedPassengerCapacity;
+                query.VehicleTerminalModel = data.VehicleTerminalModel;
+                query.ProduceFactory = data.ProduceFactory;
+                query.AnnouncementBatch = data.AnnouncementBatch;
+                query.HandledBy = data.HandledBy;
+                query.HandledByPhone = data.HandledByPhone;
+                query.Remarks = data.Remarks;
+
+                return await _context.SaveChangesAsync() > 0;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 编辑智能视频入网证明数据
+        /// </summary>
+        /// <param name="data">更新的数据</param>
+        /// <param name="id">主键id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> EditIntelligentVideoNetworkAccessProveDataAsync(NetworkAccessProveDto data, string id, string userName)
+        {
+            var query = await _context.IntelligentVideoNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+
+            if (query != null && data != null)
+            {
+                query.Updater = userName;
+                query.UpdateTime = DateTime.Now;
+                query.NetworkAccessDate = data.NetworkAccessDate;
+                query.CarOwner = data.CarOwner;
+                query.Contacts = data.Contacts;
+                query.ContactPhone = data.ContactPhone;
+                query.MonitoringDeviceModel = data.MonitoringDeviceModel;
+                query.Manufacturer = data.Manufacturer;
+                query.CameraNum = data.CameraNum;
+                query.Remarks = data.Remarks;
+
+                return await _context.SaveChangesAsync() > 0;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 批量编辑GPS入网证明数据
+        /// </summary>
+        /// <param name="data">更新的数据</param>
+        /// <param name="idsArray">主键id数组</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> BatchEditGPSNetworkAccessProveDataAsync(NetworkAccessProveDto data, string[] idsArray, string userName)
+        {
+            var queryList = await _context.GpsNetworkAccessProve.Where(x => !x.IsDeleted && idsArray.Contains(x.Id)).ToListAsync();
+
+            if (queryList.Count >0)
+            {
+                foreach (var query in queryList)
+                {
+                    query.Updater = userName;
+                    query.UpdateTime = DateTime.Now;
+                    query.NetworkAccessDate = data.NetworkAccessDate != null ? data.NetworkAccessDate : query.NetworkAccessDate;
+                    query.CarOwner = data.CarOwner.IsNotBlank() ? data.CarOwner : query.CarOwner;
+                    query.Contacts = data.Contacts.IsNotBlank() ? data.Contacts : query.Contacts;
+                    query.ContactPhone = data.ContactPhone.IsNotBlank() ? data.ContactPhone : query.ContactPhone;
+                    query.CarType = data.CarType.IsNotBlank() ? data.CarType : query.CarType;
+                    query.CarBrand = data.CarBrand.IsNotBlank() ? data.CarBrand : query.CarBrand;
+                    query.CarModel = data.CarModel.IsNotBlank() ? data.CarModel : query.CarModel;
+                    query.QuasiTractionTotalMass = data.QuasiTractionTotalMass != null ? data.QuasiTractionTotalMass : query.QuasiTractionTotalMass;
+                    query.ApprovedLoadCapacity = data.ApprovedLoadCapacity != null ? data.ApprovedLoadCapacity : query.ApprovedLoadCapacity;
+                    query.ApprovedPassengerCapacity = data.ApprovedPassengerCapacity != null ? data.ApprovedPassengerCapacity : query.ApprovedPassengerCapacity;
+                    query.VehicleTerminalModel = data.VehicleTerminalModel.IsNotBlank() ? data.VehicleTerminalModel : query.VehicleTerminalModel;
+                    query.ProduceFactory = data.ProduceFactory.IsNotBlank() ? data.ProduceFactory : query.ProduceFactory;
+                    query.AnnouncementBatch = data.AnnouncementBatch.IsNotBlank() ? data.AnnouncementBatch : query.AnnouncementBatch;
+                    query.HandledBy = data.HandledBy.IsNotBlank() ? data.HandledBy : query.HandledBy; ;
+                    query.HandledByPhone = data.HandledByPhone.IsNotBlank() ? data.HandledByPhone : query.HandledByPhone;
+                    query.Remarks = data.Remarks.IsNotBlank() ? data.Remarks : query.Remarks;
+                }
+
+                return await _context.SaveChangesAsync() > 0;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 批量编辑智能视频入网证明数据
+        /// </summary>
+        /// <param name="data">更新的数据</param>
+        /// <param name="idsArray">主键id数组</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> BatchEditIntelligentVideoNetworkAccessProveDataAsync(NetworkAccessProveDto data, string[] idsArray, string userName)
+        {
+            var queryList = await _context.IntelligentVideoNetworkAccessProve.Where(x => !x.IsDeleted && idsArray.Contains(x.Id)).ToListAsync();
+
+            if (queryList.Count > 0)
+            {
+                foreach (var query in queryList)
+                {
+                    query.Updater = userName;
+                    query.UpdateTime = DateTime.Now;
+                    query.NetworkAccessDate = data.NetworkAccessDate != null ? data.NetworkAccessDate : query.NetworkAccessDate;
+                    query.CarOwner = data.CarOwner.IsNotBlank() ? data.CarOwner : query.CarOwner;
+                    query.Contacts = data.Contacts.IsNotBlank() ? data.Contacts : query.Contacts;
+                    query.ContactPhone = data.ContactPhone.IsNotBlank() ? data.ContactPhone : query.ContactPhone;
+                    query.MonitoringDeviceModel = data.MonitoringDeviceModel.IsNotBlank() ? data.MonitoringDeviceModel : query.MonitoringDeviceModel;
+                    query.Manufacturer = data.Manufacturer.IsNotBlank() ? data.Manufacturer : query.Manufacturer;
+                    query.CameraNum = data.CameraNum != 0 ? data.CameraNum : query.CameraNum;
+                    query.Remarks = data.Remarks.IsNotBlank() ? data.Remarks : query.Remarks;
+                }
+
+                return await _context.SaveChangesAsync() > 0;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 删除GPS入网证明数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="batchPlaceAnOrderId">要删除的数据的批量下单id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> DeleteGPSNetworkAccessProveAsync(string id, string batchPlaceAnOrderId, string userName)
+        {
+            var queryGpsNetworkAccessProve = _context.GpsNetworkAccessProve.Where(x => !x.IsDeleted);
+
+            if (id.IsNotBlank())
+            {
+                queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.Id == id);
+            }
+
+            if (batchPlaceAnOrderId.IsNotBlank())
+            {
+                queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.BatchPlaceAnOrderId == batchPlaceAnOrderId);
+            }
+            var queryList = await queryGpsNetworkAccessProve.ToListAsync();
+
+            var query = queryList.FirstOrDefault(x => x.HandleState == "已处理");
+            if(query != null)
+            {
+                return false;
+            }
+
+            foreach(var item in queryList)
+            {
+                item.Updater = userName;
+                item.UpdateTime = DateTime.Now;
+                item.IsDeleted = true;
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 删除智能视频入网证明数据
+        /// </summary>
+        /// <param name="batchPlaceAnOrderId">要删除的数据的批量下单id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> DeleteIntelligentVideoNetworkAccessProveAsync(string id, string batchPlaceAnOrderId, string userName)
+        {
+            var queryIntelligentVideoNetworkAccessProve = _context.IntelligentVideoNetworkAccessProve.Where(x => !x.IsDeleted);
+
+            if (id.IsNotBlank())
+            {
+                queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProve.Where(x => x.Id == id);
+            }
+
+            if (batchPlaceAnOrderId.IsNotBlank())
+            {
+                queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProve.Where(x => x.BatchPlaceAnOrderId == batchPlaceAnOrderId);
+            }
+
+            var queryList = await queryIntelligentVideoNetworkAccessProve.ToListAsync();
+
+            var query = queryList.FirstOrDefault(x => x.HandleState == "已处理");
+            if (query != null)
+            {
+                return false;
+            }
+
+            foreach (var item in queryList)
+            {
+                item.Updater = userName;
+                item.UpdateTime = DateTime.Now;
+                item.IsDeleted = true;
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 入网证明设备型号，生产厂家，批次的字典
+        /// </summary>
+        /// <param name="q">查询关键字</param>
+        /// <returns></returns>
+        public async Task<List<NetworkAccessProveEquipmentMessageDto>> GetNetworkAccessProveEquipmentMessageDataAsync(string q)
+        {
+            List<NetworkAccessProveEquipmentMessageDto> dtoList = new();
+
+            var query = _context.NetworkAccessProveEquipmentMessage.Where(x => !x.IsDeleted);
+
+            if (q.IsNotBlank())
+            {
+                query = query.Where(x => x.EquipmentModel.Contains(q));
+            }
+
+            var queryList = await query.ToListAsync();
+
+            foreach(var item in queryList)
+            {
+                NetworkAccessProveEquipmentMessageDto dto = new();
+                dto.Id = item.Id;
+                dto.EquipmentModelAndBatch = item.Batch.IsNotBlank() ? item.EquipmentModel + "(" + item.Batch + ")" : item.EquipmentModel;
+                dto.EquipmentModel = item.EquipmentModel;
+                dto.Manufacturer = item.Manufacturer;
+                dto.Batch = item.Batch;
+
+                dtoList.Add(dto);
+            }
+
+            return dtoList;
+        }
+
+        
+    }
+}

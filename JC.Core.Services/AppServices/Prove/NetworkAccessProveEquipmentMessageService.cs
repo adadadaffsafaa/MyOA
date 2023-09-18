@@ -53,12 +53,13 @@ namespace JC.Core.Services.AppServices.Prove
                                    select new NetworkAccessProveEquipmentMessageDto
                                    {
                                        Creator = q.Creator,
+                                       CreateDateTime = q.CreateDateTime,
                                        Updater = q.Updater,
                                        EquipmentModel = q.EquipmentModel,
                                        Manufacturer = q.Manufacturer,
                                        Batch = q.Batch,
                                        Id = q.Id
-                                   }).Skip(skip).Take(filters.rows).ToListAsync();
+                                   }).OrderByDescending(x=>x.CreateDateTime).Skip(skip).Take(filters.rows).ToListAsync();
 
             return new PagedResult<NetworkAccessProveEquipmentMessageDto>
             {

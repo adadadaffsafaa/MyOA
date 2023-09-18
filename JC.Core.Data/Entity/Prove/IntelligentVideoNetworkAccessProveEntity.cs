@@ -48,11 +48,24 @@ namespace JC.Core.Data.Entity.Prove
         [Description("车牌号")]
         public string CarNum { get; set; }
 
+
+        /// <summary>
+        /// 车载号
+        /// </summary>
+        [Description("车载号")]
+        public string TerminalID { get; set; }
+
         /// <summary>
         /// 车架号
         /// </summary>
         [Description("车架号")]
         public string FrameNumber { get; set; }
+
+        /// <summary>
+        /// 设备名称
+        /// </summary>
+        [Description("设备名称")]
+        public string EquipmentName { get; set; }
 
         /// <summary>
         /// 监控装置型号
@@ -83,5 +96,17 @@ namespace JC.Core.Data.Entity.Prove
         /// </summary>
         [Description("处理状态")]
         public string HandleState { get; set; }
+
+        /// <summary>
+        /// 批量下单id
+        /// </summary>
+        [Description("批量下单id")]
+        public string BatchPlaceAnOrderId { get; set; }
+
+        /// <summary>
+        /// 备注
+        /// </summary>
+        [Description("备注")]
+        public string Remarks { get; set; }
     }
 }
