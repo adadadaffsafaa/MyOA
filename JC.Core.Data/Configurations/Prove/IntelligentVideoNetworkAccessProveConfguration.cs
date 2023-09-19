@@ -25,6 +25,8 @@ namespace JC.Core.Data.Configurations.Prove
 			builder.Property(e => e.EquipmentName);
 			builder.Property(e => e.FrameNumber);
 			builder.Property(e => e.MonitoringDeviceModel);
+			builder.Property(e => e.Manufacturer);
+			builder.Property(e => e.AnnouncementBatch);
 			builder.Property(e => e.NetworkAccessDate);
 			builder.Property(e => e.CameraNum);
 			builder.Property(e => e.HandleState);

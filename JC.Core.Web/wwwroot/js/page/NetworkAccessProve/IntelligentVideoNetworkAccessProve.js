@@ -148,7 +148,7 @@ function Edit(id) {
         title: "修改GPS入网证明信息",
         type: 2,
         area: ['90%', '90%'],
-        content: ['/NetworkAccessProve/EditIntelligentVideoPage?CarNum=' + data.CarNum + "&TerminalID=" + data.TerminalID + "&FrameNumber=" + data.FrameNumber + "&EquipmentName=" + data.EquipmentName + "&NetworkAccessDate=" + data.NetworkAccessDate + "&CarOwner=" + data.CarOwner + "&Contacts=" + data.Contacts + "&ContactPhone=" + data.ContactPhone + "&MonitoringDeviceModel=" + data.MonitoringDeviceModel + "&Manufacturer=" + data.Manufacturer + "&CameraNum=" + data.CameraNum + "&Remarks=" + data.Remarks],
+        content: ['/NetworkAccessProve/EditIntelligentVideoPage?CarNum=' + data.CarNum + "&TerminalID=" + data.TerminalID + "&FrameNumber=" + data.FrameNumber + "&EquipmentName=" + data.EquipmentName + "&NetworkAccessDate=" + data.NetworkAccessDate + "&CarOwner=" + data.CarOwner + "&Contacts=" + data.Contacts + "&ContactPhone=" + data.ContactPhone + "&MonitoringDeviceModel=" + data.MonitoringDeviceModel + "&Manufacturer=" + data.Manufacturer + "&AnnouncementBatch=" + data.AnnouncementBatch + "&CameraNum=" + data.CameraNum + "&Remarks=" + data.Remarks],
         btn: ['保存', '返回'],
         yes: function (index) {
             //当点击‘确定’按钮的时候，获取弹出层返回的值
@@ -161,6 +161,7 @@ function Edit(id) {
                     item.ContactPhone = res["ContactPhone"];
                     item.MonitoringDeviceModel = res["MonitoringDeviceModel"];
                     item.Manufacturer = res["Manufacturer"];
+                    item.AnnouncementBatch = res["AnnouncementBatch"];
                     item.CameraNum = res["CameraNum"];
                     item.Remarks = res["Remarks"];
                 }
@@ -236,9 +237,8 @@ $("#BatchEdit").click(function (e) {
                             }
                             if (res["MonitoringDeviceModel"] != "") {
                                 item.MonitoringDeviceModel = res["MonitoringDeviceModel"];
-                            }
-                            if (res["Manufacturer"] != "") {
                                 item.Manufacturer = res["Manufacturer"];
+                                item.AnnouncementBatch = res["AnnouncementBatch"];
                             }
                             if (res["CameraNum"] != "0") {
                                 item.CameraNum = res["CameraNum"];
@@ -362,6 +362,7 @@ function GetIntelligentVideoNetworkAccessProveDataArray(idArrayStr) {
                 obj.ContactPhone = element.contactPhone;
                 obj.MonitoringDeviceModel = element.monitoringDeviceModel;
                 obj.Manufacturer = element.manufacturer;
+                obj.AnnouncementBatch = element.announcementBatch;
                 obj.CameraNum = element.cameraNum;
                 obj.Remarks = element.remarks;
 
@@ -385,7 +386,7 @@ function GetStr(intelligentVideoNetworkAccessProveData) {
         for (let key in a) {
             //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
             a[key] = (a[key] == "null" || a[key] == null) ? "" : a[key];
-            if (key == "EquipmentName" || key == "CarOwner" || key == "Contacts" || key == "ContactPhone" || key == "CarNum" || key == "TerminalID" || key == "FrameNumber" || key == "MonitoringDeviceModel" || key == "Manufacturer" || key == "NetworkAccessDate" || key == "CameraNum" || key == "Remarks") {
+            if (key == "EquipmentName" || key == "CarOwner" || key == "Contacts" || key == "ContactPhone" || key == "CarNum" || key == "TerminalID" || key == "FrameNumber" || key == "MonitoringDeviceModel" || key == "Manufacturer" || key == "AnnouncementBatch"|| key == "NetworkAccessDate" || key == "CameraNum" || key == "Remarks") {
                 str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
             }
         }

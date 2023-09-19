@@ -73,7 +73,7 @@
                     </div>
                 </div>
             </div>
-          
+
             <div class="row" style="margin-top: 20px">
                 <div class="form-group" style="margin-left: 50px">
                     <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MonitoringDeviceModel)</label>
@@ -88,6 +88,15 @@
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.Manufacturer, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "生产厂家" })
                         @Html.ValidationMessageFor(m => m.Manufacturer)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">公共批号 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.AnnouncementBatch, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "公共批号" })
+                        @Html.ValidationMessageFor(m => m.AnnouncementBatch)
                     </div>
                 </div>
             </div>
@@ -151,10 +160,12 @@
             if (!common.isEmpty(id)) {
                 $("#MonitoringDeviceModelExt").val($("#MonitoringDeviceModel").select2("data")[0].equipmentModel);
                 $("#Manufacturer").val($("#MonitoringDeviceModel").select2("data")[0].manufacturer);
+                $("#AnnouncementBatch").val($("#MonitoringDeviceModel").select2("data")[0].batch);
             }
             else {
                 $("#MonitoringDeviceModelExt").val("");
                 $("#Manufacturer").val("");
+                $("#AnnouncementBatch").val("");
             }
         });
 
@@ -166,6 +177,7 @@
                 ContactPhone: $('#ContactPhone').val(),
                 MonitoringDeviceModel: $('#MonitoringDeviceModelExt').val(),
                 Manufacturer: $('#Manufacturer').val(),
+                AnnouncementBatch: $('#AnnouncementBatch').val(),
                 CameraNum: $('#CameraNum').val(),
                 Remarks: $('#Remarks').val(),
             };

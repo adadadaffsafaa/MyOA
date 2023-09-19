@@ -262,11 +262,7 @@ $("#BatchEdit").click(function (e) {
                             }
                             if (res["VehicleTerminalModel"] != "") {
                                 item.VehicleTerminalModel = res["VehicleTerminalModel"];
-                            }
-                            if (res["ProduceFactory"] != "") {
                                 item.ProduceFactory = res["ProduceFactory"];
-                            }
-                            if (res["AnnouncementBatch"] != "") {
                                 item.AnnouncementBatch = res["AnnouncementBatch"];
                             }
                             if (res["HandledBy"] != "") {

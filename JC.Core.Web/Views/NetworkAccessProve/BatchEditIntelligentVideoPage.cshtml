@@ -64,6 +64,13 @@
             </div>
             <div class="row" style="margin-top: 20px">
                 <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">公告批次 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.AnnouncementBatch, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "公告批次" })
+                        @Html.ValidationMessageFor(m => m.AnnouncementBatch)
+                    </div>
+                </div>
+                <div class="form-group" style="margin-left: 50px">
                     <label class="col-sm-2 control-label">摄像头数量 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.CameraNum, new { @class = "form-control", placeholder = "摄像头数量" })
@@ -134,10 +141,12 @@
             if (!common.isEmpty(id)) {
                 $("#MonitoringDeviceModelExt").val($("#MonitoringDeviceModel").select2("data")[0].equipmentModel);
                 $("#Manufacturer").val($("#MonitoringDeviceModel").select2("data")[0].manufacturer);
+                $("#AnnouncementBatch").val($("#MonitoringDeviceModel").select2("data")[0].batch);
             }
             else {
                 $("#MonitoringDeviceModelExt").val("");
                 $("#Manufacturer").val("");
+                $("#AnnouncementBatch").val("");
             }
         });
 
@@ -149,6 +158,7 @@
                 ContactPhone: $('#ContactPhone').val(),
                 MonitoringDeviceModel: $('#MonitoringDeviceModelExt').val(),
                 Manufacturer: $('#Manufacturer').val(),
+                AnnouncementBatch: $('#AnnouncementBatch').val(),
                 CameraNum: $('#CameraNum').val(),
                 Remarks: $('#Remarks').val(),
             };

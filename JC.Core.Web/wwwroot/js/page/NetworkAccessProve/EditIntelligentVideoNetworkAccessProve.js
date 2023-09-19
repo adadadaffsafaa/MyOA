@@ -30,7 +30,7 @@ function editModel(id) {
                 title: "修改GPS入网证明信息",
                 type: 2,
                 area: ['90%', '90%'],
-                content: ['/NetworkAccessProve/EditIntelligentVideoPage?CarNum=' + result.carNum + "&TerminalID=" + result.TerminalID + "&FrameNumber=" + result.frameNumber + "&EquipmentName=" + result.equipmentName + "&NetworkAccessDate=" + result.networkAccessDate + "&CarOwner=" + result.carOwner + "&Contacts=" + result.contacts + "&ContactPhone=" + result.contactPhone + "&MonitoringDeviceModel=" + result.monitoringDeviceModel + "&Manufacturer=" + result.manufacturer + "&CameraNum=" + result.cameraNum + "&Remarks=" + result.remarks],
+                content: ['/NetworkAccessProve/EditIntelligentVideoPage?CarNum=' + result.carNum + "&TerminalID=" + result.TerminalID + "&FrameNumber=" + result.frameNumber + "&EquipmentName=" + result.equipmentName + "&NetworkAccessDate=" + result.networkAccessDate + "&CarOwner=" + result.carOwner + "&Contacts=" + result.contacts + "&ContactPhone=" + result.contactPhone + "&MonitoringDeviceModel=" + result.monitoringDeviceModel + "&Manufacturer=" + result.manufacturer + "&AnnouncementBatch=" + result.announcementBatch + "&CameraNum=" + result.cameraNum + "&Remarks=" + result.remarks],
                 btn: ['保存', '返回'],
                 yes: function (index) {
                     //当点击‘确定’按钮的时候，获取弹出层返回的值
@@ -42,6 +42,7 @@ function editModel(id) {
                     obj.ContactPhone = res["ContactPhone"];
                     obj.MonitoringDeviceModel = res["MonitoringDeviceModel"];
                     obj.Manufacturer = res["Manufacturer"];
+                    obj.AnnouncementBatch = res["AnnouncementBatch"];
                     obj.CameraNum = res["CameraNum"];
                     obj.Remarks = res["Remarks"];
 
@@ -130,9 +131,8 @@ $("#BatchEdit").click(function () {
                     }
                     if (res["MonitoringDeviceModel"] != "") {
                         obj.MonitoringDeviceModel = res["MonitoringDeviceModel"];
-                    }
-                    if (res["Manufacturer"] != "") {
                         obj.Manufacturer = res["Manufacturer"];
+                        obj.AnnouncementBatch = res["AnnouncementBatch"];
                     }
                     if (res["CameraNum"] != "0") {
                         obj.CameraNum = res["CameraNum"];
@@ -178,7 +178,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/NetworkAccessProve/GetIntelligentVideoNetworkAccessProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
-        colNames: ['操作', '处理状态', '车牌号', '车载号', '车架号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '监控装置型号', '生产厂家', '摄像头数量', '备注'],
+        colNames: ['操作', '处理状态', '车牌号', '车载号', '车架号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '监控装置型号', '生产厂家', '公告批次', '摄像头数量', '打印人', '打印时间', '备注'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
@@ -199,7 +199,17 @@ $(document).ready(function () {
             { name: 'contactPhone', index: 'contactPhone', width: 130, hidden: common.fieldVisible('ContactPhone') },
             { name: 'monitoringDeviceModel', index: 'monitoringDeviceModel', width: 120, hidden: common.fieldVisible('MonitoringDeviceModel') },
             { name: 'manufacturer', index: 'manufacturer', width: 250, hidden: common.fieldVisible('Manufacturer') },
+            { name: 'announcementBatch', index: 'announcementBatch', width: 250, hidden: common.fieldVisible('AnnouncementBatch') },
             { name: 'cameraNum', index: 'cameraNum', width: 130, hidden: common.fieldVisible('CameraNum') },
+            { name: 'printed', index: 'printed', width: 100, hidden: common.fieldVisible('Printed') },
+            {
+                name: 'printedTime',
+                index: 'printedTime',
+                width: 100,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('printedTime')
+            },
             { name: 'remarks', index: 'remarks', width: 400, hidden: common.fieldVisible('Remarks') },
         ],
         gridComplete: function () {

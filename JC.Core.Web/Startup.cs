@@ -421,6 +421,9 @@ namespace JC.Core.Web
             //入网证明
             services.AddScoped<INetworkAccessProveService, NetworkAccessProveService>();
 
+            //入网证明处理
+            services.AddScoped<INetworkAccessProveHandleService, NetworkAccessProveHandleServiece>();
+
 
             //ElasticSearch
             services.Configure<EsConfig>(options =>

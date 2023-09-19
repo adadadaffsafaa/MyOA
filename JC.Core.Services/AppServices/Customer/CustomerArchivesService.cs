@@ -48,60 +48,7 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<PagedResult<CustomerArchivesDto>> SearchAsync(CustomerArchivesFilters filters)
         {
-            string filePath = @"wwwroot\UploadFile\开证明模板.xlsx";
-            string id = Guid.NewGuid().ToString("N");
-            string psiFileName = @"wwwroot\UploadFile\开证明模板" + id + ".xlsx";
-
-            // 检查文件是否存在
-            if (File.Exists(filePath))
-            {
-                // 打开模板文件
-                using var package = new ExcelPackage(new FileInfo(filePath));
-                try
-                {
-                    // 获取工作表
-                    var worksheet = package.Workbook.Worksheets[0];
-
-                    // 将数据填充到指定单元格中
-                    worksheet.Cells["A4"].Value = "测试客户";
-                    worksheet.Cells["A6"].Value = "测试车牌";
-                    worksheet.Cells["D6"].Value = "测试车类型";
-                    worksheet.Cells["A7"].Value = "测试车品牌";
-                    worksheet.Cells["B7"].Value = "测试车型";
-                    worksheet.Cells["D7"].Value = "测试车载号";
-                    worksheet.Cells["A10"].Value = "测试车载终端";
-                    worksheet.Cells["C10"].Value = "测试厂家";
-                    worksheet.Cells["A11"].Value = "测试交通部门";
-                    worksheet.Cells["D11"].Value = "测试sim卡号";
-                    worksheet.Cells["C12"].Value = "测试经办人";
-                    worksheet.Cells["E12"].Value = "测试联系电话";
-
-                    // 保存为新文件
-                    package.SaveAs(new FileInfo(psiFileName));
-
-                    // 打印模板文件
-                    ProcessStartInfo psi = new()
-                    {
-                        FileName = psiFileName,
-                        Verb = "print",
-                        UseShellExecute = true
-                    };
-
-                    Process.Start(psi);
-
-                }
-                catch (Exception ex)
-                {
-                    log.Error("入账证明打印异常信息：" + ex.Message);
-                }
-            }
-            else
-            {
-                // 处理文件不存在的情况
-            }
-
             
-
             IQueryable<CustomerArchivesEntity> query = QueryCustomerArchives(filters);
 
             var querySelect = query.Select(x => new CustomerArchivesDto

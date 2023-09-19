@@ -156,11 +156,7 @@ $("#BatchEdit").click(function () {
                     }
                     if (res["VehicleTerminalModel"] != "") {
                         obj.VehicleTerminalModel = res["VehicleTerminalModel"];
-                    }
-                    if (res["ProduceFactory"] != "") {
                         obj.ProduceFactory = res["ProduceFactory"];
-                    }
-                    if (res["AnnouncementBatch"] != "") {
                         obj.AnnouncementBatch = res["AnnouncementBatch"];
                     }
                     if (res["HandledBy"] != "") {
@@ -210,7 +206,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/NetworkAccessProve/GetGPSNetworkAccessProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
-        colNames: ['操作','处理状态', '车牌号', '车载号', '车架号', 'SIM卡号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '车辆类型', '车辆品牌', '车辆型号', '准牵引总质量(Kg)', '核定载质量(Kg)', '核定载客数(人)', '车载终端型号', '生产厂家', '交通运输部公告批次', '经办人', '经办人手机', '备注'],
+        colNames: ['操作', '处理状态', '车牌号', '车载号', '车架号', 'SIM卡号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '车辆类型', '车辆品牌', '车辆型号', '准牵引总质量(Kg)', '核定载质量(Kg)', '核定载客数(人)', '车载终端型号', '生产厂家', '交通运输部公告批次', '经办人', '经办人手机', '打印人', '打印时间', '备注'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
@@ -241,6 +237,15 @@ $(document).ready(function () {
             { name: 'announcementBatch', index: 'announcementBatch', width: 150, hidden: common.fieldVisible('AnnouncementBatch') },
             { name: 'handledBy', index: 'handledBy', width: 100, hidden: common.fieldVisible('HandledBy') },
             { name: 'handledByPhone', index: 'handledByPhone', width: 130, hidden: common.fieldVisible('HandledByPhone') },
+            { name: 'printed', index: 'printed', width: 100, hidden: common.fieldVisible('Printed') },
+            {
+                name: 'printedTime',
+                index: 'printedTime',
+                width: 100,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('printedTime')
+            },
             { name: 'remarks', index: 'remarks', width: 400, hidden: common.fieldVisible('Remarks') },
         ],
         gridComplete: function () {

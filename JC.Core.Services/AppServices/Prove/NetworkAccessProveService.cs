@@ -319,6 +319,7 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.ContactPhone = "";
                     dto.MonitoringDeviceModel = "";
                     dto.Manufacturer = "";
+                    dto.AnnouncementBatch = "";
                     dto.CameraNum = 0;
                     dto.Remarks = "";
 
@@ -468,6 +469,8 @@ namespace JC.Core.Services.AppServices.Prove
                 AnnouncementBatch = x.AnnouncementBatch,
                 HandledBy = x.HandledBy,
                 HandledByPhone = x.HandledByPhone,
+                PrintedTime = x.PrintedTime,
+                Printed = x.Printed,
                 Remarks = x.Remarks,
             }).Skip(skip).Take(filters.rows).ToListAsync();
 
@@ -520,6 +523,7 @@ namespace JC.Core.Services.AppServices.Prove
                 ContactPhone = x.ContactPhone,
                 MonitoringDeviceModel = x.MonitoringDeviceModel,
                 Manufacturer = x.Manufacturer,
+                AnnouncementBatch = x.AnnouncementBatch,
                 CameraNum = x.CameraNum,
                 Remarks = x.Remarks,
             }).Skip(skip).Take(filters.rows).ToListAsync();
@@ -597,6 +601,7 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.ContactPhone = query.ContactPhone;
                 dto.MonitoringDeviceModel = query.MonitoringDeviceModel;
                 dto.Manufacturer = query.Manufacturer;
+                dto.AnnouncementBatch = query.AnnouncementBatch;
                 dto.CameraNum = query.CameraNum;
                 dto.Remarks = query.Remarks;
             }
@@ -663,6 +668,7 @@ namespace JC.Core.Services.AppServices.Prove
                 query.ContactPhone = data.ContactPhone;
                 query.MonitoringDeviceModel = data.MonitoringDeviceModel;
                 query.Manufacturer = data.Manufacturer;
+                query.AnnouncementBatch = data.AnnouncementBatch;
                 query.CameraNum = data.CameraNum;
                 query.Remarks = data.Remarks;
 
@@ -699,9 +705,12 @@ namespace JC.Core.Services.AppServices.Prove
                     query.QuasiTractionTotalMass = data.QuasiTractionTotalMass != null ? data.QuasiTractionTotalMass : query.QuasiTractionTotalMass;
                     query.ApprovedLoadCapacity = data.ApprovedLoadCapacity != null ? data.ApprovedLoadCapacity : query.ApprovedLoadCapacity;
                     query.ApprovedPassengerCapacity = data.ApprovedPassengerCapacity != null ? data.ApprovedPassengerCapacity : query.ApprovedPassengerCapacity;
-                    query.VehicleTerminalModel = data.VehicleTerminalModel.IsNotBlank() ? data.VehicleTerminalModel : query.VehicleTerminalModel;
-                    query.ProduceFactory = data.ProduceFactory.IsNotBlank() ? data.ProduceFactory : query.ProduceFactory;
-                    query.AnnouncementBatch = data.AnnouncementBatch.IsNotBlank() ? data.AnnouncementBatch : query.AnnouncementBatch;
+                    if (data.VehicleTerminalModel.IsNotBlank())
+                    {
+                        query.VehicleTerminalModel = data.VehicleTerminalModel;
+                        query.ProduceFactory = data.ProduceFactory;
+                        query.AnnouncementBatch = data.AnnouncementBatch;
+                    }
                     query.HandledBy = data.HandledBy.IsNotBlank() ? data.HandledBy : query.HandledBy; ;
                     query.HandledByPhone = data.HandledByPhone.IsNotBlank() ? data.HandledByPhone : query.HandledByPhone;
                     query.Remarks = data.Remarks.IsNotBlank() ? data.Remarks : query.Remarks;
@@ -734,8 +743,12 @@ namespace JC.Core.Services.AppServices.Prove
                     query.CarOwner = data.CarOwner.IsNotBlank() ? data.CarOwner : query.CarOwner;
                     query.Contacts = data.Contacts.IsNotBlank() ? data.Contacts : query.Contacts;
                     query.ContactPhone = data.ContactPhone.IsNotBlank() ? data.ContactPhone : query.ContactPhone;
-                    query.MonitoringDeviceModel = data.MonitoringDeviceModel.IsNotBlank() ? data.MonitoringDeviceModel : query.MonitoringDeviceModel;
-                    query.Manufacturer = data.Manufacturer.IsNotBlank() ? data.Manufacturer : query.Manufacturer;
+                    if (data.MonitoringDeviceModel.IsNotBlank())
+                    {
+                        query.MonitoringDeviceModel = data.MonitoringDeviceModel;
+                        query.Manufacturer = data.Manufacturer;
+                        query.AnnouncementBatch = data.AnnouncementBatch;
+                    }
                     query.CameraNum = data.CameraNum != 0 ? data.CameraNum : query.CameraNum;
                     query.Remarks = data.Remarks.IsNotBlank() ? data.Remarks : query.Remarks;
                 }

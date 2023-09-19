@@ -1,0 +1,189 @@
+﻿$("#Select").click(function (e) {
+    if ($("#SelectDiv").attr("style") == "display: none;") {
+        $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
+    } else {
+        $("#table_list").setGridHeight($(window).height() * 0.7);
+    }
+    $("#SelectDiv").toggle();
+});
+
+function searchData() {
+    var json = {
+        CarNum: $("#CarNum").val(),
+        TerminalID: $("#TerminalID").val(),
+        FrameNumber: $("#FrameNumber").val(),
+        BatchPlaceAnOrderId: $("#BatchPlaceAnOrderId").val(),
+    };
+    XPage.Search(json);
+    document.getElementById("Select").click();
+}
+
+//打印操作
+function printModel(id, carNum) {
+    //弹窗提示信息框
+    parent.layer.confirm("是否打印智能视频入网证明，车牌号为" + carNum + "的数据", {
+        title: ['解锁操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+        area: ['400px', '200px'],
+        btn: ['确认', '取消']
+    }, function (index) {
+        parent.layer.close(index);
+        $('#loading').show();
+        layer.msg("正在打印中...");
+
+        $.ajax({
+            url: '/NetworkAccessProveHandle/PrintIntelligentVideoNetworkAccessProve?id=' + id,
+            dataType: "json",
+            async: true,
+            type: "Get",
+            success: function (result) {
+                $('#loading').hide();
+                layer.msg(result);
+                $("#table_list").trigger("reloadGrid");
+            },
+        });
+    });
+}
+
+//解锁操作方法
+function unlockModel(id, carNum) {
+    //弹窗提示信息框
+    parent.layer.confirm("是否解锁车牌号为" + carNum + "的数据", {
+        title: ['解锁操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+        area: ['400px', '200px'],
+        btn: ['确认', '取消']
+    }, function (index) {
+        $.ajax({
+            type: 'POST',
+            url: '/NetworkAccessProveHandle/UnlockIntelligentVideoNetworkAccessProve',	//这是后端接口的url
+            data: { id: id },
+            dataType: 'json',
+            success: function (res) {
+                if (res) {
+                    layer.msg("解锁完成");
+                    parent.layer.close(index);
+                    $("#table_list").trigger("reloadGrid");
+                } else {
+                    layer.msg("解锁失败");
+                    return false;
+                }
+            }
+        });
+
+    });
+}
+
+//批量解锁
+$("#BatchUnlock").click(function () {
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    var idsArray = batchEditDatas.Data;
+    if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+        //弹窗提示信息框
+        parent.layer.confirm("是否解锁这" + idsArray.length + "条数据", {
+            title: ['解锁操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+            area: ['400px', '200px'],
+            btn: ['确认', '取消']
+        }, function (index) {
+            $.ajax({
+                type: 'POST',
+                url: '/NetworkAccessProveHandle/BatchUnlockIntelligentVideoNetworkAccessProve',	//这是后端接口的url
+                data: { id: id },
+                dataType: 'json',
+                success: function (res) {
+                    if (res) {
+                        layer.msg("解锁完成");
+                        parent.layer.close(index);
+                        $("#table_list").trigger("reloadGrid");
+                    } else {
+                        layer.msg("解锁失败");
+                        return false;
+                    }
+                }
+            });
+        });
+
+    } else {
+        parent.layer.alert("请选择要解锁的数据");
+    }
+});
+
+$(document).ready(function () {
+
+    var batchPlaceAnOrderId = $("#BatchPlaceAnOrderId").val();
+
+    var config = {
+        title: '列表',
+        shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
+        autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
+        autoScroll: false,
+        frozen: true,
+        rownumbers: true,//显示序列号
+        rownumWidth: 60,　　//序号列宽
+        url: '/NetworkAccessProve/GetIntelligentVideoNetworkAccessProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
+        colNames: ['操作', '处理状态', '备注', '打印人', '打印时间', '车牌号', '车载号', '车架号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '监控装置型号', '生产厂家', '公告批次', '摄像头数量'],
+        colModel: [
+            { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
+            { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
+            { name: 'remarks', index: 'remarks', width: 400, hidden: common.fieldVisible('Remarks') },
+            { name: 'printed', index: 'printed', width: 100, hidden: common.fieldVisible('Printed') },
+            {
+                name: 'printedTime',
+                index: 'printedTime',
+                width: 100,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('printedTime')
+            },
+            { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
+            { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },
+            { name: 'frameNumber', index: 'FrameNumber', width: 160, hidden: common.fieldVisible('FrameNumber') },
+            { name: 'equipmentName', index: 'equipmentName', width: 250, hidden: common.fieldVisible('EquipmentName') },
+            {
+                name: 'networkAccessDate',
+                index: 'networkAccessDate',
+                width: 100,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('NetworkAccessDate')
+            },
+            { name: 'carOwner', index: 'carOwner', width: 200, hidden: common.fieldVisible('CarOwner') },
+            { name: 'contacts', index: 'contacts', width: 100, hidden: common.fieldVisible('Contacts') },
+            { name: 'contactPhone', index: 'contactPhone', width: 130, hidden: common.fieldVisible('ContactPhone') },
+            { name: 'monitoringDeviceModel', index: 'monitoringDeviceModel', width: 120, hidden: common.fieldVisible('MonitoringDeviceModel') },
+            { name: 'manufacturer', index: 'manufacturer', width: 250, hidden: common.fieldVisible('Manufacturer') },
+            { name: 'announcementBatch', index: 'announcementBatch', width: 250, hidden: common.fieldVisible('AnnouncementBatch') },
+            { name: 'cameraNum', index: 'cameraNum', width: 130, hidden: common.fieldVisible('CameraNum') },
+        ],
+        gridComplete: function () {
+            var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
+            var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
+            for (var i = 0; i < dataIDs.length; i++) {
+                var carNum = allRowsInGrid[i].carNum;
+
+                var auditAction = "";
+                //更新行的值，rowid为行id。
+                //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
+                //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
+                jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
+
+                auditAction += "<div style='text-align: center;'>";
+
+                auditAction += "<a onclick=\"printModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#337ab7'>打印</a>";
+
+                auditAction += "<a onclick=\"unlockModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#ed5565; margin-left:15px'>解锁</a>";
+
+                auditAction += "</div>";
+
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { auditAction: auditAction });
+            }
+        },
+    };
+
+    JucheapGrid.Load(config);
+
+    $("#btnSearch").bind("click", searchData);
+    $("#table_list").setGridHeight($(window).height() * 0.7);
+    //冻结列
+    $("#table_list").jqGrid('setFrozenColumns');
+    $(".frozen-div").css("top", "0px");
+    $(".frozen-bdiv").css("top", "38.5px");
+});

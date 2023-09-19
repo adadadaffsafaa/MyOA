@@ -80,6 +80,13 @@ namespace JC.Core.Data.Entity.Prove
         public string Manufacturer { get; set; }
 
         /// <summary>
+        /// 公告批次
+        /// </summary>
+        [Description("公告批次")]
+        public string AnnouncementBatch { get; set; }
+
+
+        /// <summary>
         /// 入网时间
         /// </summary>
         [Description("入网时间")]
