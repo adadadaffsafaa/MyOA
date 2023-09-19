@@ -114,7 +114,7 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSNetworkAccessProveTemplate.xlsx";
                 string guid = Guid.NewGuid().ToString("N");
-                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPS-" + query.CarNum + "-" + id + ".xlsx";
+                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "GPS-" + query.CarNum + "-" + id + ".xlsx";
 
                 // 检查文件是否存在
                 if (File.Exists(filePath))
@@ -216,7 +216,7 @@ namespace JC.Core.Services.AppServices.Prove
 
                 var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "IntelligentVideoNetworkAccessProveTemplate.xlsx";
                 string guid = Guid.NewGuid().ToString("N");
-                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "IntelligentVideo-" + query.CarNum + "-" + id + ".xlsx";
+                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "IntelligentVideo-" + query.CarNum + "-" + id + ".xlsx";
 
                 // 检查文件是否存在
                 if (File.Exists(filePath))
@@ -237,7 +237,7 @@ namespace JC.Core.Services.AppServices.Prove
                         worksheet.Cells["I10"].Value = query.AnnouncementBatch;
                         worksheet.Cells["A12"].Value = query.MonitoringDeviceModel;
                         worksheet.Cells["D12"].Value = query.Manufacturer;
-                        worksheet.Cells["I13"].Value = query.NetworkAccessDate;
+                        worksheet.Cells["I13"].Value = query.NetworkAccessDate == null ? "" : query.NetworkAccessDate.Value.Year + "/" + query.NetworkAccessDate.Value.Month + "/" + query.NetworkAccessDate.Value.Day;
                         worksheet.Cells["I16"].Value = query.CameraNum;
 
                         // 保存为新文件
