@@ -570,7 +570,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             //已审核的车辆数据从入账记录查询基础表取
             var queryPersonalRecordEntryFoundation = _context.RecordEntryFoundation.Where(item => belongingBusinessId==item.EntryBusinessId && item.CarType == "个人车辆" && item.EntryDate >= startDate && item.EntryDate <= endDate);
             //未审核的数据从行业入账审核表取
-            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => belongingBusinessId==item.EntryBusinessId && item.EntryAuditState == "已入账,未审核" && item.EntryTime >= startDate && item.EntryTime <= endDate);
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item =>!item.IsDeleted && item.CarType == "个人车辆" && belongingBusinessId==item.EntryBusinessId && item.EntryAuditState == "已入账,未审核" && item.EntryTime >= startDate && item.EntryTime <= endDate);
             if (!string.IsNullOrEmpty(searchValue))
             {
                 queryPersonalRecordEntryFoundation = queryPersonalRecordEntryFoundation.Where(x => x.CostomerUnit.Contains(searchValue));
@@ -619,7 +619,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             return new PagedResult<RecordEntryIndustryDto>
             {
                 rows = queryList,
-                records = queryPersonalRecordEntryFoundationList.Count,
+                records = query.Count,
                 page = pageIndex,
                 pagesize = pageSize
             };
@@ -835,7 +835,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             }
             else if(entryAuditState == "未审核")
             {
-                var queryRecordEntryFoundationList = _context.IndustryCustomerMessage.Where(item => item.IndustryCustomerAccountId == industryCustomerAccountId && item.EntryAuditState == "已入账,未审核");
+                var queryRecordEntryFoundationList = _context.IndustryCustomerMessage.Where(item =>!item.IsDeleted && item.IndustryCustomerAccountId == industryCustomerAccountId && item.EntryAuditState == "已入账,未审核");
 
                 queryList = await queryRecordEntryFoundationList.Select(x => new RecordEntryDetailedDto
                 {
