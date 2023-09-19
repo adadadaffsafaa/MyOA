@@ -112,9 +112,9 @@ namespace JC.Core.Services.AppServices.Prove
             var query = await _context.GpsNetworkAccessProve.FirstOrDefaultAsync(x => x.Id == id);
             if (query != null)
             {
-                string filePath = @"wwwroot\UploadFile\GPSNetworkAccessProveTemplate.xlsx";
+                string filePath = @"wwwroot/UploadFile/GPSNetworkAccessProveTemplate.xlsx";
                 string guid = Guid.NewGuid().ToString("N");
-                string psiFileName = @"wwwroot\UploadFile\NetworkAccessProve\GPS-" + query.CarNum + "-" + id + ".xlsx";
+                string psiFileName = @"wwwroot/UploadFile/NetworkAccessProve/GPS-" + query.CarNum + "-" + id + ".xlsx";
 
                 // 检查文件是否存在
                 if (File.Exists(filePath))
