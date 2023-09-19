@@ -340,6 +340,9 @@ $("#BatchPlaceAnOrder").click(function (e) {
         area: ['400px', '200px'],
         btn: ['确认', '取消']
     }, function (index) {
+        parent.layer.close(index);
+        $('#loading').show();
+        layer.msg("正在下单中...");
         //获取本地的数组
         gpsNetworkAccessProveData = JSON.parse(localStorage.getItem("GPSNetworkAccessProveData"));
 
@@ -349,8 +352,10 @@ $("#BatchPlaceAnOrder").click(function (e) {
             data: { gpsNetworkAccessProveData: JSON.stringify(gpsNetworkAccessProveData) },
             dataType: 'json',
             success: function (res) {
+                $('#loading').hide();
                 if (res) {
                     parent.layer.closeAll();
+                    $("#table_list").trigger("reloadGrid");
                 }
                 else {
                     layer.msg("下单失败");

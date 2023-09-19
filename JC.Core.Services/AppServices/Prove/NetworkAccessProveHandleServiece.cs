@@ -112,9 +112,9 @@ namespace JC.Core.Services.AppServices.Prove
             var query = await _context.GpsNetworkAccessProve.FirstOrDefaultAsync(x => x.Id == id);
             if (query != null)
             {
-                string filePath = @"wwwroot/UploadFile/GPSNetworkAccessProveTemplate.xlsx";
+                var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSNetworkAccessProveTemplate.xlsx";
                 string guid = Guid.NewGuid().ToString("N");
-                string psiFileName = @"wwwroot/UploadFile/NetworkAccessProve/GPS-" + query.CarNum + "-" + id + ".xlsx";
+                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPS-" + query.CarNum + "-" + id + ".xlsx";
 
                 // 检查文件是否存在
                 if (File.Exists(filePath))
@@ -213,9 +213,10 @@ namespace JC.Core.Services.AppServices.Prove
             var query = await _context.IntelligentVideoNetworkAccessProve.FirstOrDefaultAsync(x => x.Id == id);
             if (query != null)
             {
-                string filePath = @"wwwroot\UploadFile\IntelligentVideoNetworkAccessProveTemplate.xlsx";
+
+                var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "IntelligentVideoNetworkAccessProveTemplate.xlsx";
                 string guid = Guid.NewGuid().ToString("N");
-                string psiFileName = @"wwwroot\UploadFile\NetworkAccessProve\IntelligentVideo-" + query.CarNum + "-" + id + ".xlsx";
+                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "IntelligentVideo-" + query.CarNum + "-" + id + ".xlsx";
 
                 // 检查文件是否存在
                 if (File.Exists(filePath))

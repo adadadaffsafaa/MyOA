@@ -51,6 +51,7 @@ function searchData() {
         HandleState: $("#HandleState").val(),
         NetworkAccessProveType: $("#NetworkAccessProveType").val(),
         CarOwner: $("#CarOwner").val(),
+        CarNum: $("#CarNum").val(),
         StartCreateDateTime: $("#StartCreateDateTime").val(),
         EndCreateDateTime: $("#EndCreateDateTime").val(),
     };
@@ -123,8 +124,6 @@ function editModel(batchPlaceAnOrderId, networkAccessProveType) {
             }
         });
     }
-   
-    
 }
 
 $(document).ready(function () {

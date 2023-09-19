@@ -49,6 +49,7 @@ function searchData() {
         HandleState: $("#HandleState").val(),
         NetworkAccessProveType: $("#NetworkAccessProveType").val(),
         CarOwner: $("#CarOwner").val(),
+        CarNum: $("#CarNum").val(),
         StartCreateDateTime: $("#StartCreateDateTime").val(),
         EndCreateDateTime: $("#EndCreateDateTime").val(),
     };
@@ -64,12 +65,17 @@ function unlockModel(batchPlaceAnOrderId, carOwner, networkAccessProveType) {
         area: ['400px', '200px'],
         btn: ['确认', '取消']
     }, function (index) {
+        parent.layer.close(index);
+        $('#loading').show();
+        layer.msg("正在解锁中...");
+
         $.ajax({
             type: 'POST',
             traditional: true,
             url: '/NetworkAccessProveHandle/UnlockNetworkAccessProve',	//这是后端接口的url
             data: { batchPlaceAnOrderId: batchPlaceAnOrderId, networkAccessProveType: networkAccessProveType },
             success: function (data) {
+                $('#loading').hide();
                 parent.layer.close(index);
                 if (data) {
                     layer.msg("解锁完成");
@@ -112,8 +118,6 @@ function handleModel(batchPlaceAnOrderId, networkAccessProveType) {
             }
         });
     }
-
-
 }
 
 $(document).ready(function () {

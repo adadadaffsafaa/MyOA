@@ -52,12 +52,18 @@ function unlockModel(id, carNum) {
         area: ['400px', '200px'],
         btn: ['确认', '取消']
     }, function (index) {
+        parent.layer.close(index);
+        $('#loading').show();
+        layer.msg("正在解锁中...");
+
         $.ajax({
             type: 'POST',
             url: '/NetworkAccessProveHandle/UnlockGPSNetworkAccessProve',	//这是后端接口的url
             data: { id: id },
             dataType: 'json',
             success: function (res) {
+                $('#loading').hide();
+
                 if (res) {
                     layer.msg("解锁完成");
                     parent.layer.close(index);
@@ -83,12 +89,17 @@ $("#BatchUnlock").click(function () {
             area: ['400px', '200px'],
             btn: ['确认', '取消']
         }, function (index) {
+            parent.layer.close(index);
+            $('#loading').show();
+            layer.msg("正在解锁中...");
+
             $.ajax({
                 type: 'POST',
                 url: '/NetworkAccessProveHandle/BatchUnlockGPSNetworkAccessProve',	//这是后端接口的url
                 data: { id: id },
                 dataType: 'json',
                 success: function (res) {
+                    $('#loading').hide();
                     if (res) {
                         layer.msg("解锁完成");
                         parent.layer.close(index);

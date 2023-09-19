@@ -80,6 +80,11 @@ namespace JC.Core.Services.AppServices.Prove
                 queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.Creator == userName);
                 queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProve.Where(x => x.Creator == userName);
             }
+            if (filters.CarNum.IsNotBlank())
+            {
+                queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.CarNum.Contains(filters.CarNum));
+                queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProve.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
 
             var queryGpsNetworkAccessProveList = await (from g in queryGpsNetworkAccessProve
                                                         select new NetworkAccessProveDto
@@ -279,8 +284,8 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.CarModel = "";
                     dto.ProduceFactory = "";
                     dto.AnnouncementBatch = "";
-                    dto.HandledBy = "林先业"; //GPS入网证明经办人默认为林先业，电话为66669549，后续发生变化请在此处更改
-                    dto.HandledByPhone = "66669549";
+                    dto.HandledBy = "林先业"; //GPS入网证明经办人默认为林先业，电话为0898-66669549，后续发生变化请在此处更改
+                    dto.HandledByPhone = "0898-66669549";
                     dto.Remarks = "";
 
                     list.Add(dto);
@@ -525,6 +530,8 @@ namespace JC.Core.Services.AppServices.Prove
                 Manufacturer = x.Manufacturer,
                 AnnouncementBatch = x.AnnouncementBatch,
                 CameraNum = x.CameraNum,
+                PrintedTime = x.PrintedTime,
+                Printed = x.Printed,
                 Remarks = x.Remarks,
             }).Skip(skip).Take(filters.rows).ToListAsync();
 
