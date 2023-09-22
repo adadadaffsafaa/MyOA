@@ -10,8 +10,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
+using Aspose.Cells;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -114,7 +114,9 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSNetworkAccessProveTemplate.xlsx";
                 string guid = Guid.NewGuid().ToString("N");
-                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "GPS-" + query.CarNum + "-" + id + ".xlsx";
+                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "GPS-" + guid + ".xlsx";
+                var pdfFilePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "GPS-" + guid + ".pdf";
+                var getPdfFilePath = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "GPS-" + guid + ".pdf";
 
                 // 检查文件是否存在
                 if (File.Exists(filePath))
@@ -149,21 +151,9 @@ namespace JC.Core.Services.AppServices.Prove
                         // 保存为新文件
                         package.SaveAs(new FileInfo(psiFileName));
 
-                        // 打印模板文件
-                        ProcessStartInfo psi = new()
-                        {
-                            FileName = psiFileName,
-                            Verb = "print",
-                            UseShellExecute = true
-                        };
-
-                        Process printProcess = Process.Start(psi);
-
-                        // 等待打印进程完成
-                        printProcess.WaitForExit();
-
-                        // 检查退出代码
-                        if (printProcess.ExitCode == 0)
+                        // 调用方法将 Excel 文件转换为 PDF 并保存
+                        var convertExcelToPdf = ConvertExcelToPdf(psiFileName, pdfFilePath, 0);
+                        if (convertExcelToPdf == "转换成功")
                         {
                             query.Printed = userName;
                             query.PrintedTime = DateTime.Now;
@@ -172,23 +162,23 @@ namespace JC.Core.Services.AppServices.Prove
 
                             if (updataBool)
                             {
-                                return "打印成功";
+                                return "存储成功" + getPdfFilePath;
                             }
                             else
                             {
-                                return "打印失败";
+                                return "存储数据失败,请联系管理人员";
                             }
                         }
                         else
                         {
-                            return "打印失败";
+                            return convertExcelToPdf;
                         }
 
                     }
                     catch (Exception ex)
                     {
-                        log.Error("GPS入账证明打印异常信息：" + ex.Message);
-                        return "打印失败";
+                        log.Error("GPS打印异常信息：" + ex.Message);
+                        return "打印模板错误（" + ex.Message + "）,请联系管理员";
                     }
                 }
                 else
@@ -213,10 +203,11 @@ namespace JC.Core.Services.AppServices.Prove
             var query = await _context.IntelligentVideoNetworkAccessProve.FirstOrDefaultAsync(x => x.Id == id);
             if (query != null)
             {
-
                 var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "IntelligentVideoNetworkAccessProveTemplate.xlsx";
                 string guid = Guid.NewGuid().ToString("N");
-                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "IntelligentVideo-" + query.CarNum + "-" + id + ".xlsx";
+                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "IntelligentVideo-" + guid + ".xlsx";
+                var pdfFilePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "IntelligentVideo-" + guid + ".pdf";
+                var getPdfFilePath = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "IntelligentVideo-" + guid + ".pdf";
 
                 // 检查文件是否存在
                 if (File.Exists(filePath))
@@ -243,21 +234,9 @@ namespace JC.Core.Services.AppServices.Prove
                         // 保存为新文件
                         package.SaveAs(new FileInfo(psiFileName));
 
-                        // 打印模板文件
-                        ProcessStartInfo psi = new()
-                        {
-                            FileName = psiFileName,
-                            Verb = "print",
-                            UseShellExecute = true
-                        };
-
-                        Process printProcess = Process.Start(psi);
-
-                        // 等待打印进程完成
-                        printProcess.WaitForExit();
-
-                        // 检查退出代码
-                        if (printProcess.ExitCode == 0)
+                        // 调用方法将 Excel 文件转换为 PDF 并保存
+                        var convertExcelToPdf =  ConvertExcelToPdf(psiFileName, pdfFilePath, 0);
+                        if (convertExcelToPdf == "转换成功")
                         {
                             query.Printed = userName;
                             query.PrintedTime = DateTime.Now;
@@ -266,23 +245,22 @@ namespace JC.Core.Services.AppServices.Prove
 
                             if (updataBool)
                             {
-                                return "打印成功";
+                                return "存储成功" + getPdfFilePath;
                             }
                             else
                             {
-                                return "保存数据失败";
+                                return "存储数据失败,请联系管理人员";
                             }
                         }
                         else
                         {
-                            return "打印失败";
+                            return convertExcelToPdf;
                         }
-
                     }
                     catch (Exception ex)
                     {
-                        log.Error("GPS入账证明打印异常信息：" + ex.Message);
-                        return "打印模板错误,请联系管理员";
+                        log.Error("智能视频打印异常信息：" + ex.Message);
+                        return "打印模板错误（" + ex.Message + "）,请联系管理员";
                     }
                 }
                 else
@@ -293,6 +271,58 @@ namespace JC.Core.Services.AppServices.Prove
             else
             {
                 return "不存在要打印的数据,请联系管理员";
+            }
+        }
+
+        /// <summary>
+        /// 执行 Excel 到 PDF 的转换
+        /// </summary>
+        /// <param name="excelFilePath">要转换的excel路径</param>
+        /// <param name="pdfFilePath">pdf保存的路径</param>
+        /// <param name="pageNumberToConvert">你要转换的页码</param>
+        private string ConvertExcelToPdf(string excelFilePath, string pdfFilePath, int pageNumberToConvert)
+        {
+            try
+            {
+                var workbook = new Aspose.Cells.Workbook(excelFilePath);
+
+                if (pageNumberToConvert >= 0 && pageNumberToConvert < workbook.Worksheets.Count)
+                {
+                    // 如果指定了页码，只转换单个工作表
+                    var worksheet = workbook.Worksheets[pageNumberToConvert];
+                    worksheet.PageSetup.Orientation = PageOrientationType.Portrait; // 纵向
+                    worksheet.PageSetup.PaperSize = PaperSizeType.PaperA4;
+                    worksheet.PageSetup.FitToPagesWide = 1;
+                    worksheet.PageSetup.FitToPagesTall = 0;
+
+                    worksheet.AutoFitColumns();
+                    worksheet.AutoFitRows();
+                }
+                else
+                {
+                    // 如果 pageNumberToConvert 为 0，转换所有工作表
+                    foreach (var worksheet in workbook.Worksheets)
+                    {
+                        worksheet.PageSetup.Orientation = PageOrientationType.Portrait; // 纵向
+                        worksheet.PageSetup.PaperSize = PaperSizeType.PaperA4;
+                        worksheet.PageSetup.FitToPagesWide = 1;
+                        worksheet.PageSetup.FitToPagesTall = 0;
+
+                        worksheet.AutoFitColumns();
+                        worksheet.AutoFitRows();
+                    }
+                }
+
+                // 保存为 PDF 文件
+                workbook.Save(pdfFilePath);
+
+                return "转换成功";
+
+            }
+            catch (Exception ex)
+            {
+                log.Error(" Excel 到 PDF 的转换异常信息：" + ex.Message);
+                return "Excel转换为pdf失败(" + ex.Message + ")，请联系管理员";
             }
         }
     }

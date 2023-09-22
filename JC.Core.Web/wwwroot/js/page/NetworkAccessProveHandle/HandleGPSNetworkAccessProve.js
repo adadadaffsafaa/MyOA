@@ -37,9 +37,38 @@ function printModel(id,carNum) {
             type: "Get",
             success: function (result) {
                 $('#loading').hide();
-                layer.msg(result);
+
+                if (result.success) {
+                    var fileUrl = result.fileUrl;
+
+                    // 创建一个隐藏的iframe元素
+                    const iframe = document.createElement('iframe');
+                    iframe.style.display = 'none';
+
+                    // 将PDF文件的URL设置为iframe的src属性
+                    iframe.src = fileUrl;
+
+                    // 将iframe添加到页面中
+                    document.body.appendChild(iframe);
+
+                    // 使用iframe的contentWindow.print()方法触发打印功能
+                    iframe.contentWindow.print();
+
+                    // 添加打印完成事件监听器
+                    iframe.contentWindow.onafterprint = function () {
+                        // 删除iframe
+                        document.body.removeChild(iframe);
+
+                        layer.msg("打印完成");
+                    };
+                } else {
+                    layer.msg(result.message);
+                }
                 $("#table_list").trigger("reloadGrid");
             },
+            error: function (error) {
+                console.error('发生错误:', error);
+            }
         });
     });
 }

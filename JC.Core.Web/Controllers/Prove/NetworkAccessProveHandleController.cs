@@ -176,8 +176,16 @@ namespace JC.Core.Web.Controllers.Prove
             var userName = User.Identity.GetLoginUserName();
 
             var result = await _networkAccessProveHandleService.PrintGPSNetworkAccessProveAsync(id, userName).ConfigureAwait(false);
-
-            return Json(result);
+            if (result.Contains("存储成功"))
+            {
+                var usl = result.Replace("存储成功", "");
+                // 返回成功响应，包括打印文件的URL
+                return Json(new { success = true, fileUrl = usl });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
         }
 
         /// <summary>
@@ -194,8 +202,16 @@ namespace JC.Core.Web.Controllers.Prove
 
             var result = await _networkAccessProveHandleService.PrintIntelligentVideoNetworkAccessProveAsync(id, userName).ConfigureAwait(false);
 
-            return Json(result);
+            if (result.Contains("存储成功"))
+            {
+                var usl = result.Replace("存储成功", "");
+                // 返回成功响应，包括打印文件的URL
+                return Json(new { success = true, fileUrl = usl });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
         }
-
     }
 }
