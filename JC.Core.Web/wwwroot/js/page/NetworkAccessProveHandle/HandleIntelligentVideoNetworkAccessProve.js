@@ -22,7 +22,7 @@ function searchData() {
 function printModel(id, carNum) {
     //弹窗提示信息框
     parent.layer.confirm("是否打印智能视频入网证明，车牌号为" + carNum + "的数据", {
-        title: ['解锁操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+        title: ['打印操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
         area: ['400px', '200px'],
         btn: ['确认', '取消']
     }, function (index) {
@@ -39,28 +39,28 @@ function printModel(id, carNum) {
                 $('#loading').hide();
 
                 if (result.success) {
-                    var fileUrl = result.fileUrl;
+                    // 新文件名
+                    const newFileName = carNum + '智能视频入网证明-' + new Date().getTime();
 
-                    // 创建一个隐藏的iframe元素
-                    const iframe = document.createElement('iframe');
-                    iframe.style.display = 'none';
+                    // 发起fetch请求获取文件
+                    fetch(result.fileUrl)
+                        .then(response => response.blob())
+                        .then(blob => {
+                            // 创建一个下载链接
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = newFileName;
 
-                    // 将PDF文件的URL设置为iframe的src属性
-                    iframe.src = fileUrl;
+                            // 模拟点击下载链接
+                            a.click();
 
-                    // 将iframe添加到页面中
-                    document.body.appendChild(iframe);
-
-                    // 使用iframe的contentWindow.print()方法触发打印功能
-                    iframe.contentWindow.print();
-
-                    // 添加打印完成事件监听器
-                    iframe.contentWindow.onafterprint = function () {
-                        // 删除iframe
-                        document.body.removeChild(iframe);
-
-                        layer.msg("打印完成");
-                    };
+                            // 释放URL对象
+                            window.URL.revokeObjectURL(url);
+                        })
+                        .catch(error => {
+                            console.error('下载文件时出错:', error);
+                        });
                 } else {
                     layer.msg(result.message);
                 }
