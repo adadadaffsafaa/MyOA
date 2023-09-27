@@ -69,7 +69,7 @@ namespace JC.Core.Web.Controllers.Finance
         /// </summary>
         /// <returns></returns>
         [Description("新装回款控制器--列表页")]
-        public IActionResult InstallPaymentPage(RecordEntryDto dto)
+        public async Task<IActionResult> InstallPaymentPage(RecordEntryDto dto)
         {
             var userid = User.Identity.GetLoginUserId();
             var entry = _userService.HasRightAsync(userid, "/InstallPayment/Entry").Result;
@@ -94,6 +94,11 @@ namespace JC.Core.Web.Controllers.Finance
             @ViewBag.DeleteRight = deleteRight;
             @ViewBag.BatchEdit = batchEdit;
             @ViewBag.BatchMarketFee = batchMarketFee;
+
+            var result = await _industryCustomerRecordedAuditService.GetInstallPaymentDataGenerateNumberIsError(dto.CarSum, dto.Id).ConfigureAwait(false);
+
+            dto.DataGenerateNumberIsError = result;
+
             return View(dto);
         }
 
@@ -102,7 +107,7 @@ namespace JC.Core.Web.Controllers.Finance
         /// </summary>
         /// <returns></returns>
         [Description("服务费收款记录控制器--列表页")]
-        public IActionResult ServiceFeeRecordsPage(RecordEntryDto dto)
+        public async Task<IActionResult> ServiceFeeRecordsPage(RecordEntryDto dto)
         {
             var userid = User.Identity.GetLoginUserId();
             var selectRight = _userService.HasRightAsync(userid, "/ServiceFeeRecords/Select").Result;
@@ -123,6 +128,11 @@ namespace JC.Core.Web.Controllers.Finance
             @ViewBag.ImportExcel = ImportExcel;
             @ViewBag.BatchCancelCheck = batchCancelCheck;
             @ViewBag.BatchEdit = batchEdit;
+
+            var result = await _industryCustomerRecordedAuditService.GetServiceFeeRecordsDataGenerateNumberIsError(dto.CarSum,dto.Id).ConfigureAwait(false);
+
+            dto.DataGenerateNumberIsError = result;
+
             return View(dto);
         }
 

@@ -3,6 +3,11 @@ var batchRight = $("#BatchRight").val();
 var checkRight = $("#CheckRight").val();
 var batchCheckRight = $("#BatchCheckRight").val();
 
+var dataGenerateNumberError = $("#DataGenerateNumberIsError").val();
+if (dataGenerateNumberError == "True") {
+    $("#DataGenerateNumberError").show();
+}
+
 if (batchRight == "'False'") {
     $("#btnBatchMarketFee").hide();
 }

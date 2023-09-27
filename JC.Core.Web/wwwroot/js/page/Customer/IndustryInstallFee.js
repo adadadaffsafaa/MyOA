@@ -6,6 +6,11 @@ if (batchCheckRight == "'False'") {
     $("#btnBatchCheck").hide();
 }
 
+var dataGenerateNumberError = $("#DataGenerateNumberIsError").val();
+if (dataGenerateNumberError == "True") {
+    $("#DataGenerateNumberError").show();
+}
+
 $("#Select").click(function (e) {
     if ($("#SelectDiv").attr("style") == "display: none;") {
         $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());

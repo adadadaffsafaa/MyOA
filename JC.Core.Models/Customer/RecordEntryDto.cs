@@ -109,5 +109,11 @@ namespace JC.Core.Models.Customer
         /// </summary>
         [Display(Name = "入账方式")]
         public String EntryType { get; set; }
+
+        /// <summary>
+        /// 生成数据数量是否异常
+        /// </summary>
+        [Display(Name = "生成数据数量是否异常")]
+        public bool DataGenerateNumberIsError { get; set; }
     }
 }

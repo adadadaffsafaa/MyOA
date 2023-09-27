@@ -1310,8 +1310,11 @@ namespace JC.Core.Services.AppServices
             #region 使用回款表后，需要走的逻辑
             //IQueryable<ServiceFeeRecordsDto> query = QueryCollectionFilterData(filters);
             #endregion
-            var abnormalCarSum = query.Where(x => x.NextTimePayDate < x.ThisTimePayDate.Value.AddYears(1)).ToList().Count;
-            var amountAbnormalCarSum = query.Where(x => x.EntryAmount != x.LastEntryAmount ).ToList().Count;
+
+            var queryList = await query.ToListAsync();
+
+            var abnormalCarSum = queryList.Where(x => !( x.NextTimePayDate >= x.ThisTimePayDate.Value.AddYears(1).AddDays(-1)  && x.NextTimePayDate <= x.ThisTimePayDate.Value.AddYears(1).AddDays(1))).Count();
+            var amountAbnormalCarSum = queryList.Where(x => x.EntryAmount != x.LastEntryAmount ).Count();
 
             var querySelect = query.Select(x => new ServiceFeeRecordsDto
             {
@@ -1532,7 +1535,7 @@ namespace JC.Core.Services.AppServices
             }
             if (filters.QueryAbnormalCarSum)
             {
-                query = query.Where(x => x.NextTimePayDate < x.ThisTimePayDate.Value.AddYears(1));
+                query = query.Where(x => !(x.NextTimePayDate >= x.ThisTimePayDate.Value.AddYears(1).AddDays(-1) && x.NextTimePayDate <= x.ThisTimePayDate.Value.AddYears(1).AddDays(1)));
             }
             if (filters.QueryAmountSearchAbnormalCarSum)
             {

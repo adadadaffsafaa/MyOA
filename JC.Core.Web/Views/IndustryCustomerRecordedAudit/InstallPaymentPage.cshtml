@@ -54,6 +54,7 @@
                 <span align="right">
                     &nbsp;客户全称&nbsp;:&nbsp; @Model.CostomerUnit
                     &nbsp;车辆数&nbsp;:&nbsp; @Model.CarSum
+                    <font style="display: none;" id="DataGenerateNumberError" color="red" size="5" face="宋体"> 数据生成条数错误！！ </font>
                 </span>
             </div>
             <div id="SelectDiv" style="display: none;">
@@ -170,6 +171,7 @@
             </div>
             <div style="display: none;">
                 @Html.TextBoxFor(m => m.Id)
+                @Html.TextBoxFor(m => m.DataGenerateNumberIsError)
             </div>
             <div class="mb15"></div>
 

@@ -18,6 +18,23 @@ namespace JC.Core.Interfaces.Finance
         Task<PagedResult<IndustryCustomerMessageDto>> SearchAsync(IndustryCustomerRecordedFilters filters);
 
         /// <summary>
+        /// 返回服务费回款生成数据是否异常
+        /// </summary>
+        /// <param name="carSum">车辆数</param>
+        /// <param name="id">入账id</param>
+        /// <returns></returns>
+        Task<bool> GetServiceFeeRecordsDataGenerateNumberIsError(string carSum , string id);
+
+
+        /// <summary>
+        /// 返回安装费回款生成数据是否异常
+        /// </summary>
+        /// <param name="carSum">车辆数</param>
+        /// <param name="id">入账id</param>
+        /// <returns></returns>
+        Task<bool> GetInstallPaymentDataGenerateNumberIsError(string carSum, string id);
+
+        /// <summary>
         /// 行业客户入账审核-审核操作
         /// </summary>
         /// <param name="id">id</param>

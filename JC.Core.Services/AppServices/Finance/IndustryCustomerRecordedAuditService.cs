@@ -1325,5 +1325,43 @@ namespace JC.Core.Services.AppServices.Finance
 
             return oneStopTransferList;
         }
+
+        /// <summary>
+        /// 返回服务费回款生成数据是否异常
+        /// </summary>
+        /// <param name="carSum">车辆数</param>
+        /// <param name="id">入账id</param>
+        /// <returns></returns>
+        public async Task<bool> GetServiceFeeRecordsDataGenerateNumberIsError(string carSum, string id)
+        {
+            var getBool = false;
+            var query = await _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == id).ToListAsync();
+
+            if(query.Count().ToString() != carSum)
+            {
+                getBool = true;
+            }
+
+            return getBool;
+        }
+
+        /// <summary>
+        /// 返回安装费回款生成数据是否异常
+        /// </summary>
+        /// <param name="carSum">车辆数</param>
+        /// <param name="id">入账id</param>
+        /// <returns></returns>
+        public async Task<bool> GetInstallPaymentDataGenerateNumberIsError(string carSum, string id)
+        {
+            var getBool = false;
+            var query = await _context.InstallPayment.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == id).ToListAsync();
+
+            if (query.Count().ToString() != carSum)
+            {
+                getBool = true;
+            }
+
+            return getBool;
+        }
     }
 }
