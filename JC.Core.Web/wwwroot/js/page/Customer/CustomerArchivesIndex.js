@@ -159,6 +159,7 @@ function delData() {
 function searchData() {
     var json = {
         CustomerUnit: $("#CustomerUnit").val(),
+        BatchCustomerUnit: $("#BatchCustomerUnit").val(),
         CustomerType: $("#CustomerTypeName").val(),
         MemberShipGroup: $("#MemberShipGroupName").val(),
         BelongingBusinessId: $("#BelongingBusinessId").val(),

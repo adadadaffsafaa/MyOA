@@ -10,6 +10,11 @@ namespace JC.Core.Models.Filters
         public string CustomerUnit { get; set; }
 
         /// <summary>
+        /// 批量查询客户单位，以逗号间隔
+        /// </summary>
+        public string BatchCustomerUnit { get; set; }
+
+        /// <summary>
         /// 客户分类
         /// </summary>
         public string IsIntention { get; set; }

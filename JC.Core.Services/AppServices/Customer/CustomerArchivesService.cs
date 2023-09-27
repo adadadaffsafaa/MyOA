@@ -10,11 +10,8 @@ using JC.Core.Models;
 using JC.Core.Models.Filters;
 using log4net;
 using Microsoft.EntityFrameworkCore;
-using OfficeOpenXml;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -229,6 +226,14 @@ namespace JC.Core.Services.AppServices
             if (filters.CustomerUnit.IsNotBlank())
             {
                 query = query.Where(x => x.CustomerUnit != null && x.CustomerUnit.Contains(filters.CustomerUnit));
+            }
+            if (filters.BatchCustomerUnit.IsNotBlank())
+            {
+                // 使用正则表达式替换匹配的字符为空字符串
+                string batchCustomerUnit = filters.BatchCustomerUnit.Replace(" ","").Replace("，", ",");
+
+                var customerUnitArray = batchCustomerUnit.Split(",");
+                query = query.Where(x => x.CustomerUnit != null && customerUnitArray.Contains(x.CustomerUnit));
             }
             if (filters.IsIntention.IsNotBlank() && filters.IsIntention != "全部")
             {
