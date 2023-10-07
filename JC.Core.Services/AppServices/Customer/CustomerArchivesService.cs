@@ -224,13 +224,13 @@ namespace JC.Core.Services.AppServices
             var query = _context.CustomerArchives.Where(item => !item.IsDeleted);
 
             if (filters.CustomerUnit.IsNotBlank())
-            {
+            { 
                 query = query.Where(x => x.CustomerUnit != null && x.CustomerUnit.Contains(filters.CustomerUnit));
             }
             if (filters.BatchCustomerUnit.IsNotBlank())
             {
                 // 使用正则表达式替换匹配的字符为空字符串
-                string batchCustomerUnit = filters.BatchCustomerUnit.Replace(" ","").Replace("，", ",");
+                string batchCustomerUnit = filters.BatchCustomerUnit.Replace(" ","").Replace("\n", "").Replace("    ", "").Replace("，", ",");
 
                 var customerUnitArray = batchCustomerUnit.Split(",");
                 query = query.Where(x => x.CustomerUnit != null && customerUnitArray.Contains(x.CustomerUnit));
