@@ -129,7 +129,7 @@ namespace JC.Core.Web.Controllers.Prove
         /// <summary>
         /// 批量解锁GPS入网证明的数据
         /// </summary>
-        /// <param name="id">主键id</param>
+        /// <param name="ids">主键id数组</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("入网证明-批量解锁GPS入网证明的数据")]
@@ -146,7 +146,7 @@ namespace JC.Core.Web.Controllers.Prove
         /// <summary>
         /// 批量解锁智能视频入网证明的数据
         /// </summary>
-        /// <param name="id">主键id</param>
+        /// <param name="ids">主键id数组</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("入网证明-批量解锁智能视频入网证明的数据")]
@@ -164,15 +164,16 @@ namespace JC.Core.Web.Controllers.Prove
         /// 打印GPS入网证明的数据
         /// </summary>
         /// <param name="id">主键id</param>
+        /// <param name="proveNumber">证明编号</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("入网证明-打印GPS入网证明的数据")]
-        public async Task<IActionResult> PrintGPSNetworkAccessProve(string id)
+        public async Task<IActionResult> PrintGPSNetworkAccessProve(string id, string proveNumber)
         {
 
             var userName = User.Identity.GetLoginUserName();
 
-            var result = await _networkAccessProveHandleService.PrintGPSNetworkAccessProveAsync(id, userName).ConfigureAwait(false);
+            var result = await _networkAccessProveHandleService.PrintGPSNetworkAccessProveAsync(id, proveNumber, userName).ConfigureAwait(false);
             if (result.Contains("存储成功"))
             {
                 var usl = result.Replace("存储成功", "");
@@ -189,15 +190,16 @@ namespace JC.Core.Web.Controllers.Prove
         /// 打印智能视频入网证明的数据
         /// </summary>
         /// <param name="id">主键id</param>
+        /// <param name="proveNumber">证明编号</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("入网证明-打印智能视频入网证明的数据")]
-        public async Task<IActionResult> PrintIntelligentVideoNetworkAccessProve(string id)
+        public async Task<IActionResult> PrintIntelligentVideoNetworkAccessProve(string id,string proveNumber)
         {
 
             var userName = User.Identity.GetLoginUserName();
 
-            var result = await _networkAccessProveHandleService.PrintIntelligentVideoNetworkAccessProveAsync(id, userName).ConfigureAwait(false);
+            var result = await _networkAccessProveHandleService.PrintIntelligentVideoNetworkAccessProveAsync(id, proveNumber, userName).ConfigureAwait(false);
 
             if (result.Contains("存储成功"))
             {
@@ -209,6 +211,42 @@ namespace JC.Core.Web.Controllers.Prove
             {
                 return Json(new { success = false, message = result });
             }
+        }
+
+        /// <summary>
+        /// 编辑GPS证明编号
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="proveNumber">证明编号</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-编辑GPS证明编号")]
+        public async Task<IActionResult> EditGPSProveNumberModel(string id, string proveNumber)
+        {
+
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = await _networkAccessProveHandleService.EditGPSProveNumberModelAsync(id, proveNumber, userName).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 编辑智能视频证明编号
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="proveNumber">证明编号</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-编辑智能视频证明编号")]
+        public async Task<IActionResult> EditIntelligentVideoProveNumberModel(string id, string proveNumber)
+        {
+
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = await _networkAccessProveHandleService.EditIntelligentVideoProveNumberModelAsync(id, proveNumber, userName).ConfigureAwait(false);
+
+            return Json(result);
         }
     }
 }

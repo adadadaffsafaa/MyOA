@@ -73,6 +73,11 @@ namespace JC.Core.Services.AppServices.Prove
                 queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.CreateDateTime <= filters.EndCreateDateTime);
                 queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProve.Where(x => x.CreateDateTime <= filters.EndCreateDateTime);
             }
+            if (filters.BelongingBusinessId.IsNotBlank())
+            {
+                queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
+                queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProve.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
+            }
             if (filters.CreatorId.IsNotBlank())
             {
                 var userName = await _context.Users.Where(x => x.Id == filters.CreatorId).Select(x=>x.RealName).FirstOrDefaultAsync();
@@ -98,6 +103,7 @@ namespace JC.Core.Services.AppServices.Prove
                                                             BatchPlaceAnOrderId = g.BatchPlaceAnOrderId,
                                                             Printed = g.Printed,
                                                             PrintedTime = g.PrintedTime,
+                                                            BelongingBusiness = g.BelongingBusiness,
                                                         }).ToListAsync();
 
             var queryIntelligentVideoNetworkAccessProveList = await (from g in queryIntelligentVideoNetworkAccessProve
@@ -112,6 +118,7 @@ namespace JC.Core.Services.AppServices.Prove
                                                                          BatchPlaceAnOrderId = g.BatchPlaceAnOrderId,
                                                                          Printed = g.Printed,
                                                                          PrintedTime = g.PrintedTime,
+                                                                         BelongingBusiness = g.BelongingBusiness,
                                                                      }).ToListAsync();
 
             var queryNetworkAccessProveList = queryGpsNetworkAccessProveList.Concat(queryIntelligentVideoNetworkAccessProveList);
@@ -128,7 +135,7 @@ namespace JC.Core.Services.AppServices.Prove
             foreach(var item in queryList)
             {
                 item.CarSum = networkAccessProveList.Where(x => x.BatchPlaceAnOrderId == item.BatchPlaceAnOrderId).Count();
-                item.HandleState = networkAccessProveList.FirstOrDefault(x => x.HandleState == "已下单,未处理") != null ? "已下单,未处理" : "已处理";
+                item.HandleState = networkAccessProveList.FirstOrDefault(x => x.HandleState == "已下单,未处理") != null ? "已下单,未处理" : item.HandleState;
             }
 
             return new PagedResult<NetworkAccessProveDto>
@@ -266,6 +273,8 @@ namespace JC.Core.Services.AppServices.Prove
                 {
                     NetworkAccessProveDto dto = new();
                     dto.Id = item.Id;
+                    dto.BelongingBusiness = "";
+                    dto.BelongingBusinessId = "";
                     dto.CarNum = item.CarNum;
                     dto.TerminalID = item.TerminalID;
                     dto.SimCardNumber = item.SimID;
@@ -314,6 +323,8 @@ namespace JC.Core.Services.AppServices.Prove
                 {
                     NetworkAccessProveDto dto = new();
                     dto.Id = item.Id;
+                    dto.BelongingBusiness = "";
+                    dto.BelongingBusinessId = "";
                     dto.CarNum = item.CarNum;
                     dto.TerminalID = item.TerminalID;
                     dto.FrameNumber = item.FrameNumber;
@@ -353,6 +364,8 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.Init();
                 entity.BatchPlaceAnOrderId = batchPlaceAnOrderId;
                 entity.Creator = userName;
+                entity.BelongingBusiness = item.BelongingBusiness;
+                entity.BelongingBusinessId = item.BelongingBusinessId;
                 entity.CarNum = item.CarNum;
                 entity.FrameNumber = item.FrameNumber;
                 entity.TerminalID = item.TerminalID;
@@ -402,6 +415,8 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.Init();
                 entity.BatchPlaceAnOrderId = batchPlaceAnOrderId;
                 entity.Creator = userName;
+                entity.BelongingBusiness = item.BelongingBusiness;
+                entity.BelongingBusinessId = item.BelongingBusinessId;
                 entity.CarNum = item.CarNum;
                 entity.FrameNumber = item.FrameNumber;
                 entity.TerminalID = item.TerminalID;
@@ -454,6 +469,9 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 Id = x.Id,
                 HandleState = x.HandleState,
+                ProveNumber = x.ProveNumber,
+                BelongingBusiness = x.BelongingBusiness,
+                BelongingBusinessId = x.BelongingBusinessId,
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
                 FrameNumber = x.FrameNumber,
@@ -518,6 +536,9 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 Id = x.Id,
                 HandleState = x.HandleState,
+                ProveNumber = x.ProveNumber,
+                BelongingBusiness = x.BelongingBusiness,
+                BelongingBusinessId = x.BelongingBusinessId,
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
                 FrameNumber = x.FrameNumber,
@@ -558,6 +579,8 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 dto.Id = query.Id;
                 dto.HandleState = query.HandleState;
+                dto.BelongingBusiness = query.BelongingBusiness;
+                dto.BelongingBusinessId = query.BelongingBusinessId;
                 dto.CarNum = query.CarNum;
                 dto.TerminalID = query.TerminalID;
                 dto.FrameNumber = query.FrameNumber;
@@ -598,6 +621,8 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 dto.Id = query.Id;
                 dto.HandleState = query.HandleState;
+                dto.BelongingBusiness = query.BelongingBusiness;
+                dto.BelongingBusinessId = query.BelongingBusinessId;
                 dto.CarNum = query.CarNum;
                 dto.TerminalID = query.TerminalID;
                 dto.FrameNumber = query.FrameNumber;
@@ -632,6 +657,8 @@ namespace JC.Core.Services.AppServices.Prove
                 query.Updater = userName;
                 query.UpdateTime = DateTime.Now;
                 query.NetworkAccessDate = data.NetworkAccessDate;
+                query.BelongingBusiness = data.BelongingBusiness;
+                query.BelongingBusinessId = data.BelongingBusinessId;
                 query.CarOwner = data.CarOwner;
                 query.Contacts = data.Contacts;
                 query.ContactPhone = data.ContactPhone;
@@ -670,6 +697,8 @@ namespace JC.Core.Services.AppServices.Prove
                 query.Updater = userName;
                 query.UpdateTime = DateTime.Now;
                 query.NetworkAccessDate = data.NetworkAccessDate;
+                query.BelongingBusiness = data.BelongingBusiness;
+                query.BelongingBusinessId = data.BelongingBusinessId;
                 query.CarOwner = data.CarOwner;
                 query.Contacts = data.Contacts;
                 query.ContactPhone = data.ContactPhone;
@@ -718,6 +747,11 @@ namespace JC.Core.Services.AppServices.Prove
                         query.ProduceFactory = data.ProduceFactory;
                         query.AnnouncementBatch = data.AnnouncementBatch;
                     }
+                    if (data.BelongingBusiness.IsNotBlank())
+                    {
+                        query.BelongingBusiness = data.BelongingBusiness;
+                        query.BelongingBusinessId = data.BelongingBusinessId;
+                    }
                     query.HandledBy = data.HandledBy.IsNotBlank() ? data.HandledBy : query.HandledBy; ;
                     query.HandledByPhone = data.HandledByPhone.IsNotBlank() ? data.HandledByPhone : query.HandledByPhone;
                     query.Remarks = data.Remarks.IsNotBlank() ? data.Remarks : query.Remarks;
@@ -755,6 +789,11 @@ namespace JC.Core.Services.AppServices.Prove
                         query.MonitoringDeviceModel = data.MonitoringDeviceModel;
                         query.Manufacturer = data.Manufacturer;
                         query.AnnouncementBatch = data.AnnouncementBatch;
+                    }
+                    if (data.BelongingBusiness.IsNotBlank())
+                    {
+                        query.BelongingBusiness = data.BelongingBusiness;
+                        query.BelongingBusinessId = data.BelongingBusinessId;
                     }
                     query.CameraNum = data.CameraNum != 0 ? data.CameraNum : query.CameraNum;
                     query.Remarks = data.Remarks.IsNotBlank() ? data.Remarks : query.Remarks;

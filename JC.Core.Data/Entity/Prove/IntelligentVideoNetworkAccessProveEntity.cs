@@ -111,6 +111,24 @@ namespace JC.Core.Data.Entity.Prove
         public string BatchPlaceAnOrderId { get; set; }
 
         /// <summary>
+        /// 所属业务员
+        /// </summary>
+        [Description("所属业务员")]
+        public string BelongingBusiness { get; set; }
+
+        /// <summary>
+        /// 所属业务员id
+        /// </summary>
+        [Description("所属业务员id")]
+        public string BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 证明编号
+        /// </summary>
+        [Description("证明编号")]
+        public string ProveNumber { get; set; }
+
+        /// <summary>
         /// 备注
         /// </summary>
         [Description("备注")]

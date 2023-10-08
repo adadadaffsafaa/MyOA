@@ -102,18 +102,19 @@ namespace JC.Core.Services.AppServices.Prove
         /// <summary>
         /// 打印GPS入网证明数据
         /// </summary>
-        /// <param name="id"></param>
-        /// <param name="userName"></param>
+        /// <param name="id">主键id</param>
+        /// <param name="proveNumbe">证明编号</param>
+        /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<string> PrintGPSNetworkAccessProveAsync(string id, string userName)
+        public async Task<string> PrintGPSNetworkAccessProveAsync(string id, string proveNumbe, string userName)
         {
             var query = await _context.GpsNetworkAccessProve.FirstOrDefaultAsync(x => x.Id == id);
             if (query != null)
             {
                 var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSNetworkAccessProveTemplate.xlsx";
                 string guid = Guid.NewGuid().ToString("N");
-                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "GPS-" + guid + ".xlsx";
-                var getPsiFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "GPS-" + guid + ".xlsx";
+                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "GPS-" + query.CarNum + "-" + guid + ".xlsx";
+                var getPsiFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "GPS-" + query.CarNum + "-" + guid + ".xlsx";
 
                 // 检查文件是否存在
                 if (File.Exists(filePath))
@@ -141,7 +142,7 @@ namespace JC.Core.Services.AppServices.Prove
                         worksheet.Cells["C10"].Value = query.ProduceFactory;
                         worksheet.Cells["A11"].Value = query.AnnouncementBatch;
                         worksheet.Cells["D11"].Value = query.SimCardNumber;
-                        worksheet.Cells["A12"].Value = query.NetworkAccessDate == null ? "" : query.NetworkAccessDate.Value.Year + "  " + query.NetworkAccessDate.Value.Month + " " + query.NetworkAccessDate.Value.Day;
+                        worksheet.Cells["A12"].Value = query.NetworkAccessDate == null ? "" : query.NetworkAccessDate.Value.Year + "  " + query.NetworkAccessDate.Value.Month +  "  " + query.NetworkAccessDate.Value.Day;
                         worksheet.Cells["C12"].Value = query.HandledBy;
                         worksheet.Cells["E12"].Value = query.HandledByPhone;
 
@@ -151,6 +152,7 @@ namespace JC.Core.Services.AppServices.Prove
                         query.Printed = userName;
                         query.PrintedTime = DateTime.Now;
                         query.HandleState = "已处理";
+                        query.ProveNumber = proveNumbe;
                         var updataBool = await _context.SaveChangesAsync() > 0;
 
                         if (updataBool)
@@ -182,18 +184,19 @@ namespace JC.Core.Services.AppServices.Prove
         /// <summary>
         /// 打印智能视频入网证明数据
         /// </summary>
-        /// <param name="id"></param>
-        /// <param name="userName"></param>
+        /// <param name="id">主键id</param>
+        /// <param name="proveNumber">证明编号</param>
+        /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<string> PrintIntelligentVideoNetworkAccessProveAsync(string id, string userName)
+        public async Task<string> PrintIntelligentVideoNetworkAccessProveAsync(string id, string proveNumber, string userName)
         {
             var query = await _context.IntelligentVideoNetworkAccessProve.FirstOrDefaultAsync(x => x.Id == id);
             if (query != null)
             {
                 var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "IntelligentVideoNetworkAccessProveTemplate.xlsx";
                 string guid = Guid.NewGuid().ToString("N");
-                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "IntelligentVideo-" + guid + ".xlsx";
-                var getPsiFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "IntelligentVideo-" + guid + ".xlsx";
+                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "IntelligentVideo-" + query.CarNum + "-" + guid + ".xlsx";
+                var getPsiFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "IntelligentVideo-" + query.CarNum + "-" + guid + ".xlsx";
 
                 // 检查文件是否存在
                 if (File.Exists(filePath))
@@ -222,6 +225,7 @@ namespace JC.Core.Services.AppServices.Prove
 
                         query.PrintedTime = DateTime.Now;
                         query.HandleState = "已处理";
+                        query.ProveNumber = proveNumber;
                         var updataBool = await _context.SaveChangesAsync() > 0;
 
                         if (updataBool)
@@ -247,6 +251,70 @@ namespace JC.Core.Services.AppServices.Prove
             else
             {
                 return "不存在要打印的数据,请联系管理员";
+            }
+        }
+
+        /// <summary>
+        /// 编辑GPS证明编号
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="proveNumber">证明编号</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<string> EditGPSProveNumberModelAsync(string id, string proveNumber, string userName)
+        {
+            var query = await _context.GpsNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+            var updataBool = false;
+
+            if (query != null)
+            {
+                query.Updater = userName;
+                query.UpdateTime = DateTime.Now;
+                query.ProveNumber = proveNumber;
+
+                updataBool = await _context.SaveChangesAsync() > 0;
+               
+            }
+
+            if (updataBool)
+            {
+                return "编辑成功";
+            }
+            else
+            {
+                return "编辑失败";
+            }
+        }
+
+        /// <summary>
+        /// 编辑智能视频证明编号
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="proveNumber">证明编号</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<string> EditIntelligentVideoProveNumberModelAsync(string id, string proveNumber, string userName)
+        {
+            var query = await _context.IntelligentVideoNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+            var updataBool = false;
+
+            if (query != null)
+            {
+                query.Updater = userName;
+                query.UpdateTime = DateTime.Now;
+                query.ProveNumber = proveNumber;
+
+                updataBool = await _context.SaveChangesAsync() > 0;
+
+            }
+
+            if (updataBool)
+            {
+                return "编辑成功";
+            }
+            else
+            {
+                return "编辑失败";
             }
         }
     }

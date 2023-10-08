@@ -81,6 +81,24 @@ namespace JC.Core.Models.Prove
 		public DateTime? PrintedTime { get; set; }
 
         /// <summary>
+		/// 所属人
+		/// </summary>
+		[Display(Name = "所属人")]
+        public String BelongingBusiness { get; set; }
+
+        /// <summary>
+        /// 所属人扩展
+        /// </summary>
+        [Display(Name = "所属人扩展")]
+        public String BelongingBusinessExt { get; set; }
+
+        /// <summary>
+        /// 所属人id
+        /// </summary>
+        [Display(Name = "所属人id")]
+        public String BelongingBusinessId { get; set; }
+
+        /// <summary>
         /// 联系人
         /// </summary>
         [Display(Name = "联系人")]
@@ -91,6 +109,12 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Display(Name = "联系手机")]
         public string ContactPhone { get; set; }
+
+        /// <summary>
+        /// 证明编号
+        /// </summary>
+        [Display(Name = "证明编号")]
+        public string ProveNumber { get; set; }
 
         /// <summary>
         /// 车牌号

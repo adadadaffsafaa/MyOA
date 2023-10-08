@@ -30,13 +30,15 @@ function editModel(id) {
                 title: "修改GPS入网证明信息",
                 type: 2,
                 area: ['90%', '90%'],
-                content: ['/NetworkAccessProve/EditGPSPage?CarNum=' + result.carNum + "&FrameNumber=" + result.frameNumber + "&SimCardNumber=" + result.simCardNumber + "&EquipmentName=" + result.equipmentName + "&NetworkAccessDate=" + result.networkAccessDate + "&CarOwner=" + result.carOwner + "&Contacts=" + result.contacts + "&ContactPhone=" + result.contactPhone + "&CarType=" + result.carType + "&CarBrand=" + result.carBrand + "&CarModel=" + result.carModel + "&VehicleTerminalModel=" + result.vehicleTerminalModel + "&ProduceFactory=" + result.produceFactory + "&AnnouncementBatch=" + result.announcementBatch + "&QuasiTractionTotalMass=" + result.quasiTractionTotalMass + "&ApprovedLoadCapacity=" + result.approvedLoadCapacity + "&ApprovedPassengerCapacity=" + result.approvedPassengerCapacity + "&HandledBy=" + result.handledBy + "&HandledByPhone=" + result.handledByPhone + "&Remarks=" + result.remarks],
+                content: ['/NetworkAccessProve/EditGPSPage?CarNum=' + result.carNum + "&BelongingBusinessId=" + result.belongingBusinessId + "&BelongingBusiness=" + result.belongingBusiness + "&FrameNumber=" + result.frameNumber + "&SimCardNumber=" + result.simCardNumber + "&EquipmentName=" + result.equipmentName + "&NetworkAccessDate=" + result.networkAccessDate + "&CarOwner=" + result.carOwner + "&Contacts=" + result.contacts + "&ContactPhone=" + result.contactPhone + "&CarType=" + result.carType + "&CarBrand=" + result.carBrand + "&CarModel=" + result.carModel + "&VehicleTerminalModel=" + result.vehicleTerminalModel + "&ProduceFactory=" + result.produceFactory + "&AnnouncementBatch=" + result.announcementBatch + "&QuasiTractionTotalMass=" + result.quasiTractionTotalMass + "&ApprovedLoadCapacity=" + result.approvedLoadCapacity + "&ApprovedPassengerCapacity=" + result.approvedPassengerCapacity + "&HandledBy=" + result.handledBy + "&HandledByPhone=" + result.handledByPhone + "&Remarks=" + result.remarks],
                 btn: ['保存', '返回'],
                 yes: function (index) {
                     //当点击‘确定’按钮的时候，获取弹出层返回的值
                     const res = window["layui-layer-iframe" + index].callbackdata();
                     let obj = Object.create(null);
                     obj.NetworkAccessDate = res["NetworkAccessDate"];
+                    obj.BelongingBusiness = res["BelongingBusiness"];
+                    obj.BelongingBusinessId = res["BelongingBusinessId"];
                     obj.CarOwner = res["CarOwner"];
                     obj.Contacts = res["Contacts"];
                     obj.ContactPhone = res["ContactPhone"];
@@ -119,11 +121,15 @@ $("#BatchEdit").click(function () {
                 //当点击‘确定’按钮的时候，获取弹出层返回的值
                 const res = window["layui-layer-iframe" + index].callbackdata();
 
-                if (res["NetworkAccessDate"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["CarType"] == "" && res["CarBrand"] == "" && res["CarModel"] == "" && res["QuasiTractionTotalMass"] == "" && res["ApprovedLoadCapacity"] == "" && res["ApprovedPassengerCapacity"] == "" && res["VehicleTerminalModel"] == "" && res["HandledBy"] == "" && res["HandledByPhone"] == "" && res["Remarks"] == "") {
+                if (res["BelongingBusiness"] == "" && res["NetworkAccessDate"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["CarType"] == "" && res["CarBrand"] == "" && res["CarModel"] == "" && res["QuasiTractionTotalMass"] == "" && res["ApprovedLoadCapacity"] == "" && res["ApprovedPassengerCapacity"] == "" && res["VehicleTerminalModel"] == "" && res["HandledBy"] == "" && res["HandledByPhone"] == "" && res["Remarks"] == "") {
                     layer.msg("不能全都为空");
                     return false;
                 } else {
                     let obj = Object.create(null);
+                    if (res["BelongingBusiness"] != "") {
+                        obj.BelongingBusiness = res["BelongingBusiness"];
+                        obj.BelongingBusinessId = res["BelongingBusinessId"];
+                    }
                     if (res["NetworkAccessDate"] != "") {
                         obj.NetworkAccessDate = res["NetworkAccessDate"];
                     }
@@ -206,10 +212,11 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/NetworkAccessProve/GetGPSNetworkAccessProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
-        colNames: ['操作', '处理状态', '车牌号', '车载号', '车架号', 'SIM卡号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '车辆类型', '车辆品牌', '车辆型号', '准牵引总质量(Kg)', '核定载质量(Kg)', '核定载客数(人)', '车载终端型号', '生产厂家', '交通运输部公告批次', '经办人', '经办人手机', '打印人', '打印时间', '备注'],
+        colNames: ['操作', '处理状态', '所属人', '车牌号', '车载号', '车架号', 'SIM卡号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '车辆类型', '车辆品牌', '车辆型号', '准牵引总质量(Kg)', '核定载质量(Kg)', '核定载客数(人)', '车载终端型号', '生产厂家', '交通运输部公告批次', '经办人', '经办人手机', '打印人', '打印时间', '备注'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
+            { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },
             { name: 'frameNumber', index: 'FrameNumber', width: 160, hidden: common.fieldVisible('FrameNumber') },
@@ -263,7 +270,7 @@ $(document).ready(function () {
 
                 auditAction += "<div style='text-align: center;'>";
 
-                if (handleState == "已下单,未处理") {
+                if (handleState != "已处理") {
                     auditAction += "<a onclick=\"editModel('" + dataIDs[i] + "')\" style='color:#337ab7'>编辑</a>";
 
                     auditAction += "<a onclick=\"deleteModel('" + dataIDs[i] + "','" + carNum+ "')\" style='color:#ed5565; margin-left:15px'>删除</a>";

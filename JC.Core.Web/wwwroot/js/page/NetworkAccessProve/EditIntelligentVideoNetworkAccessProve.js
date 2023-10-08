@@ -30,13 +30,15 @@ function editModel(id) {
                 title: "修改GPS入网证明信息",
                 type: 2,
                 area: ['90%', '90%'],
-                content: ['/NetworkAccessProve/EditIntelligentVideoPage?CarNum=' + result.carNum + "&TerminalID=" + result.TerminalID + "&FrameNumber=" + result.frameNumber + "&EquipmentName=" + result.equipmentName + "&NetworkAccessDate=" + result.networkAccessDate + "&CarOwner=" + result.carOwner + "&Contacts=" + result.contacts + "&ContactPhone=" + result.contactPhone + "&MonitoringDeviceModel=" + result.monitoringDeviceModel + "&Manufacturer=" + result.manufacturer + "&AnnouncementBatch=" + result.announcementBatch + "&CameraNum=" + result.cameraNum + "&Remarks=" + result.remarks],
+                content: ['/NetworkAccessProve/EditIntelligentVideoPage?CarNum=' + result.carNum + "&BelongingBusiness=" + result.belongingBusiness + "&BelongingBusinessId=" + result.belongingBusinessId + "&TerminalID=" + result.terminalID + "&FrameNumber=" + result.frameNumber + "&EquipmentName=" + result.equipmentName + "&NetworkAccessDate=" + result.networkAccessDate + "&CarOwner=" + result.carOwner + "&Contacts=" + result.contacts + "&ContactPhone=" + result.contactPhone + "&MonitoringDeviceModel=" + result.monitoringDeviceModel + "&Manufacturer=" + result.manufacturer + "&AnnouncementBatch=" + result.announcementBatch + "&CameraNum=" + result.cameraNum + "&Remarks=" + result.remarks],
                 btn: ['保存', '返回'],
                 yes: function (index) {
                     //当点击‘确定’按钮的时候，获取弹出层返回的值
                     const res = window["layui-layer-iframe" + index].callbackdata();
                     let obj = Object.create(null);
                     obj.NetworkAccessDate = res["NetworkAccessDate"];
+                    obj.BelongingBusinessId = res["BelongingBusinessId"];
+                    obj.BelongingBusiness = res["BelongingBusiness"];
                     obj.CarOwner = res["CarOwner"];
                     obj.Contacts = res["Contacts"];
                     obj.ContactPhone = res["ContactPhone"];
@@ -112,7 +114,7 @@ $("#BatchEdit").click(function () {
                 //当点击‘确定’按钮的时候，获取弹出层返回的值
                 const res = window["layui-layer-iframe" + index].callbackdata();
 
-                if (res["NetworkAccessDate"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["MonitoringDeviceModel"] == "" && res["CameraNum"] == "0" && res["Remarks"] == "") {
+                if (res["NetworkAccessDate"] == "" && res["BelongingBusiness"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["MonitoringDeviceModel"] == "" && res["CameraNum"] == "0" && res["Remarks"] == "") {
                     layer.msg("不能全都为空");
                     return false;
                 } else {
@@ -133,6 +135,10 @@ $("#BatchEdit").click(function () {
                         obj.MonitoringDeviceModel = res["MonitoringDeviceModel"];
                         obj.Manufacturer = res["Manufacturer"];
                         obj.AnnouncementBatch = res["AnnouncementBatch"];
+                    }
+                    if (res["BelongingBusiness"] != "") {
+                        obj.BelongingBusiness = res["BelongingBusiness"];
+                        obj.BelongingBusinessId = res["BelongingBusinessId"];
                     }
                     if (res["CameraNum"] != "0") {
                         obj.CameraNum = res["CameraNum"];
@@ -178,10 +184,11 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/NetworkAccessProve/GetIntelligentVideoNetworkAccessProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
-        colNames: ['操作', '处理状态', '车牌号', '车载号', '车架号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '监控装置型号', '生产厂家', '公告批次', '摄像头数量', '打印人', '打印时间', '备注'],
+        colNames: ['操作', '处理状态', '所属人', '车牌号', '车载号', '车架号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '监控装置型号', '生产厂家', '公告批次', '摄像头数量', '打印人', '打印时间', '备注'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
+            { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },
             { name: 'frameNumber', index: 'FrameNumber', width: 160, hidden: common.fieldVisible('FrameNumber') },

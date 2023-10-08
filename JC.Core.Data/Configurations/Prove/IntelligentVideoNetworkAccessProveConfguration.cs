@@ -31,9 +31,13 @@ namespace JC.Core.Data.Configurations.Prove
 			builder.Property(e => e.CameraNum);
 			builder.Property(e => e.HandleState);
 			builder.Property(e => e.BatchPlaceAnOrderId);
+			builder.Property(e => e.BelongingBusiness);
+			builder.Property(e => e.BelongingBusinessId);
+			builder.Property(e => e.ProveNumber);
 			builder.Property(e => e.Remarks);
 
 			builder.ToTable("IntelligentVideoNetworkAccessProve");
 		}
+
 	}
 }

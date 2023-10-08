@@ -148,7 +148,7 @@ function Edit(id) {
         title: "修改GPS入网证明信息",
         type: 2,
         area: ['90%', '90%'],
-        content: ['/NetworkAccessProve/EditIntelligentVideoPage?CarNum=' + data.CarNum + "&TerminalID=" + data.TerminalID + "&FrameNumber=" + data.FrameNumber + "&EquipmentName=" + data.EquipmentName + "&NetworkAccessDate=" + data.NetworkAccessDate + "&CarOwner=" + data.CarOwner + "&Contacts=" + data.Contacts + "&ContactPhone=" + data.ContactPhone + "&MonitoringDeviceModel=" + data.MonitoringDeviceModel + "&Manufacturer=" + data.Manufacturer + "&AnnouncementBatch=" + data.AnnouncementBatch + "&CameraNum=" + data.CameraNum + "&Remarks=" + data.Remarks],
+        content: ['/NetworkAccessProve/EditIntelligentVideoPage?CarNum=' + data.CarNum + "&BelongingBusiness=" + data.BelongingBusiness + "&BelongingBusinessId=" + data.BelongingBusinessId + "&TerminalID=" + data.TerminalID + "&FrameNumber=" + data.FrameNumber + "&EquipmentName=" + data.EquipmentName + "&NetworkAccessDate=" + data.NetworkAccessDate + "&CarOwner=" + data.CarOwner + "&Contacts=" + data.Contacts + "&ContactPhone=" + data.ContactPhone + "&MonitoringDeviceModel=" + data.MonitoringDeviceModel + "&Manufacturer=" + data.Manufacturer + "&AnnouncementBatch=" + data.AnnouncementBatch + "&CameraNum=" + data.CameraNum + "&Remarks=" + data.Remarks],
         btn: ['保存', '返回'],
         yes: function (index) {
             //当点击‘确定’按钮的时候，获取弹出层返回的值
@@ -156,6 +156,8 @@ function Edit(id) {
             intelligentVideoNetworkAccessProveData.forEach(function (item) {
                 if (item.Id != null && item.Id == id) {
                     item.NetworkAccessDate = res["NetworkAccessDate"];
+                    item.BelongingBusinessId = res["BelongingBusinessId"];
+                    item.BelongingBusiness = res["BelongingBusiness"];
                     item.CarOwner = res["CarOwner"];
                     item.Contacts = res["Contacts"];
                     item.ContactPhone = res["ContactPhone"];
@@ -217,7 +219,7 @@ $("#BatchEdit").click(function (e) {
                 //当点击‘确定’按钮的时候，获取弹出层返回的值
                 const res = window["layui-layer-iframe" + index].callbackdata();
 
-                if (res["NetworkAccessDate"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["MonitoringDeviceModel"] == "" && res["CameraNum"] == "0" && res["Remarks"] == "") {
+                if (res["NetworkAccessDate"] == "" && res["BelongingBusiness"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["MonitoringDeviceModel"] == "" && res["CameraNum"] == "0" && res["Remarks"] == "") {
                     layer.msg("不能全都为空");
                     return false;
                 } else {
@@ -239,6 +241,10 @@ $("#BatchEdit").click(function (e) {
                                 item.MonitoringDeviceModel = res["MonitoringDeviceModel"];
                                 item.Manufacturer = res["Manufacturer"];
                                 item.AnnouncementBatch = res["AnnouncementBatch"];
+                            }
+                            if (res["BelongingBusiness"] != "") {
+                                item.BelongingBusiness = res["BelongingBusiness"];
+                                item.BelongingBusinessId = res["BelongingBusinessId"];
                             }
                             if (res["CameraNum"] != "0") {
                                 item.CameraNum = res["CameraNum"];
@@ -352,6 +358,8 @@ function GetIntelligentVideoNetworkAccessProveDataArray(idArrayStr) {
             res.forEach(element => {
                 let obj = Object.create(null);
                 obj.Id = element.id;
+                obj.BelongingBusiness = element.belongingBusiness;
+                obj.BelongingBusinessId = element.belongingBusinessId;
                 obj.CarNum = element.carNum;
                 obj.TerminalID = element.terminalID;
                 obj.FrameNumber = element.frameNumber;
@@ -392,7 +400,7 @@ function GetStr(intelligentVideoNetworkAccessProveData) {
         for (let key in a) {
             //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
             a[key] = (a[key] == "null" || a[key] == null) ? "" : a[key];
-            if (key == "EquipmentName" || key == "CarOwner" || key == "Contacts" || key == "ContactPhone" || key == "CarNum" || key == "TerminalID" || key == "FrameNumber" || key == "MonitoringDeviceModel" || key == "Manufacturer" || key == "AnnouncementBatch"|| key == "NetworkAccessDate" || key == "CameraNum" || key == "Remarks") {
+            if (key == "EquipmentName" || key == "BelongingBusiness" || key == "CarOwner" || key == "Contacts" || key == "ContactPhone" || key == "CarNum" || key == "TerminalID" || key == "FrameNumber" || key == "MonitoringDeviceModel" || key == "Manufacturer" || key == "AnnouncementBatch"|| key == "NetworkAccessDate" || key == "CameraNum" || key == "Remarks") {
                 str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
             }
         }

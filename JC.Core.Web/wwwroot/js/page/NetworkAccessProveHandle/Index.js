@@ -128,13 +128,14 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/NetworkAccessProve/GetListWithPager',
-        colNames: ['操作', '处理状态', '车主', '入网类型', '车辆数', '下单人', '下单时间', '打印人', '打印时间', '批量下单id'],
+        colNames: ['操作', '处理状态', '车主', '入网类型', '车辆数', '所属人', '下单人', '下单时间', '打印人', '打印时间', '批量下单id'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
             { name: 'carOwner', index: 'carOwner', width: 200, hidden: common.fieldVisible('CarOwner') },
             { name: 'networkAccessProveType', index: 'networkAccessProveType', width: 200, hidden: common.fieldVisible('NetworkAccessProveType') },
             { name: 'carSum', index: 'carSum', width: 150, hidden: common.fieldVisible('CarSum') },
+            { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'creator', index: 'creator', width: 120, hidden: common.fieldVisible('Creator') },
             {
                 name: 'createDateTime',

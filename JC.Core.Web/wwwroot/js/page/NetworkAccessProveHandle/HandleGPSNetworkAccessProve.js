@@ -21,17 +21,18 @@ function searchData() {
 //打印操作
 function printModel(id,carNum) {
     //弹窗提示信息框
-    parent.layer.confirm("是否打印GPS入网证明，车牌号为" + carNum + "的数据", {
-        title: ['解锁操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
-        area: ['400px', '200px'],
-        btn: ['确认', '取消']
-    }, function (index) {
-        parent.layer.close(index);
+    layer.prompt({
+        formType: 0,
+        value: '请输入证明编号',
+        title: "是否打印车牌号为" + carNum + "的GPS入网证明",
+        btn: ['确定', '取消'], //按钮，
+        btnAlign: 'c'
+    }, function (value, index) {
+        layer.close(index);
         $('#loading').show();
         layer.msg("正在打印中...");
-
         $.ajax({
-            url: '/NetworkAccessProveHandle/PrintGPSNetworkAccessProve?id=' + id,
+            url: '/NetworkAccessProveHandle/PrintGPSNetworkAccessProve?id=' + id + "&proveNumber=" + value,
             dataType: "json",
             async: true,
             type: "Get",
@@ -71,6 +72,34 @@ function printModel(id,carNum) {
             }
         });
     });
+}
+
+//编辑证明编号
+function editProveNumberModel(id, proveNumber) {
+    //弹窗提示信息框
+    layer.prompt({
+        formType: 0,
+        value: proveNumber,
+        title: "编辑证明编号",
+        btn: ['确定', '取消'], //按钮，
+        btnAlign: 'c'
+    }, function (value, index) {
+        layer.close(index);
+
+        $.ajax({
+            url: '/NetworkAccessProveHandle/EditGPSProveNumberModel?id=' + id + "&proveNumber=" + value,
+            dataType: "json",
+            async: true,
+            type: "Get",
+            success: function (result) {
+                layer.msg(result);
+                $("#table_list").trigger("reloadGrid");
+            },
+            error: function (error) {
+                console.error('发生错误:', error);
+            }
+        });
+    })
 }
 
 //解锁操作方法
@@ -125,7 +154,7 @@ $("#BatchUnlock").click(function () {
             $.ajax({
                 type: 'POST',
                 url: '/NetworkAccessProveHandle/BatchUnlockGPSNetworkAccessProve',	//这是后端接口的url
-                data: { id: id },
+                data: { ids: idsArray },
                 dataType: 'json',
                 success: function (res) {
                     $('#loading').hide();
@@ -159,9 +188,9 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/NetworkAccessProve/GetGPSNetworkAccessProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
-        colNames: ['操作', '处理状态', '备注', '打印人', '打印时间', '车牌号', '车载号', '车架号', 'SIM卡号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '车辆类型', '车辆品牌', '车辆型号', '准牵引总质量(Kg)', '核定载质量(Kg)', '核定载客数(人)', '车载终端型号', '生产厂家', '交通运输部公告批次', '经办人', '经办人手机'],
+        colNames: ['操作', '处理状态', '备注', '打印人', '打印时间', '证明编号', '所属人', '车牌号', '车载号', '车架号', 'SIM卡号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '车辆类型', '车辆品牌', '车辆型号', '准牵引总质量(Kg)', '核定载质量(Kg)', '核定载客数(人)', '车载终端型号', '生产厂家', '交通运输部公告批次', '经办人', '经办人手机'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
             { name: 'remarks', index: 'remarks', width: 400, hidden: common.fieldVisible('Remarks') },
             { name: 'printed', index: 'printed', width: 100, hidden: common.fieldVisible('Printed') },
@@ -173,6 +202,8 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('printedTime')
             },
+            { name: 'proveNumber', index: 'proveNumber', width: 120, hidden: common.fieldVisible('ProveNumber') },
+            { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },
             { name: 'frameNumber', index: 'FrameNumber', width: 160, hidden: common.fieldVisible('FrameNumber') },
@@ -206,6 +237,7 @@ $(document).ready(function () {
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
             for (var i = 0; i < dataIDs.length; i++) {
                 var carNum = allRowsInGrid[i].carNum;
+                var proveNumber = allRowsInGrid[i].proveNumber;
 
                 var auditAction = "";
                 //更新行的值，rowid为行id。
@@ -216,6 +248,8 @@ $(document).ready(function () {
                 auditAction += "<div style='text-align: center;'>";
 
                 auditAction += "<a onclick=\"printModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#337ab7'>打印</a>";
+
+                auditAction += "<a onclick=\"editProveNumberModel('" + dataIDs[i] + "','" + proveNumber + "')\" style='color:#337ab7; margin-left:15px'>编辑证明编号</a>";
 
                 auditAction += "<a onclick=\"unlockModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#ed5565; margin-left:15px'>解锁</a>";
 

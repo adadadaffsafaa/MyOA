@@ -197,7 +197,8 @@ namespace JC.Core.Web.Controllers.Prove
         public IActionResult EditGPSPage(NetworkAccessProveDto dto)
         {
             dto.VehicleTerminalModelExt = dto.VehicleTerminalModel != "null" ? dto.VehicleTerminalModel : null;
-            dto.CarTypeExt = dto.CarType;
+            dto.CarTypeExt = dto.CarType != "null" ? dto.CarType : null;
+            dto.BelongingBusinessExt = dto.BelongingBusiness != "null" ? dto.MonitoringDeviceModel : null;
             return View(dto);
         }
 
@@ -223,6 +224,7 @@ namespace JC.Core.Web.Controllers.Prove
         public IActionResult EditIntelligentVideoPage(NetworkAccessProveDto dto)
         {
             dto.MonitoringDeviceModelExt = dto.MonitoringDeviceModel != "null" ? dto.MonitoringDeviceModel : null;
+            dto.BelongingBusinessExt = dto.BelongingBusiness != "null" ? dto.BelongingBusiness : null;
             return View(dto);
         }
 

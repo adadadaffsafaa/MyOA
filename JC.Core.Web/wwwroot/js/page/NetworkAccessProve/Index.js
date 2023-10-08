@@ -7,7 +7,16 @@ $('#CreatorId').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
-        url: '/TypeGroup/GetTypes_UserExt',
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
+    }
+});
+
+$('#BelongingBusinessId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
         dataType: 'json'
     }
 });
@@ -48,6 +57,7 @@ $("#Select").click(function (e) {
 function searchData() {
     var json = {
         CreatorId: $("#CreatorId").val(),
+        BelongingBusinessId: $("#BelongingBusinessId").val(),
         HandleState: $("#HandleState").val(),
         NetworkAccessProveType: $("#NetworkAccessProveType").val(),
         CarOwner: $("#CarOwner").val(),
@@ -134,13 +144,14 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/NetworkAccessProve/GetListWithPager',
-        colNames: ['操作', '处理状态', '车主', '入网类型', '车辆数', '下单人', '下单时间', '打印人', '打印时间', '批量下单id'],
+        colNames: ['操作', '处理状态', '车主', '入网类型', '车辆数', '所属业务员', '下单人', '下单时间', '打印人', '打印时间', '批量下单id'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
             { name: 'carOwner', index: 'carOwner', width: 200, hidden: common.fieldVisible('CarOwner') },
             { name: 'networkAccessProveType', index: 'networkAccessProveType', width: 200, hidden: common.fieldVisible('NetworkAccessProveType') },
             { name: 'carSum', index: 'carSum', width: 150, hidden: common.fieldVisible('CarSum') },
+            { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'creator', index: 'creator', width: 120, hidden: common.fieldVisible('Creator') },
             {
                 name: 'createDateTime',
@@ -181,10 +192,9 @@ $(document).ready(function () {
                 if (editRight == "'True'") {
                     auditAction += "<a onclick=\"editModel('" + batchPlaceAnOrderId + "','" + networkAccessProveType + "')\" style='color:#337ab7'>编辑</a>";
                 }
-                if (deleteRight == "'True'" && handleState == "已下单,未处理") {
+                if (deleteRight == "'True'" && handleState != "已处理") {
                     auditAction += "<a onclick=\"deleteModel('" + batchPlaceAnOrderId + "','" + carOwner + "','" + networkAccessProveType + "')\" style='color:#ed5565; margin-left:15px'>删除</a>";
                 }
-               
 
                 auditAction += "</div>";
 

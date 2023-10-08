@@ -35,16 +35,36 @@ namespace JC.Core.Interfaces.Prove
         /// 打印GPS入网证明的数据
         /// </summary>
         /// <param name="id">主键id</param>
+        /// <param name="proveNumbe">证明编号</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        Task<string> PrintGPSNetworkAccessProveAsync(string id, string userName);
+        Task<string> PrintGPSNetworkAccessProveAsync(string id, string proveNumbe, string userName);
 
         /// <summary>
         /// 打印智能视频入网证明的数据
         /// </summary>
         /// <param name="id">主键id</param>
+        /// <param name="proveNumber">证明编号</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        Task<string> PrintIntelligentVideoNetworkAccessProveAsync(string id, string userName);
+        Task<string> PrintIntelligentVideoNetworkAccessProveAsync(string id, string proveNumber, string userName);
+
+        /// <summary>
+        /// 编辑GPS证明编号
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="proveNumber">证明编号</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<string> EditGPSProveNumberModelAsync(string id, string proveNumber, string userName);
+
+        /// <summary>
+        /// 编辑智能视频证明编号
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="proveNumber">证明编号</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<string> EditIntelligentVideoProveNumberModelAsync(string id, string proveNumber, string userName);
     }
 }

@@ -99,6 +99,15 @@
                         @Html.ValidationMessageFor(m => m.AnnouncementBatch)
                     </div>
                 </div>
+                <div class="form-group" style="margin-left: 50px">
+                    @Html.HiddenFor(m => m.BelongingBusinessId)
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)</label>
+                    <div class="col-sm-4">
+                        <select id="BelongingBusiness" name="BelongingBusiness" class="form-control">
+                        </select>
+                    </div>
+                    @Html.HiddenFor(m => m.BelongingBusinessExt)
+                </div>
             </div>
             <div class="row" style="margin-top: 20px">
                 <div class="form-group" style="margin-left: 50px">
@@ -133,6 +142,11 @@
         var option = new Option(monitoringDeviceModelExt, true);
         $("#MonitoringDeviceModel").append(option);
         $("#MonitoringDeviceModel").trigger('change');
+
+        var belongingBusinessExt = $("#BelongingBusinessExt").val();
+        var option = new Option(belongingBusinessExt, true);
+        $("#BelongingBusiness").append(option);
+        $("#BelongingBusiness").trigger('change');
 
         $('#NetworkAccessDate').datetimepicker({
             format: 'yyyy-mm-dd',
@@ -169,9 +183,32 @@
             }
         });
 
+        $('#BelongingBusiness').select2({
+            placeholder: "请选择所属业务员",
+            allowClear: true,
+            ajax: {
+                url: '/TypeGroup/GetTypes_User',
+                dataType: 'json'
+            }
+        });
+
+        $("#BelongingBusiness").on("change", function (e) {
+            var belongingBusinessId = $(this).val();
+            if (!common.isEmpty(belongingBusinessId)) {
+                $("#BelongingBusinessId").val(belongingBusinessId);
+                $("#BelongingBusinessExt").val($("#BelongingBusiness").select2("data")[0].text);
+            }
+            else {
+                $("#BelongingBusinessId").val("");
+                $("#BelongingBusinessExt").val("");
+            }
+        });
+
         var callbackdata = function () {
             var data = {
                 NetworkAccessDate: $('#NetworkAccessDate').val(),
+                BelongingBusiness: $('#BelongingBusinessExt').val(),
+                BelongingBusinessId: $('#BelongingBusinessId').val(),
                 CarOwner: $('#CarOwner').val(),
                 Contacts: $('#Contacts').val(),
                 ContactPhone: $('#ContactPhone').val(),

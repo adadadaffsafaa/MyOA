@@ -148,7 +148,7 @@ function Edit(id) {
         title: "修改GPS入网证明信息",
         type: 2,
         area: ['90%', '90%'],
-        content: ['/NetworkAccessProve/EditGPSPage?CarNum=' + data.CarNum + "&FrameNumber=" + data.FrameNumber + "&SimCardNumber=" + data.SimCardNumber + "&EquipmentName=" + data.EquipmentName + "&NetworkAccessDate=" + data.NetworkAccessDate + "&CarOwner=" + data.CarOwner + "&Contacts=" + data.Contacts + "&ContactPhone=" + data.ContactPhone + "&CarType=" + data.CarType + "&CarBrand=" + data.CarBrand + "&CarModel=" + data.CarModel + "&VehicleTerminalModel=" + data.VehicleTerminalModel + "&ProduceFactory=" + data.ProduceFactory + "&AnnouncementBatch=" + data.AnnouncementBatch + "&QuasiTractionTotalMass=" + data.QuasiTractionTotalMass + "&ApprovedLoadCapacity=" + data.ApprovedLoadCapacity + "&ApprovedPassengerCapacity=" + data.ApprovedPassengerCapacity + "&HandledBy=" + data.HandledBy + "&HandledByPhone=" + data.HandledByPhone + "&Remarks=" + data.Remarks],
+        content: ['/NetworkAccessProve/EditGPSPage?CarNum=' + data.CarNum + "&BelongingBusiness=" + data.BelongingBusiness + "&BelongingBusinessId=" + data.BelongingBusinessId + "&FrameNumber=" + data.FrameNumber + "&SimCardNumber=" + data.SimCardNumber + "&EquipmentName=" + data.EquipmentName + "&NetworkAccessDate=" + data.NetworkAccessDate + "&CarOwner=" + data.CarOwner + "&Contacts=" + data.Contacts + "&ContactPhone=" + data.ContactPhone + "&CarType=" + data.CarType + "&CarBrand=" + data.CarBrand + "&CarModel=" + data.CarModel + "&VehicleTerminalModel=" + data.VehicleTerminalModel + "&ProduceFactory=" + data.ProduceFactory + "&AnnouncementBatch=" + data.AnnouncementBatch + "&QuasiTractionTotalMass=" + data.QuasiTractionTotalMass + "&ApprovedLoadCapacity=" + data.ApprovedLoadCapacity + "&ApprovedPassengerCapacity=" + data.ApprovedPassengerCapacity + "&HandledBy=" + data.HandledBy + "&HandledByPhone=" + data.HandledByPhone + "&Remarks=" + data.Remarks],
         btn: ['保存', '返回'],
         yes: function (index) {
             //当点击‘确定’按钮的时候，获取弹出层返回的值
@@ -156,6 +156,8 @@ function Edit(id) {
             gpsNetworkAccessProveDataArray.forEach(function (item) {
                 if (item.Id != null && item.Id == id) {
                     item.NetworkAccessDate = res["NetworkAccessDate"];
+                    item.BelongingBusiness = res["BelongingBusiness"];
+                    item.BelongingBusinessId = res["BelongingBusinessId"];
                     item.CarOwner = res["CarOwner"];
                     item.Contacts = res["Contacts"];
                     item.ContactPhone = res["ContactPhone"];
@@ -224,7 +226,7 @@ $("#BatchEdit").click(function (e) {
                 //当点击‘确定’按钮的时候，获取弹出层返回的值
                 const res = window["layui-layer-iframe" + index].callbackdata();
 
-                if (res["NetworkAccessDate"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["CarType"] == "" && res["CarBrand"] == "" && res["CarModel"] == "" && res["QuasiTractionTotalMass"] == "" && res["ApprovedLoadCapacity"] == "" && res["ApprovedPassengerCapacity"] == "" && res["VehicleTerminalModel"] == "" && res["HandledBy"] == "" && res["HandledByPhone"] == "" && res["Remarks"] == "") {
+                if (res["NetworkAccessDate"] == "" && res["BelongingBusiness"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["CarType"] == "" && res["CarBrand"] == "" && res["CarModel"] == "" && res["QuasiTractionTotalMass"] == "" && res["ApprovedLoadCapacity"] == "" && res["ApprovedPassengerCapacity"] == "" && res["VehicleTerminalModel"] == "" && res["HandledBy"] == "" && res["HandledByPhone"] == "" && res["Remarks"] == "") {
                     layer.msg("不能全都为空");
                     return false;
                 } else {
@@ -264,6 +266,10 @@ $("#BatchEdit").click(function (e) {
                                 item.VehicleTerminalModel = res["VehicleTerminalModel"];
                                 item.ProduceFactory = res["ProduceFactory"];
                                 item.AnnouncementBatch = res["AnnouncementBatch"];
+                            }
+                            if (res["BelongingBusiness"] != "") {
+                                item.BelongingBusiness = res["BelongingBusiness"];
+                                item.BelongingBusinessId = res["BelongingBusinessId"];
                             }
                             if (res["HandledBy"] != "") {
                                 item.HandledBy = res["HandledBy"];
@@ -379,6 +385,8 @@ function GetGPSNetworkAccessProveDataArray(idArrayStr) {
             res.forEach(element => {
                 let obj = Object.create(null);
                 obj.Id = element.id;
+                obj.BelongingBusiness = element.belongingBusiness;
+                obj.BelongingBusinessId = element.belongingBusinessId;
                 obj.CarNum = element.carNum;
                 obj.TerminalID = element.terminalID;
                 obj.FrameNumber = element.frameNumber;
@@ -427,7 +435,7 @@ function GetStr(gpsNetworkAccessProveData) {
         for (let key in a) {
             //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
             a[key] = (a[key] == "null" || a[key] == null) ? "" : a[key];
-            if (key == "EquipmentName" || key == "CarOwner" || key == "Contacts" || key == "ContactPhone" || key == "CarNum" || key == "TerminalID" || key == "CarType" || key == "CarBrand" || key == "CarModel" || key == "QuasiTractionTotalMass" || key == "ApprovedLoadCapacity" || key == "ApprovedPassengerCapacity" || key == "FrameNumber" || key == "VehicleTerminalModel" || key == "ProduceFactory" || key == "AnnouncementBatch" || key == "SimCardNumber" || key == "NetworkAccessDate" || key == "HandledBy" || key == "HandledByPhone" || key == "Remarks") {
+            if (key == "EquipmentName" || key == "CarOwner" || key == "Contacts" || key == "ContactPhone" || key == "BelongingBusiness" || key == "CarNum" || key == "TerminalID" || key == "CarType" || key == "CarBrand" || key == "CarModel" || key == "QuasiTractionTotalMass" || key == "ApprovedLoadCapacity" || key == "ApprovedPassengerCapacity" || key == "FrameNumber" || key == "VehicleTerminalModel" || key == "ProduceFactory" || key == "AnnouncementBatch" || key == "SimCardNumber" || key == "NetworkAccessDate" || key == "HandledBy" || key == "HandledByPhone" || key == "Remarks") {
                 str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
             }
         }
