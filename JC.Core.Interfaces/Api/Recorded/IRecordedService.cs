@@ -32,10 +32,9 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         /// <summary>
         /// 获取车辆的起始跟截止时间
         /// </summary>
-        /// <param name="carNum">车牌号</param>
-        /// <param name="TerminalID">车载号</param>
+        /// <param name="id">基础资料id</param>
         /// <returns></returns>
-        Task<AddRecordedDto> GetServiceBeginTimeAndserviceEndTimeAsync(string carNum,string TerminalID);
+        Task<AddRecordedDto> GetServiceBeginTimeAndserviceEndTimeAsync(string id);
 
         /// <summary>
         /// 返回之前入账的车辆信息

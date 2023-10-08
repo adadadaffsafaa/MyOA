@@ -65,7 +65,7 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
         [HttpPost]
         public async Task<IActionResult> GetServiceBeginTimeAndserviceEndTime([FromBody] ApiFilters apiFilters)
         {
-            var proFessionalTitlesList = await _recordedService.GetServiceBeginTimeAndserviceEndTimeAsync(apiFilters.CarNum,apiFilters.TerminalID);
+            var proFessionalTitlesList = await _recordedService.GetServiceBeginTimeAndserviceEndTimeAsync(apiFilters.Id);
 
             return Json(proFessionalTitlesList);
         }

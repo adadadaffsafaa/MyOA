@@ -85,26 +85,38 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         {
             List<AddRecordedDto> addRecordedDtoList = new();
 
-            var queryBasicInformationList = (await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆").ToListAsync());
+            var queryBasicInformation =  _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆");
+
+            if (apiFilters.SearchValue.IsNotBlank())
+            {
+                queryBasicInformation = queryBasicInformation.Where(x => x.CarNum.Contains(apiFilters.SearchValue));
+            }
+
+            var queryBasicInformationList = await queryBasicInformation.ToListAsync();
 
             //判断当前客户下的车辆是安装费还是服务费
             if (apiFilters.FeeType == "安装费")
             {
+
+                var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted);
+
+                if (apiFilters.SearchValue.IsNotBlank())
+                {
+                    queryInstallAccount = queryInstallAccount.Where(x => x.CarNum.Contains(apiFilters.SearchValue));
+                }
+
+                var queryInstallAccountList = await queryInstallAccount.ToListAsync();
+
                 //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
                 queryBasicInformationList = (from b in queryBasicInformationList
-                                             join a in _context.InstallAccount on b.Id equals a.BasicInformationId
-                                             where !a.IsDeleted
+                                             join a in queryInstallAccountList on b.Id equals a.BasicInformationId
                                              select b).ToList();
             }
-
-            if (apiFilters.SearchValue.IsNotBlank())
-            {
-                queryBasicInformationList = queryBasicInformationList.Where(x => x.CarNum.Contains(apiFilters.SearchValue)).ToList();
-            }
-
+           
             foreach (var item in queryBasicInformationList)
             {
                 AddRecordedDto addRecordedDto = new();
+                addRecordedDto.Id = item.Id;
                 addRecordedDto.CarNum = item.CarNum +"("+item.TerminalID+ item.UseState+")"; //拼接车载号跟状态是为了方便业务员识别入账的车辆
                 addRecordedDto.TerminalID = item.TerminalID; //拼接车载号是为了方便业务员识别入账的车辆
                 addRecordedDtoList.Add(addRecordedDto);
@@ -121,13 +133,12 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         /// <summary>
         /// 获取车辆的起始跟截止时间
         /// </summary>
-        /// <param name="carNum">车牌号</param>
-        /// <param name="TerminalID">车载号</param>
+        /// <param name="id">基础资料id</param>
         /// <returns></returns>
-        public async Task<AddRecordedDto> GetServiceBeginTimeAndserviceEndTimeAsync(string carNum, string TerminalID)
+        public async Task<AddRecordedDto> GetServiceBeginTimeAndserviceEndTimeAsync(string id)
         {
             AddRecordedDto addRecordedDto = new();
-            var query = await _context.BasicInformation.FirstOrDefaultAsync(x =>!x.IsDeleted && x.CarNum == carNum && x.TerminalID == TerminalID);
+            var query = await _context.BasicInformation.FirstOrDefaultAsync(x =>!x.IsDeleted && x.Id == id);
             if(query != null)
             {
                 addRecordedDto.ServiceBeginTime = query.NextTimePayDate?.ToString("yyyy-MM-dd"); ;
