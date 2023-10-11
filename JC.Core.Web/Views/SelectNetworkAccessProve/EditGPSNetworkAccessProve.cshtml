@@ -1,0 +1,319 @@
+﻿@model JC.Core.Models.Prove.NetworkAccessProveDto
+    @{
+        ViewBag.Title = "补充GPS证明信息页面";
+        Layout = "~/Views/Shared/_Layout_Content.cshtml";
+    }
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            <div class="row">
+                <div class="form-group" style="margin-left: 50px;margin-top: 20px">
+                    <label class="col-sm-2 control-label">车牌号 :</label>
+                    <div class="col-sm-4">
+                        <select id="CarNum" name="CarNum" class="form-control">
+                        </select>
+                        @Html.HiddenFor(m => m.CarNumExt)
+                    </div>
+                    <label class="col-sm-2 control-label">车架号 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.FrameNumber, new { @class = "form-control", placeholder = "车架号" })
+                        @Html.ValidationMessageFor(m => m.FrameNumber)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group" style="margin-left: 50px;margin-top: 20px">
+                    <label class="col-sm-2 control-label">车载号 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.TerminalID, new { @class = "form-control", placeholder = "车载号" })
+                        @Html.ValidationMessageFor(m => m.TerminalID)
+                    </div>
+
+                    <label class="col-sm-2 control-label">SIM卡号  :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.SimCardNumber, new { @class = "form-control", placeholder = "SIM卡号" })
+                        @Html.ValidationMessageFor(m => m.SimCardNumber)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group" style="margin-left: 50px;margin-top: 20px">
+                    <label class="col-sm-2 control-label">设备名称 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.EquipmentName, new { @class = "form-control", placeholder = "设备名称" })
+                        @Html.ValidationMessageFor(m => m.EquipmentName)
+                    </div>
+
+                    <label class="col-sm-2 control-label">入网时间 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.NetworkAccessDate, new { @class = "form-control", placeholder = "入网时间" })
+                        @Html.ValidationMessageFor(m => m.NetworkAccessDate)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">车主 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.CarOwner, new { @class = "form-control ", placeholder = "车主" })
+                        @Html.ValidationMessageFor(m => m.CarOwner)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">联系人 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.Contacts, new { @class = "form-control", placeholder = "联系人" })
+                        @Html.ValidationMessageFor(m => m.Contacts)
+                    </div>
+                    <label class="col-sm-2 control-label">联系人电话 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.ContactPhone, new { @class = "form-control", placeholder = "联系人电话" })
+                        @Html.ValidationMessageFor(m => m.ContactPhone)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarType)</label>
+                    <div class="col-sm-4">
+                        <select id="CarType" name="CarType" class="form-control">
+                        </select>
+                    </div>
+                    @Html.HiddenFor(m => m.CarTypeExt)
+                    <label class="col-sm-2 control-label">车辆品牌 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.CarBrand, new { @class = "form-control", placeholder = "车辆品牌" })
+                        @Html.ValidationMessageFor(m => m.CarBrand)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">车辆型号 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.CarModel, new { @class = "form-control", placeholder = "车辆型号" })
+                        @Html.ValidationMessageFor(m => m.CarModel)
+                    </div>
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.VehicleTerminalModel)</label>
+                    <div class="col-sm-4">
+                        <select id="VehicleTerminalModel" name="VehicleTerminalModel" class="form-control">
+                        </select>
+                    </div>
+                    @Html.HiddenFor(m => m.VehicleTerminalModelExt)
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">生产厂家 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.ProduceFactory, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "生产厂家" })
+                        @Html.ValidationMessageFor(m => m.ProduceFactory)
+                    </div>
+                </div>
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">交通运输部公共批号 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.AnnouncementBatch, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "交通运输部公共批号" })
+                        @Html.ValidationMessageFor(m => m.AnnouncementBatch)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">准牵引总质量(Kg) :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.QuasiTractionTotalMass, new { @class = "form-control", placeholder = "只填数字" })
+                        @Html.ValidationMessageFor(m => m.QuasiTractionTotalMass)
+                    </div>
+                </div>
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">核定载质量(kg) :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.ApprovedLoadCapacity, new { @class = "form-control", placeholder = "只填数字" })
+                        @Html.ValidationMessageFor(m => m.ApprovedLoadCapacity)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">核定载客数(人) :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.ApprovedPassengerCapacity, new { @class = "form-control", placeholder = "只填数字" })
+                        @Html.ValidationMessageFor(m => m.ApprovedPassengerCapacity)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">经办人 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.HandledBy, new { @class = "form-control", placeholder = "经办人" })
+                        @Html.ValidationMessageFor(m => m.HandledBy)
+                    </div>
+                </div>
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">经办人电话 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.HandledByPhone, new { @class = "form-control", placeholder = "经办人电话" })
+                        @Html.ValidationMessageFor(m => m.HandledByPhone)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script>
+        var carTypeExt = $("#CarTypeExt").val();
+        var option = new Option(carTypeExt, true);
+        $("#CarType").append(option);
+        $("#CarType").trigger('change');
+
+        var vehicleTerminalModelExt = $("#VehicleTerminalModelExt").val();
+        var option = new Option(vehicleTerminalModelExt, true);
+        $("#VehicleTerminalModel").append(option);
+        $("#VehicleTerminalModel").trigger('change');
+
+        var carNumExt = $("#CarNumExt").val();
+        var option = new Option(carNumExt, true);
+        $("#CarNum").append(option);
+        $("#CarNum").trigger('change');
+
+        $('#NetworkAccessDate').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        $('#VehicleTerminalModel').select2({
+            placeholder: "请选择车载终端型号",
+            allowClear: true,
+            ajax: {
+                url: '/NetworkAccessProve/GetNetworkAccessProveEquipmentMessageData',
+                dataType: 'json'
+            }
+        });
+
+        $("#VehicleTerminalModel").on("change", function (e) {
+            var id = $(this).val();
+            if (!common.isEmpty(id)) {
+                $("#VehicleTerminalModelExt").val($("#VehicleTerminalModel").select2("data")[0].equipmentModel);
+                $("#ProduceFactory").val($("#VehicleTerminalModel").select2("data")[0].manufacturer);
+                $("#AnnouncementBatch").val($("#VehicleTerminalModel").select2("data")[0].batch);
+            }
+            else {
+                $("#VehicleTerminalModelExt").val("");
+                $("#ProduceFactory").val("");
+                $("#AnnouncementBatch").val("");
+            }
+        });
+
+        $('#CarNum').select2({
+            placeholder: "请选择车牌号",
+            allowClear: true,
+            ajax: {
+                url: '/SelectNetworkAccessProve/GetCarNumData',
+                dataType: 'json'
+            }
+        });
+
+        $("#CarNum").on("change", function (e) {
+            var id = $(this).val();
+            if (!common.isEmpty(id)) {
+                $("#CarNumExt").val($("#CarNum").select2("data")[0].carNum);
+                $("#TerminalID").val($("#CarNum").select2("data")[0].terminalID);
+                $("#FrameNumber").val($("#CarNum").select2("data")[0].frameNumber);
+                $("#SimCardNumber").val($("#CarNum").select2("data")[0].simCardNumber);
+                $("#EquipmentName").val($("#CarNum").select2("data")[0].equipmentName);
+                $("#NetworkAccessDate").val($("#CarNum").select2("data")[0].networkAccessDate);
+            }
+            else {
+                $("#CarNumExt").val("");
+                $("#TerminalID").val("");
+                $("#FrameNumber").val("");
+                $("#SimCardNumber").val("");
+                $("#EquipmentName").val("");
+                $("#NetworkAccessDate").val("");
+            }
+        });
+
+        $('#CarType').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                url: '/TypeGroup/GetTypes?q=入网车辆类型',
+                dataType: 'json'
+            }
+        });
+
+        $("#CarType").on("change", function (e) {
+            var id = $(this).val();
+            if (!common.isEmpty(id)) {
+                $("#CarTypeExt").val($("#CarType").select2("data")[0].text);
+            }
+            else {
+                $("#CarTypeExt").val("");
+            }
+        });
+
+        var callbackdata = function () {
+            var data = {
+                CarNum: $('#CarNumExt').val(),
+                TerminalID: $('#TerminalID').val(),
+                FrameNumber: $('#FrameNumber').val(),
+                SimCardNumber: $('#SimCardNumber').val(),
+                EquipmentName: $('#EquipmentName').val(),
+                NetworkAccessDate: $('#NetworkAccessDate').val(),
+                CarOwner: $('#CarOwner').val(),
+                Contacts: $('#Contacts').val(),
+                ContactPhone: $('#ContactPhone').val(),
+                CarType: $('#CarTypeExt').val(),
+                CarBrand: $('#CarBrand').val(),
+                CarModel: $('#CarModel').val(),
+                QuasiTractionTotalMass: $('#QuasiTractionTotalMass').val(),
+                ApprovedLoadCapacity: $('#ApprovedLoadCapacity').val(),
+                ApprovedPassengerCapacity: $('#ApprovedPassengerCapacity').val(),
+                VehicleTerminalModel: $('#VehicleTerminalModelExt').val(),
+                ProduceFactory: $('#ProduceFactory').val(),
+                AnnouncementBatch: $('#AnnouncementBatch').val(),
+                HandledBy: $('#HandledBy').val(),
+                HandledByPhone: $('#HandledByPhone').val(),
+                Remarks: $('#Remarks').val(),
+            };
+            return data;
+        }
+    </script>
+}

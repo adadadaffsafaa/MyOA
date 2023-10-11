@@ -1,0 +1,167 @@
+﻿@model JC.Core.Models.Prove.NetworkAccessProveDto
+    @{
+        ViewBag.Title = "查看智能视频证明信息";
+        Layout = "~/Views/Shared/_Layout_Content.cshtml";
+    }
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            <div class="row">
+                <div class="form-group" style="margin-left: 50px;margin-top: 20px">
+                    <label class="col-sm-2 control-label">打印人 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.Printed, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "打印人" })
+                        @Html.ValidationMessageFor(m => m.Printed)
+                    </div>
+                    <label class="col-sm-2 control-label">打印时间 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.PrintedTime, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "打印时间" })
+                        @Html.ValidationMessageFor(m => m.PrintedTime)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group" style="margin-left: 50px;margin-top: 20px">
+                    <label class="col-sm-2 control-label">车主 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.CarOwner, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车主" })
+                        @Html.ValidationMessageFor(m => m.CarOwner)
+                    </div>
+                    <label class="col-sm-2 control-label">联系人 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.Contacts, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "联系人" })
+                        @Html.ValidationMessageFor(m => m.Contacts)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group" style="margin-left: 50px;margin-top: 20px">
+                    <label class="col-sm-2 control-label">联系手机 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.ContactPhone, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "联系手机" })
+                        @Html.ValidationMessageFor(m => m.ContactPhone)
+                    </div>
+                    <label class="col-sm-2 control-label">车牌号 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车牌号" })
+                        @Html.ValidationMessageFor(m => m.CarNum)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group" style="margin-left: 50px;margin-top: 20px">
+                    <label class="col-sm-2 control-label">车载号 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.TerminalID, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车载号" })
+                        @Html.ValidationMessageFor(m => m.TerminalID)
+                    </div>
+                    <label class="col-sm-2 control-label">车架号 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.FrameNumber, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车架号" })
+                        @Html.ValidationMessageFor(m => m.FrameNumber)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group" style="margin-left: 50px;margin-top: 20px">
+                    <label class="col-sm-2 control-label">设备名称 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.EquipmentName, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "设备名称" })
+                        @Html.ValidationMessageFor(m => m.EquipmentName)
+                    </div>
+                    <label class="col-sm-2 control-label">监控装置型号 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.MonitoringDeviceModel, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "监控装置型号" })
+                        @Html.ValidationMessageFor(m => m.MonitoringDeviceModel)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group" style="margin-left: 50px;margin-top: 20px">
+                    <label class="col-sm-2 control-label">生产厂家 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.Manufacturer, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "生产厂家" })
+                        @Html.ValidationMessageFor(m => m.Manufacturer)
+                    </div>
+                    <label class="col-sm-2 control-label">交通运输部公告批次 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.AnnouncementBatch, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "交通运输部公告批次" })
+                        @Html.ValidationMessageFor(m => m.AnnouncementBatch)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group" style="margin-left: 50px;margin-top: 20px">
+                    <label class="col-sm-2 control-label">入网时间 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.NetworkAccessDate, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "入网时间" })
+                        @Html.ValidationMessageFor(m => m.NetworkAccessDate)
+                    </div>
+                    <label class="col-sm-2 control-label">摄像头数量 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.CameraNum, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "摄像头数量" })
+                        @Html.ValidationMessageFor(m => m.CameraNum)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group" style="margin-left: 50px;margin-top: 20px">
+                    <label class="col-sm-2 control-label">处理状态 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.HandleState, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "处理状态" })
+                        @Html.ValidationMessageFor(m => m.HandleState)
+                    </div>
+                    <label class="col-sm-2 control-label">所属人 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.BelongingBusiness, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "所属人" })
+                        @Html.ValidationMessageFor(m => m.BelongingBusiness)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group" style="margin-left: 50px;margin-top: 20px">
+                    <label class="col-sm-2 control-label">证明编号 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.ProveNumber, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "证明编号" })
+                        @Html.ValidationMessageFor(m => m.ProveNumber)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">备注 :</label>
+                    <div class="col-sm-10">
+                        @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "备注", rows = "3" })
+                        @Html.ValidationMessageFor(m => m.Remarks)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+}

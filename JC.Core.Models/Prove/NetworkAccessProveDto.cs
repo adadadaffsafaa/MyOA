@@ -74,10 +74,16 @@ namespace JC.Core.Models.Prove
 		[Display(Name = "打印人")]
 		public String Printed { get; set; }
 
-		/// <summary>
-		/// 打印时间
+        /// <summary>
+		/// 打印人扩展
 		/// </summary>
-		[Display(Name = "打印时间")]
+		[Display(Name = "打印人扩展")]
+        public String PrintedExt { get; set; }
+
+        /// <summary>
+        /// 打印时间
+        /// </summary>
+        [Display(Name = "打印时间")]
 		public DateTime? PrintedTime { get; set; }
 
         /// <summary>
@@ -117,16 +123,40 @@ namespace JC.Core.Models.Prove
         public string ProveNumber { get; set; }
 
         /// <summary>
+        /// 最后的证明编号
+        /// </summary>
+        [Display(Name = "最后的证明编号")]
+        public string FinalProveNumber { get; set; }
+
+        /// <summary>
+        /// 开证明数量
+        /// </summary>
+        [Display(Name = "开证明数量")]
+        public int ProveNum { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         [Display(Name = "车牌号")]
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 车牌号扩展
+        /// </summary>
+        [Display(Name = "车牌号扩展")]
+        public string CarNumExt { get; set; }
+
+        /// <summary>
         /// 车载号
         /// </summary>
         [Display(Name = "车载号")]
         public string TerminalID { get; set; }
+
+        /// <summary>
+        /// 车牌拼接车载号
+        /// </summary>
+        [Display(Name = "车牌拼接车载号")]
+        public string CarNumAndTerminalID { get; set; }
 
         /// <summary>
         /// 车辆类型
@@ -277,5 +307,10 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Display(Name = "批量查询内容")]
         public string Content { get; set; }
+
+        /// <summary>
+        /// 字段
+        /// </summary>
+        public string Field { get; set; }
     }
 }

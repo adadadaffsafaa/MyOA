@@ -78,6 +78,58 @@ function editModel(id) {
     });
 }
 
+//编辑空白档操作，获取编辑后的数据以及动态生成查询后的数据表格,将可以编辑的字段数据传入页面展示
+function editBlankModel(id) {
+    $.ajax({
+        url: '/NetworkAccessProve/GetGPSNetworkAccessProve?id=' + id,
+        dataType: "json",
+        async: true,
+        type: "Get",
+        success: function (result) {
+            layer.open({
+                title: "修改GPS入网证明信息",
+                type: 2,
+                area: ['90%', '90%'],
+                content: ['/NetworkAccessProve/EditBlankGPSPage?BelongingBusinessId=' + result.belongingBusinessId + "&BelongingBusiness=" + result.belongingBusiness + "&VehicleTerminalModel=" + result.vehicleTerminalModel + "&ProduceFactory=" + result.produceFactory + "&AnnouncementBatch=" + result.announcementBatch + "&ProveNumber=" + result.proveNumber + "&PrintedTime=" + result.printedTime + "&Printed=" + result.printed + "&Remarks=" + result.remarks],
+                btn: ['保存', '返回'],
+                yes: function (index) {
+                    //当点击‘确定’按钮的时候，获取弹出层返回的值
+                    const res = window["layui-layer-iframe" + index].callbackdata();
+                    let obj = Object.create(null);
+                    obj.BelongingBusiness = res["BelongingBusiness"];
+                    obj.BelongingBusinessId = res["BelongingBusinessId"];
+                    obj.VehicleTerminalModel = res["VehicleTerminalModel"];
+                    obj.ProduceFactory = res["ProduceFactory"];
+                    obj.ProduceFactory = res["ProduceFactory"];
+                    obj.AnnouncementBatch = res["AnnouncementBatch"];
+                    obj.ProveNumber = res["ProveNumber"];
+                    obj.PrintedTime = res["PrintedTime"];
+                    obj.Printed = res["Printed"];
+                    obj.Remarks = res["Remarks"];
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '/NetworkAccessProve/EditBlankGPSNetworkAccessProveData',	//这是后端接口的url
+                        data: { dataStr: JSON.stringify(obj), id: id },
+                        dataType: 'json',
+                        success: function (res) {
+                            if (res) {
+                                layer.msg("编辑完成");
+                                //最后关闭弹出层
+                                layer.close(index);
+                                $("#table_list").trigger("reloadGrid");
+                            } else {
+                                layer.msg("编辑失败");
+                                return false;
+                            }
+                        }
+                    });
+                }
+            });
+        },
+    });
+}
+
 //删除操作方法
 function deleteModel(id, carNum) {
     //弹窗提示信息框
@@ -212,10 +264,11 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/NetworkAccessProve/GetGPSNetworkAccessProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
-        colNames: ['操作', '处理状态', '所属人', '车牌号', '车载号', '车架号', 'SIM卡号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '车辆类型', '车辆品牌', '车辆型号', '准牵引总质量(Kg)', '核定载质量(Kg)', '核定载客数(人)', '车载终端型号', '生产厂家', '交通运输部公告批次', '经办人', '经办人手机', '打印人', '打印时间', '备注'],
+        colNames: ['操作', '处理状态', '证明编号', '所属人', '车牌号', '车载号', '车架号', 'SIM卡号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '车辆类型', '车辆品牌', '车辆型号', '准牵引总质量(Kg)', '核定载质量(Kg)', '核定载客数(人)', '车载终端型号', '生产厂家', '交通运输部公告批次', '经办人', '经办人手机', '打印人', '打印时间', '备注'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
+            { name: 'proveNumber', index: 'proveNumber', width: 120, hidden: common.fieldVisible('ProveNumber') },
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },
@@ -269,12 +322,19 @@ $(document).ready(function () {
                 jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
 
                 auditAction += "<div style='text-align: center;'>";
+                
+                if (handleState == "已下单,未处理") {
+                    auditAction += "<a onclick=\"editModel('" + dataIDs[i] + "')\" style='color:#337ab7'>编辑</a>";
+                }
+
+                if (handleState == "无需处理") {
+                    auditAction += "<a onclick=\"editBlankModel('" + dataIDs[i] + "')\" style='color:#337ab7'>编辑</a>";
+                }
 
                 if (handleState != "已处理") {
-                    auditAction += "<a onclick=\"editModel('" + dataIDs[i] + "')\" style='color:#337ab7'>编辑</a>";
-
-                    auditAction += "<a onclick=\"deleteModel('" + dataIDs[i] + "','" + carNum+ "')\" style='color:#ed5565; margin-left:15px'>删除</a>";
+                    auditAction += "<a onclick=\"deleteModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#ed5565; margin-left:15px'>删除</a>";
                 }
+
 
                 auditAction += "</div>";
 

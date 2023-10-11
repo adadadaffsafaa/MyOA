@@ -1,6 +1,7 @@
 ﻿var selectRight = $("#SelectRight").val();
 var editRight = $("#EditRight").val();
 var addRight = $("#AddRight").val();
+var blankAddRight = $("#BlankAddRight").val();
 var deleteRight = $("#DeleteRight").val();
 
 $('#CreatorId').select2({
@@ -62,6 +63,7 @@ function searchData() {
         NetworkAccessProveType: $("#NetworkAccessProveType").val(),
         CarOwner: $("#CarOwner").val(),
         CarNum: $("#CarNum").val(),
+        ProveNumber: $("#ProveNumber").val(),
         StartCreateDateTime: $("#StartCreateDateTime").val(),
         EndCreateDateTime: $("#EndCreateDateTime").val(),
     };
@@ -75,6 +77,74 @@ $("#btnAdd").click(function () {
     }
     else {
         window.location.href = "/NetworkAccessProve/Add";
+    }
+});
+
+//下单（不完整信息）操作方法
+$("#btnBlankAdd").click(function () {
+    if (blankAddRight == "'True'") {
+        layer.open({
+            title: "GPS空白档下单",
+            type: 2,
+            area: ['90%', '90%'],
+            content: ['/NetworkAccessProve/BlankGPSAdd'],
+            btn: ['保存', '返回'],
+            yes: function (index) {
+                //当点击‘确定’按钮的时候，获取弹出层返回的值
+                const res = window["layui-layer-iframe" + index].callbackdata();
+                let obj = Object.create(null);
+                obj.BelongingBusiness = res["BelongingBusiness"];
+                obj.BelongingBusinessId = res["BelongingBusinessId"];
+                obj.VehicleTerminalModel = res["VehicleTerminalModel"];
+                obj.ProduceFactory = res["ProduceFactory"];
+                obj.AnnouncementBatch = res["AnnouncementBatch"];
+                obj.ProveNumber = res["ProveNumber"];
+                obj.ProveNum = res["ProveNum"];
+                obj.PrintedTime = res["PrintedTime"];
+                obj.Printed = res["Printed"];
+                obj.Remarks = res["Remarks"];
+
+                if (obj.BelongingBusiness == "") {
+                    layer.msg("所属人不能为空");
+                    return false;
+                }
+
+                if (obj.ProveNumber == "") {
+                    layer.msg("初始编号不能为空");
+                    return false;
+                }
+
+                if (obj.PrintedTime == "") {
+                    layer.msg("开出时间不能为空");
+                    return false;
+                }
+
+                if (obj.ProveNum == "0") {
+                    layer.msg("证明数量不能为0");
+                    return false;
+                }
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/NetworkAccessProve/StorageBlankGPSData',	//这是后端接口的url
+                    data: { dataStr: JSON.stringify(obj) },
+                    dataType: 'json',
+                    success: function (res) {
+                        if (res) {
+                            layer.msg("存储完成");
+                            //最后关闭弹出层
+                            layer.close(index);
+                            $("#table_list").trigger("reloadGrid");
+                        } else {
+                            layer.msg("存储失败");
+                            return false;
+                        }
+                    }
+                });
+            }
+        });
+    } else {
+        parent.layer.alert("没有操作权限");
     }
 });
 

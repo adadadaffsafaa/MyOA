@@ -90,6 +90,11 @@ namespace JC.Core.Services.AppServices.Prove
                 queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.CarNum.Contains(filters.CarNum));
                 queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProve.Where(x => x.CarNum.Contains(filters.CarNum));
             }
+            if (filters.ProveNumber.IsNotBlank())
+            {
+                queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.ProveNumber.Contains(filters.ProveNumber));
+                queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProve.Where(x => x.ProveNumber.Contains(filters.ProveNumber));
+            }
 
             var queryGpsNetworkAccessProveList = await (from g in queryGpsNetworkAccessProve
                                                         select new NetworkAccessProveDto
@@ -135,7 +140,7 @@ namespace JC.Core.Services.AppServices.Prove
             foreach(var item in queryList)
             {
                 item.CarSum = networkAccessProveList.Where(x => x.BatchPlaceAnOrderId == item.BatchPlaceAnOrderId).Count();
-                item.HandleState = networkAccessProveList.FirstOrDefault(x => x.HandleState == "已下单,未处理") != null ? "已下单,未处理" : item.HandleState;
+                item.HandleState = networkAccessProveList.FirstOrDefault(x => x.BatchPlaceAnOrderId == item.BatchPlaceAnOrderId && x.HandleState == "已下单,未处理") != null ? "已下单,未处理" : item.HandleState;
             }
 
             return new PagedResult<NetworkAccessProveDto>
@@ -146,7 +151,73 @@ namespace JC.Core.Services.AppServices.Prove
                 pagesize = filters.rows,
             };
         }
-    
+
+        /// <summary>
+        /// 存储GPS空白档数据
+        /// </summary>
+        /// <param name="data">要存储的数据</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> StorageBlankGPSDataAsync(NetworkAccessProveDto data, string userName)
+        {
+            var batchPlaceAnOrderId = Guid.NewGuid().ToString("N");
+
+            List<GpsNetworkAccessProveEntity> gpsList = new();
+
+            var math = Convert.ToInt64(data.ProveNumber);
+            for (var i = 0; i < data.ProveNum; i++)
+            {
+                GpsNetworkAccessProveEntity gps = new();
+                gps.Init();
+                gps.Creator = userName;
+                gps.BelongingBusiness = data.BelongingBusiness;
+                gps.BelongingBusinessId = data.BelongingBusinessId;
+                gps.VehicleTerminalModel = data.VehicleTerminalModel;
+                gps.ProduceFactory = data.ProduceFactory;
+                gps.AnnouncementBatch = data.AnnouncementBatch;
+                gps.ProveNumber = (math + i).ToString();
+                gps.PrintedTime = data.PrintedTime;
+                gps.Printed = data.Printed;
+                gps.Remarks = data.Remarks;
+                gps.HandleState = "无需处理";
+                gps.BatchPlaceAnOrderId = batchPlaceAnOrderId;
+
+                gpsList.Add(gps);
+            }
+
+            await _context.GpsNetworkAccessProve.AddRangeAsync(gpsList);
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 编辑GPS空白档数据
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <param name="data">要存储的数据</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> EditBlankGPSNetworkAccessProveDataAsync(string id, NetworkAccessProveDto data, string userName)
+        {
+            var gps = await _context.GpsNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+
+            if (gps != null)
+            {
+                gps.Updater = userName;
+                gps.UpdateTime = DateTime.Now;
+                gps.BelongingBusiness = data.BelongingBusiness;
+                gps.BelongingBusinessId = data.BelongingBusinessId;
+                gps.VehicleTerminalModel = data.VehicleTerminalModel;
+                gps.AnnouncementBatch = data.AnnouncementBatch;
+                gps.ProduceFactory = data.ProduceFactory;
+                gps.ProveNumber = (Convert.ToInt64(data.ProveNumber)).ToString();
+                gps.PrintedTime = data.PrintedTime;
+                gps.Printed = data.Printed;
+                gps.Remarks = data.Remarks;
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
 
         /// <summary>
         /// 返回基础资料数据
@@ -447,6 +518,12 @@ namespace JC.Core.Services.AppServices.Prove
         public async Task<PagedResult<NetworkAccessProveDto>> GetGPSNetworkAccessProveListAsync(NetworkAccessProveFiters filters)
         {
             var query = _context.GpsNetworkAccessProve.Where(x => !x.IsDeleted && x.BatchPlaceAnOrderId == filters.BatchPlaceAnOrderId);
+            var gpsNetworkAccessProve = await _context.GpsNetworkAccessProve.OrderByDescending(x=>x.ProveNumber).FirstOrDefaultAsync(x => !x.IsDeleted);
+            var finalProveNumber = "0";
+            if(gpsNetworkAccessProve != null)
+            {
+                finalProveNumber = gpsNetworkAccessProve.ProveNumber;
+            }
 
             if (filters.CarNum.IsNotBlank())
             {
@@ -495,7 +572,8 @@ namespace JC.Core.Services.AppServices.Prove
                 PrintedTime = x.PrintedTime,
                 Printed = x.Printed,
                 Remarks = x.Remarks,
-            }).Skip(skip).Take(filters.rows).ToListAsync();
+                FinalProveNumber = (Convert.ToInt64(finalProveNumber)+1).ToString(),
+            }).OrderByDescending(x => x.ProveNumber).Skip(skip).Take(filters.rows).ToListAsync();
 
             return new PagedResult<NetworkAccessProveDto>
             {
@@ -514,6 +592,12 @@ namespace JC.Core.Services.AppServices.Prove
         public async Task<PagedResult<NetworkAccessProveDto>> GetIntelligentVideoNetworkAccessProveListAsync(NetworkAccessProveFiters filters)
         {
             var query = _context.IntelligentVideoNetworkAccessProve.Where(x => !x.IsDeleted && x.BatchPlaceAnOrderId == filters.BatchPlaceAnOrderId);
+            var intelligentVideoNetworkAccessProve = await _context.IntelligentVideoNetworkAccessProve.OrderByDescending(x => x.ProveNumber).FirstOrDefaultAsync(x => !x.IsDeleted);
+            var finalProveNumber = "0";
+            if (intelligentVideoNetworkAccessProve != null)
+            {
+                finalProveNumber = intelligentVideoNetworkAccessProve.ProveNumber;
+            }
 
             if (filters.CarNum.IsNotBlank())
             {
@@ -554,7 +638,8 @@ namespace JC.Core.Services.AppServices.Prove
                 PrintedTime = x.PrintedTime,
                 Printed = x.Printed,
                 Remarks = x.Remarks,
-            }).Skip(skip).Take(filters.rows).ToListAsync();
+                FinalProveNumber = (Convert.ToInt64(finalProveNumber) + 1).ToString(),
+            }).OrderByDescending(x=>x.ProveNumber).Skip(skip).Take(filters.rows).ToListAsync();
 
             return new PagedResult<NetworkAccessProveDto>
             {
@@ -601,6 +686,9 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.AnnouncementBatch = query.AnnouncementBatch;
                 dto.HandledBy = query.HandledBy;
                 dto.HandledByPhone = query.HandledByPhone;
+                dto.Printed = query.Printed;
+                dto.ProveNumber = query.ProveNumber;
+                dto.PrintedTime = query.PrintedTime;
                 dto.Remarks = query.Remarks;
             }
 
@@ -914,6 +1002,5 @@ namespace JC.Core.Services.AppServices.Prove
             return dtoList;
         }
 
-        
     }
 }

@@ -59,7 +59,8 @@
         <div class="ibox-content">
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
-                <button id="btnAdd" type="button" class="btn btn-info"><img src="/images/tianjia.png">&nbsp;下单</button>
+                <button id="btnAdd" type="button" class="btn btn-info"><img src="/images/tianjia.png">&nbsp;下单(信息完整)</button>
+                <button id="btnBlankAdd" type="button" class="btn btn-info"><img src="/images/tianjia.png">&nbsp;下单(空白/信息不完整，GPS)</button>
             </div>
             <div id="SelectDiv" style="display: none;">
                 <table>
@@ -78,6 +79,8 @@
                                 <option value="全部">全部</option>
                                 <option value="已下单,未处理">已下单,未处理</option>
                                 <option value="已处理">已处理</option>
+                                <option value="无需处理">无需处理</option>
+                                <option value="作废">作废</option>
                             </select>
                         </td>
                         <td align="right">
@@ -122,6 +125,14 @@
                         <td>
                             <select id="BelongingBusinessId" style="width:200px" name="BelongingBusinessId" class="form-control" placeholder=""></select>
                         </td>
+                    </tr>
+                    <tr>
+                        <td align="right">
+                            证明编号
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="ProveNumber" name="ProveNumber" type="text" class="input form-control" placeholder="" />
+                        </td>
                         <td>
                             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
                         </td>
@@ -129,6 +140,7 @@
                             <input id="SelectRight" name="SelectRight" hidden="hidden" value="'@ViewBag.SelectRight'" />
                             <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
                             <input id="AddRight" name="AddRight" hidden="hidden" value="'@ViewBag.AddRight'" />
+                            <input id="BlankAddRight" name="BlankAddRight" hidden="hidden" value="'@ViewBag.BlankAddRight'" />
                             <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
                         </td>
                     </tr>

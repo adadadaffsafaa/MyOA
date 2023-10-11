@@ -1,4 +1,5 @@
 ﻿using JC.Core.Interfaces.Prove;
+using JC.Core.Models.Filters.Prove;
 using JC.Core.Models.Prove;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
@@ -33,6 +34,20 @@ namespace JC.Core.Web.Controllers.Prove
             @ViewBag.HandleRight = handleRight;
             @ViewBag.UnlockRight = unlockRight;
             return View();
+        }
+
+        /// <summary>
+        /// 搜索页面
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明设备信息-搜索页面")]
+        public async Task<IActionResult> GetListWithPager(NetworkAccessProveFiters filters)
+        {
+            var result = await _networkAccessProveHandleService.SearchAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
         }
 
         /// <summary>
@@ -194,7 +209,7 @@ namespace JC.Core.Web.Controllers.Prove
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("入网证明-打印智能视频入网证明的数据")]
-        public async Task<IActionResult> PrintIntelligentVideoNetworkAccessProve(string id,string proveNumber)
+        public async Task<IActionResult> PrintIntelligentVideoNetworkAccessProve(string id, string proveNumber)
         {
 
             var userName = User.Identity.GetLoginUserName();

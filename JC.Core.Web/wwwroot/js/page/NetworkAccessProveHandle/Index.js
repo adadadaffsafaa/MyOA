@@ -127,7 +127,7 @@ $(document).ready(function () {
         autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
         autoScroll: false,
         frozen: true,
-        url: '/NetworkAccessProve/GetListWithPager',
+        url: '/NetworkAccessProveHandle/GetListWithPager',
         colNames: ['操作', '处理状态', '车主', '入网类型', '车辆数', '所属人', '下单人', '下单时间', '打印人', '打印时间', '批量下单id'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },

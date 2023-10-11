@@ -85,7 +85,6 @@ namespace JC.Core.Data.Entity.Prove
         [Description("公告批次")]
         public string AnnouncementBatch { get; set; }
 
-
         /// <summary>
         /// 入网时间
         /// </summary>

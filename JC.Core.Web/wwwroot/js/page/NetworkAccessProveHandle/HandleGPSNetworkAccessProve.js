@@ -19,11 +19,11 @@ function searchData() {
 }
 
 //打印操作
-function printModel(id,carNum) {
+function printModel(id, carNum, finalProveNumber) {
     //弹窗提示信息框
     layer.prompt({
         formType: 0,
-        value: '请输入证明编号',
+        value: finalProveNumber,
         title: "是否打印车牌号为" + carNum + "的GPS入网证明",
         btn: ['确定', '取消'], //按钮，
         btnAlign: 'c'
@@ -41,7 +41,7 @@ function printModel(id,carNum) {
 
                 if (result.success) {
                     // 新文件名
-                    const newFileName = carNum + 'GPS入网证明-' + new Date().getTime();
+                    const newFileName = carNum + 'GPS入网证明-' + value;
 
                     // 发起fetch请求获取文件
                     fetch(result.fileUrl)
@@ -188,7 +188,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/NetworkAccessProve/GetGPSNetworkAccessProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
-        colNames: ['操作', '处理状态', '备注', '打印人', '打印时间', '证明编号', '所属人', '车牌号', '车载号', '车架号', 'SIM卡号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '车辆类型', '车辆品牌', '车辆型号', '准牵引总质量(Kg)', '核定载质量(Kg)', '核定载客数(人)', '车载终端型号', '生产厂家', '交通运输部公告批次', '经办人', '经办人手机'],
+        colNames: ['操作', '处理状态', '备注', '打印人', '打印时间', '证明编号', '所属人', '车牌号', '车载号', '车架号', 'SIM卡号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '车辆类型', '车辆品牌', '车辆型号', '准牵引总质量(Kg)', '核定载质量(Kg)', '核定载客数(人)', '车载终端型号', '生产厂家', '交通运输部公告批次', '经办人', '经办人手机', '最后的证明编号'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
@@ -231,6 +231,7 @@ $(document).ready(function () {
             { name: 'announcementBatch', index: 'announcementBatch', width: 150, hidden: common.fieldVisible('AnnouncementBatch') },
             { name: 'handledBy', index: 'handledBy', width: 100, hidden: common.fieldVisible('HandledBy') },
             { name: 'handledByPhone', index: 'handledByPhone', width: 130, hidden: common.fieldVisible('HandledByPhone') },
+            { name: 'finalProveNumber', index: 'finalProveNumber', width: 130, hidden: true },
         ],
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
@@ -238,6 +239,7 @@ $(document).ready(function () {
             for (var i = 0; i < dataIDs.length; i++) {
                 var carNum = allRowsInGrid[i].carNum;
                 var proveNumber = allRowsInGrid[i].proveNumber;
+                var finalProveNumber = allRowsInGrid[i].finalProveNumber;
 
                 var auditAction = "";
                 //更新行的值，rowid为行id。
@@ -247,7 +249,7 @@ $(document).ready(function () {
 
                 auditAction += "<div style='text-align: center;'>";
 
-                auditAction += "<a onclick=\"printModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#337ab7'>打印</a>";
+                auditAction += "<a onclick=\"printModel('" + dataIDs[i] + "','" + carNum + "','" + finalProveNumber + "')\" style='color:#337ab7'>打印</a>";
 
                 auditAction += "<a onclick=\"editProveNumberModel('" + dataIDs[i] + "','" + proveNumber + "')\" style='color:#337ab7; margin-left:15px'>编辑证明编号</a>";
 

@@ -17,6 +17,16 @@ namespace JC.Core.Models.Filters.Prove
         public string Id { get; set; }
 
         /// <summary>
+        /// 用户id
+        /// </summary>
+        public string UserId { get; set; }
+
+        /// <summary>
+        /// 所属业务员小组
+        /// </summary>
+        public string[] BelongingBusinessIdArray { get; set; }
+
+        /// <summary>
         /// 操作人
         /// </summary>
         public string UserName { get; set; }
@@ -135,5 +145,15 @@ namespace JC.Core.Models.Filters.Prove
         /// 批量下单id
         /// </summary>
         public string BatchPlaceAnOrderId { get; set; }
+
+        /// <summary>
+        /// 证明编号
+        /// </summary>
+        public string ProveNumber { get; set; }
+
+        /// <summary>
+        /// 备注
+        /// </summary>
+        public string Remarks { get; set; }
     }
 }

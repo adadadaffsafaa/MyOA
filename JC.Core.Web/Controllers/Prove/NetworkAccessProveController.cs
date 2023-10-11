@@ -8,6 +8,7 @@ using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -41,10 +42,12 @@ namespace JC.Core.Web.Controllers.Prove
             var userid = User.Identity.GetLoginUserId();
             var selectRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/Select").Result;
             var addRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/Add").Result;
+            var blankAddRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/BlankAdd").Result;
             var editRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/Edit").Result;
             var deleteRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/Delete").Result;
             @ViewBag.SelectRight = selectRight;
             @ViewBag.AddRight = addRight;
+            @ViewBag.BlankAddRight = blankAddRight;
             @ViewBag.EditRight = editRight;
             @ViewBag.DeleteRight = deleteRight;
             return View();
@@ -72,6 +75,70 @@ namespace JC.Core.Web.Controllers.Prove
         public IActionResult Add()
         {
             return View();
+        }
+
+        /// <summary>
+        /// 入网证明-GPS空白档下单
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-GPS空白档下单")]
+        public IActionResult BlankGPSAdd()
+        {
+            NetworkAccessProveDto dto = new();
+            dto.PrintedExt = User.Identity.GetLoginUserName();
+            dto.PrintedTime = DateTime.Now;
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 存储GPS空白档数据
+        /// </summary>
+        /// <param name="dataStr">更新的数据</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-存储GPS空白档数据")]
+        public async Task<IActionResult> StorageBlankGPSData(string dataStr)
+        {
+            var data = JsonConvert.DeserializeObject<NetworkAccessProveDto>(dataStr);
+
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = await _networkAccessProveService.StorageBlankGPSDataAsync(data, userName).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 编辑GPS空白档页面
+        /// </summary>
+        /// <param name="dto">更新的数据</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-编辑GPS空白档页面")]
+        public IActionResult EditBlankGPSPage(NetworkAccessProveDto dto)
+        {
+            dto.VehicleTerminalModelExt = dto.VehicleTerminalModel != "null" ? dto.VehicleTerminalModel : null;
+            dto.BelongingBusinessExt = dto.BelongingBusiness != "null" ? dto.BelongingBusiness : null;
+            dto.PrintedExt = dto.Printed != "null" ? dto.Printed : null;
+
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 编辑GPS空白档数据
+        /// </summary>
+        /// <param name="dataStr">更新的数据</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-编辑GPS空白档数据")]
+        public async Task<IActionResult> EditBlankGPSNetworkAccessProveData(string dataStr, string id)
+        {
+            var data = JsonConvert.DeserializeObject<NetworkAccessProveDto>(dataStr);
+
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = await _networkAccessProveService.EditBlankGPSNetworkAccessProveDataAsync(id, data, userName).ConfigureAwait(false);
+            return Json(result);
         }
 
         /// <summary>
@@ -198,7 +265,7 @@ namespace JC.Core.Web.Controllers.Prove
         {
             dto.VehicleTerminalModelExt = dto.VehicleTerminalModel != "null" ? dto.VehicleTerminalModel : null;
             dto.CarTypeExt = dto.CarType != "null" ? dto.CarType : null;
-            dto.BelongingBusinessExt = dto.BelongingBusiness != "null" ? dto.MonitoringDeviceModel : null;
+            dto.BelongingBusinessExt = dto.BelongingBusiness != "null" ? dto.BelongingBusiness : null;
             return View(dto);
         }
 

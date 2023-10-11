@@ -21,6 +21,23 @@ namespace JC.Core.Interfaces.Prove
         Task<PagedResult<NetworkAccessProveDto>> SearchAsync(NetworkAccessProveFiters filters);
 
         /// <summary>
+        /// 存储GPS空白档数据
+        /// </summary>
+        /// <param name="data">要存储的数据</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> StorageBlankGPSDataAsync(NetworkAccessProveDto data, string userName);
+
+        /// <summary>
+        /// 编辑GPS空白档数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="data">要存储的数据</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> EditBlankGPSNetworkAccessProveDataAsync(string id, NetworkAccessProveDto data, string userName);
+
+        /// <summary>
         /// 返回基础资料数据
         /// </summary>
         /// <param name="filters">查询参数</param>

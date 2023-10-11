@@ -184,10 +184,11 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/NetworkAccessProve/GetIntelligentVideoNetworkAccessProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
-        colNames: ['操作', '处理状态', '所属人', '车牌号', '车载号', '车架号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '监控装置型号', '生产厂家', '公告批次', '摄像头数量', '打印人', '打印时间', '备注'],
+        colNames: ['操作', '处理状态', '证明编号', '所属人', '车牌号', '车载号', '车架号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '监控装置型号', '生产厂家', '公告批次', '摄像头数量', '打印人', '打印时间', '备注'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
+            { name: 'proveNumber', index: 'proveNumber', width: 120, hidden: common.fieldVisible('ProveNumber') },
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },

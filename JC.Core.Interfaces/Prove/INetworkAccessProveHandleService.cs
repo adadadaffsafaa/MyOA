@@ -1,4 +1,7 @@
-﻿using System;
+﻿using JC.Core.Infrastructure;
+using JC.Core.Models.Filters.Prove;
+using JC.Core.Models.Prove;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,6 +14,13 @@ namespace JC.Core.Interfaces.Prove
     /// </summary>
     public interface INetworkAccessProveHandleService
     {
+        /// <summary>
+        /// 入网证明分页搜索
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<PagedResult<NetworkAccessProveDto>> SearchAsync(NetworkAccessProveFiters filters);
+
         /// <summary>
         /// 处理GPS入网证明的数据
         /// </summary>
