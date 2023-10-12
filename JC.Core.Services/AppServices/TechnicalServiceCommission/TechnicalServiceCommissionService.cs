@@ -4,6 +4,7 @@ using JC.Core.Data.Entity.TechnicalServiceCommission;
 using JC.Core.Data.Entity.XJData;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.TechnicalServiceCommission;
 using JC.Core.Models.Filters.TechnicalServiceCommission;
 using JC.Core.Models.TechnicalServiceCommission;
@@ -148,71 +149,97 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         /// 技服提成导出excel
         /// </summary>
         /// <param name="filter">查询条件</param>
-        public async Task<bool> ExportExcel(TechnicalServiceCommissionFilters filters)
+        public async Task<string> ExportExcel(TechnicalServiceCommissionFilters filters)
         {
-            List<TechnicalServiceCommissionDto> technicalServiceCommissionDtoList = new();
-
-            //目前需求只查找海南技服的安装维护单
-            filters.UserNameArray = await _context.Users.Where(x => !x.IsDeleted && x.Department.Name == "广西分公司").Select(x => x.RealName).ToArrayAsync();
-
-            if (!filters.CommissionType.IsNotBlank() || filters.CommissionType == "全部" || filters.CommissionType == "安装")
+            try
             {
-                var queryInstallDateList = await GetInstallDateList(filters);
-                technicalServiceCommissionDtoList = technicalServiceCommissionDtoList.Concat(queryInstallDateList).ToList();
+                List<TechnicalServiceCommissionDto> technicalServiceCommissionDtoList = new();
+
+                //目前需求只查找海南技服的安装维护单
+                filters.UserNameArray = await _context.Users.Where(x => !x.IsDeleted && x.Department.Name == "广西分公司").Select(x => x.RealName).ToArrayAsync();
+
+                if (!filters.CommissionType.IsNotBlank() || filters.CommissionType == "全部" || filters.CommissionType == "安装")
+                {
+                    var queryInstallDateList = await GetInstallDateList(filters);
+                    technicalServiceCommissionDtoList = technicalServiceCommissionDtoList.Concat(queryInstallDateList).ToList();
+                }
+                if (!filters.CommissionType.IsNotBlank() || filters.CommissionType == "全部" || filters.CommissionType == "维护")
+                {
+                    var queryMaintenanceDateList = await GetMaintenanceDateList(filters);
+                    technicalServiceCommissionDtoList = technicalServiceCommissionDtoList.Concat(queryMaintenanceDateList).ToList();
+                }
+
+                var users = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.OversightPeopleId);
+                var usersName = "所有技服";
+                if (users != null)
+                {
+                    usersName = users.RealName;
+                }
+
+                if (technicalServiceCommissionDtoList.Count > 0)
+                {
+                    DataTable dt = new();
+                    dt.Columns.Add("客户名称", typeof(string));
+                    dt.Columns.Add("车牌号", typeof(string));
+                    dt.Columns.Add("车架号", typeof(string));
+                    dt.Columns.Add("安装/维护时间", typeof(string));
+                    dt.Columns.Add("提成类型", typeof(string));
+                    dt.Columns.Add("审核人", typeof(string));
+                    dt.Columns.Add("负责人", typeof(string));
+                    dt.Columns.Add("金额占比", typeof(string));
+                    dt.Columns.Add("金额合计", typeof(string));
+
+                    foreach (var ve in technicalServiceCommissionDtoList)
+                    {
+                        DataRow row = dt.NewRow();
+                        row["客户名称"] = ve.Costomerunit;
+                        row["车牌号"] = ve.CarNum;
+                        row["车架号"] = ve.FrameNumber;
+                        row["安装/维护时间"] = ve.InstallersOrMaintainSelectDate == null ? "" : Convert.ToDateTime(ve.InstallersOrMaintainSelectDate).ToString("yyyy-MM-dd");
+                        row["提成类型"] = ve.CommissionType;
+                        row["审核人"] = ve.ShCoordinate;
+                        row["负责人"] = ve.OversightPeople;
+                        row["金额占比"] = ve.MoneyRatio;
+                        row["金额合计"] = ve.Amount;
+                        dt.Rows.Add(row);
+                    }
+                    var fileName = "技服提成";
+
+                    var guid = Guid.NewGuid().ToString("N");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                    var getpath = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+                    var sheetName = fileName;
+
+                    FileInfo file = new(path);
+                    if (file.Exists)
+                    {
+                        file.Delete();
+                        file = new FileInfo(path);
+                    }
+
+                    var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+
+                    if (flag)
+                    {
+                        return "导出成功" + getpath;
+                    }
+                    else
+                    {
+                        return "导出失败";
+                    }
+                }
+                else
+                {
+                    return "要导的数据为空";
+                }
             }
-            if (!filters.CommissionType.IsNotBlank() || filters.CommissionType == "全部" || filters.CommissionType == "维护")
+            catch (Exception ex)
             {
-                var queryMaintenanceDateList = await GetMaintenanceDateList(filters);
-                technicalServiceCommissionDtoList = technicalServiceCommissionDtoList.Concat(queryMaintenanceDateList).ToList();
+                Console.WriteLine("UploadFiles Exception: " + ex.Message);
+                return "导出失败" + ex.ToString();
             }
 
-            var users = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.OversightPeopleId);
-            var usersName = "所有技服";
-            if(users!= null)
-            {
-                usersName = users.RealName;
-            }
-
-            int count = 0;
-
-            DataTable dt = new();
-            dt.Columns.Add("客户名称", typeof(string));
-            dt.Columns.Add("车牌号", typeof(string));
-            dt.Columns.Add("车架号", typeof(string));
-            dt.Columns.Add("安装/维护时间", typeof(string));
-            dt.Columns.Add("提成类型", typeof(string));
-            dt.Columns.Add("审核人", typeof(string));
-            dt.Columns.Add("负责人", typeof(string));
-            dt.Columns.Add("金额占比", typeof(string));
-            dt.Columns.Add("金额合计", typeof(string));
-
-            foreach (var ve in technicalServiceCommissionDtoList)
-            {
-                DataRow row = dt.NewRow();
-                row["客户名称"] = ve.Costomerunit;
-                row["车牌号"] = ve.CarNum;
-                row["车架号"] = ve.FrameNumber;
-                row["安装/维护时间"] = ve.InstallersOrMaintainSelectDate == null ? "" : Convert.ToDateTime(ve.InstallersOrMaintainSelectDate).ToString("yyyy-MM-dd");
-                row["提成类型"] = ve.CommissionType;
-                row["审核人"] = ve.ShCoordinate ;
-                row["负责人"] = ve.OversightPeople;
-                row["金额占比"] = ve.MoneyRatio;
-                row["金额合计"] = ve.Amount;
-                dt.Rows.Add(row);
-            }
-            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "技服提成表.xls";
-            ExcelHelper eh = new(path);
-            var sheetname ="总提成（"+ technicalServiceCommissionDtoList.Sum(x=>x.Amount)+")," + usersName+"提成";
-            count = eh.DataTableToExcel(dt, sheetname, true, "A2:I2");
-
-            if (count == 0 || count == -1)
-            {
-                return false;
-            }
-            else
-            {
-                return true;
-            }
         }
 
         /// <summary>

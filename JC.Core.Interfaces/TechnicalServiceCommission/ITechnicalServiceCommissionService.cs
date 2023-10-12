@@ -30,7 +30,7 @@ namespace JC.Core.Interfaces.TechnicalServiceCommission
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        Task<bool> ExportExcel(TechnicalServiceCommissionFilters filters);
+        Task<string> ExportExcel(TechnicalServiceCommissionFilters filters);
 
         /// <summary>
         /// 设备提成分页搜索

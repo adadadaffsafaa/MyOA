@@ -89,9 +89,18 @@ namespace JC.Core.Web.Controllers.TechnicalServiceCommission
         public async Task<IActionResult> ExportExcel(TechnicalServiceCommissionFilters filters)
         {
 
-            var data = await _technicalServiceCommissionService.ExportExcel(filters);
+            var result = await _technicalServiceCommissionService.ExportExcel(filters);
 
-            return Json(data);
+            if (result.Contains("导出成功"))
+            {
+                var usl = result.Replace("导出成功", "");
+                // 返回成功响应，包括打印文件的URL
+                return Json(new { success = true, fileUrl = usl });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
         }
 
         /// <summary>
