@@ -72,6 +72,6 @@ namespace JC.Core.Interfaces.Finance
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        Task<bool> ExportExcel(IndustryCustomerRecordedFilters filters);
+        Task<string> ExportExcel(IndustryCustomerRecordedFilters filters);
     }
 }

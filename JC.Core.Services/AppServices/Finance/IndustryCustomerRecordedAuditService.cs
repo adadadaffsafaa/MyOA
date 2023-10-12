@@ -5,6 +5,7 @@ using JC.Core.Data.Entity.Finance;
 using JC.Core.Data.Entity.OneStop;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Finance;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Customer;
@@ -756,10 +757,8 @@ namespace JC.Core.Services.AppServices.Finance
         /// 导出excel
         /// </summary>
         /// <param name="filters">查询条件</param>
-        public async Task<bool> ExportExcel(IndustryCustomerRecordedFilters filters)
+        public async Task<string> ExportExcel(IndustryCustomerRecordedFilters filters)
         {
-            int count = 0;
-
             var queryIndustryCustomerMessage = QueryFilterData(filters);
             var queryOneStopList = await OneStopQueryFilterData(filters);
 
@@ -850,14 +849,14 @@ namespace JC.Core.Services.AppServices.Finance
             //将GPS费用跟一站式费用数据合并
             queryData = queryData.Concat(queryOneStopGroup).ToList();
 
-            foreach(var item in queryData)
+            foreach (var item in queryData)
             {
-                if(item.CarType == "个人车辆")
+                if (item.CarType == "个人车辆")
                 {
                     var queryCount = query.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId).ToList();
                     item.CarNumString = queryCount.Select(x => x.CarNum).ToArray().Join(",");
                 }
-                else if(item.CarType == "一站式")
+                else if (item.CarType == "一站式")
                 {
                     var queryCount = queryOneStopList.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId).ToList();
                     item.CarCount = queryCount.Count;
@@ -866,53 +865,82 @@ namespace JC.Core.Services.AppServices.Finance
                     item.EntryMoney = queryCount.Sum(x => x.EntryMoney);
                 }
             }
-
-            DataTable dt = new();
-            dt.Columns.Add("客户全称", typeof(string));
-            dt.Columns.Add("车牌号", typeof(string));
-            dt.Columns.Add("客户类型", typeof(string));
-            dt.Columns.Add("回款类型", typeof(string));
-            dt.Columns.Add("入账车辆总数", typeof(string));
-            dt.Columns.Add("入账总金额（元）", typeof(string));
-            dt.Columns.Add("所属业务员", typeof(string));
-            dt.Columns.Add("实际收款人", typeof(string));
-            dt.Columns.Add("入账时间", typeof(string));
-            dt.Columns.Add("入账方式", typeof(string));
-            dt.Columns.Add("下次缴费时间", typeof(string));
-            dt.Columns.Add("入账业务员备注", typeof(string));
-            dt.Columns.Add("审核状态备注", typeof(string));
-
-            foreach (IndustryCustomerMessageDto ve in queryData)
+            try
             {
-                DataRow row = dt.NewRow();
-                row["客户全称"] = ve.CostomerUnit;
-                row["车牌号"] = ve.CarNumString;
-                row["客户类型"] = ve.CostomerType;
-                row["回款类型"] = ve.FeeType;
-                row["入账车辆总数"] = ve.CarCount;
-                row["入账总金额（元）"] = ve.EntryMoney;
-                row["所属业务员"] = ve.BelongingBusiness;
-                row["实际收款人"] = ve.RealityCollectionPeople;
-                row["入账时间"] = ve.EntryTime == null ? "" : Convert.ToDateTime(ve.EntryTime).ToString("yyyy-MM-dd");
-                row["入账方式"] = ve.EntryType;
-                row["下次缴费时间"] = ve.ServiceEndTime == null ? "" : Convert.ToDateTime(ve.ServiceEndTime).ToString("yyyy-MM-dd");
-                row["入账业务员备注"] = ve.EntryRemarks;
-                row["审核状态备注"] = ve.EntryAuditStateRemarks;
-                dt.Rows.Add(row);
-            }
-            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "行业客户入账审核.xls";
-            ExcelHelper eh = new(path);
-            var sheetname = "行业客户入账审核表";
-            count = eh.DataTableToExcel(dt, sheetname, true, "A2:N2");
+                if (queryData.Count > 0)
+                {
 
-            if (count == 0 || count == -1)
-            {
-                return false;
+                    DataTable dt = new();
+                    dt.Columns.Add("客户全称", typeof(string));
+                    dt.Columns.Add("车牌号", typeof(string));
+                    dt.Columns.Add("客户类型", typeof(string));
+                    dt.Columns.Add("回款类型", typeof(string));
+                    dt.Columns.Add("入账车辆总数", typeof(string));
+                    dt.Columns.Add("入账总金额（元）", typeof(string));
+                    dt.Columns.Add("所属业务员", typeof(string));
+                    dt.Columns.Add("实际收款人", typeof(string));
+                    dt.Columns.Add("入账时间", typeof(string));
+                    dt.Columns.Add("入账方式", typeof(string));
+                    dt.Columns.Add("下次缴费时间", typeof(string));
+                    dt.Columns.Add("入账业务员备注", typeof(string));
+                    dt.Columns.Add("审核状态备注", typeof(string));
+
+                    foreach (IndustryCustomerMessageDto ve in queryData)
+                    {
+                        DataRow row = dt.NewRow();
+                        row["客户全称"] = ve.CostomerUnit;
+                        row["车牌号"] = ve.CarNumString;
+                        row["客户类型"] = ve.CostomerType;
+                        row["回款类型"] = ve.FeeType;
+                        row["入账车辆总数"] = ve.CarCount;
+                        row["入账总金额（元）"] = ve.EntryMoney;
+                        row["所属业务员"] = ve.BelongingBusiness;
+                        row["实际收款人"] = ve.RealityCollectionPeople;
+                        row["入账时间"] = ve.EntryTime == null ? "" : Convert.ToDateTime(ve.EntryTime).ToString("yyyy-MM-dd");
+                        row["入账方式"] = ve.EntryType;
+                        row["下次缴费时间"] = ve.ServiceEndTime == null ? "" : Convert.ToDateTime(ve.ServiceEndTime).ToString("yyyy-MM-dd");
+                        row["入账业务员备注"] = ve.EntryRemarks;
+                        row["审核状态备注"] = ve.EntryAuditStateRemarks;
+                        dt.Rows.Add(row);
+                    }
+                    var fileName = "行业入账审核";
+
+                    var guid = Guid.NewGuid().ToString("N");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                    var getpath = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+                    var sheetName = fileName;
+
+                    FileInfo file = new(path);
+                    if (file.Exists)
+                    {
+                        file.Delete();
+                        file = new FileInfo(path);
+                    }
+
+                    var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+
+                    if (flag)
+                    {
+                        return "导出成功" + getpath;
+                    }
+                    else
+                    {
+                        return "导出失败";
+                    }
+
+                }
+                else
+                {
+                    return "要导的数据为空";
+                }
             }
-            else
+            catch (Exception ex)
             {
-                return true;
+                Console.WriteLine("UploadFiles Exception: " + ex.Message);
+                return "导出失败" + ex.ToString();
             }
+
         }
 
         /// <summary>
