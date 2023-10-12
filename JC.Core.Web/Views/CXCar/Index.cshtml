@@ -30,45 +30,51 @@
     <div class="ibox float-e-margins">
         <div class="ibox-content">
             <div class="tool-div">
-                &nbsp;&nbsp;
-                <table style="border-collapse: separate; border-spacing: 0px 10px;">
-                    <tr>
-                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
-                        <td align="right"> 车牌号：</td>
-                        <td><input style="width:150px;" id="carnum" name="carnum" type="text" class="input form-control" placeholder="" /></td>
-                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                <div class="tool-div">
+                    <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                    <button id="BatchSelect" type="button" class="btn btn-info" onclick="common.batchIndustryCustomerMessageQuery()"><img src="~/images/icon_cakan.png">&nbsp;批量查询</button>
+                    <button id="btnExport" type="button" class="btn btn-info" onclick="exportExcal()"><i class="fa fa-upload"></i> 导出</button>
+                </div>
+                <div id="SelectDiv" style="display: none;">
+                    &nbsp;&nbsp;
+                    <table style="border-collapse: separate; border-spacing: 0px 10px;">
+                        <tr>
+                            <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                            <td align="right"> 车牌号：</td>
+                            <td><input style="width:150px;" id="carnum" name="carnum" type="text" class="input form-control" placeholder="" /></td>
+                            <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
 
-                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
-                        <td align="right"> 自编号：</td>
-                        <td><input style="width:150px;" id="selfNumber" name="selfNumber" type="text" class="input form-control" placeholder="" /></td>
-                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                            <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                            <td align="right"> 自编号：</td>
+                            <td><input style="width:150px;" id="selfNumber" name="selfNumber" type="text" class="input form-control" placeholder="" /></td>
+                            <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
 
-                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
-                        <td align="right"> SIM卡：</td>
-                        <td><input style="width:150px;" id="simid" name="simid" type="text" class="input form-control" placeholder="" /></td>
-                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
-                    </tr>
-                    <tr>
-                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
-                        <td align="right"> 终端ID：</td>
-                        <td><input style="width:150px;" id="terminalId" name="terminalId" type="text" class="input form-control" placeholder="" /></td>
-                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                            <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                            <td align="right"> SIM卡：</td>
+                            <td><input style="width:150px;" id="simid" name="simid" type="text" class="input form-control" placeholder="" /></td>
+                            <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                        </tr>
+                        <tr>
+                            <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                            <td align="right"> 终端ID：</td>
+                            <td><input style="width:150px;" id="terminalId" name="terminalId" type="text" class="input form-control" placeholder="" /></td>
+                            <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
 
-                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
-                        <td align="right"> 车队名称：</td>
-                        <td><input style="width:150px;" id="motorCadeName" name="motorCadeName" type="text" class="input form-control" placeholder="" /></td>
-                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                            <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                            <td align="right"> 车队名称：</td>
+                            <td><input style="width:150px;" id="motorCadeName" name="motorCadeName" type="text" class="input form-control" placeholder="" /></td>
+                            <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
 
-                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
-                        <td align="right"> 账号：</td>
-                        <td><input style="width:150px;" id="userId" name="userId" type="text" class="input form-control" placeholder="" /></td>
-                        <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                            <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
+                            <td align="right"> 账号：</td>
+                            <td><input style="width:150px;" id="userId" name="userId" type="text" class="input form-control" placeholder="" /></td>
+                            <td align="right"> &nbsp;&nbsp; &nbsp;&nbsp; </td>
 
-                        <td><button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button></td>
-                    </tr>
-                </table>
+                            <td><button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button></td>
+                        </tr>
+                    </table>
+                </div>
             </div>
-
             <div class="jqGrid_wrapper">
                 <table id="table_list"></table>
                 <div id="pager_list"></div>
@@ -90,6 +96,15 @@
         <script src="~/js/grid.min.js" asp-append-version="true"></script>
     </environment>
     <script>
+        $("#Select").click(function (e) {
+            if ($("#SelectDiv").attr("style") == "display: none;") {
+                $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
+            } else {
+                $("#table_list").setGridHeight($(window).height() * 0.7);
+            }
+            $("#SelectDiv").toggle();
+        });
+
         function addModel() {
             $("#btnAdd").button("loading");
             window.location.href = "@Url.Action("Add")";

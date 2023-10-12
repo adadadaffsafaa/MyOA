@@ -159,6 +159,19 @@ namespace JC.Core.Web.Controllers
             //var res = await _sysService.GetCarList();
             //var rs = await _sysService.GetTerminalsOilLinearAnalysis("013917072414", "2020-03-22 11:16:00", "2020-03-22 11:23:59");
             //JObject json1 = (JObject)JsonConvert.DeserializeObject(rs);
+
+            BatchQueryFilters batchQueryFilters = new()
+            {
+                Field = filters.Field,
+                Separator = filters.Separator,
+                Content = filters.Content
+            };
+
+            FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
+
+            filters.CarNumArray = batchQueryFilters.CarNumArray;
+            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+
             var result = await _sysService.GetCarInfo(filters);
             ViewBag.records = result.records;            
             return Json(result);

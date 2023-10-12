@@ -22,6 +22,7 @@ using log4net;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Data.Entity.CBLAPI;
 using JC.Core.Infrastructure.CBLApiModels;
+using JC.Core.Infrastructure.Extentions;
 
 namespace JC.Core.Services.AppServices.Sys
 {
@@ -410,7 +411,28 @@ namespace JC.Core.Services.AppServices.Sys
                 };
                 filterRulesList.Add(filterRules);
             }
-
+            if (cxcarfilters.CarNumArray != null && !cxcarfilters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                string batchCarNumString = cxcarfilters.CarNumArray.Join(",");
+                FilterRules filterRules = new FilterRules
+                {
+                    field = "DISPLAY_NAME",
+                    op = "in",
+                    value = batchCarNumString
+                };
+                filterRulesList.Add(filterRules);
+            }
+            if (cxcarfilters.TerminalIDArray != null && !cxcarfilters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                string batchTerminalIDString = cxcarfilters.TerminalIDArray.Join(",");
+                FilterRules filterRules = new FilterRules
+                {
+                    field = "SIM_ID",
+                    op = "in",
+                    value = batchTerminalIDString
+                };
+                filterRulesList.Add(filterRules);
+            }
             if (cxcarfilters.SelfNumber != null)
             {
                 FilterRules filterRules = new FilterRules
@@ -468,7 +490,7 @@ namespace JC.Core.Services.AppServices.Sys
 
             List<CarAbnormalDto> returnlist = new List<CarAbnormalDto>();
 
-            if (cxcarfilters.CarNum != null || cxcarfilters.UserId != null || cxcarfilters.TerminalId != null || cxcarfilters.SimId != null || cxcarfilters.MotorCadeName != null || cxcarfilters.SelfNumber != null)
+            if ((cxcarfilters.TerminalIDArray != null && !cxcarfilters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x))) || (cxcarfilters.CarNumArray != null && !cxcarfilters.CarNumArray.Any(x => string.IsNullOrEmpty(x))) ||cxcarfilters.CarNum != null || cxcarfilters.UserId != null || cxcarfilters.TerminalId != null || cxcarfilters.SimId != null || cxcarfilters.MotorCadeName != null || cxcarfilters.SelfNumber != null)
             {
                 UserSubmit userSubmit = new UserSubmit
                 {
