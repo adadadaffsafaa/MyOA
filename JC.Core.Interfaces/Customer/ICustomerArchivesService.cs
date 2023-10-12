@@ -49,6 +49,13 @@ namespace JC.Core.Interfaces
         Task<bool> UpdateAsync(CustomerArchivesUpdateDto dto);
 
         /// <summary>
+        /// 批量编辑储存
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        Task<bool> BatchEditDataAsync(CustomerArchivesUpdateDto dto);
+
+        /// <summary>
         /// 客户单位查重
         /// </summary>
         /// <param name="CustomerUnit">客户单位</param>

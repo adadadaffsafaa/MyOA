@@ -2,6 +2,7 @@
 var deleteRight = $("#DeleteRight").val();
 var editRight = $("#EditRight").val();
 var selectRight = $("#SelectRight").val();
+var batchEditRight = $("#BatchEditRight").val();
 
 if (addRight == "'False'") {
     $("#btnAdd").hide();
@@ -114,6 +115,67 @@ function editModel(id) {
         });
     } else {
         parent.layer.alert("请选择要编辑的数据");
+    }
+}
+
+//批量操作方法
+function batchEditModel() {
+    if (batchEditRight == "'False'") {
+        layer.msg("没有操作权限,需要请联系管理员！");
+        return false;
+    }
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    if (batchEditDatas.Len > 0 && batchEditDatas.Data.length > 0) {
+        layer.open({
+            title: "批量编辑",
+            type: 2,
+            area: ['90%', '90%'],
+            content: ['/CustomerArchives/BatchEdit'],
+            btn: ['保存', '返回'],
+            yes: function (index) {
+                //当点击‘确定’按钮的时候，获取弹出层返回的值
+                const res = window["layui-layer-iframe" + index].callbackdata();
+                customerType = res["CustomerType"];
+                belongingBusiness = res["BelongingBusiness"];
+                belongingBusinessId = res["BelongingBusinessId"];
+                firstSigningTime = res["FirstSigningTime"];
+                firstSigner = res["FirstSigner"];
+                firstSignerId = res["FirstSignerId"];
+                customerLevelStr = res["CustomerLevelStr"];
+                isIntentionStr = res["IsIntentionStr"];
+
+                if (res["CustomerType"] == "" && res["BelongingBusiness"] == "" && res["FirstSigningTime"] == "" && res["FirstSigner"] == "" && res["CustomerLevelStr"] == "" && res["IsIntentionStr"] == "" ) {
+                    layer.msg("不能全都为空");
+                    return false;
+                } else {
+                    $.ajax({
+                        type: 'POST',
+                        url: '/CustomerArchives/BatchEditData',	//这是后端接口的url
+                        data: {
+                            idArrayStr: JSON.stringify(batchEditDatas.Data), customerType: customerType,
+                            belongingBusiness: belongingBusiness, belongingBusinessId: belongingBusinessId,
+                            firstSigningTime: firstSigningTime, firstSigner: firstSigner,
+                            firstSignerId: firstSignerId, customerLevelStr: customerLevelStr,
+                            isIntentionStr: isIntentionStr
+                        },
+                        dataType: 'json',
+                        success: function (res) {
+                            if (res) {
+                                layer.msg("编辑完成");
+                                //最后关闭弹出层
+                                layer.close(index);
+                                $("#table_list").trigger("reloadGrid");
+                            } else {
+                                layer.msg("编辑失败");
+                                return false;
+                            }
+                        }
+                    });
+                }
+            }
+        });
+    } else {
+        parent.layer.alert("请选择要操作的数据！");
     }
 }
 

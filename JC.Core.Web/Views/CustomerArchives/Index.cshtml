@@ -61,6 +61,7 @@
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
                 <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="/images/tianjia.png">&nbsp;添加</button>
+                <button id="btnEdit" type="button" class="btn btn-info" onclick="batchEditModel()"><img src="/images/tianjia.png">&nbsp;批量编辑</button>
                 <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
                     <i class="fa fa-dedent"></i><span class="bold">删除</span>
                 </button>
@@ -159,6 +160,7 @@
             <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
             <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
             <input id="SelectRight" name="SelectRight" hidden="hidden" value="'@ViewBag.SelectRight'" />
+            <input id="BatchEditRight" name="BatchEditRight" hidden="hidden" value="'@ViewBag.BatchEditRight'" />
         </div>
     </div>
 </div>

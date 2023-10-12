@@ -383,5 +383,76 @@ namespace JC.Core.Services.AppServices
 
             return customerArchivesChangeContentEntity;
         }
+
+        /// <summary>
+        /// 批量编辑
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public async Task<bool> BatchEditDataAsync(CustomerArchivesUpdateDto dto)
+        {
+            var queryList = await _context.CustomerArchives.Where(x => !x.IsDeleted && dto.IdArray.Contains(x.Id)).ToListAsync();
+
+            List<CustomerArchivesChangeContentEntity> customerArchivesChangeContentEntities = new();
+            string modifiedContent = string.Empty;
+
+            if (queryList.Count > 0)
+            {
+                foreach(var item in queryList)
+                {
+                    if (dto.IsIntentionStr.IsNotBlank())
+                    {
+                        var oldIsIntentionStr = item.IsIntention ? "意向客户" : "行业客户";
+                        modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“是否意向” " + " ，由 “" + oldIsIntentionStr + "” 变更为 “" + dto.IsIntentionStr + "”" + Environment.NewLine;
+                        customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(item.Id, dto.Updater, modifiedContent));
+                        item.IsIntention = dto.IsIntentionStr == "意向客户";
+                    }
+                    if (dto.CustomerLevelStr.IsNotBlank())
+                    {
+                        var oldCustomerLevelStr = item.CustomerLevel == 0 ? "普通客户" : "VIP客户";
+                        modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“客户级别” " + " ，由 “" + oldCustomerLevelStr + "” 变更为 “" + dto.CustomerLevelStr + "”" + Environment.NewLine;
+                        customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(item.Id, dto.Updater, modifiedContent));
+                        item.CustomerLevel = dto.CustomerLevelStr == "普通客户" ? 0 : 1;
+                    }
+                    if (dto.BelongingBusiness.IsNotBlank())
+                    {
+                        modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“所属业务员” " + " ，由 “" + item.BelongingBusiness + "” 变更为 “" + dto.BelongingBusiness + "”" + Environment.NewLine;
+                        customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(item.Id, dto.Updater, modifiedContent));
+                        item.BelongingBusiness = dto.BelongingBusiness;
+                        item.BelongingBusinessId = dto.BelongingBusinessId;
+                    }
+                    if (dto.FirstSigner.IsNotBlank())
+                    {
+                        modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“第一签约人” " + " ，由 “" + item.FirstSigner + "” 变更为 “" + dto.FirstSigner + "”" + Environment.NewLine;
+                        customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(item.Id, dto.Updater, modifiedContent));
+                        item.FirstSigner = dto.FirstSigner;
+                        item.FirstSignerId = dto.FirstSignerId;
+                    }
+                    if (dto.CustomerType.IsNotBlank())
+                    {
+                        modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“客户类别” " + " ，由 “" + item.CustomerType + "” 变更为 “" + dto.CustomerType + "”" + Environment.NewLine;
+                        customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(item.Id, dto.Updater, modifiedContent));
+                        item.CustomerType = dto.CustomerType;
+                    }
+                    if (dto.FirstSigningTime != null)
+                    {
+                        modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“第一签约时间” " + " ，由 “" + Convert.ToDateTime(item.FirstSigningTime).ToString("yyyy-MM-dd") + "” 变更为 “" + Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd") + "”" + Environment.NewLine;
+                        customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(item.Id, dto.Updater, modifiedContent));
+                        item.FirstSigningTime = dto.FirstSigningTime;
+                    }
+                }
+
+                if (customerArchivesChangeContentEntities.Count > 0)
+                {
+                    await _context.CustomerArchivesChangeContent.AddRangeAsync(customerArchivesChangeContentEntities);
+                }
+
+                return await _context.SaveChangesAsync() > 0;
+            }
+            else
+            {
+                return false;
+            }
+        }
     }
 }

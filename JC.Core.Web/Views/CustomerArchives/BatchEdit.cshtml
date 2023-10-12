@@ -1,0 +1,186 @@
+﻿@model JC.Core.Models.CustomerArchivesUpdateDto
+@{
+    ViewBag.Title = "批量编辑";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">是否意向：</label>
+                    <div class="col-sm-4">
+                        <select id="IsIntentionStr" name="IsIntentionStr" class="form-control">
+                            <option value="" selected></option>
+                            <option value="意向客户">意向客户</option>
+                            <option value="行业客户">行业客户</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">客户级别：</label>
+                    <div class="col-sm-4">
+                        <select id="CustomerLevelStr" name="CustomerLevelStr" class="form-control">
+                            <option value="" selected></option>
+                            <option value="普通客户">普通客户</option>
+                            <option value="VIP客户">VIP客户</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">第一签约时间:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.FirstSigningTime, new { @class = "form-control", placeholder = "入网时间" })
+                        @Html.ValidationMessageFor(m => m.FirstSigningTime)
+                    </div>
+                </div>
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">第一签约人 :</label>
+                    <div class="col-sm-4">
+                        <select id="FirstSigner" name="FirstSigner" class="form-control">
+                        </select>
+                    </div>
+                    @Html.HiddenFor(m => m.FirstSignerExt)
+                    @Html.HiddenFor(m => m.FirstSignerId)
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">客户类型 :</label>
+                    <div class="col-sm-4">
+                        <select id="CustomerType" name="CustomerType" class="form-control">
+                        </select>
+                    </div>
+                    @Html.HiddenFor(m => m.CustomerTypeExt)
+                </div>
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">所属业务员 :</label>
+                    <div class="col-sm-4">
+                        <select id="BelongingBusiness" name="BelongingBusiness" class="form-control">
+                        </select>
+                    </div>
+                    @Html.HiddenFor(m => m.BelongingBusinessId)
+                    @Html.HiddenFor(m => m.BelongingBusinessExt)
+                </div>
+            </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script>
+        $('#FirstSigningTime').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        $('#FirstSigner').select2({
+            placeholder: "请选择开出人",
+            allowClear: true,
+            ajax: {
+                url: '/TypeGroup/GetTypes_User',
+                dataType: 'json'
+            }
+        });
+
+        $("#FirstSigner").on("change", function (e) {
+            var firstSignerId = $(this).val();
+            if (!common.isEmpty(firstSignerId)) {
+                $("#FirstSignerId").val(firstSignerId);
+                $("#FirstSignerExt").val($("#FirstSigner").select2("data")[0].text);
+            }
+            else {
+                $("#FirstSignerId").val("");
+                $("#FirstSignerExt").val("");
+            }
+        });
+
+        $('#BelongingBusiness').select2({
+            placeholder: "请选择所属业务员",
+            allowClear: true,
+            ajax: {
+                url: '/TypeGroup/GetTypes_User',
+                dataType: 'json'
+            }
+        });
+
+        $("#BelongingBusiness").on("change", function (e) {
+            var belongingBusinessId = $(this).val();
+            if (!common.isEmpty(belongingBusinessId)) {
+                $("#BelongingBusinessId").val(belongingBusinessId);
+                $("#BelongingBusinessExt").val($("#BelongingBusiness").select2("data")[0].text);
+            }
+            else {
+                $("#BelongingBusinessId").val("");
+                $("#BelongingBusinessExt").val("");
+            }
+        });
+
+        $('#CustomerType').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                url: '/TypeGroup/GetTypesCustomer?a=客户类型',
+                dataType: 'json'
+            }
+        });
+
+        $("#CustomerType").on("change", function (e) {
+            var customerType = $(this).val();
+            if (customerType != "" && customerType != null) {
+                $("#CustomerTypeExt").val($("#CustomerType").select2("data")[0].text);
+            } else {
+                $("#CustomerTypeExt").val("");
+            }
+        });
+
+        var callbackdata = function () {
+            var data = {
+                BelongingBusiness: $('#BelongingBusinessExt').val(),
+                BelongingBusinessId: $('#BelongingBusinessId').val(),
+                CustomerType: $('#CustomerTypeExt').val(),
+                FirstSignerId: $('#FirstSignerId').val(),
+                FirstSigner: $('#FirstSignerExt').val(),
+                FirstSigningTime: $('#FirstSigningTime').val(),
+                CustomerLevelStr: $('#CustomerLevelStr').val(),
+                IsIntentionStr: $('#IsIntentionStr').val(),
+            };
+            return data;
+        }
+    </script>
+}

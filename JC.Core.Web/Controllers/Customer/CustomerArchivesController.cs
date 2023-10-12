@@ -8,6 +8,7 @@ using JC.Core.Web.Models;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -47,11 +48,13 @@ namespace JC.Core.Web.Controllers.Customer
             var deleteRight = _userService.HasRightAsync(userid, "/CustomerArchives/Delete").Result;
             var editRight = _userService.HasRightAsync(userid, "/CustomerArchives/Edit").Result;
             var selectRight = _userService.HasRightAsync(userid, "/CustomerArchives/Select").Result;
+            var batchEditRight = _userService.HasRightAsync(userid, "/CustomerArchives/BatchEdit").Result;
 
             @ViewBag.EditRight = editRight;
             @ViewBag.AddRight = addRight;
             @ViewBag.DeleteRight = deleteRight;
             @ViewBag.SelectRight = selectRight;
+            @ViewBag.BatchEditRight = batchEditRight;
 
             return View();
         }
@@ -152,6 +155,16 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
+        /// 批量编辑
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public IActionResult BatchEdit()
+        {
+            return View(new CustomerArchivesUpdateDto());
+        }
+
+        /// <summary>
         /// 编辑保存
         /// </summary>
         /// <param name="dto"></param>
@@ -173,6 +186,24 @@ namespace JC.Core.Web.Controllers.Customer
                     return Json(result);
             }
             return View(dto);
+        }
+
+        /// <summary>
+        /// 批量编辑保存
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("客户档案-批量编辑保存")]
+        public async Task<IActionResult> BatchEditData(CustomerArchivesUpdateDto dto)
+        {
+            dto.IdArray = JsonConvert.DeserializeObject<List<string>>(dto.IdArrayStr);
+            dto.Updater = User.Identity.Name;
+
+            var result = await _customerarchivesService.BatchEditDataAsync(dto).ConfigureAwait(false);
+
+            return Json(result);
         }
 
         /// <summary>

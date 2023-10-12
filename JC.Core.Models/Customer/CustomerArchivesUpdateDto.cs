@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace JC.Core.Models
@@ -20,10 +21,28 @@ namespace JC.Core.Models
         public string MemberShipGroup { get; set; }
 
         /// <summary>
+        /// Id数组
+        /// </summary>
+        [Display(Name = "Id数组")]
+        public List<string> IdArray { get; set; }
+
+        /// <summary>
+        /// Id数组字符串
+        /// </summary>
+        [Display(Name = "Id数组字符串")]
+        public string IdArrayStr { get; set; }
+
+        /// <summary>
         /// 客户类型
         /// </summary>
         [Display(Name = "客户类型")]
         public string CustomerType { get; set; }
+
+        /// <summary>
+        /// 客户类型扩展
+        /// </summary>
+        [Display(Name = "客户类型扩展")]
+        public string CustomerTypeExt { get; set; }
 
         /// <summary>
         /// 负责人
@@ -140,18 +159,6 @@ namespace JC.Core.Models
         public int CustomerLevel { get; set; }
 
         /// <summary>
-        /// 下次跟进提醒期限
-        /// </summary>
-        [Display(Name = "下次跟进提醒期限")]
-        public int NextFollowRemindTerm { get; set; }
-
-        /// <summary>
-        /// 部门名称
-        /// </summary>
-        [Display(Name = "部门名称")]
-        public string Department { get; set; }
-
-        /// <summary>
         /// 是否意向字符串
         /// </summary>
         [Display(Name = "是否意向字符串")]
@@ -162,6 +169,18 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "客户级别字符串")]
         public string CustomerLevelStr { get; set; }
+
+        /// <summary>
+        /// 下次跟进提醒期限
+        /// </summary>
+        [Display(Name = "下次跟进提醒期限")]
+        public int NextFollowRemindTerm { get; set; }
+
+        /// <summary>
+        /// 部门名称
+        /// </summary>
+        [Display(Name = "部门名称")]
+        public string Department { get; set; }
 
     }
 }
