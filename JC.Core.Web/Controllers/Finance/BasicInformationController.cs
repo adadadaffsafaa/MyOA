@@ -600,7 +600,7 @@ namespace JC.Core.Web.Finance.Controllers
         {
             await InitFilters(filters).ConfigureAwait(false);
 
-            var data = await _basicinformationService.ImportExcel(filters);
+            var result = await _basicinformationService.ImportExcel(filters);
 
             //往财务导出记录表添加记录
             FinanceExportRecordAddDto dto = new()
@@ -611,7 +611,16 @@ namespace JC.Core.Web.Finance.Controllers
 
             await _financeExportRecordService.AddAsync(dto);
 
-            return Json(data);
+            if (result.Contains("导出成功"))
+            {
+                var usl = result.Replace("导出成功", "");
+                // 返回成功响应，包括打印文件的URL
+                return Json(new { success = true, fileUrl = usl });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
         }
 
         /// <summary>

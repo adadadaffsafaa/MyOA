@@ -116,7 +116,7 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="filter">查询条件</param>
         /// <returns></returns>
-        Task<bool> ImportExcel(BasicInformationFilters filter);
+        Task<string> ImportExcel(BasicInformationFilters filter);
 
         /// <summary>
         /// 导出excel-服务费入账

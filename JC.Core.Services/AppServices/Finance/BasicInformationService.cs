@@ -1249,109 +1249,127 @@ namespace JC.Core.Services.AppServices
         /// 导出excel
         /// </summary>
         /// <param name="filter">查询条件</param>
-        public async Task<bool> ImportExcel(BasicInformationFilters filters)
+        public async Task<string> ImportExcel(BasicInformationFilters filters)
         {
-            int count = 0;
             try
             {
                 IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters);
 
                 var queryData = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
 
-                //添加Excel列头
-                DataTable dt = new();
-                dt.Columns.Add("数据来源", typeof(string));
-                dt.Columns.Add("是否挂账", typeof(string));
-                dt.Columns.Add("车牌号", typeof(string));
-                dt.Columns.Add("第二车牌号", typeof(string));
-                dt.Columns.Add("自编号", typeof(string));
-                dt.Columns.Add("客户单位名称", typeof(string));
-                dt.Columns.Add("客户类型", typeof(string));
-                dt.Columns.Add("SIM卡号", typeof(string));
-                dt.Columns.Add("车载号", typeof(string));
-                dt.Columns.Add("车架号", typeof(string));
-                dt.Columns.Add("隶属车队", typeof(string));
-                dt.Columns.Add("设备名称", typeof(string));
-                dt.Columns.Add("安装日期", typeof(string));
-                dt.Columns.Add("部门", typeof(string));
-                dt.Columns.Add("安装业务员", typeof(string));
-                dt.Columns.Add("入账业务员", typeof(string));
-                dt.Columns.Add("所属业务员", typeof(string));
-                dt.Columns.Add("第一签约人", typeof(string));
-                dt.Columns.Add("第一签约时间", typeof(string));
-                dt.Columns.Add("平台名称", typeof(string));
-                dt.Columns.Add("服务费", typeof(string));
-                dt.Columns.Add("服务费单位", typeof(string));
-                dt.Columns.Add("缴费方式", typeof(string));
-                dt.Columns.Add("安装费", typeof(string));
-                dt.Columns.Add("上次缴费时间", typeof(string));
-                dt.Columns.Add("下次缴费时间", typeof(string));
-                dt.Columns.Add("最后入账时间", typeof(string));
-                dt.Columns.Add("使用状态", typeof(string));
-                dt.Columns.Add("退网/暂停时间", typeof(string));
-                dt.Columns.Add("车主联系方式", typeof(string));
-                dt.Columns.Add("市场费", typeof(string));
-                dt.Columns.Add("变更内容", typeof(string));
-
-                foreach (BasicInformationEntity ve in queryData)
+                if (queryData.Count > 0)
                 {
-                    //添加Excel值
-                    DataRow row = dt.NewRow();
-                    row["数据来源"] = ve.InstallId.IsBlank() == true ? "手动录入" : "新装结单";
-                    row["是否挂账"] = ve.IsOnAccount == true ? "已挂账" : "未挂账";
-                    row["车牌号"] = ve.CarNum;
-                    row["第二车牌号"] = ve.SecondCarNum;
-                    row["自编号"] = ve.SelfMadeNumber;
-                    row["客户单位名称"] = ve.CostomerUnit;
-                    row["客户类型"] = ve.CostomerType;
-                    row["SIM卡号"] = ve.SimID;
-                    row["车载号"] = ve.TerminalID;
-                    row["车架号"] = ve.FrameNumber;
-                    row["隶属车队"] = ve.MotorCade;
-                    row["设备名称"] = ve.EquipmentName;
-                    row["安装日期"] = ve.InstallDate == null ? "" : Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
-                    row["部门"] = ve.DepartmentName;
-                    row["安装业务员"] = ve.Business;
-                    row["入账业务员"] = ve.EntryBusiness;
-                    row["所属业务员"] = ve.BelongingBusiness;
-                    row["第一签约人"] = ve.FirstSigner;
-                    row["第一签约时间"] = ve.FirstSigningTime == null ? "" : Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd");
-                    row["平台名称"] = ve.PlatformType;
-                    row["服务费"] = ve.ServiceFee;
-                    row["服务费单位"] = ve.ServiceFeeUnit;
-                    row["缴费方式"] = ve.PaymentMode;
-                    row["安装费"] = ve.InstallFee;
-                    row["上次缴费时间"] = ve.ThisTimePayDate == null ? "" : Convert.ToDateTime(ve.ThisTimePayDate).ToString("yyyy-MM-dd");
-                    row["下次缴费时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
-                    row["最后入账时间"] = ve.LastPayDate == null ? "" : Convert.ToDateTime(ve.LastPayDate).ToString("yyyy-MM-dd");
-                    row["使用状态"] = ve.UseState;
-                    row["退网/暂停时间"] = ve.UseStateDate == null ? "" : Convert.ToDateTime(ve.UseStateDate).ToString("yyyy-MM-dd");
-                    row["车主联系方式"] = ve.ContactMode;
-                    row["市场费"] = ve.MarketFee;
-                    row["变更内容"] = ve.ModifiedContents;
 
-                    dt.Rows.Add(row);
+                    //添加Excel列头
+                    DataTable dt = new();
+                    dt.Columns.Add("数据来源", typeof(string));
+                    dt.Columns.Add("是否挂账", typeof(string));
+                    dt.Columns.Add("车牌号", typeof(string));
+                    dt.Columns.Add("第二车牌号", typeof(string));
+                    dt.Columns.Add("自编号", typeof(string));
+                    dt.Columns.Add("客户单位名称", typeof(string));
+                    dt.Columns.Add("客户类型", typeof(string));
+                    dt.Columns.Add("SIM卡号", typeof(string));
+                    dt.Columns.Add("车载号", typeof(string));
+                    dt.Columns.Add("车架号", typeof(string));
+                    dt.Columns.Add("隶属车队", typeof(string));
+                    dt.Columns.Add("设备名称", typeof(string));
+                    dt.Columns.Add("安装日期", typeof(string));
+                    dt.Columns.Add("部门", typeof(string));
+                    dt.Columns.Add("安装业务员", typeof(string));
+                    dt.Columns.Add("入账业务员", typeof(string));
+                    dt.Columns.Add("所属业务员", typeof(string));
+                    dt.Columns.Add("第一签约人", typeof(string));
+                    dt.Columns.Add("第一签约时间", typeof(string));
+                    dt.Columns.Add("平台名称", typeof(string));
+                    dt.Columns.Add("服务费", typeof(string));
+                    dt.Columns.Add("服务费单位", typeof(string));
+                    dt.Columns.Add("缴费方式", typeof(string));
+                    dt.Columns.Add("安装费", typeof(string));
+                    dt.Columns.Add("上次缴费时间", typeof(string));
+                    dt.Columns.Add("下次缴费时间", typeof(string));
+                    dt.Columns.Add("最后入账时间", typeof(string));
+                    dt.Columns.Add("使用状态", typeof(string));
+                    dt.Columns.Add("退网/暂停时间", typeof(string));
+                    dt.Columns.Add("车主联系方式", typeof(string));
+                    dt.Columns.Add("市场费", typeof(string));
+                    dt.Columns.Add("变更内容", typeof(string));
+
+                    foreach (BasicInformationEntity ve in queryData)
+                    {
+                        //添加Excel值
+                        DataRow row = dt.NewRow();
+                        row["数据来源"] = ve.InstallId.IsBlank() == true ? "手动录入" : "新装结单";
+                        row["是否挂账"] = ve.IsOnAccount == true ? "已挂账" : "未挂账";
+                        row["车牌号"] = ve.CarNum;
+                        row["第二车牌号"] = ve.SecondCarNum;
+                        row["自编号"] = ve.SelfMadeNumber;
+                        row["客户单位名称"] = ve.CostomerUnit;
+                        row["客户类型"] = ve.CostomerType;
+                        row["SIM卡号"] = ve.SimID;
+                        row["车载号"] = ve.TerminalID;
+                        row["车架号"] = ve.FrameNumber;
+                        row["隶属车队"] = ve.MotorCade;
+                        row["设备名称"] = ve.EquipmentName;
+                        row["安装日期"] = ve.InstallDate == null ? "" : Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
+                        row["部门"] = ve.DepartmentName;
+                        row["安装业务员"] = ve.Business;
+                        row["入账业务员"] = ve.EntryBusiness;
+                        row["所属业务员"] = ve.BelongingBusiness;
+                        row["第一签约人"] = ve.FirstSigner;
+                        row["第一签约时间"] = ve.FirstSigningTime == null ? "" : Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd");
+                        row["平台名称"] = ve.PlatformType;
+                        row["服务费"] = ve.ServiceFee;
+                        row["服务费单位"] = ve.ServiceFeeUnit;
+                        row["缴费方式"] = ve.PaymentMode;
+                        row["安装费"] = ve.InstallFee;
+                        row["上次缴费时间"] = ve.ThisTimePayDate == null ? "" : Convert.ToDateTime(ve.ThisTimePayDate).ToString("yyyy-MM-dd");
+                        row["下次缴费时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
+                        row["最后入账时间"] = ve.LastPayDate == null ? "" : Convert.ToDateTime(ve.LastPayDate).ToString("yyyy-MM-dd");
+                        row["使用状态"] = ve.UseState;
+                        row["退网/暂停时间"] = ve.UseStateDate == null ? "" : Convert.ToDateTime(ve.UseStateDate).ToString("yyyy-MM-dd");
+                        row["车主联系方式"] = ve.ContactMode;
+                        row["市场费"] = ve.MarketFee;
+                        row["变更内容"] = ve.ModifiedContents;
+
+                        dt.Rows.Add(row);
+                    }
+                    var fileName = "财务基础资料";
+
+                    var guid = Guid.NewGuid().ToString("N");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                    var getpath = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+                    var sheetName = fileName;
+
+                    FileInfo file = new(path);
+                    if (file.Exists)
+                    {
+                        file.Delete();
+                        file = new FileInfo(path);
+                    }
+
+                    var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+
+                    if (flag)
+                    {
+                        return "导出成功" + getpath;
+                    }
+                    else
+                    {
+                        return "导出失败";
+                    }
                 }
-                //IO文件流
-                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "财务基础资料.xls";
-                //引用样式
-                ExcelHelper eh = new(path);
-                var sheetname = "财务基础资料";//title
-                count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
+                else
+                {
+                    return "要导的数据为空";
+                }
 
             }
             catch (Exception ex)
             {
                 log.Error("【财务基础资料导出】" + ex.ToString());
-            }
-
-            if (count == 0 || count == -1)
-            {
-                return false;
-            }
-            else
-            {
-                return true;
+                return "导出失败" + ex.ToString();
             }
         }
 
