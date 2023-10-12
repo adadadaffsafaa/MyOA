@@ -169,5 +169,11 @@ namespace JC.Core.Models
         [Display(Name = "部门名称")]
         public string Department { get; set; }
 
+        /// <summary>
+        /// 车辆数
+        /// </summary>
+        [Display(Name = "车辆数")]
+        public string CarSum { get; set; }
+
     }
 }

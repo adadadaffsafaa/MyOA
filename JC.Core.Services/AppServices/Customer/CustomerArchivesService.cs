@@ -66,11 +66,20 @@ namespace JC.Core.Services.AppServices
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
-            querySelect = querySelect.Skip(skip).Take(filters.rows);
+            var queryList = await querySelect.Skip(skip).Take(filters.rows).ToListAsync();
+
+            var customerUnitArray = queryList.Select(x => x.CustomerUnit).ToArray();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && customerUnitArray.Contains(x.CostomerUnit) && x.UseState != "退网").ToListAsync();
+
+            foreach(var item in queryList)
+            {
+                var basicInformationList = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).ToList();
+                item.CarSum = basicInformationList.Count.ToString();
+            }
 
             return new PagedResult<CustomerArchivesDto>
             {
-                rows = await querySelect.ToListAsync(),
+                rows = queryList,
                 records = query.Count(),
                 page = filters.page,
                 pagesize = filters.rows

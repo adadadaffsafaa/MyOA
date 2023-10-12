@@ -243,11 +243,11 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/CustomerArchives/GetListWithPager',
-        colNames: ['查看', '编辑', '客户单位', '所属集团','客户分类','客户级别', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '所属业务员'],
+        colNames: ['操作', '客户单位', '车辆数', '所属集团','客户分类','客户级别', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '所属业务员'],
         colModel: [
-            { name: 'Select', index: 'Select', width: 50, frozen: true, sortable: false },
-            { name: 'Edit', index: 'Edit', width: 50, frozen: true, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 150, frozen: false, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
+            { name: 'carSum', index: 'carSum', width: 100, hidden: common.fieldVisible('CarSum') },
             { name: 'memberShipGroup', index: 'memberShipGroup', width: 180, hidden: common.fieldVisible('MemberShipGroup') },
             { name: 'isIntentionStr', index: 'isIntentionStr', width: 120, hidden: common.fieldVisible('IsIntentionStr') },
             { name: 'customerLevelStr', index: 'customerLevelStr', width: 120, hidden: common.fieldVisible('CustomerLevelStr') },
@@ -271,24 +271,26 @@ $(document).ready(function () {
             for (var i = 0; i < dataIDs.length; i++) {
                 var ids = dataIDs[i];
                 var id = ids.split("|");
-                var select = "";
-                var edit = "";
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
                 //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
                 jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
-                if (editRight == "'True'") {
-                    edit = "<div class=\"btnexit\" onclick=\"editModel('" + id[0] + "')\"></div>";
-                } else {
-                    $("#table_list").setGridParam().hideCol("Edit");
-                }
+
+                var auditAction = "";
+
+                auditAction += "<div style='text-align: center;'>";
+
                 if (selectRight == "'True'") {
-                    select = "<div class=\"btnPrice\" onclick=\"selectModel('" + id[0] + "')\"></div>";
-                } else {
-                    $("#table_list").setGridParam().hideCol("Select");
+                    auditAction += "<a onclick=\"selectModel('" + id[0] + "')\" style='color:#337ab7'>查看</a>";
                 }
-                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Edit: edit });
-                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Select: select });
+
+                if (editRight == "'True'") {
+                    auditAction += "<a onclick=\"editModel('" + id[0] + "')\" style='color:#337ab7;margin-left:25px'>编辑</a>";
+                }
+
+                auditAction += "</div>";
+
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { auditAction: auditAction });
             }
         },
     };
