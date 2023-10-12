@@ -3,6 +3,7 @@ using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.OtherTasks;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.ExitWebTask;
 using JC.Core.Models.ExitWebTask;
@@ -418,57 +419,74 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// 导出excel
         /// </summary>
         /// <param name="filter">查询条件</param>
-        public async Task<bool> ImportExcelAsync(ExitWebTaskFiters filter)
+        public async Task<string> ImportExcelAsync(ExitWebTaskFiters filter)
         {
-            int count = 0;
             try
             {
                 var queryExitWebTaskList = await QueryFilterData(filter);
 
                 var exitWebTaskEntityList = queryExitWebTaskList.OrderByDescending(x=>x.CreateDateTime).ToList();
 
-                //添加Excel列头
-                DataTable dt = new();
-                dt.Columns.Add("客户名称", typeof(string));
-                dt.Columns.Add("车牌号", typeof(string));
-                dt.Columns.Add("车载号", typeof(string));
-                dt.Columns.Add("车类型", typeof(string));
-                dt.Columns.Add("所属业务员", typeof(string));
-                dt.Columns.Add("下单人", typeof(string));
-                dt.Columns.Add("下单时间", typeof(string));
-                foreach (var ve in exitWebTaskEntityList)
+                if (exitWebTaskEntityList.Count > 0)
                 {
-                    //添加Excel值
-                    DataRow row = dt.NewRow();
-                    row["客户名称"] = ve.CostomerUnit;
-                    row["车牌号"] = ve.CarNum;
-                    row["车载号"] = ve.TerminalID;
-                    row["车类型"] = ve.CarType;
-                    row["所属业务员"] = ve.BelongingBusiness;
-                    row["下单人"] = ve.Creator;
-                    row["下单时间"] = ve.CreateDateTime.ToString("yyyy-MM-dd");              
-                    dt.Rows.Add(row);
+                    //添加Excel列头
+                    DataTable dt = new();
+                    dt.Columns.Add("客户名称", typeof(string));
+                    dt.Columns.Add("车牌号", typeof(string));
+                    dt.Columns.Add("车载号", typeof(string));
+                    dt.Columns.Add("车类型", typeof(string));
+                    dt.Columns.Add("所属业务员", typeof(string));
+                    dt.Columns.Add("下单人", typeof(string));
+                    dt.Columns.Add("下单时间", typeof(string));
+                    foreach (var ve in exitWebTaskEntityList)
+                    {
+                        //添加Excel值
+                        DataRow row = dt.NewRow();
+                        row["客户名称"] = ve.CostomerUnit;
+                        row["车牌号"] = ve.CarNum;
+                        row["车载号"] = ve.TerminalID;
+                        row["车类型"] = ve.CarType;
+                        row["所属业务员"] = ve.BelongingBusiness;
+                        row["下单人"] = ve.Creator;
+                        row["下单时间"] = ve.CreateDateTime.ToString("yyyy-MM-dd");
+                        dt.Rows.Add(row);
+                    }
+                    var fileName = "退网任务";
+
+                    var guid = Guid.NewGuid().ToString("N");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                    var getpath = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+                    var sheetName = fileName;
+
+                    FileInfo file = new(path);
+                    if (file.Exists)
+                    {
+                        file.Delete();
+                        file = new FileInfo(path);
+                    }
+
+                    var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+
+                    if (flag)
+                    {
+                        return "导出成功" + getpath;
+                    }
+                    else
+                    {
+                        return "导出失败";
+                    }
                 }
-                //IO文件流
-                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "异常任务单.xls";
-                //引用样式
-                ExcelHelper eh = new(path);
-                var sheetname = "异常任务单";//title
-                count = eh.DataTableToExcel(dt, sheetname, true, "A2:G2");
+                else
+                {
+                    return "要导的数据为空";
+                }
 
             }
             catch (Exception ex)
             {
                 Console.WriteLine("UploadFiles Exception: " + ex.Message);
-            }
-
-            if (count == 0 || count == -1)
-            {
-                return false;
-            }
-            else
-            {
-                return true;
+                return "导出失败" + ex.ToString();
             }
         }
 

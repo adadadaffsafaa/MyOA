@@ -89,11 +89,35 @@ function Exprot() { //导出
             $.ajax({
                 url: '/ExitWebTask/ImportExcel',
                 data: filters,
-                success: function (data) {
-                    if (data) {
-                        window.location.href = "/UploadFile/异常任务单.xls";//数据的文件路径
-                        $('#loading').hide();
+                success: function (result) {
+                    $('#loading').hide();
+                    if (result.success) {
+                        // 新文件名
+                        const newFileName = '退网任务';
+
+                        // 发起fetch请求获取文件
+                        fetch(result.fileUrl)
+                            .then(response => response.blob())
+                            .then(blob => {
+                                // 创建一个下载链接
+                                const url = window.URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = newFileName;
+
+                                // 模拟点击下载链接
+                                a.click();
+
+                                // 释放URL对象
+                                window.URL.revokeObjectURL(url);
+                            })
+                            .catch(error => {
+                                console.error('下载文件时出错:', error);
+                            });
+                    } else {
+                        layer.msg(result.message);
                     }
+                    $("#table_list").trigger("reloadGrid");
                 }
             });
         } else {

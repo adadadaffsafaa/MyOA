@@ -61,7 +61,7 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// </summary>
         /// <param name="filter">查询条件</param>
         /// <returns></returns>
-        Task<bool> ImportExcelAsync(ExitWebTaskFiters filter);
+        Task<string> ImportExcelAsync(ExitWebTaskFiters filter);
 
         /// <summary>
         /// 退网任务处理操作页面数据
