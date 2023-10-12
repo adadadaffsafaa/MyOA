@@ -73,7 +73,7 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="separator">分隔符</param>
         /// <param name="content">内容</param>
         /// <returns></returns>
-        Task<bool> ProveNumberScrapOrderAsync(string field, string separator, string content, string userName);
+        Task<string> ProveNumberScrapOrderAsync(string field, string separator, string content, string userName);
 
         /// <summary>
         /// 返回基础资料车辆信息

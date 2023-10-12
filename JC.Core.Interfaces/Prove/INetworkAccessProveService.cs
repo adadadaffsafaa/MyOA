@@ -157,6 +157,20 @@ namespace JC.Core.Interfaces.Prove
         Task<bool> DeleteIntelligentVideoNetworkAccessProveAsync(string id, string batchPlaceAnOrderId, string userName);
 
         /// <summary>
+        /// 所选GPS证明里是否存在不是已下单未处理的数据
+        /// </summary>
+        /// <param name="idsArray">所选id数组</param>
+        /// <returns></returns>
+        Task<bool> GPSProveIsNotProcessedDataAsync(string[] idsArray);
+
+        /// <summary>
+        /// 所选智能视频证明里是否存在不是已下单未处理的数据
+        /// </summary>
+        /// <param name="idsArray">所选id数组</param>
+        /// <returns></returns>
+        Task<bool> IntelligentVideoProveIsNotProcessedDataAsync(string[] idsArray);
+
+        /// <summary>
         /// 入网证明设备型号，生产厂家，批次的字典
         /// </summary>
         /// <param name="q">查询关键字</param>

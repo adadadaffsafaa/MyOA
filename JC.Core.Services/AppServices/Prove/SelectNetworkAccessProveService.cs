@@ -8,6 +8,7 @@ using JC.Core.Interfaces;
 using JC.Core.Interfaces.Prove;
 using JC.Core.Models.Filters.Prove;
 using JC.Core.Models.Prove;
+using log4net;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -22,6 +23,7 @@ namespace JC.Core.Services.AppServices.Prove
     {
         private readonly MySQLContext _context;
         private readonly IDataCacheService _dataCacheService;
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         /// <summary>
         /// ctor
@@ -455,57 +457,83 @@ namespace JC.Core.Services.AppServices.Prove
         /// <param name="content"></param>
         /// <param name="userName"></param>
         /// <returns></returns>
-        public async Task<bool> ProveNumberScrapOrderAsync(string field, string separator, string content, string userName)
+        public async Task<string> ProveNumberScrapOrderAsync(string field, string separator, string content, string userName)
         {
             int n = Convert.ToInt32(separator);
             if (n > 0)
             {
                 var proveNumberArray = (string[])StringExtension.GetSeparateSubString(content, n).ToArray(typeof(string));
-
-                if(field == "GPS")
+                try
                 {
-                    List<GpsNetworkAccessProveEntity> gpsList = new();
 
-                    foreach(var item in proveNumberArray)
+                    if (field == "GPS")
                     {
-                        GpsNetworkAccessProveEntity gps = new();
-                        gps.Init();
-                        gps.Creator = userName;
-                        gps.HandleState = "作废";
-                        gps.ProveNumber = item;
-                        gps.Remarks = "在" + DateTime.Now + userName + "下单了该编号为作废";
+                        List<GpsNetworkAccessProveEntity> gpsList = new();
 
-                        gpsList.Add(gps);
+                        foreach (var item in proveNumberArray)
+                        {
+                            GpsNetworkAccessProveEntity gps = new();
+                            gps.Init();
+                            gps.Creator = userName;
+                            gps.HandleState = "作废";
+                            gps.ProveNumber = item;
+                            gps.Remarks = "在" + DateTime.Now + userName + "下单了该编号为作废";
+
+                            gpsList.Add(gps);
+                        }
+
+                        await _context.GpsNetworkAccessProve.AddRangeAsync(gpsList);
+
+                        var isbool = await _context.SaveChangesAsync() > 0;
+
+                        if (isbool)
+                        {
+                            return "存储成功";
+                        }
+                        else
+                        {
+                            return "存储失败";
+                        }
                     }
+                    else if (field == "智能视频")
+                    {
 
-                    await _context.GpsNetworkAccessProve.AddRangeAsync(gpsList);
+                        List<IntelligentVideoNetworkAccessProveEntity> ivnList = new();
 
-                    return await _context.SaveChangesAsync() > 0;
+                        foreach (var item in proveNumberArray)
+                        {
+                            IntelligentVideoNetworkAccessProveEntity ivn = new();
+                            ivn.Init();
+                            ivn.Creator = userName;
+                            ivn.HandleState = "作废";
+                            ivn.ProveNumber = item;
+                            ivn.Remarks = "在" + DateTime.Now + userName + "下单了该编号为作废";
+
+                            ivnList.Add(ivn);
+                        }
+
+                        await _context.IntelligentVideoNetworkAccessProve.AddRangeAsync(ivnList);
+
+                        var isbool =  await _context.SaveChangesAsync() > 0;
+
+                        if (isbool)
+                        {
+                            return "存储成功";
+                        }
+                        else
+                        {
+                            return "存储失败";
+                        }
+                    }
                 }
-                else if(field == "智能视频")
+                catch (Exception ex)
                 {
-
-                    List<IntelligentVideoNetworkAccessProveEntity> ivnList = new();
-
-                    foreach (var item in proveNumberArray)
-                    {
-                        IntelligentVideoNetworkAccessProveEntity ivn = new();
-                        ivn.Init();
-                        ivn.Creator = userName;
-                        ivn.HandleState = "作废";
-                        ivn.ProveNumber = item;
-                        ivn.Remarks = "在" + DateTime.Now + userName + "下单了该编号为作废";
-
-                        ivnList.Add(ivn);
-                    }
-
-                    await _context.IntelligentVideoNetworkAccessProve.AddRangeAsync(ivnList);
-
-                    return await _context.SaveChangesAsync() > 0;
+                    log.Error("GPS打印异常信息：" + ex.Message);
+                    return "存储失败（" + ex.Message + "）,请联系管理员";
                 }
             }
 
-            return false;
+            return "请填写大于0的分隔符";
         }
     }
 }

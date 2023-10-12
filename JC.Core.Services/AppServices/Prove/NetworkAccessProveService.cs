@@ -970,6 +970,38 @@ namespace JC.Core.Services.AppServices.Prove
         }
 
         /// <summary>
+        /// 所选GPS证明里是否存在不是已下单未处理的数据
+        /// </summary>
+        /// <param name="idsArray">所选id数组</param>
+        /// <returns></returns>
+        public async Task<bool> GPSProveIsNotProcessedDataAsync(string[] idsArray)
+        {
+            var qeury = await _context.GpsNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && idsArray.Contains(x.Id) && x.HandleState != "已下单,未处理");
+            if(qeury != null)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 所选智能视频证明里是否存在不是已下单未处理的数据
+        /// </summary>
+        /// <param name="idsArray">所选id数组</param>
+        /// <returns></returns>
+        public async Task<bool> IntelligentVideoProveIsNotProcessedDataAsync(string[] idsArray)
+        {
+            var qeury = await _context.IntelligentVideoNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && idsArray.Contains(x.Id) && x.HandleState != "已下单,未处理");
+            if (qeury != null)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// 入网证明设备型号，生产厂家，批次的字典
         /// </summary>
         /// <param name="q">查询关键字</param>
@@ -1001,6 +1033,5 @@ namespace JC.Core.Services.AppServices.Prove
 
             return dtoList;
         }
-
     }
 }

@@ -156,13 +156,12 @@ $("#ProveNumberScrap").click(function (e) {
                         data: { field: field, separator: separator, content: content },
                         dataType: 'json',
                         success: function (result) {
-                            if (result) {
-                                layer.msg("下单成功");
-                                parent.layer.close(index1);
+                            parent.layer.close(index1);
+                            layer.msg(result);
+
+                            if (result == "存储成功") {
                                 layer.close(index);
-                            } else {
-                                layer.msg("下单失败");
-                            }
+                            } 
                             $("#table_list").trigger("reloadGrid");
                         },
                         error: function (error) {
@@ -291,9 +290,9 @@ function scrapModel(id, networkAccessProveType) {
             type: "Get",
             success: function (result) {
                 if (result) {
-                    layer.msg("报废成功");
+                    layer.msg("作废成功");
                 } else {
-                    layer.msg("报废失败");
+                    layer.msg("作废失败");
                 }
                 $("#table_list").trigger("reloadGrid");
             },

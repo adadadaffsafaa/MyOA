@@ -162,84 +162,98 @@ $("#BatchEdit").click(function () {
     var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
     var idsArray = batchEditDatas.Data;
     if (batchEditDatas.Len > 0 && idsArray.length > 0) {
-        showRemarks = "此次批量操作了" + idsArray.length + "辆车";
-        layer.open({
-            title: "批量编辑",
-            type: 2,
-            area: ['90%', '90%'],
-            content: ['/NetworkAccessProve/BatchEditGPSPage?ShowRemarks=' + showRemarks],
-            btn: ['保存', '返回'],
-            yes: function (index) {
-                //当点击‘确定’按钮的时候，获取弹出层返回的值
-                const res = window["layui-layer-iframe" + index].callbackdata();
 
-                if (res["BelongingBusiness"] == "" && res["NetworkAccessDate"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["CarType"] == "" && res["CarBrand"] == "" && res["CarModel"] == "" && res["QuasiTractionTotalMass"] == "" && res["ApprovedLoadCapacity"] == "" && res["ApprovedPassengerCapacity"] == "" && res["VehicleTerminalModel"] == "" && res["HandledBy"] == "" && res["HandledByPhone"] == "" && res["Remarks"] == "") {
-                    layer.msg("不能全都为空");
+        $.ajax({
+            type: 'POST',
+            url: '/NetworkAccessProve/GPSProveIsNotProcessedData',	//这是后端接口的url
+            data: {idsArray: idsArray },
+            dataType: 'json',
+            success: function (res) {
+                if (res) {
+                    layer.msg("所选数组存在不能编辑的数据如：已处理，作废");
                     return false;
                 } else {
-                    let obj = Object.create(null);
-                    if (res["BelongingBusiness"] != "") {
-                        obj.BelongingBusiness = res["BelongingBusiness"];
-                        obj.BelongingBusinessId = res["BelongingBusinessId"];
-                    }
-                    if (res["NetworkAccessDate"] != "") {
-                        obj.NetworkAccessDate = res["NetworkAccessDate"];
-                    }
-                    if (res["CarOwner"] != "") {
-                        obj.CarOwner = res["CarOwner"];
-                    }
-                    if (res["Contacts"] != "") {
-                        obj.Contacts = res["Contacts"];
-                    }
-                    if (res["ContactPhone"] != "") {
-                        obj.ContactPhone = res["ContactPhone"];
-                    }
-                    if (res["CarType"] != "") {
-                        obj.CarType = res["CarType"];
-                    }
-                    if (res["CarBrand"] != "") {
-                        obj.CarBrand = res["CarBrand"];
-                    }
-                    if (res["CarModel"] != "") {
-                        obj.CarModel = res["CarModel"];
-                    }
-                    if (res["QuasiTractionTotalMass"] != "") {
-                        obj.QuasiTractionTotalMass = res["QuasiTractionTotalMass"];
-                    }
-                    if (res["ApprovedLoadCapacity"] != "") {
-                        obj.ApprovedLoadCapacity = res["ApprovedLoadCapacity"];
-                    }
-                    if (res["ApprovedPassengerCapacity"] != "") {
-                        obj.ApprovedPassengerCapacity = res["ApprovedPassengerCapacity"];
-                    }
-                    if (res["VehicleTerminalModel"] != "") {
-                        obj.VehicleTerminalModel = res["VehicleTerminalModel"];
-                        obj.ProduceFactory = res["ProduceFactory"];
-                        obj.AnnouncementBatch = res["AnnouncementBatch"];
-                    }
-                    if (res["HandledBy"] != "") {
-                        obj.HandledBy = res["HandledBy"];
-                    }
-                    if (res["HandledByPhone"] != "") {
-                        obj.HandledByPhone = res["HandledByPhone"];
-                    }
-                    if (res["Remarks"] != "") {
-                        obj.Remarks = res["Remarks"];
-                    }
-                    $.ajax({
-                        type: 'POST',
-                        url: '/NetworkAccessProve/BatchEditGPSNetworkAccessProveData',	//这是后端接口的url
-                        data: { dataStr: JSON.stringify(obj), idsArray: idsArray },
-                        dataType: 'json',
-                        success: function (res) {
-                            if (res) {
-                                layer.msg("编辑完成");
-                                //最后关闭弹出层
-                                layer.close(index);
-                                $("#table_list").trigger("reloadGrid");
-                            } else {
-                                layer.msg("编辑失败");
+                    showRemarks = "此次批量操作了" + idsArray.length + "辆车";
+                    layer.open({
+                        title: "批量编辑",
+                        type: 2,
+                        area: ['90%', '90%'],
+                        content: ['/NetworkAccessProve/BatchEditGPSPage?ShowRemarks=' + showRemarks],
+                        btn: ['保存', '返回'],
+                        yes: function (index) {
+                            //当点击‘确定’按钮的时候，获取弹出层返回的值
+                            const res = window["layui-layer-iframe" + index].callbackdata();
+
+                            if (res["BelongingBusiness"] == "" && res["NetworkAccessDate"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["CarType"] == "" && res["CarBrand"] == "" && res["CarModel"] == "" && res["QuasiTractionTotalMass"] == "" && res["ApprovedLoadCapacity"] == "" && res["ApprovedPassengerCapacity"] == "" && res["VehicleTerminalModel"] == "" && res["HandledBy"] == "" && res["HandledByPhone"] == "" && res["Remarks"] == "") {
+                                layer.msg("不能全都为空");
                                 return false;
+                            } else {
+                                let obj = Object.create(null);
+                                if (res["BelongingBusiness"] != "") {
+                                    obj.BelongingBusiness = res["BelongingBusiness"];
+                                    obj.BelongingBusinessId = res["BelongingBusinessId"];
+                                }
+                                if (res["NetworkAccessDate"] != "") {
+                                    obj.NetworkAccessDate = res["NetworkAccessDate"];
+                                }
+                                if (res["CarOwner"] != "") {
+                                    obj.CarOwner = res["CarOwner"];
+                                }
+                                if (res["Contacts"] != "") {
+                                    obj.Contacts = res["Contacts"];
+                                }
+                                if (res["ContactPhone"] != "") {
+                                    obj.ContactPhone = res["ContactPhone"];
+                                }
+                                if (res["CarType"] != "") {
+                                    obj.CarType = res["CarType"];
+                                }
+                                if (res["CarBrand"] != "") {
+                                    obj.CarBrand = res["CarBrand"];
+                                }
+                                if (res["CarModel"] != "") {
+                                    obj.CarModel = res["CarModel"];
+                                }
+                                if (res["QuasiTractionTotalMass"] != "") {
+                                    obj.QuasiTractionTotalMass = res["QuasiTractionTotalMass"];
+                                }
+                                if (res["ApprovedLoadCapacity"] != "") {
+                                    obj.ApprovedLoadCapacity = res["ApprovedLoadCapacity"];
+                                }
+                                if (res["ApprovedPassengerCapacity"] != "") {
+                                    obj.ApprovedPassengerCapacity = res["ApprovedPassengerCapacity"];
+                                }
+                                if (res["VehicleTerminalModel"] != "") {
+                                    obj.VehicleTerminalModel = res["VehicleTerminalModel"];
+                                    obj.ProduceFactory = res["ProduceFactory"];
+                                    obj.AnnouncementBatch = res["AnnouncementBatch"];
+                                }
+                                if (res["HandledBy"] != "") {
+                                    obj.HandledBy = res["HandledBy"];
+                                }
+                                if (res["HandledByPhone"] != "") {
+                                    obj.HandledByPhone = res["HandledByPhone"];
+                                }
+                                if (res["Remarks"] != "") {
+                                    obj.Remarks = res["Remarks"];
+                                }
+                                $.ajax({
+                                    type: 'POST',
+                                    url: '/NetworkAccessProve/BatchEditGPSNetworkAccessProveData',	//这是后端接口的url
+                                    data: { dataStr: JSON.stringify(obj), idsArray: idsArray },
+                                    dataType: 'json',
+                                    success: function (res) {
+                                        if (res) {
+                                            layer.msg("编辑完成");
+                                            //最后关闭弹出层
+                                            layer.close(index);
+                                            $("#table_list").trigger("reloadGrid");
+                                        } else {
+                                            layer.msg("编辑失败");
+                                            return false;
+                                        }
+                                    }
+                                });
                             }
                         }
                     });

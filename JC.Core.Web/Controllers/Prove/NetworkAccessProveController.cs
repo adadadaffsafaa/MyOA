@@ -87,7 +87,6 @@ namespace JC.Core.Web.Controllers.Prove
         {
             NetworkAccessProveDto dto = new();
             dto.PrintedExt = User.Identity.GetLoginUserName();
-            dto.PrintedTime = DateTime.Now;
             return View(dto);
         }
 
@@ -554,6 +553,36 @@ namespace JC.Core.Web.Controllers.Prove
             {
                 result = await _networkAccessProveService.DeleteIntelligentVideoNetworkAccessProveAsync("", batchPlaceAnOrderId, userName).ConfigureAwait(false);
             }
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 所选GPS证明里是否存在不是已下单未处理的数据
+        /// </summary>
+        /// <param name="idsArray">所选id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-所选GPS证明里是否存在不是已下单未处理的数据")]
+        public async Task<IActionResult> GPSProveIsNotProcessedData(string[] idsArray)
+        {
+
+            var result = await _networkAccessProveService.GPSProveIsNotProcessedDataAsync(idsArray).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 所选智能视频证明里是否存在不是已下单未处理的数据
+        /// </summary>
+        /// <param name="idsArray">所选id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-所选GPS证明里是否存在不是已下单未处理的数据")]
+        public async Task<IActionResult> IntelligentVideoProveIsNotProcessedData(string[] idsArray)
+        {
+
+            var result = await _networkAccessProveService.IntelligentVideoProveIsNotProcessedDataAsync(idsArray).ConfigureAwait(false);
 
             return Json(result);
         }

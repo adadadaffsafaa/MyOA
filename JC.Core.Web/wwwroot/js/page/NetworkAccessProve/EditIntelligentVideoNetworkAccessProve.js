@@ -103,63 +103,76 @@ $("#BatchEdit").click(function () {
     var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
     var idsArray = batchEditDatas.Data;
     if (batchEditDatas.Len > 0 && idsArray.length > 0) {
-        showRemarks = "此次批量操作了" + idsArray.length + "辆车";
-        layer.open({
-            title: "批量编辑",
-            type: 2,
-            area: ['90%', '90%'],
-            content: ['/NetworkAccessProve/BatchEditIntelligentVideoPage?ShowRemarks=' + showRemarks],
-            btn: ['保存', '返回'],
-            yes: function (index) {
-                //当点击‘确定’按钮的时候，获取弹出层返回的值
-                const res = window["layui-layer-iframe" + index].callbackdata();
-
-                if (res["NetworkAccessDate"] == "" && res["BelongingBusiness"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["MonitoringDeviceModel"] == "" && res["CameraNum"] == "0" && res["Remarks"] == "") {
-                    layer.msg("不能全都为空");
+        $.ajax({
+            type: 'POST',
+            url: '/NetworkAccessProve/IntelligentVideoProveIsNotProcessedData',	//这是后端接口的url
+            data: { idsArray: idsArray },
+            dataType: 'json',
+            success: function (res) {
+                if (res) {
+                    layer.msg("所选数组存在不能编辑的数据如：已处理，作废");
                     return false;
                 } else {
-                    let obj = Object.create(null);
-                    if (res["NetworkAccessDate"] != "") {
-                        obj.NetworkAccessDate = res["NetworkAccessDate"];
-                    }
-                    if (res["CarOwner"] != "") {
-                        obj.CarOwner = res["CarOwner"];
-                    }
-                    if (res["Contacts"] != "") {
-                        obj.Contacts = res["Contacts"];
-                    }
-                    if (res["ContactPhone"] != "") {
-                        obj.ContactPhone = res["ContactPhone"];
-                    }
-                    if (res["MonitoringDeviceModel"] != "") {
-                        obj.MonitoringDeviceModel = res["MonitoringDeviceModel"];
-                        obj.Manufacturer = res["Manufacturer"];
-                        obj.AnnouncementBatch = res["AnnouncementBatch"];
-                    }
-                    if (res["BelongingBusiness"] != "") {
-                        obj.BelongingBusiness = res["BelongingBusiness"];
-                        obj.BelongingBusinessId = res["BelongingBusinessId"];
-                    }
-                    if (res["CameraNum"] != "0") {
-                        obj.CameraNum = res["CameraNum"];
-                    }
-                    if (res["Remarks"] != "") {
-                        obj.Remarks = res["Remarks"];
-                    }
-                    $.ajax({
-                        type: 'POST',
-                        url: '/NetworkAccessProve/BatchEditIntelligentVideoNetworkAccessProveData',	//这是后端接口的url
-                        data: { dataStr: JSON.stringify(obj), idsArray: idsArray },
-                        dataType: 'json',
-                        success: function (res) {
-                            if (res) {
-                                layer.msg("编辑完成");
-                                //最后关闭弹出层
-                                layer.close(index);
-                                $("#table_list").trigger("reloadGrid");
-                            } else {
-                                layer.msg("编辑失败");
+                    showRemarks = "此次批量操作了" + idsArray.length + "辆车";
+                    layer.open({
+                        title: "批量编辑",
+                        type: 2,
+                        area: ['90%', '90%'],
+                        content: ['/NetworkAccessProve/BatchEditIntelligentVideoPage?ShowRemarks=' + showRemarks],
+                        btn: ['保存', '返回'],
+                        yes: function (index) {
+                            //当点击‘确定’按钮的时候，获取弹出层返回的值
+                            const res = window["layui-layer-iframe" + index].callbackdata();
+
+                            if (res["NetworkAccessDate"] == "" && res["BelongingBusiness"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["MonitoringDeviceModel"] == "" && res["CameraNum"] == "0" && res["Remarks"] == "") {
+                                layer.msg("不能全都为空");
                                 return false;
+                            } else {
+                                let obj = Object.create(null);
+                                if (res["NetworkAccessDate"] != "") {
+                                    obj.NetworkAccessDate = res["NetworkAccessDate"];
+                                }
+                                if (res["CarOwner"] != "") {
+                                    obj.CarOwner = res["CarOwner"];
+                                }
+                                if (res["Contacts"] != "") {
+                                    obj.Contacts = res["Contacts"];
+                                }
+                                if (res["ContactPhone"] != "") {
+                                    obj.ContactPhone = res["ContactPhone"];
+                                }
+                                if (res["MonitoringDeviceModel"] != "") {
+                                    obj.MonitoringDeviceModel = res["MonitoringDeviceModel"];
+                                    obj.Manufacturer = res["Manufacturer"];
+                                    obj.AnnouncementBatch = res["AnnouncementBatch"];
+                                }
+                                if (res["BelongingBusiness"] != "") {
+                                    obj.BelongingBusiness = res["BelongingBusiness"];
+                                    obj.BelongingBusinessId = res["BelongingBusinessId"];
+                                }
+                                if (res["CameraNum"] != "0") {
+                                    obj.CameraNum = res["CameraNum"];
+                                }
+                                if (res["Remarks"] != "") {
+                                    obj.Remarks = res["Remarks"];
+                                }
+                                $.ajax({
+                                    type: 'POST',
+                                    url: '/NetworkAccessProve/BatchEditIntelligentVideoNetworkAccessProveData',	//这是后端接口的url
+                                    data: { dataStr: JSON.stringify(obj), idsArray: idsArray },
+                                    dataType: 'json',
+                                    success: function (res) {
+                                        if (res) {
+                                            layer.msg("编辑完成");
+                                            //最后关闭弹出层
+                                            layer.close(index);
+                                            $("#table_list").trigger("reloadGrid");
+                                        } else {
+                                            layer.msg("编辑失败");
+                                            return false;
+                                        }
+                                    }
+                                });
                             }
                         }
                     });
@@ -237,9 +250,12 @@ $(document).ready(function () {
 
                 if (handleState == "已下单,未处理") {
                     auditAction += "<a onclick=\"editModel('" + dataIDs[i] + "')\" style='color:#337ab7'>编辑</a>";
-
-                    auditAction += "<a onclick=\"deleteModel('" + dataIDs[i] + "','" + carNum+ "')\" style='color:#ed5565; margin-left:15px'>删除</a>";
                 }
+
+                if (handleState != "已处理") {
+                    auditAction += "<a onclick=\"deleteModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#ed5565; margin-left:15px'>删除</a>";
+                }
+
 
                 auditAction += "</div>";
 
