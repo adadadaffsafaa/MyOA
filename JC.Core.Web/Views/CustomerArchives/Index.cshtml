@@ -61,6 +61,7 @@
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
                 <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="/images/tianjia.png">&nbsp;添加</button>
+                <button id="btnExport" type="button" class="btn btn-info" onclick="exportModel()"><img src="/images/tianjia.png">&nbsp;导出</button>
                 <button id="btnEdit" type="button" class="btn btn-info" onclick="batchEditModel()"><img src="/images/tianjia.png">&nbsp;批量编辑</button>
                 <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
                     <i class="fa fa-dedent"></i><span class="bold">删除</span>
@@ -156,11 +157,15 @@
                 <table id="table_list"></table>
                 <div id="pager_list"></div>
             </div>
+            <div id="loading" style="display:none">
+                <img src="~/img/loading.gif">
+            </div>
             <input id="AddRight" name="AddRight" hidden="hidden" value="'@ViewBag.AddRight'" />
             <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
             <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
             <input id="SelectRight" name="SelectRight" hidden="hidden" value="'@ViewBag.SelectRight'" />
             <input id="BatchEditRight" name="BatchEditRight" hidden="hidden" value="'@ViewBag.BatchEditRight'" />
+            <input id="ExportRight" name="ExportRight" hidden="hidden" value="'@ViewBag.ExportRight'" />
         </div>
     </div>
 </div>

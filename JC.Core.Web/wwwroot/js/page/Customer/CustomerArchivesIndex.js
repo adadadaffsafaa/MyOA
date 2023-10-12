@@ -3,6 +3,7 @@ var deleteRight = $("#DeleteRight").val();
 var editRight = $("#EditRight").val();
 var selectRight = $("#SelectRight").val();
 var batchEditRight = $("#BatchEditRight").val();
+var exportRight = $("#ExportRight").val();
 
 if (addRight == "'False'") {
     $("#btnAdd").hide();
@@ -195,6 +196,67 @@ function addModel() {
     });
 }
 
+function exportModel() {
+    var filters = new Object();
+    filters.CustomerUnit = $("#CustomerUnit").val();
+    filters.BatchCustomerUnit = $("#BatchCustomerUnit").val();
+    filters.CustomerType = $("#CustomerTypeName").val();
+    filters.MemberShipGroup = $("#MemberShipGroupName").val();
+    filters.BelongingBusinessId = $("#BelongingBusinessId").val();
+    filters.FirstSignerId = $("#FirstSignerId").val();
+    filters.StartFirstSigningTime = $("#StartFirstSigningTime").val();
+    filters.EndFirstSigningTime = $("#EndFirstSigningTime").val();
+    filters.IsIntention = $("#IsIntention").val();
+    filters.CustomerLevel = $("#CustomerLevel").val();
+
+    if (exportRight == "'True'") {
+        var o = jQuery("#table_list");
+        var rowNum = o.jqGrid('getRowData'); //获取列表行数量
+        if (rowNum.length > 0) {
+            $('#loading').show();
+            layer.msg("正在导出...");
+            $.ajax({
+                url: '/CustomerArchives/Export',
+                data: filters,
+                success: function (result) {
+                    $('#loading').hide();
+                    if (result.success) {
+                        // 新文件名
+                        const newFileName = '客户档案';
+
+                        // 发起fetch请求获取文件
+                        fetch(result.fileUrl)
+                            .then(response => response.blob())
+                            .then(blob => {
+                                // 创建一个下载链接
+                                const url = window.URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = newFileName;
+
+                                // 模拟点击下载链接
+                                a.click();
+
+                                // 释放URL对象
+                                window.URL.revokeObjectURL(url);
+                            })
+                            .catch(error => {
+                                console.error('下载文件时出错:', error);
+                            });
+                    } else {
+                        layer.msg(result.message);
+                    }
+                    $("#table_list").trigger("reloadGrid");
+                }
+            });
+        } else {
+            alert("无数据，无法导出！");
+        }
+    } else {
+        layer.msg("没有导出权限，请联系管理员...");
+    }
+}
+
 function selectModel(id) {
     if (id != null) {
         parent.layer.open({
@@ -203,7 +265,7 @@ function selectModel(id) {
             skin: 'demo-class',
             type: 2,
             content: ['/CustomerArchives/select?id=' + id],
-            area: ['70%', '70%'],
+            area: ['90%', '95%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");

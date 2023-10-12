@@ -49,12 +49,14 @@ namespace JC.Core.Web.Controllers.Customer
             var editRight = _userService.HasRightAsync(userid, "/CustomerArchives/Edit").Result;
             var selectRight = _userService.HasRightAsync(userid, "/CustomerArchives/Select").Result;
             var batchEditRight = _userService.HasRightAsync(userid, "/CustomerArchives/BatchEdit").Result;
+            var exportRight = _userService.HasRightAsync(userid, "/CustomerArchives/Export").Result;
 
             @ViewBag.EditRight = editRight;
             @ViewBag.AddRight = addRight;
             @ViewBag.DeleteRight = deleteRight;
             @ViewBag.SelectRight = selectRight;
             @ViewBag.BatchEditRight = batchEditRight;
+            @ViewBag.ExportRight = exportRight;
 
             return View();
         }
@@ -72,6 +74,30 @@ namespace JC.Core.Web.Controllers.Customer
             var result = await _customerarchivesService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
+        }
+
+        /// <summary>
+        /// 导出
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("客户档案-导出")]
+        public async Task<IActionResult> Export(CustomerArchivesFilters filters)
+        {
+
+            var result = await _customerarchivesService.ExportAsync(filters).ConfigureAwait(false);
+
+            if (result.Contains("导出成功"))
+            {
+                var usl = result.Replace("导出成功", "");
+                // 返回成功响应，包括打印文件的URL
+                return Json(new { success = true, fileUrl = usl });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
         }
 
         /// <summary>

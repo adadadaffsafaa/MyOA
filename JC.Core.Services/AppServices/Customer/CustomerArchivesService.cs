@@ -12,6 +12,8 @@ using log4net;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -87,6 +89,110 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 导出
+        /// </summary>
+        /// <param name="filters">条件过滤</param>
+        /// <returns></returns>
+        public async Task<string> ExportAsync(CustomerArchivesFilters filters)
+        {
+
+            IQueryable<CustomerArchivesEntity> query = QueryCustomerArchives(filters);
+
+            var querySelect = query.Select(x => new CustomerArchivesDto
+            {
+                CustomerUnit = x.CustomerUnit,
+                MemberShipGroup = x.MemberShipGroup,
+                CustomerLevelStr = x.CustomerLevel == 0 ? "普通客户" : "VIP客户",
+                IsIntentionStr = x.IsIntention == true ? "意向客户" : "行业客户",
+                CustomerType = x.CustomerType,
+                Principal = x.Principal,
+                PrincipalDuty = x.PrincipalDuty,
+                PrincipalPhone = x.PrincipalPhone,
+                FirstSigner = x.FirstSigner,
+                FirstSigningTime = x.FirstSigningTime,
+                BelongingBusiness = x.BelongingBusiness,
+                Id = x.Id,
+            });
+
+            var queryList = await querySelect.ToListAsync();
+
+            var customerUnitArray = queryList.Select(x => x.CustomerUnit).ToArray();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && customerUnitArray.Contains(x.CostomerUnit) && x.UseState != "退网").ToListAsync();
+
+            foreach (var item in queryList)
+            {
+                var basicInformationList = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).ToList();
+                item.CarSum = basicInformationList.Count.ToString();
+            }
+
+
+            if (queryList.Count > 0)
+            {
+                DataTable dt = new();
+                dt.Columns.Add("客户名称", typeof(string));
+                dt.Columns.Add("车辆数", typeof(string));
+                dt.Columns.Add("所属集团", typeof(string));
+                dt.Columns.Add("客户分类", typeof(string));
+                dt.Columns.Add("客户级别", typeof(string));
+                dt.Columns.Add("客户类型", typeof(string));
+                dt.Columns.Add("负责人名称", typeof(string));
+                dt.Columns.Add("负责人电话", typeof(string));
+                dt.Columns.Add("负责人职务", typeof(string));
+                dt.Columns.Add("第一签约人", typeof(string));
+                dt.Columns.Add("第一签约时间", typeof(string));
+                dt.Columns.Add("所属业务员", typeof(string));
+
+                foreach (var item in queryList)
+                {
+                    DataRow row = dt.NewRow();
+                    row["客户名称"] = item.CustomerUnit;
+                    row["车辆数"] = item.CarSum;
+                    row["所属集团"] = item.MemberShipGroup;
+                    row["客户分类"] = item.IsIntentionStr;
+                    row["客户级别"] = item.CustomerLevelStr;
+                    row["客户类型"] = item.CustomerType;
+                    row["负责人名称"] = item.Principal;
+                    row["负责人电话"] = item.PrincipalPhone;
+                    row["负责人职务"] = item.PrincipalDuty;
+                    row["第一签约人"] = item.FirstSigner;
+                    row["第一签约时间"] = item.FirstSigningTime?.ToString("yyyy-MM-dd");
+                    row["所属业务员"] = item.BelongingBusiness;
+                    dt.Rows.Add(row);
+                }
+
+                var fileName = "客户档案";
+
+                var guid = Guid.NewGuid().ToString("N");
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                var getpath = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+                var sheetName = fileName;
+
+                FileInfo file = new(path);
+                if (file.Exists)
+                {
+                    file.Delete();
+                    file = new FileInfo(path);
+                }
+
+                var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+
+                if (flag)
+                {
+                    return "导出成功" + getpath;
+                }
+                else
+                {
+                    return "导出失败";
+                }
+            }
+            else
+            {
+                return "要导的数据为空";
+            }
+        }
+
+        /// <summary>
         /// 添加
         /// </summary>
         /// <param name="customerArchives">添加数据</param>
@@ -156,7 +262,10 @@ namespace JC.Core.Services.AppServices
                 var department = await _context.Departments.Where(x => x.Id == departmentId).Select(x => x.Name).FirstOrDefaultAsync();
                 dto.Department = department;
             }
+            var queryBasicInformationList = await _context.BasicInformation.Where(x =>!x.IsDeleted && x.CostomerUnit == dto.CustomerUnit && x.UseState!= "退网").ToListAsync();
 
+            dto.CarSum = queryBasicInformationList.Count.ToString();
+            dto.CarNumArrayStr = queryBasicInformationList.Select(x => x.CarNum).OrderBy(x=>x).ToArray().Join(",");
             return dto;
         }
 

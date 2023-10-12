@@ -175,5 +175,11 @@ namespace JC.Core.Models
         [Display(Name = "车辆数")]
         public string CarSum { get; set; }
 
+        /// <summary>
+        /// 车辆数组字符串
+        /// </summary>
+        [Display(Name = "车辆数组字符串")]
+        public string CarNumArrayStr { get; set; }
+
     }
 }

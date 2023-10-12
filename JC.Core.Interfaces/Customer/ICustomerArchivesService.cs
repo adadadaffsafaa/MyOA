@@ -26,6 +26,13 @@ namespace JC.Core.Interfaces
         Task<PagedResult<CustomerArchivesDto>> SearchAsync(CustomerArchivesFilters filters);
 
         /// <summary>
+        /// 导出
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<string> ExportAsync(CustomerArchivesFilters filters);
+
+        /// <summary>
         /// 批量删除
         /// </summary>
         /// <param name="ids">主键ID集合</param>
