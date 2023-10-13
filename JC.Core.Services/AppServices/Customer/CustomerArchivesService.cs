@@ -295,6 +295,7 @@ namespace JC.Core.Services.AppServices
                     item.FirstSigner = dto.FirstSignerExt;
                     item.FirstSignerId = dto.FirstSignerId;
                     item.FirstSigningTime = dto.FirstSigningTime;
+                    item.CostomerType = dto.CustomerType;
                 }
                 foreach(var item in queryInstallAccountList)
                 {
@@ -556,6 +557,52 @@ namespace JC.Core.Services.AppServices
                         modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“第一签约时间” " + " ，由 “" + Convert.ToDateTime(item.FirstSigningTime).ToString("yyyy-MM-dd") + "” 变更为 “" + Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd") + "”" + Environment.NewLine;
                         customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(item.Id, dto.Updater, modifiedContent));
                         item.FirstSigningTime = dto.FirstSigningTime;
+                    }
+                }
+
+                if (dto.BelongingBusiness.IsNotBlank() || dto.FirstSigner.IsNotBlank() || dto.CustomerType.IsNotBlank() || dto.FirstSigningTime != null)
+                {
+                    var customerUnitArray = queryList.Select(x => x.CustomerUnit).ToArray();
+                    var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && customerUnitArray.Contains(x.CostomerUnit)).ToListAsync();
+                    var queryIdArray = queryBasicInformationList.Select(x => x.Id).ToArray();
+                    var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && queryIdArray.Contains(x.BasicInformationId)).ToListAsync();
+                    foreach (var item in queryBasicInformationList)
+                    {
+                        if (dto.BelongingBusiness.IsNotBlank())
+                        {
+                            item.BelongingBusiness = dto.BelongingBusiness;
+                            item.BelongingBusinessId = dto.BelongingBusinessId;
+                        }
+                        if (dto.FirstSigner.IsNotBlank())
+                        {
+                            item.FirstSigner = dto.FirstSigner;
+                            item.FirstSignerId = dto.FirstSignerId;
+                        }
+                        if (dto.FirstSigningTime != null)
+                        {
+                            item.FirstSigningTime = dto.FirstSigningTime;
+                        }
+                        if (dto.CustomerType.IsNotBlank())
+                        {
+                            item.CostomerType = dto.CustomerType;
+                        }
+                    }
+                    foreach (var item in queryInstallAccountList)
+                    {
+                        if (dto.BelongingBusiness.IsNotBlank())
+                        {
+                            item.BelongingBusiness = dto.BelongingBusiness;
+                            item.BelongingBusinessId = dto.BelongingBusinessId;
+                        }
+                        if (dto.FirstSigner.IsNotBlank())
+                        {
+                            item.FirstSigner = dto.FirstSignerExt;
+                            item.FirstSignerId = dto.FirstSignerId;
+                        }
+                        if (dto.FirstSigningTime != null)
+                        {
+                            item.FirstSigningTime = dto.FirstSigningTime;
+                        }
                     }
                 }
 
