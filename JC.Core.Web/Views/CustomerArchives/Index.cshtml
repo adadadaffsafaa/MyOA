@@ -60,6 +60,7 @@
         <div class="ibox-content">
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                <button id="batchSelect" type="button" class="btn btn-info" onclick="batchSelectModel()"><img src="~/images/icon_cakan.png">&nbsp;批量查询</button>
                 <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="/images/tianjia.png">&nbsp;添加</button>
                 <button id="btnExport" type="button" class="btn btn-info" onclick="exportModel()"><img src="/images/tianjia.png">&nbsp;导出</button>
                 <button id="btnEdit" type="button" class="btn btn-info" onclick="batchEditModel()"><img src="/images/tianjia.png">&nbsp;批量编辑</button>
@@ -140,14 +141,6 @@
                         </td>
                         <td>
                             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td align="right">
-                            批量客户(逗号间隔)
-                        </td>
-                        <td colspan="7">
-                            <textarea style="width: 100%; height: 100px;" id="BatchCustomerUnit" name="BatchCustomerUnit" class="form-control" placeholder="每个客户名称之间请用逗号进行间隔, 没有用逗号间隔的客户名称查询不了"></textarea>
                         </td>
                     </tr>
                 </table>

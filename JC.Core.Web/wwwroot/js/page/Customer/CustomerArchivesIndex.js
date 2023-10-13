@@ -196,10 +196,41 @@ function addModel() {
     });
 }
 
+function batchSelectModel() {
+    layer.open({
+        title: "批量查询",
+        type: 2,
+        area: ['30%', '65%'],
+        content: ['/CustomerArchives/BatchQuery'],
+        btn: ['查询', '返回'],
+        yes: function (index) {
+            //当点击‘确定’按钮的时候，获取弹出层返回的值
+            var res = window["layui-layer-iframe" + index].callbackdata();
+            var field = res["Field"];
+            var separator = res["Separator"];
+            var content = res["Content"];
+            //去掉空格,换行，tab键，标点符号
+            content = content.replace(/[\s\.\/#!$%\^&\*;:{}=\-_`~()\[\]\\\|！@￥（）+?><"'|【】；’、。《》？——！@=·~``……：”‘]/g, '');
+            var json = {
+                Field: field,
+                Separator: separator,
+                Content: content
+            };
+
+            XPage.Search(json);
+
+            //最后关闭弹出层
+            layer.close(index);
+        },
+        cancel: function () {
+            //右上角关闭回调
+        }
+    });
+};
+
 function exportModel() {
     var filters = new Object();
     filters.CustomerUnit = $("#CustomerUnit").val();
-    filters.BatchCustomerUnit = $("#BatchCustomerUnit").val();
     filters.CustomerType = $("#CustomerTypeName").val();
     filters.MemberShipGroup = $("#MemberShipGroupName").val();
     filters.BelongingBusinessId = $("#BelongingBusinessId").val();
@@ -283,7 +314,6 @@ function delData() {
 function searchData() {
     var json = {
         CustomerUnit: $("#CustomerUnit").val(),
-        BatchCustomerUnit: $("#BatchCustomerUnit").val(),
         CustomerType: $("#CustomerTypeName").val(),
         MemberShipGroup: $("#MemberShipGroupName").val(),
         BelongingBusinessId: $("#BelongingBusinessId").val(),

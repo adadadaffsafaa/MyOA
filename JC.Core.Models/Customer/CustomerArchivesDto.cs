@@ -6,6 +6,24 @@ namespace JC.Core.Models
     public class CustomerArchivesDto
     {
         /// <summary>
+        /// 类型
+        /// </summary>
+        [Display(Name = "类型")]
+        public string Field { get; set; }
+
+        /// <summary>
+        /// 内容
+        /// </summary>
+        [Display(Name = "内容")]
+        public string Content { get; set; }
+
+        /// <summary>
+        /// 分隔符
+        /// </summary>
+        [Display(Name = "分隔符")]
+        public string Separator { get; set; }
+
+        /// <summary>
         /// 客户单位
         /// </summary>
         [Display(Name = "客户单位")]

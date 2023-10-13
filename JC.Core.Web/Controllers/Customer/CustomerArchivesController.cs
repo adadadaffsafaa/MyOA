@@ -77,6 +77,21 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
+        /// 批量查询
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("客户档案-批量查询")]
+        public IActionResult BatchQuery()
+        {
+            CustomerArchivesDto dto = new();
+            dto.Field = "客户名称";
+            dto.Separator = ",";
+
+            return View(dto);
+        }
+
+        /// <summary>
         /// 导出
         /// </summary>
         /// <param name="filters">查询参数</param>

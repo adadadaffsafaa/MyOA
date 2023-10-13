@@ -345,12 +345,11 @@ namespace JC.Core.Services.AppServices
             { 
                 query = query.Where(x => x.CustomerUnit != null && x.CustomerUnit.Contains(filters.CustomerUnit));
             }
-            if (filters.BatchCustomerUnit.IsNotBlank())
+            if (filters.Content.IsNotBlank())
             {
-                // 使用正则表达式替换匹配的字符为空字符串
-                string batchCustomerUnit = filters.BatchCustomerUnit.Replace(" ","").Replace("\n", "").Replace("    ", "").Replace("，", ",");
+                string content = filters.Content.Replace(" ","").Replace("\n", "").Replace("    ", "").Replace("，", ",");
 
-                var customerUnitArray = batchCustomerUnit.Split(",");
+                var customerUnitArray = content.Split(",");
                 query = query.Where(x => x.CustomerUnit != null && customerUnitArray.Contains(x.CustomerUnit));
             }
             if (filters.IsIntention.IsNotBlank() && filters.IsIntention != "全部")

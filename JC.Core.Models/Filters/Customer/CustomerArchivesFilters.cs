@@ -5,14 +5,24 @@ namespace JC.Core.Models.Filters
     public class CustomerArchivesFilters : BaseFilter
     {
         /// <summary>
+        /// 类型
+        /// </summary>
+        public string Field { get; set; }
+
+        /// <summary>
+        /// 内容
+        /// </summary>
+        public string Content { get; set; }
+
+        /// <summary>
+        /// 分隔符
+        /// </summary>
+        public string Separator { get; set; }
+
+        /// <summary>
         /// 客户单位
         /// </summary>
         public string CustomerUnit { get; set; }
-
-        /// <summary>
-        /// 批量查询客户单位，以逗号间隔
-        /// </summary>
-        public string BatchCustomerUnit { get; set; }
 
         /// <summary>
         /// 客户分类
