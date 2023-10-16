@@ -572,7 +572,8 @@ namespace JC.CoreServices.AppServices
                             DriverTel = dto.DriverTel,//司机电话
                             thisDriverTel = dto.thisDriverTel,//联系电话
                             ThisContact = dto.ThisContact,//联系人
-
+                            Recorder = dto.Recorder,//录单人
+                            RecorderTime = dto.RecorderTime,//录单时间
                             //MaintainData_ID = Entity_MaintainData.Id//MaintainDataID
                         };
                         var entity_HistoryMaintainDataDto = _mapper.Map<HistoryMaintainDataAddDto, HistoryMaintainDataEntity>(HistoryMaintainDataAdd);
@@ -794,7 +795,8 @@ namespace JC.CoreServices.AppServices
                                 DriverTel = dto.DriverTel,//司机电话
                                 thisDriverTel = dto.thisDriverTel,//联系电话
                                 ThisContact = dto.ThisContact,//联系人
-
+                                Recorder = dto.Recorder,//录单人
+                                RecorderTime = dto.RecorderTime,//录单时间
                                 //MaintainData_ID = Entity_MaintainData.Id//MaintainDataID
                             };
                             var entity_HistoryMaintainDataDto = _mapper.Map<HistoryMaintainDataAddDto, HistoryMaintainDataEntity>(HistoryMaintainDataAdd);
@@ -994,7 +996,8 @@ namespace JC.CoreServices.AppServices
                                 DriverTel = dto.DriverTel,//司机电话
                                 thisDriverTel = dto.thisDriverTel,//联系电话
                                 ThisContact = dto.ThisContact,//联系人
-
+                                Recorder = dto.Recorder,//录单人
+                                RecorderTime = dto.RecorderTime,//录单时间
                                 //MaintainData_ID = Entity_MaintainData.Id//MaintainDataID
                             };
                             var entity_HistoryMaintainDataDto = _mapper.Map<HistoryMaintainDataAddDto, HistoryMaintainDataEntity>(HistoryMaintainDataAdd);
@@ -1590,7 +1593,8 @@ namespace JC.CoreServices.AppServices
                 SBTmodel = maintainDataEntity.SBTmodel,//设备型号
                 SimNumber = maintainDataEntity.SimNumber,//Sim卡号
                 ShareMess = maintainDataEntity.ShareMess,//维护心得
-
+                Recorder = maintainDataEntity.Recorder,//录单人
+                RecorderTime = maintainDataEntity.RecorderTime,//录单时间
             };
             var historymaintaindataentity = _mapper.Map<HistoryMaintainDataAddDto, HistoryMaintainDataEntity>(historymaintaindataDto);
             historymaintaindataentity.Init();

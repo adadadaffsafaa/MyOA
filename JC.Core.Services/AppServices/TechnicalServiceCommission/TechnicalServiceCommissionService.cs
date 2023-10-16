@@ -343,8 +343,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         public async Task<List<TechnicalServiceCommissionDto>> GetMaintenanceDateList(TechnicalServiceCommissionFilters filters)
         {
             //查找出符合条件的历史维护数据集合
-            var query = QueryHistoryMaintainData(filters);
-            var queryList =await query.ToListAsync();
+            var queryList = await QueryHistoryMaintainData(filters);
 
             //存储历史维护提成数据集合
             List<TechnicalServiceCommissionDto> technicalServiceCommissionDtoList = new();
@@ -392,7 +391,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
                             technicalServiceCommissionDto.Costomerunit = item.CostomerName;
                             technicalServiceCommissionDto.CarNum = item.CarNum;
                             technicalServiceCommissionDto.FrameNumber = ""; //维护单没有车架号
-                            technicalServiceCommissionDto.InstallersOrMaintainSelectDate = item.MaintainDate;
+                            technicalServiceCommissionDto.InstallersOrMaintainSelectDate = Convert.ToDateTime(item.RecorderTime);
                             technicalServiceCommissionDto.CommissionType = "维护";
                             technicalServiceCommissionDto.ShCoordinate = ""; //暂时无法确认维护单的审核人是谁
                             technicalServiceCommissionDto.OversightPeople = oversightPeople;
@@ -525,21 +524,23 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             {
                 query = query.Where(x => x.InstallersOrMaintainSelectDate >= filters.StartInstallersOrMaintainSelectDate);
             }
-            else //为空时默认查询当月第一天以后的数据，防止数据量过大卡死
+            else //为空时默认查询今年第一天以后的数据，防止数据量过大卡死
             {
                 var date = DateTime.Now;
-                filters.StartInstallersOrMaintainSelectDate = GetCurMonthFirstDay(date.Year.ToString(), date.Month.ToString());
-                query = query.Where(x => x.InstallersOrMaintainSelectDate >= filters.StartInstallersOrMaintainSelectDate);
+                var startInstallersOrMaintainSelectDate = GetCurMonthFirstDay(date.Year.ToString(), "1");
+                query = query.Where(x => x.InstallersOrMaintainSelectDate >= startInstallersOrMaintainSelectDate);
             }
             if (filters.EndInstallersOrMaintainSelectDate != null)
             {
-                query = query.Where(x => x.InstallersOrMaintainSelectDate <= filters.EndInstallersOrMaintainSelectDate);
+                var endInstallersOrMaintainSelectDate = filters.EndInstallersOrMaintainSelectDate?.AddDays(1).AddSeconds(-1);
+
+                query = query.Where(x => x.InstallersOrMaintainSelectDate <= endInstallersOrMaintainSelectDate);
             }
-            else//为空时默认查询到当月最后一天之前的数据，防止数据量过大卡死
+            else//为空时默认查询到今年最后一天之前的数据，防止数据量过大卡死
             {
                 var date = DateTime.Now;
-                filters.EndInstallersOrMaintainSelectDate = GetCurMonthLastDay(date.Year.ToString(), date.Month.ToString());
-                query = query.Where(x => x.InstallersOrMaintainSelectDate <= filters.EndInstallersOrMaintainSelectDate);
+                var endInstallersOrMaintainSelectDate = GetCurMonthLastDay(date.Year.ToString(), "12");
+                query = query.Where(x => x.InstallersOrMaintainSelectDate <= endInstallersOrMaintainSelectDate);
             }
             if (filters.FrameNumber.IsNotBlank())
             {
@@ -562,9 +563,9 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        public IQueryable<HistoryMaintainDataEntity> QueryHistoryMaintainData(TechnicalServiceCommissionFilters filters)
+        public async  Task<List<HistoryMaintainDataEntity>> QueryHistoryMaintainData(TechnicalServiceCommissionFilters filters)
         {
-            var query = _context.HistoryMaintainData.Where(item => !item.IsDeleted);
+            var query = _context.HistoryMaintainData.Where(item => !item.IsDeleted && !string.IsNullOrEmpty(item.RecorderTime));
 
             if (filters.Costomerunit.IsNotBlank())
             {
@@ -574,32 +575,40 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             {
                 query = query.Where(x => x.CarNum.Contains(filters.CarNum));
             }
-            if (filters.StartInstallersOrMaintainSelectDate != null)
-            {
-                query = query.Where(x => x.MaintainDate >= filters.StartInstallersOrMaintainSelectDate);
-            }
-            else //为空时默认查询当月第一天以后的数据，防止数据量过大卡死
-            {
-                var date = DateTime.Now;
-                filters.StartInstallersOrMaintainSelectDate = GetCurMonthFirstDay(date.Year.ToString(), date.Month.ToString());
-                query = query.Where(x => x.MaintainDate >= filters.StartInstallersOrMaintainSelectDate);
-            }
-            if (filters.EndInstallersOrMaintainSelectDate != null)
-            {
-                query = query.Where(x => x.MaintainDate <= filters.EndInstallersOrMaintainSelectDate);
-            }
-            else//为空时默认查询到当月最后一天之前的数据，防止数据量过大卡死
-            {
-                var date = DateTime.Now;
-                filters.EndInstallersOrMaintainSelectDate = GetCurMonthLastDay(date.Year.ToString(), date.Month.ToString());
-                query = query.Where(x => x.MaintainDate <= filters.EndInstallersOrMaintainSelectDate);
-            }
             if (filters.FrameNumber.IsNotBlank() || filters.ShCoordinateId.IsNotBlank())
             {
                 query = query.Where(x => x.Id == "0");
             }
+            if (filters.ShCoordinateId.IsNotBlank())
+            {
+                query = query.Where(x => x.Id == "0");
+            }
 
-            return query;
+            var queryList = await query.ToListAsync();
+            if (filters.StartInstallersOrMaintainSelectDate != null)
+            {
+                queryList = queryList.Where(x => Convert.ToDateTime(x.RecorderTime) >= filters.StartInstallersOrMaintainSelectDate).ToList();
+            }
+            else //为空时默认查询今年第一天以后的数据，防止数据量过大卡死
+            {
+                var date = DateTime.Now;
+                var startInstallersOrMaintainSelectDate = GetCurMonthFirstDay(date.Year.ToString(), "1");
+                queryList = queryList.Where(x => Convert.ToDateTime(x.RecorderTime) >= startInstallersOrMaintainSelectDate).ToList();
+            }
+            if (filters.EndInstallersOrMaintainSelectDate != null)
+            {
+                var endInstallersOrMaintainSelectDate = filters.EndInstallersOrMaintainSelectDate?.AddDays(1).AddSeconds(-1);
+                queryList = queryList.Where(x => Convert.ToDateTime(x.RecorderTime) <= endInstallersOrMaintainSelectDate).ToList();
+            }
+            else//为空时默认查询到今年最后一天之前的数据，防止数据量过大卡死
+            {
+                var date = DateTime.Now;
+                var endInstallersOrMaintainSelectDate = GetCurMonthLastDay(date.Year.ToString(), "12");
+                queryList = queryList.Where(x => Convert.ToDateTime(x.RecorderTime) <= endInstallersOrMaintainSelectDate).ToList();
+            }
+            
+
+            return queryList;
         }
 
         /// <summary>
@@ -775,7 +784,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         /// <returns></returns>
         public static DateTime GetCurMonthLastDay(string year, string mon)
         {
-            DateTime AssemblDate = Convert.ToDateTime(year + "-" + mon + "-" + "01");  // 组装当前指定月份
+            DateTime AssemblDate = Convert.ToDateTime(year + "-" + mon + "-" + "01 23:59:59");  // 组装当前指定月份
             return AssemblDate.AddDays(1 - AssemblDate.Day).AddMonths(1).AddDays(-1);  // 返回指定当前月份的最后一天
         }
 
