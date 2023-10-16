@@ -712,6 +712,9 @@ function previews() {
 
 //生成付款申请
 function payFiled() {
+    $('#loading').show();
+    layer.msg("数据正在生成中...");
+
     //获取本地的数组
     arrayIndustryCarMessage = JSON.parse(localStorage.getItem("arrayIndustryCarMessage"));
     //用于统计车辆信息数组里的金额总数
@@ -783,6 +786,7 @@ function payFiled() {
                     data: { allArray: JSON.stringify(arrayIndustryCarMessage), industryCustomerAccountId: industryCustomerAccountId },
                     dataType: 'json',
                     success: function (res) {
+                        $('#loading').hide();
                         layer.open({
                             title: "生成付款申请",
                             offset: 'auto',

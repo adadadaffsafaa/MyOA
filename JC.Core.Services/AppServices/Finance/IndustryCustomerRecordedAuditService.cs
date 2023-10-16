@@ -49,57 +49,57 @@ namespace JC.Core.Services.AppServices.Finance
           
             var basicinformationIds = queryIndustryCustomerMessage.Select(x => x.BasicinformationId).ToList();
             var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && basicinformationIds.Contains(x.Id));
-            var queryList = await (from m in queryIndustryCustomerMessage
-                                   join b in queryBasicInformation on m.BasicinformationId equals b.Id
-                                   select new CollectionEntity
-                                   {
-                                       BasicInformationId = m.BasicinformationId,
-                                       CostomerUnit = b.CostomerUnit,
-                                       MotorCade = m.MotorCade,
-                                       CarNum = m.CarNum,
-                                       CarNum_query = m.CarNum == null ? "" : Regex.Replace(m.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
-                                       SelfMadeNumber = m.SelfMadeNumber,
-                                       TerminalID = m.TerminalID,
-                                       EntryBusiness = m.EntryBusiness,
-                                       FirstSigner = m.FirstSigner,
-                                       FirstSigningTime = m.FirstSigningTime,
-                                       ReceivableAmount = m.ReceivablesMoney,
-                                       EntryAmount = m.Money,
-                                       EntryDate = m.EntryTime,
-                                       EntryType = m.EntryType,
-                                       CostType = m.FeeType,
-                                       NextTimePayDate = m.ServiceEndTime,
-                                       ThisTimePayDate = m.ServiceBeginTime,
-                                       Remarks = m.EntryRemarks,
-                                       CreateDateTime = m.CreateDateTime,
-                                       Creator = m.Creator,
-                                       Updater = m.Updater,
-                                       UpdateTime = m.UpdateTime,
-                                       IsDeleted = m.IsDeleted,
-                                       InstallAccountId = m.InstallAccountId,
-                                       EquipmentName = b.EquipmentName,
-                                       InstallDate = b.InstallDate,
-                                       DepartmentId = b.DepartmentId,
-                                       DepartmentName = b.DepartmentName,
-                                       BusinessId = b.BusinessId,
-                                       Business = b.Business,
-                                       EntryBusinessId = m.EntryBusinessId,
-                                       FirstSignerId = b.FirstSignerId,
-                                       MarketFee = b.MarketFee,
-                                       InstallId = b.InstallId,
-                                       IndustryCustomerAccountId = m.IndustryCustomerAccountId,
-                                       InstallFee = m.InstallFee,
-                                       PreferentialAmount = m.PreferentialAmount,
-                                       PreferentialMonths = m.PreferentialMonths,
-                                       
-                                   }).ToListAsync();
+            var queryList = (from m in queryIndustryCustomerMessage
+                             join b in queryBasicInformation on m.BasicinformationId equals b.Id
+                             select new CollectionEntity
+                             {
+                                 BasicInformationId = m.BasicinformationId,
+                                 CostomerUnit = b.CostomerUnit,
+                                 MotorCade = m.MotorCade,
+                                 CarNum = m.CarNum,
+                                 CarNum_query = m.CarNum == null ? "" : Regex.Replace(m.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
+                                 SelfMadeNumber = m.SelfMadeNumber,
+                                 TerminalID = m.TerminalID,
+                                 EntryBusiness = m.EntryBusiness,
+                                 FirstSigner = m.FirstSigner,
+                                 FirstSigningTime = m.FirstSigningTime,
+                                 ReceivableAmount = m.ReceivablesMoney,
+                                 EntryAmount = m.Money,
+                                 EntryDate = m.EntryTime,
+                                 EntryType = m.EntryType,
+                                 CostType = m.FeeType,
+                                 NextTimePayDate = m.ServiceEndTime,
+                                 ThisTimePayDate = m.ServiceBeginTime,
+                                 Remarks = m.EntryRemarks,
+                                 CreateDateTime = m.CreateDateTime,
+                                 Creator = m.Creator,
+                                 Updater = m.Updater,
+                                 UpdateTime = m.UpdateTime,
+                                 IsDeleted = m.IsDeleted,
+                                 InstallAccountId = m.InstallAccountId,
+                                 EquipmentName = b.EquipmentName,
+                                 InstallDate = b.InstallDate,
+                                 DepartmentId = b.DepartmentId,
+                                 DepartmentName = b.DepartmentName,
+                                 BusinessId = b.BusinessId,
+                                 Business = b.Business,
+                                 EntryBusinessId = m.EntryBusinessId,
+                                 FirstSignerId = b.FirstSignerId,
+                                 MarketFee = b.MarketFee,
+                                 InstallId = b.InstallId,
+                                 IndustryCustomerAccountId = m.IndustryCustomerAccountId,
+                                 InstallFee = m.InstallFee,
+                                 PreferentialAmount = m.PreferentialAmount,
+                                 PreferentialMonths = m.PreferentialMonths,
+
+                             }).ToList();
 
             var costomerUnitList = queryList.Select(x => x.CostomerUnit).ToList();
             var carNumList = queryList.Select(x => x.CarNum).ToList();
             var terminalIDList = queryList.Select(x => x.TerminalID).ToList();
 
-            var queryServiceFeeRecordsList = await _context.ServiceFeeRecords.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToListAsync();
-            var queryInstallPaymentList = await _context.InstallPayment.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToListAsync();
+            var queryServiceFeeRecordsList = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToList();
+            var queryInstallPaymentList = _context.InstallPayment.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToList();
 
             using (var transaction = _context.Database.BeginTransaction())
             {
@@ -524,56 +524,56 @@ namespace JC.Core.Services.AppServices.Finance
 
             var basicinformationIds = queryIndustryCustomerMessage.Select(x => x.BasicinformationId).ToList();
             var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && basicinformationIds.Contains(x.Id));
-            var queryList = await (from m in queryIndustryCustomerMessage
-                                   join b in queryBasicInformation on m.BasicinformationId equals b.Id
-                                   select new CollectionEntity
-                                   {
-                                       BasicInformationId = m.BasicinformationId,
-                                       CostomerUnit = b.CostomerUnit,
-                                       MotorCade = m.MotorCade,
-                                       CarNum = m.CarNum,
-                                       CarNum_query = m.CarNum == null ? "" : Regex.Replace(m.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
-                                       SelfMadeNumber = m.SelfMadeNumber,
-                                       TerminalID = m.TerminalID,
-                                       EntryBusiness = m.EntryBusiness,
-                                       FirstSigner = m.FirstSigner,
-                                       FirstSigningTime = m.FirstSigningTime,
-                                       ReceivableAmount = m.ReceivablesMoney,
-                                       EntryAmount = m.Money,
-                                       EntryDate = m.EntryTime,
-                                       EntryType = m.EntryType,
-                                       CostType = m.FeeType,
-                                       NextTimePayDate = m.ServiceEndTime,
-                                       ThisTimePayDate = m.ServiceBeginTime,
-                                       Remarks = m.EntryRemarks,
-                                       CreateDateTime = m.CreateDateTime,
-                                       Creator = m.Creator,
-                                       Updater = m.Updater,
-                                       UpdateTime = m.UpdateTime,
-                                       IsDeleted = m.IsDeleted,
-                                       InstallAccountId = m.InstallAccountId,
-                                       EquipmentName = b.EquipmentName,
-                                       InstallDate = b.InstallDate,
-                                       DepartmentId = b.DepartmentId,
-                                       DepartmentName = b.DepartmentName,
-                                       BusinessId = b.BusinessId,
-                                       Business = b.Business,
-                                       EntryBusinessId = m.EntryBusinessId,
-                                       FirstSignerId = b.FirstSignerId,
-                                       MarketFee = b.MarketFee,
-                                       InstallId = b.InstallId,
-                                       IndustryCustomerAccountId = m.IndustryCustomerAccountId,
-                                       InstallFee = m.InstallFee,
-                                       PreferentialAmount = m.PreferentialAmount,
-                                       PreferentialMonths = m.PreferentialMonths,
-                                   }).ToListAsync();
+            var queryList = (from m in queryIndustryCustomerMessage
+                             join b in queryBasicInformation on m.BasicinformationId equals b.Id
+                             select new CollectionEntity
+                             {
+                                 BasicInformationId = m.BasicinformationId,
+                                 CostomerUnit = b.CostomerUnit,
+                                 MotorCade = m.MotorCade,
+                                 CarNum = m.CarNum,
+                                 CarNum_query = m.CarNum == null ? "" : Regex.Replace(m.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""),
+                                 SelfMadeNumber = m.SelfMadeNumber,
+                                 TerminalID = m.TerminalID,
+                                 EntryBusiness = m.EntryBusiness,
+                                 FirstSigner = m.FirstSigner,
+                                 FirstSigningTime = m.FirstSigningTime,
+                                 ReceivableAmount = m.ReceivablesMoney,
+                                 EntryAmount = m.Money,
+                                 EntryDate = m.EntryTime,
+                                 EntryType = m.EntryType,
+                                 CostType = m.FeeType,
+                                 NextTimePayDate = m.ServiceEndTime,
+                                 ThisTimePayDate = m.ServiceBeginTime,
+                                 Remarks = m.EntryRemarks,
+                                 CreateDateTime = m.CreateDateTime,
+                                 Creator = m.Creator,
+                                 Updater = m.Updater,
+                                 UpdateTime = m.UpdateTime,
+                                 IsDeleted = m.IsDeleted,
+                                 InstallAccountId = m.InstallAccountId,
+                                 EquipmentName = b.EquipmentName,
+                                 InstallDate = b.InstallDate,
+                                 DepartmentId = b.DepartmentId,
+                                 DepartmentName = b.DepartmentName,
+                                 BusinessId = b.BusinessId,
+                                 Business = b.Business,
+                                 EntryBusinessId = m.EntryBusinessId,
+                                 FirstSignerId = b.FirstSignerId,
+                                 MarketFee = b.MarketFee,
+                                 InstallId = b.InstallId,
+                                 IndustryCustomerAccountId = m.IndustryCustomerAccountId,
+                                 InstallFee = m.InstallFee,
+                                 PreferentialAmount = m.PreferentialAmount,
+                                 PreferentialMonths = m.PreferentialMonths,
+                             }).ToList();
 
             var costomerUnitList = queryList.Select(x => x.CostomerUnit).ToList();
             var carNumList = queryList.Select(x => x.CarNum).ToList();
             var terminalIDList = queryList.Select(x => x.TerminalID).ToList();
 
-            var queryServiceFeeRecordsList = await _context.ServiceFeeRecords.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToListAsync();
-            var queryInstallPaymentList = await _context.InstallPayment.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToListAsync();
+            var queryServiceFeeRecordsList = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToList();
+            var queryInstallPaymentList = _context.InstallPayment.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToList();
 
             using (var transaction = _context.Database.BeginTransaction())
             {

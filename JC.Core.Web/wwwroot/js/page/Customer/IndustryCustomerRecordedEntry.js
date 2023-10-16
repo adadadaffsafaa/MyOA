@@ -119,20 +119,23 @@ function btnEntry() {
             layer.msg("入账金额不能超过未收金额");
             return false;
         } else {
-            layer.msg("正在入账...")
+            $('#loading').show();
+            layer.msg("正在入账...");
             $.ajax({
                 type: 'POST',
                 traditional: true,
                 url: '/IndustryCustomerRecorded/CustomerEntry',	//这是后端接口的url
                 data: { CostomerUnit: costomerUnit, EntryBusiness: entryBusiness, EntryBusinessId: entryBusinessId, EntryType: entryType, EntryTime: entryTime, EntryMoney: entryMoney, IndustryCustomerAccountId: industryCustomerAccountId, ReceivedMoney: receivedMoney, ReceivablesMoney: receivablesMoney, NotReceivedMoney: notReceivedMoney, EntryRemarks: entryRemarks, RealityCollectionPeople: realityCollectionPeople, RealityCollectionPeopleId: realityCollectionPeopleId,},
                 success: function (data) {
-                    if (data ) {
-                        layer.msg("入账完毕")
-
+                    $('#loading').hide();
+                    if (data) {
+                        layer.msg("入账完毕");
                         //入账完成后关闭当前页面
                         var index = parent.layer.getFrameIndex(window.name);
                         parent.layer.close(index);
-                    } 
+                    } else {
+                        layer.msg("入账失败");
+                    }
                 }
             });
         }
