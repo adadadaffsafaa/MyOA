@@ -527,7 +527,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             else //为空时默认查询今年第一天以后的数据，防止数据量过大卡死
             {
                 var date = DateTime.Now;
-                var startInstallersOrMaintainSelectDate = GetCurMonthFirstDay(date.Year.ToString(), "1");
+                var startInstallersOrMaintainSelectDate = GetCurMonthFirstDay(date.Year.ToString(), date.Month.ToString());
                 query = query.Where(x => x.InstallersOrMaintainSelectDate >= startInstallersOrMaintainSelectDate);
             }
             if (filters.EndInstallersOrMaintainSelectDate != null)
@@ -539,7 +539,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             else//为空时默认查询到今年最后一天之前的数据，防止数据量过大卡死
             {
                 var date = DateTime.Now;
-                var endInstallersOrMaintainSelectDate = GetCurMonthLastDay(date.Year.ToString(), "12");
+                var endInstallersOrMaintainSelectDate = GetCurMonthLastDay(date.Year.ToString(), date.Month.ToString());
                 query = query.Where(x => x.InstallersOrMaintainSelectDate <= endInstallersOrMaintainSelectDate);
             }
             if (filters.FrameNumber.IsNotBlank())
@@ -589,10 +589,10 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             {
                 queryList = queryList.Where(x => Convert.ToDateTime(x.RecorderTime) >= filters.StartInstallersOrMaintainSelectDate).ToList();
             }
-            else //为空时默认查询今年第一天以后的数据，防止数据量过大卡死
+            else //为空时默认查询当月第一天以后的数据，防止数据量过大卡死
             {
                 var date = DateTime.Now;
-                var startInstallersOrMaintainSelectDate = GetCurMonthFirstDay(date.Year.ToString(), "1");
+                var startInstallersOrMaintainSelectDate = GetCurMonthFirstDay(date.Year.ToString(), date.Month.ToString());
                 queryList = queryList.Where(x => Convert.ToDateTime(x.RecorderTime) >= startInstallersOrMaintainSelectDate).ToList();
             }
             if (filters.EndInstallersOrMaintainSelectDate != null)
@@ -603,7 +603,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             else//为空时默认查询到今年最后一天之前的数据，防止数据量过大卡死
             {
                 var date = DateTime.Now;
-                var endInstallersOrMaintainSelectDate = GetCurMonthLastDay(date.Year.ToString(), "12");
+                var endInstallersOrMaintainSelectDate = GetCurMonthLastDay(date.Year.ToString(), date.Month.ToString());
                 queryList = queryList.Where(x => Convert.ToDateTime(x.RecorderTime) <= endInstallersOrMaintainSelectDate).ToList();
             }
             
@@ -734,6 +734,8 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             EquipmentMonovalentCommissionEntity equipmentMonovalentCommissionEntity = new();
             equipmentMonovalentCommissionEntity.Init();
             equipmentMonovalentCommissionEntity.Creator = filters.UserName;
+            filters.EquipmentName = filters.EquipmentName.Replace("(", "（");//将英文括号转化为中文括号
+            filters.EquipmentName = filters.EquipmentName.Replace(")", "）");//将英文括号转化为中文括号
             equipmentMonovalentCommissionEntity.EquipmentName = filters.EquipmentName;
             equipmentMonovalentCommissionEntity.EquipmentType = filters.EquipmentType;
             equipmentMonovalentCommissionEntity.EquipmentMoney = filters.EquipmentCommission;
@@ -756,6 +758,8 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             {
                 query.Updater = filters.UserName;
                 query.UpdateTime = DateTime.Now;
+                filters.EquipmentName = filters.EquipmentName.Replace("(", "（");//将英文括号转化为中文括号
+                filters.EquipmentName = filters.EquipmentName.Replace(")", "）");//将英文括号转化为中文括号
                 query.EquipmentName = filters.EquipmentName;
                 query.EquipmentType = filters.EquipmentType;
                 query.EquipmentMoney = filters.EquipmentCommission;
@@ -798,6 +802,8 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             str = str.Replace(" ", ""); //去除空格
 
             str = str.Replace("\n", "");//去除换行
+            str = str.Replace("(", "（");//将英文括号转化为中文括号
+            str = str.Replace(")", "）");//将英文括号转化为中文括号
 
             string pattern = "[.、。，]+";
             Regex regex = new(pattern);
