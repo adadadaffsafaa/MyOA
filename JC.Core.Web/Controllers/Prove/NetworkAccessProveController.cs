@@ -44,11 +44,15 @@ namespace JC.Core.Web.Controllers.Prove
             var addRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/Add").Result;
             var blankAddRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/BlankAdd").Result;
             var editRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/Edit").Result;
+            var blankEditRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/BlankEdit").Result;
+            var blankDeleteRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/BlankDelete").Result;
             var deleteRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/Delete").Result;
             @ViewBag.SelectRight = selectRight;
             @ViewBag.AddRight = addRight;
             @ViewBag.BlankAddRight = blankAddRight;
             @ViewBag.EditRight = editRight;
+            @ViewBag.BlankDeleteRight = blankDeleteRight;
+            @ViewBag.BlankEditRight = blankEditRight;
             @ViewBag.DeleteRight = deleteRight;
             return View();
         }

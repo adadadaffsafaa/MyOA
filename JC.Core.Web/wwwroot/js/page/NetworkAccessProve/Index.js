@@ -3,6 +3,8 @@ var editRight = $("#EditRight").val();
 var addRight = $("#AddRight").val();
 var blankAddRight = $("#BlankAddRight").val();
 var deleteRight = $("#DeleteRight").val();
+var blankEditRight = $("#BlankEditRight").val();
+var blankDeleteRight = $("#BlankDeleteRight").val();
 
 $('#CreatorId').select2({
     placeholder: "",
@@ -259,10 +261,17 @@ $(document).ready(function () {
 
                 auditAction += "<div style='text-align: center;'>";
 
-                if (editRight == "'True'") {
+                if (editRight == "'True'" && handleState == "已下单,未处理") {
                     auditAction += "<a onclick=\"editModel('" + batchPlaceAnOrderId + "','" + networkAccessProveType + "')\" style='color:#337ab7'>编辑</a>";
                 }
-                if (deleteRight == "'True'" && handleState != "已处理") {
+                if (deleteRight == "'True'" && handleState == "已下单,未处理") {
+                    auditAction += "<a onclick=\"deleteModel('" + batchPlaceAnOrderId + "','" + carOwner + "','" + networkAccessProveType + "')\" style='color:#ed5565; margin-left:15px'>删除</a>";
+                }
+
+                if (blankEditRight == "'True'" && handleState == "无需处理") {
+                    auditAction += "<a onclick=\"editModel('" + batchPlaceAnOrderId + "','" + networkAccessProveType + "')\" style='color:#337ab7'>编辑</a>";
+                }
+                if (blankDeleteRight == "'True'" && handleState == "无需处理") {
                     auditAction += "<a onclick=\"deleteModel('" + batchPlaceAnOrderId + "','" + carOwner + "','" + networkAccessProveType + "')\" style='color:#ed5565; margin-left:15px'>删除</a>";
                 }
 
