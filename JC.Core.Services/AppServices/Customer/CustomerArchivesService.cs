@@ -319,6 +319,17 @@ namespace JC.Core.Services.AppServices
                 ent.BelongingBusinessId = dto.BelongingBusinessId;
                 ent.BelongingBusiness = dto.BelongingBusiness;
                 ent.NextFollowRemindTerm = dto.NextFollowRemindTerm;
+                if(ent.IsIntention != dto.IsIntention)
+                {
+                    if (ent.IsIntention)
+                    {
+                        ent.IntentionTransferIndustryTime = DateTime.Now;
+                    }
+                    else
+                    {
+                        ent.IndustryTransferIntentionTime = DateTime.Now;
+                    }
+                }
                 ent.IsIntention = dto.IsIntention;
                 ent.CustomerLevel = dto.CustomerLevel;
                 ent.Updater = dto.Updater;
@@ -523,7 +534,19 @@ namespace JC.Core.Services.AppServices
                         var oldIsIntentionStr = item.IsIntention ? "意向客户" : "行业客户";
                         modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“是否意向” " + " ，由 “" + oldIsIntentionStr + "” 变更为 “" + dto.IsIntentionStr + "”" + Environment.NewLine;
                         customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(item.Id, dto.Updater, modifiedContent));
-                        item.IsIntention = dto.IsIntentionStr == "意向客户";
+                        var isIntention = dto.IsIntentionStr == "意向客户";
+                        if (item.IsIntention != isIntention)
+                        {
+                            if (item.IsIntention)
+                            {
+                                item.IntentionTransferIndustryTime = DateTime.Now;
+                            }
+                            else
+                            {
+                                item.IndustryTransferIntentionTime = DateTime.Now;
+                            }
+                        }
+                        item.IsIntention = isIntention;
                     }
                     if (dto.CustomerLevelStr.IsNotBlank())
                     {
