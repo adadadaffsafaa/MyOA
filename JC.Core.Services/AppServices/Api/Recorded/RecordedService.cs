@@ -560,7 +560,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         /// <returns></returns>
         public async Task<bool> CancelRecorded(string userId, string costomerUnit, string industryCustomerAccountId)
         {
-            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.DingTalk && x.CostomerUnit == costomerUnit && x.IndustryCustomerAccountId == industryCustomerAccountId).ToListAsync();
+            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.DingTalk && x.CostomerUnit == costomerUnit && x.IndustryCustomerAccountId == industryCustomerAccountId && x.EntryAuditState != "已审核").ToListAsync();
             
             var queryUsers = await _context.Users.Where(x => !x.IsDeleted && x.Id == userId).FirstOrDefaultAsync();
             
