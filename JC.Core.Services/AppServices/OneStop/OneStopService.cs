@@ -838,7 +838,7 @@ namespace JC.Core.Services.AppServices.OneStop
         {
             if (serviceTypes == "从业资格证")
             {
-                var query = await _context.OneStopQualification.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
+                var query = await _context.OneStopQualification.Where(x => !x.IsDeleted && x.Id == id && x.RecordedState != "已审核").FirstOrDefaultAsync();
                 if(query != null)
                 {
                     query.IsDeleted = true;
@@ -848,7 +848,7 @@ namespace JC.Core.Services.AppServices.OneStop
             }
             else if (serviceTypes == "年审")
             {
-                var query = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
+                var query = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.Id == id && x.RecordedState != "已审核").FirstOrDefaultAsync();
                 if (query != null)
                 {
                     var queryList = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.BatchRecordedId == query.BatchRecordedId).ToListAsync();
@@ -862,7 +862,7 @@ namespace JC.Core.Services.AppServices.OneStop
             }
             else if (serviceTypes == "年检")
             {
-                var query = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
+                var query = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && x.Id == id && x.RecordedState != "已审核").FirstOrDefaultAsync();
                 if (query != null)
                 {
                     query.IsDeleted = true;
@@ -872,7 +872,7 @@ namespace JC.Core.Services.AppServices.OneStop
             }
             else if (serviceTypes == "过户")
             {
-                var query = await _context.OneStopTransfer.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
+                var query = await _context.OneStopTransfer.Where(x => !x.IsDeleted && x.Id == id && x.RecordedState != "已审核").FirstOrDefaultAsync();
                 if (query != null)
                 {
                     query.IsDeleted = true;
@@ -882,7 +882,7 @@ namespace JC.Core.Services.AppServices.OneStop
             }
             else if (serviceTypes == "工商营业执照")
             {
-                var query = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
+                var query = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && x.Id == id && x.RecordedState != "已审核").FirstOrDefaultAsync();
                 if (query != null)
                 {
                     query.IsDeleted = true;
