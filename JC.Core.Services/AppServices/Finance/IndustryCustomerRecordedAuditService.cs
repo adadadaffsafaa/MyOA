@@ -45,7 +45,7 @@ namespace JC.Core.Services.AppServices.Finance
         {
             var boolFlag = false;
 
-            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) && !x.IsDeleted);
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) && !x.IsDeleted && x.EntryAuditState == "已入账,未审核");
           
             var basicinformationIds = queryIndustryCustomerMessage.Select(x => x.BasicinformationId).ToList();
             var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && basicinformationIds.Contains(x.Id));
@@ -520,7 +520,7 @@ namespace JC.Core.Services.AppServices.Finance
 
             var industryCustomerAccountIdArray = gpsDataList.Select(x => x.IndustryCustomerAccountId).ToArray();
 
-            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => industryCustomerAccountIdArray.Contains(x.IndustryCustomerAccountId) && !x.IsDeleted);
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && industryCustomerAccountIdArray.Contains(x.IndustryCustomerAccountId) && x.EntryAuditState == "已入账,未审核");
 
             var basicinformationIds = queryIndustryCustomerMessage.Select(x => x.BasicinformationId).ToList();
             var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && basicinformationIds.Contains(x.Id));

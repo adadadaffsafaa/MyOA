@@ -267,10 +267,10 @@ function auditModel(industryCustomerAccountId, costomerUnit) {
                     $('#loading').hide();
                     if (data) {
                         layer.msg("审核完成");
-                        $("#table_list").trigger("reloadGrid");
                     } else {
-                        layer.msg("审核失败");
+                        layer.msg("审核失败，可能业务员已取消入账");
                     }
+                    $("#table_list").trigger("reloadGrid");
                 },
             });
         }
@@ -299,11 +299,13 @@ function oneStopAuditModel(id, feeType) {
                 url: '/OneStop/Audit',	//这是后端接口的url
                 data: { id: auditId, feeType: feeType},
                 success: function (data) {
+                    $('#loading').hide();
                     if (data) {
-                        $('#loading').hide();
                         layer.msg("审核完成");
-                        $("#table_list").trigger("reloadGrid");
+                    } else {
+                        layer.msg("审核失败，可能业务员已取消入账");
                     }
+                    $("#table_list").trigger("reloadGrid");
                 },
             });
         }
@@ -366,12 +368,14 @@ function cancelAuditModel(industryCustomerAccountId,costomerUnit) {
             btn: ['确认', '取消']
         }, function (index) {
             parent.layer.close(index);
+            $('#loading').show();
             $.ajax({
                 type: 'POST',
                 traditional: true,
                 url: '/IndustryCustomerRecordedAudit/CancelAudit',	//这是后端接口的url
                 data: { industryCustomerAccountId: industryCustomerAccountId },
                 success: function (data) {
+                    $('#loading').hide();
                     if (data) {
                         layer.msg("取消审核完成");
                         $("#table_list").trigger("reloadGrid");
@@ -397,16 +401,20 @@ function oneCancelStopAuditModel(id, feeType) {
             btn: ['确认', '取消']
         }, function (index) {
             parent.layer.close(index);
+            $('#loading').show();
             $.ajax({
                 type: 'POST',
                 traditional: true,
                 url: '/OneStop/CancelAudit',	//这是后端接口的url
                 data: { Id: cancelAuditId, feeType: feeType },
                 success: function (data) {
+                    $('#loading').hide();
                     if (data) {
                         layer.msg("取消审核完成");
                         $("#table_list").trigger("reloadGrid");
-                    } 
+                    } else {
+                        layer.msg("该客户下车辆存在已审核,无法取消审核");
+                    }
                 },
             });
         }
