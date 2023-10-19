@@ -883,40 +883,42 @@ namespace JC.Core.Services.AppServices.Customer
         /// <summary>
         /// 取消入账操作
         /// </summary>
-        /// <param name="id">id</param>
+        /// <param name="industryCustomerAccountId">入账id</param>
         /// <param name="updater"> 修改人名称</param>
         /// <returns></returns>
-        public async Task<bool> CancelEntry(string id,string updater)
+        public async Task<bool> CancelEntry(string industryCustomerAccountId, string updater)
         {
-            //查出当前的入账id
-            var queryIndustryCustomerAccountId = _context.IndustryCustomerMessage.Where(x => x.Id == id).Select(x => x.IndustryCustomerAccountId).FirstOrDefault();
-
+            var boolDelete = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
-                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x =>!x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId.Equals(queryIndustryCustomerAccountId) ).ToList();
-                var queryIndustryRecordedDetails = _context.IndustryRecordedDetails.Where(x =>!x.IsDeleted  && x.IndustryCustomerAccountId.Equals(queryIndustryCustomerAccountId) ).ToList();
-                var updateTime = DateTime.Now;
-                //修改数据库数据状态
-                foreach (var ent in queryIndustryCustomerMessage)
+                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x =>!x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId == industryCustomerAccountId && x.EntryAuditState != "已审核").ToList();
+                if (queryIndustryCustomerMessage.Count > 0)
                 {
-                    ent.EntryAuditState = "未入账";
-                    //当前修改人跟创建人为同一个
-                    ent.Updater = updater;
-                    ent.UpdateTime = updateTime;
-                }
-                foreach (var industryRecordedDetails in queryIndustryRecordedDetails)
-                {
-                    industryRecordedDetails.IsDeleted = true;
-                    //当前修改人跟创建人为同一个
-                    industryRecordedDetails.Updater = updater;
-                    industryRecordedDetails.UpdateTime = updateTime;
-                }
-                _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
-                _context.IndustryRecordedDetails.UpdateRange(queryIndustryRecordedDetails);
+                    var queryIndustryRecordedDetails = _context.IndustryRecordedDetails.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId == industryCustomerAccountId).ToList();
+                    var updateTime = DateTime.Now;
+                    //修改数据库数据状态
+                    foreach (var ent in queryIndustryCustomerMessage)
+                    {
+                        ent.EntryAuditState = "未入账";
+                        //当前修改人跟创建人为同一个
+                        ent.Updater = updater;
+                        ent.UpdateTime = updateTime;
+                    }
+                    foreach (var industryRecordedDetails in queryIndustryRecordedDetails)
+                    {
+                        industryRecordedDetails.IsDeleted = true;
+                        //当前修改人跟创建人为同一个
+                        industryRecordedDetails.Updater = updater;
+                        industryRecordedDetails.UpdateTime = updateTime;
+                    }
+                    _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
+                    _context.IndustryRecordedDetails.UpdateRange(queryIndustryRecordedDetails);
 
-                transaction.Commit();
+                    boolDelete = await _context.SaveChangesAsync() > 0;
+                    transaction.Commit();
+                }
             }
-            return await _context.SaveChangesAsync() > 0;
+            return boolDelete;
         }
 
         /// <summary>

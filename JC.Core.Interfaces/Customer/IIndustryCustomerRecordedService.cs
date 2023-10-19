@@ -59,10 +59,10 @@ namespace JC.Core.Interfaces.Customer
         /// <summary>
         /// 行业客户入账取消入账
         /// </summary>
-        /// <param name="id">id</param>
+        /// <param name="industryCustomerAccountId">入账id</param>
         /// <param name="updater">修改人名称</param>
         /// <returns></returns>
-        Task<bool> CancelEntry(string id, string updater);
+        Task<bool> CancelEntry(string industryCustomerAccountId, string updater);
 
         /// <summary>
         /// 编辑付款申请

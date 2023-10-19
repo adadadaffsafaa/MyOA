@@ -178,13 +178,13 @@ namespace JC.Core.Web.Controllers.Customer
         /// <summary>
         /// 取消入账
         /// </summary>
-        /// <param name="id">id</param>
+        /// <param name="industryCustomerAccountId">行业入账id</param>
         /// <returns></returns>
         [Description("行业客户信息-取消入账")]
-        public async Task<IActionResult> CancelEntry(string id)
+        public async Task<IActionResult> CancelEntry(string industryCustomerAccountId)
         {
             string updater = User.Identity.GetLoginUserName();
-            var result = await _industryCustomerRecordedService.CancelEntry(id, updater);
+            var result = await _industryCustomerRecordedService.CancelEntry(industryCustomerAccountId, updater);
             return Json(result);
         }
 

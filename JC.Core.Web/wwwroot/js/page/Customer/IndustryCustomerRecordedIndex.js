@@ -180,8 +180,8 @@ function entryModel(id,feeType) {
 }
 
 //取消入账操作
-function cancelEntryModel(id, costomerUnit) {
-    var deleteId = id;
+function cancelEntryModel(industryCustomerAccountId, costomerUnit) {
+    var industryCustomerAccountId = industryCustomerAccountId;
     if (cancelEntryRight == "'True'") {
         parent.layer.confirm("是否取消入账客户名称为" + costomerUnit + "的数据", {
             title: ['取消入账操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
@@ -193,12 +193,14 @@ function cancelEntryModel(id, costomerUnit) {
                 type: 'POST',
                 traditional: true,
                 url: '/IndustryCustomerRecorded/CancelEntry',	//这是后端接口的url
-                data: { Id: deleteId },
+                data: { industryCustomerAccountId: industryCustomerAccountId },
                 success: function (data) {
                     if (data) {
                         layer.msg("取消入账完成");
-                        $("#table_list").trigger("reloadGrid");
+                    } else {
+                        layer.msg("取消入账失败，可能入账已被审核");
                     }
+                    $("#table_list").trigger("reloadGrid");
                 },
             });
         }
@@ -218,7 +220,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/IndustryCustomerRecorded/GetListWithPager',
-        colNames: ['操作', '审核状态', '入账来源', '客户全称', '车辆数', '应收金额（元）', '入账业务员/创建人', '实际收款人', '入账时间', '所属集团', "车辆类型", '客户类型', "费用类型", '第一签约人', '第一签约时间', '所属人', "审核状态备注", "入账总金额", "入账总车辆数","入账异常车辆数（退回）"],
+        colNames: ['操作', '审核状态', '入账来源', '客户全称', '车辆数', '应收金额（元）', '入账业务员/创建人', '实际收款人', '入账时间', '所属集团', "车辆类型", '客户类型', "费用类型", '第一签约人', '第一签约时间', '所属人', "审核状态备注", "入账总金额", "入账总车辆数", "入账异常车辆数（退回）", "行业入账id"],
         colModel: [
             { name: 'All', index: 'All', width: 250, frozen: false, sortable: false },
             { name: 'entryAuditState', index: 'entryAuditState', width: 130, hidden: common.fieldVisible('AuditState') },
@@ -254,6 +256,7 @@ $(document).ready(function () {
             { name: 'totalMoney', index: 'totalMoney', width: 350, hidden: common.fieldVisible('TotalMoney'), hidden: true },
             { name: 'totalCar', index: 'totalCar', width: 350, hidden: common.fieldVisible('TotalCar'), hidden: true },
             { name: 'abnormalEntryCount', index: 'abnormalEntryCount', width: 350, hidden: common.fieldVisible('TotalCar'), hidden: true },
+            { name: 'industryCustomerAccountId', index: 'industryCustomerAccountId', width: 350, hidden: common.fieldVisible('TotalCar'), hidden: true },
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
@@ -277,6 +280,7 @@ $(document).ready(function () {
                 var costomerUnit = allRowsInGrid[i].costomerUnit;
                 var feeType = allRowsInGrid[i].feeType;
                 var dataSourceStr = allRowsInGrid[i].dataSourceStr;
+                var industryCustomerAccountId = allRowsInGrid[i].industryCustomerAccountId;
                 var all = "";
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
@@ -289,7 +293,7 @@ $(document).ready(function () {
                 
                 if (entryAuditState == "已入账,未审核" && dataSourceStr == "PC") {
                     
-                    all += "<a onclick=\"cancelEntryModel('" + id + "','" + costomerUnit +  "')\" style='color:#ed5565; margin-left:25px'>取消入账</a>";
+                    all += "<a onclick=\"cancelEntryModel('" + industryCustomerAccountId + "','" + costomerUnit +  "')\" style='color:#ed5565; margin-left:25px'>取消入账</a>";
 
                 }
                 else if (entryAuditState != "明细未审核" && dataSourceStr == "PC") {
