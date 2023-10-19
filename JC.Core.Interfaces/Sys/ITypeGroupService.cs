@@ -65,6 +65,8 @@ namespace JC.CoreInterfaces
 
         Task<List<CustomerArchivesDto>> Search_CustomerUnit(string name);
 
+        Task<List<CustomerArchivesDto>> Search_IndustryCustomerUnit(string name);
+
         Task<List<CustomerArchivesDto>> Search_PersonalCustomerUnit(string name);
 
         Task<List<TreeDto>> Search_UserExt(BaseFilter filters, bool flag, string[] businessIdArray, string name);

@@ -580,12 +580,12 @@
             placeholder: "请选择客户单位",
             allowClear: true,
             ajax: {
-                url: '/TypeGroup/GetTypes_Customer',
+                url: '/TypeGroup/GetTypes_IndustryCustomer',
                 dataType: 'json'
             },
             language: {
                 noResults: function (params) {
-                    return "客户档案中不存在此客户单位信息，请重新输入！若确认无误请先在客户档案中添加客户信息！";
+                    return "客户档案中不存在此客户单位信息，请重新输入！请先在客户档案中添加客户信息若已存在请将客户由意向转为行业！";
                 }
             }
         });

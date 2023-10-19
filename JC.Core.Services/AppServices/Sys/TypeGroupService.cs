@@ -355,6 +355,25 @@ namespace JC.CoreServices.AppServices
         }
 
         /// <summary>
+        /// 获取客户单位(行业客户)
+        /// </summary>
+        /// <param name="typegroupname"></param>
+        /// <returns></returns>
+        public async Task<List<CustomerArchivesDto>> Search_IndustryCustomerUnit(string typegroupname)
+        {
+            var query = _context.CustomerArchives.Where(x => !x.IsDeleted && !x.IsIntention)
+                .WhereIf(typegroupname.IsNotBlank(), x => x.CustomerUnit.Contains(typegroupname));
+            return await query.Select(x => new CustomerArchivesDto
+            {
+                Id = x.Id,
+                CustomerUnit = x.CustomerUnit,
+                Principal = x.Principal + "/" + x.PrincipalDuty,
+                PrincipalPhone = x.PrincipalPhone,
+                CustomerType = x.CustomerType,
+            }).ToListAsync();
+        }
+
+        /// <summary>
         /// 获取个人客户单位
         /// </summary>
         /// <param name="typegroupname"></param>
