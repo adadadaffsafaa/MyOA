@@ -920,7 +920,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         public async Task<List<BasicInformationDto>> GetIndustryCustomerUnitList()
         {
             List<BasicInformationDto> basicInformationDtoList = new();
-            var queryUserList = await _context.CustomerArchives.Where(x => !x.IsDeleted).ToListAsync();
+            var queryUserList = await _context.CustomerArchives.Where(x => !x.IsDeleted && !x.IsIntention).ToListAsync();
             foreach (var item in queryUserList)
             {
                 if (!string.IsNullOrEmpty(item.CustomerUnit))
@@ -929,6 +929,10 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     basicInformationDto.Id = item.Id;
                     basicInformationDto.CostomerUnit = item.CustomerUnit;
                     basicInformationDtoList.Add(basicInformationDto);
+                }
+                if (basicInformationDtoList.Count > 30)
+                {
+                    break;
                 }
             }
 
@@ -950,6 +954,10 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     basicInformationDto.Id = item.Id;
                     basicInformationDto.CostomerUnit = item.CostomerUnit;
                     basicInformationDtoList.Add(basicInformationDto);
+                }
+                if (basicInformationDtoList.Count > 30)
+                {
+                    break;
                 }
             }
 
