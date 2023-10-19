@@ -617,6 +617,79 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         }
 
         /// <summary>
+        /// 批量将客户转为意向客户
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> BatchCustomerTransferIntentionAsync(string[] ids, string userName)
+        {
+            var boolFlag = false;
+            List<CustomerArchivesChangeContentEntity> customerArchivesChangeContentEntities = new();
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+                var costomerUnitArray = queryExitWebTaskList.GroupBy(x => x.CostomerUnit).Select(x => x.Key).ToArray();
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && costomerUnitArray.Contains(x.CostomerUnit) && x.UseState != "退网").ToListAsync();
+
+                var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && costomerUnitArray.Contains(x.CustomerUnit)).ToListAsync();
+
+                foreach(var item in costomerUnitArray)
+                {
+                    var basicInformationList = queryBasicInformationList.Where(x => x.CostomerUnit == item).ToList(); //查询该客户在基础资料是否还存在未退网的车
+
+                    if(basicInformationList.Count == 0)
+                    {
+                        var customerArchives = queryCustomerArchivesList.FirstOrDefault(x => x.CustomerUnit == item); //不存在车辆就将客户档案的客户分类由行业客户转为意向客户
+                        if (customerArchives != null)
+                        {
+                            customerArchives.IsIntention = true;
+                            customerArchives.Updater = userName;
+                            customerArchives.UpdateTime = DateTime.Now;
+
+                            var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理退网任务，该客户下已无车辆，所以系统自动将该客户由行业转为意向" + Environment.NewLine;
+                            customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(customerArchives.Id, userName, modifiedContent));
+                        }
+                    }
+                }
+
+                if (customerArchivesChangeContentEntities.Count > 0)
+                {
+                    await _context.CustomerArchivesChangeContent.AddRangeAsync(customerArchivesChangeContentEntities);
+                }
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 创建客户档案变更记录实体数据
+        /// </summary>
+        /// <param name="customerArchivesId"></param>
+        /// <param name="creator"></param>
+        /// <param name="modifiedContent"></param>
+        /// <returns></returns>
+        private static CustomerArchivesChangeContentEntity CreateCustomerArchivesChangeContentEntity(string customerArchivesId, string creator, string modifiedContent)
+        {
+            CustomerArchivesChangeContentEntity customerArchivesChangeContentEntity = new()
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Creator = creator,
+                CreateDateTime = DateTime.Now,
+                CustomerArchivesId = customerArchivesId,
+                ModifiedContent = modifiedContent
+            };
+
+            return customerArchivesChangeContentEntity;
+        }
+
+
+
+        /// <summary>
         /// 处理退网任务操作
         /// </summary>
         /// <param name="id">主键id</param>
@@ -638,7 +711,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 var queryExitWebTask = await _context.ExitWebTask.FirstOrDefaultAsync(x => !x.IsDeleted && id == x.Id);
 
                 var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
-                
+
                 queryExitWebTask.Updater = userName;
                 queryExitWebTask.UpdateTime = updateTime;
                 queryExitWebTask.HandleName = userName;
@@ -662,6 +735,42 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             return boolFlag;
         }
 
-      
+        /// <summary>
+        /// 将客户转为意向客户
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> CustomerTransferIntentionAsync(string id, string userName)
+        {
+            var boolFlag = false;
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var costomerUnit = (await _context.ExitWebTask.FirstOrDefaultAsync(x => !x.IsDeleted && id == x.Id)).CostomerUnit;
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && costomerUnit == x.CostomerUnit && x.UseState != "退网").ToListAsync();//查询该客户在基础资料是否还存在未退网的车
+
+                if (queryBasicInformationList.Count == 0)
+                {
+                    var customerArchives = await _context.CustomerArchives.FirstOrDefaultAsync(x => !x.IsDeleted && costomerUnit == x.CustomerUnit);//不存在车辆就将客户档案的客户分类由行业客户转为意向客户
+                    if (customerArchives != null)
+                    {
+                        customerArchives.IsIntention = true;
+                        customerArchives.Updater = userName;
+                        customerArchives.UpdateTime = DateTime.Now;
+                        var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理退网任务，该客户下已无车辆，所以系统自动将该客户由行业转为意向" + Environment.NewLine;
+                        var customerArchivesChangeContentEntitie = CreateCustomerArchivesChangeContentEntity(customerArchives.Id, userName, modifiedContent);
+
+                        await _context.CustomerArchivesChangeContent.AddAsync(customerArchivesChangeContentEntitie);
+                    }
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
     }
 }
