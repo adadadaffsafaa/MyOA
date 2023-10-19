@@ -291,12 +291,29 @@ namespace JC.Core.Web.Controllers
         }
 
         /// <summary>
-        /// 删除一站式服务保险车辆操作
+        /// 删除一站式服务保险单操作
         /// </summary>
         /// <returns></returns>
         [HttpPost]
         [IgnoreRightFilter]
-        [Description("删除一站式服务保险类型操作")]
+        [Description("删除一站式服务保险单操作")]
+        public async Task<IActionResult> InSuranceDelete(string id)
+        {
+            string userName = User.Identity.GetLoginUserName();
+
+            var result = await _inSuranceService.InSuranceDeleteAsync(id, userName).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 删除一站式服务保险车辆操作
+        /// </summary>
+        /// <param name="oneStopinSuranceId">主键id</param>
+        /// <param name="carNum">车牌号</param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("删除一站式服务保险车辆操作")]
         public async Task<IActionResult> DelOneStopinSuranceCarData(string oneStopinSuranceId, string carNum)
         {
             string userName = User.Identity.GetLoginUserName();
@@ -308,6 +325,7 @@ namespace JC.Core.Web.Controllers
         /// <summary>
         /// 删除一站式服务保险类型操作
         /// </summary>
+        /// <param name="id">主键id</param>
         /// <returns></returns>
         [HttpPost]
         [IgnoreRightFilter]

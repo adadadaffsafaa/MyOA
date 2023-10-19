@@ -92,6 +92,14 @@ namespace JC.Core.Interfaces.InSurance
         Task<bool> OneStopinSuranceTypeDataEditAsync(OneStopFilters filters);
 
         /// <summary>
+        /// 删除一站式服务单操作
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> InSuranceDeleteAsync(string id, string userName);
+
+        /// <summary>
         /// 删除一站式服务保险车辆操作
         /// </summary>
         /// <param name="oneStopinSuranceId">保险表id</param>

@@ -629,6 +629,39 @@ namespace JC.Core.Services.AppServices.InSurance
         /// <summary>
         /// 删除一站式服务保险车辆操作
         /// </summary>
+        /// <param name="id">保险表id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> InSuranceDeleteAsync(string id, string userName)
+        {
+            var queryOneStopInSurance = await _context.OneStopInSurance.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id && x.RecordedState != "已审核");
+            var boolDelete = false;
+            if (queryOneStopInSurance != null)
+            {
+                using (var transaction = _context.Database.BeginTransaction())
+                {
+                    queryOneStopInSurance.Updater = userName;
+                    queryOneStopInSurance.UpdateTime = DateTime.Now;
+                    queryOneStopInSurance.IsDeleted = true;
+
+                    var queryOneStopinSurancePurchaseTypesList = await _context.OneStopinSurancePurchaseTypes.Where(x => !x.IsDeleted && x.OneStopinSuranceId == queryOneStopInSurance.Id).ToListAsync();
+                    foreach (var item in queryOneStopinSurancePurchaseTypesList)
+                    {
+                        item.Updater = userName;
+                        item.UpdateTime = DateTime.Now;
+                        item.IsDeleted = true;
+                    }
+                    boolDelete = await _context.SaveChangesAsync() > 0;
+                    transaction.Commit();
+                }
+            }
+
+            return boolDelete;
+        }
+
+        /// <summary>
+        /// 删除一站式服务保险车辆操作
+        /// </summary>
         /// <param name="oneStopinSuranceId">保险表id</param>
         /// <param name="carNum">车牌号</param>
         /// <param name="userName">操作人</param>

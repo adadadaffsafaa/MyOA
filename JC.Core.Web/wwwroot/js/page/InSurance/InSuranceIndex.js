@@ -189,8 +189,10 @@ function deleteModel(id, carNum) {
             success: function (data) {
                 if (data) {
                     layer.msg("删除完成");
-                    $("#table_list").trigger("reloadGrid");
+                } else {
+                    layer.msg("删除失败");
                 }
+                $("#table_list").trigger("reloadGrid");
             },
         });
     })
@@ -284,7 +286,7 @@ $(document).ready(function () {
                     auditAction += "<a onclick=\"editModel('" + id + "')\" style='color:#337ab7;margin-left:20px'>重新入账</a>";
                 }
                 if (deleteRight == "'True'" && recordedState != "已审核") {
-                    auditAction += "<a onclick=\"deleteModel('" + id + "','" + carNum + "')\" style='color:#337ab7;margin-left:20px'>删除</a>";
+                    auditAction += "<a onclick=\"deleteModel('" + id + "','" + carNum + "')\" style='color:#ed5565;margin-left:20px'>删除</a>";
                 }
 
                 auditAction += "</div>";
