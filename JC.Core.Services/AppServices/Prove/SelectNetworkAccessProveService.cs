@@ -320,8 +320,8 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.SimCardNumber = query.SimCardNumber;
                 dto.EquipmentName = query.EquipmentName;
                 dto.NetworkAccessDate = query.NetworkAccessDate;
-                dto.HandledBy = query.HandledBy;
-                dto.HandledByPhone = query.HandledByPhone;
+                dto.HandledBy = query.HandledBy.IsNotBlank() ? query.HandledBy : "林先业";
+                dto.HandledByPhone = query.HandledByPhone.IsNotBlank() ? query.HandledByPhone : "0898-66669549";
                 dto.BelongingBusiness = query.BelongingBusiness;
                 dto.ProveNumber = query.ProveNumber;
                 dto.Remarks = query.Remarks;
