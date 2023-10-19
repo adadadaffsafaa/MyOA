@@ -1313,7 +1313,7 @@ namespace JC.Core.Services.AppServices
 
             var queryList = await query.ToListAsync();
 
-            var abnormalCarSum = queryList.Where(x => !( x.NextTimePayDate >= x.ThisTimePayDate.Value.AddYears(1).AddDays(-1)  && x.NextTimePayDate <= x.ThisTimePayDate.Value.AddYears(1).AddDays(1))).Count();
+            var abnormalCarSum = queryList.Where(x =>x.ThisTimePayDate != null && !( x.NextTimePayDate >= x.ThisTimePayDate.Value.AddYears(1).AddDays(-1)  && x.NextTimePayDate <= x.ThisTimePayDate.Value.AddYears(1).AddDays(1))).Count();
             var amountAbnormalCarSum = queryList.Where(x => x.EntryAmount != x.LastEntryAmount ).Count();
 
             var querySelect = query.Select(x => new ServiceFeeRecordsDto
