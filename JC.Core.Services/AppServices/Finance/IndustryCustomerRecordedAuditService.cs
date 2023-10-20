@@ -822,32 +822,8 @@ namespace JC.Core.Services.AppServices.Finance
                 RealityCollectionPeople = x.RealityCollectionPeople,
             }).ToList();
 
-            //一站式费用
-            var queryOneStop = queryOneStopList.Select(x => new IndustryCustomerMessageDto
-            {
-                Id = x.Id,
-                CostomerUnit = x.CostomerUnit,
-                FeeType = x.FeeType,
-                CostomerType = x.CostomerType,
-                EntryMoney = x.EntryMoney,
-                EntryType = x.EntryType,
-                EntryTime = x.EntryTime,
-                ServiceEndTime = x.ServiceEndTime,
-                BelongingBusiness = x.BelongingBusiness,
-                EntryAuditState = x.EntryAuditState,
-                EntryAuditStateRemarks = x.EntryAuditStateRemarks,
-                CarCount = 1,
-                IndustryCustomerAccountId = x.IndustryCustomerAccountId,
-                CreateDateTime = x.CreateDateTime,
-                DetailAuditState = x.DetailAuditState,
-                EntryRemarks = x.EntryRemarks,
-                RealityCollectionPeople = x.RealityCollectionPeople,
-                CarType = "一站式",
-            }).ToList();
-            var queryOneStopGroup = queryOneStop.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First());
-
             //将GPS费用跟一站式费用数据合并
-            queryData = queryData.Concat(queryOneStopGroup).ToList();
+            queryData = queryData.Concat(queryOneStopList).ToList();
 
             foreach (var item in queryData)
             {
@@ -855,14 +831,6 @@ namespace JC.Core.Services.AppServices.Finance
                 {
                     var queryCount = query.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId).ToList();
                     item.CarNumString = queryCount.Select(x => x.CarNum).ToArray().Join(",");
-                }
-                else if (item.CarType == "一站式")
-                {
-                    var queryCount = queryOneStopList.Where(x => x.IndustryCustomerAccountId == item.IndustryCustomerAccountId).ToList();
-                    item.CarCount = queryCount.Count;
-                    item.CarNumString = queryCount.Select(x => x.CarNum).ToArray().Join(",");
-                    //查询总入账车辆数跟入账总金额数
-                    item.EntryMoney = queryCount.Sum(x => x.EntryMoney);
                 }
             }
             try
@@ -1194,6 +1162,10 @@ namespace JC.Core.Services.AppServices.Finance
                 RealityCollectionPeopleId = m.RealityCollectionPeopleId,
                 IndustryCustomerAccountId = m.Id,
                 EntryRemarks = m.Remarks,
+                PreferentialAmount = 0,
+                PreferentialMonths = 0,
+                CarCount = 1,
+                CarNumString = m.CarNum,
             }).ToList();
 
             return oneStopAnnualAuditList;
