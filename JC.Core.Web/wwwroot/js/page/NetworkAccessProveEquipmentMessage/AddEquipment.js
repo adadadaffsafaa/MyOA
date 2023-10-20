@@ -12,10 +12,6 @@
     }
 
     var batch = $("#Batch").val();
-    if (common.isEmpty(batch)) {
-        layer.msg("批次不能为空");
-        return false;
-    }
 
    Add(equipmentModel, manufacturer, batch);
 });
