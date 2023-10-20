@@ -930,10 +930,6 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     basicInformationDto.CostomerUnit = item.CustomerUnit;
                     basicInformationDtoList.Add(basicInformationDto);
                 }
-                if (basicInformationDtoList.Count > 30)
-                {
-                    break;
-                }
             }
 
             return basicInformationDtoList;
@@ -954,10 +950,6 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     basicInformationDto.Id = item.Id;
                     basicInformationDto.CostomerUnit = item.CostomerUnit;
                     basicInformationDtoList.Add(basicInformationDto);
-                }
-                if (basicInformationDtoList.Count > 30)
-                {
-                    break;
                 }
             }
 
