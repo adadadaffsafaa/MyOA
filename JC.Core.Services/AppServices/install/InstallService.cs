@@ -64,6 +64,18 @@ namespace JC.Core.Services.AppServices.Install
                 }
                 entity.Init();
 
+                if (install.CarType == "行业车")
+                {
+                    var queryCustomerArchives = await _context.CustomerArchives.FirstOrDefaultAsync(x => !x.IsDeleted && x.CustomerUnit == install.Costomerunit);
+                    if (queryCustomerArchives != null && queryCustomerArchives.IsIntention)
+                    {
+                        queryCustomerArchives.IsIntention = false;
+                        var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 下安装单，所以系统自动将该客户由意向转为行业" + Environment.NewLine;
+                        var createCustomerArchivesChangeContentEntity = CreateCustomerArchivesChangeContentEntity(queryCustomerArchives.Id, install.Creator, modifiedContent);
+                        _context.CustomerArchivesChangeContent.Add(createCustomerArchivesChangeContentEntity);
+                    }
+                }
+
                 entity.Ordertime = entity.CreateDateTime;
 
                 entity.IsStock = "未备货";
@@ -573,6 +585,27 @@ namespace JC.Core.Services.AppServices.Install
         }
 
         /// <summary>
+        /// 创建客户档案变更记录实体数据
+        /// </summary>
+        /// <param name="customerArchivesId"></param>
+        /// <param name="creator"></param>
+        /// <param name="modifiedContent"></param>
+        /// <returns></returns>
+        private static CustomerArchivesChangeContentEntity CreateCustomerArchivesChangeContentEntity(string customerArchivesId, string creator, string modifiedContent)
+        {
+            CustomerArchivesChangeContentEntity customerArchivesChangeContentEntity = new()
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Creator = creator,
+                CreateDateTime = DateTime.Now,
+                CustomerArchivesId = customerArchivesId,
+                ModifiedContent = modifiedContent,
+                IntentionTransferIndustryTime = DateTime.Now,
+            };
+            return customerArchivesChangeContentEntity;
+        }
+
+        /// <summary>
         /// 更新
         /// </summary>
         /// <param name="dto">模型</param>
@@ -595,12 +628,10 @@ namespace JC.Core.Services.AppServices.Install
 
             entity.Updater = dto.Updater; //操作人
             entity.UpdateTime = DateTime.Now; //更新时间
-            entity.CarType = dto.CarType;
             entity.CostomerName = dto.CostomerName;
             entity.ContactTel = dto.ContactTel;
             entity.VehicleOwnerTel = dto.VehicleOwnerTel;
             entity.VehicleContact = dto.VehicleOwnerTel;
-            entity.Costomerunit = dto.Costomerunit;
             entity.InstallArea = dto.InstallArea;
             entity.xJAreaName = dto.xJAreaName;
             entity.InstallAddress = dto.InstallAddress;

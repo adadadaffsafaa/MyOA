@@ -920,7 +920,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         public async Task<List<BasicInformationDto>> GetIndustryCustomerUnitList()
         {
             List<BasicInformationDto> basicInformationDtoList = new();
-            var queryUserList = await _context.CustomerArchives.Where(x => !x.IsDeleted && !x.IsIntention).ToListAsync();
+            var queryUserList = await _context.CustomerArchives.Where(x => !x.IsDeleted).ToListAsync();
             foreach (var item in queryUserList)
             {
                 if (!string.IsNullOrEmpty(item.CustomerUnit))
@@ -971,6 +971,19 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     var entities = _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id);
                     entities.ForEach(item => item.IsDeleted = true);
 
+                    if(installEntity.CarType == "行业车")
+                    {
+                        var queryCustomerArchives = await _context.CustomerArchives.FirstOrDefaultAsync(x => !x.IsDeleted && x.CustomerUnit == apiInstallFormFilters.CustomerUnit);
+
+                        if(queryCustomerArchives != null && queryCustomerArchives.IsIntention)
+                        {
+                            queryCustomerArchives.IsIntention = false;
+                            var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 下安装单，所以系统自动将该客户由意向转为行业" + Environment.NewLine;
+                            var createCustomerArchivesChangeContentEntity = CreateCustomerArchivesChangeContentEntity(queryCustomerArchives.Id, installEntity.Creator, modifiedContent);
+                            _context.CustomerArchivesChangeContent.Add(createCustomerArchivesChangeContentEntity);
+                        }
+                    }
+
                     if (apiInstallFormFilters.EquipmentNameStr.IsNotBlank() && apiInstallFormFilters.EquipmentNumStr.IsNotBlank())
                     {
                         var nameStrArray = apiInstallFormFilters.EquipmentNameStr.Split(",");
@@ -1001,6 +1014,27 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 transaction.Commit();
             }
             return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 创建客户档案变更记录实体数据
+        /// </summary>
+        /// <param name="customerArchivesId"></param>
+        /// <param name="creator"></param>
+        /// <param name="modifiedContent"></param>
+        /// <returns></returns>
+        private static CustomerArchivesChangeContentEntity CreateCustomerArchivesChangeContentEntity(string customerArchivesId, string creator, string modifiedContent)
+        {
+            CustomerArchivesChangeContentEntity customerArchivesChangeContentEntity = new()
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Creator = creator,
+                CreateDateTime = DateTime.Now,
+                CustomerArchivesId = customerArchivesId,
+                ModifiedContent = modifiedContent,
+                IntentionTransferIndustryTime = DateTime.Now,
+            };
+            return customerArchivesChangeContentEntity;
         }
 
         /// <summary>
