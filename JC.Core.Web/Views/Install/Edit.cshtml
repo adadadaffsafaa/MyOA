@@ -47,6 +47,10 @@
     .layui-form-checkbox i {
         height: 30px;
     }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
 </style>
 
 <div class="wra-content">
@@ -66,14 +70,8 @@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">车类型：<span class="red">*</span></label>
                         <div class="col-sm-3 input-group">
-                            <input asp-for="CarType" class="form-control" />
-                            <span asp-validation-for="CarType"></span>
-                            <div class="input-group-btn">
-                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
-                            </div>
+                            @Html.TextBoxFor(m => m.CarType, new { @class = "form-control text-background-color", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.CarType)
                         </div>
                         <label class="col-sm-2 control-label">业务负责人：<span class="red">*</span></label>
                         <div class="col-sm-3">
@@ -89,7 +87,7 @@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">客户单位：<span class="red">*</span></label>
                         <div class="col-sm-3">
-                            @Html.TextBoxFor(m => m.Costomerunit, new { @class = "form-control" })
+                            @Html.TextBoxFor(m => m.Costomerunit, new { @class = "form-control text-background-color", disabled = "disabled" })
                             @Html.ValidationMessageFor(m => m.Costomerunit)
                         </div>
                         <label class="col-sm-2 control-label">负责人/职务：<span class="red">*</span></label>
