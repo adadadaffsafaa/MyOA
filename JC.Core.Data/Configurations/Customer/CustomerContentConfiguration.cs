@@ -14,6 +14,8 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.Creator);
             builder.Property(e => e.CustomerArchivesId);
             builder.Property(e => e.ModifiedContent);
+            builder.Property(e => e.IndustryTransferIntentionTime);
+            builder.Property(e => e.IntentionTransferIndustryTime);
         }
     }
 }

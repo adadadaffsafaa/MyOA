@@ -38,5 +38,17 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("变更内容")]
         public string ModifiedContent { get; set; }
+
+        /// <summary>
+        /// 意向转行业时间
+        /// </summary>
+        [Description("意向转行业时间")]
+        public DateTime? IntentionTransferIndustryTime { get; set; }
+
+        /// <summary>
+        /// 行业转意向时间
+        /// </summary>
+        [Description("行业转意向时间")]
+        public DateTime? IndustryTransferIntentionTime { get; set; }
     }
 }

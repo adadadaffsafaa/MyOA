@@ -319,17 +319,6 @@ namespace JC.Core.Services.AppServices
                 ent.BelongingBusinessId = dto.BelongingBusinessId;
                 ent.BelongingBusiness = dto.BelongingBusiness;
                 ent.NextFollowRemindTerm = dto.NextFollowRemindTerm;
-                if(ent.IsIntention != dto.IsIntention)
-                {
-                    if (ent.IsIntention)
-                    {
-                        ent.IntentionTransferIndustryTime = DateTime.Now;
-                    }
-                    else
-                    {
-                        ent.IndustryTransferIntentionTime = DateTime.Now;
-                    }
-                }
                 ent.IsIntention = dto.IsIntention;
                 ent.CustomerLevel = dto.CustomerLevel;
                 ent.Updater = dto.Updater;
@@ -422,6 +411,24 @@ namespace JC.Core.Services.AppServices
         {
             List<CustomerArchivesChangeContentEntity> customerArchivesChangeContentEntities = new();
             string modifiedContent = string.Empty;
+            if (dto.IsIntention != entity.IsIntention)
+            {
+                var isIntentionStr = dto.IsIntention ? "意向客户" : "行业客户";
+                var oldIsIntentionStr = entity.IsIntention ? "意向客户" : "行业客户";
+
+                modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“是否意向客户” " + " ，由 “" + oldIsIntentionStr + "” 变更为 “" + isIntentionStr + "”" + Environment.NewLine;
+                var createCustomerArchivesChangeContentEntity = CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent);
+                if (dto.IsIntention)
+                {
+                    createCustomerArchivesChangeContentEntity.IndustryTransferIntentionTime = DateTime.Now;
+                }
+                else
+                {
+                    createCustomerArchivesChangeContentEntity.IntentionTransferIndustryTime = DateTime.Now;
+                }
+
+                customerArchivesChangeContentEntities.Add(createCustomerArchivesChangeContentEntity);
+            }
             if (dto.CustomerUnit != entity.CustomerUnit)
             {
                 modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“客户名称” " + " ，由 “" + entity.CustomerUnit + "” 变更为 “" + dto.CustomerUnit + "”" + Environment.NewLine;
@@ -532,21 +539,25 @@ namespace JC.Core.Services.AppServices
                     if (dto.IsIntentionStr.IsNotBlank())
                     {
                         var oldIsIntentionStr = item.IsIntention ? "意向客户" : "行业客户";
-                        modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“是否意向” " + " ，由 “" + oldIsIntentionStr + "” 变更为 “" + dto.IsIntentionStr + "”" + Environment.NewLine;
-                        customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(item.Id, dto.Updater, modifiedContent));
-                        var isIntention = dto.IsIntentionStr == "意向客户";
-                        if (item.IsIntention != isIntention)
+
+                        if(dto.IsIntentionStr != oldIsIntentionStr)
                         {
-                            if (item.IsIntention)
+                            modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“是否意向客户” " + " ，由 “" + oldIsIntentionStr + "” 变更为 “" + dto.IsIntentionStr + "”" + Environment.NewLine;
+
+                            var createCustomerArchivesChangeContentEntity = CreateCustomerArchivesChangeContentEntity(item.Id, dto.Updater, modifiedContent);
+                            if (dto.IsIntentionStr == "意向客户")
                             {
-                                item.IntentionTransferIndustryTime = DateTime.Now;
+                                createCustomerArchivesChangeContentEntity.IndustryTransferIntentionTime = DateTime.Now;
                             }
                             else
                             {
-                                item.IndustryTransferIntentionTime = DateTime.Now;
+                                createCustomerArchivesChangeContentEntity.IntentionTransferIndustryTime = DateTime.Now;
                             }
+
+                            customerArchivesChangeContentEntities.Add(createCustomerArchivesChangeContentEntity);
+                            var isIntention = dto.IsIntentionStr == "意向客户";
+                            item.IsIntention = isIntention;
                         }
-                        item.IsIntention = isIntention;
                     }
                     if (dto.CustomerLevelStr.IsNotBlank())
                     {
