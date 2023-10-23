@@ -681,13 +681,13 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 Creator = creator,
                 CreateDateTime = DateTime.Now,
                 CustomerArchivesId = customerArchivesId,
-                ModifiedContent = modifiedContent
+                ModifiedContent = modifiedContent,
+                IndustryTransferIntentionTime = DateTime.Now,
+                
             };
 
             return customerArchivesChangeContentEntity;
         }
-
-
 
         /// <summary>
         /// 处理退网任务操作
