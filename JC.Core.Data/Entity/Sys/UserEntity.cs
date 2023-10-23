@@ -98,6 +98,16 @@ namespace JC.Core.Data.Entity
         /// </summary>
         public string DUserId { get; set; }
 
+        /// <summary>
+        /// 用户状态
+        /// </summary>
+        public string UserState { get; set; }
+
+        /// <summary>
+        /// 离职时间
+        /// </summary>
+        public DateTime? DimissionTime { get; set; }
+
         ///_____________关联的表________________________
         /// <summary>
         /// 关联技术心得表：一对多双向关联：子

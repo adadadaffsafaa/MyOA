@@ -78,6 +78,8 @@ namespace JC.CoreServices.AppServices
             entity.PostName = dto.PostName;
             entity.XJArea = dto.XJArea;
             entity.JFArea = dto.JFArea;
+            entity.UserState = dto.UserState;
+            entity.DimissionTime = entity.UserState == "在职" ? null : dto.DimissionTime;
             entity.Updater = dto.Updater;
             entity.UpdateTime = dto.UpdateTime;
             if (dto.Password.IsNotBlank())
@@ -163,7 +165,7 @@ namespace JC.CoreServices.AppServices
             var reslt = new UserLoginDto();
             var logDbSet = _context.LoginLogs;
             var loginName = dto.LoginName.Trim();
-            var entity = await _context.Users.FirstOrDefaultAsync(item => !item.IsDeleted && item.LoginName == loginName && item.IsDeleted == false);
+            var entity = await _context.Users.FirstOrDefaultAsync(item => !item.IsDeleted && item.LoginName == loginName && item.IsDeleted == false && item.UserState == "在职");
             var loginLog = new LoginLogEntity
             {
                 Id = Guid.NewGuid().ToString("N"),
@@ -303,9 +305,10 @@ namespace JC.CoreServices.AppServices
                     Id = x.Id,
                     LoginName = x.LoginName,
                     RealName = x.RealName,
+                    UserState = x.UserState,
                     Email = x.Email,
                     DepartmentName = x.Department.FullName,
-                    CreateDateTime = x.CreateDateTime,
+                    CreateDateTime =x.DimissionTime != null ? x.DimissionTime.Value : x.CreateDateTime,
                     PostName = x.PostName,
                     XJArea = x.XJArea,
                     JFArea = x.JFArea
@@ -321,6 +324,7 @@ namespace JC.CoreServices.AppServices
                         Id = x.Id,
                         LoginName = x.LoginName,
                         RealName = x.RealName,
+                        UserState = x.UserState,
                         DepartmentName = x.Department.FullName,
                         CreateDateTime = x.CreateDateTime,
                         PostName = x.PostName,

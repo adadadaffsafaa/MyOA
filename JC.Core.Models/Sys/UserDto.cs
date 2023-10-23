@@ -24,6 +24,11 @@ namespace JC.Core.Models
         public string RealName { get; set; }
 
         /// <summary>
+        /// 用户状态
+        /// </summary>
+        public string UserState { get; set; }
+
+        /// <summary>
         /// 邮箱
         /// </summary>
         public string Email { get; set; }
@@ -75,5 +80,9 @@ namespace JC.Core.Models
         /// </summary>
         public string DUserId { get; set; }
 
+        /// <summary>
+        /// 离职时间
+        /// </summary>
+        public DateTime? DimissionTime { get; set; }
     }
 }

@@ -93,5 +93,17 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "更新时间")]
         public DateTime? UpdateTime { get; set; }= DateTime.Now;
+
+        /// <summary>
+        /// 用户状态
+        /// </summary>
+        [Display(Name = "用户状态")]
+        public string UserState { get; set; }
+
+        /// <summary>
+        /// 离职时间
+        /// </summary>
+        [Display(Name = "离职时间")]
+        public DateTime? DimissionTime { get; set; }
     }
 }
