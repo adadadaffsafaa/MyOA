@@ -96,6 +96,31 @@
                     </div>
                 </div>
                 <div class="form-group">
+                    <label class="col-sm-3 control-label" asp-for="IsParticipateStats"></label>
+                    <div class="col-sm-8">
+                        <select asp-for="IsParticipateStats" id="IsParticipateStats" name="IsParticipateStats" class="form-control">
+                            @if (Model.IsParticipateStats == true)
+                            {
+                                <option value="@Model.IsParticipateStats" selected>是</option>
+                                <option value="false">否</option>
+                            }
+                            @if (Model.IsParticipateStats == false)
+                            {
+                                <option value="@Model.IsParticipateStats" selected>否</option>
+                                <option value="true">是</option>
+                            }
+                        </select>
+                        <span asp-validation-for="IsParticipateStats"></span>
+                    </div>
+                </div>
+                <div class="form-group" id="IsParticipateStatsTimeDiv" style="display: none;">
+                    <label class="col-sm-3 control-label">开始参与或结束统计时间<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.IsParticipateStatsTime, new { @class = "form-control", placeholder = "开始参与或结束统计时间" })
+                        @Html.ValidationMessageFor(m => m.IsParticipateStatsTime)
+                    </div>
+                </div>
+                <div class="form-group">
                     <label class="col-sm-3 control-label" asp-for="DepartmentId"></label>
                     <div class="col-sm-8">
                         <select id="DepartmentId" name="DepartmentId" class="form-control" onchange="onblur_ss()">
@@ -105,6 +130,13 @@
                             }
                         </select>
                         <span asp-validation-for="DepartmentId"></span>
+                    </div>
+                </div>
+                <div class="form-group" id="DepartmentTimeDiv">
+                    <label class="col-sm-3 control-label">变更部门时间时间</label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.DepartmentTime, new { @class = "form-control", placeholder = "变更部门时间" })
+                        @Html.ValidationMessageFor(m => m.DepartmentTime)
                     </div>
                 </div>
 
@@ -226,6 +258,31 @@
             forceParse: 0
         });
 
+        $('#IsParticipateStatsTime').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        $('#DepartmentTime').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+
         if ($("#UserState").val() == "离职") {
             $("#DimissionTimeDiv").show();
         } else {
@@ -245,6 +302,22 @@
             }
         });
 
+        var departmentId = $("#DepartmentId").val()//用于判断部门有没有变化
+        var oldIsParticipateStats = $("#IsParticipateStats").val()//用于判断部门有没有变化
+
+        // 获取<select>元素
+        var isParticipateStats = document.getElementById("IsParticipateStats");
+
+        // 添加一个事件监听器，当选择发生变化时执行回调函数
+        isParticipateStats.addEventListener("change", function () {
+            var selectedValue = isParticipateStats.value; // 获取当前选中的值
+            if (selectedValue != oldIsParticipateStats) {
+                $("#IsParticipateStatsTimeDiv").show();
+            } else {
+                $("#IsParticipateStatsTimeDiv").hide();
+            }
+        });
+
         //loding
         $("#TJ-box").click(function () {
             if ($("#LoginName").val() == "" || $("#LoginName").val() == null || $("#LoginName").val() == "undefined") {
@@ -258,6 +331,12 @@
                 return false;
             } else if ($("#UserState").val() == "离职" && common.isEmpty($("#DimissionTime").val())) {
                 layer.msg("请输入离职时间");
+                return false;
+            }else if (departmentId != $("#DepartmentId").val() && common.isEmpty($("#DepartmentTime").val())) {
+                layer.msg("请输入变更部门时间");
+                return false;
+            } else if (oldIsParticipateStats != $("#IsParticipateStats").val() && common.isEmpty($("#IsParticipateStatsTime").val())) {
+                layer.msg("是否参与统计数据发生修改，请填写开始或结束统计时间");
                 return false;
             }
             else {

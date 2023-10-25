@@ -10,7 +10,6 @@ using JC.Core.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using JC.Core.Infrastructure.Extentions;
 using Microsoft.AspNetCore.Authorization;
-using System;
 using HanSa.Core.Models.Sys;
 using JC.Core.Interfaces.DingTalkConfiguration;
 
@@ -140,7 +139,9 @@ namespace JC.Core.Web.Controllers
         {
             if (ModelState.IsValid)
             {
-                var result = await _userService.AddAsync(dto);
+                var userName = User.Identity.GetLoginUserName();
+
+                var result = await _userService.AddAsync(dto, userName);
                 if (result.IsNotBlank())
                     return RedirectToAction("Index");
             }

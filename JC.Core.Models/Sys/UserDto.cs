@@ -84,5 +84,10 @@ namespace JC.Core.Models
         /// 离职时间
         /// </summary>
         public DateTime? DimissionTime { get; set; }
+
+        /// <summary>
+        /// 是否参与统计
+        /// </summary>
+        public bool IsParticipateStats { get; set; }
     }
 }

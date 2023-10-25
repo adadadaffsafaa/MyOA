@@ -108,6 +108,11 @@ namespace JC.Core.Data.Entity
         /// </summary>
         public DateTime? DimissionTime { get; set; }
 
+        /// <summary>
+        /// 是否参与统计
+        /// </summary>
+        public bool IsParticipateStats { get; set; }
+
         ///_____________关联的表________________________
         /// <summary>
         /// 关联技术心得表：一对多双向关联：子

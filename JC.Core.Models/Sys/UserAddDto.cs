@@ -76,5 +76,11 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "是否可以授权")]
         public bool IsAuthorizer { get; set; }
+
+        /// <summary>
+        /// 是否参与统计（否认：否）
+        /// </summary>
+        [Display(Name = "是否参与统计")]
+        public bool IsParticipateStats { get; set; }
     }
 }

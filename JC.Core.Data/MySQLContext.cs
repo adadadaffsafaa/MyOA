@@ -790,6 +790,11 @@ namespace JC.Core.Data
         /// 实体类--入网证明设备信息表  
         /// </summary>
         public DbSet<NetworkAccessProveEquipmentMessageEntity> NetworkAccessProveEquipmentMessage { get; set; }
+
+        /// <summary>
+        /// 实体类--用户变更记录表  
+        /// </summary>
+        public DbSet<UserChangeContentEntity> UserChangeContent { get; set; }
         #endregion
     }
 }

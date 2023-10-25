@@ -46,20 +46,54 @@ namespace JC.CoreServices.AppServices
         /// 添加用户
         /// </summary>
         /// <param name="user"></param>
+        /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<string> AddAsync(UserAddDto user)
+        public async Task<string> AddAsync(UserAddDto user, string userName)
         {
-            var entity = _mapper.Map<UserAddDto, UserEntity>(user);
+            bool addBoolFlag = false;
+            string id = "";
 
-            entity.Init();
-            if (entity.UserRoles.AnyOne())
+            using (Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction transaction = _context.Database.BeginTransaction())
             {
-                entity.UserRoles.ForEach(r => r.UserId = entity.Id);
-            }
-            entity.Password = entity.Password.ToMd5();
-            _context.Users.Add(entity);
+                UserEntity entity = _mapper.Map<UserAddDto, UserEntity>(user);
+                entity.Init();
+                id = entity.Id;
 
-            return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
+                entity.UserState = "在职";
+                entity.Creator = userName;
+                if (entity.UserRoles.AnyOne())
+                {
+                    entity.UserRoles.ForEach(r => r.UserId = entity.Id);
+                }
+                entity.Password = entity.Password.ToMd5();
+                _context.Users.Add(entity);
+
+                if (user.IsParticipateStats)
+                {
+                    UserChangeContentEntity ucce = new();
+                    ucce.Id = Guid.NewGuid().ToString("N");
+                    ucce.CreateDateTime = DateTime.Now;
+                    ucce.Creator = userName;
+                    ucce.UserNane = user.RealName;
+                    ucce.UserId = id;
+                    ucce.DepartmentId = user.DepartmentId;
+                    ucce.StartTime = DateTime.Now;
+                    ucce.UserState = "在职";
+                    var getDepartments = await _context.Departments.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == user.DepartmentId);
+                    if(getDepartments != null)
+                    {
+                        ucce.DepartmentName = getDepartments.Name;
+                    }
+
+                    _context.UserChangeContent.Add(ucce);
+                }
+
+                addBoolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+
+            return addBoolFlag ? id : string.Empty;
         }
 
         /// <summary>
@@ -69,24 +103,207 @@ namespace JC.CoreServices.AppServices
         /// <returns></returns>
         public async Task<bool> UpdateAsync(UserUpdateDto dto)
         {
-            var entity = _context.Users.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
-            entity.LoginName = dto.LoginName;
-            entity.RealName = dto.RealName;
-            entity.Email = dto.Email;
-            entity.DepartmentId = dto.DepartmentId;
-            entity.IsAuthorizer = dto.IsAuthorizer;
-            entity.PostName = dto.PostName;
-            entity.XJArea = dto.XJArea;
-            entity.JFArea = dto.JFArea;
-            entity.UserState = dto.UserState;
-            entity.DimissionTime = entity.UserState == "在职" ? null : dto.DimissionTime;
-            entity.Updater = dto.Updater;
-            entity.UpdateTime = dto.UpdateTime;
-            if (dto.Password.IsNotBlank())
+            bool addBoolFlag = false;
+            List<UserChangeContentEntity> uccAddList = new();//存储新增的用户变更记录表
+            
+            using (Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction transaction = _context.Database.BeginTransaction())
             {
-                entity.Password = dto.Password.ToMd5();
+                try
+                {
+                    var entity = _context.Users.FirstOrDefault(u => !u.IsDeleted && u.Id == dto.Id);
+                    entity.LoginName = dto.LoginName;
+                    entity.RealName = dto.RealName;
+                    entity.Email = dto.Email;
+                    var oldDepartmentId = entity.DepartmentId; //记录旧部门
+                    if (oldDepartmentId != dto.DepartmentId)
+                    {
+                        UpdateDepartmentUpdateUserChangeContentAsync(entity, dto); //部门发生变化=>更新用户变更记录表数据
+                        entity.DepartmentId = dto.DepartmentId;
+
+                        //部门发生变化并且还继续参与统计=>重新生成一条用户变更记录表数据
+                        if (dto.IsParticipateStats)
+                        {
+                            var getAddUcc = UpdateDepartmentAddUserChangeContentAsync(entity, dto);
+                            uccAddList.Add(getAddUcc);
+                        }
+                    }
+                    entity.IsAuthorizer = dto.IsAuthorizer;
+                    if (entity.IsParticipateStats != dto.IsParticipateStats)
+                    {
+                        //状态发生改变=》将最后一条用户变更记录数据的结束时间变更为“开始/结束统计时间”
+                        UpdateIsParticipateStatsUpdateUserChangeContentAsync(entity, dto);
+
+                        //状态由否改为是并且部门没有发生改变=》新增一条用户变更记录数据，这里增加判断部门没有发生改变才新增是为了避免重复添加记录，因为上边的部门发生改变已经存储一条新的变更记录
+                        if (dto.IsParticipateStats && oldDepartmentId == dto.DepartmentId)
+                        {
+                            var getAddUcc = UpdateIsParticipateStatsAddUserChangeContentAsync(entity, dto);
+                            uccAddList.Add(getAddUcc);
+                        }
+                        entity.IsParticipateStats = dto.IsParticipateStats;
+                    }
+                    entity.PostName = dto.PostName;
+                    entity.XJArea = dto.XJArea;
+                    entity.JFArea = dto.JFArea;
+                    if (entity.UserState != dto.UserState)
+                    {
+                        entity.UserState = dto.UserState;
+                        if (entity.UserState == "离职")
+                        {
+                            UpdateUserStateUpdateUserChangeContentAsync(entity, dto); //由在职转为离职 =》将最后一条用户变更记录数据的结束时间变更为“离职时间”
+                        }
+                        else if (entity.UserState == "在职")
+                        {
+                            var getAddUcc = UpdateUserStateAddUserChangeContentAsync(entity, dto); //状态由否改为是=》新增一条用户变更记录数据
+                            uccAddList.Add(getAddUcc);
+                        }
+                    }
+                    entity.DimissionTime = entity.UserState == "在职" ? null : dto.DimissionTime;
+                    entity.Updater = dto.Updater;
+                    entity.UpdateTime = dto.UpdateTime;
+                    if (dto.Password.IsNotBlank())
+                    {
+                        entity.Password = dto.Password.ToMd5();
+                    }
+
+                    _context.UserChangeContent.AddRange(uccAddList);
+
+                    addBoolFlag = await _context.SaveChangesAsync() > 0;
+                    transaction.Commit();
+                }catch(Exception ex)
+                {
+                    Console.WriteLine("UserService-Edit-Exception: " + ex.Message);
+                    return false;
+                }
             }
-            return await _context.SaveChangesAsync() > 0;
+
+            return addBoolFlag ;
+        }
+
+        /// <summary>
+        /// 部门发生改变更新用户变更记录表数据
+        /// </summary>
+        /// <param name="entity">用户表数据</param>
+        /// <param name="dto">前端返回模型</param>
+        /// <returns></returns>
+        public void UpdateDepartmentUpdateUserChangeContentAsync(UserEntity entity, UserUpdateDto dto)
+        {
+            var query = _context.UserChangeContent.OrderByDescending(x => x.StartTime).FirstOrDefault(x => x.UserId == entity.Id);
+            if(query != null && query.EndTime == null)
+            {
+                query.EndTime = dto.DepartmentTime; //将最近的变更记录数据结束时间变更为部门变更时间
+            }
+        }
+
+        /// <summary>
+        /// 部门发生改变新增用户变更记录表数据
+        /// </summary>
+        /// <param name="entity">用户表数据</param>
+        /// <param name="dto">前端返回模型</param>
+        /// <returns></returns>
+        public UserChangeContentEntity UpdateDepartmentAddUserChangeContentAsync(UserEntity entity, UserUpdateDto dto)
+        {
+            var ucce = GetUserChangeContentEntity(entity, dto);
+            ucce.StartTime = dto.DepartmentTime.Value; //新的用户变更记录数据开始时间从变更部门时间开始计算
+
+            return ucce;
+        }
+
+        /// <summary>
+        /// 是否参与统计发生改变更新用户变更记录表数据
+        /// </summary>
+        /// <param name="entity">用户表数据</param>
+        /// <param name="dto">前端返回模型</param>
+        /// <returns></returns>
+        public void UpdateIsParticipateStatsUpdateUserChangeContentAsync(UserEntity entity, UserUpdateDto dto)
+        {
+            try
+            {
+                var query = _context.UserChangeContent.OrderByDescending(x => x.StartTime).FirstOrDefault(x => x.UserId == entity.Id);
+                if (query != null && query.EndTime == null)
+                {
+                    query.EndTime = dto.IsParticipateStatsTime; //将最近的变更记录数据结束时间变更为结束统计时间
+                }
+            }catch(Exception ex)
+            {
+                var a = ex.Message;
+            }
+        }
+
+        /// <summary>
+        /// 是否参与统计发生改变新增用户变更记录表数据
+        /// </summary>
+        /// <param name="entity">用户表数据</param>
+        /// <param name="dto">前端返回模型</param>
+        /// <returns></returns>
+        public UserChangeContentEntity UpdateIsParticipateStatsAddUserChangeContentAsync(UserEntity entity, UserUpdateDto dto)
+        {
+            var ucce = GetUserChangeContentEntity(entity, dto);
+            ucce.StartTime = dto.IsParticipateStatsTime.Value; //新的用户变更记录数据开始时间从开始统计时间开始计算
+
+            return ucce;
+        }
+
+        /// <summary>
+        /// 用户状态有在职转为离职更新用户变更记录表数据
+        /// </summary>
+        /// <param name="entity">用户表数据</param>
+        /// <param name="dto">前端返回模型</param>
+        /// <returns></returns>
+        public void UpdateUserStateUpdateUserChangeContentAsync(UserEntity entity, UserUpdateDto dto)
+        {
+            var query = _context.UserChangeContent.OrderByDescending(x => x.StartTime).FirstOrDefault(x => x.UserId == entity.Id);
+            if (query != null && query.EndTime == null)
+            {
+                query.EndTime = dto.DimissionTime; //将最近的变更记录数据结束时间变更为离职时间
+            }
+        }
+
+        /// <summary>
+        /// 用户状态由离职转为在职新增用户变更记录表数据
+        /// </summary>
+        /// <param name="entity">用户表数据</param>
+        /// <param name="dto">前端返回模型</param>
+        /// <returns></returns>
+        public UserChangeContentEntity UpdateUserStateAddUserChangeContentAsync(UserEntity entity, UserUpdateDto dto)
+        {
+            var ucce = GetUserChangeContentEntity(entity, dto);
+            ucce.StartTime = DateTime.Now; //新的用户变更记录数据从当前时间开始计算
+
+            return ucce;
+        }
+
+        /// <summary>
+        /// 返回用户变更记录实体
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        private UserChangeContentEntity GetUserChangeContentEntity(UserEntity entity, UserUpdateDto dto)
+        {
+            UserChangeContentEntity ucce = new();
+            ucce.Id = Guid.NewGuid().ToString("N");
+            ucce.CreateDateTime = DateTime.Now;
+            ucce.UserId = entity.Id;
+            ucce.UserNane = entity.RealName;
+            ucce.Creator = dto.Updater;
+            ucce.UserState = dto.UserState;
+            ucce.DepartmentId = dto.DepartmentId;
+            var getDepartments = _context.Departments.FirstOrDefault(x => !x.IsDeleted && x.Id == dto.DepartmentId);
+            if (getDepartments != null)
+            {
+                ucce.DepartmentName = getDepartments.Name;
+            }
+            var getUsersGroupRelation = _context.UsersGroupRelation.FirstOrDefault(x => !x.IsDeleted && x.Id == entity.Id);
+            if (getUsersGroupRelation != null)
+            {
+                ucce.GroupId = getUsersGroupRelation.GroupId;
+
+                var getTGroup = _context.TGroup.FirstOrDefault(x => !x.IsDeleted && x.Id == getUsersGroupRelation.GroupId);
+                {
+                    ucce.GroupName = getTGroup.GroupName;
+                }
+            }
+
+            return ucce;
         }
 
         /// <summary>

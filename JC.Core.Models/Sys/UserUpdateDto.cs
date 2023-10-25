@@ -105,5 +105,23 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "离职时间")]
         public DateTime? DimissionTime { get; set; }
+
+        /// <summary>
+        /// 变更部门时间
+        /// </summary>
+        [Display(Name = "变更部门时间")]
+        public DateTime? DepartmentTime { get; set; }
+
+        /// <summary>
+        /// 是否参与统计
+        /// </summary>
+        [Display(Name = "是否参与统计")]
+        public bool IsParticipateStats { get; set; }
+
+        /// <summary>
+        /// 开始参与或结束统计时间
+        /// </summary>
+        [Display(Name = "开始参与或结束统计时间")]
+        public DateTime? IsParticipateStatsTime { get; set; }
     }
 }

@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.Filters;
-using System;
 using HanSa.Core.Models.Sys;
 
 namespace JC.CoreInterfaces
@@ -18,8 +17,9 @@ namespace JC.CoreInterfaces
         /// 添加用户
         /// </summary>
         /// <param name="dto">用户模型</param>
+        /// <param name="userName">操作人</param>
         /// <returns></returns>
-        Task<string> AddAsync(UserAddDto dto);
+        Task<string> AddAsync(UserAddDto dto,string userName);
 
         /// <summary>
         /// 更新用户
