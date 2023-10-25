@@ -146,7 +146,7 @@ namespace JC.Core.Services.AppServices.Prove
             return new PagedResult<NetworkAccessProveDto>
             {
                 rows = queryList.ToList(),
-                records = queryNetworkAccessProveList.Count(),
+                records = queryGroupByList.Count(),
                 page = filters.page,
                 pagesize = filters.rows,
             };
