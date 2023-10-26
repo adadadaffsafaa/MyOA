@@ -296,15 +296,22 @@ namespace JC.CoreServices.AppServices
             {
                 ucce.DepartmentName = getDepartments.Name;
             }
-            var getUsersGroupRelation = _context.UsersGroupRelation.FirstOrDefault(x => !x.IsDeleted && x.Id == entity.Id);
-            if (getUsersGroupRelation != null)
-            {
-                ucce.GroupId = getUsersGroupRelation.GroupId;
 
-                var getTGroup = _context.TGroup.FirstOrDefault(x => !x.IsDeleted && x.Id == getUsersGroupRelation.GroupId);
-                {
-                    ucce.GroupName = getTGroup.GroupName;
-                }
+            var qeruyUsersGroup = (from u in _context.UsersGroupRelation
+                                   join t in _context.TGroup
+                                   on u.GroupId equals t.Id
+                                   where !u.IsDeleted && !t.IsDeleted && u.UsersId == entity.Id
+                                   select new
+                                   {
+                                       u.UsersId,
+                                       u.GroupId,
+                                       t.GroupName
+                                   }).FirstOrDefault();
+
+            if (qeruyUsersGroup != null)
+            {
+                ucce.GroupId = qeruyUsersGroup.GroupId;
+                ucce.GroupName = qeruyUsersGroup.GroupName;
             }
 
             return ucce;
@@ -518,9 +525,11 @@ namespace JC.CoreServices.AppServices
                 query = query.Where(x => x.LoginName.Contains(filters.keywords) || x.RealName.Contains(filters.keywords));
             }
 
+            PagedResult<UserDto> queryList = new();
+
             if (String.IsNullOrEmpty(filters.sidx))
             {
-                return await query.OrderByDescending(x => x.CreateDateTime)
+                queryList = await query.OrderByDescending(x => x.CreateDateTime)
                 .Select(x => new UserDto
                 {
                     Id = x.Id,
@@ -529,7 +538,7 @@ namespace JC.CoreServices.AppServices
                     UserState = x.UserState,
                     Email = x.Email,
                     DepartmentName = x.Department.FullName,
-                    CreateDateTime =x.DimissionTime != null ? x.DimissionTime.Value : x.CreateDateTime,
+                    CreateDateTime = x.DimissionTime != null ? x.DimissionTime.Value : x.CreateDateTime,
                     PostName = x.PostName,
                     XJArea = x.XJArea,
                     JFArea = x.JFArea
@@ -539,7 +548,7 @@ namespace JC.CoreServices.AppServices
             {
                 if (filters.sord.Equals("asc"))
                 {
-                    return await query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
+                    queryList = await query.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
                     .Select(x => new UserDto
                     {
                         Id = x.Id,
@@ -555,7 +564,7 @@ namespace JC.CoreServices.AppServices
                 }
                 else
                 {
-                    return await query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
+                    queryList = await query.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)))
                     .Select(x => new UserDto
                     {
                         Id = x.Id,
@@ -568,8 +577,30 @@ namespace JC.CoreServices.AppServices
                         JFArea = x.JFArea
                     }).PagingAsync(filters.page, filters.rows);
                 }
-
             }
+
+            //获取分页后的用户id，只查找分页后的用户小组信息，而不是查询所有小组信息避免卡顿
+            var queryIdArray = queryList.rows.Select(x => x.Id).ToArray();
+
+            var qeruyUsersGroupList = await (from u in _context.UsersGroupRelation
+                                             join t in _context.TGroup
+                                             on u.GroupId equals t.Id
+                                             where !u.IsDeleted && !t.IsDeleted && queryIdArray.Contains(u.UsersId)
+                                             select new
+                                             {
+                                                 u.UsersId,
+                                                 t.GroupName
+                                             }).ToListAsync();
+            foreach (var item in queryList.rows)
+            {
+                var qeruyUsersGroup = qeruyUsersGroupList.FirstOrDefault(x => x.UsersId == item.Id); //找到用户对应的小组，赋值小组名称
+                if (qeruyUsersGroup != null)
+                {
+                    item.GroupName = qeruyUsersGroup.GroupName;
+                }
+            }
+
+            return queryList;
         }
 
         /// <summary>

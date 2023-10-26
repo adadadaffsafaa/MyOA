@@ -83,13 +83,14 @@
             var config = {
                 title: '用户列表',
                 url: '@Url.Action("GetListWithPager")',
-                colNames: ['主键', '登录名', '真实姓名', '员工状态', '所属部门', '岗位', '巡检所属区域', '技服所属区域','注册时间/离职时间'],
+                colNames: ['主键', '登录名', '真实姓名', '员工状态', '所属部门', '所属小组', '岗位', '巡检所属区域', '技服所属区域','注册时间/离职时间'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'loginName', index: 'loginName', width: 60 },
                     { name: 'realName', index: 'realName', width: 60 },
                     { name: 'userState', index: 'userState', width: 60 },
                     { name: 'departmentName', index: 'departmentName', width: 120 },
+                    { name: 'groupName', index: 'groupName', width: 120 },
                     { name: 'postName', index: 'postName', width: 120 },
                     { name: 'xjArea', index: 'xjArea', width: 120 },
                     { name: 'jfArea', index: 'jfArea', width: 120 },
@@ -146,7 +147,7 @@
                     var layerIndex = parent.parent.layer.open({
                         title: "用户分组",
                         type: 2,
-                        content: '@Url.Action("Group")/' + row.id + "?username=" + row.realName,
+                        content: '@Url.Action("Group")/' + row.id + "?username=" + row.realName + "&groupName=" + row.groupName,
                         area: ['600px', '500px'],
                         maxmin: true
                     });

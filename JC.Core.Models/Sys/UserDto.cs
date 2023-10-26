@@ -49,6 +49,11 @@ namespace JC.Core.Models
         public string DepartmentName { get; set; }
 
         /// <summary>
+        /// 小组名称
+        /// </summary>
+        public string GroupName { get; set; }
+
+        /// <summary>
         /// 用户拥有的角色
         /// </summary>
         public virtual IList<UserRoleDto> UserRoles { get; set; }

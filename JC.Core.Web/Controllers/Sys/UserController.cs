@@ -74,13 +74,16 @@ namespace JC.Core.Web.Controllers
         /// </summary>
         /// <param name="id">用户Id</param>
         /// <param name="username">用户名称</param>
+        /// <param name="groupName">小组名称</param>
         /// <returns></returns>
-        public IActionResult Group(string id, string username)
+        public IActionResult Group(string id, string username,string groupName)
         {
             var user = new UserDto
             {
                 Id = id,
-                RealName = username
+                RealName = username,
+                GroupName = groupName,
+
             };
             return View(user);
         }
