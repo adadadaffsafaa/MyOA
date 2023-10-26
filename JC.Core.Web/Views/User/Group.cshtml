@@ -25,6 +25,7 @@
             </div>
         </div>
         @Html.HiddenFor(m => m.RealName)
+        @Html.HiddenFor(m => m.GroupName)
         <div class="box_btm" style="margin-top:100px">
             <button class="btn btn-info" type="button" id="btnSave"><i class="fa fa-floppy-o"></i>保 存</button>
             <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
@@ -114,26 +115,26 @@
         }
 
         //只能选择一个或是不选
-        //function checkedThis(obj) {
-            //var boxArray = document.getElementsByName('Group');
-            //for (var i = 0; i <= boxArray.length - 1; i++) {
-            //    if (boxArray[i] == obj && obj.checked) {
-            //        boxArray[i].checked = true;
-            //    } else {
-            //        boxArray[i].checked = false;
-            //    }
-            //}
-        //}
+        function checkedThis(obj) {
+            var boxArray = document.getElementsByName('Group');
+            for (var i = 0; i <= boxArray.length - 1; i++) {
+                if (boxArray[i] == obj && obj.checked) {
+                    boxArray[i].checked = true;
+                } else {
+                    boxArray[i].checked = false;
+               }
+            }
+        }
 
         //可选多个或是不选
-        function checkedThis(obj) {
+        @*function checkedThis(obj) {
             if (obj.checked) {
                 obj.checked = true;
             } else {
                 obj.checked = false;
             }
             //console.log(obj.title);
-        }
+        }*@
 
         $("#btnSave").click(function () {
             var userId = "@Model.Id";
@@ -151,21 +152,57 @@
                 }
             });
 
-            $.ajax({
-                url: "/UsersGroupRelation/EditUserGroup?userId=" + userId + "&userName=" + userName + "&groupIds=" + groupIds + "&groupNames=" + groupNames,
-                dataType: "json",
-                async: true,
-                type: "post",
-                success: function (req) {
-                    if (req && req.flag) {
-                        $('#loading').show();
-                        $("#btnSave").button("loading");
-                        var index = parent.layer.getFrameIndex(window.name);
-                        parent.layer.close(index);
-                    } else {
-                        alert("操作失败：" + res.msg);
+            if (groupNames == $("#GroupName").val()) {
+                alert("小组跟原来相同，请不要重复保存");
+                return false;
+            }
+
+            var str = '<table width="100%" border="0" cellspacing="0" cellpadding="0" class="add-table">';
+            str += '<tr>';
+            str += '<td>变更小组时间:<span class="c_red f18">*</span></td>';
+            str += '<td>';
+            str += '<input name="term" type="date" value=""  id="term">';
+            str += '</td>';
+            str += '</tr>';
+            str += '</table>';
+            layer.open({
+                title: [
+                    '小组变更',
+                    'background-color:#8DCE16; color:#fff;'
+                ]
+                , anim: 'up'
+                , content: str
+                , btn: ['确认', '取消']
+                , yes: function (index) {
+                    if ($("#term").val() == "") {
+                        alert("请选择变更日期");
                     }
-                },
+                    if ($("#term").val() != "") {
+                        layer.close(index)
+                        var groupAlterTimeStr = $("#term").val();
+
+                        $.ajax({
+                            url: "/UsersGroupRelation/EditUserGroup?userId=" + userId + "&userName=" + userName + "&groupIds=" + groupIds + "&groupNames=" + groupNames + "&groupAlterTimeStr=" + groupAlterTimeStr,
+                            dataType: "json",
+                            async: true,
+                            type: "post",
+                            success: function (req) {
+                                if (req && req.flag) {
+                                    $('#loading').show();
+                                    $("#btnSave").button("loading");
+                                    var index = parent.layer.getFrameIndex(window.name);
+                                    parent.layer.close(index);
+                                    $("#table_list").trigger("reloadGrid");
+                                } else {
+                                    alert("操作失败：" + res.msg);
+                                }
+                            },
+                        });
+                    }
+                }
+                , no: function (index) {
+                    layer.close(index)
+                }
             });
         });
 
