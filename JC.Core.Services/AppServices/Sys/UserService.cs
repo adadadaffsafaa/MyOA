@@ -16,6 +16,8 @@ using JctsSafe.Core.Infrastructure.Utilities;
 using HanSa.Core.Models.Sys;
 using JC.Core.Interfaces;
 using JC.Core.Data.Entity.DingTalkConfiguration;
+using log4net;
+using JC.Core.Infrastructure.Utilities;
 
 namespace JC.CoreServices.AppServices
 {
@@ -28,6 +30,7 @@ namespace JC.CoreServices.AppServices
         private readonly IMapper _mapper;
         private readonly IUsersGroupRelationService _usersGroupRelationService;
         private readonly ITGroupService _tGroupService;
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         /// <summary>
         /// ctor
@@ -171,7 +174,8 @@ namespace JC.CoreServices.AppServices
                     transaction.Commit();
                 }catch(Exception ex)
                 {
-                    Console.WriteLine("UserService-Edit-Exception: " + ex.Message);
+                    var msg = ex.Message;
+                    log.Error("UserService-Edit-Exception: " + ex);
                     return false;
                 }
             }
