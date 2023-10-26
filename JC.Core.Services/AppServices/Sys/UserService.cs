@@ -126,7 +126,7 @@ namespace JC.CoreServices.AppServices
                         //部门发生变化并且还继续参与统计=>重新生成一条用户变更记录表数据
                         if (dto.IsParticipateStats)
                         {
-                            var getAddUcc = UpdateDepartmentAddUserChangeContentAsync(entity, dto);
+                            var getAddUcc = UpdateDepartmentAddUserChangeContent(entity, dto);
                             uccAddList.Add(getAddUcc);
                         }
                     }
@@ -134,12 +134,12 @@ namespace JC.CoreServices.AppServices
                     if (entity.IsParticipateStats != dto.IsParticipateStats)
                     {
                         //状态发生改变=》将最后一条用户变更记录数据的结束时间变更为“开始/结束统计时间”
-                        UpdateIsParticipateStatsUpdateUserChangeContentAsync(entity, dto);
+                        UpdateIsParticipateStatsUpdateUserChangeContent(entity, dto);
 
                         //状态由否改为是并且部门没有发生改变=》新增一条用户变更记录数据，这里增加判断部门没有发生改变才新增是为了避免重复添加记录，因为上边的部门发生改变已经存储一条新的变更记录
                         if (dto.IsParticipateStats && oldDepartmentId == dto.DepartmentId)
                         {
-                            var getAddUcc = UpdateIsParticipateStatsAddUserChangeContentAsync(entity, dto);
+                            var getAddUcc = UpdateIsParticipateStatsAddUserChangeContent(entity, dto);
                             uccAddList.Add(getAddUcc);
                         }
                         entity.IsParticipateStats = dto.IsParticipateStats;
@@ -204,7 +204,7 @@ namespace JC.CoreServices.AppServices
         /// <param name="entity">用户表数据</param>
         /// <param name="dto">前端返回模型</param>
         /// <returns></returns>
-        public UserChangeContentEntity UpdateDepartmentAddUserChangeContentAsync(UserEntity entity, UserUpdateDto dto)
+        public UserChangeContentEntity UpdateDepartmentAddUserChangeContent(UserEntity entity, UserUpdateDto dto)
         {
             var ucce = GetUserChangeContentEntity(entity, dto);
             ucce.StartTime = dto.DepartmentTime.Value; //新的用户变更记录数据开始时间从变更部门时间开始计算
@@ -218,7 +218,7 @@ namespace JC.CoreServices.AppServices
         /// <param name="entity">用户表数据</param>
         /// <param name="dto">前端返回模型</param>
         /// <returns></returns>
-        public void UpdateIsParticipateStatsUpdateUserChangeContentAsync(UserEntity entity, UserUpdateDto dto)
+        public void UpdateIsParticipateStatsUpdateUserChangeContent(UserEntity entity, UserUpdateDto dto)
         {
             try
             {
@@ -239,7 +239,7 @@ namespace JC.CoreServices.AppServices
         /// <param name="entity">用户表数据</param>
         /// <param name="dto">前端返回模型</param>
         /// <returns></returns>
-        public UserChangeContentEntity UpdateIsParticipateStatsAddUserChangeContentAsync(UserEntity entity, UserUpdateDto dto)
+        public UserChangeContentEntity UpdateIsParticipateStatsAddUserChangeContent(UserEntity entity, UserUpdateDto dto)
         {
             var ucce = GetUserChangeContentEntity(entity, dto);
             ucce.StartTime = dto.IsParticipateStatsTime.Value; //新的用户变更记录数据开始时间从开始统计时间开始计算
