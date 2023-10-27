@@ -188,12 +188,12 @@ namespace JC.Core.Services.AppServices.Sys
         /// </summary>
         /// <param name="userId">用户Id</param>
         /// <param name="userName">用户名称</param>
-        /// <param name="groupIds">组Id</param>
-        /// <param name="groupNames">组名称</param>
+        /// <param name="groupId">组Id</param>
+        /// <param name="groupName">组名称</param>
         /// <param name="groupAlterTimeStr">小组变更时间字符串</param>
         /// <param name="creator">创建人</param>
         /// <returns></returns>
-        public async Task<bool> EditUserGroup(string userId, string userName, string groupIds, string groupNames, string groupAlterTimeStr, string creator)
+        public async Task<bool> EditUserGroup(string userId, string userName, string groupId, string groupName, string groupAlterTimeStr, string creator)
         {
             var flag = false;
 
@@ -204,51 +204,59 @@ namespace JC.Core.Services.AppServices.Sys
             {
                 try
                 {
-                    var getUser = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == userId);
+                    var user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == userId);
+                    var usersGroupRelation = _context.UsersGroupRelation.FirstOrDefault(x => !x.IsDeleted && x.UsersId == userId);
 
-                    if (!string.IsNullOrEmpty(groupIds))
+                    if (user != null)
                     {
-                        var getUsersGroupRelation = _context.UsersGroupRelation.FirstOrDefault(x => !x.IsDeleted && x.UsersId == userId);
-                        if (getUsersGroupRelation == null) //为空说明该用户没有小组，需要新建用户跟小组的关系
+                        if (!string.IsNullOrEmpty(groupId))
                         {
-                            ugrAdd.Init();
-                            ugrAdd.Creator = creator;
-                            ugrAdd.UsersId = userId;
-                            ugrAdd.UsersName = userName;
-                            ugrAdd.GroupId = groupIds;
-                            ugrAdd.GroupName = groupNames;
-
-                            if (getUser.IsParticipateStats)
+                            if (usersGroupRelation == null) //为空说明该用户没有小组，需要新建用户跟小组的关系
                             {
-                                //小组为空时并且该用户需要参与统计，就将上一条记录的小组id跟小组名称补充，因为小组为空的时候，上一条变更记录的小组信息是为空的
-                                UpdateGroupUpdateUserChangeContentGroup(getUser, groupIds, groupNames);
+                                ugrAdd.Init();
+                                ugrAdd.Creator = creator;
+                                ugrAdd.UsersId = userId;
+                                ugrAdd.UsersName = userName;
+                                ugrAdd.GroupId = groupId;
+                                ugrAdd.GroupName = groupName;
+
+                                if (user.IsParticipateStats)
+                                {
+                                    //小组为空时并且该用户需要参与统计，记录不为空就将上一条记录的小组id跟小组名称补充，为空就新建一条新的记录
+                                    var isEdit = UpdateUserChangeContentGroup(user, groupId, groupName);
+                                    if (!isEdit)
+                                    {
+                                        uccAdd = FillUserChangeContent(user, Convert.ToDateTime(groupAlterTimeStr), groupId, groupName, creator);
+                                    }
+                                }
+                            }
+                            else //不为空时就更新用户小组信息
+                            {
+                                usersGroupRelation.Updater = creator;
+                                usersGroupRelation.UpdateTime = DateTime.Now;
+                                usersGroupRelation.GroupId = groupId;
+                                usersGroupRelation.GroupName = groupName;
+
+                                if (user.IsParticipateStats)
+                                {
+                                    //当小组信息发生改变的时候，要将上一条用户变更的信息进行结束（填充结束时间），并生成一条新的变更记录（新的小组）
+                                    UpdateUserChangeContentEndTime(user.Id, Convert.ToDateTime(groupAlterTimeStr));
+                                    uccAdd = FillUserChangeContent(user, Convert.ToDateTime(groupAlterTimeStr), groupId, groupName, creator);
+                                }
                             }
                         }
-                        else //不为空时就更新用户小组信息
+                        else
                         {
-                            getUsersGroupRelation.Updater = creator;
-                            getUsersGroupRelation.UpdateTime = DateTime.Now;
-                            getUsersGroupRelation.GroupId = groupIds;
-                            getUsersGroupRelation.GroupName = groupNames;
+                            usersGroupRelation.IsDeleted = true;
+                            usersGroupRelation.Updater = creator;
+                            usersGroupRelation.UpdateTime = DateTime.Now;
 
-                            if (getUser.IsParticipateStats)
+                            if (user.IsParticipateStats) //针对用户变更记录的修改，是要用户是参与统计状态才会去修改
                             {
-                                //当小组信息发生改变的时候，要将上一条用户变更的信息进行结束（填充结束时间），并生成一条新的变更记录（新的小组）
-                                UpdateGroupUpdateUserChangeContentEndTime(getUser, Convert.ToDateTime(groupAlterTimeStr));
-                                uccAdd = UpdateGroupAddUserChangeContent(getUser, Convert.ToDateTime(groupAlterTimeStr), groupIds, groupNames, creator);
+                                //小组为空的时候，找到该用户距离最近的变更记录，将结束时间变更为小组变更时间,并且新增一条用户变更记录数据
+                                UpdateUserChangeContentEndTime(user.Id, Convert.ToDateTime(groupAlterTimeStr));
+                                uccAdd = FillUserChangeContent(user, Convert.ToDateTime(groupAlterTimeStr), groupId, groupName, creator);
                             }
-                        }
-                    }
-                    else
-                    {
-                        var queryUsersGroupRelationList = _context.UsersGroupRelation.Where(x => !x.IsDeleted && x.UsersId == userId).ToList();
-                        queryUsersGroupRelationList.ForEach(x => x.IsDeleted = true);
-
-                        if (getUser != null && getUser.IsParticipateStats) //针对用户变更记录的修改，是要用户是参与统计状态才会去修改
-                        {
-                            //小组为空的时候，找到该用户距离最近的变更记录，将结束时间变更为小组变更时间,并且新增一条用户变更记录数据
-                            UpdateGroupUpdateUserChangeContentEndTime(getUser, Convert.ToDateTime(groupAlterTimeStr));
-                            uccAdd = UpdateGroupAddUserChangeContent(getUser, Convert.ToDateTime(groupAlterTimeStr), groupIds, groupNames, creator);
                         }
                     }
 
@@ -264,6 +272,7 @@ namespace JC.Core.Services.AppServices.Sys
                     flag = await _context.SaveChangesAsync() > 0;
 
                     transaction.Commit();
+
                 }
                 catch (Exception ex)
                 {
@@ -281,9 +290,9 @@ namespace JC.Core.Services.AppServices.Sys
         /// <param name="entity">用户表数据</param>
         /// <param name="groupAlterTime">小组变更时间</param>
         /// <returns></returns>
-        public void UpdateGroupUpdateUserChangeContentEndTime(UserEntity entity, DateTime groupAlterTime)
+        public void UpdateUserChangeContentEndTime(string userId, DateTime groupAlterTime)
         {
-            var query = _context.UserChangeContent.OrderByDescending(x => x.StartTime).FirstOrDefault(x => x.UserId == entity.Id);
+            var query = _context.UserChangeContent.OrderByDescending(x => x.StartTime).FirstOrDefault(x => x.UserId == userId);
             if (query != null && query.EndTime == null)//变更记录为空或者结束时间不为空说明该用户已经不参与统计
             {
                 query.EndTime = groupAlterTime; //将最近的变更记录数据结束时间变更为小组变更时间
@@ -291,20 +300,26 @@ namespace JC.Core.Services.AppServices.Sys
         }
 
         /// <summary>
-        /// 用户小组发生变化更新用户变更记录表小组信息数据
+        /// 用户小组由没有小组到分配小组
+        /// 1.该用户是新建的账号第一次分配小组
+        /// 2.该用户之前没有小组，现在重新分配小组
         /// </summary>
         /// <param name="entity">用户表数据</param>
         /// <param name="groupId">小组id</param>
         /// <param name="groupName">小组名称</param>
         /// <returns></returns>
-        public void UpdateGroupUpdateUserChangeContentGroup(UserEntity entity, string groupId, string groupName)
+        public bool UpdateUserChangeContentGroup(UserEntity entity, string groupId, string groupName)
         {
             var query = _context.UserChangeContent.OrderByDescending(x => x.StartTime).FirstOrDefault(x => x.UserId == entity.Id);
             if (query != null)
             {
                 query.GroupId = groupId; 
-                query.GroupName = groupName; 
+                query.GroupName = groupName;
+
+                return true;
             }
+
+            return false;
         }
 
         /// <summary>
@@ -313,7 +328,7 @@ namespace JC.Core.Services.AppServices.Sys
         /// <param name="entity">用户表数据</param>
         /// <param name="dto">前端返回模型</param>
         /// <returns></returns>
-        public UserChangeContentEntity UpdateGroupAddUserChangeContent(UserEntity entity, DateTime groupAlterTime, string groupIds, string groupNames, string creator)
+        public UserChangeContentEntity FillUserChangeContent(UserEntity entity, DateTime groupAlterTime, string groupId, string groupName, string creator)
         {
             UserChangeContentEntity ucce = new();
             ucce.Id = Guid.NewGuid().ToString("N");
@@ -329,8 +344,8 @@ namespace JC.Core.Services.AppServices.Sys
             {
                 ucce.DepartmentName = getDepartments.Name;
             }
-            ucce.GroupId = groupIds;
-            ucce.GroupName = groupNames;
+            ucce.GroupId = groupId;
+            ucce.GroupName = groupName;
 
             return ucce;
 

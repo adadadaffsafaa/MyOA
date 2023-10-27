@@ -139,20 +139,15 @@
         $("#btnSave").click(function () {
             var userId = "@Model.Id";
             var userName = $("#RealName").val();
-            var groupIds = "";
-            var groupNames = "";
-            $('input:checkbox[name=Group]:checked').each(function (i) {
-                if (i == 0) {
-                    groupIds = $(this).val();
-                    groupNames = this.title;
-                }
-                else {
-                    groupIds += "," + $(this).val();
-                    groupNames += "," + this.title;
-                }
-            });
+            var groupId = "";
+            var groupName = "";
+            var checkedCheckbox = $('input:checkbox[name=Group]:checked:first'); // 找到第一个被选中的复选框
+            if (checkedCheckbox.length > 0) {
+                groupId = checkedCheckbox.val();
+                groupName = checkedCheckbox.prop('title');
+            }
 
-            if (groupNames == $("#GroupName").val()) {
+            if (groupName == $("#GroupName").val()) {
                 alert("小组跟原来相同，请不要重复保存");
                 return false;
             }
@@ -182,7 +177,7 @@
                         var groupAlterTimeStr = $("#term").val();
 
                         $.ajax({
-                            url: "/UsersGroupRelation/EditUserGroup?userId=" + userId + "&userName=" + userName + "&groupIds=" + groupIds + "&groupNames=" + groupNames + "&groupAlterTimeStr=" + groupAlterTimeStr,
+                            url: "/UsersGroupRelation/EditUserGroup?userId=" + userId + "&userName=" + userName + "&groupId=" + groupId + "&groupName=" + groupName + "&groupAlterTimeStr=" + groupAlterTimeStr,
                             dataType: "json",
                             async: true,
                             type: "post",

@@ -48,13 +48,13 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="userId">用户Id</param>
         /// <param name="userName">用户名称</param>
-        /// <param name="groupIds">组Id</param>
-        /// <param name="groupNames">组名称</param>
+        /// <param name="groupId">组Id</param>
+        /// <param name="groupName">组名称</param>
         /// <param name="groupAlterTimeStr">小组变更时间字符串</param>
         /// <param name="creator">创建人</param>
         /// <returns></returns>
         /// <returns></returns>
-        Task<bool> EditUserGroup(string userId, string userName, string groupIds, string groupNames, string groupAlterTimeStr, string creator);
+        Task<bool> EditUserGroup(string userId, string userName, string groupId, string groupName, string groupAlterTimeStr, string creator);
 
         /// <summary>
         /// 获取组ID

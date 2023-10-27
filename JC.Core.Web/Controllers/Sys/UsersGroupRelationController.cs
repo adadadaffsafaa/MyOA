@@ -134,12 +134,12 @@ namespace JC.Core.Web.Controllers
         /// <param name="groupAlterTimeStr">小组变更时间字符串</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> EditUserGroup(string userId, string userName, string groupIds, string groupNames, string groupAlterTimeStr)
+        public async Task<IActionResult> EditUserGroup(string userId, string userName, string groupId, string groupName, string groupAlterTimeStr)
         {
             //var userdto = await _userService.FindAsync(userId);
             var result = new JsonResultModel<bool>
             {
-                flag = await _usersgrouprelationService.EditUserGroup(userId, userName, groupIds, groupNames, groupAlterTimeStr, User.Identity.Name)
+                flag = await _usersgrouprelationService.EditUserGroup(userId, userName, groupId, groupName, groupAlterTimeStr, User.Identity.Name)
             };
             return Json(result);
         }
