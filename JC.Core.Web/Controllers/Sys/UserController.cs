@@ -138,17 +138,17 @@ namespace JC.Core.Web.Controllers
         /// <returns></returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Add(UserAddDto dto)
+        public async Task<IActionResult> Add(UserAddDto userAddDto)
         {
             if (ModelState.IsValid)
             {
                 var userName = User.Identity.GetLoginUserName();
 
-                var result = await _userService.AddAsync(dto, userName);
+                var result = await _userService.AddAsync(userAddDto, userName);
                 if (result.IsNotBlank())
                     return RedirectToAction("Index");
             }
-            return View(dto);
+            return View(userAddDto);
         }
 
         [IgnoreRightFilter]

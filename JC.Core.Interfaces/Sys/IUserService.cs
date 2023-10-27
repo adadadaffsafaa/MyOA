@@ -16,17 +16,17 @@ namespace JC.CoreInterfaces
         /// <summary>
         /// 添加用户
         /// </summary>
-        /// <param name="dto">用户模型</param>
+        /// <param name="userAddDto">用户Dto</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        Task<string> AddAsync(UserAddDto dto,string userName);
+        Task<string> AddAsync(UserAddDto userAddDto, string userName);
 
         /// <summary>
         /// 更新用户
         /// </summary>
-        /// <param name="dto">用户模型</param>
+        /// <param name="userUpdateDto">用户更新Dto</param>
         /// <returns></returns>
-        Task<bool> UpdateAsync(UserUpdateDto dto);
+        Task<bool> UpdateAsync(UserUpdateDto userUpdateDto);
 
         /// <summary>
         /// 更新用户密码
