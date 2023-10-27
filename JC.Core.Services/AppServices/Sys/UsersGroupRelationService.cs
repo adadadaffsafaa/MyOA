@@ -198,6 +198,7 @@ namespace JC.Core.Services.AppServices.Sys
             var flag = false;
 
             UserChangeContentEntity uccAdd = new();//存储新增的用户变更记录表
+            UsersGroupRelationEntity ugrAdd = new();//存储新增的用户跟小组关系表
 
             using (Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction transaction = _context.Database.BeginTransaction())
             {
@@ -210,17 +211,12 @@ namespace JC.Core.Services.AppServices.Sys
                         var getUsersGroupRelation = _context.UsersGroupRelation.FirstOrDefault(x => !x.IsDeleted && x.UsersId == userId);
                         if (getUsersGroupRelation == null) //为空说明该用户没有小组，需要新建用户跟小组的关系
                         {
-                            _context.UsersGroupRelation.Add(new UsersGroupRelationEntity
-                            {
-                                Id = Guid.NewGuid().ToString("N"),
-                                CreateDateTime = DateTime.Now,
-                                Creator = creator,
-                                IsDeleted = false,
-                                UsersId = userId,
-                                UsersName = userName,
-                                GroupId = groupIds,
-                                GroupName = groupNames
-                            });
+                            ugrAdd.Init();
+                            ugrAdd.Creator = creator;
+                            ugrAdd.UsersId = userId;
+                            ugrAdd.UsersName = userName;
+                            ugrAdd.GroupId = groupIds;
+                            ugrAdd.GroupName = groupNames;
 
                             if (getUser.IsParticipateStats)
                             {
@@ -256,7 +252,14 @@ namespace JC.Core.Services.AppServices.Sys
                         }
                     }
 
-                    _context.UserChangeContent.Add(uccAdd);
+                    if (uccAdd != null && uccAdd.Id != null)
+                    {
+                        _context.UserChangeContent.Add(uccAdd);
+                    }
+                    if (ugrAdd != null && ugrAdd.Id != null)
+                    {
+                        _context.UsersGroupRelation.Add(ugrAdd);
+                    }
 
                     flag = await _context.SaveChangesAsync() > 0;
 
