@@ -340,14 +340,15 @@
                 return false;
             }
             else {
-                $('#loading').show();
-                $("#TJ-box").button("loading");
+                var index = parent.layer.getFrameIndex(window.name);
+                parent.layer.close(index);
             }
           
         });
 
         $("#btnBack").bind("click", function (e) {
-            XPage.GoTo(e.target, "@Url.Action("Index")");
+            var index = parent.layer.getFrameIndex(window.name);
+                parent.layer.close(index);
         });
         $(function () {
             var PostName = $("#PostName").val();

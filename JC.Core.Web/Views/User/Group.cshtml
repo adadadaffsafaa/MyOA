@@ -188,11 +188,8 @@
                             type: "post",
                             success: function (req) {
                                 if (req && req.flag) {
-                                    $('#loading').show();
-                                    $("#btnSave").button("loading");
                                     var index = parent.layer.getFrameIndex(window.name);
                                     parent.layer.close(index);
-                                    $("#table_list").trigger("reloadGrid");
                                 } else {
                                     alert("操作失败：" + res.msg);
                                 }

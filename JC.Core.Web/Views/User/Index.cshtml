@@ -61,8 +61,18 @@
         function editModel() { //编辑
             var row = JucheapGrid.GetData();
             if (row != null) {
-                $("#btnEdit").button("loading");
-                window.location.href = "@Url.Action("Edit")/" + row.id;
+                 parent.layer.open({
+                    title: "编辑用户",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: [ "@Url.Action("Edit")/" + row.id],
+                    area: ['55%', '90%'],
+                    closeBtn: 1,
+                    end: function () {
+                        $("#table_list").trigger("reloadGrid");
+                    }
+                });
             } else {
                 parent.layer.alert("请选择要编辑的数据");
             }
@@ -144,12 +154,15 @@
             $("#btnSetGroup").bind("click", function () {
                 var row = JucheapGrid.GetData();
                 if (row != null) {
-                    var layerIndex = parent.parent.layer.open({
+                    parent.layer.open({
                         title: "用户分组",
                         type: 2,
                         content: '@Url.Action("Group")/' + row.id + "?username=" + row.realName + "&groupName=" + row.groupName,
                         area: ['600px', '500px'],
-                        maxmin: true
+                        closeBtn: 1,
+                        end: function () {
+                            $("#table_list").trigger("reloadGrid");
+                        }
                     });
                 } else {
                     parent.layer.alert("请选择要分组的用户");
