@@ -477,8 +477,7 @@ namespace JC.CoreServices.AppServices
                     DepartmentName = x.Department.FullName,
                     CreateDateTime = x.DimissionTime != null ? x.DimissionTime.Value : x.CreateDateTime,
                     PostName = x.PostName,
-                    XJArea = x.XJArea,
-                    JFArea = x.JFArea
+                    IsParticipateStatsStr = x.IsParticipateStats ? "是" : "否"
                 }).PagingAsync(filters.page, filters.rows);
             }
             else
@@ -495,8 +494,7 @@ namespace JC.CoreServices.AppServices
                         DepartmentName = x.Department.FullName,
                         CreateDateTime = x.CreateDateTime,
                         PostName = x.PostName,
-                        XJArea = x.XJArea,
-                        JFArea = x.JFArea
+                        IsParticipateStatsStr = x.IsParticipateStats ? "是" : "否"
                     }).PagingAsync(filters.page, filters.rows);
                 }
                 else
@@ -510,8 +508,7 @@ namespace JC.CoreServices.AppServices
                         DepartmentName = x.Department.FullName,
                         CreateDateTime = x.CreateDateTime,
                         PostName = x.PostName,
-                        XJArea = x.XJArea,
-                        JFArea = x.JFArea
+                        IsParticipateStatsStr = x.IsParticipateStats ? "是" : "否"
                     }).PagingAsync(filters.page, filters.rows);
                 }
             }

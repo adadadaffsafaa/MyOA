@@ -94,5 +94,10 @@ namespace JC.Core.Models
         /// 是否参与统计
         /// </summary>
         public bool IsParticipateStats { get; set; }
+
+        /// <summary>
+        /// 是否参与统计字符串
+        /// </summary>
+        public string IsParticipateStatsStr { get; set; }
     }
 }
