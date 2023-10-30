@@ -792,7 +792,7 @@ namespace JC.Core.Services.AppServices.Prove
                 query.ContactPhone = data.ContactPhone;
                 query.MonitoringDeviceModel = data.MonitoringDeviceModel;
                 query.Manufacturer = data.Manufacturer;
-                query.AnnouncementBatch = data.AnnouncementBatch;
+                query.AnnouncementBatch = data.AnnouncementBatch != "null" ? data.AnnouncementBatch : null;
                 query.CameraNum = data.CameraNum;
                 query.Remarks = data.Remarks;
 
