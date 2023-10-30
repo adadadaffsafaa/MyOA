@@ -341,7 +341,7 @@ namespace JC.Core.Services.AppServices.Prove
                         worksheet.Cells["A12"].Value = query.MonitoringDeviceModel;
                         worksheet.Cells["D12"].Value = query.Manufacturer;
                         worksheet.Cells["I13"].Value = query.NetworkAccessDate == null ? "" : query.NetworkAccessDate.Value.Year + "/" + query.NetworkAccessDate.Value.Month + "/" + query.NetworkAccessDate.Value.Day;
-                        worksheet.Cells["I16"].Value = query.CameraNum;
+                        worksheet.Cells["I16"].Value = query.CameraNum != 0 ? query.CameraNum : "";
 
                         // 保存为新文件
                         package.SaveAs(new FileInfo(psiFileName));
