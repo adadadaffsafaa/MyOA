@@ -15,7 +15,7 @@ namespace JC.Core.Data.Configurations
             builder.Property(e => e.Id).HasMaxLength(36).ValueGeneratedNever();
             builder.Property(e => e.CreateDateTime).IsRequired();
             builder.Property(e => e.Creator);
-            builder.Property(e => e.UserNane);
+            builder.Property(e => e.UserName);
             builder.Property(e => e.UserId);
             builder.Property(e => e.GroupName);
             builder.Property(e => e.GroupId);

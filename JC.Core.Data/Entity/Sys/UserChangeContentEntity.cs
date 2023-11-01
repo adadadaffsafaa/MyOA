@@ -31,7 +31,7 @@ namespace JC.Core.Data.Entity
         /// 登录账号
         /// </summary>
         [Description("用户姓名")]
-        public string UserNane { get; set; }
+        public string UserName { get; set; }
 
         /// <summary>
         /// 用户id

@@ -335,7 +335,7 @@ namespace JC.Core.Services.AppServices.Sys
             ucce.CreateDateTime = DateTime.Now;
             ucce.StartTime = groupAlterTime; //新的用户变更记录数据从变更小组时间开始计算
             ucce.UserId = entity.Id;
-            ucce.UserNane = entity.RealName;
+            ucce.UserName = entity.RealName;
             ucce.Creator = creator;
             ucce.UserState = entity.UserState;
             ucce.DepartmentId = entity.DepartmentId;

@@ -77,7 +77,7 @@ namespace JC.CoreServices.AppServices
                     userChangeContent.Id = Guid.NewGuid().ToString("N");
                     userChangeContent.CreateDateTime = DateTime.Now;
                     userChangeContent.Creator = userName;
-                    userChangeContent.UserNane = userAddDto.RealName;
+                    userChangeContent.UserName = userAddDto.RealName;
                     userChangeContent.UserId = userId;
                     userChangeContent.DepartmentId = userAddDto.DepartmentId;
                     userChangeContent.StartTime = DateTime.Now;
@@ -224,7 +224,7 @@ namespace JC.CoreServices.AppServices
             ucce.Id = Guid.NewGuid().ToString("N");
             ucce.CreateDateTime = DateTime.Now;
             ucce.UserId = entity.Id;
-            ucce.UserNane = entity.RealName;
+            ucce.UserName = entity.RealName;
             ucce.Creator = dto.Updater;
             ucce.UserState = dto.UserState;
             ucce.DepartmentId = dto.DepartmentId;
