@@ -979,7 +979,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                         {
                             queryCustomerArchives.IsIntention = false;
                             var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 下安装单，所以系统自动将该客户由意向转为行业" + Environment.NewLine;
-                            var createCustomerArchivesChangeContentEntity = CreateCustomerArchivesChangeContentEntity(queryCustomerArchives.Id, installEntity.Creator, modifiedContent);
+                            var createCustomerArchivesChangeContentEntity = CreateCustomerArchivesChangeContentEntity(queryCustomerArchives, installEntity.Creator, modifiedContent);
                             _context.CustomerArchivesChangeContent.Add(createCustomerArchivesChangeContentEntity);
                         }
                     }
@@ -1019,18 +1019,20 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <summary>
         /// 创建客户档案变更记录实体数据
         /// </summary>
-        /// <param name="customerArchivesId"></param>
+        /// <param name="customerArchives">客户档案实体</param>
         /// <param name="creator"></param>
         /// <param name="modifiedContent"></param>
         /// <returns></returns>
-        private static CustomerArchivesChangeContentEntity CreateCustomerArchivesChangeContentEntity(string customerArchivesId, string creator, string modifiedContent)
+        private static CustomerArchivesChangeContentEntity CreateCustomerArchivesChangeContentEntity(CustomerArchivesEntity customerArchives, string creator, string modifiedContent)
         {
             CustomerArchivesChangeContentEntity customerArchivesChangeContentEntity = new()
             {
                 Id = Guid.NewGuid().ToString("N"),
                 Creator = creator,
                 CreateDateTime = DateTime.Now,
-                CustomerArchivesId = customerArchivesId,
+                CustomerArchivesId = customerArchives.Id,
+                BelongingBusiness = customerArchives.BelongingBusiness,
+                BelongingBusinessId = customerArchives.BelongingBusinessId,
                 ModifiedContent = modifiedContent,
                 IntentionTransferIndustryTime = DateTime.Now,
             };

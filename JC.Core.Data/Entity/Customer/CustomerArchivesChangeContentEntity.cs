@@ -40,6 +40,18 @@ namespace JC.Core.Data.Entity
         public string ModifiedContent { get; set; }
 
         /// <summary>
+        /// 所属业务员Id
+        /// </summary>
+        [Description("所属业务员Id")]
+        public string BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 所属业务员
+        /// </summary>
+        [Description("所属业务员")]
+        public string BelongingBusiness { get; set; }
+
+        /// <summary>
         /// 意向转行业时间
         /// </summary>
         [Description("意向转行业时间")]

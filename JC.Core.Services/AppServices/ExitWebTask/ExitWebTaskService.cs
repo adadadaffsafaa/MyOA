@@ -650,7 +650,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                             customerArchives.UpdateTime = DateTime.Now;
 
                             var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理退网任务，该客户下已无车辆，所以系统自动将该客户由行业转为意向" + Environment.NewLine;
-                            customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(customerArchives.Id, userName, modifiedContent));
+                            customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(customerArchives, userName, modifiedContent));
                         }
                     }
                 }
@@ -669,21 +669,22 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <summary>
         /// 创建客户档案变更记录实体数据
         /// </summary>
-        /// <param name="customerArchivesId"></param>
+        /// <param name="customerArchives"></param>
         /// <param name="creator"></param>
         /// <param name="modifiedContent"></param>
         /// <returns></returns>
-        private static CustomerArchivesChangeContentEntity CreateCustomerArchivesChangeContentEntity(string customerArchivesId, string creator, string modifiedContent)
+        private static CustomerArchivesChangeContentEntity CreateCustomerArchivesChangeContentEntity(CustomerArchivesEntity customerArchives, string creator, string modifiedContent)
         {
             CustomerArchivesChangeContentEntity customerArchivesChangeContentEntity = new()
             {
                 Id = Guid.NewGuid().ToString("N"),
                 Creator = creator,
                 CreateDateTime = DateTime.Now,
-                CustomerArchivesId = customerArchivesId,
+                CustomerArchivesId = customerArchives.Id,
+                BelongingBusiness = customerArchives.BelongingBusiness,
+                BelongingBusinessId = customerArchives.BelongingBusinessId,
                 ModifiedContent = modifiedContent,
                 IndustryTransferIntentionTime = DateTime.Now,
-                
             };
 
             return customerArchivesChangeContentEntity;
@@ -760,7 +761,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                         customerArchives.Updater = userName;
                         customerArchives.UpdateTime = DateTime.Now;
                         var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理退网任务，该客户下已无车辆，所以系统自动将该客户由行业转为意向" + Environment.NewLine;
-                        var customerArchivesChangeContentEntitie = CreateCustomerArchivesChangeContentEntity(customerArchives.Id, userName, modifiedContent);
+                        var customerArchivesChangeContentEntitie = CreateCustomerArchivesChangeContentEntity(customerArchives, userName, modifiedContent);
 
                         await _context.CustomerArchivesChangeContent.AddAsync(customerArchivesChangeContentEntitie);
                     }

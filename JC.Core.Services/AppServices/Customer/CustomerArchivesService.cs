@@ -426,7 +426,8 @@ namespace JC.Core.Services.AppServices
                 {
                     createCustomerArchivesChangeContentEntity.IntentionTransferIndustryTime = DateTime.Now;
                 }
-
+                createCustomerArchivesChangeContentEntity.BelongingBusiness = entity.BelongingBusiness;
+                createCustomerArchivesChangeContentEntity.BelongingBusinessId = entity.BelongingBusinessId;
                 customerArchivesChangeContentEntities.Add(createCustomerArchivesChangeContentEntity);
             }
             if (dto.CustomerUnit != entity.CustomerUnit)
@@ -553,7 +554,8 @@ namespace JC.Core.Services.AppServices
                             {
                                 createCustomerArchivesChangeContentEntity.IntentionTransferIndustryTime = DateTime.Now;
                             }
-
+                            createCustomerArchivesChangeContentEntity.BelongingBusiness = item.BelongingBusiness;
+                            createCustomerArchivesChangeContentEntity.BelongingBusinessId = item.BelongingBusinessId;
                             customerArchivesChangeContentEntities.Add(createCustomerArchivesChangeContentEntity);
                             var isIntention = dto.IsIntentionStr == "意向客户";
                             item.IsIntention = isIntention;
