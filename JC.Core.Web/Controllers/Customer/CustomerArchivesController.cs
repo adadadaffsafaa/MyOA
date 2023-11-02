@@ -24,13 +24,15 @@ namespace JC.Core.Web.Controllers.Customer
     public class CustomerArchivesController : Controller
     {
         private readonly ICustomerArchivesService _customerarchivesService;
+        private readonly IUsersGroupRelationService _usersGroupRelationService;
         private readonly IUserService _userService;
         private readonly IRoleService _roleService;
         private readonly IMapper _mapper;
 
-        public CustomerArchivesController(ICustomerArchivesService customerArchivesService , IUserService userService, IRoleService roleService, IMapper mapper)
+        public CustomerArchivesController(ICustomerArchivesService customerArchivesService, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper)
         {
             _customerarchivesService = customerArchivesService;
+            _usersGroupRelationService = usersGroupRelationService;
             _userService = userService;
             _roleService = roleService;
             _mapper = mapper;
@@ -70,6 +72,7 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("客户档案-搜索页面")]
         public async Task<IActionResult> GetListWithPager(CustomerArchivesFilters filters)
         {
+            await InitFilters(filters).ConfigureAwait(false);
 
             var result = await _customerarchivesService.SearchAsync(filters).ConfigureAwait(false);
 
@@ -258,6 +261,25 @@ namespace JC.Core.Web.Controllers.Customer
         {
             var isExists = await _customerarchivesService.VerifyCustomerUnitAsync(CustomerUnit.Replace(" ", "")).ConfigureAwait(false);
             return isExists ? Json("该客户全称已存在") : Json(data: true);
+        }
+
+        /// <summary>
+        /// 初始化过滤条件
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        private async Task InitFilters(CustomerArchivesFilters filters)
+        {
+            string userId = User.Identity.GetLoginUserId();
+
+            bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
+
+            string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
+
+            BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = await FiltersClassAssignment.SetBelongingBusinessIdArray(_userService, userId, flag, groupId).ConfigureAwait(false);
+
+            if (null != belongingbusinessIdArrayFilters)
+                filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
         }
     }
 }

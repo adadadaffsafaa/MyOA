@@ -341,6 +341,10 @@ namespace JC.Core.Services.AppServices
         {
             var query = _context.CustomerArchives.Where(item => !item.IsDeleted);
 
+            if (null != filters.BelongingBusinessIdArray && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => x.BelongingBusinessId != null && filters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            }
             if (filters.CustomerUnit.IsNotBlank())
             { 
                 query = query.Where(x => x.CustomerUnit != null && x.CustomerUnit.Contains(filters.CustomerUnit));
