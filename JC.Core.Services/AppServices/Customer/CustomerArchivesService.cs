@@ -75,7 +75,7 @@ namespace JC.Core.Services.AppServices
 
             foreach(var item in queryList)
             {
-                var basicInformationList = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).ToList();
+                var basicInformationList = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).GroupBy(x => x.CarNum).Select(x => x.First()).ToList();
                 item.CarSum = basicInformationList.Count.ToString();
             }
 
@@ -121,10 +121,9 @@ namespace JC.Core.Services.AppServices
 
             foreach (var item in queryList)
             {
-                var basicInformationList = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).ToList();
+                var basicInformationList = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).GroupBy(x => x.CarNum).Select(x => x.First()).ToList();
                 item.CarSum = basicInformationList.Count.ToString();
             }
-
 
             if (queryList.Count > 0)
             {
