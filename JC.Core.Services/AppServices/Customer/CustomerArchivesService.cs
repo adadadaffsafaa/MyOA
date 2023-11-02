@@ -54,8 +54,8 @@ namespace JC.Core.Services.AppServices
             {
                 CustomerUnit = x.CustomerUnit,
                 MemberShipGroup = x.MemberShipGroup,
-                CustomerLevelStr=x.CustomerLevel == 0 ? "普通客户" : "VIP客户",
-                IsIntentionStr=x.IsIntention == true ? "意向客户" : "行业客户",
+                CustomerLevelStr = x.CustomerLevel == 0 ? "普通客户" : "VIP客户",
+                IsIntentionStr = x.IsIntention ? "意向客户" : "已合作客户",
                 CustomerType = x.CustomerType,
                 Principal = x.Principal,
                 PrincipalDuty = x.PrincipalDuty,
@@ -103,7 +103,7 @@ namespace JC.Core.Services.AppServices
                 CustomerUnit = x.CustomerUnit,
                 MemberShipGroup = x.MemberShipGroup,
                 CustomerLevelStr = x.CustomerLevel == 0 ? "普通客户" : "VIP客户",
-                IsIntentionStr = x.IsIntention == true ? "意向客户" : "行业客户",
+                IsIntentionStr = x.IsIntention ? "意向客户" : "已合作客户",
                 CustomerType = x.CustomerType,
                 Principal = x.Principal,
                 PrincipalDuty = x.PrincipalDuty,
@@ -249,7 +249,7 @@ namespace JC.Core.Services.AppServices
             var entity = await _context.CustomerArchives.FirstOrDefaultAsync(u => u.Id == id);
             var customerArchivesChangeContent = _context.CustomerArchivesChangeContent.Where(x => id.Contains(x.CustomerArchivesId)).OrderByDescending(x=>x.CreateDateTime);
             var dto = _mapper.Map<CustomerArchivesEntity, CustomerArchivesDto>(entity);
-            dto.IsIntentionStr = dto.IsIntention == true ? "意向客户" : "行业客户";
+            dto.IsIntentionStr = dto.IsIntention ? "意向客户" : "已合作客户";
             dto.CustomerLevelStr = dto.CustomerLevel == 0 ? "普通客户" : "VIP客户";
             customerArchivesChangeContent.ForEach(item =>
             {
@@ -413,8 +413,8 @@ namespace JC.Core.Services.AppServices
             string modifiedContent = string.Empty;
             if (dto.IsIntention != entity.IsIntention)
             {
-                var isIntentionStr = dto.IsIntention ? "意向客户" : "行业客户";
-                var oldIsIntentionStr = entity.IsIntention ? "意向客户" : "行业客户";
+                var isIntentionStr = dto.IsIntention ? "意向客户" : "已合作客户";
+                var oldIsIntentionStr = entity.IsIntention ? "意向客户" : "已合作客户";
 
                 modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“是否意向客户” " + " ，由 “" + oldIsIntentionStr + "” 变更为 “" + isIntentionStr + "”" + Environment.NewLine;
                 var createCustomerArchivesChangeContentEntity = CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent);
@@ -539,7 +539,7 @@ namespace JC.Core.Services.AppServices
                 {
                     if (dto.IsIntentionStr.IsNotBlank())
                     {
-                        var oldIsIntentionStr = item.IsIntention ? "意向客户" : "行业客户";
+                        var oldIsIntentionStr = item.IsIntention ? "意向客户" : "已合作客户";
 
                         if(dto.IsIntentionStr != oldIsIntentionStr)
                         {
