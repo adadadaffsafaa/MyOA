@@ -446,6 +446,22 @@ namespace JC.Core.Web.Controllers
         }
 
         /// <summary>
+        /// 更改客户档案
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        [Description("安装单审核-更改客户档案")]
+        public async Task<IActionResult> UpdateCustomerArchives(InstallCKSIMInfoDto dto)
+        {
+            var username = User.Identity.GetLoginUserName();
+            var flag = await _InstallService.UpdateCustomerArchives(dto, username).ConfigureAwait(false);
+
+            return flag ? Json("yes") : Json("no");
+        }
+
+        /// <summary>
         /// 取消审核
         /// </summary>
         /// <param name="id"></param>

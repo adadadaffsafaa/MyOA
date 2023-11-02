@@ -64,6 +64,14 @@ namespace JC.Core.Interfaces.Install
         Task<bool> ExamineAsync(InstallCKSIMInfoDto dto,string username);
 
         /// <summary>
+        /// 更新客户档案
+        /// </summary>
+        /// <param name="dto">前端数据</param>
+        /// <param name="username">用户名</param>
+        /// <returns></returns>
+        Task<bool> UpdateCustomerArchives(InstallCKSIMInfoDto dto, string username);
+
+        /// <summary>
         /// 根据主键查询模型
         /// </summary>
         /// <param name="id">主键</param>

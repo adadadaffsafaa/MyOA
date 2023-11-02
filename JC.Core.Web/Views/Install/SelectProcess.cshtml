@@ -893,6 +893,9 @@
                 $('#loading').show();
                 $('#onButton').hide();
                 layer.msg("正在审核中...");
+
+                updateCustomerArchives();
+
                 //提交表单
                 $.ajax({
                     url: '/Install/Examine',    //请求的url地址
@@ -920,6 +923,9 @@
                 $('#loading').show();
                 $('#onButton').hide();
                 layer.msg("正在审核中...");
+
+                updateCustomerArchives();
+
                 $.ajax({
                     url: '/Install/Examine',    //请求的url地址
                     dataType: "json",   //返回格式为json
@@ -946,6 +952,20 @@
                 alert("技术未结单,还不能审核");
             }
 
+        }
+
+        //审核前对客户档案进行转移操作，判断如果是意向客户并且不是代办或者渠道的客户就要将客户由意向转为已合作客户并更新第一签约时间跟第一签约人
+        function updateCustomerArchives() {
+            $.ajax({
+                url: '/Install/UpdateCustomerArchives',    //请求的url地址
+                dataType: "json",   //返回格式为json
+                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                type: "POST",   //请求方式
+                data: $('#FromAddInstall').serialize(),
+                success: function (result) {
+
+                },
+            });
         }
 
         ///取消审核

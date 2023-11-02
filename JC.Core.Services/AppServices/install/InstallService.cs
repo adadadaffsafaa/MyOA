@@ -2072,6 +2072,73 @@ namespace JC.Core.Services.AppServices.Install
         }
 
         /// <summary>
+        /// 变更客户档案
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// /// <param name="username">用户名</param>
+        /// <returns></returns>
+        public async Task<bool> UpdateCustomerArchives(InstallCKSIMInfoDto dto, string username)
+        {
+            List<CustomerArchivesChangeContentEntity> list = new();
+            var data = _context.CKSIMInfo.FirstOrDefault(x => !x.IsDeleted && x.Id == dto.Id);
+            if (data != null)
+            {
+                var installdata = _context.Install.FirstOrDefault(x => !x.IsDeleted && x.Id == data.InstallID);
+                if (installdata != null && installdata.CarType == "行业车" && installdata.CostomerType != "渠道客户" && installdata.CostomerType != "代办客户")
+                {
+                    var queryCustomerArchives = _context.CustomerArchives.FirstOrDefault(x => !x.IsDeleted && x.CustomerUnit == installdata.Costomerunit && installdata.CostomerType != "渠道客户" && installdata.CostomerType != "代办客户");
+
+                    if (queryCustomerArchives != null && queryCustomerArchives.IsIntention)
+                    {
+                        queryCustomerArchives.IsIntention = false;
+                        var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 下安装单，所以系统自动将该客户由意向转为行业" + Environment.NewLine;
+                        CustomerArchivesChangeContentEntity customerArchivesChangeContentEntity = new()
+                        {
+                            Id = Guid.NewGuid().ToString("N"),
+                            Creator = username,
+                            CreateDateTime = DateTime.Now,
+                            CustomerArchivesId = queryCustomerArchives.Id,
+                            BelongingBusiness = queryCustomerArchives.BelongingBusiness,
+                            BelongingBusinessId = queryCustomerArchives.BelongingBusinessId,
+                            ModifiedContent = modifiedContent,
+                            IntentionTransferIndustryTime = DateTime.Now,
+                        };
+                        list.Add(customerArchivesChangeContentEntity);
+
+                        var queryCustomerArchivesChangeContent = _context.CustomerArchivesChangeContent.OrderByDescending(x => x.IndustryTransferIntentionTime).FirstOrDefault(x => x.IndustryTransferIntentionTime != null && x.CustomerArchivesId == queryCustomerArchives.Id);
+
+                        var firstSigningTime = data.installTime != null ? data.installTime : installdata.PlannedInstallationTime;
+
+                        //客户档案变更记录的行业转意向为空，说明该客户是新建档案并且为意向客户，需要将第一签约人跟第一签约时间填充为安装单的安装人跟安装时间
+                        //客户档案变更记录的行业转意向不为空并且转移的时间大于六个月，说明该客户是重新签约回来，需要重新归属第一签约人跟第一签约时间
+                        if (queryCustomerArchivesChangeContent == null || (queryCustomerArchivesChangeContent != null && queryCustomerArchivesChangeContent.IndustryTransferIntentionTime?.AddMonths(6) < firstSigningTime)) 
+                        {
+                            var modifiedContent1 = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 下安装单，所以系统自动将该客户的第一签约人由" + queryCustomerArchives.FirstSigner + "更改为" + installdata.Bussiness + Environment.NewLine;
+                            modifiedContent1 = modifiedContent1 + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 下安装单，所以系统自动将该客户的第一签约时间由" + queryCustomerArchives.FirstSigningTime + "更改为" + firstSigningTime + Environment.NewLine;
+                            CustomerArchivesChangeContentEntity customerArchivesChangeContent = new()
+                            {
+                                Id = Guid.NewGuid().ToString("N"),
+                                Creator = username,
+                                CreateDateTime = DateTime.Now,
+                                CustomerArchivesId = queryCustomerArchives.Id,
+                                ModifiedContent = modifiedContent1,
+                            };
+                            list.Add(customerArchivesChangeContent);
+
+                            queryCustomerArchives.FirstSigner = installdata.Bussiness;
+                            queryCustomerArchives.FirstSignerId = installdata.BusinessId;
+                            queryCustomerArchives.FirstSigningTime = firstSigningTime;
+                        }
+
+                        _context.CustomerArchivesChangeContent.AddRange(list);
+                    }
+                }
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
         /// 协调审核
         /// </summary>
         /// <param name="id">主键</param>
@@ -2113,14 +2180,15 @@ namespace JC.Core.Services.AppServices.Install
                     {
                         installdata.ShStartTime = data.ShCompleteTime;
                     }
-                    if (dto.IsAddBasicInformationStr == "是") {
+                    if (dto.IsAddBasicInformationStr == "是")
+                    {
                         //本来只有安装单进入基础资料表
                         //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
                         //网约车=》1.如果基础资料存在该车牌号数据则更新车载号跟安装时间字段，不存在则添加数据
                         //         2.存在基础资料的情况下同时存在新装挂账数据，则更新新装挂账数据，不存在新装挂账数据，则新增一条新装挂账数据
                         if (installdata.InstallationMode == "移装" || installdata.InstallationMode == "平移" || installdata.InstallationMode == "安装" || installdata.InstallationMode == "对接+新安装" || installdata.InstallationMode == "对接")
                         {
-                            var queryBasicInformation = _context.BasicInformation.FirstOrDefault(x =>!x.IsDeleted && x.CarNum == dto.CarNum);
+                            var queryBasicInformation = _context.BasicInformation.FirstOrDefault(x => !x.IsDeleted && x.CarNum == dto.CarNum);
                             if (queryBasicInformation != null && installdata.CostomerType == "网约车")
                             {
                                 UpdateBasicInformation(queryBasicInformation, installdata, data);
@@ -2149,7 +2217,7 @@ namespace JC.Core.Services.AppServices.Install
                 }
                 catch (Exception e)
                 {
-                    log.Error("协调审核：" + e.Message) ;
+                    log.Error("协调审核：" + e.Message);
                     transaction.Rollback();
                     return boolFlag;
                 }
