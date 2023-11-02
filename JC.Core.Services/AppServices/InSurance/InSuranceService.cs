@@ -91,12 +91,17 @@ namespace JC.Core.Services.AppServices.InSurance
             }
 
             var queryList = await oneStopInSuranceList.ToListAsync();
-            var queryIdArray = queryList.Select(x => x.Id).ToArray();
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var querySkipList = queryList.OrderByDescending(x=>x.PurchaseDate).Skip(skip).Take(filters.rows).ToList();
+
+            var queryIdArray = querySkipList.Select(x => x.Id).ToArray();
             var oneStopinSurancePurchaseTypesList = await _context.OneStopinSurancePurchaseTypes.Where(x => !x.IsDeleted && queryIdArray.Contains(x.OneStopinSuranceId)).ToListAsync();
 
-            foreach (var item in queryList)
+            foreach (var item in querySkipList)
             {
-                item.TotalMoney = oneStopinSurancePurchaseTypesList.Sum(x=>x.CommissionOneMoney);
+                item.TotalMoney = oneStopinSurancePurchaseTypesList.Sum(x => x.CommissionOneMoney);
                 item.AbnormalEntryCount = abnormalEntryCount;
 
                 var oneStopinSurancePurchaseTypes = oneStopinSurancePurchaseTypesList.Where(x => x.OneStopinSuranceId == item.Id).ToList();
@@ -106,10 +111,6 @@ namespace JC.Core.Services.AppServices.InSurance
                 item.Money = oneStopinSurancePurchaseTypes.Sum(x => x.InSuranceFees);
                 item.EntryCarSum = oneStopinSurancePurchaseTypesGroupBy.Count;
             }
-
-            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
-
-            var querySkipList = queryList.Skip(skip).Take(filters.rows).ToList();
 
             return new PagedResult<OneStopDto>
             {
