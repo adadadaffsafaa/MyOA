@@ -96,7 +96,7 @@ namespace JC.Core.Services.AppServices.InSurance
 
             var querySkipList = queryList.OrderByDescending(x=>x.PurchaseDate).Skip(skip).Take(filters.rows).ToList();
 
-            var queryIdArray = querySkipList.Select(x => x.Id).ToArray();
+            var queryIdArray = queryList.Select(x => x.Id).ToArray();
             var oneStopinSurancePurchaseTypesList = await _context.OneStopinSurancePurchaseTypes.Where(x => !x.IsDeleted && queryIdArray.Contains(x.OneStopinSuranceId)).ToListAsync();
 
             foreach (var item in querySkipList)
