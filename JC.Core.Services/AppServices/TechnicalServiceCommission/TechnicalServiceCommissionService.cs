@@ -123,23 +123,25 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
                 {
                     //将车辆信息进行逗号分割（按理来说数组值只有两个，第一个是设备名称，第二个是设备数量）
                     var equipment = item.Split(",");
-                    TechnicalServiceCommissionDto technicalServiceCommissionDto = new();
-                    technicalServiceCommissionDto.Id = Guid.NewGuid().ToString("N");//这里使用自动生成Id是为了防止表单id重复导致表单错乱（因为这个列表只供查看）
-                    technicalServiceCommissionDto.EquipmentName = equipment[0];//由上注释得知，第一个是设备名称
+                    if (equipment[0].IsNotBlank() && equipment[1].IsNotBlank()) {
+                        TechnicalServiceCommissionDto technicalServiceCommissionDto = new();
+                        technicalServiceCommissionDto.Id = Guid.NewGuid().ToString("N");//这里使用自动生成Id是为了防止表单id重复导致表单错乱（因为这个列表只供查看）
+                        technicalServiceCommissionDto.EquipmentName = equipment[0];//由上注释得知，第一个是设备名称
 
-                    //已知：归属于业务员的安装设备数量 = 安装设备数量除于安装人的数量，使用 decimal.Parse是要除数要保留小数，Math.Round是为了只保留两位小数
-                    var equipmentNum = decimal.Parse(equipment[1]) / oversightPeopleArray.Length;
-                    technicalServiceCommissionDto.EquipmentNum = Math.Round(equipmentNum, 2);
-                   
-                    //查出该设备的提成价格
-                    var queryEquipmentMonovalentCommission = queryEquipmentMonovalentCommissionList.FirstOrDefault(x => x.EquipmentName == equipment[0]);
-                    if (queryEquipmentMonovalentCommission != null)
-                    {
-                        //该车辆的提成金额 = 设备提成价格 * 归属于业务员的安装设备数量，只能同样要使用Math.Round保留两位小数
-                        technicalServiceCommissionDto.EquipmentCommission = Math.Round(queryEquipmentMonovalentCommission.EquipmentMoney * technicalServiceCommissionDto.EquipmentNum, 2) ;
+                        //已知：归属于业务员的安装设备数量 = 安装设备数量除于安装人的数量，使用 decimal.Parse是要除数要保留小数，Math.Round是为了只保留两位小数
+                        var equipmentNum = decimal.Parse(equipment[1]) / oversightPeopleArray.Length;
+                        technicalServiceCommissionDto.EquipmentNum = Math.Round(equipmentNum, 2);
+
+                        //查出该设备的提成价格
+                        var queryEquipmentMonovalentCommission = queryEquipmentMonovalentCommissionList.FirstOrDefault(x => x.EquipmentName == equipment[0]);
+                        if (queryEquipmentMonovalentCommission != null)
+                        {
+                            //该车辆的提成金额 = 设备提成价格 * 归属于业务员的安装设备数量，只能同样要使用Math.Round保留两位小数
+                            technicalServiceCommissionDto.EquipmentCommission = Math.Round(queryEquipmentMonovalentCommission.EquipmentMoney * technicalServiceCommissionDto.EquipmentNum, 2);
+                        }
+
+                        technicalServiceCommissionDtoList.Add(technicalServiceCommissionDto);
                     }
-
-                    technicalServiceCommissionDtoList.Add(technicalServiceCommissionDto);
                 }
             }
             return technicalServiceCommissionDtoList;
