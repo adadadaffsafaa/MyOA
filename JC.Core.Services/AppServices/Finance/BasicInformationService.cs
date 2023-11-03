@@ -1944,7 +1944,7 @@ namespace JC.Core.Services.AppServices
             long size = files.Length;
             string ids = "";
             //验证车辆信息表列表字段  间隔符用英文，
-            string column = "安装模式(必填),车牌号(必填),第二车牌号,自编号,客户单位名称(必填),客户类型,SIM卡号,车载号(必填),车架号,隶属车队,设备名称,安装日期(必填),部门(必填),安装业务员(必填),入账业务员(拥有此条数据权限的人员),第一签约人(必填),第一签约时间(必填),平台名称,服务费(必填),服务费单位(必填),缴费方式(必填),安装费(必填),上次缴费时间,下次缴费时间(必填),最后入账时间,使用状态,退网/暂停时间,车主联系方式,市场费,车类型,所属业务员";
+            string column = "安装模式(必填),车牌号(必填),第二车牌号,自编号,客户单位名称(必填),客户类型,SIM卡号,车载号(必填),车架号,隶属车队,设备名称,安装日期(必填),部门(必填),安装业务员(必填),入账业务员(拥有此条数据权限的人员),第一签约人(必填),第一签约时间(必填),平台名称,服务费(必填),服务费单位(必填),缴费方式(必填),安装费(必填),使用状态,退网/暂停时间,车主联系方式,市场费,车类型,所属业务员";
             try
             {
                 var formFile = files;
@@ -2071,6 +2071,7 @@ namespace JC.Core.Services.AppServices
                                         if (DateTime.TryParse(rows["安装日期(必填)"].ToString(), out dt))
                                         {
                                             sptBasicInformation.InstallDate = dt;
+                                            sptBasicInformation.NextTimePayDate = dt;//导入新的数据下次缴费时间默认为安装时间
                                         }
                                         else
                                         {
@@ -2346,76 +2347,7 @@ namespace JC.Core.Services.AppServices
                                         return "第" + sum + "条数据 -" + "安装费格式不对";
                                     }
                                    
-                                }
-                                if (rows["上次缴费时间"].ToString() != null&& rows["上次缴费时间"].ToString() != "" )
-                                {
-                                    if (rows["上次缴费时间"].ToString() == "0001-01-01" || rows["上次缴费时间"].ToString() == "0001/01/01" || rows["上次缴费时间"].ToString() == "0001/1/01")
-                                    {
-
-                                    }
-                                    {
-                                        DateTime dt;
-                                        //验证日期
-                                        if (DateTime.TryParse(rows["上次缴费时间"].ToString(), out dt))
-                                        {
-                                            sptBasicInformation.ThisTimePayDate = dt;
-                                        }
-                                        else
-                                        {
-                                            return "第" + sum + "条数据 -" + "上次缴费时间格式不正确" + "\r\n" + "正确时间格式:2021/01/01";
-                                        }
-                                    }
-
-                                }
-                               
-                                if (rows["下次缴费时间(必填)"].ToString() != null&& rows["下次缴费时间(必填)"].ToString() != "" )
-                                {
-                                    if (rows["下次缴费时间(必填)"].ToString() == "0001-01-01" || rows["下次缴费时间(必填)"].ToString() == "0001/01/01" || rows["下次缴费时间(必填)"].ToString() == "0001/1/01")
-                                    {
-
-                                    }
-                                    {
-                                        DateTime dt;
-                                        //验证日期
-                                        if (DateTime.TryParse(rows["下次缴费时间(必填)"].ToString(), out dt))
-                                        {
-                                            sptBasicInformation.NextTimePayDate = dt;
-                                        }
-                                        else
-                                        {
-                                            return "第" + sum + "条数据 -" + "下次缴费时间(必填)格式不正确" + "\r\n" + "正确时间格式:2021/01/01";
-                                        }
-                                    }
-                                   
-                                }
-                                else
-                                {
-                                   
-                                        return "第" + sum + "条数据 -" + "下次缴费时间(必填)";
-                                   
-                                   
-                                }
-                                if (rows["最后入账时间"].ToString() != null&& rows["最后入账时间"].ToString() != "" && rows["最后入账时间"].ToString().IndexOf('/') == -1)
-                                {
-                                    if (rows["最后入账时间"].ToString() == "0001-01-01" || rows["最后入账时间"].ToString() == "0001/01/01" || rows["最后入账时间"].ToString() == "0001/1/01")
-                                    {
-
-                                    }
-                                    {
-                                        DateTime dt;
-                                        //验证日期
-                                        if (DateTime.TryParse(rows["最后入账时间"].ToString(), out dt))
-                                        {
-                                            sptBasicInformation.LastPayDate = dt;
-                                        }
-                                        else
-                                        {
-                                            return "第" + sum + "条数据 -" + "最后入账时间格式不正确" + "\r\n" + "正确时间格式:2021/01/01";
-                                        }
-                                    }
-                                   
-                                }
-                               
+                                }     
                                 if (rows["使用状态"].ToString() != null && rows["使用状态"].ToString() != "")
                                 {
                                     var useStateTypeEntity = _context.Type.FirstOrDefaultAsync(item => !item.IsDeleted && item.TypeName == rows["使用状态"].ToString());//查询字典
