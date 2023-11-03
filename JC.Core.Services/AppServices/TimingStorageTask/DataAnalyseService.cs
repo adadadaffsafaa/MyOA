@@ -49,36 +49,48 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 var queryUserIdArray = queyUserChangeContentList.Select(x => x.UserId).Distinct().ToArray();
 
                 //获取客户数据集合
-                var queryCustomerArchivesList = _context.CustomerArchives.Where(x => !x.IsDeleted && (x.CreateDateTime >= theFirstTwoCurMonthFirstDay || x.FirstSigningTime >= theFirstTwoCurMonthFirstDay)).ToList();
+                var queryCustomerArchivesList = _context.CustomerArchives
+                    .Where(x => !x.IsDeleted && (x.CreateDateTime >= theFirstTwoCurMonthFirstDay || x.FirstSigningTime >= theFirstTwoCurMonthFirstDay)).ToList();
                 //获取转移客户数据集合
-                var queryCustomerArchivesChangeContentList = _context.CustomerArchivesChangeContent.Where(x => (x.IndustryTransferIntentionTime != null && x.IndustryTransferIntentionTime >= theFirstTwoCurMonthFirstDay) || (x.IntentionTransferIndustryTime != null && x.IntentionTransferIndustryTime >= theFirstTwoCurMonthFirstDay)).ToList();
+                var queryCustomerArchivesChangeContentList = _context.CustomerArchivesChangeContent
+                    .Where(x => (x.IndustryTransferIntentionTime != null && x.IndustryTransferIntentionTime >= theFirstTwoCurMonthFirstDay) || (x.IntentionTransferIndustryTime != null && x.IntentionTransferIndustryTime >= theFirstTwoCurMonthFirstDay)).ToList();
 
                 foreach (var item in queyUserChangeContentList)
                 {
-                    var firstDay = item.StartTime > theFirstTwoCurMonthFirstDay ? item.StartTime : theFirstTwoCurMonthFirstDay; //内循环最小时间，用户变更开始时间大于两年前第一天时就取用户变更开始时间
-                    var lastDay = currentCurMonthLastDay;//内循环最大时间，用户变更结束时间不为空并且小于今年最后一天，就取用户变更结束时间
-                    if (item.EndTime != null && item.EndTime < currentCurMonthLastDay)
-                    {
-                        lastDay = item.EndTime.Value;
-                    }
+                    //内循环最小时间，用户变更开始时间大于两年前第一天时就取用户变更开始时间
+                    var firstDay = item.StartTime > theFirstTwoCurMonthFirstDay ? item.StartTime : theFirstTwoCurMonthFirstDay;
+
+                    //内循环最大时间，用户变更结束时间不为空并且小于今年最后一天，就取用户变更结束时间
+                    var lastDay = item.EndTime != null && item.EndTime < currentCurMonthLastDay ? item.EndTime.Value : currentCurMonthLastDay;
+
+                    //内循环开始时间应该是最小时间的当月第一天，这样子我们在循环叠加时就会是完整的一月，例如：最小时间是3-15，不采取一号的话，循环叠加就是变成，3-15到4-15，4-15到5-15。
                     var cycleStartTime = GetCurMonthFirstDay(firstDay.Year, firstDay.Month);
+
+                    //用于判断是不是第一次进入循环，
                     var num = 0;
 
                     //行业，意向客户数据集合（去除渠道跟代办）,已合作客户用第一签约时间比较，意向采用创建时间，因为意向没有签约时间
-                    var industryCustomerList = queryCustomerArchivesList.Where(x => x.Creator == item.UserName && !x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户" && x.FirstSigningTime >= firstDay && x.FirstSigningTime <= lastDay).ToList();
-                    var intentionCustomerList = queryCustomerArchivesList.Where(x => x.Creator == item.UserName && x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户" && x.CreateDateTime >= firstDay && x.CreateDateTime <= lastDay).ToList();
+                    var industryCustomerList = queryCustomerArchivesList
+                        .Where(x => x.Creator == item.UserName && !x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户" && x.FirstSigningTime >= firstDay && x.FirstSigningTime <= lastDay).ToList();
+                    var intentionCustomerList = queryCustomerArchivesList
+                        .Where(x => x.Creator == item.UserName && x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户" && x.CreateDateTime >= firstDay && x.CreateDateTime <= lastDay).ToList();
 
                     //渠道跟代办客户数据集合
-                    var channelCustomerList = queryCustomerArchivesList.Where(x => x.Creator == item.UserName && x.CustomerType == "渠道客户" && x.FirstSigningTime >= firstDay && x.CreateDateTime <= lastDay).ToList();
-                    var agentCustomerList = queryCustomerArchivesList.Where(x => x.Creator == item.UserName && x.CustomerType == "代办客户" && x.FirstSigningTime >= firstDay && x.CreateDateTime <= lastDay).ToList();
+                    var channelCustomerList = queryCustomerArchivesList
+                        .Where(x => x.Creator == item.UserName && x.CustomerType == "渠道客户" && x.FirstSigningTime >= firstDay && x.CreateDateTime <= lastDay).ToList();
+                    var agentCustomerList = queryCustomerArchivesList
+                        .Where(x => x.Creator == item.UserName && x.CustomerType == "代办客户" && x.FirstSigningTime >= firstDay && x.CreateDateTime <= lastDay).ToList();
 
                     //转移客户数集合
                     var customerArchivesChangeContentList = queryCustomerArchivesChangeContentList.Where(x => x.BelongingBusinessId == item.UserId).ToList();
 
                     for (var time = cycleStartTime; time < lastDay; time = time.AddMonths(1))
                     {
-                        var startTime = num == 0 ? firstDay : time; //第一次循环，开始时间应该为内循环最小时间
-                        var endTime = time.AddMonths(1) > lastDay ? lastDay : GetCurMonthLastDay(time.Year, time.Month);//最后一次循环，结束时间应该为内循环最大时间
+                        //第一次循环，时间段开始时间应该为内循环最小时间，例：A在9.15入职获取更换部门，那么9.15号之前的数据是没有意义的，所以我们要从9.15开始统计
+                        var startTime = num == 0 ? firstDay : time;
+
+                        //最后一次循环，时间段结束时间应该为内循环最大时间，例：A在9.15离职获取更换部门，那么9.15号之后的数据是没有意义的，所以我们要统计9.15之前的数据
+                        var endTime = time.AddMonths(1) > lastDay ? lastDay : GetCurMonthLastDay(time.Year, time.Month);
 
                         CustomerDataAnalyseEntity entity = new();
                         entity.Id = Guid.NewGuid().ToString("N");
@@ -140,18 +152,23 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 var queryUserIdArray = queyUserChangeContentList.Select(x => x.UserId).Distinct().ToArray();
 
                 //安装费欠款跟服务费欠款
-                var queryInstallAccountList = _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && queryUserIdArray.Contains(x.BelongingBusinessId)).ToList();
-                var queryBasicInformationList = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.NextTimePayDate <= DateTime.Now && queryUserIdArray.Contains(x.BelongingBusinessId)).ToList();
+                var queryInstallAccountList = _context.InstallAccount
+                    .Where(x => !x.IsDeleted && x.PaymentState != "已回款" && queryUserIdArray.Contains(x.BelongingBusinessId)).ToList();
+                var queryBasicInformationList = _context.BasicInformation
+                    .Where(x => !x.IsDeleted && x.UseState != "退网" && x.NextTimePayDate <= DateTime.Now && queryUserIdArray.Contains(x.BelongingBusinessId)).ToList();
 
                 foreach (var item in queyUserChangeContentList)
                 {
-                    var firstDay = item.StartTime > theFirstTwoCurMonthFirstDay ? item.StartTime : theFirstTwoCurMonthFirstDay; //内循环最小时间，用户变更开始时间大于两年前第一天时就取用户变更开始时间
-                    var lastDay = currentCurMonthLastDay;//内循环最大时间，用户变更结束时间不为空并且小于今年最后一天，就取用户变更结束时间
-                    if (item.EndTime != null && item.EndTime < currentCurMonthLastDay)
-                    {
-                        lastDay = item.EndTime.Value;
-                    }
+                    //内循环最小时间，用户变更开始时间大于两年前第一天时就取用户变更开始时间
+                    var firstDay = item.StartTime > theFirstTwoCurMonthFirstDay ? item.StartTime : theFirstTwoCurMonthFirstDay;
+
+                    //内循环最大时间，用户变更结束时间不为空并且小于今年最后一天，就取用户变更结束时间
+                    var lastDay = item.EndTime != null && item.EndTime < currentCurMonthLastDay ? item.EndTime.Value : currentCurMonthLastDay;
+
+                    //内循环开始时间应该是最小时间的当月第一天，这样子我们在循环叠加时就会是完整的一月，例如：最小时间是3-15，不采取一号的话，循环叠加就是变成，3-15到4-15，4-15到5-15。
                     var cycleStartTime = GetCurMonthFirstDay(firstDay.Year, firstDay.Month);
+
+                    //用于判断是不是第一次进入循环，
                     var num = 0;
 
                     //提前查找出内循环所需的数据，避免每次都去总数据查找
@@ -160,8 +177,11 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
 
                     for (var time = cycleStartTime; time < lastDay; time = time.AddMonths(1))
                     {
-                        var startTime = num == 0 ? firstDay : time; //第一次循环，开始时间应该为内循环最小时间
-                        var endTime = time.AddMonths(1) > lastDay ? lastDay : GetCurMonthLastDay(time.Year, time.Month);//最后一次循环，结束时间应该为内循环最大时间
+                        //第一次循环，时间段开始时间应该为内循环最小时间，例：A在9.15入职获取更换部门，那么9.15号之前的数据是没有意义的，所以我们要从9.15开始统计
+                        var startTime = num == 0 ? firstDay : time;
+
+                        //最后一次循环，时间段结束时间应该为内循环最大时间，例：A在9.15离职获取更换部门，那么9.15号之后的数据是没有意义的，所以我们要统计9.15之前的数据
+                        var endTime = time.AddMonths(1) > lastDay ? lastDay : GetCurMonthLastDay(time.Year, time.Month);
 
                         DefaultersDataAnalyseEntity entity = new();
                         entity.Id = Guid.NewGuid().ToString("N");
@@ -174,8 +194,12 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                         entity.DepartmentName = item.DepartmentName;
                         entity.StartTime = startTime;
                         entity.EndTime = endTime;
-                        entity.GpsInstallDefaulters = installAccountList.Where(x => x.BelongingBusinessId == item.UserId && x.InstallDate >= startTime && x.InstallDate <= endTime).ToList().Sum(x => x.NotReceivedAmount).Value;
-                        entity.GpsServiceDefaulters = basicInformationList.Where(x => x.BelongingBusinessId == item.UserId && x.NextTimePayDate >= startTime && x.NextTimePayDate <= endTime).ToList().Sum(x => x.ServiceFee).Value;
+                        entity.GpsInstallDefaulters = installAccountList
+                            .Where(x => x.BelongingBusinessId == item.UserId && x.InstallDate >= startTime && x.InstallDate <= endTime).ToList()
+                            .Sum(x => x.NotReceivedAmount).Value;
+                        entity.GpsServiceDefaulters = basicInformationList
+                            .Where(x => x.BelongingBusinessId == item.UserId && x.NextTimePayDate >= startTime && x.NextTimePayDate <= endTime).ToList()
+                            .Sum(x => x.ServiceFee).Value;
                         list.Add(entity);
 
                         num++;
@@ -219,11 +243,16 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 var queryUserIdArray = queyUserChangeContentList.Select(x => x.UserId).Distinct().ToArray();
 
                 //一站式的回款数据集合
-                var queryOneStopAnnualAuditList = _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.RecordedState != "退回" && queryUserIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= theFirstTwoCurMonthFirstDay).ToList();
-                var queryOneStopAnnualDetectionList = _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && x.RecordedState != "退回" && queryUserIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= theFirstTwoCurMonthFirstDay).ToList();
-                var queryOneStopBusinessLicenseList = _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && x.RecordedState != "退回" && queryUserIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= theFirstTwoCurMonthFirstDay).ToList();
-                var queryOneStopQualificationList = _context.OneStopQualification.Where(x => !x.IsDeleted && x.RecordedState != "退回" && queryUserIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= theFirstTwoCurMonthFirstDay).ToList();
-                var queryOneStopTransferList = _context.OneStopTransfer.Where(x => !x.IsDeleted && x.RecordedState != "退回" && queryUserIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= theFirstTwoCurMonthFirstDay).ToList();
+                var queryOneStopAnnualAuditList = _context.OneStopAnnualAudit
+                    .Where(x => !x.IsDeleted && x.RecordedState != "退回" && queryUserIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= theFirstTwoCurMonthFirstDay).ToList();
+                var queryOneStopAnnualDetectionList = _context.OneStopAnnualDetection
+                    .Where(x => !x.IsDeleted && x.RecordedState != "退回" && queryUserIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= theFirstTwoCurMonthFirstDay).ToList();
+                var queryOneStopBusinessLicenseList = _context.OneStopBusinessLicense
+                    .Where(x => !x.IsDeleted && x.RecordedState != "退回" && queryUserIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= theFirstTwoCurMonthFirstDay).ToList();
+                var queryOneStopQualificationList = _context.OneStopQualification
+                    .Where(x => !x.IsDeleted && x.RecordedState != "退回" && queryUserIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= theFirstTwoCurMonthFirstDay).ToList();
+                var queryOneStopTransferList = _context.OneStopTransfer
+                    .Where(x => !x.IsDeleted && x.RecordedState != "退回" && queryUserIdArray.Contains(x.BelongsPersonId) && x.PurchaseDate >= theFirstTwoCurMonthFirstDay).ToList();
                 
                 //保险的回款数据集合
                 var queryOneStopInSuranceList = (from s in _context.OneStopInSurance
@@ -238,49 +267,83 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                                                  }).ToList();
                 
                 //GPS回款费用（安装费+服务费），1.为未审核的数据，2.为已审核的数据
-                var queryIndustryCustomerMessageList = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.EntryAuditState == "已入账,未审核" && queryUserIdArray.Contains(x.EntryBusinessId) && x.EntryTime >= theFirstTwoCurMonthFirstDay).ToList();
-                var queryRecordEntryFoundationList = _context.RecordEntryFoundation.Where(it => queryUserIdArray.Contains(it.EntryBusinessId) && it.EntryDate >= theFirstTwoCurMonthFirstDay).ToList();
+                var queryIndustryCustomerMessageList = _context.IndustryCustomerMessage
+                    .Where(x => !x.IsDeleted && x.EntryAuditState == "已入账,未审核" && queryUserIdArray.Contains(x.EntryBusinessId) && x.EntryTime >= theFirstTwoCurMonthFirstDay).ToList();
+                var queryRecordEntryFoundationList = _context.RecordEntryFoundation
+                    .Where(it => queryUserIdArray.Contains(it.EntryBusinessId) && it.EntryDate >= theFirstTwoCurMonthFirstDay).ToList();
 
                 foreach (var item in queyUserChangeContentList)
                 {
-                    var firstDay = item.StartTime > theFirstTwoCurMonthFirstDay ? item.StartTime : theFirstTwoCurMonthFirstDay; //内循环最小时间，用户变更开始时间大于两年前第一天时就取用户变更开始时间
-                    var lastDay = currentCurMonthLastDay;//内循环最大时间，用户变更结束时间不为空并且小于今年最后一天，就取用户变更结束时间
-                    if (item.EndTime != null && item.EndTime < currentCurMonthLastDay)
-                    {
-                        lastDay = item.EndTime.Value;
-                    }
+                    //内循环最小时间，用户变更开始时间大于两年前第一天时就取用户变更开始时间
+                    var firstDay = item.StartTime > theFirstTwoCurMonthFirstDay ? item.StartTime : theFirstTwoCurMonthFirstDay;
+
+                    //内循环最大时间，用户变更结束时间不为空并且小于今年最后一天，就取用户变更结束时间
+                    var lastDay = item.EndTime != null && item.EndTime < currentCurMonthLastDay ? item.EndTime.Value : currentCurMonthLastDay;
+
+                    //内循环开始时间应该是最小时间的当月第一天，这样子我们在循环叠加时就会是完整的一月，例如：最小时间是3-15，不采取一号的话，循环叠加就是变成，3-15到4-15，4-15到5-15。
                     var cycleStartTime = GetCurMonthFirstDay(firstDay.Year, firstDay.Month);
+
+                    //用于判断是不是第一次进入循环，
                     var num = 0;
 
                     //提前查找出内循环所需的数据，避免每次都去总数据查找
-                    var oneStopAnnualAuditList = queryOneStopAnnualAuditList.Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= firstDay && x.PurchaseDate <= lastDay).ToList();
-                    var oneStopAnnualDetectionList = queryOneStopAnnualDetectionList.Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= firstDay && x.PurchaseDate <= lastDay).ToList();
-                    var oneStopBusinessLicenseList = queryOneStopBusinessLicenseList.Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= firstDay && x.PurchaseDate <= lastDay).ToList();
-                    var oneStopInSuranceList = queryOneStopInSuranceList.Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= firstDay && x.PurchaseDate <= lastDay).ToList();
-                    var oneStopQualificationList = queryOneStopQualificationList.Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= firstDay && x.PurchaseDate <= lastDay).ToList();
-                    var oneStopTransferList = queryOneStopTransferList.Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= firstDay && x.PurchaseDate <= lastDay).ToList();
-                    var industryCustomerMessageList = queryIndustryCustomerMessageList.Where(x => x.EntryBusinessId == item.UserId && x.EntryTime >= firstDay && x.EntryTime <= lastDay).ToList();
-                    var recordEntryFoundationList = queryRecordEntryFoundationList.Where(x => x.EntryBusinessId == item.UserId && x.EntryDate >= firstDay && x.EntryDate <= lastDay).ToList();
+                    var oneStopAnnualAuditList = queryOneStopAnnualAuditList
+                        .Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= firstDay && x.PurchaseDate <= lastDay).ToList();
+                    var oneStopAnnualDetectionList = queryOneStopAnnualDetectionList
+                        .Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= firstDay && x.PurchaseDate <= lastDay).ToList();
+                    var oneStopBusinessLicenseList = queryOneStopBusinessLicenseList
+                        .Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= firstDay && x.PurchaseDate <= lastDay).ToList();
+                    var oneStopInSuranceList = queryOneStopInSuranceList
+                        .Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= firstDay && x.PurchaseDate <= lastDay).ToList();
+                    var oneStopQualificationList = queryOneStopQualificationList
+                        .Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= firstDay && x.PurchaseDate <= lastDay).ToList();
+                    var oneStopTransferList = queryOneStopTransferList
+                        .Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= firstDay && x.PurchaseDate <= lastDay).ToList();
+                    var industryCustomerMessageList = queryIndustryCustomerMessageList
+                        .Where(x => x.EntryBusinessId == item.UserId && x.EntryTime >= firstDay && x.EntryTime <= lastDay).ToList();
+                    var recordEntryFoundationList = queryRecordEntryFoundationList
+                        .Where(x => x.EntryBusinessId == item.UserId && x.EntryDate >= firstDay && x.EntryDate <= lastDay).ToList();
 
                     for (var time = cycleStartTime; time < lastDay; time = time.AddMonths(1))
                     {
-                        var startTime = num == 0 ? firstDay : time; //第一次循环，开始时间应该为内循环最小时间
-                        var endTime = time.AddMonths(1) > lastDay ? lastDay : GetCurMonthLastDay(time.Year, time.Month);//最后一次循环，结束时间应该为内循环最大时间
-                        
+                        //第一次循环，时间段开始时间应该为内循环最小时间，例：A在9.15入职获取更换部门，那么9.15号之前的数据是没有意义的，所以我们要从9.15开始统计
+                        var startTime = num == 0 ? firstDay : time;
+
+                        //最后一次循环，时间段结束时间应该为内循环最大时间，例：A在9.15离职获取更换部门，那么9.15号之后的数据是没有意义的，所以我们要统计9.15之前的数据
+                        var endTime = time.AddMonths(1) > lastDay ? lastDay : GetCurMonthLastDay(time.Year, time.Month);
+
                         //一站式回款
-                        var oneStopAnnualAuditPayment = oneStopAnnualAuditList.Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= startTime && x.PurchaseDate <= endTime).ToList().Sum(x => x.AnnualAuditFees);
-                        var oneStopAnnualDetectionPayment = oneStopAnnualDetectionList.Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= startTime && x.PurchaseDate <= endTime).ToList().Sum(x => x.DetectionFees);
-                        var oneStopBusinessLicensePament = oneStopBusinessLicenseList.Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= startTime && x.PurchaseDate <= endTime).ToList().Sum(x => x.BusinessLicenseFees);
-                        var oneStopTransferPayment = oneStopTransferList.Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= startTime && x.PurchaseDate <= endTime).ToList().Sum(x => x.TransferFees);
-                        var oneStopQualificationPayment = oneStopQualificationList.Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= startTime && x.PurchaseDate <= endTime).ToList().Sum(x => x.Amount);
+                        var oneStopAnnualAuditPayment = oneStopAnnualAuditList
+                            .Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= startTime && x.PurchaseDate <= endTime).ToList()
+                            .Sum(x => x.AnnualAuditFees);
+                        var oneStopAnnualDetectionPayment = oneStopAnnualDetectionList
+                            .Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= startTime && x.PurchaseDate <= endTime).ToList()
+                            .Sum(x => x.DetectionFees);
+                        var oneStopBusinessLicensePament = oneStopBusinessLicenseList
+                            .Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= startTime && x.PurchaseDate <= endTime).ToList()
+                            .Sum(x => x.BusinessLicenseFees);
+                        var oneStopTransferPayment = oneStopTransferList
+                            .Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= startTime && x.PurchaseDate <= endTime).ToList()
+                            .Sum(x => x.TransferFees);
+                        var oneStopQualificationPayment = oneStopQualificationList
+                            .Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= startTime && x.PurchaseDate <= endTime).ToList()
+                            .Sum(x => x.Amount);
 
                         //未审核的安装费跟服务费
-                        var installNotAuditPayment = industryCustomerMessageList.Where(x =>x.FeeType == "安装费" && x.EntryBusinessId == item.UserId && x.EntryTime >= startTime && x.EntryTime <= endTime).ToList().Sum(x => x.Money);
-                        var serviceNotAuditPayment = industryCustomerMessageList.Where(x =>x.FeeType == "服务费" && x.EntryBusinessId == item.UserId && x.EntryTime >= startTime && x.EntryTime <= endTime).ToList().Sum(x => x.Money);
+                        var installNotAuditPayment = industryCustomerMessageList
+                            .Where(x =>x.FeeType == "安装费" && x.EntryBusinessId == item.UserId && x.EntryTime >= startTime && x.EntryTime <= endTime).ToList()
+                            .Sum(x => x.Money);
+                        var serviceNotAuditPayment = industryCustomerMessageList
+                            .Where(x =>x.FeeType == "服务费" && x.EntryBusinessId == item.UserId && x.EntryTime >= startTime && x.EntryTime <= endTime).ToList()
+                            .Sum(x => x.Money);
                        
                         //已审核的安装费跟服务费
-                        var installAlreadyAuditPayment = recordEntryFoundationList.Where(x =>x.CostType == "安装费" && x.EntryBusinessId == item.UserId && x.EntryDate >= startTime && x.EntryDate <= endTime).ToList().Sum(x => x.EntryAmount);
-                        var serviceAlreadyAuditPayment = recordEntryFoundationList.Where(x =>x.CostType == "服务费" && x.EntryBusinessId == item.UserId && x.EntryDate >= startTime && x.EntryDate <= endTime).ToList().Sum(x => x.EntryAmount);
+                        var installAlreadyAuditPayment = recordEntryFoundationList
+                            .Where(x =>x.CostType == "安装费" && x.EntryBusinessId == item.UserId && x.EntryDate >= startTime && x.EntryDate <= endTime).ToList()
+                            .Sum(x => x.EntryAmount);
+                        var serviceAlreadyAuditPayment = recordEntryFoundationList
+                            .Where(x =>x.CostType == "服务费" && x.EntryBusinessId == item.UserId && x.EntryDate >= startTime && x.EntryDate <= endTime).ToList()
+                            .Sum(x => x.EntryAmount);
 
                         PaymentDataAnalyseEntity entity = new();
                         entity.Id = Guid.NewGuid().ToString("N");
@@ -294,7 +357,9 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                         entity.StartTime = startTime;
                         entity.EndTime = endTime;
                         entity.OneStopPayment = oneStopAnnualAuditPayment + oneStopAnnualDetectionPayment + oneStopBusinessLicensePament + oneStopTransferPayment + oneStopQualificationPayment;
-                        entity.InSurancePayment = oneStopInSuranceList.Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= startTime && x.PurchaseDate <= endTime).ToList().Sum(x => x.CommissionOneMoney);
+                        entity.InSurancePayment = oneStopInSuranceList
+                            .Where(x => x.BelongsPersonId == item.UserId && x.PurchaseDate >= startTime && x.PurchaseDate <= endTime).ToList()
+                            .Sum(x => x.CommissionOneMoney);
                         entity.GpsInstallPayment = installNotAuditPayment + installAlreadyAuditPayment.Value;
                         entity.GpsServicePayment = serviceNotAuditPayment + serviceAlreadyAuditPayment.Value;
                         list.Add(entity);
@@ -351,27 +416,36 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                                                k.JFCompleteTime
                                            }).ToList();
                 //获取用户的退网车辆数据集合
-                var queryExitWebTaskList = _context.ExitWebTask.Where(x => !x.IsDeleted && queryUserIdArray.Contains(x.BelongingBusinessId) && x.CreateDateTime >= theFirstTwoCurMonthFirstDay).ToList();
+                var queryExitWebTaskList = _context.ExitWebTask
+                    .Where(x => !x.IsDeleted && queryUserIdArray.Contains(x.BelongingBusinessId) && x.CreateDateTime >= theFirstTwoCurMonthFirstDay).ToList();
 
                 foreach (var item in queyUserChangeContentList)
                 {
-                    var firstDay = item.StartTime > theFirstTwoCurMonthFirstDay ? item.StartTime : theFirstTwoCurMonthFirstDay; //内循环最小时间，用户变更开始时间大于两年前第一天时就取用户变更开始时间
-                    var lastDay = currentCurMonthLastDay;//内循环最大时间，用户变更结束时间不为空并且小于今年最后一天，就取用户变更结束时间
-                    if (item.EndTime != null && item.EndTime < currentCurMonthLastDay)
-                    {
-                        lastDay = item.EndTime.Value;
-                    }
+                    //内循环最小时间，用户变更开始时间大于两年前第一天时就取用户变更开始时间
+                    var firstDay = item.StartTime > theFirstTwoCurMonthFirstDay ? item.StartTime : theFirstTwoCurMonthFirstDay;
+
+                    //内循环最大时间，用户变更结束时间不为空并且小于今年最后一天，就取用户变更结束时间
+                    var lastDay = item.EndTime != null && item.EndTime < currentCurMonthLastDay ? item.EndTime.Value : currentCurMonthLastDay;
+                   
+                    //内循环开始时间应该是最小时间的当月第一天，这样子我们在循环叠加时就会是完整的一月，例如：最小时间是3-15，不采取一号的话，循环叠加就是变成，3-15到4-15，4-15到5-15。
                     var cycleStartTime = GetCurMonthFirstDay(firstDay.Year, firstDay.Month);
+                   
+                    //用于判断是不是第一次进入循环，
                     var num = 0;
 
                     //提前查找出内循环所需的数据，避免每次都去总数据查找
-                    var installCarList = queryInstallCarList.Where(x => x.Bussiness == item.UserName && x.JFCompleteTime >= firstDay && x.JFCompleteTime <= lastDay).ToList();
-                    var exitWebTaskList = queryExitWebTaskList.Where(x => x.BelongingBusinessId == item.UserId && x.CreateDateTime >= firstDay && x.CreateDateTime <= lastDay).ToList();
+                    var installCarList = queryInstallCarList
+                        .Where(x => x.Bussiness == item.UserName && x.JFCompleteTime >= firstDay && x.JFCompleteTime <= lastDay).ToList();
+                    var exitWebTaskList = queryExitWebTaskList
+                        .Where(x => x.BelongingBusinessId == item.UserId && x.CreateDateTime >= firstDay && x.CreateDateTime <= lastDay).ToList();
 
                     for (var time = cycleStartTime; time < lastDay; time = time.AddMonths(1))
                     {
-                        var startTime = num == 0 ? firstDay : time; //第一次循环，开始时间应该为内循环最小时间
-                        var endTime = time.AddMonths(1) > lastDay ? lastDay : GetCurMonthLastDay(time.Year, time.Month);//最后一次循环，结束时间应该为内循环最大时间
+                        //第一次循环，时间段开始时间应该为内循环最小时间，例：A在9.15入职获取更换部门，那么9.15号之前的数据是没有意义的，所以我们要从9.15开始统计
+                        var startTime = num == 0 ? firstDay : time;
+
+                        //最后一次循环，时间段结束时间应该为内循环最大时间，例：A在9.15离职获取更换部门，那么9.15号之后的数据是没有意义的，所以我们要统计9.15之前的数据
+                        var endTime = time.AddMonths(1) > lastDay ? lastDay : GetCurMonthLastDay(time.Year, time.Month);
 
                         QuantifyDataAnalyseEntity entity = new();
                         entity.Id = Guid.NewGuid().ToString("N");
