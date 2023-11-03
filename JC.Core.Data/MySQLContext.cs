@@ -37,6 +37,7 @@ using JC.Core.Data.Entity.OneStop;
 using JC.Core.Data.Entity.TechnicalServiceCommission;
 using JC.Core.Data.Entity.DingTalkConfiguration;
 using JC.Core.Data.Entity.Prove;
+using JC.Core.Data.Entity.TimingStorageTask.DataAnalyse;
 
 namespace JC.Core.Data
 {
@@ -795,6 +796,26 @@ namespace JC.Core.Data
         /// 实体类--用户变更记录表  
         /// </summary>
         public DbSet<UserChangeContentEntity> UserChangeContent { get; set; }
+
+        /// <summary>
+        /// 实体类--客户管理数据分析  
+        /// </summary>
+        public DbSet<CustomerDataAnalyseEntity> CustomerDataAnalyse { get; set; }
+
+        /// <summary>
+        /// 实体类--欠款管理数据分析  
+        /// </summary>
+        public DbSet<DefaultersDataAnalyseEntity> DefaultersDataAnalyse { get; set; }
+
+        /// <summary>
+        /// 实体类--回款管理数据分析  
+        /// </summary>
+        public DbSet<PaymentDataAnalyseEntity> PaymentDataAnalyse { get; set; }
+
+        /// <summary>
+        /// 实体类--量化管理数据分析  
+        /// </summary>
+        public DbSet<QuantifyDataAnalyseEntity> QuantifyDataAnalyse { get; set; }
         #endregion
     }
 }
