@@ -64,6 +64,7 @@
         <div class="ibox-content">
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                <button id="BatchSelect" type="button" class="btn btn-info" onclick="common.batchIndustryCustomerMessageQuery()"><img src="~/images/icon_cakan.png">&nbsp;批量查询</button>
                 <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
             </div>
             <div id="SelectDiv" style="display: none;">
@@ -132,6 +133,10 @@
                 <img src="~/img/loading.gif">
             </div>
             <input id="ImportExcel" name="ImportExcel" hidden="hidden" value="'@ViewBag.ImportExcel'" />
+            <input id="BatchQueryId" name="BatchQueryId" hidden="hidden" value="" />
+            <input id="Field" name="Field" hidden="hidden" value="" />
+            <input id="Separator" name="Separator" hidden="hidden" value="" />
+            <input id="Content" name="Content" hidden="hidden" value="" />
         </div>
     </div>
 </div>
@@ -242,6 +247,10 @@
                 EndEntryDate: $("#EndEntryDate").val(),
                 CostomerUnit: $("#CostomerUnit").val(),
                 TerminalID: $("#TerminalId").val(),
+                BatchQueryId: "",
+                Field: "",
+                Separator: "",
+                Content: ""
             };
             XPage.Search(json);
             document.getElementById("Select").click();
@@ -451,8 +460,11 @@
                         //var id = $("#table_list").jqGrid('getGridParam', 'selrow');//根据点击行获得点击行的id（id为jsonReader: {id: "id" },）
                         var rowData = $("#table_list").jqGrid("getRowData", id);//根据上面的id获得本行的所有数据
                         jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
-
                     }
+                    var batchQueryId = $("#BatchQueryId").val();
+                    $("#BatchQueryId").val("");
+                    if (!common.isEmpty(batchQueryId))
+                        common.NotFoundCarNums(batchQueryId);
 
                 },
             };
@@ -461,5 +473,15 @@
             $("#btnSearch").bind("click", searchData);
             $("#table_list").setGridHeight($(window).height() * 0.7);
         });
+
+        //回调函数
+        //批量查询车牌号时会回调这个方法，提示未发现的车牌号
+        function SetBatchQueryData(json) {
+            $("#BatchQueryId").val(json.BatchQueryId);
+            $("#Field").val(json.Field);
+            $("#Separator").val(json.Separator);
+            $("#BatchCheckStatus").val(json.CheckStatus);
+            $("#Content").val(json.Content);
+        }
     </script>
 }

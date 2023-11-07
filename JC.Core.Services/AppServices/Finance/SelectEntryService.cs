@@ -19,12 +19,14 @@ using JC.Core.Models.CKSIMInfo;
 using Microsoft.VisualBasic;
 using JC.Core.Data.Entity.Finance;
 using JC.Core.Data.Entity.OneStop;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace JC.Core.Services.AppServices
 {
     public class SelectEntryService : ISelectEntryService
     {
         private readonly MySQLContext _context;
+        private readonly IDataCacheService _dataCacheService;
         private ILog log = LogManager.GetLogger(Infrastructure.Utilities.Constants.Log4net.RepositoryName, Infrastructure.Utilities.Constants.Log4net.LoggerName);
 
         /// <summary>
@@ -32,9 +34,10 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public SelectEntryService(MySQLContext context)
+        public SelectEntryService(MySQLContext context, IDataCacheService dataCacheService)
         {
             _context = context;
+            _dataCacheService = dataCacheService;
         }
 
         /// <summary>
@@ -123,6 +126,16 @@ namespace JC.Core.Services.AppServices
                 query_InstallPayment = query_InstallPayment.Where(x => x.TerminalID.Contains(filters.TerminalID));
                 query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.TerminalID.Contains(filters.TerminalID));
             }
+            if (filters.CarNumArray != null)
+            {
+                query_InstallPayment = query_InstallPayment.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => filters.CarNumArray.Contains(x.CarNum));
+            }
+            if (filters.TerminalIDArray != null)
+            {
+                query_InstallPayment = query_InstallPayment.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+            }
             if (filters.CostomerUnit.IsNotBlank())
             {
                 query_InstallPayment = query_InstallPayment.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
@@ -132,6 +145,8 @@ namespace JC.Core.Services.AppServices
             {
                 query_InstallPayment = query_InstallPayment.Where(x => filters.CarNumArray.Contains(x.CarNum));
                 query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                await CacheNoExistCarNum(filters, query_InstallPayment, null);
+                await CacheNoExistCarNum(filters, null, query_ServiceFeeRecords);
             }
             if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
             {
@@ -247,6 +262,24 @@ namespace JC.Core.Services.AppServices
                 query_OneStopQualification = query_OneStopQualification.Where(x => x.Id == "0");
                 query_OneStopTransfer = query_OneStopTransfer.Where(x => x.TerminalID.Contains(filters.TerminalID));
             }
+            if (filters.CarNumArray != null)
+            {
+                query_OneStopAnnualAudit = query_OneStopAnnualAudit.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                query_OneStopAnnualDetection = query_OneStopAnnualDetection.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                query_OneStopBusinessLicense = query_OneStopBusinessLicense.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                queryOneStopInSuranceList = queryOneStopInSuranceList.Where(x => filters.CarNumArray.Contains(x.CarNum)).ToList();
+                query_OneStopQualification = query_OneStopQualification.Where(x => x.Id == "0");
+                query_OneStopTransfer = query_OneStopTransfer.Where(x => filters.CarNumArray.Contains(x.CarNum));
+            }
+            if (filters.TerminalIDArray != null)
+            {
+                query_OneStopAnnualAudit = query_OneStopAnnualAudit.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                query_OneStopAnnualDetection = query_OneStopAnnualDetection.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                query_OneStopBusinessLicense = query_OneStopBusinessLicense.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                queryOneStopInSuranceList = queryOneStopInSuranceList.Where(x => filters.TerminalIDArray.Contains(x.TerminalID)).ToList();
+                query_OneStopQualification = query_OneStopQualification.Where(x => x.Id == "0");
+                query_OneStopTransfer = query_OneStopTransfer.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+            }
 
             var queryOneStopAnnualAuditList = await GetOneStopAnnualAudit(query_OneStopAnnualAudit);
             var queryOneStopAnnualDetectionList = await GetOneStopAnnualDetection(query_OneStopAnnualDetection);
@@ -270,7 +303,39 @@ namespace JC.Core.Services.AppServices
             return query.ToList();
         }
 
-        
+        /// <summary>
+        /// 缓存不存在的车牌号
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="queryList"></param>
+        private async Task CacheNoExistCarNum(SelectEntryFilters filters, IQueryable<InstallPaymentEntity> queryInstallPayment, IQueryable<ServiceFeeRecordsEntity> queryServiceFeeRecords)
+        {
+            string[] queryCarNumArray;
+            string[] queryCarNum_queryArray;
+
+            if (queryInstallPayment != null)
+            {
+                queryCarNumArray = await queryInstallPayment.Select(a => a.CarNum.Trim()).ToArrayAsync();
+                queryCarNum_queryArray = await queryInstallPayment.Select(a => a.CarNum_query.Trim()).ToArrayAsync();
+            }
+            else
+            {
+                queryCarNumArray = await queryServiceFeeRecords.Select(a => a.CarNum.Trim()).ToArrayAsync();
+                queryCarNum_queryArray = await queryServiceFeeRecords.Select(a => a.CarNum_query.Trim()).ToArrayAsync();
+            }
+            string[]  carNumArray = queryCarNumArray.Union(queryCarNum_queryArray).ToArray<string>(); //剔除重复项
+            string[]  differenceCarNumArray = filters.CarNumArray.Except(carNumArray).ToArray();//filters.CarNumArray中有carNumArray中没有的
+            var differenceCarNumArrayString = differenceCarNumArray.Join(",");
+            if (string.IsNullOrEmpty(differenceCarNumArrayString))
+                differenceCarNumArrayString = "空值";
+            MemoryCacheEntryOptions options = new()
+            {
+                AbsoluteExpiration = DateTime.Now.AddSeconds(120)
+            };
+            _dataCacheService.AddDataCache(filters.BatchQueryId, differenceCarNumArrayString, options);
+        }
+
+
         /// <summary>
         /// 将安装费回款的数据转化为新装回款表Dto
         /// </summary>

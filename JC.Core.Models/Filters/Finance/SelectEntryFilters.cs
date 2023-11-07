@@ -73,5 +73,10 @@ namespace JC.Core.Models.Filters
         /// 客户单位
         /// </summary>
         public string CostomerUnit { get; set; }
+
+        /// <summary>
+        /// 批量查询ID
+        /// </summary>
+        public string BatchQueryId { get; set; }
     }
 }
