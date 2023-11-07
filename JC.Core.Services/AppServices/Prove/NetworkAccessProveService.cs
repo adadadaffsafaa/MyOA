@@ -790,6 +790,8 @@ namespace JC.Core.Services.AppServices.Prove
                 query.NetworkAccessDate = data.NetworkAccessDate;
                 query.BelongingBusiness = data.BelongingBusiness;
                 query.BelongingBusinessId = data.BelongingBusinessId;
+                query.FrameNumber = data.FrameNumber;
+                query.EquipmentName = data.EquipmentName;
                 query.CarOwner = data.CarOwner;
                 query.Contacts = data.Contacts;
                 query.ContactPhone = data.ContactPhone;

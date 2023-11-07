@@ -158,6 +158,8 @@ function Edit(id) {
                     item.NetworkAccessDate = res["NetworkAccessDate"];
                     item.BelongingBusinessId = res["BelongingBusinessId"];
                     item.BelongingBusiness = res["BelongingBusiness"];
+                    item.FrameNumber = res["FrameNumber"];
+                    item.EquipmentName = res["EquipmentName"];
                     item.CarOwner = res["CarOwner"];
                     item.Contacts = res["Contacts"];
                     item.ContactPhone = res["ContactPhone"];
