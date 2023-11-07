@@ -352,22 +352,36 @@ $("#BatchPlaceAnOrder").click(function (e) {
         //获取本地的数组
         gpsNetworkAccessProveData = JSON.parse(localStorage.getItem("GPSNetworkAccessProveData"));
 
-        $.ajax({
-            type: 'POST',
-            url: '/NetworkAccessProve/GPSNetworkAccessProvePlaceAnOrder',	//这是后端接口的url
-            data: { gpsNetworkAccessProveData: JSON.stringify(gpsNetworkAccessProveData) },
-            dataType: 'json',
-            success: function (res) {
+        isFinite = true;
+
+        // 使用 forEach 遍历数组并检查字段是否为空
+        gpsNetworkAccessProveData.forEach((item, index) => {
+            if (item.BelongingBusiness === null || item.BelongingBusiness === '' || item.BelongingBusiness === undefined) {
+                var sum = index + 1;
+                layer.msg("第" + sum + "条数据，所属业务员为空");
                 $('#loading').hide();
-                if (res) {
-                    parent.layer.closeAll();
-                    $("#table_list").trigger("reloadGrid");
-                }
-                else {
-                    layer.msg("下单失败");
-                }
+                isFinite = false;
             }
         });
+
+        if (isFinite) {
+            $.ajax({
+                type: 'POST',
+                url: '/NetworkAccessProve/GPSNetworkAccessProvePlaceAnOrder',	//这是后端接口的url
+                data: { gpsNetworkAccessProveData: JSON.stringify(gpsNetworkAccessProveData) },
+                dataType: 'json',
+                success: function (res) {
+                    $('#loading').hide();
+                    if (res) {
+                        parent.layer.closeAll();
+                        $("#table_list").trigger("reloadGrid");
+                    }
+                    else {
+                        layer.msg("下单失败");
+                    }
+                }
+            });
+        }
     });
 })
 
