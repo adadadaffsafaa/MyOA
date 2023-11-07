@@ -39,6 +39,9 @@ function editModel(id) {
                     obj.NetworkAccessDate = res["NetworkAccessDate"];
                     obj.BelongingBusiness = res["BelongingBusiness"];
                     obj.BelongingBusinessId = res["BelongingBusinessId"];
+                    obj.EquipmentName = res["EquipmentName"];
+                    obj.SimCardNumber = res["SimCardNumber"];
+                    obj.FrameNumber = res["FrameNumber"];
                     obj.CarOwner = res["CarOwner"];
                     obj.Contacts = res["Contacts"];
                     obj.ContactPhone = res["ContactPhone"];

@@ -348,9 +348,9 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.BelongingBusinessId = "";
                     dto.CarNum = item.CarNum;
                     dto.TerminalID = item.TerminalID;
-                    dto.SimCardNumber = item.SimID;
-                    dto.FrameNumber = item.FrameNumber;
-                    dto.EquipmentName = item.EquipmentName;
+                    dto.SimCardNumber = item.SimID.IsNotBlank() ? item.SimID : "";
+                    dto.FrameNumber = item.FrameNumber.IsNotBlank() ? item.FrameNumber : "";
+                    dto.EquipmentName = item.EquipmentName.IsNotBlank() ? item.EquipmentName : "";
                     dto.NetworkAccessDate = item.InstallDate;
                     dto.VehicleTerminalModel = "";
                     dto.QuasiTractionTotalMass = 0;
@@ -398,8 +398,8 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.BelongingBusinessId = "";
                     dto.CarNum = item.CarNum;
                     dto.TerminalID = item.TerminalID;
-                    dto.FrameNumber = item.FrameNumber;
-                    dto.EquipmentName = item.EquipmentName;
+                    dto.FrameNumber = item.FrameNumber.IsNotBlank() ? item.FrameNumber : "";
+                    dto.EquipmentName = item.EquipmentName.IsNotBlank() ? item.EquipmentName : "";
                     dto.NetworkAccessDate = item.InstallDate;
                     dto.CarOwner = "";
                     dto.Contacts = "";
@@ -747,6 +747,9 @@ namespace JC.Core.Services.AppServices.Prove
                 query.NetworkAccessDate = data.NetworkAccessDate;
                 query.BelongingBusiness = data.BelongingBusiness;
                 query.BelongingBusinessId = data.BelongingBusinessId;
+                query.EquipmentName = data.EquipmentName;
+                query.SimCardNumber = data.SimCardNumber;
+                query.FrameNumber = data.FrameNumber;
                 query.CarOwner = data.CarOwner;
                 query.Contacts = data.Contacts;
                 query.ContactPhone = data.ContactPhone;

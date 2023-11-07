@@ -26,7 +26,7 @@
                     </div>
                     <label class="col-sm-2 control-label">车架号 :</label>
                     <div class="col-sm-4">
-                        @Html.TextBoxFor(m => m.FrameNumber, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车架号" })
+                        @Html.TextBoxFor(m => m.FrameNumber, new { @class = "form-control", placeholder = "车架号" })
                         @Html.ValidationMessageFor(m => m.FrameNumber)
                     </div>
                 </div>
@@ -35,12 +35,12 @@
                 <div class="form-group" style="margin-left: 50px;margin-top: 20px">
                     <label class="col-sm-2 control-label">SIM卡号  :</label>
                     <div class="col-sm-4">
-                        @Html.TextBoxFor(m => m.SimCardNumber, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "SIM卡号" })
+                        @Html.TextBoxFor(m => m.SimCardNumber, new { @class = "form-control", placeholder = "SIM卡号" })
                         @Html.ValidationMessageFor(m => m.SimCardNumber)
                     </div>
                     <label class="col-sm-2 control-label">设备名称 :</label>
                     <div class="col-sm-4">
-                        @Html.TextBoxFor(m => m.EquipmentName, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "设备名称" })
+                        @Html.TextBoxFor(m => m.EquipmentName, new { @class = "form-control", placeholder = "设备名称" })
                         @Html.ValidationMessageFor(m => m.EquipmentName)
                     </div>
                 </div>
@@ -293,6 +293,9 @@
                 BelongingBusiness: $('#BelongingBusinessExt').val(),
                 BelongingBusinessId: $('#BelongingBusinessId').val(),
                 CarOwner: $('#CarOwner').val(),
+                FrameNumber: $('#FrameNumber').val(),
+                SimCardNumber: $('#SimCardNumber').val(),
+                EquipmentName: $('#EquipmentName').val(),
                 Contacts: $('#Contacts').val(),
                 ContactPhone: $('#ContactPhone').val(),
                 CarType: $('#CarTypeExt').val(),
