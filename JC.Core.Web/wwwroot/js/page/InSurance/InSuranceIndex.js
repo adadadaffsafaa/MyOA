@@ -93,6 +93,7 @@ function searchData() {
 function filterJson() {
     return {
         CarNum: $("#CarNum").val(),
+        CustomerUnit: $("#CustomerUnit").val(),
         EntryType: $("#EntryType").val(),
         StartPurchaseDate: $("#StartPurchaseDate").val(),
         EndPurchaseDate: $("#EndPurchaseDate").val(),
@@ -222,11 +223,12 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/InSurance/GetListWithPager',
-        colNames: ['操作', '入账状态', "总金额", '车牌号/姓名', '金额', '入账金额', '入账车辆数', '所属人', '入账方式', '下单人', '实际收款人', '购买时间', '到期时间', '入账审核状态备注', "入账异常车辆数（退回）"],
+        colNames: ['操作', '入账状态', "总金额", "客户名称", '车牌号/姓名', '金额', '入账金额', '入账车辆数', '所属人', '入账方式', '下单人', '实际收款人', '购买时间', '到期时间', '入账审核状态备注', "入账异常车辆数（退回）"],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 180, frozen: false, sortable: false },
             { name: 'recordedState', index: 'recordedState', width: 140, hidden: common.fieldVisible('RecordedState') },
             { name: 'totalMoney', index: 'totalMoney', width: 180, hidden: common.fieldVisible('TotalMoney'), hidden: true },
+            { name: 'customerUnit', index: 'customerUnit', width: 120, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
             { name: 'money', index: 'money', width: 70, hidden: common.fieldVisible('Money') },
             { name: 'entryMoney', index: 'entryMoney', width: 100, hidden: common.fieldVisible('EntryMoney') },

@@ -59,6 +59,7 @@ namespace JC.Core.Services.AppServices.InSurance
             {
                 Id = x.Id,
                 EntryType = x.EntryType,
+                CustomerUnit = x.CustomerUnit,
                 PurchaseDate = x.PurchaseDate,
                 ExpireDate = x.InSuranceExpireDate,
                 BelongsPersonId = x.BelongsPersonId,
@@ -789,6 +790,10 @@ namespace JC.Core.Services.AppServices.InSurance
             if (filters.EntryType.IsNotBlank())
             {
                 query = query.Where(x => x.EntryType.Contains(filters.EntryType));
+            }
+            if (filters.CustomerUnit.IsNotBlank())
+            {
+                query = query.Where(x => x.CustomerUnit.Contains(filters.CustomerUnit   ));
             }
             if (filters.BelongsPersonId.IsNotBlank())
             {

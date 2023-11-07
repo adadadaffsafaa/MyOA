@@ -39,6 +39,12 @@ namespace JC.Core.Models.OneStop
         public String BelongsPerson { get; set; }
 
         /// <summary>
+        /// 客户名称
+        /// </summary>
+        [Display(Name = "客户名称")]
+        public String CustomerUnit { get; set; }
+
+        /// <summary>
         /// 所属人扩展
         /// </summary>
         [Display(Name = "所属人扩展")]
