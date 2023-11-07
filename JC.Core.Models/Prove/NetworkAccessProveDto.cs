@@ -198,7 +198,7 @@ namespace JC.Core.Models.Prove
         /// 核定载质量
         /// </summary>
         [Display(Name = "核定载质量")]
-        public decimal? ApprovedLoadCapacity { get; set; }
+        public string ApprovedLoadCapacity { get; set; }
 
         /// <summary>
         /// 核定载客数

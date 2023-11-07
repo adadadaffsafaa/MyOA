@@ -88,7 +88,7 @@ namespace JC.Core.Data.Entity.Prove
         /// 核定载质量
         /// </summary>
         [Description("核定载质量")]
-        public decimal? ApprovedLoadCapacity { get; set; }
+        public string ApprovedLoadCapacity { get; set; }
 
         /// <summary>
         /// 核定载客数

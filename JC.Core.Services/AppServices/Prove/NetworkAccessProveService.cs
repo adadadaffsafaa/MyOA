@@ -354,7 +354,7 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.NetworkAccessDate = item.InstallDate;
                     dto.VehicleTerminalModel = "";
                     dto.QuasiTractionTotalMass = 0;
-                    dto.ApprovedLoadCapacity = 0;
+                    dto.ApprovedLoadCapacity = "";
                     dto.ApprovedPassengerCapacity = 0;
                     dto.CarOwner = "";
                     dto.Contacts = "";
@@ -827,7 +827,7 @@ namespace JC.Core.Services.AppServices.Prove
                     query.CarBrand = data.CarBrand.IsNotBlank() ? data.CarBrand : query.CarBrand;
                     query.CarModel = data.CarModel.IsNotBlank() ? data.CarModel : query.CarModel;
                     query.QuasiTractionTotalMass = data.QuasiTractionTotalMass != null ? data.QuasiTractionTotalMass : query.QuasiTractionTotalMass;
-                    query.ApprovedLoadCapacity = data.ApprovedLoadCapacity != null ? data.ApprovedLoadCapacity : query.ApprovedLoadCapacity;
+                    query.ApprovedLoadCapacity = data.ApprovedLoadCapacity.IsNotBlank() ? data.ApprovedLoadCapacity : query.ApprovedLoadCapacity;
                     query.ApprovedPassengerCapacity = data.ApprovedPassengerCapacity != null ? data.ApprovedPassengerCapacity : query.ApprovedPassengerCapacity;
                     if (data.VehicleTerminalModel.IsNotBlank())
                     {
