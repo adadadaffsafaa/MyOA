@@ -83,7 +83,7 @@ function addModel() {
             skin: 'demo-class',
             type: 2,
             content: ['/NetworkAccessProve/NetworkAccessProveType?idArray=' + idsArray],
-            area: ['30%', '28%'],
+            area: ['40%', '38%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");

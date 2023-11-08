@@ -59,6 +59,13 @@ namespace JC.Core.Interfaces.Prove
         Task<List<NetworkAccessProveDto>> GetIntelligentVideoNetworkAccessProveDataListAsync(string idArrayStr);
 
         /// <summary>
+        /// 返回要开Gps跟智能视频入网证明的车辆集合
+        /// </summary>
+        /// <param name="idArrayStr">基础资料主键id数组字符串</param>
+        /// <returns></returns>
+        Task<List<NetworkAccessProveDto>> GetAndIntelligentVideoGPSNetworkAccessProveCarDataListAsync(string idArrayStr);
+
+        /// <summary>
         /// 存储要开GPS入网证明的数据
         /// </summary>
         /// <param name="gpsNetworkAccessProveDataList">要下单的gps入网证明数据集合</param>
@@ -73,6 +80,14 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="userName">操作人</param>
         /// <returns></returns>
         Task<bool> IntelligentVideoNetworkAccessProvePlaceAnOrderAsync(List<NetworkAccessProveDto> intelligentVideoNetworkAccessProveDataList, string userName);
+
+        /// <summary>
+        /// 存储要开GPS跟智能视频入网证明的数据
+        /// </summary>
+        /// <param name="gpsAndIntelligentVideoNetworkAccessProveDataList">要下单的gps跟智能视频入网证明数据集合</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> GPSAndIntelligentVideoNetworkAccessProvePlaceAnOrderAsync(List<NetworkAccessProveDto> gpsAndIntelligentVideoNetworkAccessProveDataList, string userName);
 
         /// <summary>
         /// 返回GPS入网证明数据集合

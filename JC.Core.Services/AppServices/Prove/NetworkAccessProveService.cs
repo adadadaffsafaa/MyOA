@@ -418,6 +418,57 @@ namespace JC.Core.Services.AppServices.Prove
         }
 
         /// <summary>
+        /// 返回要开Gps跟智能视频入网证明的车辆集合
+        /// </summary>
+        /// <param name="idArrayStr">基础资料主键id数组字符串</param>
+        /// <returns></returns>
+        public async Task<List<NetworkAccessProveDto>> GetAndIntelligentVideoGPSNetworkAccessProveCarDataListAsync(string idArrayStr)
+        {
+            List<NetworkAccessProveDto> list = new();
+
+            var idArray = idArrayStr.Split(",");
+
+            if (idArray != null && idArray.Length > 0)
+            {
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+
+                foreach (var item in queryBasicInformationList)
+                {
+                    NetworkAccessProveDto dto = new();
+                    dto.Id = item.Id;
+                    dto.BelongingBusiness = "";
+                    dto.BelongingBusinessId = "";
+                    dto.CarNum = item.CarNum;
+                    dto.TerminalID = item.TerminalID;
+                    dto.SimCardNumber = item.SimID.IsNotBlank() ? item.SimID : "";
+                    dto.FrameNumber = item.FrameNumber.IsNotBlank() ? item.FrameNumber : "";
+                    dto.EquipmentName = item.EquipmentName.IsNotBlank() ? item.EquipmentName : "";
+                    dto.NetworkAccessDate = item.InstallDate;
+                    dto.VehicleTerminalModel = "";
+                    dto.QuasiTractionTotalMass = 0;
+                    dto.ApprovedLoadCapacity = "";
+                    dto.ApprovedPassengerCapacity = 0;
+                    dto.CarOwner = "";
+                    dto.Contacts = "";
+                    dto.ContactPhone = "";
+                    dto.CarType = "";
+                    dto.CarBrand = "";
+                    dto.CarModel = "";
+                    dto.ProduceFactory = "";
+                    dto.AnnouncementBatch = "";
+                    dto.CameraNum = 0;
+                    dto.HandledBy = "林先业"; //GPS入网证明经办人默认为林先业，电话为0898-66669549，后续发生变化请在此处更改
+                    dto.HandledByPhone = "0898-66669549";
+                    dto.Remarks = "";
+
+                    list.Add(dto);
+                }
+            }
+
+            return list;
+        }
+
+        /// <summary>
         /// 存储要开GPS入网证明的数据
         /// </summary>
         /// <param name="gpsNetworkAccessProveDataList">要下单的gps入网证明数据集合</param>
@@ -498,6 +549,7 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.ContactPhone = item.ContactPhone;
                 entity.MonitoringDeviceModel = item.MonitoringDeviceModel;
                 entity.Manufacturer = item.Manufacturer;
+                entity.AnnouncementBatch = item.AnnouncementBatch;
                 entity.CameraNum = item.CameraNum;
                 entity.HandleState = "已下单,未处理";
                 entity.Remarks = item.Remarks;
@@ -510,6 +562,91 @@ namespace JC.Core.Services.AppServices.Prove
             return await _context.SaveChangesAsync() > 0;
         }
 
+
+        /// <summary>
+        /// 存储要开Gps跟智能视频入网证明的数据
+        /// </summary>
+        /// <param name="gpsAndIntelligentVideoNetworkAccessProveDataList">要下单的Gps跟智能视频入网证明数据集合</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> GPSAndIntelligentVideoNetworkAccessProvePlaceAnOrderAsync(List<NetworkAccessProveDto> gpsAndIntelligentVideoNetworkAccessProveDataList, string userName)
+        {
+            List<GpsNetworkAccessProveEntity> gpsEntityList = new();
+            List<IntelligentVideoNetworkAccessProveEntity> intelligentVideoEntityList = new();
+
+            var gpsBatchPlaceAnOrderId = Guid.NewGuid().ToString("N");
+            var intelligentVideoBatchPlaceAnOrderId = Guid.NewGuid().ToString("N");
+
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                foreach (var item in gpsAndIntelligentVideoNetworkAccessProveDataList)
+                {
+                    GpsNetworkAccessProveEntity gpsEntity = new();
+                    gpsEntity.Init();
+                    gpsEntity.BatchPlaceAnOrderId = gpsBatchPlaceAnOrderId;
+                    gpsEntity.Creator = userName;
+                    gpsEntity.BelongingBusiness = item.BelongingBusiness;
+                    gpsEntity.BelongingBusinessId = item.BelongingBusinessId;
+                    gpsEntity.CarNum = item.CarNum;
+                    gpsEntity.FrameNumber = item.FrameNumber;
+                    gpsEntity.TerminalID = item.TerminalID;
+                    gpsEntity.SimCardNumber = item.SimCardNumber;
+                    gpsEntity.EquipmentName = item.EquipmentName;
+                    gpsEntity.NetworkAccessDate = item.NetworkAccessDate;
+                    gpsEntity.CarOwner = item.CarOwner;
+                    gpsEntity.Contacts = item.Contacts;
+                    gpsEntity.ContactPhone = item.ContactPhone;
+                    gpsEntity.CarType = item.CarType;
+                    gpsEntity.CarBrand = item.CarBrand;
+                    gpsEntity.QuasiTractionTotalMass = item.QuasiTractionTotalMass;
+                    gpsEntity.ApprovedLoadCapacity = item.ApprovedLoadCapacity;
+                    gpsEntity.ApprovedPassengerCapacity = item.ApprovedPassengerCapacity;
+                    gpsEntity.CarModel = item.CarModel;
+                    gpsEntity.VehicleTerminalModel = item.VehicleTerminalModel;
+                    gpsEntity.ProduceFactory = item.ProduceFactory;
+                    gpsEntity.AnnouncementBatch = item.AnnouncementBatch;
+                    gpsEntity.HandledBy = item.HandledBy;
+                    gpsEntity.HandledByPhone = item.HandledByPhone;
+                    gpsEntity.HandleState = "已下单,未处理";
+                    gpsEntity.Remarks = item.Remarks;
+
+                    gpsEntityList.Add(gpsEntity);
+
+                    IntelligentVideoNetworkAccessProveEntity entity = new();
+                    entity.Init();
+                    entity.BatchPlaceAnOrderId = intelligentVideoBatchPlaceAnOrderId;
+                    entity.Creator = userName;
+                    entity.BelongingBusiness = item.BelongingBusiness;
+                    entity.BelongingBusinessId = item.BelongingBusinessId;
+                    entity.CarNum = item.CarNum;
+                    entity.FrameNumber = item.FrameNumber;
+                    entity.TerminalID = item.TerminalID;
+                    entity.EquipmentName = item.EquipmentName;
+                    entity.NetworkAccessDate = item.NetworkAccessDate;
+                    entity.CarOwner = item.CarOwner;
+                    entity.Contacts = item.Contacts;
+                    entity.ContactPhone = item.ContactPhone;
+                    entity.MonitoringDeviceModel = item.VehicleTerminalModel;
+                    entity.Manufacturer = item.ProduceFactory;
+                    entity.AnnouncementBatch = item.AnnouncementBatch;
+                    entity.CameraNum = item.CameraNum;
+                    entity.HandleState = "已下单,未处理";
+                    entity.Remarks = item.Remarks;
+
+                    intelligentVideoEntityList.Add(entity);
+                }
+
+                await _context.GpsNetworkAccessProve.AddRangeAsync(gpsEntityList);
+                await _context.IntelligentVideoNetworkAccessProve.AddRangeAsync(intelligentVideoEntityList);
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
+
         /// <summary>
         /// 返回GPS入网证明数据集合
         /// </summary>
@@ -518,9 +655,9 @@ namespace JC.Core.Services.AppServices.Prove
         public async Task<PagedResult<NetworkAccessProveDto>> GetGPSNetworkAccessProveListAsync(NetworkAccessProveFiters filters)
         {
             var query = _context.GpsNetworkAccessProve.Where(x => !x.IsDeleted && x.BatchPlaceAnOrderId == filters.BatchPlaceAnOrderId);
-            var gpsNetworkAccessProve = await _context.GpsNetworkAccessProve.OrderByDescending(x=>x.ProveNumber).FirstOrDefaultAsync(x => !x.IsDeleted);
+            var gpsNetworkAccessProve = await _context.GpsNetworkAccessProve.OrderByDescending(x => x.ProveNumber).FirstOrDefaultAsync(x => !x.IsDeleted);
             var finalProveNumber = "0";
-            if(gpsNetworkAccessProve != null)
+            if (gpsNetworkAccessProve != null)
             {
                 finalProveNumber = gpsNetworkAccessProve.ProveNumber;
             }
@@ -572,7 +709,7 @@ namespace JC.Core.Services.AppServices.Prove
                 PrintedTime = x.PrintedTime,
                 Printed = x.Printed,
                 Remarks = x.Remarks,
-                FinalProveNumber = (Convert.ToInt64(finalProveNumber)+1).ToString(),
+                FinalProveNumber = (Convert.ToInt64(finalProveNumber) + 1).ToString(),
             }).OrderByDescending(x => x.ProveNumber).Skip(skip).Take(filters.rows).ToListAsync();
 
             return new PagedResult<NetworkAccessProveDto>

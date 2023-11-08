@@ -217,6 +217,21 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// 入网证明-GPS跟智能视频入网证明
+        /// </summary>
+        /// <param name="idArrayStr">主键id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-GPS跟智能视频入网证明")]
+        public IActionResult GPSAndIntelligentVideoNetworkAccessProve(string idArrayStr)
+        {
+            NetworkAccessProveDto dto = new();
+            dto.IdArrayStr = idArrayStr;
+
+            return View(dto);
+        }
+
+        /// <summary>
         /// 返回要开GPS入网证明的车辆集合
         /// </summary>
         /// <param name="idArrayStr">基础资料主键id数组字符串</param>
@@ -237,11 +252,26 @@ namespace JC.Core.Web.Controllers.Prove
         /// <param name="idArrayStr">基础资料主键id数组字符串</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("入网证明设备信息-返回要开GPS入网证明的车辆集合")]
+        [Description("入网证明设备信息-返回要开智能视频入网证明的车辆集合")]
         public async Task<IActionResult> GetIntelligentVideoNetworkAccessProveDataList(string idArrayStr)
         {
 
             var result = await _networkAccessProveService.GetIntelligentVideoNetworkAccessProveDataListAsync(idArrayStr).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 返回要开Gps跟智能视频入网证明的车辆集合
+        /// </summary>
+        /// <param name="idArrayStr">基础资料主键id数组字符串</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明设备信息-返回要开GPS跟智能视频入网证明的车辆集合")]
+        public async Task<IActionResult> GetAndIntelligentVideoGPSNetworkAccessProveCarDataList(string idArrayStr)
+        {
+
+            var result = await _networkAccessProveService.GetAndIntelligentVideoGPSNetworkAccessProveCarDataListAsync(idArrayStr).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -311,6 +341,33 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// GPS跟智能视频入网证明编辑页面
+        /// </summary>
+        /// <param name="dto">要编辑的GPS跟智能视频入网证明数据</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-GPS跟智能视频入网证明编辑页面")]
+        public IActionResult EditGPSAndIntelligentVideoPage(NetworkAccessProveDto dto)
+        {
+            dto.VehicleTerminalModelExt = dto.VehicleTerminalModel != "null" ? dto.VehicleTerminalModel : null;
+            dto.CarTypeExt = dto.CarType != "null" ? dto.CarType : null;
+            dto.BelongingBusinessExt = dto.BelongingBusiness != "null" ? dto.BelongingBusiness : null;
+            return View(dto);
+        }
+
+        /// <summary>
+        /// GPS跟智能视频入网证明批量编辑页面
+        /// </summary>
+        /// <param name="dto">要编辑的GPS跟智能视频入网证明数据</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-GPS入网证明批量编辑页面")]
+        public IActionResult BatchEditGPSAndIntelligentVideoPage(NetworkAccessProveDto dto)
+        {
+            return View(dto);
+        }
+
+        /// <summary>
         /// 存储要开GPS入网证明的数据
         /// </summary>
         /// <param name="gpsNetworkAccessProveData">要下单的gps入网证明数据集合</param>
@@ -342,6 +399,24 @@ namespace JC.Core.Web.Controllers.Prove
             var userName = User.Identity.GetLoginUserName();
 
             var result = await _networkAccessProveService.IntelligentVideoNetworkAccessProvePlaceAnOrderAsync(intelligentVideoNetworkAccessProveDataList, userName).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 存储要开GPS跟智能视频入网证明的数据
+        /// </summary>
+        /// <param name="gpsAndIntelligentVideoNetworkAccessProveData">要下单的gps跟智能视频入网证明数据集合</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-存储要开GPS入网证明的数据")]
+        public async Task<IActionResult> GPSAndIntelligentVideoNetworkAccessProvePlaceAnOrder(string gpsAndIntelligentVideoNetworkAccessProveData)
+        {
+            var gpsAndIntelligentVideoNetworkAccessProveDataList = JsonConvert.DeserializeObject<List<NetworkAccessProveDto>>(gpsAndIntelligentVideoNetworkAccessProveData);
+
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = await _networkAccessProveService.GPSAndIntelligentVideoNetworkAccessProvePlaceAnOrderAsync(gpsAndIntelligentVideoNetworkAccessProveDataList, userName).ConfigureAwait(false);
 
             return Json(result);
         }
