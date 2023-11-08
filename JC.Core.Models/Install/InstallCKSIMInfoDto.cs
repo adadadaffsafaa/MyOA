@@ -167,6 +167,30 @@ namespace JC.Core.Models
 		public decimal? AmountCollected { get; set; }
 
 		/// <summary>
+		/// 服务费
+		/// </summary>
+		[Display(Name = "服务费")]
+		public decimal? ServiceFee { get; set; }
+
+		/// <summary>
+		/// 服务费单位（月/年） （下拉选择方式）
+		/// </summary>
+		[Display(Name = "服务费单位")]
+		public string ServiceFeeUnit { get; set; }
+
+		/// <summary>
+		/// 缴费方式（月付/季度付/半年付/年付/2年付/3年付/4年付/5年付）（下拉选择方式）（字典里维护）
+		/// </summary>
+		[Display(Name = "缴费方式")]
+		public string PaymentMode { get; set; }
+
+		/// <summary>
+		/// 安装费
+		/// </summary>
+		[Display(Name = "安装费")]
+		public decimal? InstallFee { get; set; }
+
+		/// <summary>
 		/// 计划安装时间
 		/// </summary>
 		[Display(Name = "计划安装时间")]

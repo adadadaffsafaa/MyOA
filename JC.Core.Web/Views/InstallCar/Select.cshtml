@@ -133,6 +133,34 @@
 
                     </div>
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">服务费：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.ServiceFee, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.ServiceFee)
+                        </div>
+
+                        <label class="col-sm-2 control-label">安装费：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.InstallFee, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.InstallFee)
+                        </div>
+
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">缴费方式：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.PaymentMode, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.PaymentMode)
+                        </div>
+
+                        <label class="col-sm-2 control-label">服务费单位：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.ServiceFeeUnit, new { @class = "form-control", disabled = "disabled" })
+                            @Html.ValidationMessageFor(m => m.ServiceFeeUnit)
+                        </div>
+
+                    </div>
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">计划安装时间：<span class="red">*</span></label>
                         <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.PlannedInstallationTimeString, new { @class = "form-control", disabled = "disabled" })
@@ -146,13 +174,13 @@
                     </div>
                     @*<div class="form-group">
 
-                        <label class="col-sm-2 control-label">客户付款情况：<span class="red">*</span></label>
-                        <div class="col-sm-3">
-                            @Html.TextBoxFor(m => m.CustomerPayment, new { @class = "form-control", disabled = "disabled" })
-                            @Html.ValidationMessageFor(m => m.CustomerPayment)
-                        </div>
+            <label class="col-sm-2 control-label">客户付款情况：<span class="red">*</span></label>
+            <div class="col-sm-3">
+                @Html.TextBoxFor(m => m.CustomerPayment, new { @class = "form-control", disabled = "disabled" })
+                @Html.ValidationMessageFor(m => m.CustomerPayment)
+            </div>
 
-                    </div>*@
+        </div>*@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">现场要求：</label>
                         <div class="col-sm-8">

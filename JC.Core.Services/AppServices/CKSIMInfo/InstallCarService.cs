@@ -442,6 +442,10 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             dto.PlanInstalledQuantity = installentity.PlanInstalledQuantity;
             dto.PlatformRequirement = installentity.PlatformRequirement;
             dto.VehicleContact = installentity.VehicleContact;
+            dto.InstallFee = installentity.InstallFee;
+            dto.ServiceFee = installentity.ServiceFee;
+            dto.PaymentMode = installentity.PaymentMode;
+            dto.ServiceFeeUnit = installentity.ServiceFeeUnit;
             dto.followup = installentity.followup;
             dto.Historicalfollowup = installentity.Historicalfollowup;
             dto.PlannedInstallationTimeString = installentity.PlannedInstallationTime != null ? Convert.ToDateTime(installentity.PlannedInstallationTime).ToString("yyyy-MM-dd") : "";
