@@ -807,6 +807,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/NetworkAccessProve/GPSAndIntelligentVideoNetworkAccessProve.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/NetworkAccessProve/GPSAndIntelligentVideoNetworkAccessProve.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/NetworkAccessProve/NetworkAccessProveType.min.js",
     "inputFiles": [
       "wwwroot/js/page/NetworkAccessProve/NetworkAccessProveType.js"
