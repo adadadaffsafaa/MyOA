@@ -93,7 +93,7 @@
             var config = {
                 title: '用户列表',
                 url: '@Url.Action("GetListWithPager")',
-                colNames: ['主键', '是否参与统计', '登录名', '真实姓名', '员工状态', '所属部门', '所属小组', '岗位','注册时间/离职时间'],
+                colNames: ['主键', '是否参与统计', '登录名', '真实姓名', '员工状态', '所属部门', '所属小组', '岗位','注册时间-离职时间'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'isParticipateStatsStr', index: 'isParticipateStatsStr', width: 100 },
@@ -103,14 +103,9 @@
                     { name: 'departmentName', index: 'departmentName', width: 100 },
                     { name: 'groupName', index: 'groupName', width: 100 },
                     { name: 'postName', index: 'postName', width: 100 },
+                    { name: 'userStateTimeStr', index: 'userStateTimeStr', width: 100 },
            //         { name: 'email', index: 'email', width: 60 },
-                    {
-                        name: 'createDateTime',
-                        index: 'createDateTime',
-                        width: 150,
-                        formatter: "date",
-                        formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' }
-                    }
+                    
                 ]
             };
             JucheapGrid.Load(config);

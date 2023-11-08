@@ -475,7 +475,7 @@ namespace JC.CoreServices.AppServices
                     UserState = x.UserState,
                     Email = x.Email,
                     DepartmentName = x.Department.FullName,
-                    CreateDateTime = x.DimissionTime != null ? x.DimissionTime.Value : x.CreateDateTime,
+                    UserStateTimeStr = x.CreateDateTime.ToString("yyyy-MM-dd") + " - " + (x.DimissionTime != null ? x.DimissionTime.Value.ToString("yyyy-MM-dd") : "至今"),
                     PostName = x.PostName,
                     IsParticipateStatsStr = x.IsParticipateStats ? "是" : "否"
                 }).PagingAsync(filters.page, filters.rows);
@@ -492,7 +492,7 @@ namespace JC.CoreServices.AppServices
                         RealName = x.RealName,
                         UserState = x.UserState,
                         DepartmentName = x.Department.FullName,
-                        CreateDateTime = x.CreateDateTime,
+                        UserStateTimeStr = x.CreateDateTime.ToString("yyyy-MM-dd") + "-" + (x.DimissionTime != null ? x.DimissionTime.Value.ToString("yyyy-MM-dd") : ""),
                         PostName = x.PostName,
                         IsParticipateStatsStr = x.IsParticipateStats ? "是" : "否"
                     }).PagingAsync(filters.page, filters.rows);
@@ -506,7 +506,7 @@ namespace JC.CoreServices.AppServices
                         LoginName = x.LoginName,
                         RealName = x.RealName,
                         DepartmentName = x.Department.FullName,
-                        CreateDateTime = x.CreateDateTime,
+                        UserStateTimeStr = x.CreateDateTime.ToString("yyyy-MM-dd") + "-" + (x.DimissionTime != null ? x.DimissionTime.Value.ToString("yyyy-MM-dd") : ""),
                         PostName = x.PostName,
                         IsParticipateStatsStr = x.IsParticipateStats ? "是" : "否"
                     }).PagingAsync(filters.page, filters.rows);

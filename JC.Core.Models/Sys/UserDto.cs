@@ -39,6 +39,11 @@ namespace JC.Core.Models
         public DateTime CreateDateTime { get; set; }
 
         /// <summary>
+        /// 用户状态时间字符串
+        /// </summary>
+        public string UserStateTimeStr { get; set; }
+
+        /// <summary>
         ///  公司Id
         /// </summary>
         public string DepartmentId { get; set; }
