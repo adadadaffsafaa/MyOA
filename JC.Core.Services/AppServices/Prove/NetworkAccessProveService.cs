@@ -180,6 +180,7 @@ namespace JC.Core.Services.AppServices.Prove
                 gps.Printed = data.Printed;
                 gps.Remarks = data.Remarks;
                 gps.HandleState = "无需处理";
+                gps.ProveType = "空白单";
                 gps.BatchPlaceAnOrderId = batchPlaceAnOrderId;
 
                 gpsList.Add(gps);
@@ -509,6 +510,7 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.HandledBy = item.HandledBy;
                 entity.HandledByPhone = item.HandledByPhone;
                 entity.HandleState = "已下单,未处理";
+                entity.ProveType = "完整信息单";
                 entity.Remarks = item.Remarks;
 
                 entityList.Add(entity);
@@ -552,6 +554,7 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.AnnouncementBatch = item.AnnouncementBatch;
                 entity.CameraNum = item.CameraNum;
                 entity.HandleState = "已下单,未处理";
+                entity.ProveType = "完整信息单";
                 entity.Remarks = item.Remarks;
 
                 entityList.Add(entity);
@@ -609,32 +612,34 @@ namespace JC.Core.Services.AppServices.Prove
                     gpsEntity.HandledBy = item.HandledBy;
                     gpsEntity.HandledByPhone = item.HandledByPhone;
                     gpsEntity.HandleState = "已下单,未处理";
+                    gpsEntity.ProveType = "完整信息单";
                     gpsEntity.Remarks = item.Remarks;
 
                     gpsEntityList.Add(gpsEntity);
 
-                    IntelligentVideoNetworkAccessProveEntity entity = new();
-                    entity.Init();
-                    entity.BatchPlaceAnOrderId = intelligentVideoBatchPlaceAnOrderId;
-                    entity.Creator = userName;
-                    entity.BelongingBusiness = item.BelongingBusiness;
-                    entity.BelongingBusinessId = item.BelongingBusinessId;
-                    entity.CarNum = item.CarNum;
-                    entity.FrameNumber = item.FrameNumber;
-                    entity.TerminalID = item.TerminalID;
-                    entity.EquipmentName = item.EquipmentName;
-                    entity.NetworkAccessDate = item.NetworkAccessDate;
-                    entity.CarOwner = item.CarOwner;
-                    entity.Contacts = item.Contacts;
-                    entity.ContactPhone = item.ContactPhone;
-                    entity.MonitoringDeviceModel = item.VehicleTerminalModel;
-                    entity.Manufacturer = item.ProduceFactory;
-                    entity.AnnouncementBatch = item.AnnouncementBatch;
-                    entity.CameraNum = item.CameraNum;
-                    entity.HandleState = "已下单,未处理";
-                    entity.Remarks = item.Remarks;
+                    IntelligentVideoNetworkAccessProveEntity intelligentVideoEntity = new();
+                    intelligentVideoEntity.Init();
+                    intelligentVideoEntity.BatchPlaceAnOrderId = intelligentVideoBatchPlaceAnOrderId;
+                    intelligentVideoEntity.Creator = userName;
+                    intelligentVideoEntity.BelongingBusiness = item.BelongingBusiness;
+                    intelligentVideoEntity.BelongingBusinessId = item.BelongingBusinessId;
+                    intelligentVideoEntity.CarNum = item.CarNum;
+                    intelligentVideoEntity.FrameNumber = item.FrameNumber;
+                    intelligentVideoEntity.TerminalID = item.TerminalID;
+                    intelligentVideoEntity.EquipmentName = item.EquipmentName;
+                    intelligentVideoEntity.NetworkAccessDate = item.NetworkAccessDate;
+                    intelligentVideoEntity.CarOwner = item.CarOwner;
+                    intelligentVideoEntity.Contacts = item.Contacts;
+                    intelligentVideoEntity.ContactPhone = item.ContactPhone;
+                    intelligentVideoEntity.MonitoringDeviceModel = item.VehicleTerminalModel;
+                    intelligentVideoEntity.Manufacturer = item.ProduceFactory;
+                    intelligentVideoEntity.AnnouncementBatch = item.AnnouncementBatch;
+                    intelligentVideoEntity.CameraNum = item.CameraNum;
+                    intelligentVideoEntity.HandleState = "已下单,未处理";
+                    intelligentVideoEntity.ProveType = "完整信息单";
+                    intelligentVideoEntity.Remarks = item.Remarks;
 
-                    intelligentVideoEntityList.Add(entity);
+                    intelligentVideoEntityList.Add(intelligentVideoEntity);
                 }
 
                 await _context.GpsNetworkAccessProve.AddRangeAsync(gpsEntityList);

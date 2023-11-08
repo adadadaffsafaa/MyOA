@@ -82,7 +82,7 @@ function addModel() {
             offset: 'auto',
             skin: 'demo-class',
             type: 2,
-            content: ['/NetworkAccessProve/NetworkAccessProveType?idArray=' + idsArray],
+            content: ['/NetworkAccessProve/NetworkAccessProveType?idArray=' + idsArray + "&boolFull=" + true],
             area: ['40%', '38%'],
             closeBtn: 1,
             end: function () {

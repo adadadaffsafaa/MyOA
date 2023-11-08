@@ -26,10 +26,16 @@ namespace JC.Core.Models.Prove
 		[Display(Name = "主键id数组字符串")]
 		public String IdArrayStr { get; set; }
 
-		/// <summary>
-		/// 处理状态
+        /// <summary>
+		/// 是否完整
 		/// </summary>
-		[Display(Name = "处理状态")]
+		[Display(Name = "是否完整")]
+        public bool BoolFull { get; set; }
+
+        /// <summary>
+        /// 处理状态
+        /// </summary>
+        [Display(Name = "处理状态")]
         public String HandleState { get; set; }
 
 		/// <summary>
@@ -311,6 +317,13 @@ namespace JC.Core.Models.Prove
         /// <summary>
         /// 字段
         /// </summary>
+        [Display(Name = "字段")]
         public string Field { get; set; }
+
+        /// <summary>
+        /// 证明类型（空白单，不完整信息单，完整信息单）
+        /// </summary>
+        [Display(Name = "证明类型")]
+        public string ProveType { get; set; }
     }
 }

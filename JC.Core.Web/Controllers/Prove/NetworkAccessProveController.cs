@@ -42,6 +42,7 @@ namespace JC.Core.Web.Controllers.Prove
             var userid = User.Identity.GetLoginUserId();
             var selectRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/Select").Result;
             var addRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/Add").Result;
+            var notFullAddRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/NotFullAdd").Result;
             var blankAddRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/BlankAdd").Result;
             var editRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/Edit").Result;
             var blankEditRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/BlankEdit").Result;
@@ -49,6 +50,7 @@ namespace JC.Core.Web.Controllers.Prove
             var deleteRight = _userService.HasRightAsync(userid, "/NetworkAccessProve/Delete").Result;
             @ViewBag.SelectRight = selectRight;
             @ViewBag.AddRight = addRight;
+            @ViewBag.NotFullAddRight = notFullAddRight;
             @ViewBag.BlankAddRight = blankAddRight;
             @ViewBag.EditRight = editRight;
             @ViewBag.BlankDeleteRight = blankDeleteRight;
@@ -175,13 +177,18 @@ namespace JC.Core.Web.Controllers.Prove
         /// 入网证明-选择入网证明类型
         /// </summary>
         /// <param name="idArray">主键id数组</param>
+        /// <param name="boolFull">是否完整</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("入网证明-选择入网证明类型")]
-        public IActionResult NetworkAccessProveType(string[] idArray)
+        public IActionResult NetworkAccessProveType(string[] idArray, bool boolFull)
         {
             NetworkAccessProveDto dto = new();
-            dto.IdArrayStr = idArray.Join(",");
+            if (idArray != null)
+            {
+                dto.IdArrayStr = idArray.Join(",");
+            }
+            dto.BoolFull = boolFull;
 
             return View(dto);
         }

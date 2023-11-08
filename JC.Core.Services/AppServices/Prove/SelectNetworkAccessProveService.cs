@@ -51,7 +51,7 @@ namespace JC.Core.Services.AppServices.Prove
             return new PagedResult<NetworkAccessProveDto>
             {
                 rows = queryList.ToList(),
-                records = queryNetworkAccessProveList.Count(),
+                records = queryNetworkAccessProveList.Count,
                 page = filters.page,
                 pagesize = filters.rows,
             };
@@ -213,6 +213,7 @@ namespace JC.Core.Services.AppServices.Prove
                                                             Printed = g.Printed,
                                                             PrintedTime = g.PrintedTime,
                                                             BelongingBusiness = g.BelongingBusiness,
+                                                            ProveType = g.ProveType,
                                                         }).ToListAsync();
 
             var queryIntelligentVideoNetworkAccessProveList = await (from g in queryIntelligentVideoNetworkAccessProve
@@ -233,6 +234,7 @@ namespace JC.Core.Services.AppServices.Prove
                                                                          Printed = g.Printed,
                                                                          PrintedTime = g.PrintedTime,
                                                                          BelongingBusiness = g.BelongingBusiness,
+                                                                         ProveType = g.ProveType,
                                                                      }).ToListAsync();
 
             var queryNetworkAccessProveList =queryGpsNetworkAccessProveList.Concat(queryIntelligentVideoNetworkAccessProveList).ToList();
@@ -242,14 +244,14 @@ namespace JC.Core.Services.AppServices.Prove
             return queryList;
         }
 
-            /// <summary>
-            /// GPS证明报废
-            /// </summary>
-            /// <param name="id"></param>
-            /// <param name="remarks"></param>
-            /// <param name="userName">操作人</param>
-            /// <returns></returns>
-            public async Task<bool> ScrapGPSNetworkAccessProveAsync(string id, string remarks, string userName)
+        /// <summary>
+        /// GPS证明报废
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="remarks"></param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> ScrapGPSNetworkAccessProveAsync(string id, string remarks, string userName)
         {
             var query = await _context.GpsNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
 
@@ -257,8 +259,9 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 query.Updater = userName;
                 query.UpdateTime = DateTime.Now;
-                query.Remarks += "\n"+ "在" + DateTime.Now + userName + "将状态由" + query.HandleState + "更改为报废,报废理由为：" + remarks;
+                query.Remarks += "\n" + "在" + DateTime.Now + userName + "将状态由" + query.HandleState + "更改为报废,报废理由为：" + remarks;
                 query.HandleState = "作废";
+                query.ProveType = "作废单";
             }
 
             return await _context.SaveChangesAsync() > 0;
@@ -281,6 +284,7 @@ namespace JC.Core.Services.AppServices.Prove
                 query.UpdateTime = DateTime.Now;
                 query.Remarks += "\n"+ "在" + DateTime.Now + userName + "将状态由" + query.HandleState + "更改为报废,报废理由为：" + remarks;
                 query.HandleState = "作废";
+                query.ProveType = "作废单";
             }
 
             return await _context.SaveChangesAsync() > 0;
@@ -476,6 +480,7 @@ namespace JC.Core.Services.AppServices.Prove
                             gps.Init();
                             gps.Creator = userName;
                             gps.HandleState = "作废";
+                            gps.ProveType = "作废单";
                             gps.ProveNumber = item;
                             gps.Remarks = "在" + DateTime.Now + userName + "下单了该编号为作废";
 
@@ -506,6 +511,7 @@ namespace JC.Core.Services.AppServices.Prove
                             ivn.Init();
                             ivn.Creator = userName;
                             ivn.HandleState = "作废";
+                            ivn.ProveType = "作废单";
                             ivn.ProveNumber = item;
                             ivn.Remarks = "在" + DateTime.Now + userName + "下单了该编号为作废";
 

@@ -2,6 +2,7 @@
 var editRight = $("#EditRight").val();
 var addRight = $("#AddRight").val();
 var blankAddRight = $("#BlankAddRight").val();
+var notFullAddRight = $("#NotFullAddRight").val();
 var deleteRight = $("#DeleteRight").val();
 var blankEditRight = $("#BlankEditRight").val();
 var blankDeleteRight = $("#BlankDeleteRight").val();
@@ -79,6 +80,25 @@ $("#btnAdd").click(function () {
     }
     else {
         window.location.href = "/NetworkAccessProve/Add";
+    }
+});
+
+$("#btnNotFullAdd").click(function () {
+    if (notFullAddRight == "'True'") {
+        parent.layer.open({
+            title: "选择不完整入网证明类型",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/NetworkAccessProve/NetworkAccessProveType?idArray=' + null + "&boolFull=" + false],
+            area: ['40%', '38%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    } else {
+        parent.layer.alert("没有操作权限");
     }
 });
 
@@ -218,7 +238,7 @@ $(document).ready(function () {
         url: '/NetworkAccessProve/GetListWithPager',
         colNames: ['操作', '处理状态', '车主', '入网类型', '车辆数', '所属业务员', '下单人', '下单时间', '打印人', '打印时间', '批量下单id'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 160, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
             { name: 'carOwner', index: 'carOwner', width: 200, hidden: common.fieldVisible('CarOwner') },
             { name: 'networkAccessProveType', index: 'networkAccessProveType', width: 200, hidden: common.fieldVisible('NetworkAccessProveType') },
@@ -261,8 +281,8 @@ $(document).ready(function () {
 
                 auditAction += "<div style='text-align: center;'>";
 
-                if (editRight == "'True'" && handleState == "已下单,未处理") {
-                    auditAction += "<a onclick=\"editModel('" + batchPlaceAnOrderId + "','" + networkAccessProveType + "')\" style='color:#337ab7'>编辑</a>";
+                if (editRight == "'True'" && (handleState == "已下单,未处理" || handleState == "已处理")) {
+                    auditAction += "<a onclick=\"editModel('" + batchPlaceAnOrderId + "','" + networkAccessProveType + "')\" style='color:#337ab7'>编辑/查看</a>";
                 }
                 if (deleteRight == "'True'" && handleState == "已下单,未处理") {
                     auditAction += "<a onclick=\"deleteModel('" + batchPlaceAnOrderId + "','" + carOwner + "','" + networkAccessProveType + "')\" style='color:#ed5565; margin-left:15px'>删除</a>";

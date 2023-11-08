@@ -34,6 +34,7 @@ namespace JC.Core.Data.Configurations.Prove
 			builder.Property(e => e.BelongingBusiness);
 			builder.Property(e => e.BelongingBusinessId);
 			builder.Property(e => e.ProveNumber);
+			builder.Property(e => e.ProveType);
 			builder.Property(e => e.Remarks);
 
 			builder.ToTable("IntelligentVideoNetworkAccessProve");

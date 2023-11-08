@@ -128,6 +128,12 @@ namespace JC.Core.Data.Entity.Prove
         public string ProveNumber { get; set; }
 
         /// <summary>
+        /// 证明类型（作废单，空白单，不完整信息，完整信息）
+        /// </summary>
+        [Description("证明类型")]
+        public string ProveType { get; set; }
+
+        /// <summary>
         /// 备注
         /// </summary>
         [Description("备注")]

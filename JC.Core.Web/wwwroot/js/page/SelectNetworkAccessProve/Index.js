@@ -311,7 +311,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/SelectNetworkAccessProve/GetListWithPager',
-        colNames: ['操作', '处理状态', '编号', '车主', '入网类型', '车牌', '所属业务员', '下单人', '下单时间', '打印人', '打印时间', '批量下单id'],
+        colNames: ['操作', '处理状态', '编号', '车主', '入网类型', '车牌', '所属业务员', '下单人', '下单时间', '打印人', '打印时间', '批量下单id', '证明类型'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
@@ -339,12 +339,13 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('PrintedTime')
             },
             { name: 'batchPlaceAnOrderId', index: 'batchPlaceAnOrderId', width: 350, hidden: common.fieldVisible('BatchPlaceAnOrderId'), hidden: true },
+            { name: 'proveType', index: 'proveType', width: 350, hidden: common.fieldVisible('ProveType'), hidden: true },
         ],
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
             for (var i = 0; i < dataIDs.length; i++) {
-                var handleState = allRowsInGrid[i].handleState;
+                var proveType = allRowsInGrid[i].proveType;
                 var networkAccessProveType = allRowsInGrid[i].networkAccessProveType;
 
                 var auditAction = "";
@@ -359,11 +360,11 @@ $(document).ready(function () {
                     auditAction += "<a onclick=\"selectModel('" + dataIDs[i] + "','" + networkAccessProveType + "')\" style='color:#337ab7'>查看</a>";
                 }
 
-                if (editRight == "'True'" && handleState == "无需处理") {
+                if (editRight == "'True'" && (proveType == "不完整信息单" || proveType == "空白单")) {
                     auditAction += "<a onclick=\"editModel('" + dataIDs[i] + "')\" style='color:#337ab7; margin-left:15px'>补充信息</a>";
                 }
 
-                if (scrapRight == "'True'" && handleState != "作废") {
+                if (scrapRight == "'True'" && proveType != "作废单") {
                     auditAction += "<a onclick=\"scrapModel('" + dataIDs[i] + "','" + networkAccessProveType + "')\" style='color:#ed5565; margin-left:15px'>作废</a>";
                 }
 
