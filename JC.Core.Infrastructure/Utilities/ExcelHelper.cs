@@ -780,6 +780,38 @@ namespace Jcts.Core.Infrastructure.Utilities
             }
             return flag = false;
         }
+
+        /// <summary>
+        /// 验证导入的表列表头字段是否完全相同
+        /// </summary>
+        /// <param name="dt">导入表</param>
+        /// <param name="columnString">验证的字段</param>
+        /// <returns></returns>
+        public static bool ColumnsEqulsColumnString(DataTable dt, string columnString)
+        {
+            bool flag = true;
+            if (dt != null && !string.IsNullOrEmpty(columnString))
+            {
+                var dtColumnsStr = "";
+                foreach(var item in dt.Columns)
+                {
+                    dtColumnsStr += item + ",";
+                }
+
+                if (dtColumnsStr != "")
+                {
+                    dtColumnsStr = dtColumnsStr.Remove(dtColumnsStr.LastIndexOf(","), 1);
+                }
+
+                if (!dtColumnsStr.Equals(columnString))
+                {
+                    flag = false;
+                }
+
+                return flag;
+            }
+            return false;
+        }
         #endregion
     }
 }

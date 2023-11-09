@@ -54,6 +54,69 @@
             margin-left: -50px;
         }
 </style>
+<!--GPS入网证明导入数据操作层-->
+<div id="gpsNotFullImport" class="modal fade bs-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
+                <h4 class="modal-title">GPS入网证明不完整信息文件导入</h4>
+            </div>
+            <div class="modal-body">
+                <a href="~/UploadFile/GPS入网证明不完整信息导入模板.xls" download="GPS入网证明不完整信息导入模板.xls" style="color: #ff0000; text-decoration: none;"><u>Excel模板下载</u></a>
+                <input style="margin-top:10px" id="input-b9" name="input-b9[]" multiple type="file" />
+                <div id="kartik-file-errors"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnUpload" class="btn btn-info" style="width:100px" onclick="Upload()">上 传</button>
+                <button type="button" id="btnUpload1" class="btn btn-info" style="display:none; width:100px;">上 传 中...</button>
+                <button type="button" class="btn btn-info" style="width:100px" data-dismiss="modal">关 闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!--智能视频入网证明导入数据操作层-->
+<div id="intelligentVideoNotFullImport" class="modal fade bs-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
+                <h4 class="modal-title">智能视频入网证明不完整信息文件导入</h4>
+            </div>
+            <div class="modal-body">
+                <a href="~/UploadFile/智能视频入网证明不完整信息导入模板.xls" download="智能视频入网证明不完整信息导入模板.xls" style="color: #ff0000; text-decoration: none;"><u>Excel模板下载</u></a>
+                <input style="margin-top:10px" id="input-b10" name="input-b10[]" multiple type="file" />
+                <div id="kartik-file-errors"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnUpload2" class="btn btn-info" style="width:100px" onclick="Upload()">上 传</button>
+                <button type="button" id="btnUpload3" class="btn btn-info" style="display:none; width:100px;">上 传 中...</button>
+                <button type="button" class="btn btn-info" style="width:100px" data-dismiss="modal">关 闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!--GPS跟智能视频入网证明导入数据操作层-->
+<div id="gpsAndIntelligentVideoNotFullImport" class="modal fade bs-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
+                <h4 class="modal-title">GPS跟智能视频入网证明不完整信息文件导入</h4>
+            </div>
+            <div class="modal-body">
+                <a href="~/UploadFile/GPS跟智能视频入网证明不完整信息导入模板.xls" download="GPS跟智能视频入网证明不完整信息导入模板.xls" style="color: #ff0000; text-decoration: none;"><u>Excel模板下载</u></a>
+                <input style="margin-top:10px" id="input-b11" name="input-b11[]" multiple type="file" />
+                <div id="kartik-file-errors"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnUpload4" class="btn btn-info" style="width:100px" onclick="Upload()">上 传</button>
+                <button type="button" id="btnUpload5" class="btn btn-info" style="display:none; width:100px;">上 传 中...</button>
+                <button type="button" class="btn btn-info" style="width:100px" data-dismiss="modal">关 闭</button>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content">

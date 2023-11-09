@@ -6,6 +6,7 @@ using JC.Core.Models.Prove;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using System;
@@ -671,6 +672,60 @@ namespace JC.Core.Web.Controllers.Prove
             var result = await _networkAccessProveService.IntelligentVideoProveIsNotProcessedDataAsync(idsArray).ConfigureAwait(false);
 
             return Json(result);
+        }
+
+        /// <summary>
+        /// Gps入网证明导入数据
+        /// </summary>
+        /// <param name="files"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public async Task<IActionResult> GPSNetworkAccessUploadData(List<IFormFile> files)
+        {
+            var file = Request.Form.Files;
+            var userName = User.Identity.GetLoginUserName();
+            foreach (var f in file)
+            {
+                var flg = await _networkAccessProveService.GPSNetworkAccessUploadDataAsync(f, userName);
+                return Json(flg);
+            }
+            return Json("导入失败");
+        }
+
+        /// <summary>
+        /// 智能视频入网证明导入数据
+        /// </summary>
+        /// <param name="files"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public async Task<IActionResult> IntelligentVideoNetworkAccessUploadData(List<IFormFile> files)
+        {
+            var file = Request.Form.Files;
+            var userName = User.Identity.GetLoginUserName();
+            foreach (var f in file)
+            {
+                var flg = await _networkAccessProveService.IntelligentVideoNetworkAccessUploadDataAsync(f, userName);
+                return Json(flg);
+            }
+            return Json("导入失败");
+        }
+
+        /// <summary>
+        /// Gps跟智能视频入网证明导入数据
+        /// </summary>
+        /// <param name="files"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public async Task<IActionResult> GPSAndIntelligentVideoNetworkAccessUploadData(List<IFormFile> files)
+        {
+            var file = Request.Form.Files;
+            var userName = User.Identity.GetLoginUserName();
+            foreach (var f in file)
+            {
+                var flg = await _networkAccessProveService.GPSAndIntelligentVideoNetworkAccessUploadDataAsync(f, userName);
+                return Json(flg);
+            }
+            return Json("导入失败");
         }
 
         /// <summary>

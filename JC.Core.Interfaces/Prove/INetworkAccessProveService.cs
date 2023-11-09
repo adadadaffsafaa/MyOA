@@ -3,6 +3,7 @@ using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.Filters.Prove;
 using JC.Core.Models.Prove;
+using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -184,6 +185,30 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="idsArray">所选id数组</param>
         /// <returns></returns>
         Task<bool> IntelligentVideoProveIsNotProcessedDataAsync(string[] idsArray);
+
+        /// <summary>
+        /// Gps入网证明导入数据
+        /// </summary>
+        /// <param name="files">导入的数据</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<string> GPSNetworkAccessUploadDataAsync(IFormFile files, string userName);
+
+        /// <summary>
+        /// 智能视频入网证明导入数据
+        /// </summary>
+        /// <param name="files">导入的数据</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<string> IntelligentVideoNetworkAccessUploadDataAsync(IFormFile files, string userName);
+
+        /// <summary>
+        /// Gps跟智能视频入网证明导入数据
+        /// </summary>
+        /// <param name="files">导入的数据</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<string> GPSAndIntelligentVideoNetworkAccessUploadDataAsync(IFormFile files, string userName);
 
         /// <summary>
         /// 入网证明设备型号，生产厂家，批次的字典

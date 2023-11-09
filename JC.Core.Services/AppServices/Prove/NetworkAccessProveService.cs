@@ -3,15 +3,20 @@ using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Prove;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.Prove;
 using JC.Core.Models;
 using JC.Core.Models.Filters.Prove;
 using JC.Core.Models.Prove;
+using Jcts.Core.Infrastructure.Utilities;
+using log4net;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -21,6 +26,7 @@ namespace JC.Core.Services.AppServices.Prove
     {
         private readonly MySQLContext _context;
         private readonly IDataCacheService _dataCacheService;
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         /// <summary>
         /// ctor
@@ -1179,6 +1185,516 @@ namespace JC.Core.Services.AppServices.Prove
             }
 
             return dtoList;
+        }
+
+        /// <summary>
+        /// Gps入网证明导入数据
+        /// </summary>
+        /// <param name="files">导入的数据</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<string> GPSNetworkAccessUploadDataAsync(IFormFile files, string userName)
+        {
+            //导入数据总数
+            int sum = 0;
+            bool isAddBool = false; //用于判断是否存储成功
+
+            //验证车辆信息表列表字段  间隔符用英文，
+            string column = "所属人(必填),车牌号,车载号,车架号,SIM卡号,设备名称,入网时间,车主,联系人,联系电话,车辆类型,车辆品牌,车辆型号,准牵引总质量(Kg),核定载质量(Kg),核定载客数(人),车载终端型号,生产厂家,交通运输部公告批次,经办人,经办人手机,备注";
+            try
+            {
+                if (files.Length > 0)
+                {
+                    DataTable data = ExcelHelper.ExcelToDataTable(files.FileName, "GPS入网证明", true, files.OpenReadStream());
+                    //  验证列表字段
+                    bool flag = ExcelHelper.ColumnsEqulsColumnString(data, column);
+                    //列表字段不符合直接返回
+                    if (!flag)
+                    {
+                        return "列表字段不符合，请核对GPS入网证明不完整信息表列表字段";
+                    }
+
+                    //获取用户跟入网证明设备信息的数据
+                    var queryUsersList = _context.Users.Where(x => !x.IsDeleted && x.UserState == "在职").ToList();
+                    var queryNetworkAccessProveEquipmentMessageList = _context.NetworkAccessProveEquipmentMessage.Where(x => !x.IsDeleted).ToList();
+
+                    using (var transaction = _context.Database.BeginTransaction())
+                    {
+                        try
+                        {
+                            var batchPlaceAnOrderId = Guid.NewGuid().ToString("N");//批量导入的id
+                            List<GpsNetworkAccessProveEntity> list = new(); //存储gps入网导入数据
+                            foreach (DataRow rows in data.Rows)
+                            {
+                                if (sum == 0)
+                                {
+                                    sum++;
+                                    continue;
+                                }
+
+                                //获取要存储的gps入网证明，但类型有错或者报错时会返回字符串
+                                var entity = GetGpsNetworkAccessProveUploadData(sum, rows, batchPlaceAnOrderId, userName, queryUsersList, queryNetworkAccessProveEquipmentMessageList);
+
+                                if (entity is GpsNetworkAccessProveEntity entity1)// 验证成功，返回了一个实体
+                                {
+                                    list.Add(entity1); 
+                                }
+                                else if (entity is string @string)// 验证失败，返回了错误消息
+                                {
+                                    return @string;
+                                }
+
+                                sum++;
+                            }
+
+                            if(list.Count > 0)
+                            {
+                                await _context.GpsNetworkAccessProve.AddRangeAsync(list);
+                            }
+                            isAddBool = await _context.SaveChangesAsync() > 0; 
+                            transaction.Commit();
+                        }
+                        catch (Exception ex)
+                        {
+                            log.Error("GPS信息入网证明不完整信息导入报错：" + ex.Message);
+                            return "第" + sum + "条数据 -" + ex.Message + "报错";
+                        }
+                    }
+                    if (isAddBool && sum > 1)
+                    {
+                        return "导入成功 " + "导入：" + (sum - 1) + "条数据";
+                    }
+                    else
+                    {
+                        return "导入失败";
+                    }
+                }
+                else
+                {
+                    return "文件为空，请选择文件";
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error("GPS信息入网证明不完整信息导入报错：" + ex.Message);
+                return "报错：" + ex.Message;
+            }
+        }
+
+        /// <summary>
+        /// 智能视频入网证明导入数据
+        /// </summary>
+        /// <param name="files">导入的数据</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<string> IntelligentVideoNetworkAccessUploadDataAsync(IFormFile files, string userName)
+        {
+            //导入数据总数
+            int sum = 0;
+            bool isAddBool = false; //用于判断是否存储成功
+
+            //验证车辆信息表列表字段  间隔符用英文，
+            string column = "所属人(必填),车牌号,车载号,车架号,设备名称,入网时间,车主,联系人,联系电话,监控装置型号,生产厂家,摄像头数量,备注";
+            try
+            {
+                if (files.Length > 0)
+                {
+                    DataTable data = ExcelHelper.ExcelToDataTable(files.FileName, "智能视频入网证明", true, files.OpenReadStream());
+                    //  验证列表字段
+                    bool flag = ExcelHelper.ColumnsEqulsColumnString(data, column);
+                    //列表字段不符合直接返回
+                    if (!flag)
+                    {
+                        return "列表字段不符合，请核对智能视频入网证明不完整信息表列表字段";
+                    }
+
+                    //获取用户跟入网证明设备信息的数据
+                    var queryUsersList = _context.Users.Where(x => !x.IsDeleted && x.UserState == "在职").ToList();
+                    var queryNetworkAccessProveEquipmentMessageList = _context.NetworkAccessProveEquipmentMessage.Where(x => !x.IsDeleted).ToList();
+
+                    using (var transaction = _context.Database.BeginTransaction())
+                    {
+                        try
+                        {
+                            var batchPlaceAnOrderId = Guid.NewGuid().ToString("N");//批量导入的id
+                            List<IntelligentVideoNetworkAccessProveEntity> list = new(); //存储gps入网导入数据
+                            foreach (DataRow rows in data.Rows)
+                            {
+                                if (sum == 0)
+                                {
+                                    sum++;
+                                    continue;
+                                }
+
+                                //获取要存储的智能视频入网证明，但类型有错或者报错时会返回字符串
+                                var entity = GetIntelligentVideoNetworkAccessProveUploadData("监控装置型号", sum, rows, batchPlaceAnOrderId, userName, queryUsersList, queryNetworkAccessProveEquipmentMessageList);
+
+                                if (entity is IntelligentVideoNetworkAccessProveEntity entity1)// 验证成功，返回了一个实体
+                                {
+                                    list.Add(entity1);
+                                }
+                                else if (entity is string @string)// 验证失败，返回了错误消息
+                                {
+                                    return @string;
+                                }
+
+                                sum++;
+                            }
+
+                            if (list.Count > 0)
+                            {
+                                await _context.IntelligentVideoNetworkAccessProve.AddRangeAsync(list);
+                            }
+                            isAddBool = await _context.SaveChangesAsync() > 0;
+                            transaction.Commit();
+                        }
+                        catch (Exception ex)
+                        {
+                            log.Error("智能视频信息入网证明不完整信息导入报错：" + ex.Message);
+                            return "第" + sum + "条数据 -" + ex.Message + "报错";
+                        }
+                    }
+                    if (isAddBool && sum > 1)
+                    {
+                        return "导入成功 " + "导入：" + (sum - 1) + "条数据";
+                    }
+                    else
+                    {
+                        return "导入失败";
+                    }
+                }
+                else
+                {
+                    return "文件为空，请选择文件";
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error("智能视频信息入网证明不完整信息导入报错：" + ex.Message);
+                return "报错：" + ex.Message;
+            }
+        }
+
+        /// <summary>
+        /// Gps跟智能视频入网证明导入数据
+        /// </summary>
+        /// <param name="files">导入的数据</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<string> GPSAndIntelligentVideoNetworkAccessUploadDataAsync(IFormFile files, string userName)
+        {
+            //导入数据总数
+            int sum = 0;
+            bool isAddBool = false; //用于判断是否存储成功
+
+            //验证车辆信息表列表字段  间隔符用英文，
+            string column = "所属人(必填),车牌号,车载号,车架号,SIM卡号,设备名称,入网时间,车主,联系人,联系电话,车辆类型,车辆品牌,车辆型号,准牵引总质量(Kg),核定载质量(Kg),核定载客数(人),车载终端型号,生产厂家,交通运输部公告批次,摄像头数量,经办人,经办人手机,备注";
+            try
+            {
+                if (files.Length > 0)
+                {
+                    DataTable data = ExcelHelper.ExcelToDataTable(files.FileName, "GPS跟智能视频入网证明", true, files.OpenReadStream());
+                    //  验证列表字段
+                    bool flag = ExcelHelper.ColumnsEqulsColumnString(data, column);
+                    //列表字段不符合直接返回
+                    if (!flag)
+                    {
+                        return "列表字段不符合，请核对GPS跟智能视频入网证明不完整信息表列表字段";
+                    }
+
+                    //获取用户跟入网证明设备信息的数据
+                    var queryUsersList = _context.Users.Where(x => !x.IsDeleted && x.UserState == "在职").ToList();
+                    var queryNetworkAccessProveEquipmentMessageList = _context.NetworkAccessProveEquipmentMessage.Where(x => !x.IsDeleted).ToList();
+
+                    using (var transaction = _context.Database.BeginTransaction())
+                    {
+                        try
+                        {
+                            var gpsBatchPlaceAnOrderId = Guid.NewGuid().ToString("N");//批量导入的id
+                            var intelligentVideoBatchPlaceAnOrderId = Guid.NewGuid().ToString("N");//批量导入的id
+                            List<GpsNetworkAccessProveEntity> gpsList = new(); //存储gps入网导入数据
+                            List<IntelligentVideoNetworkAccessProveEntity> intelligentVideoList = new(); //存储智能视频入网导入数据
+                            foreach (DataRow rows in data.Rows)
+                            {
+                                if (sum == 0)
+                                {
+                                    sum++;
+                                    continue;
+                                }
+
+                                //获取要存储的gps入网证明，但类型有错或者报错时会返回字符串
+                                var gpsEntity = GetGpsNetworkAccessProveUploadData(sum, rows, gpsBatchPlaceAnOrderId, userName, queryUsersList, queryNetworkAccessProveEquipmentMessageList);
+
+                                if (gpsEntity is GpsNetworkAccessProveEntity gpsEntity1)// 验证成功，返回了一个实体
+                                {
+                                    gpsList.Add(gpsEntity1);
+                                }
+                                else if (gpsEntity is string @string)// 验证失败，返回了错误消息
+                                {
+                                    return @string;
+                                }
+
+                                //获取要存储的智能视频入网证明，但类型有错或者报错时会返回字符串
+                                var intelligentVideoEentity = GetIntelligentVideoNetworkAccessProveUploadData("车载终端型号", sum, rows, intelligentVideoBatchPlaceAnOrderId, userName, queryUsersList, queryNetworkAccessProveEquipmentMessageList);
+                                if (intelligentVideoEentity is IntelligentVideoNetworkAccessProveEntity intelligentVideoEntity1)// 验证成功，返回了一个实体
+                                {
+                                    intelligentVideoList.Add(intelligentVideoEntity1);
+                                }
+                                else if (intelligentVideoEentity is string @string)// 验证失败，返回了错误消息
+                                {
+                                    return @string;
+                                }
+
+                                sum++;
+                            }
+
+                            if (gpsList.Count > 0)
+                            {
+                                await _context.GpsNetworkAccessProve.AddRangeAsync(gpsList);
+                            }
+                            if (intelligentVideoList.Count > 0)
+                            {
+                                await _context.IntelligentVideoNetworkAccessProve.AddRangeAsync(intelligentVideoList);
+                            }
+                            isAddBool = await _context.SaveChangesAsync() > 0;
+                            transaction.Commit();
+                        }
+                        catch (Exception ex)
+                        {
+                            log.Error("GPS跟智能视频入网证明不完整信息导入报错：" + ex.Message);
+                            return "第" + sum + "条数据 -" + ex.Message + "报错";
+                        }
+                    }
+                    if (isAddBool && sum > 1)
+                    {
+                        return "导入成功 " + "导入：" + (sum - 1) + "条数据";
+                    }
+                    else
+                    {
+                        return "导入失败";
+                    }
+                }
+                else
+                {
+                    return "文件为空，请选择文件";
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error("GPS跟智能视频入网证明不完整信息导入报错：" + ex.Message);
+                return "报错：" + ex.Message;
+            }
+        }
+
+        /// <summary>
+        /// 返回Gps入网证明导入数据
+        /// </summary>
+        /// <param name="sum">导入的数据条数</param>
+        /// <param name="rows">导入的数据</param>
+        /// <param name="batchPlaceAnOrderId">批量导入id</param>
+        /// <param name="userName">操作人</param>
+        /// <param name="queryUsersList">用户集合</param>
+        /// <param name="queryNetworkAccessProveEquipmentMessageList">入网证明设备信息集合</param>
+        /// <returns></returns>
+        private static object GetGpsNetworkAccessProveUploadData(int sum, DataRow rows, string batchPlaceAnOrderId, string userName, List<UserEntity> queryUsersList, List<NetworkAccessProveEquipmentMessageEntity> queryNetworkAccessProveEquipmentMessageList)
+        {
+            GpsNetworkAccessProveEntity entity = new();
+            entity.Init();
+            entity.Creator = userName;
+
+            if (rows["所属人(必填)"].ToString() == null || rows["所属人(必填)"].ToString() == "")
+            {
+                return "第" + sum + "条数据 -" + "所属人必填";
+            }
+            else
+            {
+                var usersName = rows["所属人(必填)"].ToString().Replace(" ", "");
+                var queryUser = queryUsersList.FirstOrDefault(x => x.RealName == usersName);
+                if (queryUser == null)
+                {
+                    return "第" + sum + "条数据 -" + "-系统不存在用户：" + usersName + "\r\n" + "请和系统管理员了解相关信息";
+                }
+                entity.BelongingBusiness = queryUser.RealName;
+                entity.BelongingBusinessId = queryUser.Id;
+            }
+            entity.BatchPlaceAnOrderId = batchPlaceAnOrderId;
+            entity.CarNum = rows["车牌号"].ToString().Replace(" ", "");
+            entity.FrameNumber = rows["车架号"].ToString().Replace(" ", "");
+            entity.TerminalID = rows["车载号"].ToString().Replace(" ", "");
+            entity.SimCardNumber = rows["SIM卡号"].ToString().Replace(" ", "");
+            entity.EquipmentName = rows["设备名称"].ToString().Replace(" ", "");
+            if (rows["入网时间"].ToString() != null && rows["入网时间"].ToString() != "")
+            {
+                //验证日期
+                if (DateTime.TryParse(rows["入网时间"].ToString(), out DateTime dt))
+                {
+                    entity.NetworkAccessDate = dt;
+                }
+                else
+                {
+                    return "第" + sum + "条数据 -" + "入网时间格式不正确" + "\r\n" + "正确时间格式:2021/01/01";
+                }
+            }
+            entity.CarOwner = rows["车主"].ToString().Replace(" ", "");
+            entity.Contacts = rows["联系人"].ToString().Replace(" ", "");
+            entity.ContactPhone = rows["联系电话"].ToString().Replace(" ", "");
+            entity.CarBrand = rows["车辆品牌"].ToString().Replace(" ", "");
+            entity.CarType = rows["车辆类型"].ToString().Replace(" ", "");
+            entity.CarModel = rows["车辆型号"].ToString().Replace(" ", "");
+            if (rows["准牵引总质量(Kg)"].ToString() != null && rows["准牵引总质量(Kg)"].ToString() != "")
+            {
+                if (!decimal.TryParse(rows["准牵引总质量(Kg)"].ToString(), out decimal temp))
+                {
+                    return "第" + sum + "条数据 -" + "准牵引总质量(Kg)格式不对，请输入数字";
+                }
+                else
+                {
+                    entity.QuasiTractionTotalMass = temp;
+                }
+            }
+            entity.ApprovedLoadCapacity = rows["核定载质量(Kg)"].ToString().Replace(" ", "");
+            if (rows["核定载客数(人)"].ToString() != null && rows["核定载客数(人)"].ToString() != "")
+            {
+                if (!decimal.TryParse(rows["核定载客数(人)"].ToString(), out decimal temp))
+                {
+                    return "第" + sum + "条数据 -" + "核定载客数(人)格式不对，请输入数字";
+                }
+                else
+                {
+                    entity.ApprovedPassengerCapacity = temp;
+                }
+            }
+            if (rows["车载终端型号"].ToString() != null && rows["车载终端型号"].ToString() != "")
+            {
+                var vehicleTerminalModel = rows["车载终端型号"].ToString().Replace(" ", "");
+                var produceFactory = rows["生产厂家"].ToString().Replace(" ", "");
+                var announcementBatch = rows["交通运输部公告批次"].ToString().Replace(" ", "");
+
+                var queryNetworkAccessProveEquipmentMessage = queryNetworkAccessProveEquipmentMessageList.FirstOrDefault(x => !x.IsDeleted && x.EquipmentModel == vehicleTerminalModel);
+                if (queryNetworkAccessProveEquipmentMessage != null)
+                {
+                    var equipmentMessage = queryNetworkAccessProveEquipmentMessage.EquipmentModel + queryNetworkAccessProveEquipmentMessage.Manufacturer + queryNetworkAccessProveEquipmentMessage.Batch;
+                    var uploadequipmentMessage = vehicleTerminalModel + produceFactory + announcementBatch;
+                    if (equipmentMessage == uploadequipmentMessage)
+                    {
+                        entity.VehicleTerminalModel = vehicleTerminalModel;
+                        entity.ProduceFactory = produceFactory;
+                        entity.AnnouncementBatch = announcementBatch;
+                    }
+                    else
+                    {
+                        return "第" + sum + "条数据 -" + "设备型号信息跟系统数据不匹配，请确认设备型号信息是否正确" + "\r\n" + "系统设备型号信息为" + equipmentMessage + "\r\n" + "您导入的信息为：" + uploadequipmentMessage;
+                    }
+                }
+                else
+                {
+                    return "第" + sum + "条数据 -" + "系统不存在设备型号为：" + vehicleTerminalModel + "的数据，请联系管理员添加";
+                }
+            }
+            entity.HandledBy = rows["经办人"].ToString();
+            entity.HandledByPhone = rows["经办人手机"].ToString();
+            entity.Remarks = rows["备注"].ToString();
+            entity.HandleState = "已下单,未处理";
+            entity.ProveType = "不完整信息单";
+
+            // 如果没有出现错误，返回实体
+            return entity;
+        }
+
+        /// <summary>
+        /// 返回智能视频入网证明导入数据
+        /// </summary>
+        /// <param name="monitoringDeviceModelNameStr">用于辨别是智能视频还是开双单的表格，智能视频的名称为监控装置型号，开双单的名称为车载终端型号</param>
+        /// <param name="sum">导入的数据条数</param>
+        /// <param name="rows">导入的数据</param>
+        /// <param name="batchPlaceAnOrderId">批量导入id</param>
+        /// <param name="userName">操作人</param>
+        /// <param name="queryUsersList">用户集合</param>
+        /// <param name="queryNetworkAccessProveEquipmentMessageList">入网证明设备信息集合</param>
+        /// <returns></returns>
+        private static object GetIntelligentVideoNetworkAccessProveUploadData(string monitoringDeviceModelNameStr,int sum, DataRow rows, string batchPlaceAnOrderId, string userName, List<UserEntity> queryUsersList, List<NetworkAccessProveEquipmentMessageEntity> queryNetworkAccessProveEquipmentMessageList)
+        {
+            IntelligentVideoNetworkAccessProveEntity entity = new();
+            entity.Init();
+            entity.Creator = userName;
+
+            if (rows["所属人(必填)"].ToString() == null || rows["所属人(必填)"].ToString() == "")
+            {
+                return "第" + sum + "条数据 -" + "所属人必填";
+            }
+            else
+            {
+                var usersName = rows["所属人(必填)"].ToString().Replace(" ", "");
+                var queryUser = queryUsersList.FirstOrDefault(x => x.RealName == usersName);
+                if (queryUser == null)
+                {
+                    return "第" + sum + "条数据 -" + "-系统不存在用户：" + usersName + "\r\n" + "请和系统管理员了解相关信息";
+                }
+                entity.BelongingBusiness = queryUser.RealName;
+                entity.BelongingBusinessId = queryUser.Id;
+            }
+            entity.BatchPlaceAnOrderId = batchPlaceAnOrderId;
+            entity.CarNum = rows["车牌号"].ToString().Replace(" ", "");
+            entity.FrameNumber = rows["车架号"].ToString().Replace(" ", "");
+            entity.TerminalID = rows["车载号"].ToString().Replace(" ", "");
+            entity.EquipmentName = rows["设备名称"].ToString().Replace(" ", "");
+            if (rows["入网时间"].ToString() != null && rows["入网时间"].ToString() != "")
+            {
+                //验证日期
+                if (DateTime.TryParse(rows["入网时间"].ToString(), out DateTime dt))
+                {
+                    entity.NetworkAccessDate = dt;
+                }
+                else
+                {
+                    return "第" + sum + "条数据 -" + "入网时间格式不正确" + "\r\n" + "正确时间格式:2021/01/01";
+                }
+            }
+            entity.CarOwner = rows["车主"].ToString().Replace(" ", "");
+            entity.Contacts = rows["联系人"].ToString().Replace(" ", "");
+            entity.ContactPhone = rows["联系电话"].ToString().Replace(" ", "");
+            if (rows[monitoringDeviceModelNameStr].ToString() != null && rows[monitoringDeviceModelNameStr].ToString() != "")
+            {
+                var monitoringDeviceModel = rows[monitoringDeviceModelNameStr].ToString().Replace(" ", "");
+                var manufacturer = rows["生产厂家"].ToString().Replace(" ", "");
+
+                var queryNetworkAccessProveEquipmentMessage = queryNetworkAccessProveEquipmentMessageList.FirstOrDefault(x => !x.IsDeleted && x.EquipmentModel == monitoringDeviceModel);
+                if (queryNetworkAccessProveEquipmentMessage != null)
+                {
+                    var equipmentMessage = queryNetworkAccessProveEquipmentMessage.EquipmentModel + queryNetworkAccessProveEquipmentMessage.Manufacturer;
+                    var uploadequipmentMessage = monitoringDeviceModel + manufacturer;
+                    if (equipmentMessage == uploadequipmentMessage)
+                    {
+                        entity.MonitoringDeviceModel = monitoringDeviceModel;
+                        entity.Manufacturer = manufacturer;
+                    }
+                    else
+                    {
+                        return "第" + sum + "条数据 -" + "设备型号信息跟系统数据不匹配，请确认设备型号信息是否正确" + "\r\n" + "系统设备型号信息为" + equipmentMessage + "\r\n" + "您导入的信息为：" + uploadequipmentMessage;
+                    }
+                }
+                else
+                {
+                    return "第" + sum + "条数据 -" + "系统不存在设备型号为：" + monitoringDeviceModel + "的数据，请联系管理员添加";
+                }
+            }
+            if (rows["摄像头数量"].ToString() != null && rows["摄像头数量"].ToString() != "")
+            {
+                if (!int.TryParse(rows["摄像头数量"].ToString(), out int temp))
+                {
+                    return "第" + sum + "条数据 -" + "摄像头数量格式不对，请输入数字";
+                }
+                else
+                {
+                    entity.CameraNum = temp;
+                }
+            }
+            entity.Remarks = rows["备注"].ToString();
+            entity.HandleState = "已下单,未处理";
+            entity.ProveType = "不完整信息单";
+
+            // 如果没有出现错误，返回实体
+            return entity;
         }
     }
 }
