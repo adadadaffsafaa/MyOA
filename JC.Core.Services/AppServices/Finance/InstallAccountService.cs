@@ -431,7 +431,7 @@ namespace JC.Core.Services.AppServices
             }
             if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                query = query.Where(x => x.EntryBusinessId != null && filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                query = query.Where(x =>x.BelongingBusinessId != null && filters.BusinessIdArray.Contains(x.BelongingBusinessId));
             }
 
             return query;
