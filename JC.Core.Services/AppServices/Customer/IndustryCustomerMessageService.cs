@@ -355,7 +355,7 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 query = from b in query
                         join a in _context.InstallAccount on b.Id equals a.BasicInformationId
-                        where !a.IsDeleted && a.CostomerUnit.Equals(filters.CostomerUnit)
+                        where !a.IsDeleted && a.CostomerUnit.Equals(filters.CostomerUnit) && a.PaymentState != "已回款"
                         select b;
             }
             var queryList = query.Select(x => new BasicInformationDto
@@ -431,7 +431,7 @@ namespace JC.Core.Services.AppServices.Customer
                 //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
                 queryBasicInformation = from b in queryBasicInformation
                                         join a in _context.InstallAccount on b.Id equals a.BasicInformationId
-                                        where !a.IsDeleted && b.CostomerUnit.Equals(CostomerUnit) && a.CostomerUnit.Equals(CostomerUnit)
+                                        where !a.IsDeleted && b.CostomerUnit.Equals(CostomerUnit) && a.CostomerUnit.Equals(CostomerUnit) && a.PaymentState != "已回款"
                                         select b;
             }
             var CarCount = queryBasicInformation.Where(x => x.CostomerUnit.Equals(CostomerUnit)).Count();
@@ -481,7 +481,7 @@ namespace JC.Core.Services.AppServices.Customer
                 //查询出基础资料表跟新装挂账表里都存在的车辆
                 queryBasicInformation = from b in queryBasicInformation
                                         join a in _context.InstallAccount on b.Id equals a.BasicInformationId
-                                        where !a.IsDeleted && b.CostomerUnit.Equals(filters.CostomerUnit) && a.CostomerUnit.Equals(filters.CostomerUnit)
+                                        where !a.IsDeleted && b.CostomerUnit.Equals(filters.CostomerUnit) && a.CostomerUnit.Equals(filters.CostomerUnit) && a.PaymentState != "已回款"
                                         select b;
             }
 
@@ -511,7 +511,7 @@ namespace JC.Core.Services.AppServices.Customer
                 //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
                 queryBasicInformation = from b in queryBasicInformation
                                         join a in _context.InstallAccount on b.Id equals a.BasicInformationId
-                                        where !a.IsDeleted && a.CostomerUnit.Equals(costomerUnit)
+                                        where !a.IsDeleted && a.CostomerUnit.Equals(costomerUnit) && a.PaymentState != "已回款"
                                         select b;
             }
 
@@ -599,7 +599,7 @@ namespace JC.Core.Services.AppServices.Customer
                 //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
                 queryBasicInformation = from b in queryBasicInformation
                                         join a in _context.InstallAccount on b.Id equals a.BasicInformationId
-                                        where !a.IsDeleted && a.CostomerUnit.Equals(filters.CostomerUnit)
+                                        where !a.IsDeleted && a.CostomerUnit.Equals(filters.CostomerUnit) && a.PaymentState != "已回款"
                                         select new BasicInformationEntity
                                         {
                                             Id = b.Id,
@@ -839,7 +839,7 @@ namespace JC.Core.Services.AppServices.Customer
                 //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
                 queryBasicInformation = from b in queryBasicInformation
                                         join a in _context.InstallAccount on b.Id equals a.BasicInformationId
-                                        where !a.IsDeleted && a.CostomerUnit.Equals(filters.CostomerUnit)
+                                        where !a.IsDeleted && a.CostomerUnit.Equals(filters.CostomerUnit) && a.PaymentState != "已回款"
                                         select new BasicInformationEntity
                                         {
                                             Id = b.Id,

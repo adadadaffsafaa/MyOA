@@ -33,7 +33,7 @@ $("#btnSearch").click(function (e) {
                         }
                     });
                 } else {
-                    layer.msg("该客户下没有新装车辆");
+                    layer.msg("该客户下没有新装未回款车辆");
 
                 }
             }
