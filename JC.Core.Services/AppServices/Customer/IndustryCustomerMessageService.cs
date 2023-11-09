@@ -188,19 +188,9 @@ namespace JC.Core.Services.AppServices.Customer
 
             IQueryable<BasicInformationEntity> queryBasicInformation;
 
-            //判断所属业务员id数组是否为空（为空说明没有分组）
-            if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
-            {
-                //查询基础资料数据
-                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆");
+            //查询基础资料数据
+            queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆");
 
-            }
-            //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
-            else
-            {
-                //查询基础资料数据
-                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.CarType == "个人车辆");
-            }
             //对基础资料数据进行过滤
             if (filters.CustomerUnit.IsNotBlank())
             {

@@ -279,7 +279,7 @@ namespace JC.Core.Services.AppServices.Customer
             else
             {
                 //查询入账记录查询基础数据
-                queryRecordEntryFoundation = _context.RecordEntryFoundation.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
+                queryRecordEntryFoundation = _context.RecordEntryFoundation.Where(item =>item.CarType == "个人车辆" || filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
             }
             //对数据进行过滤
             if (filters.CarType.IsNotBlank())
@@ -613,7 +613,7 @@ namespace JC.Core.Services.AppServices.Customer
                 queryRecordEntryIndustry = _context.RecordEntryIndustry.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
 
                 //查询入账记录查询基础数据
-                queryRecordEntryFoundation = _context.RecordEntryFoundation.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
+                queryRecordEntryFoundation = _context.RecordEntryFoundation.Where(item =>item.CarType == "个人车辆" || filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
             }
 
             //对数据进行过滤处理
