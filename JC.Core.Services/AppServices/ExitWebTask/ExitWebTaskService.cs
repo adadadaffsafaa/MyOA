@@ -214,7 +214,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             //0c278629f9944a248803db1087ae944f是超级管理员账号id，除了管理员外，其余人只能查看自己的车辆数据
             if (filters.UserId.IsNotBlank() && filters.UserId != "0c278629f9944a248803db1087ae944f")
             {
-                query = query.Where(x => x.BelongingBusinessId == filters.UserId);
+                query = query.Where(x =>x.CarType == "个人车辆" || x.BelongingBusinessId == filters.UserId);
             }
             if (filters.CostomerUnit.IsNotBlank())
             {
@@ -284,7 +284,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             //0c278629f9944a248803db1087ae944f是超级管理员账号id，除了管理员外，其余人只能查看自己的车辆数据
             if (filters.UserId.IsNotBlank() && filters.UserId != "0c278629f9944a248803db1087ae944f")
             {
-                query = query.Where(x => x.BelongingBusinessId == filters.UserId);
+                query = query.Where(x =>x.CarType == "个人车辆" || x.BelongingBusinessId == filters.UserId);
             }
             if (filters.CostomerUnit.IsNotBlank())
             {
