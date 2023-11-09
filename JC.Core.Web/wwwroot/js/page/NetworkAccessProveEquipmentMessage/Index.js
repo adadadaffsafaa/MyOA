@@ -95,7 +95,7 @@ $(document).ready(function () {
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
             { name: 'equipmentModel', index: 'equipmentModel', width: 200, hidden: common.fieldVisible('EquipmentModel') },
-            { name: 'manufacturer', index: 'manufacturer', width: 120, hidden: common.fieldVisible('Manufacturer') },
+            { name: 'manufacturer', index: 'manufacturer', width: 280, hidden: common.fieldVisible('Manufacturer') },
             { name: 'batch', index: 'batch', width: 120, hidden: common.fieldVisible('Batch') },
             { name: 'creator', index: 'creator', width: 120, hidden: common.fieldVisible('Creator') },
             { name: 'updater', index: 'updater', width: 120, hidden: common.fieldVisible('Updater') },
