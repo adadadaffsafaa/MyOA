@@ -2642,7 +2642,7 @@ namespace JC.Core.Services.AppServices
             }
             if (null != filters.BelongingBusinessIdArray && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                query = query.Where(x => x.BelongingBusinessId != null && filters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
+                query = query.Where(x => x.CarType == "个人车辆" || (x.BelongingBusinessId != null && filters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId)));
             }
             if (filters.StartEntryDate != null)
             {
