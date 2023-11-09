@@ -61,7 +61,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
                 queryBasicInformationList = (from b in queryBasicInformationList
                                             join a in _context.InstallAccount on b.Id equals a.BasicInformationId
-                                            where !a.IsDeleted
+                                            where !a.IsDeleted  && a.PaymentState != "已回款"
                                             select b).ToList();
             }
 
@@ -98,7 +98,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
             if (apiFilters.FeeType == "安装费")
             {
 
-                var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted);
+                var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款");
 
                 if (apiFilters.SearchValue.IsNotBlank())
                 {
