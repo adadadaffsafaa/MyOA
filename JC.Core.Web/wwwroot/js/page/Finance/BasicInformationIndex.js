@@ -588,7 +588,11 @@ $("#Select").click(function (e) {
     $("#SelectDiv").toggle();
 });
 
-function searchData() {
+$("#btnSearch").click(function (e) {
+    searchData("");
+});
+
+function searchData(uploadFilesIds) {
     var json = {
         CarNum: $("#CarNum").val(),
         CostomerUnit: $("#CostomerUnit").val(),
@@ -611,7 +615,7 @@ function searchData() {
         TerminalID: $("#TerminalID").val(),
         InstallationMode: $("#InstallationModeName").val(),
         CarType: $("#CarTypeName").val(),
-        UploadFilesIds: $("#UploadFilesIds").val(),
+        UploadFilesIds: uploadFilesIds,
         BatchQueryId: "",
         Field: "",
         Separator: "",
@@ -811,7 +815,6 @@ $(document).ready(function () {
     };
     JucheapGrid.Load(config);
 
-    $("#btnSearch").bind("click", searchData);
     $("#table_list").setGridHeight($(window).height() * 0.7);
     //冻结列
     $("#table_list").jqGrid('setFrozenColumns');
@@ -867,8 +870,7 @@ function Upload() {
             $("#btnUpload1").hide();
             var str = message.indexOf("导入成功");
             if (str != -1) {
-                $("#UploadFilesIds").val(result);
-                searchData();
+                searchData(result);
             }
         },
         error: function () {
