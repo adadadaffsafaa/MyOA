@@ -92,6 +92,6 @@ namespace JC.Core.Interfaces
         /// </summary>
         /// <param name="filter">查询条件</param>
         /// <returns></returns>
-        Task<bool> ImportExcel(InstallAccountFilters filter);
+        Task<string> ImportExcel(InstallAccountFilters filter);
     }
 }
