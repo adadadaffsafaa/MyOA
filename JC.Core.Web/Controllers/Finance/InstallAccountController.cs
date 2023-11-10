@@ -293,6 +293,8 @@ namespace JC.Core.Web.Finance.Controllers
             filters.CarNumArray = batchQueryFilters.CarNumArray;
             filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
 
+            await InitFilters(filters).ConfigureAwait(false);
+
             var result = await _installAccountService.CalculateSumByFilters(filters).ConfigureAwait(false);
             return Json(result);
         }
