@@ -25,7 +25,7 @@ namespace JC.Core.Models
         /// 字典名称
         /// </summary>
         [Display(Name = "字典名称")]
-        [Required, MinLength(6), MaxLength(12)]
+        [Required, MinLength(6), MaxLength(24)]
         public string TypeName { get; set; }
 
         /// <summary>
