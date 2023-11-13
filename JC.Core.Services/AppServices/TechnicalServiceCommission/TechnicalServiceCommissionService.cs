@@ -736,6 +736,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             EquipmentMonovalentCommissionEntity equipmentMonovalentCommissionEntity = new();
             equipmentMonovalentCommissionEntity.Init();
             equipmentMonovalentCommissionEntity.Creator = filters.UserName;
+            filters.EquipmentName = filters.EquipmentName.Trim();//去除前后空格
             filters.EquipmentName = filters.EquipmentName.Replace("(", "（");//将英文括号转化为中文括号
             filters.EquipmentName = filters.EquipmentName.Replace(")", "）");//将英文括号转化为中文括号
             equipmentMonovalentCommissionEntity.EquipmentName = filters.EquipmentName;
@@ -760,6 +761,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             {
                 query.Updater = filters.UserName;
                 query.UpdateTime = DateTime.Now;
+                filters.EquipmentName = filters.EquipmentName.Trim();//去除前后空格
                 filters.EquipmentName = filters.EquipmentName.Replace("(", "（");//将英文括号转化为中文括号
                 filters.EquipmentName = filters.EquipmentName.Replace(")", "）");//将英文括号转化为中文括号
                 query.EquipmentName = filters.EquipmentName;
