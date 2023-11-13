@@ -47,8 +47,16 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<PagedResult<SelectEntryDto>> SearchAsync(SelectEntryFilters filters)
         {
-            if (filters == null)
-                return new PagedResult<SelectEntryDto>(1, 0);
+            if (filters == null || (filters.CarNum.IsBlank() && filters.TerminalID.IsBlank() && filters.CarNumArray == null && filters.TerminalIDArray == null && filters.CostomerUnit.IsBlank() && filters.DepartmentId.IsBlank() && filters.BusinessId.IsBlank() && filters.EntryBusinessId.IsBlank() && filters.StartEntryDate == null && filters.EndEntryDate == null))
+            {
+                return new PagedResult<SelectEntryDto>
+                {
+                    rows = null,
+                    records = 0,
+                    page = filters.page,
+                    pagesize = filters.rows
+                };
+            }
 
             var gpsData =await GetGPSEntryDataList(filters); //查询Gps费用数据
             var oneStopData =await GetOneStopData(filters); //查询一站式费用数据
@@ -113,80 +121,85 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<List<SelectEntryDto>> GetGPSEntryDataList(SelectEntryFilters filters)
         {
-            var query_InstallPayment = _context.InstallPayment.Where(x => !x.IsDeleted);
-            var query_ServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted);
+            var query_InstallPayment = from i in _context.InstallPayment
+                                       join b in _context.BasicInformation
+                                       on i.BasicInformationId equals b.Id
+                                       where !i.IsDeleted && !b.IsDeleted
+                                       select new
+                                       {
+                                           i,
+                                           b.CarType
+                                       };
+            var query_ServiceFeeRecords = from s in _context.ServiceFeeRecords
+                                          join b in _context.BasicInformation
+                                          on s.BasicInformationId equals b.Id
+                                          where !s.IsDeleted && !b.IsDeleted
+                                          select new
+                                          {
+                                              s,
+                                              b.CarType
+                                          };
 
             if (filters.CarNum.IsNotBlank())
             {
-                query_InstallPayment = query_InstallPayment.Where(x => x.CarNum.Contains(filters.CarNum));
-                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.CarNum.Contains(filters.CarNum));
+                query_InstallPayment = query_InstallPayment.Where(x => x.i.CarNum.Contains(filters.CarNum));
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.s.CarNum.Contains(filters.CarNum));
             }
             if (filters.TerminalID.IsNotBlank())
             {
-                query_InstallPayment = query_InstallPayment.Where(x => x.TerminalID.Contains(filters.TerminalID));
-                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.TerminalID.Contains(filters.TerminalID));
-            }
-            if (filters.CarNumArray != null)
-            {
-                query_InstallPayment = query_InstallPayment.Where(x => filters.CarNumArray.Contains(x.CarNum));
-                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => filters.CarNumArray.Contains(x.CarNum));
-            }
-            if (filters.TerminalIDArray != null)
-            {
-                query_InstallPayment = query_InstallPayment.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
-                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => filters.TerminalIDArray.Contains(x.TerminalID));
+                query_InstallPayment = query_InstallPayment.Where(x => x.i.TerminalID.Contains(filters.TerminalID));
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.s.TerminalID.Contains(filters.TerminalID));
             }
             if (filters.CostomerUnit.IsNotBlank())
             {
-                query_InstallPayment = query_InstallPayment.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
-                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+                query_InstallPayment = query_InstallPayment.Where(x => x.i.CostomerUnit.Contains(filters.CostomerUnit));
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.s.CostomerUnit.Contains(filters.CostomerUnit));
             }
             if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                query_InstallPayment = query_InstallPayment.Where(x => filters.CarNumArray.Contains(x.CarNum));
-                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => filters.CarNumArray.Contains(x.CarNum));
-                await CacheNoExistCarNum(filters, query_InstallPayment, null);
-                await CacheNoExistCarNum(filters, null, query_ServiceFeeRecords);
+                query_InstallPayment = query_InstallPayment.Where(x => filters.CarNumArray.Contains(x.i.CarNum));
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => filters.CarNumArray.Contains(x.s.CarNum));
+                await CacheNoExistCarNum(filters, query_InstallPayment.Select(x=>x.i), query_ServiceFeeRecords.Select(x => x.s));
             }
             if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                query_InstallPayment = query_InstallPayment.Where(x => filters.TerminalIDArray.ToArray().Contains(x.TerminalID));
-                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => filters.TerminalIDArray.ToArray().Contains(x.TerminalID));
+                query_InstallPayment = query_InstallPayment.Where(x => filters.TerminalIDArray.ToArray().Contains(x.i.TerminalID));
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => filters.TerminalIDArray.ToArray().Contains(x.s.TerminalID));
             }
             if (filters.DepartmentId.IsNotBlank())
             {
-                query_InstallPayment = query_InstallPayment.Where(x => x.DepartmentId.Contains(filters.DepartmentId));
-                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.DepartmentId.Contains(filters.DepartmentId));
+                query_InstallPayment = query_InstallPayment.Where(x => x.i.DepartmentId.Contains(filters.DepartmentId));
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.s.DepartmentId.Contains(filters.DepartmentId));
             }
             if (filters.BusinessId.IsNotBlank())
             {
-                query_InstallPayment = query_InstallPayment.Where(x => x.BusinessId.Contains(filters.BusinessId));
-                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.BusinessId.Contains(filters.BusinessId));
+                query_InstallPayment = query_InstallPayment.Where(x => x.i.BusinessId.Contains(filters.BusinessId));
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.s.BusinessId.Contains(filters.BusinessId));
             }
             if (filters.EntryBusinessId.IsNotBlank())
             {
-                query_InstallPayment = query_InstallPayment.Where(x => x.EntryBusinessId.Contains(filters.EntryBusinessId));
-                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.EntryBusinessId.Contains(filters.EntryBusinessId));
+                query_InstallPayment = query_InstallPayment.Where(x => x.i.EntryBusinessId.Contains(filters.EntryBusinessId));
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.s.EntryBusinessId.Contains(filters.EntryBusinessId));
             }
             if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                query_InstallPayment = query_InstallPayment.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
-                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => filters.BusinessIdArray.Contains(x.EntryBusinessId));
+                query_InstallPayment = query_InstallPayment.Where(x => filters.BusinessIdArray.Contains(x.i.EntryBusinessId));
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => filters.BusinessIdArray.Contains(x.s.EntryBusinessId));
             }
             if (filters.StartEntryDate != null)
             {
-                query_InstallPayment = query_InstallPayment.Where(x => x.EntryDate.Value >= filters.StartEntryDate);
-                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.EntryDate.Value >= filters.StartEntryDate);
+                query_InstallPayment = query_InstallPayment.Where(x => x.i.EntryDate.Value >= filters.StartEntryDate);
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.s.EntryDate.Value >= filters.StartEntryDate);
             }
             if (filters.EndEntryDate != null)
             {
-                query_InstallPayment = query_InstallPayment.Where(x => x.EntryDate.Value <= filters.EndEntryDate);
-                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.EntryDate.Value <= filters.EndEntryDate);
+                query_InstallPayment = query_InstallPayment.Where(x => x.i.EntryDate.Value <= filters.EndEntryDate);
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => x.s.EntryDate.Value <= filters.EndEntryDate);
             }
 
             //获取安装费回款，服务费回款转化后的数据方便将集合数据进行合并
-            var queryInstallPaymentData = await GetInstallPaymentList(query_InstallPayment);
-            var queryServiceFeeRecordsData = await GetServiceFeeRecordsList(query_ServiceFeeRecords);
+            var queryInstallPaymentData = await GetInstallPaymentList(query_InstallPayment.Select(x=>x.i));
+            var queryServiceFeeRecordsData = await GetServiceFeeRecordsList(query_ServiceFeeRecords.Select(x=>x.s));
 
             //将数据整合到一起(服务费+安装费)
             var query = queryInstallPaymentData.Concat(queryServiceFeeRecordsData);
@@ -310,21 +323,14 @@ namespace JC.Core.Services.AppServices
         /// <param name="queryList"></param>
         private async Task CacheNoExistCarNum(SelectEntryFilters filters, IQueryable<InstallPaymentEntity> queryInstallPayment, IQueryable<ServiceFeeRecordsEntity> queryServiceFeeRecords)
         {
-            string[] queryCarNumArray;
-            string[] queryCarNum_queryArray;
+            string[] queryInstallCarNumArray;
+            string[] queryServiceCarNumArray;
 
-            if (queryInstallPayment != null)
-            {
-                queryCarNumArray = await queryInstallPayment.Select(a => a.CarNum.Trim()).ToArrayAsync();
-                queryCarNum_queryArray = await queryInstallPayment.Select(a => a.CarNum_query.Trim()).ToArrayAsync();
-            }
-            else
-            {
-                queryCarNumArray = await queryServiceFeeRecords.Select(a => a.CarNum.Trim()).ToArrayAsync();
-                queryCarNum_queryArray = await queryServiceFeeRecords.Select(a => a.CarNum_query.Trim()).ToArrayAsync();
-            }
-            string[]  carNumArray = queryCarNumArray.Union(queryCarNum_queryArray).ToArray<string>(); //剔除重复项
-            string[]  differenceCarNumArray = filters.CarNumArray.Except(carNumArray).ToArray();//filters.CarNumArray中有carNumArray中没有的
+            queryInstallCarNumArray = await queryInstallPayment.Select(a => a.CarNum.Trim()).ToArrayAsync();
+            queryServiceCarNumArray = await queryServiceFeeRecords.Select(a => a.CarNum.Trim()).ToArrayAsync();
+            var carNumArray = queryInstallCarNumArray.Union(queryServiceCarNumArray).ToArray<string>(); //剔除重复项
+
+            string[] differenceCarNumArray = filters.CarNumArray.Except(carNumArray).ToArray();//filters.CarNumArray中有carNumArray中没有的
             var differenceCarNumArrayString = differenceCarNumArray.Join(",");
             if (string.IsNullOrEmpty(differenceCarNumArrayString))
                 differenceCarNumArrayString = "空值";
