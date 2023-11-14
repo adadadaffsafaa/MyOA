@@ -238,15 +238,28 @@
         });
 
         function searchData() { //搜索
+            var carNum = $("#CarNum").val();
+            var departmentId = $("#DepartmentId").val();
+            var business = $("#Business").val();
+            var entryBusiness = $("#EntryBusiness").val();
+            var startEntryDate = $("#StartEntryDate").val();
+            var endEntryDate = $("#EndEntryDate").val();
+            var costomerUnit = $("#CostomerUnit").val();
+            var terminalId = $("#TerminalId").val();
+
+            if (common.isEmpty(carNum) && common.isEmpty(departmentId) && common.isEmpty(business) && common.isEmpty(entryBusiness) && common.isEmpty(startEntryDate) && common.isEmpty(endEntryDate) && common.isEmpty(costomerUnit) && common.isEmpty(terminalId)) {
+                alert("请输入查询条件再点击搜索");
+            }
+
             var json = {
-                CarNum: $("#CarNum").val(),
-                DepartmentId: $("#DepartmentId").val(),
-                BusinessId: $("#Business").val(),
-                EntryBusinessId: $("#EntryBusiness").val(),
-                StartEntryDate: $("#StartEntryDate").val(),
-                EndEntryDate: $("#EndEntryDate").val(),
-                CostomerUnit: $("#CostomerUnit").val(),
-                TerminalID: $("#TerminalId").val(),
+                CarNum: carNum,
+                DepartmentId: departmentId,
+                BusinessId: business,
+                EntryBusinessId: entryBusiness,
+                StartEntryDate: startEntryDate,
+                EndEntryDate: endEntryDate,
+                CostomerUnit: costomerUnit,
+                TerminalID: terminalId,
                 BatchQueryId: "",
                 Field: "",
                 Separator: "",
