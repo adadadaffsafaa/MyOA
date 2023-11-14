@@ -1712,7 +1712,7 @@
                 layer.msg("服务费不能为0");
                 return false;
             } else if (($("#ServiceFee").val().toString().indexOf(".") != -1 && $("#ServiceFee").val().toString().split('.')[0].length < 2) || $("#ServiceFee").val().toString().length < 2) {
-                layer.msg("服务费不能小于一位数");
+                layer.msg("服务费不能小于两位数");
                 return false;
             } else if (($("#ServiceFee").val().toString()).indexOf(".") != -1 && $("#ServiceFee").val().toString().split('.')[1].length > 2) {
                 layer.msg("服务费不能超过两位小数");
@@ -1725,7 +1725,7 @@
                 layer.msg("安装费不能为0");
                 return false;
             } else if (($("#InstallFee").val().toString().indexOf(".") != -1 && $("#InstallFee").val().toString().split('.')[0].length < 3) || $("#InstallFee").val().toString().length < 3) {
-                layer.msg("安装费不能小于两位数");
+                layer.msg("安装费不能小于三位数");
                 return false;
             } else if (($("#InstallFee").val().toString()).indexOf(".") != -1 && $("#InstallFee").val().toString().split('.')[1].length > 2) {
                 layer.msg("安装费不能超过两位小数");
