@@ -714,6 +714,10 @@ namespace JC.Core.Services.AppServices
             bool flag = false;
             try
             {
+                if (filters == null || (filters.CarNum.IsBlank() && filters.TerminalID.IsBlank() && filters.CarNumArray == null && filters.TerminalIDArray == null && filters.CostomerUnit.IsBlank() && filters.DepartmentId.IsBlank() && filters.BusinessId.IsBlank() && filters.EntryBusinessId.IsBlank() && filters.StartEntryDate == null && filters.EndEntryDate == null))
+                {
+                    return false;
+                }
                 var gpsData = await GetGPSEntryDataList(filters);
                 var oneStopData = await GetOneStopData(filters);
 
