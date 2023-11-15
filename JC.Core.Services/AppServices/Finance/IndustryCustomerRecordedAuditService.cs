@@ -38,7 +38,7 @@ namespace JC.Core.Services.AppServices.Finance
         /// <summary>
         /// 行业客户入账审核-审核操作
         /// </summary>
-        /// <param name="id">id</param>
+        /// <param name="industryCustomerAccountId">入账id</param>
         /// <param name="updater">修改人</param>
         /// <returns></returns>
         public async Task<bool> AuditAsync(string industryCustomerAccountId, string updater)
@@ -97,9 +97,11 @@ namespace JC.Core.Services.AppServices.Finance
             var costomerUnitList = queryList.Select(x => x.CostomerUnit).ToList();
             var carNumList = queryList.Select(x => x.CarNum).ToList();
             var terminalIDList = queryList.Select(x => x.TerminalID).ToList();
+            var installAccountIdList = queryList.Select(x => x.InstallAccountId).ToList();
 
             var queryServiceFeeRecordsList = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToList();
             var queryInstallPaymentList = _context.InstallPayment.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToList();
+            var queryInstallAccountList = _context.InstallAccount.Where(x => !x.IsDeleted && installAccountIdList.Contains(x.Id)).ToList();
 
             using (var transaction = _context.Database.BeginTransaction())
             {
@@ -122,11 +124,16 @@ namespace JC.Core.Services.AppServices.Finance
                     }
                     else if (collection.CostType == "安装费")
                     {
+
                         #region 使用回款表，经测试使用无Bug问题后，再删除
                         //添加新装回款记录
                         AddInstallPayment(collection);
                         //更新新装挂账记录为已收款
-                        UpdaterInstallAccount(collection,updater);
+                        var installAccount = queryInstallAccountList.FirstOrDefault(x => x.Id == collection.InstallAccountId);
+                        if (installAccount != null)
+                        {
+                            UpdaterInstallAccount(installAccount, collection, updater);
+                        }
                         #endregion
                         #region 使用回款表后，需要走的逻辑
                         // AddInstallCollection(collection, basicInformation);
@@ -317,22 +324,27 @@ namespace JC.Core.Services.AppServices.Finance
         /// <summary>
         /// 更新新装挂账表数据为已收款
         /// </summary>
+        /// <param name="entity">新装挂账实体</param>
         /// <param name="collection">回款表实体数据</param>
         /// <param name="updater">更新人</param>
-        private void UpdaterInstallAccount(CollectionEntity collection,string updater)
+        private void UpdaterInstallAccount(InstallAccountEntity entity, CollectionEntity collection, string updater)
         {
-            var entity = _context.InstallAccount.FirstOrDefault(item => !item.IsDeleted && collection.InstallAccountId == item.Id);
-            if(entity != null)
+            var entryAmount = collection.InstallFee + collection.PreferentialAmount;
+            entity.ReceivedAmount = entity.ReceivedAmount != null? entity.ReceivedAmount + entryAmount : entryAmount;
+            entity.BusinessId = collection.BusinessId;
+            entity.Business = collection.Business;
+            entity.EntryBusinessId = collection.EntryBusinessId;
+            entity.EntryBusiness = collection.EntryBusiness;
+            entity.Updater = updater;
+            entity.UpdateTime = DateTime.Now;
+            entity.NotReceivedAmount = entity.NotReceivedAmount == 0 ? 0 : entity.NotReceivedAmount - entryAmount;
+            if (entity.NotReceivedAmount == 0)
             {
                 entity.PaymentState = "已回款";
-                entity.ReceivedAmount = collection.InstallFee;
-                entity.BusinessId = collection.BusinessId;
-                entity.Business = collection.Business;
-                entity.EntryBusinessId = collection.EntryBusinessId;
-                entity.EntryBusiness = collection.EntryBusiness;
-                entity.Updater = updater;
-                entity.UpdateTime = DateTime.Now;
-                entity.NotReceivedAmount = 0;
+            }
+            else if (entity.NotReceivedAmount < entity.ReceivableAmount)
+            {
+                entity.PaymentState = "部分回款";
             }
         }
         /// <summary>
@@ -389,15 +401,15 @@ namespace JC.Core.Services.AppServices.Finance
         /// <summary>
         /// 行业客户入账审核-取消审核操作
         /// </summary>
-        /// <param name="id">id</param>
+        /// <param name="industryCustomerAccountId">批量入账id</param>
         /// <param name="updater">修改人</param>
         /// <returns></returns>
         public async Task<bool> CancelAuditAsync(string industryCustomerAccountId, string updater)
         {
-            var InstallAccountIdList = _context.IndustryCustomerMessage.Where(s => s.IndustryCustomerAccountId == industryCustomerAccountId).Select(x=>x.InstallAccountId).ToList();
-
             //将行业信息表中该入帐单的车辆数据查出来
             var queryIndustryCustomerMessage =await _context.IndustryCustomerMessage.Where(x => x.IndustryCustomerAccountId.Equals(industryCustomerAccountId) && !x.IsDeleted && x.EntryAuditState== "已审核").ToListAsync();
+
+            var InstallAccountIdList = queryIndustryCustomerMessage.Select(x => x.InstallAccountId).ToList();
 
             var boolFlag = false;
             
@@ -439,11 +451,16 @@ namespace JC.Core.Services.AppServices.Finance
 
                     foreach(var item in queryInstallAccountList)
                     {
-                        item.NotReceivedAmount = item.ReceivedAmount;
-                        item.ReceivedAmount = 0;
+                        var industryCustomerMessage = queryIndustryCustomerMessage.FirstOrDefault(x => x.InstallAccountId == item.Id);
+                        if (industryCustomerMessage != null)
+                        {
+                            var entryAmount = industryCustomerMessage.InstallFee + industryCustomerMessage.PreferentialAmount;
+                            item.NotReceivedAmount = item.NotReceivedAmount != null ? item.NotReceivedAmount + entryAmount : entryAmount;
+                            item.ReceivedAmount = item.ReceivedAmount != null ? item.ReceivedAmount - entryAmount : 0;
+                        }
                         item.UpdateTime = DateTime.Now;
                         item.Updater = updater;
-                        item.PaymentState = "未回款";
+                        item.PaymentState = item.NotReceivedAmount < item.ReceivableAmount ? "部分回款" : "未回款";
                     }
 
                     //删除新装回款表里的数据
@@ -571,9 +588,11 @@ namespace JC.Core.Services.AppServices.Finance
             var costomerUnitList = queryList.Select(x => x.CostomerUnit).ToList();
             var carNumList = queryList.Select(x => x.CarNum).ToList();
             var terminalIDList = queryList.Select(x => x.TerminalID).ToList();
+            var installAccountIdList = queryList.Select(x => x.InstallAccountId).ToList();
 
             var queryServiceFeeRecordsList = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToList();
             var queryInstallPaymentList = _context.InstallPayment.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToList();
+            var queryInstallAccountList = _context.InstallAccount.Where(x => !x.IsDeleted && installAccountIdList.Contains(x.Id)).ToList();
 
             using (var transaction = _context.Database.BeginTransaction())
             {
@@ -594,7 +613,11 @@ namespace JC.Core.Services.AppServices.Finance
                         //添加新装回款记录
                         AddInstallPayment(collection);
                         //更新新装挂账记录为已收款
-                        UpdaterInstallAccount(collection, updater);
+                        var installAccount = queryInstallAccountList.FirstOrDefault(x => x.Id == collection.InstallAccountId);
+                        if (installAccount != null)
+                        {
+                            UpdaterInstallAccount(installAccount, collection, updater);
+                        }
                     }
                 }
 
