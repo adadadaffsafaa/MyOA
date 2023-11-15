@@ -824,7 +824,6 @@ namespace JC.Core.Services.AppServices
                             basicInformationEntity.FirstSignerId = entity.FirstSignerId;
                             basicInformationEntity.FirstSigner = entity.FirstSigner;
                             basicInformationEntity.FirstSigningTime = entity.FirstSigningTime;
-                            basicInformationEntity.InstallFee = entity.InstallFee;
                             //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
                             if (entity.NextTimePayDate > basicInformationEntity.NextTimePayDate) {
                                 basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
@@ -951,7 +950,6 @@ namespace JC.Core.Services.AppServices
                     basicInformationEntity.FirstSignerId = entity.FirstSignerId;
                     basicInformationEntity.FirstSigner = entity.FirstSigner;
                     basicInformationEntity.FirstSigningTime = entity.FirstSigningTime;
-                    basicInformationEntity.InstallFee = entity.InstallFee;
                     //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
                     if (entity.NextTimePayDate > basicInformationEntity.NextTimePayDate)
                     {
