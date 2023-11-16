@@ -234,6 +234,7 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
         /// <summary>
         /// 定时存储回款数据
         /// </summary>
+        /// 回款需要比其他的多查询一年的条件，主要是用于同比跟环比的计算
         /// <returns></returns>
         public async Task<bool> TimingStoragePaymentDataAnalyseAsync()
         {
@@ -245,9 +246,9 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 List<PaymentDataAnalyseEntity> list = new();//存放新的统计数据
 
                 var currentYear = DateTime.Now.Year;//获取当前年份
-                var theFirstTwoYear = currentYear - 2;//获取前两年的年份
+                var theFirstThreeYear = currentYear - 2;//获取前三年的年份
 
-                var theFirstTwoCurMonthFirstDay = GetCurMonthFirstDay(theFirstTwoYear, 1); //获取到两年前第一天的日期
+                var theFirstTwoCurMonthFirstDay = GetCurMonthFirstDay(theFirstThreeYear, 1); //获取到三年前第一天的日期
                 var currentCurMonthLastDay = GetCurMonthLastDay(currentYear, 12); //获取到今年最后一天的日期
 
                 //获取用户变更记录表数用作主循环
