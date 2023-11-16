@@ -157,7 +157,8 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 var queryInstallAccountList = _context.InstallAccount
                     .Where(x => !x.IsDeleted && x.PaymentState != "已回款" && queryUserIdArray.Contains(x.BelongingBusinessId)).ToList();
                 var queryBasicInformationList = _context.BasicInformation
-                    .Where(x => !x.IsDeleted && x.UseState != "退网" && x.NextTimePayDate <= DateTime.Now && queryUserIdArray.Contains(x.BelongingBusinessId)).ToList();
+                    .Where(x => !x.IsDeleted && x.UseState != "退网" && x.CarType == "行业车" && x.NextTimePayDate <= DateTime.Now && queryUserIdArray.Contains(x.BelongingBusinessId))
+                    .ToList();
 
                 foreach (var item in queyUserChangeContentGroupByList)
                 {
@@ -180,7 +181,7 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                         entity.GroupName = item.GroupName;
                         entity.DepartmentId = item.DepartmentId;
                         entity.DepartmentName = item.DepartmentName;
-                        entity.StartTime = GetCurMonthLastDay(2000, 1); //历史欠款开始时间默认为2000年1月
+                        entity.StartTime = GetCurMonthFirstDay(2000, 1); //历史欠款开始时间默认为2000年1月
                         entity.EndTime =  GetCurMonthLastDay(theFirstThreeYear, 12); //历史欠款结束时间为三年前最后一天
                         entity.GpsInstallDefaulters = historyInstallAccountList
                             .Where(x => x.BelongingBusinessId == item.UserId).ToList()
