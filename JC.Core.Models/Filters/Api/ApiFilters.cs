@@ -318,5 +318,10 @@
         /// 入账状态
         /// </summary>
         public string EntryAuditState { get; set; }
+
+        /// <summary>
+        /// 时间年份
+        /// </summary>
+        public string DateYear { get; set; }
     }
 }

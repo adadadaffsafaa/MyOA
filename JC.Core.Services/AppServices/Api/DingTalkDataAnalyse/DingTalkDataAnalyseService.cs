@@ -1,0 +1,603 @@
+﻿using JC.Core.Data;
+using JC.Core.Interfaces.Api.DingTalkDataAnalyse;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
+{
+    public class DingTalkDataAnalyseService : IDingTalkDataAnalyseService
+    {
+        private readonly MySQLContext _context;
+
+        public DingTalkDataAnalyseService(MySQLContext context)
+        {
+            _context = context;
+        }
+
+        /// <summary>
+        /// 获取公司指定年份每个月回款的金额数组
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string[]> GetAllCompanyDateYearPaymentAmountArrayAsync(int dateYear)
+        {
+            string[] paymentAmountArray = new string[12];
+            var minDate = GetCurMonthFirstDay(dateYear, 1);
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var queryPaymentDataAnalyseList =await _context.PaymentDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .ToListAsync();
+
+            for(var i = 0; i < 12; i++)
+            {
+                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
+                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+
+                var paymentDataAnalyseList = queryPaymentDataAnalyseList.Where(x => x.StartTime >= startTime && x.EndTime <= endTime).ToList();
+
+                var gpsServicePaymentSum = paymentDataAnalyseList.Sum(x => x.GpsServicePayment);
+                var gpsInstallPaymentSum = paymentDataAnalyseList.Sum(x => x.GpsInstallPayment);
+                var oneStopPaymentSum = paymentDataAnalyseList.Sum(x => x.OneStopPayment);
+                var inSurancePaymentSum = paymentDataAnalyseList.Sum(x => x.InSurancePayment);
+
+                //总回款数等于GPS安装费+GPS服务费+一站式回款数+保险回款数
+                var paymentSum = gpsServicePaymentSum + gpsInstallPaymentSum + oneStopPaymentSum + inSurancePaymentSum;
+
+                //返回的回款展示需要进行格式处理只展示万为单位的一位小数
+                var getPaymentSum = Math.Round(paymentSum / 10000, 1);
+
+                paymentAmountArray[i] = getPaymentSum.ToString();
+            }
+
+            return paymentAmountArray;
+        }
+
+        /// <summary>
+        /// 获取公司指定年份服务费每个月欠款的金额数组
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string[]> GetAllCompanyDateYearServiceDefaultersAmountArrayAsync(int dateYear)
+        {
+            string[] serviceDefaultersArray = new string[12];
+            var minDate = GetCurMonthFirstDay(dateYear, 1);
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var queryDefaultersDataAnalyseList = await _context.DefaultersDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .Select(x=>new { x.StartTime,x.EndTime,x.GpsServiceDefaulters}).ToListAsync();
+
+            for (var i = 0; i < 12; i++)
+            {
+                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
+                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+
+                var gpsServiceDefaultersSum = queryDefaultersDataAnalyseList
+                    .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
+                    .Sum(x=>x.GpsServiceDefaulters);
+
+                //返回的服务费欠款展示需要进行格式处理只展示万为单位的一位小数
+                var getGpsServiceDefaultersSum = Math.Round(gpsServiceDefaultersSum / 10000, 1);
+
+                serviceDefaultersArray[i] = getGpsServiceDefaultersSum.ToString();
+            }
+
+            return serviceDefaultersArray;
+        }
+
+        /// <summary>
+        /// 获取公司指定年份服务费每个月欠款的金额数组
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string[]> GetAllCompanyDateYearInstallDefaultersAmountArrayAsync(int dateYear)
+        {
+            string[] installDefaultersArray = new string[12];
+            var minDate = GetCurMonthFirstDay(dateYear, 1);
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var queryDefaultersDataAnalyseList = await _context.DefaultersDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .Select(x => new { x.StartTime, x.EndTime, x.GpsInstallDefaulters }).ToListAsync();
+
+            for (var i = 0; i < 12; i++)
+            {
+                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
+                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+
+                var gpsInstallDefaultersSum = queryDefaultersDataAnalyseList
+                    .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
+                    .Sum(x=>x.GpsInstallDefaulters);
+
+                //返回的安装费欠款展示需要进行格式处理只展示万为单位的一位小数
+                var getGpsInstallDefaultersSum = Math.Round(gpsInstallDefaultersSum / 10000, 1);
+
+                installDefaultersArray[i] = getGpsInstallDefaultersSum.ToString();
+            }
+
+            return installDefaultersArray;
+        }
+
+        /// <summary>
+        /// 获取公司历史服务费总欠款
+        /// </summary>
+        /// <returns></returns>
+        public async Task<string> GetAllCompanyHistoryServiceFeeDefaultersAsync()
+        {
+            var gpsServiceDefaultersSum = await _context.DefaultersDataAnalyse.Where(x => !x.IsDeleted).SumAsync(x=>x.GpsServiceDefaulters);
+
+            return gpsServiceDefaultersSum.ToString();
+        }
+
+        /// <summary>
+        /// 获取公司历史安装费总欠款
+        /// </summary>
+        /// <returns></returns>
+        public async Task<string> GetAllCompanyHistoryInstallFeeDefaultersAsync()
+        {
+            var gpsInstallDefaultersSum = await _context.DefaultersDataAnalyse.Where(x => !x.IsDeleted).SumAsync(x => x.GpsInstallDefaulters);
+
+            return gpsInstallDefaultersSum.ToString();
+        }
+
+        /// <summary>
+        /// 获取公司指定年份服务费总欠款
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string> GetAllCompanyDateYearServiceFeeDefaultersAsync(int dateYear)
+        {
+            var minDate = GetCurMonthFirstDay(dateYear, 1);
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var gpsServiceDefaultersSum = await _context.DefaultersDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .SumAsync(x => x.GpsServiceDefaulters);
+
+            return gpsServiceDefaultersSum.ToString();
+        }
+
+        /// <summary>
+        /// 获取公司指定年份安装费总欠款
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string> GetAllCompanyDateYearInstallFeeDefaultersAsync(int dateYear)
+        {
+            var minDate = GetCurMonthFirstDay(dateYear, 1);
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var gpsInstallDefaultersSum = await _context.DefaultersDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .SumAsync(x => x.GpsInstallDefaulters);
+
+            return gpsInstallDefaultersSum.ToString();
+        }
+
+        /// <summary>
+        /// 获取公司指定年份回款金额
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string> GetAllCompanyDateYearPaymentAmountAsync(int dateYear)
+        {
+            var minDate = GetCurMonthFirstDay(dateYear, 1);
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var queryPaymentDataAnalyseList = await _context.PaymentDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .ToListAsync();
+
+            var gpsServicePaymentSum = queryPaymentDataAnalyseList.Sum(x => x.GpsServicePayment);
+            var gpsInstallPaymentSum = queryPaymentDataAnalyseList.Sum(x => x.GpsInstallPayment);
+            var oneStopPaymentSum = queryPaymentDataAnalyseList.Sum(x => x.OneStopPayment);
+            var inSurancePaymentSum = queryPaymentDataAnalyseList.Sum(x => x.InSurancePayment);
+
+            //总回款数等于GPS安装费+GPS服务费+一站式回款数+保险回款数
+            var paymentSum = gpsServicePaymentSum + gpsInstallPaymentSum + oneStopPaymentSum + inSurancePaymentSum;
+
+            return paymentSum.ToString();
+        }
+
+        /// <summary>
+        /// 获取公司指定年份每个月新增已合作客户数量数组
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string[]> GetAllCompanyDateYearIndustryCustomerArrayAsync(int dateYear)
+        {
+            string[] industryCustomerArray = new string[12];
+            var minDate = GetCurMonthFirstDay(dateYear, 1);
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .Select(x => new { x.StartTime, x.EndTime, x.IndustryCustomerSum }).ToListAsync();
+
+            for (var i = 0; i < 12; i++)
+            {
+                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
+                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+
+                var industryCustomerSum = queryCustomerDataAnalyseList
+                    .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
+                    .Sum(x => x.IndustryCustomerSum);
+
+                industryCustomerArray[i] = industryCustomerSum.ToString();
+            }
+
+            return industryCustomerArray;
+        }
+
+        /// <summary>
+        /// 获取公司指定年份每个月新增意向客户数量数组
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string[]> GetAllCompanyDateYearIntentionCustomerArrayAsync(int dateYear)
+        {
+            string[] intentionCustomerArray = new string[12];
+            var minDate = GetCurMonthFirstDay(dateYear, 1);
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .Select(x => new { x.StartTime, x.EndTime, x.IntentionCustomerSum }).ToListAsync();
+
+            for (var i = 0; i < 12; i++)
+            {
+                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
+                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+
+                var intentionCustomerSum = queryCustomerDataAnalyseList
+                    .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
+                    .Sum(x => x.IntentionCustomerSum);
+
+                intentionCustomerArray[i] = intentionCustomerSum.ToString();
+            }
+
+            return intentionCustomerArray;
+        }
+
+        /// <summary>
+        /// 获取公司指定年份每个月新增渠道客户数量数组
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string[]> GetAllCompanyDateYearChannelCustomerArrayAsync(int dateYear)
+        {
+            string[] channelCustomerArray = new string[12];
+            var minDate = GetCurMonthFirstDay(dateYear, 1);
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .Select(x => new { x.StartTime, x.EndTime, x.ChannelCustomerSum }).ToListAsync();
+
+            for (var i = 0; i < 12; i++)
+            {
+                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
+                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+
+                var channelCustomerSum = queryCustomerDataAnalyseList
+                    .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
+                    .Sum(x => x.ChannelCustomerSum);
+
+                channelCustomerArray[i] = channelCustomerSum.ToString();
+            }
+
+            return channelCustomerArray;
+        }
+
+        /// <summary>
+        /// 获取公司指定年份每个月新增代办客户数量数组
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string[]> GetAllCompanyDateYearAgentCustomerArrayAsync(int dateYear)
+        {
+            string[] agentCustomerArray = new string[12];
+            var minDate = GetCurMonthFirstDay(dateYear, 1);
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .Select(x => new { x.StartTime, x.EndTime, x.AgentCustomerSum }).ToListAsync();
+
+            for (var i = 0; i < 12; i++)
+            {
+                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
+                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+
+                var agentCustomerSum = queryCustomerDataAnalyseList
+                    .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
+                    .Sum(x => x.AgentCustomerSum);
+
+                agentCustomerArray[i] = agentCustomerSum.ToString();
+            }
+
+            return agentCustomerArray;
+        }
+
+        /// <summary>
+        /// 获取公司指定年份每个月行业转意向客户数量数组
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string[]> GetAllCompanyDateYearShiftIntentionCustomerArrayAsync(int dateYear)
+        {
+            string[] shiftIntentionCustomerArray = new string[12];
+            var minDate = GetCurMonthFirstDay(dateYear, 1);
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .Select(x => new { x.StartTime, x.EndTime, x.ShiftIntentionCustomerSum }).ToListAsync();
+
+            for (var i = 0; i < 12; i++)
+            {
+                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
+                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+
+                var shiftIntentionCustomerSum = queryCustomerDataAnalyseList
+                    .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
+                    .Sum(x => x.ShiftIntentionCustomerSum);
+
+                shiftIntentionCustomerArray[i] = shiftIntentionCustomerSum.ToString();
+            }
+
+            return shiftIntentionCustomerArray;
+        }
+
+        /// <summary>
+        /// 获取公司指定年份每个月意向转行业客户数量数组
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string[]> GetAllCompanyDateYearShiftIndustryCustomerArrayAsync(int dateYear)
+        {
+            string[] shiftIndustryCustomerArray = new string[12];
+            var minDate = GetCurMonthFirstDay(dateYear, 1);
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .Select(x => new { x.StartTime, x.EndTime, x.ShiftIndustryCustomerSum }).ToListAsync();
+
+            for (var i = 0; i < 12; i++)
+            {
+                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
+                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+
+                var shiftIndustryCustomerSum = queryCustomerDataAnalyseList
+                    .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
+                    .Sum(x => x.ShiftIndustryCustomerSum);
+
+                shiftIndustryCustomerArray[i] = shiftIndustryCustomerSum.ToString();
+            }
+
+            return shiftIndustryCustomerArray;
+        }
+
+        /// <summary>
+        /// 获取公司指定年份每个月新装车辆数量数组
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string[]> GetAllCompanyDateYearInstallCarSumArrayAsync(int dateYear)
+        {
+            string[] installCarSumArray = new string[12];
+            var minDate = GetCurMonthFirstDay(dateYear, 1);
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var queryQuantifyDataAnalyseList = await _context.QuantifyDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .Select(x => new { x.StartTime, x.EndTime, x.InstallCarSum }).ToListAsync();
+
+            for (var i = 0; i < 12; i++)
+            {
+                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
+                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+
+                var installCarSum = queryQuantifyDataAnalyseList
+                    .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
+                    .Sum(x => x.InstallCarSum);
+
+                installCarSumArray[i] = installCarSum.ToString();
+            }
+
+            return installCarSumArray;
+        }
+
+        /// <summary>
+        /// 获取公司指定年份每个月退网车辆数量数组
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string[]> GetAllCompanyDateYearExitWebCarSumArrayAsync(int dateYear)
+        {
+            string[] exitWebCarSumArray = new string[12];
+            var minDate = GetCurMonthFirstDay(dateYear, 1);
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var queryQuantifyDataAnalyseList = await _context.QuantifyDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .Select(x => new { x.StartTime, x.EndTime, x.ExitWebCarSum }).ToListAsync();
+
+            for (var i = 0; i < 12; i++)
+            {
+                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
+                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+
+                var exitWebCarSum = queryQuantifyDataAnalyseList
+                    .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
+                    .Sum(x => x.ExitWebCarSum);
+
+                exitWebCarSumArray[i] = exitWebCarSum.ToString();
+            }
+
+            return exitWebCarSumArray;
+        }
+
+
+        /// <summary>
+        /// 获取公司指定年份每个月回款同比比例数组
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string[]> GetAllCompanyDateYearPaymentSameRatioArrayAsync(int dateYear)
+        {
+            string[] sameRatioArray = new string[12];
+
+            var minDate = GetCurMonthFirstDay(dateYear - 1, 1); //初始数据查询从去年第一天到今年的最后一天
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var queryPaymentDataAnalyseList = await _context.PaymentDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .ToListAsync();
+
+            for (var i = 0; i < 12; i++)
+            {
+                //当查询的是当前年份的数据时，并且月份大于本月，那比例就为0，因为后面都还没开始入账自然没有数据
+                if (dateYear == DateTime.Now.Year && i+1 > DateTime.Now.Month) 
+                {
+                    sameRatioArray[i] = "0";
+                    continue;
+                }
+                //今年的回款金额
+                var thisYearStartTime = GetCurMonthFirstDay(dateYear, i + 1);
+                var thisYearEndTime = GetCurMonthLastDay(dateYear, i + 1);
+
+                var thisYearPaymentDataAnalyseList = queryPaymentDataAnalyseList
+                    .Where(x => x.StartTime >= thisYearStartTime && x.EndTime <= thisYearEndTime)
+                    .ToList();
+                var thisYearGpsServicePaymentSum = thisYearPaymentDataAnalyseList.Sum(x => x.GpsServicePayment);
+                var thisYearGpsInstallPaymentSum = thisYearPaymentDataAnalyseList.Sum(x => x.GpsInstallPayment);
+                var thisYearOneStopPaymentSum = thisYearPaymentDataAnalyseList.Sum(x => x.OneStopPayment);
+                var thisYearInSurancePaymentSum = thisYearPaymentDataAnalyseList.Sum(x => x.InSurancePayment);
+
+                //今年总回款数等于GPS安装费+GPS服务费+一站式回款数+保险回款数
+                var thisYearPaymentSum = thisYearGpsServicePaymentSum + thisYearGpsInstallPaymentSum + thisYearOneStopPaymentSum + thisYearInSurancePaymentSum;
+
+                //去年的回款金额
+                var lastYearStartTime = GetCurMonthFirstDay(dateYear - 1, i + 1);
+                var lastYearEndTime = GetCurMonthLastDay(dateYear - 1, i + 1);
+
+                var lastYearPaymentDataAnalyseList = queryPaymentDataAnalyseList
+                    .Where(x => x.StartTime >= lastYearStartTime && x.EndTime <= lastYearEndTime)
+                    .ToList();
+                var lastYearGpsServicePaymentSum = lastYearPaymentDataAnalyseList.Sum(x => x.GpsServicePayment);
+                var lastYearGpsInstallPaymentSum = lastYearPaymentDataAnalyseList.Sum(x => x.GpsInstallPayment);
+                var lastYearOneStopPaymentSum = lastYearPaymentDataAnalyseList.Sum(x => x.OneStopPayment);
+                var lastYearInSurancePaymentSum = lastYearPaymentDataAnalyseList.Sum(x => x.InSurancePayment);
+
+                //去年总回款数等于GPS安装费+GPS服务费+一站式回款数+保险回款数
+                var lastYearPaymentSum = lastYearGpsServicePaymentSum + lastYearGpsInstallPaymentSum + lastYearOneStopPaymentSum + lastYearInSurancePaymentSum;
+
+                //同比公式为（（今年该月份的金额减去年该月份的金额）除去年该月份的金额）乘100得到百分比
+                var sameRatio = lastYearPaymentSum == 0 ? 0 : ((thisYearPaymentSum - lastYearPaymentSum) / lastYearPaymentSum) * 100;
+
+                //返回的同比比例展示需要进行格式处理只展示一位小数
+                var getSameRatio = Math.Round(sameRatio, 1);
+
+                sameRatioArray[i] =getSameRatio.ToString();
+            }
+
+            return sameRatioArray;
+        }
+
+        /// <summary>
+        /// 获取公司指定年份每个月回款环比比例数组
+        /// </summary>
+        /// <param name="dateYear">年份</param>
+        /// <returns></returns>
+        public async Task<string[]> GetAllCompanyDateYearPaymentAnnulusArrayAsync(int dateYear)
+        {
+            string[] annulusArray = new string[12];
+
+            var minDate = GetCurMonthFirstDay(dateYear - 1, 1); //初始数据查询从去年第一天到今年的最后一天
+            var maxDate = GetCurMonthLastDay(dateYear, 12);
+
+            var queryPaymentDataAnalyseList = await _context.PaymentDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
+                .ToListAsync();
+
+            for (var i = 0; i < 12; i++)
+            {
+                //当查询的是当前年份的数据时，并且月份大于本月，那比例就为0，因为后面都还没开始入账自然没有数据
+                if (dateYear == DateTime.Now.Year && i + 1 > DateTime.Now.Month)
+                {
+                    annulusArray[i] = "0";
+                    continue;
+                }
+                //本月的回款金额
+                var thisMonthStartTime = GetCurMonthFirstDay(dateYear, i + 1);
+                var thisMonthEndTime = GetCurMonthLastDay(dateYear, i + 1);
+
+                var thisMonthPaymentDataAnalyseList = queryPaymentDataAnalyseList
+                    .Where(x => x.StartTime >= thisMonthStartTime && x.EndTime <= thisMonthEndTime)
+                    .ToList();
+                var thisMonthGpsServicePaymentSum = thisMonthPaymentDataAnalyseList.Sum(x => x.GpsServicePayment);
+                var thisMonthGpsInstallPaymentSum = thisMonthPaymentDataAnalyseList.Sum(x => x.GpsInstallPayment);
+                var thisMonthOneStopPaymentSum = thisMonthPaymentDataAnalyseList.Sum(x => x.OneStopPayment);
+                var thisMonthInSurancePaymentSum = thisMonthPaymentDataAnalyseList.Sum(x => x.InSurancePayment);
+
+                //本月总回款数等于GPS安装费+GPS服务费+一站式回款数+保险回款数
+                var thisMonthPaymentSum = thisMonthGpsServicePaymentSum + thisMonthGpsInstallPaymentSum + thisMonthOneStopPaymentSum + thisMonthInSurancePaymentSum;
+
+                //上个月的回款金额,今年1月份应该比较的是去年12月份的数据
+                var lastMonthStartTime = i == 0 ? GetCurMonthFirstDay(dateYear - 1, 12) : GetCurMonthFirstDay(dateYear, i);
+                var lastMonthEndTime = i == 0 ? GetCurMonthLastDay(dateYear - 1, 12) : GetCurMonthLastDay(dateYear, i);
+
+                var lastMonthPaymentDataAnalyseList = queryPaymentDataAnalyseList
+                    .Where(x => x.StartTime >= lastMonthStartTime && x.EndTime <= lastMonthEndTime)
+                    .ToList();
+                var lastMonthGpsServicePaymentSum = lastMonthPaymentDataAnalyseList.Sum(x => x.GpsServicePayment);
+                var lastMonthGpsInstallPaymentSum = lastMonthPaymentDataAnalyseList.Sum(x => x.GpsInstallPayment);
+                var lastMonthOneStopPaymentSum = lastMonthPaymentDataAnalyseList.Sum(x => x.OneStopPayment);
+                var lastMonthInSurancePaymentSum = lastMonthPaymentDataAnalyseList.Sum(x => x.InSurancePayment);
+
+                //上个月总回款数等于GPS安装费+GPS服务费+一站式回款数+保险回款数
+                var lastMonthPaymentSum = lastMonthGpsServicePaymentSum + lastMonthGpsInstallPaymentSum + lastMonthOneStopPaymentSum + lastMonthInSurancePaymentSum;
+
+                //环比公式为（（本月的金额减上个月的金额）除上个月的金额）乘100得到百分比
+                var annulus = lastMonthPaymentSum == 0 ? 0 : ((thisMonthPaymentSum - lastMonthPaymentSum) / lastMonthPaymentSum) * 100;
+
+                //返回的环比比例展示需要进行格式处理只展示一位小数
+                var getAnnulus = Math.Round(annulus, 1);
+
+                annulusArray[i] = getAnnulus.ToString();
+            }
+
+            return annulusArray;
+        }
+
+        /// <summary>
+        /// 返回指定年月的第一天
+        /// </summary>
+        /// <param name="year">年份</param>
+        /// <param name="mon">月份</param>
+        /// <returns></returns>
+        public static DateTime GetCurMonthFirstDay(int year, int mon)
+        {
+            DateTime AssemblDate = Convert.ToDateTime(year + "-" + mon + "-" + "01");  // 组装当前指定月份
+            return AssemblDate.AddDays(1 - AssemblDate.Day);  // 返回指定当前月份的第一天
+        }
+
+        /// <summary>
+        /// 返回指定年月的最后一天
+        /// </summary>
+        /// <param name="year">年份</param>
+        /// <param name="mon">月份</param>
+        /// <returns></returns>
+        public static DateTime GetCurMonthLastDay(int year, int mon)
+        {
+            DateTime AssemblDate = Convert.ToDateTime(year + "-" + mon + "-" + "01");  // 组装当前指定月份
+            return AssemblDate.AddDays(1 - AssemblDate.Day).AddMonths(1).AddDays(-1);  // 返回指定当前月份的最后一天
+        }
+    }
+}
