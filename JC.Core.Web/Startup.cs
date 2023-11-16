@@ -87,6 +87,8 @@ using JC.Core.Interfaces.Prove;
 using JC.Core.Services.AppServices.Prove;
 using JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse;
 using JC.Core.Interfaces.TimingStorageTask;
+using JC.Core.Interfaces.Api.DingTalkDataAnalyse;
+using JC.Core.Services.AppServices.Api.DingTalkDataAnalyse;
 
 namespace JC.Core.Web
 {
@@ -429,6 +431,9 @@ namespace JC.Core.Web
             //查询入网证明
             services.AddScoped<ISelectNetworkAccessProveService, SelectNetworkAccessProveService>();
 
+            //定时存储数据分析数据
+            services.AddScoped<IDataAnalyseService, DataAnalyseService>();
+
 
             //ElasticSearch
             services.Configure<EsConfig>(options =>
@@ -460,7 +465,7 @@ namespace JC.Core.Web
 
             services.AddScoped<IHarmonizeService, HarmonizeService>();
 
-            services.AddScoped<IDataAnalyseService, DataAnalyseService>();
+            services.AddScoped<IDingTalkDataAnalyseService, DingTalkDataAnalyseService>();
 
             //代码生成器
             services.AddScoped<ICodeGenertor, CodeGenerator>();
@@ -512,6 +517,10 @@ namespace JC.Core.Web
             RecurringJob.AddOrUpdate<IXJDataService>(a => a.UpdateAsync_XJData(), "0 0 0 * * ?", TimeZoneInfo.Local);
             RecurringJob.AddOrUpdate<IRecordEntryService>(a => a.InitRecordEntryIndustryData(), "0 0 1,10,11,13,16,17,20 * * ?", TimeZoneInfo.Local); //每天的1、10、11、13、16、17、20点都执行一次
             RecurringJob.AddOrUpdate<IRecordEntryService>(a => a.InitRecordEntryFoundationData(), "0 10 1,10,11,13,16,17,20 * * ?", TimeZoneInfo.Local); //每天的1、10、11、13、16、17、20点零10分都执行一次
+            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageQuantifyDataAnalyseAsync(), "0 25 12 * * ?", TimeZoneInfo.Local); //每天的1点50都执行一次(定时存储量化数据)
+            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageCustomerDataAnalyseAsync(), "0 30 12 * * ?", TimeZoneInfo.Local); //每天的2点10都执行一次(定时存储客户管理数据)
+            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageDefaultersDataAnalyseAsync(), "0 35 12 * * ?", TimeZoneInfo.Local); //每天的2点30都执行一次(定时存储欠款数据)
+            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStoragePaymentDataAnalyseAsync(), "0 45 12 * * ?", TimeZoneInfo.Local); //每天的2点50都执行一次(定时存储回款数据)
             //RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageQuantifyDataAnalyseAsync(), "0 50 1 * * ?", TimeZoneInfo.Local); //每天的1点50都执行一次(定时存储量化数据)
             //RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageCustomerDataAnalyseAsync(), "0 10 2 * * ?", TimeZoneInfo.Local); //每天的2点10都执行一次(定时存储客户管理数据)
             //RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageDefaultersDataAnalyseAsync(), "0 30 2 * * ?", TimeZoneInfo.Local); //每天的2点30都执行一次(定时存储欠款数据)
