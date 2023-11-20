@@ -20,5 +20,11 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "小组业务员Id集"), Required]
         public List<string> BelongingBusinessIdList { get; set; }
+
+        /// <summary>
+        /// 钉钉菜单地址数组
+        /// </summary>
+        [Display(Name = "钉钉菜单地址数组"), Required]
+        public string[] DingTalkMenusUrlArray { get; set; }
     }
 }

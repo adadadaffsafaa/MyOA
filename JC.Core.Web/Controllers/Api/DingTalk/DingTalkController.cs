@@ -65,6 +65,7 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
             if (null != user) {
                 appUserDto.UserId = user.Id;
                 appUserDto.BelongingBusinessIdList = await GetBelongingBusinessIdList(user.Id);
+                appUserDto.DingTalkMenusUrlArray = await GetAuthorityData(user.Id);
             }
             return Json(appUserDto);
         }
@@ -92,14 +93,13 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         /// <summary>
         /// 根据id获取用户的权限
         /// </summary>
-        /// <param name="ddApiFilters">钉钉H5页面的参数集</param>
+        /// <param name="userId">用户id</param>
         /// <returns></returns>
-        [HttpPost]
-        public async Task<IActionResult> GetAuthorityData([FromBody] DDApiFilters ddApiFilters)
+        public async Task<string[]> GetAuthorityData(string userId)
         {
-            var result = await _userService.GetDingTalkAuthorityDataAsync(ddApiFilters.UserId, ddApiFilters.MenuName).ConfigureAwait(false);
+            var result = await _userService.GetDingTalkAuthorityDataAsync(userId).ConfigureAwait(false);
 
-            return Json(result);
+            return result;
         }
     }
 }

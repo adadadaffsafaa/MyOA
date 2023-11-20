@@ -110,7 +110,7 @@ namespace JC.CoreInterfaces
         /// </summary>
         /// <param name="userId">用户id</param>
         /// <returns></returns>
-        Task<bool> GetDingTalkAuthorityDataAsync(string userId,string menuName);
+        Task<string[]> GetDingTalkAuthorityDataAsync(string userId);
 
         /// <summary>
         /// 是否拥有此权限
