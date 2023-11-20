@@ -29,6 +29,14 @@
                     </div>
                 </div>
                 <div class="form-group">
+                    <label class="col-sm-3 control-label">@Html.LabelFor(m => m.DepartmentName)：</label>
+                    <div class="col-sm-8">
+                        <select id="DepartmentName" name="DepartmentName" class="form-control">
+                        </select>
+                    </div>
+                    @Html.HiddenFor(m => m.DepartmentNameExt)
+                </div>
+                <div class="form-group">
                     <label class="col-sm-3 control-label">@Html.LabelFor(m => m.GroupName)：<span class="red">*</span></label>
                     <div class="col-sm-8">
                         @Html.TextBoxFor(m => m.GroupName, new { @class = "form-control", placeholder = "组名称" })
@@ -66,6 +74,11 @@
     <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
     <script src="~/js/plugins/select2/js/select2.js"></script>
     <script>
+        var departmentNameExt = $("#DepartmentNameExt").val();
+        var option = new Option(departmentNameExt, true);
+        $("#DepartmentName").append(option);
+        $("#DepartmentName").trigger('change');
+
         $("#ParentGroupName").bsSuggest({
             allowNoKeyword: true,
             multiWord: true,
@@ -79,6 +92,33 @@
             $("#ParentGroupId").val(data.id);
         }).on('onUnsetSelectValue', function () {
             $("#ParentGroupId").val("");
+        });
+
+        $('#DepartmentName').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                url: '/Department/GetDepartments?q=',
+                dataType: 'json'
+            }
+        });
+
+        $("#DepartmentName").on("change", function (e) {
+            var id = $(this).val();
+            if (!common.isEmpty(id)) {
+                $("#DepartmentNameExt").val($("#DepartmentName").select2("data")[0].text);
+            }
+            else {
+                $("#DepartmentNameExt").val("");
+            }
+        });
+
+        $('#DepartmentId').select2({
+            placeholder: "",
+            ajax: {
+                url: '@Url.Action("GetDepartments", "Department")',
+                dataType: 'json'
+            }
         });
 
         $("#btnSave").click(function () {

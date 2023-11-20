@@ -35,5 +35,11 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("组描述")]
         public string Description { get; set; }
+
+        /// <summary>
+        /// 部门名称
+        /// </summary>
+        [Description("部门名称")]
+        public string DepartmentName { get; set; }
     }
 }

@@ -32,6 +32,18 @@ namespace JC.Core.Models
 		public String ParentGroupName { get; set; }
 
 		/// <summary>
+		/// 部门名称
+		/// </summary>
+		[Display(Name = "部门名称")]
+		public String DepartmentName { get; set; }
+
+		/// <summary>
+		/// 部门名称扩展
+		/// </summary>
+		[Display(Name = "部门名称扩展")]
+		public String DepartmentNameExt { get; set; }
+
+		/// <summary>
 		/// 组描述
 		/// </summary>
 		[Display(Name = "组描述")]

@@ -36,6 +36,12 @@ namespace JC.Core.Models
 		public String Description {get;set;}
 
 		/// <summary>
+		/// 部门名称
+		/// </summary>
+		[Display(Name = "部门名称")]
+		public String DepartmentName { get; set; }
+
+		/// <summary>
 		/// 创建日期
 		/// </summary>
 		[Display(Name = "创建日期")]

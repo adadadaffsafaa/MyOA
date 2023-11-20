@@ -38,8 +38,10 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<string> AddAsync(TGroupAddDto group)
         {
+            group.DepartmentName = group.DepartmentNameExt;
             var entity = _mapper.Map<TGroupAddDto, TGroupEntity>(group);
             entity.Init();
+
             _context.TGroup.Add(entity);
 
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
@@ -60,7 +62,7 @@ namespace JC.Core.Services.AppServices
             entity.Updater = dto.Updater;
             entity.UpdateTime = dto.UpdateTime;
             entity.IsDeleted = dto.IsDeleted;
-
+            entity.DepartmentName = dto.DepartmentNameExt;
 
             return await _context.SaveChangesAsync() > 0;
         }
@@ -137,14 +139,13 @@ namespace JC.Core.Services.AppServices
                     ParentGroupId = x.ParentGroupId,
                     ParentGroupName = x.ParentGroupName,
                     Description = x.Description,
+                    DepartmentName = x.DepartmentName,
                     Id = x.Id,
                     CreateDateTime = x.CreateDateTime,
                     Creator = x.Creator,
                     Updater = x.Updater,
                     UpdateTime = x.UpdateTime,
                     IsDeleted = x.IsDeleted
-
-
                 }).PagingAsync(filters.page, filters.rows);
             }
             else
@@ -158,14 +159,13 @@ namespace JC.Core.Services.AppServices
                         ParentGroupId = x.ParentGroupId,
                         ParentGroupName = x.ParentGroupName,
                         Description = x.Description,
+                        DepartmentName = x.DepartmentName,
                         Id = x.Id,
                         CreateDateTime = x.CreateDateTime,
                         Creator = x.Creator,
                         Updater = x.Updater,
                         UpdateTime = x.UpdateTime,
                         IsDeleted = x.IsDeleted
-
-
                     }).PagingAsync(filters.page, filters.rows);
                 }
                 else
@@ -177,14 +177,13 @@ namespace JC.Core.Services.AppServices
                         ParentGroupId = x.ParentGroupId,
                         ParentGroupName = x.ParentGroupName,
                         Description = x.Description,
+                        DepartmentName = x.DepartmentName,
                         Id = x.Id,
                         CreateDateTime = x.CreateDateTime,
                         Creator = x.Creator,
                         Updater = x.Updater,
                         UpdateTime = x.UpdateTime,
                         IsDeleted = x.IsDeleted
-
-
                     }).PagingAsync(filters.page, filters.rows);
                 }
             }
