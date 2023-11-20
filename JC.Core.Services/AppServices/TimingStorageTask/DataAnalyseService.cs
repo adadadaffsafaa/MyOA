@@ -157,7 +157,7 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 var queryInstallAccountList = _context.InstallAccount
                     .Where(x => !x.IsDeleted && x.PaymentState != "已回款" && queryUserIdArray.Contains(x.BelongingBusinessId)).ToList();
                 var queryBasicInformationList = _context.BasicInformation
-                    .Where(x => !x.IsDeleted && x.UseState != "退网" && x.CarType == "行业车" && x.NextTimePayDate <= DateTime.Now && queryUserIdArray.Contains(x.BelongingBusinessId))
+                    .Where(x => !x.IsDeleted && x.UseState != "退网" && x.NextTimePayDate <= DateTime.Now && queryUserIdArray.Contains(x.BelongingBusinessId))
                     .ToList();
 
                 foreach (var item in queyUserChangeContentGroupByList)
