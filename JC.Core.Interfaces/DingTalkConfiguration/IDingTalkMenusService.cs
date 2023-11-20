@@ -21,16 +21,18 @@ namespace JC.Core.Interfaces.DingTalkConfiguration
         /// 判断该菜单是否已经存在数据库了
         /// </summary>
         /// <param name="name">菜单名称</param>
+        /// <param name="url">菜单地址</param>
         /// <returns></returns>
-        public Task<bool> IsExistNameAsync(string name);
+        public Task<bool> IsExistNameAsync(string name, string url);
 
         /// <summary>
         /// 添加菜单操作
         /// </summary>
         /// <param name="name">菜单名称</param>
+        /// <param name="url">菜单地址</param>
         /// <param name="userName">操作人名称</param>
         /// <returns></returns>
-        public Task<bool> AddAsync(string name, string userName);
+        public Task<bool> AddAsync(string name, string url, string userName);
 
         /// <summary>
         /// 删除菜单操作
@@ -52,8 +54,9 @@ namespace JC.Core.Interfaces.DingTalkConfiguration
         /// </summary>
         /// <param name="id">主键id</param>
         /// <param name="name">菜单名称</param>
+        /// <param name="url">菜单地址</param>
         /// <param name="userName">操作人名称</param>
         /// <returns></returns>
-        public Task<bool> EditDateAsync(string id, string name, string userName);
+        public Task<bool> EditDateAsync(string id, string name, string url, string userName);
     }
 }

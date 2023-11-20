@@ -6,8 +6,14 @@
         return false;
     }
 
+    var url = $("#Url").val();
+    if (common.isEmpty(url)) {
+        layer.msg("菜单地址不能为空");
+        return false;
+    }
+
     $.ajax({
-        url: '/DingTalkMenus/IsExistName?name=' + name,
+        url: '/DingTalkMenus/IsExistName?name=' + name + "&url=" + url,
         dataType: "json",
         async: true,
         type: "Get",
@@ -30,7 +36,7 @@
                     },
                 });
             } else {
-                parent.layer.msg('该名称已经存在，请勿重复添加！');
+                parent.layer.msg('该菜单已经存在，请勿重复添加！');
             }
         },
     });

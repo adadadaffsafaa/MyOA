@@ -53,6 +53,7 @@ namespace JC.Core.Services.AppServices.DingTalkConfiguration
             {
                 Id = x.Id,
                 Name = x.Name,
+                Url = x.Url,
                 Creator = x.Creator,
                 Updater = x.Updater,
             }).Skip(skip).Take(filters.rows).ToList();
@@ -70,12 +71,13 @@ namespace JC.Core.Services.AppServices.DingTalkConfiguration
         /// 判断该菜单是否已经存在数据库了
         /// </summary>
         /// <param name="name">菜单名称</param>
+        /// <param name="url">菜单地址</param>
         /// <returns></returns>
-        public async Task<bool> IsExistNameAsync(string name)
+        public async Task<bool> IsExistNameAsync(string name, string url)
         {
             var isBool = true;
 
-            var query = await _context.DingTalkMenus.FirstOrDefaultAsync(x => !x.IsDeleted && x.Name == name);
+            var query = await _context.DingTalkMenus.FirstOrDefaultAsync(x => !x.IsDeleted && x.Name == name && x.Url == url);
 
             if(query != null)
             {
@@ -89,14 +91,16 @@ namespace JC.Core.Services.AppServices.DingTalkConfiguration
         /// 添加菜单操作
         /// </summary>
         /// <param name="name">菜单名称</param>
+        /// <param name="url">菜单地址</param>
         /// <param name="userName">操作人名称</param>
         /// <returns></returns>
-        public async Task<bool> AddAsync(string name, string userName)
+        public async Task<bool> AddAsync(string name, string url, string userName)
         {
             DingTalkMenusEntity dingTalkMenusEntity = new();
             dingTalkMenusEntity.Init();
             dingTalkMenusEntity.Creator = userName;
             dingTalkMenusEntity.Name = name;
+            dingTalkMenusEntity.Url = url;
 
             _context.DingTalkMenus.AddRange(dingTalkMenusEntity);
 
@@ -138,6 +142,7 @@ namespace JC.Core.Services.AppServices.DingTalkConfiguration
             if (query != null)
             {
                 dingTalkConfigurationDto.Name = query.Name;
+                dingTalkConfigurationDto.Url = query.Url;
                 dingTalkConfigurationDto.Id = query.Id;
             }
 
@@ -149,9 +154,10 @@ namespace JC.Core.Services.AppServices.DingTalkConfiguration
         /// </summary>
         /// <param name="id">id</param>
         /// <param name="name">菜单名称</param>
+        /// <param name="url">菜单地址</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<bool> EditDateAsync(string id, string name, string userName)
+        public async Task<bool> EditDateAsync(string id, string name, string url, string userName)
         {
             var isBool = false;
 
@@ -159,6 +165,7 @@ namespace JC.Core.Services.AppServices.DingTalkConfiguration
             if(query != null)
             {
                 query.Name = name;
+                query.Url = url;
                 query.Updater = userName;
                 query.UpdateTime = DateTime.Now;
 

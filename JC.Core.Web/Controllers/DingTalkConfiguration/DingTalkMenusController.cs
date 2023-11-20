@@ -68,12 +68,13 @@ namespace JC.Core.Web.Controllers.DingTalkConfiguration
         /// 判断该菜单是否已经存在数据库了
         /// </summary>
         /// <param name="name">菜单名称</param>
+        /// <param name="url">菜单地址</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("钉钉菜单-判断该菜单是否存在数据库")]
-        public async Task<IActionResult> IsExistName(string name)
+        public async Task<IActionResult> IsExistName(string name, string url)
         {
-            var result = await _dingTalkMenuService.IsExistNameAsync(name);
+            var result = await _dingTalkMenuService.IsExistNameAsync(name, url);
             return Json(result);
         }
 
@@ -86,7 +87,7 @@ namespace JC.Core.Web.Controllers.DingTalkConfiguration
         public async Task<IActionResult> AddDate(DingTalkConfigurationFilters filters)
         {
             var userName = User.Identity.GetLoginUserName();
-            var result = await _dingTalkMenuService.AddAsync(filters.Name, userName);
+            var result = await _dingTalkMenuService.AddAsync(filters.Name, filters.Url, userName);
             return Json(result);
         }
 
@@ -124,7 +125,7 @@ namespace JC.Core.Web.Controllers.DingTalkConfiguration
         public async Task<IActionResult> EditDate(DingTalkConfigurationFilters filters)
         {
             var userName = User.Identity.GetLoginUserName();
-            var result = await _dingTalkMenuService.EditDateAsync(filters.Id, filters.Name, userName);
+            var result = await _dingTalkMenuService.EditDateAsync(filters.Id, filters.Name, filters.Url, userName);
             return Json(result);
         }
 

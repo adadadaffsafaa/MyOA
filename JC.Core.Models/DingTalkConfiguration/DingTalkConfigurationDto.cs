@@ -18,6 +18,12 @@ namespace JC.Core.Models.DingTalkConfiguration
         public String Name { get; set; }
 
 		/// <summary>
+		/// 钉钉菜单地址
+		/// </summary>
+		[Display(Name = "钉钉菜单地址")]
+		public String Url { get; set; }
+
+		/// <summary>
 		/// 描述
 		/// </summary>
 		[Display(Name = "描述")]

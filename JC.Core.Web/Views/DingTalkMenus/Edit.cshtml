@@ -33,10 +33,19 @@
                 @Html.HiddenFor(m => m.Id);
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">菜单名称<span class="red">*</span></label>
-                        <div class="col-sm-4">
+                        <label class="col-sm-3 control-label">菜单名称<span class="red">*</span></label>
+                        <div class="col-sm-8">
                             @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "菜单名称" })
                             @Html.ValidationMessageFor(m => m.Name)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label">菜单地址<span class="red">*</span></label>
+                        <div class="col-sm-8">
+                            @Html.TextBoxFor(m => m.Url, new { @class = "form-control", placeholder = "菜单地址" })
+                            @Html.ValidationMessageFor(m => m.Url)
                         </div>
                     </div>
                 </div>

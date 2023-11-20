@@ -90,10 +90,11 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/DingTalkMenus/GetListWithPager',
-        colNames: ['操作', '菜单名称', '创建人', '修改人'],
+        colNames: ['操作', '菜单名称', '菜单地址', '创建人', '修改人'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
             { name: 'name', index: 'name', width: 200, hidden: common.fieldVisible('Name') },
+            { name: 'url', index: 'url', width: 200, hidden: common.fieldVisible('Url') },
             { name: 'creator', index: 'creator', width: 120, hidden: common.fieldVisible('Creator') },
             { name: 'updater', index: 'updater', width: 120, hidden: common.fieldVisible('Updater') },
         ], gridComplete: function () {

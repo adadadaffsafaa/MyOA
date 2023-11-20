@@ -19,6 +19,7 @@ namespace JC.Core.Data.Configurations.DingTalkConfiguration
             builder.Property(e => e.Updater);
             builder.Property(e => e.IsDeleted).IsRequired();
             builder.Property(e => e.Name).HasMaxLength(36).IsRequired();
+            builder.Property(e => e.Url).HasMaxLength(300);
             builder.ToTable("DingTalkMenus");
         }
     }

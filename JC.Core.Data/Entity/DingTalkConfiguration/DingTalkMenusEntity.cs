@@ -13,5 +13,11 @@ namespace JC.Core.Data.Entity.DingTalkConfiguration
         /// </summary>
         [Description("钉钉菜单名称")]
         public string Name { get; set; }
+
+        /// <summary>
+        /// 钉钉菜单地址
+        /// </summary>
+        [Description("钉钉菜单地址")]
+        public string Url { get; set; }
     }
 }

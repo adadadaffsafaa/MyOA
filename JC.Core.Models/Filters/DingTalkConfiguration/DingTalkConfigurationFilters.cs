@@ -16,6 +16,11 @@
         public string Name { get; set; }
 
         /// <summary>
+        /// 菜单地址
+        /// </summary>
+        public string Url { get; set; }
+
+        /// <summary>
         /// 描述
         /// </summary>
         public string Description { get; set; }
