@@ -181,12 +181,12 @@ namespace JC.Core.Services.AppServices
         {
             var resultStr = "";
             IQueryable<InstallAccountEntity> queryData = QueryFilterData(filters);
-            var queryList = await queryData.Select(x => new { x.InstallFee, x.ReceivableAmount, x.NotReceivedAmount }).ToListAsync();
+            var queryList = await queryData.Select(x => new { x.ReceivableAmount, x.ReceivedAmount, x.NotReceivedAmount }).ToListAsync();
 
             if (null != queryList && queryList.Count > 0)
             {
-                resultStr += "  安装费合计：" + String.Format("{0:N2}",  queryList.Select(x => x.InstallFee).Sum()) + "元；";
                 resultStr += "  应收金额合计：" + String.Format("{0:N2}",  queryList.Select(x => x.ReceivableAmount).Sum()) + "元；";
+                resultStr += "  已收金额合计：" + String.Format("{0:N2}", queryList.Select(x => x.ReceivedAmount).Sum()) + "元；";
                 resultStr += "  未收金额合计：" + String.Format("{0:N2}",  queryList.Select(x => x.NotReceivedAmount).Sum()) + "元；";
             }
             return resultStr;
