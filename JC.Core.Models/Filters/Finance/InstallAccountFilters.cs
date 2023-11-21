@@ -128,5 +128,10 @@ namespace JC.Core.Models.Filters
         /// 备注
         /// </summary>
         public string Remarks { get; set; }
+
+        /// <summary>
+        /// 是否拥有查看个人车辆所有的角色
+        /// </summary>
+        public bool IsPrivateCarFlag { get; set; }
     }
 }

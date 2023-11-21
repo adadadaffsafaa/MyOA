@@ -472,7 +472,8 @@ namespace JC.Core.Services.AppServices
             }
             if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                query = query.Where(x => x.CarType == "个人车辆" || (x.i.BelongingBusinessId != null && filters.BusinessIdArray.Contains(x.i.BelongingBusinessId)));
+                //拥有查看个人车辆所有的角色就放出所有个人车辆数据
+                query = query.Where(x =>(filters.IsPrivateCarFlag && x.CarType == "个人车辆") || (x.i.BelongingBusinessId != null && filters.BusinessIdArray.Contains(x.i.BelongingBusinessId)));
             }
 
             return query.Select(x=>x.i);
