@@ -62,6 +62,10 @@ namespace JC.Core.Web.Controllers.Customer
         [Description("行业客户信息-搜索页面")]
         public async Task<IActionResult> GetListWithPager(IndustryCustomerMessageFilters filters)
         {
+            string userId = User.Identity.GetLoginUserId();
+            bool isPrivateCarFlag = await _roleService.IsPossessRoleNameAsync(userId, "查看个人车辆所有").ConfigureAwait(false);
+            filters.IsPrivateCarFlag = isPrivateCarFlag;
+
             //获取到所属业务员组id
             BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = await InitFilters().ConfigureAwait(false);
 
