@@ -78,5 +78,10 @@ namespace JC.Core.Models.Filters
         /// 批量查询ID
         /// </summary>
         public string BatchQueryId { get; set; }
+
+        /// <summary>
+        /// 是否拥有查看个人车辆所有的角色
+        /// </summary>
+        public bool IsPrivateCarFlag { get; set; }
     }
 }

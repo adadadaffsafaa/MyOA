@@ -183,8 +183,8 @@ namespace JC.Core.Services.AppServices
             }
             if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                query_InstallPayment = query_InstallPayment.Where(x => filters.BusinessIdArray.Contains(x.i.EntryBusinessId));
-                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => filters.BusinessIdArray.Contains(x.s.EntryBusinessId));
+                query_InstallPayment = query_InstallPayment.Where(x => (filters.IsPrivateCarFlag && x.CarType == "个人车辆") || filters.BusinessIdArray.Contains(x.i.EntryBusinessId));
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => (filters.IsPrivateCarFlag && x.CarType == "个人车辆") || filters.BusinessIdArray.Contains(x.s.EntryBusinessId));
             }
             if (filters.StartEntryDate != null)
             {
