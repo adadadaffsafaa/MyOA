@@ -1,5 +1,7 @@
 ﻿$("#btnAddSave").click(function () {
 
+    var isIntention = $("input:radio[name='IsIntention']:checked").val();
+
     var customerUnit = $("#CustomerUnit").val();
     if (common.isEmpty(customerUnit)) {
         layer.msg("客户单位不能为空");
@@ -19,7 +21,7 @@
     }
 
     var principalPhone = $("#PrincipalPhone").val();
-    if (common.isEmpty(principalPhone)) {
+    if (isIntention == "False" && common.isEmpty(principalPhone)) {
         layer.msg("负责人电话不能为空");
         return false;
     }
@@ -31,13 +33,13 @@
     }
 
     var firstSigner = $("#FirstSigner").val();
-    if (common.isEmpty(firstSigner)) {
+    if (isIntention == "False" && common.isEmpty(firstSigner)) {
         layer.msg("第一签约人不能为空");
         return false;
     }
 
     var firstSigningTime = $("#FirstSigningTime").val();
-    if (common.isEmpty(firstSigningTime)) {
+    if (isIntention == "False" && common.isEmpty(firstSigningTime)) {
         layer.msg("第一签约时间不能为空");
         return false;
     }
@@ -175,6 +177,7 @@ $("#btnSave").click(function () {
     var department = $("#Department").val();
 
     if (department != "市场部") {
+        var isIntention = $("input:radio[name='IsIntention']:checked").val();
 
         var customerUnit = $("#CustomerUnit").val();
         if (common.isEmpty(customerUnit)) {
@@ -189,13 +192,13 @@ $("#btnSave").click(function () {
         }
 
         var firstSigner = $("#FirstSigner").val();
-        if (common.isEmpty(firstSigner)) {
+        if (isIntention == "False" && common.isEmpty(firstSigner)) {
             layer.msg("第一签约人不能为空");
             return false;
         }
 
         var firstSigningTime = $("#FirstSigningTime").val();
-        if (common.isEmpty(firstSigningTime)) {
+        if (isIntention == "False" && common.isEmpty(firstSigningTime)) {
             layer.msg("第一签约时间不能为空");
             return false;
         }
@@ -214,7 +217,7 @@ $("#btnSave").click(function () {
     }
 
     var principalPhone = $("#PrincipalPhone").val();
-    if (common.isEmpty(principalPhone)) {
+    if (isIntention == "False" && common.isEmpty(principalPhone)) {
         layer.msg("负责人电话不能为空");
         return false;
     }
