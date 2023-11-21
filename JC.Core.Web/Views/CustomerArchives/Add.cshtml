@@ -65,16 +65,6 @@
                             @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control", placeholder = "客户单位" })
                             @Html.ValidationMessageFor(m => m.CustomerUnit)
                         </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MemberShipGroup)</label>
-                        <div class="col-sm-4 input-group">
-                            @Html.TextBoxFor(m => m.MemberShipGroup, new { @class = "form-control", placeholder = "所属集团" })
-                            <div class="input-group-btn">
-                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right"></ul>
-                            </div>
-                        </div>
                     </div>
                 </div>
                 <div class="row">

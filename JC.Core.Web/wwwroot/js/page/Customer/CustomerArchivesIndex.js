@@ -335,12 +335,11 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/CustomerArchives/GetListWithPager',
-        colNames: ['操作', '客户单位', '车辆数', '所属集团','客户分类','客户级别', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '所属业务员'],
+        colNames: ['操作', '客户单位', '车辆数','客户分类','客户级别', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '所属业务员'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 150, frozen: false, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'carSum', index: 'carSum', width: 100, hidden: common.fieldVisible('CarSum') },
-            { name: 'memberShipGroup', index: 'memberShipGroup', width: 180, hidden: common.fieldVisible('MemberShipGroup') },
             { name: 'isIntentionStr', index: 'isIntentionStr', width: 120, hidden: common.fieldVisible('IsIntentionStr') },
             { name: 'customerLevelStr', index: 'customerLevelStr', width: 120, hidden: common.fieldVisible('CustomerLevelStr') },
             { name: 'customerType', index: 'customerType', width: 120, hidden: common.fieldVisible('CustomerType') },

@@ -139,22 +139,6 @@ $('#FirstSigningTime').datetimepicker({
     forceParse: 0
 });
 
-$("#MemberShipGroup").bsSuggest({
-    allowNoKeyword: true,
-    multiWord: true,
-    showHeader: true,
-    effectiveFieldsAlias: { typeName: "所属集团" },
-    effectiveFields: ["typeName"],
-    getDataMethod: "url",
-    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=Group&typeGroupName=",
-    idField: "typeCode",
-    keyField: "typeName"
-}).on('onSetSelectValue', function (e, data) {
-
-}).on('onUnsetSelectValue', function () {
-
-});
-
 $("#BelongingBusiness").bsSuggest({
     allowNoKeyword: true,
     multiWord: true,

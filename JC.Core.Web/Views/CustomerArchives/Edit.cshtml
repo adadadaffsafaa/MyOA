@@ -86,25 +86,6 @@
                                 @Html.ValidationMessageFor(m => m.CustomerUnit)
                             }
                         </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MemberShipGroup)</label>
-                        @if (Model.Department != "市场部")
-                        {
-                            <div class="col-sm-4 input-group">
-                                @Html.TextBoxFor(m => m.MemberShipGroup, new { @class = "form-control", placeholder = "所属集团" })
-                                <div class="input-group-btn">
-                                    <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                        <span class="caret"></span>
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-right"></ul>
-                                </div>
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="col-sm-4 input-group">
-                                @Html.TextBoxFor(m => m.MemberShipGroup, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "所属集团" })
-                            </div>
-                        }
                     </div>
                         </div>
                 <div class="row">

@@ -101,7 +101,6 @@ namespace JC.Core.Services.AppServices
             var querySelect = query.Select(x => new CustomerArchivesDto
             {
                 CustomerUnit = x.CustomerUnit,
-                MemberShipGroup = x.MemberShipGroup,
                 CustomerLevelStr = x.CustomerLevel == 0 ? "普通客户" : "VIP客户",
                 IsIntentionStr = x.IsIntention ? "意向客户" : "已合作客户",
                 CustomerType = x.CustomerType,
@@ -130,7 +129,6 @@ namespace JC.Core.Services.AppServices
                 DataTable dt = new();
                 dt.Columns.Add("客户名称", typeof(string));
                 dt.Columns.Add("车辆数", typeof(string));
-                dt.Columns.Add("所属集团", typeof(string));
                 dt.Columns.Add("客户分类", typeof(string));
                 dt.Columns.Add("客户级别", typeof(string));
                 dt.Columns.Add("客户类型", typeof(string));
@@ -146,7 +144,6 @@ namespace JC.Core.Services.AppServices
                     DataRow row = dt.NewRow();
                     row["客户名称"] = item.CustomerUnit;
                     row["车辆数"] = item.CarSum;
-                    row["所属集团"] = item.MemberShipGroup;
                     row["客户分类"] = item.IsIntentionStr;
                     row["客户级别"] = item.CustomerLevelStr;
                     row["客户类型"] = item.CustomerType;
@@ -307,7 +304,6 @@ namespace JC.Core.Services.AppServices
                 }
 
                 ent.CustomerUnit = dto.CustomerUnit;
-                ent.MemberShipGroup = dto.MemberShipGroup;
                 ent.CustomerType = dto.CustomerType;
                 ent.Principal = dto.Principal;
                 ent.PrincipalPhone = dto.PrincipalPhone;
