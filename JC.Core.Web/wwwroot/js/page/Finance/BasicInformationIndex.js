@@ -593,6 +593,14 @@ $("#btnSearch").click(function (e) {
 });
 
 function searchData(uploadFilesIds) {
+    var json = getJsonData(uploadFilesIds);
+
+    XPage.Search(json);
+    common.calculateSum('BasicInformation', json);
+    document.getElementById("Select").click();
+}
+
+function getJsonData(uploadFilesIds) {
     var json = {
         CarNum: $("#CarNum").val(),
         CostomerUnit: $("#CostomerUnit").val(),
@@ -621,8 +629,13 @@ function searchData(uploadFilesIds) {
         Separator: "",
         Content: ""
     };
-    XPage.Search(json);
-    document.getElementById("Select").click();
+
+    return json;
+}
+
+
+function BatchQueryCalculateSum(json) {
+    common.calculateSum('BasicInformation', json);
 }
 
 $(document).ready(function () {
@@ -820,6 +833,8 @@ $(document).ready(function () {
     $("#table_list").jqGrid('setFrozenColumns');
     $(".frozen-div").css("top", "0px");
     $(".frozen-bdiv").css("top", "38.5px");
+
+    common.calculateSum('BasicInformation', getJsonData(""));
 });
 
 //回调函数

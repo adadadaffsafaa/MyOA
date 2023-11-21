@@ -828,6 +828,24 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 计算金额合计
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        public async Task<string> CalculateSumByFilters(BasicInformationFilters filters)
+        {
+            var resultStr = "";
+            IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters, true);
+            var queryList = await query.Where(x => x.NextTimePayDate < DateTime.Now && x.UseState != "退网").Select(x => new { x.ServiceFee }).ToListAsync();
+
+            if (null != queryList && queryList.Count > 0)
+            {
+                resultStr += "  服务费欠款合计：" + String.Format("{0:N2}", queryList.Select(x => x.ServiceFee).Sum()) + "元；";
+            }
+            return resultStr;
+        }
+
+        /// <summary>
         /// 返回个人车辆数据集合
         /// </summary>
         /// <param name="filters">查询过滤参数</param>

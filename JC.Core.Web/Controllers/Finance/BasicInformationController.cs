@@ -556,6 +556,21 @@ namespace JC.Core.Web.Finance.Controllers
         }
 
         /// <summary>
+        /// 计算金额合计
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("基础资料控制器--计算金额合计")]
+        public async Task<IActionResult> CalculateSumByFilters([FromBody] BasicInformationFilters filters)
+        {
+            await InitFilters(filters).ConfigureAwait(false);
+
+            var result = await _basicinformationService.CalculateSumByFilters(filters).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
         /// 搜索异常页面
         /// </summary>
         /// <param name="filters">查询参数</param>

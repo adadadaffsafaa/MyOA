@@ -98,6 +98,13 @@ namespace JC.Core.Interfaces
         Task<PagedResult<BasicInformationDto>> SearchAsync(BasicInformationFilters filters);
 
         /// <summary>
+        /// 计算金额合计
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<string> CalculateSumByFilters(BasicInformationFilters filters);
+
+        /// <summary>
         /// 返回个人车辆数据集合
         /// </summary>
         /// <param name="filters">查询过滤参数</param>
