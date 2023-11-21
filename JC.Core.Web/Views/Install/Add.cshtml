@@ -317,9 +317,9 @@
                                 <ul class="dropdown-menu dropdown-menu-right"></ul>
                             </div>
                         </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallFee)<span class="red">*</span></label>
+                        <label class="col-sm-2 control-label">安装费(单价)<span class="red">*</span></label>
                         <div class="col-sm-3">
-                            @Html.TextBoxFor(m => m.InstallFee, new { @type = "number", @class = "form-control", placeholder = "安装费" })
+                            @Html.TextBoxFor(m => m.InstallFee, new { @type = "number", @class = "form-control", placeholder = "安装费(单价)" })
                             @Html.ValidationMessageFor(m => m.InstallFee)
                         </div>
                     </div>
