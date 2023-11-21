@@ -19,12 +19,14 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         private readonly IExitWebTaskService _exitWebTaskService;
         private readonly IMapper _mapper;
         private readonly IUserService _userService;
+        private readonly IRoleService _roleService;
 
-        public ExitWebTaskController(IUserService userService, IExitWebTaskService exitWebTaskSvc, IMapper mapper)
+        public ExitWebTaskController(IUserService userService, IExitWebTaskService exitWebTaskSvc, IMapper mapper, IRoleService roleService)
         {
             _userService = userService;
             _exitWebTaskService = exitWebTaskSvc;
             _mapper = mapper;
+            _roleService = roleService;
         }
 
         /// <summary>
@@ -55,6 +57,11 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         {
             filters.UserId = User.Identity.GetLoginUserId();
 
+            bool isPrivateCarFlag = await _roleService.IsPossessRoleNameAsync(filters.UserId, "查看个人车辆所有").ConfigureAwait(false);
+            bool isSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(filters.UserId, "超级管理员").ConfigureAwait(false);
+            filters.IsPrivateCarFlag = isPrivateCarFlag;
+            filters.IsSuperAdminFlag = isSuperAdminFlag;
+
             var result = await _exitWebTaskService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
@@ -83,6 +90,11 @@ namespace JC.Core.Web.Controllers.ExitWebTask
             BatchFilters(filters);
 
             filters.UserId = User.Identity.GetLoginUserId();
+
+            bool isPrivateCarFlag = await _roleService.IsPossessRoleNameAsync(filters.UserId, "查看个人车辆所有").ConfigureAwait(false);
+            bool isSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(filters.UserId, "超级管理员").ConfigureAwait(false);
+            filters.IsPrivateCarFlag = isPrivateCarFlag;
+            filters.IsSuperAdminFlag = isSuperAdminFlag;
 
             var result = await _exitWebTaskService.AddDataAsync(filters).ConfigureAwait(false);
 

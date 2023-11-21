@@ -100,5 +100,15 @@ namespace JC.Core.Models.Filters.ExitWebTask
         /// 批量下单ID
         /// </summary>
         public string BatchPlaceOrderId { get; set; }
+
+        /// <summary>
+        /// 是否拥有查看个人车辆所有的角色
+        /// </summary>
+        public bool IsPrivateCarFlag { get; set; }
+
+        /// <summary>
+        /// 是否拥有超级管理员的角色
+        /// </summary>
+        public bool IsSuperAdminFlag { get; set; }
     }
 }
