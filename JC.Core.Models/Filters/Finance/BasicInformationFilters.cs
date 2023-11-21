@@ -170,7 +170,7 @@ namespace JC.Core.Models.Filters
         public string[] BelongingBusinessIdArray { get; set; }
 
         /// <summary>
-        /// 所属业务员Id数组
+        /// 是否拥有查看个人车辆所有角色
         /// </summary>
         public bool IsPrivateCarFlag { get; set; }
     }
