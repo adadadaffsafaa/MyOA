@@ -294,7 +294,7 @@
                             @Html.TextBoxFor(m => m.ServiceFee, new { @type = "number", @class = "form-control", placeholder = "服务费" })
                             @Html.ValidationMessageFor(m => m.ServiceFee)
                         </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFeeUnit)</label>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFeeUnit)<span class="red">*</span></label>
                         <div class="col-sm-3 input-group">
                             @Html.TextBoxFor(m => m.ServiceFeeUnit, new { @class = "form-control", placeholder = "服务费单位" })
                             <div class="input-group-btn">
@@ -307,7 +307,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PaymentMode)</label>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PaymentMode)<span class="red">*</span></label>
                         <div class="col-sm-3 input-group">
                             @Html.TextBoxFor(m => m.PaymentMode, new { @class = "form-control", placeholder = "缴费方式" })
                             <div class="input-group-btn">
@@ -1368,6 +1368,12 @@
                 return false;
             } else if (($("#ServiceFee").val().toString()).indexOf(".") != -1 && $("#ServiceFee").val().toString().split('.')[1].length > 2) {
                 layer.msg("服务费不能超过两位小数");
+                return false;
+            } else if ($("#ServiceFeeUnit").val() == "" || $("#ServiceFeeUnit").val() == null) {
+                layer.msg("请选择服务费单位")
+                return false;
+            } else if ($("#PaymentMode").val() == "" || $("#PaymentMode").val() == null) {
+                layer.msg("请选择缴费方式")
                 return false;
             } else if ($("#InstallFee").val() == "" || $("#InstallFee").val() == null) {
                 layer.msg("请输入安装费")
