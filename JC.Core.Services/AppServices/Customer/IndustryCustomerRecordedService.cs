@@ -53,8 +53,15 @@ namespace JC.Core.Services.AppServices.Customer
             //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
             if (filters.BelongingBusinessIdArray != null && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                //查询行业客户信息数据
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(item => item.CarType == "个人车辆" || (filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) || filters.BelongingBusinessIdArray.Contains(item.EntryBusinessId)));
+                if (filters.IsPrivateCarFlag) //拥有查看个人车辆所有的角色时放出所有个人车辆的数据
+                {
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(item => item.CarType == "个人车辆" || (filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) || filters.BelongingBusinessIdArray.Contains(item.EntryBusinessId)));
+                }
+                else
+                {
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) || filters.BelongingBusinessIdArray.Contains(item.EntryBusinessId));
+                }
+
             }
 
             //对行业客户信息数据进行过滤
