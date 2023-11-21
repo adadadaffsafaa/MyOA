@@ -168,5 +168,10 @@ namespace JC.Core.Models.Filters
         /// 所属业务员Id数组
         /// </summary>
         public string[] BelongingBusinessIdArray { get; set; }
+
+        /// <summary>
+        /// 所属业务员Id数组
+        /// </summary>
+        public bool IsPrivateCarFlag { get; set; }
     }
 }

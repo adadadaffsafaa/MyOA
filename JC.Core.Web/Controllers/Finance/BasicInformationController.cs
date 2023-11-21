@@ -811,6 +811,8 @@ namespace JC.Core.Web.Finance.Controllers
             string userId = User.Identity.GetLoginUserId();
 
             bool flag = await _roleService.IsPossessRoleNameAsync(userId, "查看财务所有").ConfigureAwait(false);
+            bool isPrivateCarFlag = await _roleService.IsPossessRoleNameAsync(userId, "查看个人车辆所有").ConfigureAwait(false);
+            filters.IsPrivateCarFlag = isPrivateCarFlag;
 
             string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
 
