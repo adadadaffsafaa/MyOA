@@ -149,5 +149,11 @@ namespace JC.Core.Models.ExitWebTask
         /// </summary>
         [Display(Name = "基础资料id")]
         public string BasicInformationId { get; set; }
+
+        /// <summary>
+        /// 下次缴费时间
+        /// </summary>
+        [Display(Name = "下次缴费时间")]
+        public DateTime? NextTimePayDate { get; set; }
     }
 }

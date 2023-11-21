@@ -129,6 +129,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 TerminalID = x.TerminalID,
                 CarType = x.CarType,
                 UseState = x.UseState,
+                NextTimePayDate = x.NextTimePayDate,
             }).Skip(skip).Take(filters.rows).ToListAsync();
 
             //查询出分页后的数据id，这样查询退网任务数据就会跟分页数量一致，在查询是否下过单的时候只需要在少量数据中寻找所需数据，达到提升加载速度的作用
@@ -214,7 +215,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             //除了管理员外，其余人只能对自己的车辆数据下单(拥有查看个人车辆所有的角色时可以对所有个人车辆数据进行下单)
             if (filters.UserId.IsNotBlank() && !filters.IsSuperAdminFlag)
             {
-                query = query.Where(x =>(filters.IsPrivateCarFlag && x.CarType == "个人车辆") || x.BelongingBusinessId == filters.UserId);
+                query = query.Where(x => (filters.IsPrivateCarFlag && x.CarType == "个人车辆") || x.BelongingBusinessId == filters.UserId);
             }
             if (filters.CostomerUnit.IsNotBlank())
             {
@@ -245,9 +246,16 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
             }
+            if (filters.StartNextTimePayDate != null)
+            {
+                query = query.Where(x => x.NextTimePayDate >= filters.StartNextTimePayDate);
+            }
+            if (filters.EndNextTimePayDate != null)
+            {
+                query = query.Where(x => x.NextTimePayDate <= filters.EndNextTimePayDate);
+            }
 
             return query;
-
         }
 
         /// <summary>

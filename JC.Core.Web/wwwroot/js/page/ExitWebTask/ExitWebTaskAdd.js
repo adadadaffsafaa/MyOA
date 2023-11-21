@@ -30,6 +30,30 @@ $("#CostomerType").on("change", function (e) {
     }
 });
 
+$('#StartNextTimePayDate').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#EndNextTimePayDate').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
 $("#btnPlaceOrder").click(function () {
     var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
     var idsArray = batchEditDatas.Data;
@@ -79,6 +103,8 @@ function filterJson() {
         CostomerUnit: $("#CostomerUnit").val(),
         CostomerType: $("#CostomerTypeName").val(),
         CarType: $("#CarType").val(),
+        StartNextTimePayDate: $("#StartNextTimePayDate").val(),
+        EndNextTimePayDate: $("#EndNextTimePayDate").val(),
         Field: "",
         Content: "",
         Separator: "",
@@ -96,7 +122,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/ExitWebTask/AddData',
-        colNames: ['下单状态','客户名称', '客户类型', "车牌号", '车载号', '车类型','使用状态'],
+        colNames: ['下单状态', '客户名称', '客户类型', "车牌号", '车载号', '车类型', "下次缴费时间",'使用状态'],
         colModel: [
             { name: 'placeOrderState', index: 'placeOrderState', width: 120, hidden: common.fieldVisible('PlaceOrderState') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 250, hidden: common.fieldVisible('CostomerUnit') },
@@ -104,6 +130,14 @@ $(document).ready(function () {
             { name: 'carNum', index: 'carNum', width: 180, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 180, hidden: common.fieldVisible('TerminalID') },
             { name: 'carType', index: 'carType', width: 120, hidden: common.fieldVisible('CarType') },
+            {
+                name: 'nextTimePayDate',
+                index: 'nextTimePayDate',
+                width: 100,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('NextTimePayDate')
+            },
             { name: 'useState', index: 'useState', width: 120, hidden: common.fieldVisible('UseState') },
         ],
         gridComplete: function () {

@@ -67,6 +67,16 @@ namespace JC.Core.Models.Filters.ExitWebTask
         public DateTime? EndCreateDateTime { get; set; }
 
         /// <summary>
+        /// 下次缴费开始时间
+        /// </summary>
+        public DateTime? StartNextTimePayDate { get; set; }
+
+        /// <summary>
+        /// 下次缴费结束时间
+        /// </summary>
+        public DateTime? EndNextTimePayDate { get; set; }
+
+        /// <summary>
         /// 字段
         /// </summary>
         public string Field { get; set; }
