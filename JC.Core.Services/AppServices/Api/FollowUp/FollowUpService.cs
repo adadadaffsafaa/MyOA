@@ -1312,10 +1312,10 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 customerArchivesEntity.FirstSigner = apiFilters.FirstSigner;
                 customerArchivesEntity.BelongingBusinessId = apiFilters.BelongingBusinessId;
                 customerArchivesEntity.BelongingBusiness = apiFilters.BelongingBusiness;
-                customerArchivesEntity.FirstSigningTime = Convert.ToDateTime(apiFilters.FirstSigningTime);
+                customerArchivesEntity.FirstSigningTime = apiFilters.FirstSigningTime.IsNotBlank() ? Convert.ToDateTime(apiFilters.FirstSigningTime) : null;
                 customerArchivesEntity.IsIntention = apiFilters.IsIntention == "意向客户";
                 customerArchivesEntity.CustomerLevel = apiFilters.CustomerLevel == "普通客户" ? 0 : 1;
-                customerArchivesEntity.NextFollowRemindTerm = Convert.ToInt32(apiFilters.NextFollowRemindTerm);
+                customerArchivesEntity.NextFollowRemindTerm = apiFilters.NextFollowRemindTerm.IsNotBlank() ? Convert.ToInt32(apiFilters.NextFollowRemindTerm) : 5;
                 customerArchivesEntity.DataSource = DataSourceType.DingTalk;
 
                 _context.CustomerArchives.Add(customerArchivesEntity);
