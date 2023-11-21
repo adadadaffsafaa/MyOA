@@ -90,6 +90,10 @@ namespace JC.Core.Web.Controllers.Customer
             //将获取到所属业务员组id赋值给所属业务员数组
             filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
 
+            string userId = User.Identity.GetLoginUserId();
+            bool isPrivateCarFlag = await _roleService.IsPossessRoleNameAsync(userId, "查看个人车辆所有").ConfigureAwait(false);
+            filters.IsPrivateCarFlag = isPrivateCarFlag;
+
             #region 使用回款表后，需要删掉的
             var result = await _recordEntryService.VehicleSearchAsync(filters).ConfigureAwait(false);
             #endregion
@@ -132,6 +136,10 @@ namespace JC.Core.Web.Controllers.Customer
 
             //将获取到所属业务员组id赋值给所属业务员数组
             filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
+
+            string userId = User.Identity.GetLoginUserId();
+            bool isPrivateCarFlag = await _roleService.IsPossessRoleNameAsync(userId, "查看个人车辆所有").ConfigureAwait(false);
+            filters.IsPrivateCarFlag = isPrivateCarFlag;
 
             #region 使用回款表后，需要删掉的
             var carNum = await _recordEntryService.TruckCategoryCount(filters);

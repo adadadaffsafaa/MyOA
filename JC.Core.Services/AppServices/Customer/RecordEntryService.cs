@@ -267,19 +267,12 @@ namespace JC.Core.Services.AppServices.Customer
             if (filters == null)
                 return new PagedResult<RecordEntryVehicleDto>(1, 0);
 
-            IQueryable<RecordEntryFoundationEntity> queryRecordEntryFoundation;
+            IQueryable<RecordEntryFoundationEntity> queryRecordEntryFoundation = _context.RecordEntryFoundation;
 
-            //判断所属业务员id数组是否为空（为空说明没有分组）
-            if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
+            //当所属业务员id数组不为空时，过滤出该业务员成员组的数据(拥有查看个人车辆所有的角色时放出所有个人车辆的数据)
+            if (filters.BelongingBusinessIdArray != null && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                //查询入账记录查询基础数据
-                queryRecordEntryFoundation = _context.RecordEntryFoundation;
-            }
-            //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
-            else
-            {
-                //查询入账记录查询基础数据
-                queryRecordEntryFoundation = _context.RecordEntryFoundation.Where(item =>item.CarType == "个人车辆" || filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
+                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(item => (filters.IsPrivateCarFlag && item.CarType == "个人车辆") || filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
             }
             //对数据进行过滤
             if (filters.CarType.IsNotBlank())
@@ -594,28 +587,15 @@ namespace JC.Core.Services.AppServices.Customer
         /// <returns></returns>
         public async Task<string> TruckCategoryCount(RecordEntryFilters filters)
         {
-            IQueryable<RecordEntryIndustryEntity> queryRecordEntryIndustry;
-            IQueryable<RecordEntryFoundationEntity> queryRecordEntryFoundation;
+            IQueryable<RecordEntryIndustryEntity> queryRecordEntryIndustry = _context.RecordEntryIndustry;
+            IQueryable<RecordEntryFoundationEntity> queryRecordEntryFoundation = _context.RecordEntryFoundation;
 
-            //判断所属业务员id数组是否为空（为空说明没有分组）
-            if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
+            //当所属业务员id数组不为空时，过滤出该业务员成员组的数据(拥有查看个人车辆所有的角色时放出所有个人车辆的数据)
+            if (filters.BelongingBusinessIdArray != null && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                //查询入账记录查询行业表数据
-                queryRecordEntryIndustry = _context.RecordEntryIndustry;
-
-                //查询入账记录查询基础数据
-                queryRecordEntryFoundation = _context.RecordEntryFoundation;
+                queryRecordEntryIndustry = queryRecordEntryIndustry.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
+                queryRecordEntryFoundation = queryRecordEntryFoundation.Where(item => (filters.IsPrivateCarFlag && item.CarType == "个人车辆") || filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
             }
-            //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
-            else
-            {
-                //查询入账记录查询行业表数据
-                queryRecordEntryIndustry = _context.RecordEntryIndustry.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
-
-                //查询入账记录查询基础数据
-                queryRecordEntryFoundation = _context.RecordEntryFoundation.Where(item =>item.CarType == "个人车辆" || filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId));
-            }
-
             //对数据进行过滤处理
             if (filters.CostomerUnit.IsNotBlank())
             {

@@ -45,16 +45,19 @@ namespace JC.Core.Models.Filters.Customer
         /// </summary>
         public string[] BelongingBusinessIdArray { get; set; }
 
-
         /// <summary>
         /// 入账业务员id
         /// </summary>
         public string EntryBusinessId { get; set; }
 
-
         /// <summary>
         /// 所属业务员id
         /// </summary>
         public string BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 是否拥有查看个人车辆所有的角色
+        /// </summary>
+        public bool IsPrivateCarFlag { get; set; }
     }
 }
