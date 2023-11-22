@@ -17,6 +17,7 @@ using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
 using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Utilities;
+using System.Linq.Expressions;
 
 namespace JC.Core.Services.AppServices
 {
@@ -254,11 +255,11 @@ namespace JC.Core.Services.AppServices
             {
                 if (filters.sord.Equals("asc"))
                 {
-                    querySelect = querySelect.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                    querySelect = QueryableExtensions.ApplySorting(querySelect, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], false);
                 }
                 else
                 {
-                    querySelect = querySelect.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
+                    querySelect = QueryableExtensions.ApplySorting(querySelect, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], true);
                 }
             }
 
