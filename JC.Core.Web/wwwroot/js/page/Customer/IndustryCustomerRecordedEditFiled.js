@@ -713,7 +713,22 @@ function payFiled() {
                                 type: 'POST',
                                 traditional: true,
                                 url: '/IndustryCustomerRecorded/Download',	//这是后端接口的url
-                                data: { allArray: JSON.stringify(arrayIndustryCarRecorded), industryCustomerAccountId: industryCustomerAccountId },
+                                data: { allArray: JSON.stringify(arrayIndustryCarRecorded), industryCustomerAccountId: industryCustomerAccountId, isDownloadSelfMadeNumber: false  },
+                                success: function (data) {
+                                    if (data) {
+                                        window.location.href = "/UploadFile/" + data;//数据的文件路径
+                                        layer.msg("导出完毕")
+                                    }
+                                }
+                            });
+                        });
+                        a.find("#DownloadSelfMadeNumber").click(function (e) {
+                            layer.msg("正在导出...")
+                            $.ajax({
+                                type: 'POST',
+                                traditional: true,
+                                url: '/IndustryCustomerRecorded/Download',	//这是后端接口的url
+                                data: { allArray: JSON.stringify(arrayIndustryCarRecorded), industryCustomerAccountId: industryCustomerAccountId, isDownloadSelfMadeNumber: true },
                                 success: function (data) {
                                     if (data) {
                                         window.location.href = "/UploadFile/" + data;//数据的文件路径

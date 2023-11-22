@@ -250,10 +250,11 @@ namespace JC.Core.Web.Controllers.Customer
         /// </summary>
         /// <param name="allArray">前端车辆信息数组</param>
         /// <param name="industryCustomerAccountId">入账id</param>
+        /// <param name="isDownloadSelfMadeNumber">是否导出自编号</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("行业客户信息-下载付款申请单")]
-        public IActionResult Download(string allArray, string industryCustomerAccountId)
+        public IActionResult Download(string allArray, string industryCustomerAccountId, bool isDownloadSelfMadeNumber)
         {
             string fileName = $"付款申请单-{DateTime.Now:yyyyMMddHHmmssfff}.xlsx";
             List<IndustryCustomerMessageEntity> customerArray = null;
@@ -261,7 +262,7 @@ namespace JC.Core.Web.Controllers.Customer
             {
                 customerArray = JsonConvert.DeserializeObject<List<IndustryCustomerMessageEntity>>(allArray);
             }
-            var result = _industryCustomerRecordedService.DownloadApplicationForm(customerArray, industryCustomerAccountId, fileName);
+            var result = _industryCustomerRecordedService.DownloadApplicationForm(customerArray, industryCustomerAccountId, fileName, isDownloadSelfMadeNumber);
             return result ? Json(fileName) : Json("");
         }
 
