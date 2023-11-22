@@ -804,7 +804,25 @@ function payFiled() {
                                         type: 'POST',
                                         traditional: true,
                                         url: '/IndustryCustomerMessage/Download',	//这是后端接口的url
-                                        data: { allArray: JSON.stringify(arrayIndustryCarMessage), costomerUnit: costomerUnit, industryCustomerAccountId: industryCustomerAccountId },
+                                        data: { allArray: JSON.stringify(arrayIndustryCarMessage), costomerUnit: costomerUnit, industryCustomerAccountId: industryCustomerAccountId, isDownloadSelfMadeNumber: false },
+                                        success: function (data) {
+                                            if (data) {
+                                                window.location.href = "/UploadFile/" + data;//数据的文件路径
+                                                layer.msg("导出完毕")
+                                                /* //导出完成后关闭当前页面
+                                                 var index = parent.layer.getFrameIndex(window.name);
+                                                 parent.layer.close(index);*/
+                                            }
+                                        }
+                                    });
+                                });
+                                a.find("#DownloadSelfMadeNumber").click(function (e) { //导出附带自编号
+                                    layer.msg("正在导出...")
+                                    $.ajax({
+                                        type: 'POST',
+                                        traditional: true,
+                                        url: '/IndustryCustomerMessage/Download',	//这是后端接口的url
+                                        data: { allArray: JSON.stringify(arrayIndustryCarMessage), costomerUnit: costomerUnit, industryCustomerAccountId: industryCustomerAccountId, isDownloadSelfMadeNumber: true },
                                         success: function (data) {
                                             if (data) {
                                                 window.location.href = "/UploadFile/" + data;//数据的文件路径

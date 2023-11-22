@@ -1000,8 +1000,9 @@ namespace JC.Core.Services.AppServices.Customer
         /// <param name="costomerUnit">客户全称</param>
         /// <param name="fileName">导出表格名称</param>
         ///  <param name="industryCustomerAccountId">入账id</param>
+        ///  <param name="isDownloadSelfMadeNumber">是否导出自编号</param>
         /// <returns></returns>
-        public bool DownloadApplicationForm(List<IndustryCustomerMessageEntity> allArray, string costomerUnit, string fileName,string industryCustomerAccountId)
+        public bool DownloadApplicationForm(List<IndustryCustomerMessageEntity> allArray, string costomerUnit, string fileName,string industryCustomerAccountId, bool isDownloadSelfMadeNumber)
         {
             bool flag = false;
             try
@@ -1040,6 +1041,7 @@ namespace JC.Core.Services.AppServices.Customer
                     BusinessContacts = x.BusinessContacts,
                     PreferentialAmount = x.PreferentialAmount,
                     PreferentialMonths = x.PreferentialMonths,
+                    SelfMadeNumber = x.SelfMadeNumber,
                 });
 
                 //添加Excel列头
@@ -1047,6 +1049,10 @@ namespace JC.Core.Services.AppServices.Customer
                 dt.Columns.Add("序号", typeof(int));
                 dt.Columns.Add("车队", typeof(string));
                 dt.Columns.Add("车牌号", typeof(string));
+                if (isDownloadSelfMadeNumber)
+                {
+                    dt.Columns.Add("自编号", typeof(string));
+                }
                 dt.Columns.Add("车载号", typeof(string));
                 dt.Columns.Add("服务起始时间", typeof(string));
                 dt.Columns.Add("服务截止时间", typeof(string));
@@ -1065,6 +1071,10 @@ namespace JC.Core.Services.AppServices.Customer
                     row["序号"] = num;
                     row["车队"] = ve.MotorCade;
                     row["车牌号"] = ve.CarNum;
+                    if (isDownloadSelfMadeNumber)
+                    {
+                        row["自编号"] = ve.SelfMadeNumber;
+                    }
                     row["车载号"] = ve.TerminalID;
                     row["服务起始时间"] = ve.ServiceBeginTime == null ? "" : Convert.ToDateTime(ve.ServiceBeginTime).ToString("yyyy-MM-dd");
                     row["服务截止时间"] = ve.ServiceEndTime == null ? "" : Convert.ToDateTime(ve.ServiceEndTime).ToString("yyyy-MM-dd");

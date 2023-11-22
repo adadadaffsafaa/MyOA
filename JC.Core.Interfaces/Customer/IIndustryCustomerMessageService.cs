@@ -87,8 +87,9 @@ namespace JC.Core.Interfaces.Customer
         /// <param name="costomerUnit">客户名称</param>
         /// <param name="fileName">导出表格名称</param>
         /// <param name="industryCustomerAccountId">入账id</param>
+        /// <param name="isDownloadSelfMadeNumber">是否导出自编号</param>
         /// <returns></returns>
-        bool DownloadApplicationForm(List<IndustryCustomerMessageEntity> allArray, string costomerUnit, string fileName, string industryCustomerAccountId);
+        bool DownloadApplicationForm(List<IndustryCustomerMessageEntity> allArray, string costomerUnit, string fileName, string industryCustomerAccountId, bool isDownloadSelfMadeNumber);
 
         /// <summary>
         /// 导出车辆明细

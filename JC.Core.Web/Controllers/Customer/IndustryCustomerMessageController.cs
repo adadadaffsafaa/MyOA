@@ -179,15 +179,16 @@ namespace JC.Core.Web.Controllers.Customer
         /// <param name="allArray">前端车辆信息数组</param>
         /// <param name="costomerUnit">客户名称</param>
         /// <param name="industryCustomerAccountId">入账id</param>
+        /// <param name="isDownloadSelfMadeNumber">是否导出自编号</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("行业客户信息-下载付款申请单")]
-        public IActionResult Download(string allArray, string costomerUnit, string industryCustomerAccountId)
+        public IActionResult Download(string allArray, string costomerUnit, string industryCustomerAccountId, bool isDownloadSelfMadeNumber)
         {
             string fileName = $"付款申请单-{DateTime.Now:yyyyMMddHHmmssfff}.xlsx";
             //客户信息数组
             var CustomerArray = JsonConvert.DeserializeObject<List<IndustryCustomerMessageEntity>>(allArray);
-            var result = _industryCustomerMessageService.DownloadApplicationForm(CustomerArray, costomerUnit, fileName, industryCustomerAccountId);
+            var result = _industryCustomerMessageService.DownloadApplicationForm(CustomerArray, costomerUnit, fileName, industryCustomerAccountId, isDownloadSelfMadeNumber);
             return result ? Json(fileName) : Json("");
         }
 
