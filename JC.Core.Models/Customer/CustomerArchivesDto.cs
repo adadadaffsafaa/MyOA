@@ -114,6 +114,12 @@ namespace JC.Core.Models
         public String FirstSigningTimeStr { get; set; }
 
         /// <summary>
+        /// 地址
+        /// </summary>
+        [Display(Name = "地址")]
+        public string Address { get; set; }
+
+        /// <summary>
         /// 是否删除
         /// </summary>
         [Display(Name = "是否删除")]

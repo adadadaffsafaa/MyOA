@@ -182,5 +182,12 @@ namespace JC.Core.Models
         [Display(Name = "部门名称")]
         public string Department { get; set; }
 
+        /// <summary>
+        /// 地址
+        /// </summary>
+        [Display(Name = "地址")]
+        public string Address { get; set; }
+
+
     }
 }

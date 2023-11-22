@@ -61,7 +61,12 @@
         layer.msg("下次跟进提醒的期限不能等于零");
         return false;
     }
-    
+
+    var address = $("#Address").val();
+    if (common.isEmpty(address)) {
+        layer.msg("地址不能为空");
+        return false;
+    }
 
     CustomerArchivesAdd();
 });
@@ -237,6 +242,12 @@ $("#btnSave").click(function () {
         return false;
     } else if (parseInt(nextFollowRemindTerm) == 0) {
         layer.msg("下次跟进提醒的期限不能等于零");
+        return false;
+    }
+
+    var address = $("#Address").val();
+    if (common.isEmpty(address)) {
+        layer.msg("地址不能为空");
         return false;
     }
 

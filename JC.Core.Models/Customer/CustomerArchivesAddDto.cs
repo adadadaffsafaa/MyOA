@@ -138,5 +138,11 @@ namespace JC.Core.Models
         [Display(Name = "下次跟进提醒期限")]
         public int NextFollowRemindTerm { get; set; } = 5;
 
+        /// <summary>
+        /// 地址
+        /// </summary>
+        [Display(Name = "地址")]
+        public string Address { get; set; }
+
     }
 }

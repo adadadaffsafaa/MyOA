@@ -88,6 +88,12 @@ namespace JC.Core.Data.Entity
         public DateTime? FirstSigningTime { get; set; }
 
         /// <summary>
+        /// 地址
+        /// </summary>
+        [Description("地址")]
+        public string Address { get; set; }
+
+        /// <summary>
         /// 原始表Id
         /// </summary>
         [Description("原始表Id")]

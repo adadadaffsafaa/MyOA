@@ -92,6 +92,15 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">客户地址:</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.Address, new { @class = "form-control", placeholder = "", rows = "2" })
+                            @Html.ValidationMessageFor(m => m.Address)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">车牌信息</label>
                         <div class="col-sm-10">
                             @Html.TextAreaFor(m => m.CarNumArrayStr, new { @class = "form-control", placeholder = "", rows = "5" })

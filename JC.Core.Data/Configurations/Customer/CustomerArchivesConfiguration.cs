@@ -21,6 +21,7 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.FirstSigner);
             builder.Property(e => e.FirstSignerId);
             builder.Property(e => e.FirstSigningTime);
+            builder.Property(e => e.Address);
             builder.Property(e => e.BelongingBusinessId);
             builder.Property(e => e.BelongingBusiness);
             builder.Property(e => e.Updater);

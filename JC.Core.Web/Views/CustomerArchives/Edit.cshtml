@@ -87,7 +87,7 @@
                             }
                         </div>
                     </div>
-                        </div>
+                </div>
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerType)<span class="red">*</span></label>
@@ -115,7 +115,7 @@
                             @Html.ValidationMessageFor(m => m.Principal)
                         </div>
                     </div>
-                        </div>
+                </div>
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PrincipalPhone)</label>
@@ -184,6 +184,15 @@
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.NextFollowRemindTerm, new { @class = "form-control", placeholder = "下次跟进提醒的期限(日)" })
                             @Html.ValidationMessageFor(m => m.NextFollowRemindTerm)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">客户地址:<span class="red">*</span></label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.Address, new { @class = "form-control", placeholder = "", rows = "2" })
+                            @Html.ValidationMessageFor(m => m.Address)
                         </div>
                     </div>
                 </div>

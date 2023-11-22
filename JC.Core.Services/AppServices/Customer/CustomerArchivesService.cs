@@ -62,6 +62,7 @@ namespace JC.Core.Services.AppServices
                 PrincipalPhone = x.PrincipalPhone,
                 FirstSigner = x.FirstSigner,
                 FirstSigningTime = x.FirstSigningTime,
+                Address = x.Address,
                 BelongingBusiness = x.BelongingBusiness,
                 Id = x.Id,
             });
@@ -138,6 +139,7 @@ namespace JC.Core.Services.AppServices
                 dt.Columns.Add("第一签约人", typeof(string));
                 dt.Columns.Add("第一签约时间", typeof(string));
                 dt.Columns.Add("所属业务员", typeof(string));
+                dt.Columns.Add("地址", typeof(string));
 
                 foreach (var item in queryList)
                 {
@@ -153,6 +155,7 @@ namespace JC.Core.Services.AppServices
                     row["第一签约人"] = item.FirstSigner;
                     row["第一签约时间"] = item.FirstSigningTime?.ToString("yyyy-MM-dd");
                     row["所属业务员"] = item.BelongingBusiness;
+                    row["地址"] = item.Address;
                     dt.Rows.Add(row);
                 }
 
@@ -316,6 +319,7 @@ namespace JC.Core.Services.AppServices
                 ent.NextFollowRemindTerm = dto.NextFollowRemindTerm;
                 ent.IsIntention = dto.IsIntention;
                 ent.CustomerLevel = dto.CustomerLevel;
+                ent.Address = dto.Address;
                 ent.Updater = dto.Updater;
                 ent.UpdateTime = dto.UpdateTime;
 
@@ -490,6 +494,12 @@ namespace JC.Core.Services.AppServices
             if (dto.BelongingBusiness != entity.BelongingBusiness)
             {
                 modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“所属业务员” " + " ，由 “" + entity.BelongingBusiness + "” 变更为 “" + dto.BelongingBusiness + "”" + Environment.NewLine;
+                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
+            }
+
+            if (dto.Address != entity.Address)
+            {
+                modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“客户地址” " + " ，由 “" + entity.Address + "” 变更为 “" + dto.Address + "”" + Environment.NewLine;
                 customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
             }
 
