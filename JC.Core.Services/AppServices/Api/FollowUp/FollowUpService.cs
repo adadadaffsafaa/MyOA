@@ -1312,6 +1312,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 customerArchivesEntity.FirstSigner = apiFilters.FirstSigner;
                 customerArchivesEntity.BelongingBusinessId = apiFilters.BelongingBusinessId;
                 customerArchivesEntity.BelongingBusiness = apiFilters.BelongingBusiness;
+                customerArchivesEntity.Address = apiFilters.Address;
                 customerArchivesEntity.FirstSigningTime = apiFilters.FirstSigningTime.IsNotBlank() ? Convert.ToDateTime(apiFilters.FirstSigningTime) : null;
                 customerArchivesEntity.IsIntention = apiFilters.IsIntention == "意向客户";
                 customerArchivesEntity.CustomerLevel = apiFilters.CustomerLevel == "普通客户" ? 0 : 1;
