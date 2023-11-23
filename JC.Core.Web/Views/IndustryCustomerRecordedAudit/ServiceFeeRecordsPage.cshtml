@@ -30,7 +30,7 @@
     .a {
         text-decoration: none;
         color: red;
-        font-size: 14px;
+        font-size: 20px;
     }
 
     /* 状态三: 鼠标划过(停留)的链接(默认红色) */
@@ -45,7 +45,15 @@
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content">
-            <div class="tool-div">
+            <div>
+                <span align="right">
+                    <font style="display: none;" id="DataGenerateNumberError" color="red" size="5" face="宋体"> 数据生成条数错误,请重新审核或联系管理员！！ </font>
+                    <a style="display: none;" class="a" id="aSearch">&nbsp;时间异常车辆数&nbsp;:&nbsp; <font id="AbnormalCarSum" color="red" size="5" face="宋体"> 0 </font> 辆 </a>
+                    <a style="display: none;" class="a" id="amountSearch">&nbsp;金额异常车辆数&nbsp;:&nbsp; <font id="AmountAbnormalCarSum" color="red" size="5" face="宋体"> 0 </font> 辆 </a>
+                </span>
+            </div>
+            <div class="tool-div" style="top:20px">
+
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
                 <button id="btnBatchQuery" type="button" class="btn btn-info">
                     <i class="fa fa-search"></i><span class="bold">批量查询</span>
@@ -63,14 +71,8 @@
                     <img src="~/images/tianjia.png"><span class="bold">&nbsp;批量录入市场费</span>
                 </button>
                 <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
-                &nbsp;&nbsp;&nbsp;
-                <span align="right">
-                    &nbsp;客户全称&nbsp;:&nbsp; @Model.CostomerUnit
-                    &nbsp;车辆数&nbsp;:&nbsp; @Model.CarSum
-                    <font style="display: none;" id="DataGenerateNumberError" color="red" size="5" face="宋体"> 数据生成条数错误！！ </font> 
-                    <a style="display: none;" class="a" id="aSearch">&nbsp;时间异常车辆数&nbsp;:&nbsp; <font id="AbnormalCarSum" color="red" size="5" face="宋体"> 0 </font> 辆 </a>
-                    <a style="display: none;" class="a" id="amountSearch">&nbsp;金额异常车辆数&nbsp;:&nbsp; <font id="AmountAbnormalCarSum" color="red" size="5" face="宋体"> 0 </font> 辆 </a>
-                </span>
+                &nbsp;客户全称&nbsp;:&nbsp; @Model.CostomerUnit
+                &nbsp;车辆数&nbsp;:&nbsp; @Model.CarSum
             </div>
             <div id="SelectDiv" style="display: none;">
                 <table>
@@ -100,11 +102,11 @@
                             <input style="width:200px;" id="TerminalID" name="TerminalID" type="text" class="input form-control" placeholder="" />
                         </td>
                         @*<td align="right">
-                                自编号
-                            </td>
-                            <td>
-                                <input style="width:200px;" id="SelfMadeNumber" name="SelfMadeNumber" type="text" class="input form-control" placeholder="" />
-                            </td>*@
+                        自编号
+                    </td>
+                    <td>
+                        <input style="width:200px;" id="SelfMadeNumber" name="SelfMadeNumber" type="text" class="input form-control" placeholder="" />
+                    </td>*@
                     </tr>
                     <tr>
                         <td align="right">

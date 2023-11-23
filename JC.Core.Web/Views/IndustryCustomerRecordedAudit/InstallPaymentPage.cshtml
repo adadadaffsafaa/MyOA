@@ -32,6 +32,11 @@
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content">
+            <div>
+                <span align="right">
+                    <font style="display: none;" id="DataGenerateNumberError" color="red" size="5" face="宋体"> 数据生成条数错误,请重新审核或联系管理员！！ </font>
+                </span>
+            </div>
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
                 <button id="btnBatchQuery" type="button" class="btn btn-info">
@@ -54,7 +59,6 @@
                 <span align="right">
                     &nbsp;客户全称&nbsp;:&nbsp; @Model.CostomerUnit
                     &nbsp;车辆数&nbsp;:&nbsp; @Model.CarSum
-                    <font style="display: none;" id="DataGenerateNumberError" color="red" size="5" face="宋体"> 数据生成条数错误！！ </font>
                 </span>
             </div>
             <div id="SelectDiv" style="display: none;">
