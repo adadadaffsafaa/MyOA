@@ -9,7 +9,7 @@ namespace JC.Core.Models.Filters.Install
     {
 
         /// <summary>
-        /// 业务负责人
+        /// 下单业务员
         /// </summary>
         public string bussiness { get; set; }
 

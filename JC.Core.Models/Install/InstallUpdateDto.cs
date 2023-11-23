@@ -12,9 +12,9 @@ namespace JC.Core.Models.Install
         public String UserID { get; set; }
 
         /// <summary>
-        /// 业务负责人
+        /// 下单业务员
         /// </summary>
-        [Display(Name = "业务负责人")]
+        [Display(Name = "下单业务员")]
         public String Bussiness { get; set; }
 
         /// <summary>

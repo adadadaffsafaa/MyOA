@@ -78,11 +78,6 @@
                 <div class="layui-tab-item layui-show">
                     <input id="id" asp-for="Id" hidden />
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">下单人：<span class="red">*</span></label>
-                        <div class="col-sm-3">
-                            @Html.TextBoxFor(m => m.OaOperator, new { @class = "form-control", disabled = "disabled" })
-                            @Html.ValidationMessageFor(m => m.OaOperator)
-                        </div>
                         <label class="col-sm-2 control-label">下单时间：<span class="red">*</span></label>
                         <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.Ordertime, new { @class = "form-control", disabled = "disabled" })
@@ -94,7 +89,7 @@
                         <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.CarType, new { @class = "form-control", disabled = "disabled" })
                         </div>
-                        <label class="col-sm-2 control-label">业务负责人：<span class="red">*</span></label>
+                        <label class="col-sm-2 control-label">下单业务员：<span class="red">*</span></label>
                         <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.Bussiness, new { @class = "form-control", disabled = "disabled" })
                             @Html.ValidationMessageFor(m => m.Bussiness)

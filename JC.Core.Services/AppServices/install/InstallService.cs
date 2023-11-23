@@ -60,7 +60,7 @@ namespace JC.Core.Services.AppServices.Install
                 var User = await _context.Users.FirstOrDefaultAsync(x => x.Id == install.Bussiness);
                 if (User != null)
                 {
-                    entity.Bussiness = User.RealName;//业务负责人
+                    entity.Bussiness = User.RealName;//下单业务员
                 }
                 entity.Init();
 
@@ -77,7 +77,7 @@ namespace JC.Core.Services.AppServices.Install
 
                 if (area != null)
                 {
-                    entity.xJAreaName = area.XJAreaName;//业务负责人
+                    entity.xJAreaName = area.XJAreaName;
                 }
 
                 //默认数量正常
@@ -514,7 +514,7 @@ namespace JC.Core.Services.AppServices.Install
             string belongingBusiness = null;//所属业务员
             string belongingBusinessid = null;//所属业务员ID
 
-            var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == entity.Bussiness); //获取业务负责人在用户表中的实体数据
+            var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == entity.Bussiness); //获取下单业务员在用户表中的实体数据
 
             //客户单位在客户档案中若存在且安装单为行业车，则获取此条数据的第所属业务员
             if (entity.CarType == "行业车")
@@ -526,7 +526,7 @@ namespace JC.Core.Services.AppServices.Install
                     belongingBusiness = customerInfo.BelongingBusiness;
                 }
             }
-            else //若不存在，则第一签约人为安装任务中业务负责人、第一签约时间为此任务中安装日期
+            else //若不存在，则第一签约人为安装任务中下单业务员、第一签约时间为此任务中安装日期
             {
                 belongingBusiness = entity.Bussiness;
                 if (userEntity != null) {
@@ -582,7 +582,7 @@ namespace JC.Core.Services.AppServices.Install
             var entity = _context.Install.FirstOrDefault(u => u.Id == dto.Id);
 
             #region--------------------------更新主表----------------------------
-            //业务负责人
+            //下单业务员
             var SelectUser = _context.Users.FirstOrDefault(u => u.Id == dto.Bussiness);
             if (SelectUser != null)
             {
@@ -1823,10 +1823,10 @@ namespace JC.Core.Services.AppServices.Install
                 DateTime? firstSigningTime = null; //第一签约时间
                 string departmentId = null; //部门ID
                 string departmentName = null; //部门名称
-                string businessId = null; //业务负责人ID
-                string business = entity.Bussiness; //业务负责人姓名
+                string businessId = null; //下单业务员ID
+                string business = entity.Bussiness; //下单业务员姓名
 
-                var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == entity.Bussiness); //获取业务负责人在用户表中的实体数据
+                var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == entity.Bussiness); //获取下单业务员在用户表中的实体数据
                 if (null != userEntity)
                 {
                     businessId = userEntity.Id;
@@ -1840,7 +1840,7 @@ namespace JC.Core.Services.AppServices.Install
                     firstSigner = basicInformationEntity.FirstSigner;
                     firstSigningTime = basicInformationEntity.FirstSigningTime;
                 }
-                else //若不存在，则第一签约人为安装任务中业务负责人、第一签约时间为此任务中安装日期
+                else //若不存在，则第一签约人为安装任务中下单业务员、第一签约时间为此任务中安装日期
                 {
                     firstSignerId = businessId;
                     firstSigner = entity.Bussiness;
@@ -1917,12 +1917,12 @@ namespace JC.Core.Services.AppServices.Install
             DateTime? firstSigningTime = null; //第一签约时间
             string departmentId = null; //部门ID
             string departmentName = null; //部门名称
-            string businessId = null; //业务负责人ID
-            string business = entity.Bussiness; //业务负责人姓名
+            string businessId = null; //下单业务员ID
+            string business = entity.Bussiness; //下单业务员姓名
             string belongingBusiness = null;//所属业务员
             string belongingBusinessid = null;//所属业务员ID
 
-            var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == entity.Bussiness); //获取业务负责人在用户表中的实体数据
+            var userEntity = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == entity.Bussiness); //获取下单业务员在用户表中的实体数据
             if (null != userEntity)
             {
                 businessId = userEntity.Id;
@@ -1942,7 +1942,7 @@ namespace JC.Core.Services.AppServices.Install
                     belongingBusiness = customerInfo.BelongingBusiness;
                 }
             }
-            else //若不存在，则第一签约人为安装任务中业务负责人、第一签约时间为此任务中安装日期
+            else //若不存在，则第一签约人为安装任务中下单业务员、第一签约时间为此任务中安装日期
             {
                 firstSignerId = businessId;
                 firstSigner = entity.Bussiness;
@@ -3314,7 +3314,7 @@ namespace JC.Core.Services.AppServices.Install
             dt.Columns.Add("安装异常", typeof(string));
             dt.Columns.Add("备货情况", typeof(string));
             dt.Columns.Add("是否安排安装", typeof(string));
-            dt.Columns.Add("业务负责人", typeof(string));
+            dt.Columns.Add("下单业务员", typeof(string));
             dt.Columns.Add("客户单位", typeof(string));
             dt.Columns.Add("客户类型", typeof(string));
             dt.Columns.Add("安装区域", typeof(string));
@@ -3333,7 +3333,7 @@ namespace JC.Core.Services.AppServices.Install
                 dataRow["数量是否异常"] = ve.InstallAbnormal;
                 dataRow["备货情况"] = ve.IsStock;
                 dataRow["是否安排安装"] = ve.IsdistributeLeaflets;
-                dataRow["业务负责人"] = ve.Bussiness;
+                dataRow["下单业务员"] = ve.Bussiness;
                 dataRow["客户单位"] = ve.Costomerunit;
                 dataRow["客户类型"] = ve.CostomerType;
                 dataRow["安装区域"] = ve.InstallArea;

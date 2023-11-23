@@ -132,16 +132,16 @@ namespace JC.Core.Data.Entity
         public string DepartmentName { get; set; }
 
         /// <summary>
-        /// 安装业务员ID
+        /// 下单业务员ID
         /// </summary>
-        [Description("安装业务员ID")]
+        [Description("下单业务员ID")]
         [MaxLength(36)]
         public string BusinessId { get; set; }
 
         /// <summary>
-        /// 安装业务员
+        /// 下单业务员
         /// </summary>
-        [Description("安装业务员")]
+        [Description("下单业务员")]
         [MaxLength(20)]
         public string Business { get; set; }
 

@@ -92,7 +92,7 @@
                             @Html.TextBoxFor(m => m.CarType, new { @class = "form-control text-background-color", disabled = "disabled" })
                             @Html.ValidationMessageFor(m => m.CarType)
                         </div>
-                        <label class="col-sm-2 control-label">业务负责人：<span class="red">*</span></label>
+                        <label class="col-sm-2 control-label">下单业务员：<span class="red">*</span></label>
                         <div class="col-sm-3">
                             <select id="Bussiness" name="Bussiness" asp-for="Bussiness" class="form-control">
                                 @if (Model.Bussiness != null)
@@ -1281,7 +1281,7 @@
             parent.layer.close(index); //再执行关闭
         });
 
-           //业务负责人
+           //下单业务员
         $('#Bussiness').select2({
             placeholder: "",
             allowClear: true,
@@ -1739,7 +1739,7 @@
                 }
             }
             if ($("#Bussiness").val() == "" || $("#Bussiness").val() == null) {
-                layer.msg("请选择业务负责人")
+                layer.msg("请选择下单业务员")
                 $("#Bussiness").focus();
                 return false;
             } else if ($("#Costomerunit").val() == "" || $("#Costomerunit").val() == null) {

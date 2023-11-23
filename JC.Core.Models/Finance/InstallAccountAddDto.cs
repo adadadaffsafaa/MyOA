@@ -98,15 +98,15 @@ namespace JC.Core.Models
         public String DepartmentNameExt { get; set; }
 
         /// <summary>
-        /// 安装业务员ID
+        /// 下单业务员ID
         /// </summary>
-        [Display(Name = "安装业务员ID")]
+        [Display(Name = "下单业务员ID")]
         public String BusinessId { get; set; }
 
         /// <summary>
-        /// 安装业务员
+        /// 下单业务员
         /// </summary>
-        [Display(Name = "安装业务员")]
+        [Display(Name = "下单业务员")]
         public String Business { get; set; }
 
         /// <summary>

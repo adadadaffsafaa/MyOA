@@ -114,7 +114,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="col-sm-2 control-label">业务负责人：<span class="red">*</span></label>
+                    <label class="col-sm-2 control-label">下单业务员：<span class="red">*</span></label>
                     <div class="col-sm-3">
                         <select id="Bussiness" name="Bussiness" class="form-control">
                         </select>
@@ -1308,7 +1308,7 @@
                 }
             }
             if ($("#Bussiness").val() == "" || $("#Bussiness").val() == null) {
-                layer.msg("请选择业务负责人")
+                layer.msg("请选择下单业务员")
                 $("#Bussiness").focus();
                 return false;
             }else if ($("#CostomerName").val() == "" || $("#CostomerName").val() == null) {

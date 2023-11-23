@@ -12,16 +12,16 @@ namespace JC.Core.Data.Entity.XJData
     public class InstallEntity : BaseEntity
     {
         /// <summary>
-        /// 业务员ID
+        /// 下单业务员ID
         /// </summary>
-        [Description("业务员ID")]
+        [Description("下单业务员ID")]
         [MaxLength(36)]
         public string BusinessId { get; set; }
 
         /// <summary>
-        /// 业务负责人
+        /// 下单业务员
         /// </summary>
-        [Description("业务负责人")]
+        [Description("下单业务员")]
         public string Bussiness { get; set; }
 
         /// <summary>
