@@ -134,6 +134,7 @@ function selectedCarFiled() {
                                     a.find("#IndustryCustomerAccountId").val(res.industryCustomerAccountId);
                                     a.find("#FeeType").val(res.feeType);
                                     a.find("#CarType").val(res.carType);
+                                    a.find("#ReceivableAmoneySum").val(res.receivableAmoneySum);
                                     //将旧的本地数组清除
                                     localStorage.removeItem("arrayIndustryCarMessage");
                                 },
@@ -177,6 +178,7 @@ function selectedCarFiled() {
                                         a.find("#IndustryCustomerAccountId").val(res.industryCustomerAccountId);
                                         a.find("#FeeType").val(res.feeType);
                                         a.find("#CarType").val(res.carType);
+                                        a.find("#ReceivableAmoneySum").val(res.receivableAmoneySum);
                                         //将旧的本地数组清除
                                         localStorage.removeItem("arrayIndustryCarMessage");
                                     },
@@ -250,10 +252,10 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: "/IndustryCustomerMessage/GetBasicInformation?CostomerUnit=" + CostomerUnit + "&FeeType=" + feeType + "&CarType=" + carType,
-        colNames: ['车牌号', '自编号', '车载号', '下次缴费时间', '最后回款时间', '使用状态'],
+        colNames: ['车牌号', '自编号', '车载号', '下次缴费时间', '最后回款时间', '服务费', '安装费', '使用状态', '车辆数'],
         colModel: [
-            { name: 'carNum', index: 'carNum', width: 200, hidden: common.fieldVisible('CarNum') },
-            { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 200, hidden: common.fieldVisible('SelfMadeNumber') },
+            { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
+            { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 120, hidden: common.fieldVisible('SelfMadeNumber') },
             { name: 'terminalID', index: 'terminalID', width: 200, hidden: common.fieldVisible('TerminalID') },
             {
                 name: 'nextTimePayDate',
@@ -271,10 +273,18 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('LastPayDate')
             },
-            { name: 'useState', index: 'useState', width: 197, hidden: common.fieldVisible('UseState') },
+            { name: 'serviceFee', index: 'serviceFee', width: 120, hidden: common.fieldVisible('ServiceFee') },
+            { name: 'installFee', index: 'installFee', width: 120, hidden: common.fieldVisible('InstallFee') },
+            { name: 'useState', index: 'useState', width: 120, hidden: common.fieldVisible('UseState') },
+            { name: 'carCount', index: 'carCount', width: 120, hidden: true },
         ],
         gridComplete: function () {
-            
+            var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
+            if (allRowsInGrid.length > 0) {
+                var carCount = allRowsInGrid[0].carCount;
+                $("#fontCarCount").text(carCount);
+            }
+
             var batchQueryId = $("#BatchQueryId").val();
             $("#BatchQueryId").val("");
             if (!common.isEmpty(batchQueryId))

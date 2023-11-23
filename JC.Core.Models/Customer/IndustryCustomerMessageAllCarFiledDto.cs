@@ -83,5 +83,11 @@ namespace JC.Core.Models.Customer
         [Display(Name = "金额")]
         public decimal Money { get; set; }
 
+        /// <summary>
+        /// 应收金额合计
+        /// </summary>
+        [Display(Name = "应收金额合计")]
+        public decimal ReceivableAmoneySum { get; set; }
+
     }
 }

@@ -359,6 +359,8 @@ namespace JC.Core.Services.AppServices.Customer
                 NextTimePayDate = x.NextTimePayDate,
                 LastPayDate = x.LastPayDate,
                 UseState = x.UseState,
+                ServiceFee = x.ServiceFee,
+                InstallFee = x.InstallFee,
                 Id = x.Id,
             }).ToList();
 
@@ -376,6 +378,11 @@ namespace JC.Core.Services.AppServices.Customer
             else
             {
                 queryList = queryList.OrderByDescending(x => x.CarNum).ToList();
+            }
+
+            if (queryList.Count > 0)
+            {
+                queryList[0].CarCount = queryList.Count.ToString();
             }
 
             return queryList;
@@ -516,8 +523,9 @@ namespace JC.Core.Services.AppServices.Customer
                 CostomerUnit = basicInformation.CostomerUnit,
                 CostomerType = basicInformation.CostomerType,
                 CarCount = queryBasicInformation.Count(),
-                MemberShipGroup="",
-                CarType = carType
+                MemberShipGroup = "",
+                CarType = carType,
+                ReceivableAmoneySum = feeType == "安装费" ? (await queryBasicInformation.SumAsync(x => x.InstallFee)).Value :(await queryBasicInformation.SumAsync(x => x.ServiceFee)).Value,
             };
 
             if (carType == "行业车")
@@ -544,11 +552,7 @@ namespace JC.Core.Services.AppServices.Customer
             var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted &&  x.CostomerUnit.Equals(costomerUnit) && ids.Contains(x.Id) && x.CarType == carType);
 
             //所选车辆的车牌号字符串
-            var CarNum = "";
-            foreach (var item in queryBasicInformation)
-            {
-                CarNum = item.CarNum + "," + CarNum;
-            }
+            var CarNum = queryBasicInformation.Select(x=>x.CarNum).Join(",");
 
             var basicInformation = await queryBasicInformation.FirstOrDefaultAsync();
 
@@ -562,7 +566,8 @@ namespace JC.Core.Services.AppServices.Customer
                 SelectedIdArray = ids,
                 MemberShipGroup = "",
                 FeeType = feeType,
-                CarType = carType
+                CarType = carType,
+                ReceivableAmoneySum = feeType == "安装费" ? (await queryBasicInformation.SumAsync(x => x.InstallFee)).Value : (await queryBasicInformation.SumAsync(x => x.ServiceFee)).Value,
             };
 
             if (carType == "行业车")

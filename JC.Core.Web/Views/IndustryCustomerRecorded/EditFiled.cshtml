@@ -63,7 +63,7 @@
                         @Html.TextBoxFor(m => m.FeeType, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "费用类型" })
                         @Html.ValidationMessageFor(m => m.FeeType)
                     </div>
-                    <label class="col-sm-1 control-label" style="margin-left: 60px">应收金额<span class="red">*</span>:</label>
+                    <label class="col-sm-1 control-label" style="margin-left: 60px">本次收款金额<span class="red">*</span>:</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.Money, new { @class = "form-control", placeholder = "请输入小数点，例如1.0或者1.00" })
                         @Html.ValidationMessageFor(m => m.Money)
