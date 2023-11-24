@@ -186,6 +186,11 @@ namespace JC.Core.Models.Filters.Customer
         public int PreferentialMonths { get; set; } = 0;
 
         /// <summary>
+        /// 使用状态
+        /// </summary>
+        public string UseState { get; set; }
+
+        /// <summary>
         /// 字段
         /// </summary>
         public string Field { get; set; }

@@ -320,6 +320,10 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
             }
+            if (filters.UseState.IsNotBlank())
+            {
+                query = query.Where(x => x.UseState == filters.UseState);
+            }
             if (filters.StartNextTimePayDate != null)
             {
                 query = query.Where(x => x.NextTimePayDate >= filters.StartNextTimePayDate);
