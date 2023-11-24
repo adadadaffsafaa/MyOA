@@ -53,7 +53,7 @@
         <div id="SelectDiv" style="display: none;">
             <table>
                 <tr>
-                    <td align="right"> 业务负责人：</td>
+                    <td align="right"> 下单业务员：</td>
                     <td><input style="width:150px;" id="bussiness" name="bussiness" type="text" class="input form-control" placeholder="" /></td>
                     <td align="right"> 客户单位：</td>
 
@@ -306,7 +306,7 @@
             var config = {
                 title: '安装数据列表',
                 url: '@Url.Action("GetListWithPager_car")',
-                colNames: ['主键', '查看', '处理', '操作记录', '是否已上平台', '是否已上货运', '平台名称', '佳创号/车牌', 'ID', 'SIM', '车架号', '业务负责人', '客户单位', '新老客户', '车百路账号',  '平台要求', '平台备注', '协调审核时间', '平台处理时间'],
+                colNames: ['主键', '查看', '处理', '操作记录', '是否已上平台', '是否已上货运', '平台名称', '佳创号/车牌', 'ID', 'SIM', '车架号', '下单业务员', '客户单位', '新老客户', '车百路账号',  '平台要求', '平台备注', '协调审核时间', '平台处理时间'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Select', index: 'Select', width: 50, sortable: false },

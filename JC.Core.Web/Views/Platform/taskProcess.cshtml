@@ -56,7 +56,7 @@
                 <input id="id" asp-for="Id" hidden="hidden" />
                 <div class="form-group">
 
-                    <label class="col-sm-2 control-label">业务负责人：<span class="red">*</span></label>
+                    <label class="col-sm-2 control-label">下单业务员：<span class="red">*</span></label>
                     <div class="col-sm-3">
                         @Html.TextBoxFor(m => m.Bussiness, new { @class = "form-control", disabled = "disabled", style = "background:#e5e6e7"})
                         @Html.ValidationMessageFor(m => m.Bussiness)
