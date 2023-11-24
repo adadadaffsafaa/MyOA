@@ -53,7 +53,7 @@
         <div id="SelectDiv" style="display: none;">
             <table>
                 <tr>
-                    <td align="right"> 业务负责人：</td>
+                    <td align="right"> 下单业务员：</td>
                     <td><input style="width:150px;" id="bussiness" name="bussiness" type="text" class="input form-control" placeholder="" /></td>
                     <td align="right"> 客户单位：</td>
 
@@ -279,7 +279,7 @@
             var config = {
                 title: '安装数据列表',
                 url: '@Url.Action("GetListWithPager")',
-                colNames: ['主键', '查看', '处理','操作记录','是否需要仓库备货', '备货情况', '业务负责人', '客户单位', '计划安装时间', '设备', '常规配件', '摄像头', '存储设备'/*, '备注'*/],
+                colNames: ['主键', '查看', '处理','操作记录','是否需要仓库备货', '备货情况', '下单业务员', '客户单位', '计划安装时间', '设备', '常规配件', '摄像头', '存储设备'/*, '备注'*/],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Select', index: 'Select', width: 50, sortable: false },
