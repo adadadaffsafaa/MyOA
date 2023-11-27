@@ -73,7 +73,7 @@
         <div id="SelectDiv" style="display: none;">
             <table>
                 <tr>
-                    <td align="right"> 业务负责人：</td>
+                    <td align="right"> 下单业务员：</td>
                     <td><input style="width:150px;" id="bussiness" name="bussiness" type="text" class="input form-control" placeholder="" /></td>
                     <td align="right"> 客户单位：</td>
                     <td><input style="width:150px;" id="costomerunit" name="costomerunit" type="text" class="input form-control" placeholder="" /></td>
@@ -357,7 +357,7 @@
             var config = {
                 title: '安装数据列表',
                 url: '@Url.Action("GetListWithPager")',
-                colNames: ['主键', '查看', '补齐车辆信息', '操作记录', '佳创号/车牌', 'ID', 'SIM', '车架号', '业务', '客户单位', '负责人/职务', '设备', '设备数量', '常规配件', '常规配件数量', '摄像头', '摄像头数量', '存储设备', '存储设备数量', '项目负责人', '项目组员', '安装人', '安装区域', '项目负责人结单时间'],
+                colNames: ['主键', '查看', '补齐车辆信息', '操作记录', '佳创号/车牌', 'ID', 'SIM', '车架号', '下单业务员', '客户单位', '负责人/职务', '设备', '设备数量', '常规配件', '常规配件数量', '摄像头', '摄像头数量', '存储设备', '存储设备数量', '项目负责人', '项目组员', '安装人', '安装区域', '项目负责人结单时间'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Select', index: 'Select', width: 50, sortable: false },

@@ -549,7 +549,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             DataTable dt = new DataTable();
             dt.Columns.Add("上平台", typeof(string));
             dt.Columns.Add("上平台时间", typeof(string));
-            dt.Columns.Add("业务负责人", typeof(string));
+            dt.Columns.Add("下单业务员", typeof(string));
             dt.Columns.Add("客户名称", typeof(string));
             dt.Columns.Add("客户类型", typeof(string));
             dt.Columns.Add("安装区域", typeof(string));
@@ -570,7 +570,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                     row["上平台时间"] = ve.PtStartTime.Value.ToString("yyyy-MM-dd");
                 else
                     row["上平台时间"] = "";
-                row["业务负责人"] = ve.Bussiness;
+                row["下单业务员"] = ve.Bussiness;
                 row["客户名称"] = ve.CostomerName;
                 row["客户类型"] = ve.CostomerType;
                 row["安装区域"] = ve.InstallArea;
@@ -713,7 +713,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             dt.Columns.Add("ID", typeof(string));
             dt.Columns.Add("SIM", typeof(string));
             dt.Columns.Add("车架号", typeof(string));
-            dt.Columns.Add("业务", typeof(string));
+            dt.Columns.Add("下单业务员", typeof(string));
             dt.Columns.Add("客户单位", typeof(string));
             dt.Columns.Add("设备", typeof(string));
             dt.Columns.Add("数量", typeof(string));
@@ -758,7 +758,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                 row["ID"] = ve.EquipmentID;
                 row["SIM"] = ve.SimNumber;
                 row["车架号"] = ve.FrameNumber;
-                row["业务"] = ve.Bussiness;
+                row["下单业务员"] = ve.Bussiness;
                 row["客户单位"] = ve.Costomerunit;
                 row["设备"] = ve.CKEquipment;
                 row["数量"] = ve.CKEquipmentNumber;
