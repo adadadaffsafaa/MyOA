@@ -117,6 +117,11 @@ namespace JC.Core.Models.Filters.ExitWebTask
         public bool IsPrivateCarFlag { get; set; }
 
         /// <summary>
+        /// 任务类型
+        /// </summary>
+        public string TaskType { get; set; }
+
+        /// <summary>
         /// 是否拥有超级管理员的角色
         /// </summary>
         public bool IsSuperAdminFlag { get; set; }

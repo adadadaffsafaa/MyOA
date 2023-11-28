@@ -26,6 +26,8 @@ namespace JC.Core.Data.Configurations.OtherTasks
 			builder.Property(e => e.CostomerType);
 			builder.Property(e => e.BelongingBusiness);
 			builder.Property(e => e.BelongingBusinessId);
+			builder.Property(e => e.ChangeBelongingBusiness);
+			builder.Property(e => e.ChangeBelongingBusinessId);
 			builder.Property(e => e.CarNum);
 			builder.Property(e => e.TerminalID);
 			builder.Property(e => e.CarType);
@@ -35,6 +37,7 @@ namespace JC.Core.Data.Configurations.OtherTasks
 			builder.Property(e => e.HandleNameId);
 			builder.Property(e => e.Remarks);
 			builder.Property(e => e.HandleRemarks);
+			builder.Property(e => e.TaskType);
 			builder.Property(e => e.BatchPlaceOrderId);
 
             builder.ToTable("ExitWebTask");

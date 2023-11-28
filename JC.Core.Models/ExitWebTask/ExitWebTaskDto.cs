@@ -55,6 +55,24 @@ namespace JC.Core.Models.ExitWebTask
         public string BelongingBusinessId { get; set; }
 
         /// <summary>
+        /// 变更后的所属业务员
+        /// </summary>
+        [Display(Name = "变更后的所属业务员")]
+        public string ChangeBelongingBusiness { get; set; }
+
+        /// <summary>
+        /// 变更后的所属业务员扩展
+        /// </summary>
+        [Display(Name = "变更后的所属业务员扩展")]
+        public string ChangeBelongingBusinessExt { get; set; }
+
+        /// <summary>
+        /// 变更后的所属业务员Id
+        /// </summary>
+        [Display(Name = "变更后的所属业务员Id")]
+        public string ChangeBelongingBusinessId { get; set; }
+
+        /// <summary>
         /// 创建时间
         /// </summary>
         [Display(Name = "创建时间")]
@@ -103,9 +121,15 @@ namespace JC.Core.Models.ExitWebTask
         public string PlaceOrderState { get; set; }
 
         /// <summary>
-        ///客服处理状态（已处理、未处理、部分处理）
+        /// 任务类型
         /// </summary>
-        [Display(Name ="客服处理状态（已处理、跟进）")]
+        [Display(Name = "任务类型")]
+        public string TaskType { get; set; }
+
+        /// <summary>
+        ///处理状态（已处理、未处理）
+        /// </summary>
+        [Display(Name = "处理状态（已处理、未处理）")]
         public string HandleState { get; set; }
 
         /// <summary>
@@ -155,5 +179,11 @@ namespace JC.Core.Models.ExitWebTask
         /// </summary>
         [Display(Name = "下次缴费时间")]
         public DateTime? NextTimePayDate { get; set; }
+
+        /// <summary>
+        /// 任务类型
+        /// </summary>
+        [Display(Name = "任务类型")]
+        public string SelectTaskType { get; set; }
     }
 }

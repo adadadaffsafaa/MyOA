@@ -749,6 +749,26 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/SelectTaskType.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/SelectTaskType.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/AddRecoverUseConfirm.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/ExitWebTask/AddRecoverUseConfirm.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/SelectRecoverUse.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/SelectRecoverUse.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/NetworkAccessProveEquipmentMessage/Index.min.js",
     "inputFiles": [
       "wwwroot/js/page/NetworkAccessProveEquipmentMessage/Index.js"

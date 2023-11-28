@@ -174,11 +174,12 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/ExitWebTask/ExitWebTaskHandleGetListWithPager',
-        colNames: ['操作', '处理情况', '业务备注', "客户名称", '客户类型', '所属业务员', '下单人', '下单时间', '车辆数', '处理备注', '批量下单id'],
+        colNames: ['操作', '处理情况', '业务备注', "任务类型", "客户名称", '客户类型', '所属业务员', '下单人', '下单时间', '车辆数', '处理备注', '批量下单id'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 150, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 140, hidden: common.fieldVisible('HandleState') },
             { name: 'remarks', index: 'remarks', width: 350, hidden: common.fieldVisible('Remarks') },
+            { name: 'taskType', index: 'taskType', width: 120, hidden: common.fieldVisible('TaskType') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 250, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'costomerType', index: 'costomerType', width: 180, hidden: common.fieldVisible('CostomerType') },
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },

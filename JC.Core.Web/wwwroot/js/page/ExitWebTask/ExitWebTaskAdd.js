@@ -58,31 +58,17 @@ $("#btnPlaceOrder").click(function () {
     var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
     var idsArray = batchEditDatas.Data;
     if (batchEditDatas.Len > 0 && idsArray.length > 0) {
-
-        $.ajax({
-            type: 'POST',
-            traditional: true,
-            url: '/ExitWebTask/GetCarNumDate',	//这是后端接口的url
-            data: { ids: idsArray },
-            success: function (data) {
-                var str1 = data.indexOf("已经下过退网单，请不要重复下单");
-                if (str1 != -1) {
-                    alert(data);
-                } else {
-                    parent.layer.open({
-                        title: "下单",
-                        offset: 'auto',
-                        skin: 'demo-class',
-                        type: 2,
-                        content: ['/ExitWebTask/AddExitTaskConfirm?ids=' + idsArray + "&carNumString=" + data],
-                        area: ['35%', '50%'],
-                        closeBtn: 1,
-                        end: function () {
-                            $("#table_list").trigger("reloadGrid");
-                        },
-                    });
-                }
-            },
+        parent.layer.open({
+            title: "选择任务类型",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/ExitWebTask/SelectTaskType?ids=' + idsArray],
+            area: ['35%', '38%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
         });
     } else {
         parent.layer.alert("请选择要下单的数据");
@@ -121,15 +107,16 @@ $(document).ready(function () {
         frozen: true,
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
+        rowList: [10, 15, 20, 25, 30, 40, 50, 100],
         url: '/ExitWebTask/AddData',
-        colNames: ['下单状态', '客户名称', '客户类型', "车牌号", '车载号', '车类型', "下次缴费时间",'使用状态'],
+        colNames: ['下单状态', '客户名称', '客户类型', "车牌号", '车载号', '车类型', "下次缴费时间", "所属业务员",'使用状态'],
         colModel: [
-            { name: 'placeOrderState', index: 'placeOrderState', width: 120, hidden: common.fieldVisible('PlaceOrderState') },
-            { name: 'costomerUnit', index: 'costomerUnit', width: 250, hidden: common.fieldVisible('CostomerUnit') },
-            { name: 'costomerType', index: 'costomerType', width: 180, hidden: common.fieldVisible('CostomerType') },
-            { name: 'carNum', index: 'carNum', width: 180, hidden: common.fieldVisible('CarNum') },
-            { name: 'terminalID', index: 'terminalID', width: 180, hidden: common.fieldVisible('TerminalID') },
-            { name: 'carType', index: 'carType', width: 120, hidden: common.fieldVisible('CarType') },
+            { name: 'placeOrderState', index: 'placeOrderState', width: 200, hidden: common.fieldVisible('PlaceOrderState') },
+            { name: 'costomerUnit', index: 'costomerUnit', width: 230, hidden: common.fieldVisible('CostomerUnit') },
+            { name: 'costomerType', index: 'costomerType', width: 150, hidden: common.fieldVisible('CostomerType') },
+            { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
+            { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },
+            { name: 'carType', index: 'carType', width: 100, hidden: common.fieldVisible('CarType') },
             {
                 name: 'nextTimePayDate',
                 index: 'nextTimePayDate',
@@ -138,6 +125,7 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('NextTimePayDate')
             },
+            { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'useState', index: 'useState', width: 120, hidden: common.fieldVisible('UseState') },
         ],
         gridComplete: function () {

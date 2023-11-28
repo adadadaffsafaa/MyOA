@@ -11,9 +11,10 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/ExitWebTask/SelectData?batchPlaceOrderId=' + batchPlaceOrderId,
-        colNames: ['处理状态','客户名称', '客户类型', "车牌号", '车载号', '车类型','使用状态'],
+        colNames: ['处理状态', '任务类型','客户名称', '客户类型', "车牌号", '车载号', '车类型','使用状态'],
         colModel: [
             { name: 'handleState', index: 'handleState', width: 100, hidden: common.fieldVisible('HandleState') },
+            { name: 'taskType', index: 'taskType', width: 120, hidden: common.fieldVisible('TaskType') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 250, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'costomerType', index: 'costomerType', width: 180, hidden: common.fieldVisible('CostomerType') },
             { name: 'carNum', index: 'carNum', width: 180, hidden: common.fieldVisible('CarNum') },

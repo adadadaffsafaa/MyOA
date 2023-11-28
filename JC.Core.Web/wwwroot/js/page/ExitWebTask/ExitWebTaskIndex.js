@@ -88,14 +88,21 @@ function deleteModel(batchPlaceOrderId, costomerUnit) {
     );
 }
 
-function selectModel(batchPlaceOrderId) {
+function selectModel(batchPlaceOrderId, taskType) {
+    var url = "";
+    if (taskType == "退网" || taskType == "报停") {
+        url = "/ExitWebTask/Select";
+    } else if (taskType == "恢复使用") {
+        url = "/ExitWebTask/SelectRecoverUse";
+    }
+
     parent.layer.open({
-        title: "退网单详情",
+        title: taskType+"单详情",
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/ExitWebTask/Select?batchPlaceOrderId=' + batchPlaceOrderId],
-        area: ['90%', '85%'],
+        content: [url+'?batchPlaceOrderId=' + batchPlaceOrderId],
+        area: ['90%', '95%'],
         closeBtn: 1,
         end: function () {
             $("#table_list").trigger("reloadGrid");
@@ -132,11 +139,12 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/ExitWebTask/GetListWithPager',
-        colNames: ['操作', '处理情况', "客户名称", '客户类型', '所属业务员', '下单人', '下单时间', '车辆数', '业务备注', '处理备注', '批量下单id'],
+        colNames: ['操作', '处理情况', "任务类型", "客户名称", '客户类型', '所属业务员', '下单人', '下单时间', '车辆数', '业务备注', '处理备注', '批量下单id'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 150, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 140, hidden: common.fieldVisible('HandleState') },
-            { name: 'costomerUnit', index: 'costomerUnit', width: 250, hidden: common.fieldVisible('CostomerUnit')},
+            { name: 'taskType', index: 'TaskType', width: 120, hidden: common.fieldVisible('TaskType')},
+            { name: 'costomerUnit', index: 'costomerUnit', width: 250, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'costomerType', index: 'costomerType', width: 180, hidden: common.fieldVisible('CostomerType') },
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'creator', index: 'creator', width: 70, hidden: common.fieldVisible('Creator') },
@@ -159,6 +167,7 @@ $(document).ready(function () {
                 var batchPlaceOrderId = allRowsInGrid[i].batchPlaceOrderId;
                 var costomerUnit = allRowsInGrid[i].costomerUnit;
                 var handleState = allRowsInGrid[i].handleState;
+                var taskType = allRowsInGrid[i].taskType;
 
                 var auditAction = "";
                 //更新行的值，rowid为行id。
@@ -169,7 +178,7 @@ $(document).ready(function () {
                 auditAction += "<div style='text-align: center;'>";
 
                 if (selectRight == "'True'") {
-                    auditAction += "<a onclick=\"selectModel('" + batchPlaceOrderId + "')\" style='color:#337ab7'>查看</a>";
+                    auditAction += "<a onclick=\"selectModel('" + batchPlaceOrderId + "','" + taskType + "')\" style='color:#337ab7'>查看</a>";
                 }
                 if (deleteRight == "'True'" && handleState == "待处理") {
                     auditAction += "<a onclick=\"deleteModel('" + batchPlaceOrderId + "','" + costomerUnit + "')\" style='color:#ed5565; margin-left:15px'>删除</a>";

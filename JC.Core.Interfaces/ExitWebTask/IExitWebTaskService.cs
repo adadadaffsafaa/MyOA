@@ -35,18 +35,31 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// <summary>
         /// 返回选中车牌数据
         /// </summary>
-        /// <param name="ids">id数组</param>
+        /// <param name="idArray">id数组</param>
+        /// <param name="selectTaskType">选中的任务类型</param>
         /// <returns></returns>
-        Task<string> GetCarNumDateAsync(string[] ids);
+        Task<string> GetCarNumDateAsync(string[] idArray, string selectTaskType);
 
         /// <summary>
-        /// 存储退网任务数据
+        /// 存储退网，报停任务数据
         /// </summary>
         /// <param name="ids">id数组</param>
         /// <param name="remarks">备注</param>
+        /// <param name="selectTaskType">任务类型</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        Task<bool> AddExitTaskAsync(string[] ids, string remarks, string userName);
+        Task<bool> AddExitTaskAsync(string[] ids, string remarks, string selectTaskType, string userName);
+
+        /// <summary>
+        /// 存储恢复使用任务数据
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
+        /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> AddRecoverUseConfirmAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string userName);
 
         /// <summary>
         /// 删除退网任务数据

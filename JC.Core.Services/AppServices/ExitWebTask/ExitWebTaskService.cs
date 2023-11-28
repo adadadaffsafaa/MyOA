@@ -55,8 +55,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 exitWebTaskEntityList = queryExitWebTaskList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
             }
 
-            //根据处理状态进行排序，这样可以只要这笔单中有一辆车没处理，分组后的状态值就是待处理
-            var queryExitWebTaskGroupBy = exitWebTaskEntityList.OrderBy(x => x.HandleState).GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList();
+            var queryExitWebTaskGroupBy = exitWebTaskEntityList.GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList();
 
             if (filters.sidx.IsNotBlank() && filters.sidx != "carSum")
             {
@@ -86,6 +85,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 BatchPlaceOrderId = x.BatchPlaceOrderId,
                 Remarks = x.Remarks,
                 HandleRemarks = x.HandleRemarks,
+                TaskType = x.TaskType,
                 HandleState = x.HandleState,
             }).Skip(skip).Take(filters.rows).ToList();
 
@@ -96,8 +96,12 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             var exitWebTaskList = queryExitWebTaskList.Where(x => idArray.Contains(x.BatchPlaceOrderId)).ToList();
 
             foreach (var item in queryList)
-            {
-                item.CarSum = exitWebTaskList.Where(x => x.BatchPlaceOrderId == item.BatchPlaceOrderId).Count();
+            { 
+                var list = exitWebTaskList.Where(x => x.BatchPlaceOrderId == item.BatchPlaceOrderId).ToList();
+                var handleStateCount = list.Where(x => x.HandleState == "已处理").ToList().Count;
+
+                item.CarSum = list.Count;
+                item.HandleState = handleStateCount == item.CarSum ? "已处理" : "待处理";
             }
 
             return new PagedResult<ExitWebTaskDto>
@@ -120,6 +124,22 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                queryBasicInformationEntity = queryBasicInformationEntity.OrderByDescending(x => x.CreateDateTime);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    queryBasicInformationEntity = QueryableExtensions.ApplySorting(queryBasicInformationEntity, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], false);
+                }
+                else
+                {
+                    queryBasicInformationEntity = QueryableExtensions.ApplySorting(queryBasicInformationEntity, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], true);
+                }
+            }
+
             var queryList =await queryBasicInformationEntity.Select(x => new ExitWebTaskDto
             {
                 Id = x.Id,
@@ -130,25 +150,25 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 CarType = x.CarType,
                 UseState = x.UseState,
                 NextTimePayDate = x.NextTimePayDate,
+                BelongingBusiness = x.BelongingBusiness,
             }).Skip(skip).Take(filters.rows).ToListAsync();
 
             //查询出分页后的数据id，这样查询退网任务数据就会跟分页数量一致，在查询是否下过单的时候只需要在少量数据中寻找所需数据，达到提升加载速度的作用
             var basicInformationIdArray = queryList.Select(x => x.Id).ToArray();
             var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.HandleState != "已处理" && basicInformationIdArray.Contains(x.BasicInformationId)).ToListAsync();
 
-            //查询车辆是否已经下过退网单，增加识别，避免重复下单
+            //查询车辆是否已经下过单，增加识别，避免重复下单
             foreach (var item in queryList)
             {
-                var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.BasicInformationId == item.Id);
-                if (queryExitWebTask != null)
+                var taskTypeList = queryExitWebTaskList.Where(x => x.BasicInformationId == item.Id).Select(x => x.TaskType).ToList();
+                if (taskTypeList.Count > 0)
                 {
-                    item.PlaceOrderState = "已下单";
+                    item.PlaceOrderState = taskTypeList.Join(",");
                 }
                 else
                 {
-                    item.PlaceOrderState = "未下单";
+                    item.PlaceOrderState = "不存在待处理的任务单";
                 }
-
             }
 
             return new PagedResult<ExitWebTaskDto>
@@ -178,8 +198,11 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 CostomerType = x.CostomerType,
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
+                BelongingBusiness = x.BelongingBusiness,
+                ChangeBelongingBusiness = x.ChangeBelongingBusiness.IsNotBlank() ? x.ChangeBelongingBusiness : x.BelongingBusiness,
                 CarType = x.CarType,
                 HandleState = x.HandleState,
+                TaskType = x.TaskType,
                 BasicInformationId = x.BasicInformationId,
             }).Skip(skip).Take(filters.rows).ToListAsync();
 
@@ -335,20 +358,21 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <summary>
         /// 返回选中车牌数据
         /// </summary>
-        /// <param name="ids">id数组</param>
+        /// <param name="idArray">id数组</param>
+        /// <param name="selectTaskType">选中的任务类型</param>
         /// <returns></returns>
-        public async Task<string> GetCarNumDateAsync(string[] ids)
+        public async Task<string> GetCarNumDateAsync(string[] idArray, string selectTaskType)
         {
             //判断车辆是否已经下过退网单了，如已经下过则不允许重复下单
-            var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.HandleState != "已处理" && ids.Contains(x.BasicInformationId)).ToListAsync();
-            if(queryExitWebTaskList.Count >0)
+            var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.HandleState != "已处理" && x.TaskType == selectTaskType && idArray.Contains(x.BasicInformationId)).ToListAsync();
+            if (queryExitWebTaskList.Count > 0)
             {
                 var carNum = queryExitWebTaskList.Select(x => x.CarNum).ToArray().Join(",");
-                return carNum+ "已经下过退网单，请不要重复下单";
+                return carNum + "已经下过" + selectTaskType + "单，请不要重复下单";
             }
 
             //没下过单就正常返回
-            var query = await _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && ids.Contains(x.Id)).ToListAsync();
+            var query = await _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && idArray.Contains(x.Id)).ToListAsync();
 
             var carNumArray = query.Select(x => x.CarNum).ToArray();
 
@@ -358,13 +382,14 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         }
 
         /// <summary>
-        /// 存储退网任务数据
+        /// 存储退网，报停任务数据
         /// </summary>
         /// <param name="ids">id数组</param>
         /// <param name="remarks">备注</param>
+        /// <param name="selectTaskType">任务类型</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<bool> AddExitTaskAsync(string[] ids, string remarks, string userName)
+        public async Task<bool> AddExitTaskAsync(string[] ids, string remarks,string selectTaskType, string userName)
         {
             var query = await _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
 
@@ -387,6 +412,52 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 exitWebTaskEntity.BelongingBusinessId = item.BelongingBusinessId;
                 exitWebTaskEntity.Remarks = remarks;
                 exitWebTaskEntity.BatchPlaceOrderId = batchPlaceOrderId;
+                exitWebTaskEntity.TaskType = selectTaskType;
+                exitWebTaskEntity.HandleState = "待处理";
+
+                exitWebTaskEntityList.Add(exitWebTaskEntity);
+            }
+
+            await _context.ExitWebTask.AddRangeAsync(exitWebTaskEntityList);
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 存储恢复使用任务数据
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
+        /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> AddRecoverUseConfirmAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string userName)
+        {
+            var query = await _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+
+            List<ExitWebTaskEntity> exitWebTaskEntityList = new();
+
+            var batchPlaceOrderId = Guid.NewGuid().ToString("N");
+
+            foreach (var item in query)
+            {
+                ExitWebTaskEntity exitWebTaskEntity = new();
+                exitWebTaskEntity.Init();
+                exitWebTaskEntity.Creator = userName;
+                exitWebTaskEntity.BasicInformationId = item.Id;
+                exitWebTaskEntity.CostomerUnit = item.CostomerUnit;
+                exitWebTaskEntity.CostomerType = item.CostomerType;
+                exitWebTaskEntity.CarNum = item.CarNum;
+                exitWebTaskEntity.TerminalID = item.TerminalID;
+                exitWebTaskEntity.CarType = item.CarType;
+                exitWebTaskEntity.BelongingBusiness = item.BelongingBusiness;
+                exitWebTaskEntity.BelongingBusinessId = item.BelongingBusinessId;
+                exitWebTaskEntity.ChangeBelongingBusiness = changeBelongingBusiness;
+                exitWebTaskEntity.ChangeBelongingBusinessId = changeBelongingBusinessId;
+                exitWebTaskEntity.Remarks = remarks;
+                exitWebTaskEntity.BatchPlaceOrderId = batchPlaceOrderId;
+                exitWebTaskEntity.TaskType = "恢复使用";
                 exitWebTaskEntity.HandleState = "待处理";
 
                 exitWebTaskEntityList.Add(exitWebTaskEntity);
@@ -444,6 +515,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                     dt.Columns.Add("车载号", typeof(string));
                     dt.Columns.Add("车类型", typeof(string));
                     dt.Columns.Add("所属业务员", typeof(string));
+                    dt.Columns.Add("任务类型", typeof(string));
                     dt.Columns.Add("下单人", typeof(string));
                     dt.Columns.Add("下单时间", typeof(string));
                     foreach (var ve in exitWebTaskEntityList)
@@ -455,6 +527,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                         row["车载号"] = ve.TerminalID;
                         row["车类型"] = ve.CarType;
                         row["所属业务员"] = ve.BelongingBusiness;
+                        row["任务类型"] = ve.TaskType;
                         row["下单人"] = ve.Creator;
                         row["下单时间"] = ve.CreateDateTime.ToString("yyyy-MM-dd");
                         dt.Rows.Add(row);
@@ -526,6 +599,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 TerminalID = x.TerminalID,
                 CarType = x.CarType,
                 HandleState = x.HandleState,
+                TaskType = x.TaskType,
                 BasicInformationId = x.BasicInformationId,
             }).Skip(skip).Take(filters.rows).ToList();
 

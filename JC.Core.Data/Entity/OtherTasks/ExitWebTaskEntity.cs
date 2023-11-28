@@ -44,6 +44,18 @@ namespace JC.Core.Data.Entity.OtherTasks
         public string BelongingBusinessId { get; set; }
 
         /// <summary>
+        /// 变更后的所属业务员
+        /// </summary>
+        [Description("变更后的所属业务员")]
+        public string ChangeBelongingBusiness { get; set; }
+
+        /// <summary>
+        /// 变更后的所属业务员Id
+        /// </summary>
+        [Description("更新后的所属业务员Id")]
+        public string ChangeBelongingBusinessId { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         [Description("车牌号")]
@@ -62,9 +74,9 @@ namespace JC.Core.Data.Entity.OtherTasks
         public string CarType { get; set; }
 
         /// <summary>
-        ///客服处理状态（已处理、待处理）
+        ///处理状态（已处理、待处理）
         /// </summary>
-        [Description("客服处理状态（已处理、待处理）")]
+        [Description("处理状态（已处理、待处理）")]
         public string HandleState { get; set; }
 
         /// <summary>
@@ -96,6 +108,12 @@ namespace JC.Core.Data.Entity.OtherTasks
         /// </summary>
         [Description("批量下单id")]
         public string BatchPlaceOrderId { get; set; }
+
+        /// <summary>
+        /// 任务类型
+        /// </summary>
+        [Description("任务类型")]
+        public string TaskType { get; set; }
 
         /// <summary>
         /// 处理备注

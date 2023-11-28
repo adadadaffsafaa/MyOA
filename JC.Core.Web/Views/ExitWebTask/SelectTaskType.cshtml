@@ -1,0 +1,115 @@
+﻿@{
+    ViewBag.Title = "选择任务类型";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@model JC.Core.Models.ExitWebTask.ExitWebTaskDto
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <table>
+                    <tr>
+                        <td>
+                            <input id="ExitWeb" type="radio" name="display" style="width: 18px; height: 18px; margin-left: 100px; margin-top: 20px " value="退网" />  退网
+                            <input id="TimeOut" type="radio" name="display" style="width: 18px; height: 18px; margin-left: 40px; margin-top: 20px " value="报停" />  报停
+                            <input id="RecoverUse" type="radio" name="display" style="width: 18px; height: 18px; margin-left: 40px; margin-top: 20px " value="恢复使用" />  恢复使用
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <input id="ChangeCarNum" type="radio" name="display" style="width: 18px; height: 18px; margin-left: 100px; margin-top: 20px " value="变更车牌" />  变更车牌
+                            <input id="ChangeCustomer" type="radio" name="display" style="width: 18px; height: 18px; margin-left: 30px; margin-top: 20px " value="变更客户名称" />  变更客户名称
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <input id="PrivateShiftIndustry" type="radio" name="display" style="width: 18px; height: 18px; margin-left: 100px; margin-top: 20px " value="个人车转行业车" />  个人车转行业车
+                            <input id="IndustryShiftPrivate" type="radio" name="display" style="width: 18px; height: 18px; margin-left: 30px; margin-top: 20px " value="行业车转个人车" />  行业车转个人车
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div style="display: none;">
+                <input style="width:200px;" id="IdArrayString" name=@Html.TextBoxFor(m => m.IdArrayString) />
+            </div>
+            <div id="SelectDiv">
+                <table>
+                    <tr>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button" style="margin-top:40px; margin-left:220px">确定</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/ExitWebTask/SelectTaskType.min.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/ExitWebTask/SelectTaskType.min.js" asp-append-version="true"></script>
+    </environment>
+}
