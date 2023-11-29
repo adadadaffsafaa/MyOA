@@ -28,6 +28,8 @@ namespace JC.Core.Data.Configurations.OtherTasks
 			builder.Property(e => e.BelongingBusinessId);
 			builder.Property(e => e.ChangeBelongingBusiness);
 			builder.Property(e => e.ChangeBelongingBusinessId);
+			builder.Property(e => e.ChangeCarNum);
+			builder.Property(e => e.ChangeCostomerUnit);
 			builder.Property(e => e.CarNum);
 			builder.Property(e => e.TerminalID);
 			builder.Property(e => e.CarType);

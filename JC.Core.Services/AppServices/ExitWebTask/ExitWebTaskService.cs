@@ -200,6 +200,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 TerminalID = x.TerminalID,
                 BelongingBusiness = x.BelongingBusiness,
                 ChangeBelongingBusiness = x.ChangeBelongingBusiness.IsNotBlank() ? x.ChangeBelongingBusiness : "不变更",
+                ChangeCarNum = x.ChangeCarNum.IsNotBlank() ? x.ChangeCarNum : "不变更",
+                ChangeCostomerUnit = x.ChangeCostomerUnit.IsNotBlank() ? x.ChangeCostomerUnit : "不变更",
                 CarType = x.CarType,
                 HandleState = x.HandleState,
                 TaskType = x.TaskType,
@@ -382,6 +384,29 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         }
 
         /// <summary>
+        /// 返回基础资料数据
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        public async Task<ExitWebTaskDto> GetBasicInformationDataAsync(string id)
+        {
+            var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+
+            ExitWebTaskDto dto = new();
+
+            if(queryBasicInformation != null)
+            {
+                dto.Id = id;
+                dto.CarNum = queryBasicInformation.CarNum;
+                dto.TerminalID = queryBasicInformation.TerminalID;
+                dto.CostomerUnit = queryBasicInformation.CostomerUnit;
+                dto.BelongingBusiness = queryBasicInformation.BelongingBusiness;
+            }
+
+            return dto;
+        }
+
+        /// <summary>
         /// 存储退网，报停任务数据
         /// </summary>
         /// <param name="ids">id数组</param>
@@ -458,6 +483,55 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 exitWebTaskEntity.Remarks = remarks;
                 exitWebTaskEntity.BatchPlaceOrderId = batchPlaceOrderId;
                 exitWebTaskEntity.TaskType = "恢复使用";
+                exitWebTaskEntity.HandleState = "待处理";
+
+                exitWebTaskEntityList.Add(exitWebTaskEntity);
+            }
+
+            await _context.ExitWebTask.AddRangeAsync(exitWebTaskEntityList);
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 存储变更车牌任务数据
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="changeCarNum">变更后的车牌号</param>
+        /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
+        /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
+        /// <param name="changeCostomerUnit">变更后的客户名称</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> AddChangeCarNumTaskAsync(string id, string remarks, string changeCarNum, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string userName)
+        {
+            var query = await _context.BasicInformation.Where(x => !x.IsDeleted && id == x.Id).ToListAsync();
+
+            List<ExitWebTaskEntity> exitWebTaskEntityList = new();
+
+            var batchPlaceOrderId = Guid.NewGuid().ToString("N");
+
+            foreach (var item in query)
+            {
+                ExitWebTaskEntity exitWebTaskEntity = new();
+                exitWebTaskEntity.Init();
+                exitWebTaskEntity.Creator = userName;
+                exitWebTaskEntity.BasicInformationId = item.Id;
+                exitWebTaskEntity.CostomerUnit = item.CostomerUnit;
+                exitWebTaskEntity.CostomerType = item.CostomerType;
+                exitWebTaskEntity.CarNum = item.CarNum;
+                exitWebTaskEntity.TerminalID = item.TerminalID;
+                exitWebTaskEntity.CarType = item.CarType;
+                exitWebTaskEntity.BelongingBusiness = item.BelongingBusiness;
+                exitWebTaskEntity.BelongingBusinessId = item.BelongingBusinessId;
+                exitWebTaskEntity.ChangeCarNum = changeCarNum;
+                exitWebTaskEntity.ChangeBelongingBusiness = changeBelongingBusiness;
+                exitWebTaskEntity.ChangeBelongingBusinessId = changeBelongingBusinessId;
+                exitWebTaskEntity.ChangeCostomerUnit = changeCostomerUnit;
+                exitWebTaskEntity.Remarks = remarks;
+                exitWebTaskEntity.BatchPlaceOrderId = batchPlaceOrderId;
+                exitWebTaskEntity.TaskType = "变更车牌";
                 exitWebTaskEntity.HandleState = "待处理";
 
                 exitWebTaskEntityList.Add(exitWebTaskEntity);

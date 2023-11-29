@@ -52,8 +52,20 @@ namespace JC.Core.Data.Entity.OtherTasks
         /// <summary>
         /// 变更后的所属业务员Id
         /// </summary>
-        [Description("更新后的所属业务员Id")]
+        [Description("变更后的所属业务员Id")]
         public string ChangeBelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 变更后的车牌
+        /// </summary>
+        [Description("变更后的车牌")]
+        public string ChangeCarNum { get; set; }
+
+        /// <summary>
+        /// 变更后的客户名称
+        /// </summary>
+        [Description("更新后的客户名称")]
+        public string ChangeCostomerUnit { get; set; }
 
         /// <summary>
         /// 车牌号
