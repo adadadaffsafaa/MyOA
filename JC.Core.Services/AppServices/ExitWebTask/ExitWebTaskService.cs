@@ -199,7 +199,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
                 BelongingBusiness = x.BelongingBusiness,
-                ChangeBelongingBusiness = x.ChangeBelongingBusiness.IsNotBlank() ? x.ChangeBelongingBusiness : x.BelongingBusiness,
+                ChangeBelongingBusiness = x.ChangeBelongingBusiness.IsNotBlank() ? x.ChangeBelongingBusiness : "不变更",
                 CarType = x.CarType,
                 HandleState = x.HandleState,
                 TaskType = x.TaskType,
