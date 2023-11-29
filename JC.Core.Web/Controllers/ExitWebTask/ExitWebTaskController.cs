@@ -142,12 +142,25 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
-        /// 查看车牌变更任务页面
+        /// 查看变更车牌任务页面
         /// </summary>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("退网任务下单-查看车牌变更任务页面")]
+        [Description("退网任务下单-查看变更车牌任务页面")]
         public IActionResult SelectChangeCarNum(string batchPlaceOrderId)
+        {
+            ExitWebTaskDto exitWebTaskDto = new();
+            exitWebTaskDto.BatchPlaceOrderId = batchPlaceOrderId;
+            return View(exitWebTaskDto);
+        }
+
+        /// <summary>
+        /// 查看变更客户名称任务页面
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务下单-查看变更客户名称任务页面")]
+        public IActionResult SelectChangeCustomer(string batchPlaceOrderId)
         {
             ExitWebTaskDto exitWebTaskDto = new();
             exitWebTaskDto.BatchPlaceOrderId = batchPlaceOrderId;
@@ -238,6 +251,24 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
+        /// 确认是否变更客户名称页面
+        /// </summary>
+        /// <param name="idArrayString">id数组字符串</param>
+        /// <param name="carNumString">车牌号信息</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务下单-确认是否变更客户名称页面")]
+        public IActionResult AddChangeCustomerConfirm(string idArrayString, string carNumString)
+        {
+
+            ExitWebTaskDto exitWebTaskDto = new();
+            exitWebTaskDto.IdArrayString = idArrayString;
+            exitWebTaskDto.CarNumString = carNumString;
+
+            return View(exitWebTaskDto);
+        }
+
+        /// <summary>
         /// 存储退网，报停任务数据
         /// </summary>
         /// <param name="idArrayString">id数组字符串</param>
@@ -295,6 +326,28 @@ namespace JC.Core.Web.Controllers.ExitWebTask
             var userName = User.Identity.GetLoginUserName();
 
             var result = await _exitWebTaskService.AddChangeCarNumTaskAsync(id, remarks, changeCarNum, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, userName).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 存储变更客户名称任务数据
+        /// </summary>
+        /// <param name="idArrayString">id数组字符串</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
+        /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
+        /// <param name="changeCostomerUnit">变更后的客户名称</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务下单-存储变更客户名称任务数据")]
+        public async Task<IActionResult> AddChangeCustomerTask(string idArrayString, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit)
+        {
+            var userName = User.Identity.GetLoginUserName();
+
+            var ids = idArrayString.Split(",");
+
+            var result = await _exitWebTaskService.AddChangeCustomerTaskAsync(ids, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, userName).ConfigureAwait(false);
 
             return Json(result);
         }

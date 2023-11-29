@@ -783,6 +783,20 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/AddChangeCustomerConfirm.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/ExitWebTask/AddChangeCustomerConfirm.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/SelectChangeCustomer.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/SelectChangeCustomer.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/NetworkAccessProveEquipmentMessage/Index.min.js",
     "inputFiles": [
       "wwwroot/js/page/NetworkAccessProveEquipmentMessage/Index.js"

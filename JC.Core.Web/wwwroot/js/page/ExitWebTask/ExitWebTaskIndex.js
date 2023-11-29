@@ -96,6 +96,8 @@ function selectModel(batchPlaceOrderId, taskType) {
         url = "/ExitWebTask/SelectRecoverUse";
     } else if (taskType == "变更车牌") {
         url = "/ExitWebTask/SelectChangeCarNum";
+    } else if (taskType == "变更客户名称") {
+        url = "/ExitWebTask/SelectChangeCustomer";
     }
 
     parent.layer.open({
