@@ -497,5 +497,18 @@ namespace JC.Core.Web.Controllers.ExitWebTask
 
             return Json(result);
         }
+
+        /// <summary>
+        /// 获取客户名称数据列表
+        /// </summary>
+        /// <param name="typeGroupName">名称</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> GetTypeListWithTypeCode(string typeGroupName)
+        {
+            var result = await _exitWebTaskService.GetTypeListWithTypeCode(typeGroupName);
+
+            return Json(new { value = result });
+        }
     }
 }

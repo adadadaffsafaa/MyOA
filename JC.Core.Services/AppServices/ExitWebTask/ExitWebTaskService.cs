@@ -6,6 +6,7 @@ using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.ExitWebTask;
+using JC.Core.Models;
 using JC.Core.Models.ExitWebTask;
 using JC.Core.Models.Filters.ExitWebTask;
 using Jcts.Core.Infrastructure.Utilities;
@@ -930,6 +931,35 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             }
 
             return boolFlag;
+        }
+
+        /// <summary>
+        /// 获取客户名称
+        /// </summary>
+        /// <param name="typeGroupName">名称</param>
+        /// <returns></returns>
+        public async Task<List<TypeDto>> GetTypeListWithTypeCode(string typeGroupName)
+        {
+
+            var queryTypeGroupCodeList = _context.BasicInformation.Where(x => !x.IsDeleted);
+
+            if (typeGroupName.IsNotBlank())
+            {
+                queryTypeGroupCodeList = queryTypeGroupCodeList.Where(x => x.CostomerUnit.Contains(typeGroupName));
+            }
+
+            var typeGroupCodeList = await queryTypeGroupCodeList.Skip(0).Take(200).Select(x => x.CostomerUnit).ToListAsync();
+
+            var list = typeGroupCodeList.GroupBy(x => x).Select(x => x.Key).ToList();
+
+            var typeDtoList = list
+                .Select((item, index) => new TypeDto
+                {
+                    TypeCode = index.ToString(),
+                    TypeName = item
+                }).ToList();
+
+            return typeDtoList;
         }
     }
 }

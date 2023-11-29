@@ -1,6 +1,8 @@
 ﻿using JC.Core.Infrastructure;
+using JC.Core.Models;
 using JC.Core.Models.ExitWebTask;
 using JC.Core.Models.Filters.ExitWebTask;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.ExitWebTask
@@ -141,5 +143,13 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// <param name="userName">操作人</param>
         /// <returns></returns>
         Task<bool> CustomerTransferIntentionAsync(string id, string userName);
+
+
+        /// <summary>
+        /// 获取客户名称数据列表
+        /// </summary>
+        /// <param name="typeGroupName">名称</param>
+        /// <returns></returns>
+        Task<List<TypeDto>> GetTypeListWithTypeCode(string typeGroupName);
     }
 }

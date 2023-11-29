@@ -19,6 +19,22 @@ $("#ChangeBelongingBusiness").on("change", function (e) {
     }
 });
 
+$("#ChangeCostomerUnit").bsSuggest({
+    allowNoKeyword: true,
+    multiWord: true,
+    showHeader: true,
+    effectiveFieldsAlias: { typeName: "客户名称" },
+    effectiveFields: ["typeName"],
+    getDataMethod: "url",
+    url: "/ExitWebTask/GetTypeListWithTypeCode?typeGroupName=",
+    idField: "typeCode",
+    keyField: "typeName"
+}).on('onSetSelectValue', function (e, data) {
+
+}).on('onUnsetSelectValue', function () {
+
+});
+
 // 获取下拉框元素
 var isChangeBelongingBusiness = document.getElementById("IsChangeBelongingBusiness");
 

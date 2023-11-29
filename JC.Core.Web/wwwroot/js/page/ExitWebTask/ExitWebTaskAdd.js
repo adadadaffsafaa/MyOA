@@ -109,7 +109,7 @@ $(document).ready(function () {
         rownumWidth: 60,　　//序号列宽
         rowList: [10, 15, 20, 25, 30, 40, 50, 100],
         url: '/ExitWebTask/AddData',
-        colNames: ['下单状态', '客户名称', '客户类型', "车牌号", '车载号', '车类型', "下次缴费时间", "所属业务员",'使用状态'],
+        colNames: ['待处理的任务', '客户名称', '客户类型', "车牌号", '车载号', '车类型', "下次缴费时间", "所属业务员",'使用状态'],
         colModel: [
             { name: 'placeOrderState', index: 'placeOrderState', width: 200, hidden: common.fieldVisible('PlaceOrderState') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 230, hidden: common.fieldVisible('CostomerUnit') },
