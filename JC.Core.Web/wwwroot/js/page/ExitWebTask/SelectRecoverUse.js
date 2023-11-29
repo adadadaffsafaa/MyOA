@@ -27,7 +27,6 @@ $(document).ready(function () {
     };
     JucheapGrid.Load(config);
 
-    $("#btnSearch").bind("click", searchData);
     $("#table_list").setGridHeight($(window).height() * 0.7);
     //冻结列
     $("#table_list").jqGrid('setFrozenColumns');
