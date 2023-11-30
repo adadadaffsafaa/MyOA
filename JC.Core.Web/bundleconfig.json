@@ -797,6 +797,22 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/AddPrivateShiftIndustryConfirm.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/ExitWebTask/AddPrivateShiftIndustryConfirm.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/AddIndustryShiftPrivateConfirm.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/ExitWebTask/AddIndustryShiftPrivateConfirm.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/NetworkAccessProveEquipmentMessage/Index.min.js",
     "inputFiles": [
       "wwwroot/js/page/NetworkAccessProveEquipmentMessage/Index.js"

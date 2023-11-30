@@ -108,6 +108,18 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<bool> AddPrivateShiftIndustryTaskAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string userName);
 
         /// <summary>
+        /// 存储个人转行业任务数据
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
+        /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
+        /// <param name="changeCostomerUnit">变更后的客户名称</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> AddIndustryShiftPrivateTaskAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string userName);
+
+        /// <summary>
         /// 删除退网任务数据
         /// </summary>
         /// <param name="batchPlaceOrderId">批量下单id</param>

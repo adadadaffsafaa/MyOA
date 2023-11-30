@@ -287,6 +287,25 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
+        /// 确认是否行业转个人页面
+        /// </summary>
+        /// <param name="idArrayString">id数组字符串</param>
+        /// <param name="carNumString">车牌号信息</param>
+        /// 行业车转为个人车，初始变更所属业务员为王艺颖，如需变更就在AddIndustryShiftPrivateConfirm.js文件更改
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务下单-确认是否行业转个人页面")]
+        public IActionResult AddIndustryShiftPrivateConfirm(string idArrayString, string carNumString)
+        {
+
+            ExitWebTaskDto exitWebTaskDto = new();
+            exitWebTaskDto.IdArrayString = idArrayString;
+            exitWebTaskDto.CarNumString = carNumString;
+
+            return View(exitWebTaskDto);
+        }
+
+        /// <summary>
         /// 存储退网，报停任务数据
         /// </summary>
         /// <param name="idArrayString">id数组字符串</param>
@@ -380,7 +399,7 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("退网任务下单-存储变更客户名称任务数据")]
+        [Description("退网任务下单-存储个人转行业任务数据")]
         public async Task<IActionResult> AddPrivateShiftIndustryTask(string idArrayString, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit)
         {
             var userName = User.Identity.GetLoginUserName();
@@ -388,6 +407,28 @@ namespace JC.Core.Web.Controllers.ExitWebTask
             var ids = idArrayString.Split(",");
 
             var result = await _exitWebTaskService.AddPrivateShiftIndustryTaskAsync(ids, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, userName).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 存储行业车转为个人车任务数据
+        /// </summary>
+        /// <param name="idArrayString">id数组字符串</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
+        /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
+        /// <param name="changeCostomerUnit">变更后的客户名称</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务下单-存储行业车转为个人车任务数据")]
+        public async Task<IActionResult> AddIndustryShiftPrivateTask(string idArrayString, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit)
+        {
+            var userName = User.Identity.GetLoginUserName();
+
+            var ids = idArrayString.Split(",");
+
+            var result = await _exitWebTaskService.AddIndustryShiftPrivateTaskAsync(ids, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, userName).ConfigureAwait(false);
 
             return Json(result);
         }
