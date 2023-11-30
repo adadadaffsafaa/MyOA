@@ -14,7 +14,7 @@ $(document).ready(function () {
         colNames: ['处理状态', '任务类型', '变更前客户名称', '变更后客户名称', '客户类型', "车牌号", '车载号', '变更前所属业务员', '变更后所属业务员', '车类型', '使用状态'],
         colModel: [
             { name: 'handleState', index: 'handleState', width: 100, hidden: common.fieldVisible('HandleState') },
-            { name: 'taskType', index: 'taskType', width: 120, hidden: common.fieldVisible('TaskType') },
+            { name: 'taskType', index: 'taskType', width: 150, hidden: common.fieldVisible('TaskType') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 230, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'changeCostomerUnit', index: 'changeCostomerUnit', width: 230, hidden: common.fieldVisible('ChangeCostomerUnit') },
             { name: 'costomerType', index: 'costomerType', width: 150, hidden: common.fieldVisible('CostomerType') },

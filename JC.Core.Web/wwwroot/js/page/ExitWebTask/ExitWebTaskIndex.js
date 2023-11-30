@@ -96,7 +96,7 @@ function selectModel(batchPlaceOrderId, taskType) {
         url = "/ExitWebTask/SelectRecoverUse";
     } else if (taskType == "变更车牌") {
         url = "/ExitWebTask/SelectChangeCarNum";
-    } else if (taskType == "变更客户名称" || taskType == "个人车转行业车") {
+    } else if (taskType == "变更客户名称" || taskType == "个人车转行业车" || taskType == "行业车转为个人车") {
         url = "/ExitWebTask/SelectChangeCustomer";
     }
 
@@ -147,7 +147,7 @@ $(document).ready(function () {
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 150, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 140, hidden: common.fieldVisible('HandleState') },
-            { name: 'taskType', index: 'TaskType', width: 120, hidden: common.fieldVisible('TaskType')},
+            { name: 'taskType', index: 'TaskType', width: 150, hidden: common.fieldVisible('TaskType')},
             { name: 'costomerUnit', index: 'costomerUnit', width: 250, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'costomerType', index: 'costomerType', width: 180, hidden: common.fieldVisible('CostomerType') },
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
