@@ -613,6 +613,12 @@ namespace JC.Core.Services.AppServices.Customer
                                             SelfMadeNumber = b.SelfMadeNumber,
                                             UseState = b.UseState,
                                             InstallId = a.Id,
+                                            CostomerType = b.CostomerType,
+                                            FirstSigner = b.FirstSigner,
+                                            FirstSigningTime = b.FirstSigningTime,
+                                            BelongingBusiness = b.BelongingBusiness,
+                                            BelongingBusinessId = b.BelongingBusinessId,
+                                            FirstSignerId = b.FirstSignerId,
                                         };
             }
 
@@ -853,6 +859,12 @@ namespace JC.Core.Services.AppServices.Customer
                                             SelfMadeNumber = b.SelfMadeNumber,
                                             UseState = b.UseState,
                                             InstallId = a.Id,
+                                            CostomerType = b.CostomerType,
+                                            FirstSigner = b.FirstSigner,
+                                            FirstSigningTime = b.FirstSigningTime,
+                                            BelongingBusiness = b.BelongingBusiness,
+                                            BelongingBusinessId = b.BelongingBusinessId,
+                                            FirstSignerId = b.FirstSignerId,
                                         };
             }
 
