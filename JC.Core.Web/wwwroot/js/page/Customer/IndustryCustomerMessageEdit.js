@@ -849,7 +849,7 @@ function payFiled() {
     }
 }
 
-function editKey(id, key) {
+function editKey(number, id, key) {
     var nowKey = $("#" + number).text();
     arrayIndustryCarMessage = JSON.parse(localStorage.getItem("arrayIndustryCarMessage"));
     arrayIndustryCarMessage.forEach(function (item) {
@@ -862,7 +862,7 @@ function editKey(id, key) {
                 if (key == "ServiceEndTime") {
                     item.ServiceEndTime = nowKey;
                 }
-                if (ikey == "Month") {
+                if (key == "Month") {
                     item.Month = nowKey;
                 }
             }
@@ -878,7 +878,7 @@ function editKey(id, key) {
     $("#J_TbData").html(str);
 };
 
-function editTime(id, key) {
+function editTime(number, id, key) {
     var nowKey = $("#" + number).text();
     //判断数字
 
@@ -1010,10 +1010,10 @@ function GetStr(arrayIndustryCarMessage) {
             a[key] = (a[key] == "null" ||a[key] == null) ? "" : a[key];
             if (key == "MotorCade" || key == "CarNum" || key == "TerminalID" || key == "ServiceBeginTime" || key == "ServiceEndTime" || key == "Month" || key == "InstallFee" || key == "ServiceFee" || key == "Money" || key == "PreferentialAmount" || key == "PreferentialMonths" || key == "Remarks" ) {
                 if (key == "ServiceBeginTime" || key == "ServiceEndTime" ) {
-                    str += "<td id='" + number + "' style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 'contentEditable='true' onblur=editTime('" + a.Id + "','" + key + "')>" + a[key] + "</td>";
+                    str += "<td id='" + number + "' style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 'contentEditable='true' onblur=editTime('" + number + "','"+ a.Id + "','" + key + "')>" + a[key] + "</td>";
                 } else if (key == "Month")
                 {
-                    str += "<td id='" + number + "' style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 'contentEditable='true' onblur=editKey('" + a.Id + "','" + key + "')>" + a[key] + "</td>";
+                    str += "<td id='" + number + "' style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 'contentEditable='true' onblur=editKey('" + number + "','" + a.Id + "','" + key + "')>" + a[key] + "</td>";
                 } else {
                     str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
                 }
