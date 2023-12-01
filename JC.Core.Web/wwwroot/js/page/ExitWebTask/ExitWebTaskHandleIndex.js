@@ -53,6 +53,25 @@ $("#CostomerType").on("change", function (e) {
     }
 });
 
+$('#TaskType').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes?q=新任务类型',
+        dataType: 'json'
+    }
+});
+
+$("#TaskType").on("change", function (e) {
+    var taskType = $(this).val();
+    if (taskType != "" && taskType != null) {
+        $("#TaskTypeName").val($("#TaskType").select2("data")[0].text);
+    }
+    else {
+        $("#TaskTypeName").val("");
+    }
+});
+
 function handleModel(batchPlaceOrderId) {
     parent.layer.open({
         title: "处理退网任务单",
@@ -79,6 +98,7 @@ function Exprot() { //导出
     filters.EndCreateDateTime= $("#EndCreateDateTime").val();
     filters.StartCreateDateTime= $("#StartCreateDateTime").val();
     filters.HandleState= $("#HandleState").val();
+    filters.TaskType = $("#TaskTypeName").val();
 
     if (importExcelRight == "'True'") {
         var o = jQuery("#table_list");
@@ -129,13 +149,24 @@ function Exprot() { //导出
 }
 
 
-function selectModel(batchPlaceOrderId) {
+function selectModel(batchPlaceOrderId, taskType) {
+    var url = "";
+    if (taskType == "退网" || taskType == "报停") {
+        url = "/ExitWebTask/Select";
+    } else if (taskType == "恢复使用") {
+        url = "/ExitWebTask/SelectRecoverUse";
+    } else if (taskType == "变更车牌") {
+        url = "/ExitWebTask/SelectChangeCarNum";
+    } else if (taskType == "变更客户名称" || taskType == "个人车转行业车" || taskType == "行业车转为个人车") {
+        url = "/ExitWebTask/SelectChangeCustomer";
+    }
+
     parent.layer.open({
-        title: "退网单详情",
+        title: taskType + "单详情",
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/ExitWebTask/Select?batchPlaceOrderId=' + batchPlaceOrderId],
+        content: [url+'?batchPlaceOrderId=' + batchPlaceOrderId],
         area: ['90%', '85%'],
         closeBtn: 1,
         end: function () {
@@ -160,6 +191,7 @@ function filterJson() {
         EndCreateDateTime: $("#EndCreateDateTime").val(),
         StartCreateDateTime: $("#StartCreateDateTime").val(),
         HandleState: $("#HandleState").val(),
+        TaskType: $("#TaskTypeName").val(),
     };
 }
 
@@ -200,6 +232,7 @@ $(document).ready(function () {
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
             for (var i = 0; i < dataIDs.length; i++) {
                 var batchPlaceOrderId = allRowsInGrid[i].batchPlaceOrderId;
+                var taskType = allRowsInGrid[i].taskType;
 
                 var auditAction = "";
                 //更新行的值，rowid为行id。
@@ -210,7 +243,7 @@ $(document).ready(function () {
                 auditAction += "<div style='text-align: center;'>";
 
                 if (selectHandleRight == "'True'") {
-                    auditAction += "<a onclick=\"selectModel('" + batchPlaceOrderId + "')\" style='color:#337ab7'>查看</a>";
+                    auditAction += "<a onclick=\"selectModel('" + batchPlaceOrderId + "','" + taskType + "')\" style='color:#337ab7'>查看</a>";
                 }
 
                 if (handleRight == "'True'") {

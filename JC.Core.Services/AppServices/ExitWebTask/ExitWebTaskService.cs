@@ -200,9 +200,9 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
                 BelongingBusiness = x.BelongingBusiness,
-                ChangeBelongingBusiness = x.ChangeBelongingBusiness.IsNotBlank() ? x.ChangeBelongingBusiness : "不变更",
-                ChangeCarNum = x.ChangeCarNum.IsNotBlank() ? x.ChangeCarNum : "不变更",
-                ChangeCostomerUnit = x.ChangeCostomerUnit.IsNotBlank() ? x.ChangeCostomerUnit : "不变更",
+                ChangeBelongingBusiness = x.ChangeBelongingBusiness,
+                ChangeCarNum = x.ChangeCarNum,
+                ChangeCostomerUnit = x.ChangeCostomerUnit,
                 CarType = x.CarType,
                 HandleState = x.HandleState,
                 TaskType = x.TaskType,
@@ -351,6 +351,10 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             if (filters.BatchPlaceOrderId.IsNotBlank())
             {
                 query = query.Where(x => x.BatchPlaceOrderId == filters.BatchPlaceOrderId);
+            }
+            if (filters.TaskType.IsNotBlank())
+            {
+                query = query.Where(x => x.TaskType == filters.TaskType);
             }
 
             var queryList = await query.ToListAsync();
@@ -671,29 +675,37 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 {
                     //添加Excel列头
                     DataTable dt = new();
-                    dt.Columns.Add("客户名称", typeof(string));
-                    dt.Columns.Add("车牌号", typeof(string));
+                    dt.Columns.Add("处理状态", typeof(string));
+                    dt.Columns.Add("任务类型", typeof(string));
+                    dt.Columns.Add("原客户名称", typeof(string));
+                    dt.Columns.Add("变更后的客户名称", typeof(string));
+                    dt.Columns.Add("原车牌号", typeof(string));
+                    dt.Columns.Add("变更后的车牌号", typeof(string));
                     dt.Columns.Add("车载号", typeof(string));
                     dt.Columns.Add("车类型", typeof(string));
-                    dt.Columns.Add("所属业务员", typeof(string));
-                    dt.Columns.Add("任务类型", typeof(string));
+                    dt.Columns.Add("原所属业务员", typeof(string));
+                    dt.Columns.Add("变更后的所属业务员", typeof(string));
                     dt.Columns.Add("下单人", typeof(string));
                     dt.Columns.Add("下单时间", typeof(string));
                     foreach (var ve in exitWebTaskEntityList)
                     {
                         //添加Excel值
                         DataRow row = dt.NewRow();
-                        row["客户名称"] = ve.CostomerUnit;
-                        row["车牌号"] = ve.CarNum;
+                        row["处理状态"] = ve.HandleState;
+                        row["任务类型"] = ve.TaskType;
+                        row["原客户名称"] = ve.CostomerUnit;
+                        row["变更后的客户名称"] = ve.ChangeCostomerUnit;
+                        row["原车牌号"] = ve.CarNum;
+                        row["变更后的车牌号"] = ve.ChangeCarNum;
                         row["车载号"] = ve.TerminalID;
                         row["车类型"] = ve.CarType;
-                        row["所属业务员"] = ve.BelongingBusiness;
-                        row["任务类型"] = ve.TaskType;
+                        row["原所属业务员"] = ve.BelongingBusiness;
+                        row["变更后的所属业务员"] = ve.ChangeBelongingBusiness;
                         row["下单人"] = ve.Creator;
                         row["下单时间"] = ve.CreateDateTime.ToString("yyyy-MM-dd");
                         dt.Rows.Add(row);
                     }
-                    var fileName = "退网任务";
+                    var fileName = "任务";
 
                     var guid = Guid.NewGuid().ToString("N");
                     var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";

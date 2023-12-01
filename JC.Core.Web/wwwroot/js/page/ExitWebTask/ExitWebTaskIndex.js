@@ -54,6 +54,25 @@ $("#CostomerType").on("change", function (e) {
     }
 });
 
+$('#TaskType').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes?q=新任务类型',
+        dataType: 'json'
+    }
+});
+
+$("#TaskType").on("change", function (e) {
+    var taskType = $(this).val();
+    if (taskType != "" && taskType != null) {
+        $("#TaskTypeName").val($("#TaskType").select2("data")[0].text);
+    }
+    else {
+        $("#TaskTypeName").val("");
+    }
+});
+
 $("#btnAdd").click(function () {
     if (addRight != "'True'") {
         parent.layer.alert("没有操作权限");
@@ -129,6 +148,7 @@ function filterJson() {
         EndCreateDateTime: $("#EndCreateDateTime").val(),
         StartCreateDateTime: $("#StartCreateDateTime").val(),
         HandleState: $("#HandleState").val(),
+        TaskType: $("#TaskTypeName").val(),
     };
 }
 
