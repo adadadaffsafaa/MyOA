@@ -7,6 +7,7 @@ using JC.Core.Models.Filters.ExitWebTask;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -240,14 +241,18 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         /// 确认是否变更车牌页面
         /// </summary>
         /// <param name="idArrayString">id数组字符串</param>
+        /// <param name="carNumString">车牌号信息</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("退网任务下单-确认是否变更车牌页面")]
-        public async Task<IActionResult> AddChangeCarNumConfirm(string idArrayString)
+        public IActionResult AddChangeCarNumConfirm(string idArrayString, string carNumString)
         {
-            var result = await _exitWebTaskService.GetBasicInformationDataAsync(idArrayString).ConfigureAwait(false);
 
-            return View(result);
+            ExitWebTaskDto exitWebTaskDto = new();
+            exitWebTaskDto.IdArrayString = idArrayString;
+            exitWebTaskDto.CarNumString = carNumString;
+
+            return View(exitWebTaskDto);
         }
 
         /// <summary>
@@ -349,20 +354,22 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         /// <summary>
         /// 存储变更车牌任务数据
         /// </summary>
-        /// <param name="id">id</param>
+        /// <param name="allArray">变更的车辆数据</param>
         /// <param name="remarks">备注</param>
-        /// <param name="changeCarNum">变更后的车牌号</param>
         /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("退网任务下单-存储变更车牌任务数据")]
-        public async Task<IActionResult> AddChangeCarNumTask(string id, string remarks,string changeCarNum, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit)
+        public async Task<IActionResult> AddChangeCarNumTask(string allArray, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit)
         {
+            //客户信息数组
+            var exitWebTaskDtoList = JsonConvert.DeserializeObject<List<ExitWebTaskDto>>(allArray);
+
             var userName = User.Identity.GetLoginUserName();
 
-            var result = await _exitWebTaskService.AddChangeCarNumTaskAsync(id, remarks, changeCarNum, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, userName).ConfigureAwait(false);
+            var result = await _exitWebTaskService.AddChangeCarNumTaskAsync(exitWebTaskDtoList, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, userName).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -643,6 +650,22 @@ namespace JC.Core.Web.Controllers.ExitWebTask
             var result = await _exitWebTaskService.GetTypeListWithTypeCode(typeGroupName);
 
             return Json(new { value = result });
+        }
+
+        /// <summary>
+        /// 返回基础资料数据集合
+        /// </summary>
+        /// <param name="idArrayString">id数组字符串</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务下单-返回基础资料数据集合")]
+        public async Task<IActionResult> GetBasicInformationDataList(string idArrayString)
+        {
+            var ids = idArrayString.Split(",");
+
+            var result = await _exitWebTaskService.GetBasicInformationDataListAsync(ids).ConfigureAwait(false);
+
+            return Json(result);
         }
     }
 }

@@ -43,11 +43,11 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<string> GetCarNumDateAsync(string[] idArray, string selectTaskType);
 
         /// <summary>
-        /// 返回基础资料数据
+        /// 返回基础资料数据集合
         /// </summary>
-        /// <param name="id">id</param>
+        /// <param name="ids">id数组</param>
         /// <returns></returns>
-        Task<ExitWebTaskDto> GetBasicInformationDataAsync(string id);
+        Task<List<ExitWebTaskDto>> GetBasicInformationDataListAsync(string[] ids);
 
         /// <summary>
         /// 存储退网，报停任务数据
@@ -73,15 +73,14 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// <summary>
         /// 存储变更车牌任务数据
         /// </summary>
-        /// <param name="id">id</param>
+        /// <param name="exitWebTaskDtoList">变更的车辆数据</param>
         /// <param name="remarks">备注</param>
-        /// <param name="changeCarNum">变更后的车牌号</param>
         /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        Task<bool> AddChangeCarNumTaskAsync(string id, string remarks, string changeCarNum, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string userName);
+        Task<bool> AddChangeCarNumTaskAsync(List<ExitWebTaskDto> exitWebTaskDtoList, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string userName);
 
         /// <summary>
         /// 存储变更客户名称任务数据

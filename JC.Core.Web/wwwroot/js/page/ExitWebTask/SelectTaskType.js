@@ -59,10 +59,6 @@ $("#btnSearch").click(function (e) {
     var idArrayString = $("#IdArrayString").val();
 
     var idArray = idArrayString.split(',');
-    if (selectTaskType == "变更车牌" && idArray.length > 1) {
-        alert("变更车牌只能选择一辆车下单");
-        return false;
-    }
 
     $.ajax({
         type: 'POST',
