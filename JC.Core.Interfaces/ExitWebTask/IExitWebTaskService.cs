@@ -107,7 +107,7 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<bool> AddPrivateShiftIndustryTaskAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string userName);
 
         /// <summary>
-        /// 存储个人转行业任务数据
+        /// 存储行业车转为个人车任务数据
         /// </summary>
         /// <param name="ids">id数组</param>
         /// <param name="remarks">备注</param>
