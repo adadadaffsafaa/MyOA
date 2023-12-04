@@ -587,6 +587,19 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
+        /// 个人车转行业车任务处理页面
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-个人车转行业车任务处理页面")]
+        public IActionResult PrivateShiftIndustryTaskDetailsHandle(string batchPlaceOrderId)
+        {
+            ExitWebTaskDto exitWebTaskDto = new();
+            exitWebTaskDto.BatchPlaceOrderId = batchPlaceOrderId;
+            return View(exitWebTaskDto);
+        }
+
+        /// <summary>
         /// 任务处理操作页面数据
         /// </summary>
         /// <param name="filters">查询参数</param>
@@ -695,6 +708,22 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
+        /// 批量处理个人车转行业车任务操作
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-批量处理变更客户名称任务操作")]
+        public async Task<IActionResult> BatchHandlePrivateShiftIndustryTaskOperate(string[] ids)
+        {
+            var userid = User.Identity.GetLoginUserId();
+
+            var result = await _exitWebTaskService.BatchHandlePrivateShiftIndustryTaskOperateAsync(ids, userid).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 批量将客户转为意向客户
         /// </summary>
         /// <param name="ids">id数组</param>
@@ -787,6 +816,22 @@ namespace JC.Core.Web.Controllers.ExitWebTask
             var userid = User.Identity.GetLoginUserId();
 
             var result = await _exitWebTaskService.HandleChangeCustomerTaskOperateAsync(id, userid).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 处理个人车转行业车任务操作
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-处理个人车转行业车任务操作")]
+        public async Task<IActionResult> HandlePrivateShiftIndustryTaskOperate(string id)
+        {
+            var userid = User.Identity.GetLoginUserId();
+
+            var result = await _exitWebTaskService.HandlePrivateShiftIndustryTaskOperateAsync(id, userid).ConfigureAwait(false);
 
             return Json(result);
         }

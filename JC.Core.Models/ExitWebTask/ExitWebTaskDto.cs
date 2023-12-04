@@ -109,6 +109,18 @@ namespace JC.Core.Models.ExitWebTask
         public string ChangeCostomerUnit { get; set; }
 
         /// <summary>
+        /// 变更后的客户单位名称Id
+        /// </summary>
+        [Display(Name = "变更后的客户单位名称Id")]
+        public String ChangeCostomerunitId { get; set; }
+
+        /// <summary>
+        /// 变更后的客户单位名称拓展筛选
+        /// </summary>
+        [Display(Name = "变更后的客户单位名称拓展筛选")]
+        public String ChangeCostomerunitExt { get; set; }
+
+        /// <summary>
         /// 车载号
         /// </summary>
         [Display(Name ="车载号")]

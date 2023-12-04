@@ -35,6 +35,32 @@ $("#ChangeCostomerUnit").bsSuggest({
 
 });
 
+$('#ChangeCostomerUnit').select2({
+    placeholder: "请选择客户单位",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_Customer',
+        dataType: 'json'
+    },
+    language: {
+        noResults: function (params) {
+            return "客户档案中不存在此客户单位信息，请重新输入！请先在客户档案中添加客户信息！";
+        }
+    }
+});
+
+$("#ChangeCostomerUnit").on("change", function (e) {
+    var costomerunitId = $(this).val();
+    if (!common.isEmpty(costomerunitId)) {
+        $("#ChangeCostomerunitId").val(costomerunitId);
+        $("#ChangeCostomerunitExt").val($("#ChangeCostomerUnit").select2("data")[0].text);
+    }
+    else {
+        $("#ChangeCostomerunitId").val("");
+        $("#ChangeCostomerunitExt").val("");
+    }
+});
+
 // 获取下拉框元素
 var isChangeBelongingBusiness = document.getElementById("IsChangeBelongingBusiness");
 
@@ -68,7 +94,8 @@ isChangeCostomerUnit.addEventListener("change", function () {
     } else {
         //是否变更所属业务员选否时，要将变更后的业务员以及id初始化
         $("#ChangeCostomerUnitDiv").hide();
-        $("#ChangeCostomerUnit").val("");
+        $("#ChangeCostomerunitId").val("");
+        $("#ChangeCostomerunitExt").val("");
     }
 });
 
@@ -86,7 +113,7 @@ function btnSure() {
     var changeBelongingBusiness = $('#ChangeBelongingBusinessExt').val();
     var changeBelongingBusinessId = $('#ChangeBelongingBusinessId').val();
     var isChangeCostomerUnit = $('#IsChangeCostomerUnit').val();
-    var changeCostomerUnit = $('#ChangeCostomerUnit').val();
+    var changeCostomerUnit = $('#ChangeCostomerunitExt').val();
 
     if (isChangeBelongingBusiness == "true" && common.isEmpty(changeBelongingBusiness)) {
         layer.msg("变更后的所属业务员不能为空");
