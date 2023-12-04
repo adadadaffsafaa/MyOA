@@ -289,7 +289,7 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         /// </summary>
         /// <param name="idArrayString">id数组字符串</param>
         /// <param name="carNumString">车牌号信息</param>
-        /// 行业车转为个人车，初始变更所属业务员为王艺颖，如需变更就在AddIndustryShiftPrivateConfirm.js文件更改
+        /// 行业车转个人车，初始变更所属业务员为王艺颖，如需变更就在AddIndustryShiftPrivateConfirm.js文件更改
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("退网任务下单-确认是否行业转个人页面")]
@@ -411,7 +411,7 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
-        /// 存储行业车转为个人车任务数据
+        /// 存储行业车转个人车任务数据
         /// </summary>
         /// <param name="idArrayString">id数组字符串</param>
         /// <param name="remarks">备注</param>
@@ -420,7 +420,7 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("退网任务下单-存储行业车转为个人车任务数据")]
+        [Description("退网任务下单-存储行业车转个人车任务数据")]
         public async Task<IActionResult> AddIndustryShiftPrivateTask(string idArrayString, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit)
         {
             var userName = User.Identity.GetLoginUserName();
@@ -600,6 +600,19 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
+        /// 行业车转个人车任务处理页面
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-行业车转个人车任务处理页面")]
+        public IActionResult IndustryShiftPrivateTaskDetailsHandle(string batchPlaceOrderId)
+        {
+            ExitWebTaskDto exitWebTaskDto = new();
+            exitWebTaskDto.BatchPlaceOrderId = batchPlaceOrderId;
+            return View(exitWebTaskDto);
+        }
+
+        /// <summary>
         /// 任务处理操作页面数据
         /// </summary>
         /// <param name="filters">查询参数</param>
@@ -713,12 +726,28 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         /// <param name="ids">id数组</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("退网任务处理-批量处理变更客户名称任务操作")]
+        [Description("退网任务处理-批量处理个人车转行业车任务操作")]
         public async Task<IActionResult> BatchHandlePrivateShiftIndustryTaskOperate(string[] ids)
         {
             var userid = User.Identity.GetLoginUserId();
 
             var result = await _exitWebTaskService.BatchHandlePrivateShiftIndustryTaskOperateAsync(ids, userid).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 批量处理行业车转个人车任务操作
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-批量处理行业车转个人车任务操作")]
+        public async Task<IActionResult> BatchHandleIndustryShiftPrivateTaskOperate(string[] ids)
+        {
+            var userid = User.Identity.GetLoginUserId();
+
+            var result = await _exitWebTaskService.BatchHandleIndustryShiftPrivateTaskOperateAsync(ids, userid).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -832,6 +861,22 @@ namespace JC.Core.Web.Controllers.ExitWebTask
             var userid = User.Identity.GetLoginUserId();
 
             var result = await _exitWebTaskService.HandlePrivateShiftIndustryTaskOperateAsync(id, userid).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 处理行业车转个人车任务操作
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-处理行业车转个人车任务操作")]
+        public async Task<IActionResult> HandleIndustryShiftPrivateTaskOperate(string id)
+        {
+            var userid = User.Identity.GetLoginUserId();
+
+            var result = await _exitWebTaskService.HandleIndustryShiftPrivateTaskOperateAsync(id, userid).ConfigureAwait(false);
 
             return Json(result);
         }

@@ -107,7 +107,7 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<bool> AddPrivateShiftIndustryTaskAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string userName);
 
         /// <summary>
-        /// 存储行业车转为个人车任务数据
+        /// 存储行业车转个人车任务数据
         /// </summary>
         /// <param name="ids">id数组</param>
         /// <param name="remarks">备注</param>
@@ -196,6 +196,14 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<bool> BatchHandlePrivateShiftIndustryTaskOperateAsync(string[] ids, string userid);
 
         /// <summary>
+        /// 批量处理行业车转个人车任务操作
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        Task<bool> BatchHandleIndustryShiftPrivateTaskOperateAsync(string[] ids, string userid);
+
+        /// <summary>
         /// 批量将客户转为意向客户
         /// </summary>
         /// <param name="ids">主键id数组</param>
@@ -251,6 +259,14 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// <param name="userid">操作人id</param>
         /// <returns></returns>
         Task<bool> HandlePrivateShiftIndustryTaskOperateAsync(string id, string userid);
+
+        /// <summary>
+        /// 处理行业车转个人车任务操作
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        Task<bool> HandleIndustryShiftPrivateTaskOperateAsync(string id, string userid);
 
         /// <summary>
         /// 将客户转为意向客户
