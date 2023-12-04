@@ -731,9 +731,45 @@
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/ExitWebTask/ExitWebTaskHandleIndex.min.js",
+    "outputFileName": "wwwroot/js/page/ExitWebTask/ChangeCarNumTaskDetailsHandle.min.js",
     "inputFiles": [
-      "wwwroot/js/page/ExitWebTask/ExitWebTaskHandleIndex.js"
+      "wwwroot/js/page/ExitWebTask/ChangeCarNumTaskDetailsHandle.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/ChangeCustomerTaskDetailsHandle.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/ChangeCustomerTaskDetailsHandle.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/IndustryShiftPrivateTaskDetailsHandle.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/IndustryShiftPrivateTaskDetailsHandle.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/PrivateShiftIndustryTaskDetailsHandle.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/PrivateShiftIndustryTaskDetailsHandle.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/RecoverUseTaskDetailsHandle.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/RecoverUseTaskDetailsHandle.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/PrivateShiftIndustryTaskDetailsHandle.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/PrivateShiftIndustryTaskDetailsHandle.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/TimeOutTaskDetailsHandle.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/TimeOutTaskDetailsHandle.js"
     ]
   },
   {
