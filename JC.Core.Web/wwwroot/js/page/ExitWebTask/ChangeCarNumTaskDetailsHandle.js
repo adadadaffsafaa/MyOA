@@ -137,6 +137,7 @@ $(document).ready(function () {
         frozen: true,
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
+        rowList: [10, 15, 20, 25, 30, 40, 50, 100],
         url: '/ExitWebTask/ExitWebTaskDetailsHandleData?batchPlaceOrderId=' + batchPlaceOrderId,
         colNames: ['操作', '处理状态', '任务类型', '变更前客户名称', '变更后客户名称', "变更前车牌号", "变更后车牌号", '变更前所属业务员', '变更后所属业务员', '客户类型', '车载号', '车类型', '使用状态'],
         colModel: [

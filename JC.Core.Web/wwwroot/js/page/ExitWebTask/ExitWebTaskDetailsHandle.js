@@ -140,6 +140,7 @@ $(document).ready(function () {
         frozen: true,
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
+        rowList: [10, 15, 20, 25, 30, 40, 50, 100],
         url: '/ExitWebTask/ExitWebTaskDetailsHandleData?batchPlaceOrderId=' + batchPlaceOrderId,
         colNames: ['操作', '处理状态', '任务类型','客户名称', '客户类型', "车牌号", '车载号', '车类型','使用状态'],
         colModel: [
