@@ -851,23 +851,12 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                 foreach (var item in queryExitWebTaskList)
                 {
-                    item.Updater = userName;
-                    item.UpdateTime = updateTime;
-                    item.HandleName = userName;
-                    item.HandleNameId = userid;
-                    item.HandleTime = updateTime;
-                    item.HandleRemarks = "在" + updateTime + "时刻，" + loginName + "对该车辆进行了处理";
-                    item.HandleState = "已处理";
+                    UpdateExitWebTask(item, loginName, userName, userid, updateTime);
                 }
 
                 foreach (var item in queryBasicInformationList)
                 {
-                    if (item.UseState != "退网") {
-                        item.Updater = userName;
-                        item.UpdateTime = updateTime;
-                        item.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将使用状态由" + item.UseState + "更改为退网】";
-                        item.UseState = "退网";
-                    }
+                    UpdateBasicInformation(null, item, true, batchId, "退网", loginName, userName, updateTime);
                 }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
@@ -1057,24 +1046,10 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 var updateTime = DateTime.Now;
 
                 var queryExitWebTask = await _context.ExitWebTask.FirstOrDefaultAsync(x => !x.IsDeleted && id == x.Id);
+                UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
 
                 var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
-
-                queryExitWebTask.Updater = userName;
-                queryExitWebTask.UpdateTime = updateTime;
-                queryExitWebTask.HandleName = userName;
-                queryExitWebTask.HandleNameId = userid;
-                queryExitWebTask.HandleTime = updateTime;
-                queryExitWebTask.HandleRemarks = "在" + updateTime + "时刻，" + loginName + "对该车辆进行了处理";
-                queryExitWebTask.HandleState = "已处理";
-
-                if (queryBasicInformation.UseState != "退网")
-                {
-                    queryBasicInformation.Updater = userName;
-                    queryBasicInformation.UpdateTime = updateTime;
-                    queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将使用状态由" + queryBasicInformation.UseState + "更改为退网】";
-                    queryBasicInformation.UseState = "退网";
-                }
+                UpdateBasicInformation(null, queryBasicInformation, true, batchId, "退网", loginName, userName, updateTime);
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
                 transaction.Commit();
