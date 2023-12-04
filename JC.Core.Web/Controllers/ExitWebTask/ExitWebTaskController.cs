@@ -574,6 +574,19 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
+        /// 变更客户名称任务处理页面
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-变更客户名称任务处理页面")]
+        public IActionResult ChangeCustomerTaskDetailsHandle(string batchPlaceOrderId)
+        {
+            ExitWebTaskDto exitWebTaskDto = new();
+            exitWebTaskDto.BatchPlaceOrderId = batchPlaceOrderId;
+            return View(exitWebTaskDto);
+        }
+
+        /// <summary>
         /// 任务处理操作页面数据
         /// </summary>
         /// <param name="filters">查询参数</param>
@@ -666,17 +679,34 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
-        /// 批量将客户转为意向客户
+        /// 批量处理变更客户名称任务操作
         /// </summary>
         /// <param name="ids">id数组</param>
         /// <returns></returns>
         [IgnoreRightFilter]
+        [Description("退网任务处理-批量处理变更客户名称任务操作")]
+        public async Task<IActionResult> BatchHandleChangeCustomerTaskOperate(string[] ids)
+        {
+            var userid = User.Identity.GetLoginUserId();
+
+            var result = await _exitWebTaskService.BatchHandleChangeCustomerTaskOperateAsync(ids, userid).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 批量将客户转为意向客户
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="taskType">任务类型</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
         [Description("退网任务处理-批量将客户转为意向客户")]
-        public async Task<IActionResult> BatchCustomerTransferIntention(string[] ids)
+        public async Task<IActionResult> BatchCustomerTransferIntention(string[] ids, string taskType)
         {
             var userName = User.Identity.GetLoginUserName();
 
-            var result = await _exitWebTaskService.BatchCustomerTransferIntentionAsync(ids, userName).ConfigureAwait(false);
+            var result = await _exitWebTaskService.BatchCustomerTransferIntentionAsync(ids, taskType, userName).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -746,17 +776,34 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
-        /// 将客户转为意向客户
+        /// 处理变更客户名称任务操作
         /// </summary>
         /// <param name="id">id</param>
         /// <returns></returns>
         [IgnoreRightFilter]
+        [Description("退网任务处理-处理变更客户名称任务操作")]
+        public async Task<IActionResult> HandleChangeCustomerTaskOperate(string id)
+        {
+            var userid = User.Identity.GetLoginUserId();
+
+            var result = await _exitWebTaskService.HandleChangeCustomerTaskOperateAsync(id, userid).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 将客户转为意向客户
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="taskType">任务类型</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
         [Description("退网任务处理-将客户转为意向客户")]
-        public async Task<IActionResult> CustomerTransferIntention(string id)
+        public async Task<IActionResult> CustomerTransferIntention(string id, string taskType)
         {
             var userName = User.Identity.GetLoginUserName();
 
-            var result = await _exitWebTaskService.CustomerTransferIntentionAsync(id, userName).ConfigureAwait(false);
+            var result = await _exitWebTaskService.CustomerTransferIntentionAsync(id, taskType, userName).ConfigureAwait(false);
 
             return Json(result);
         }

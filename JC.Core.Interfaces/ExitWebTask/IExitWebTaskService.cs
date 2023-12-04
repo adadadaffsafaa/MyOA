@@ -180,12 +180,21 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<bool> BatchHandleChangeCarNumTaskOperateAsync(string[] ids, string userid);
 
         /// <summary>
+        /// 批量处理变更客户名称任务操作
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        Task<bool> BatchHandleChangeCustomerTaskOperateAsync(string[] ids, string userid);
+
+        /// <summary>
         /// 批量将客户转为意向客户
         /// </summary>
         /// <param name="ids">主键id数组</param>
+        /// <param name="taskType">任务类型</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        Task<bool> BatchCustomerTransferIntentionAsync(string[] ids, string userName);
+        Task<bool> BatchCustomerTransferIntentionAsync(string[] ids, string taskType, string userName);
 
         /// <summary>
         /// 处理退网任务操作
@@ -220,12 +229,21 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<bool> HandleChangeCarNumTaskOperateAsync(string id, string userid);
 
         /// <summary>
+        /// 处理变更客户名称任务操作
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        Task<bool> HandleChangeCustomerTaskOperateAsync(string id, string userid);
+
+        /// <summary>
         /// 将客户转为意向客户
         /// </summary>
         /// <param name="id">主键id</param>
+        /// <param name="taskType">任务类型</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        Task<bool> CustomerTransferIntentionAsync(string id, string userName);
+        Task<bool> CustomerTransferIntentionAsync(string id, string taskType, string userName);
 
 
         /// <summary>

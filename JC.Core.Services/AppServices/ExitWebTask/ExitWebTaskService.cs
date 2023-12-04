@@ -996,12 +996,57 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         }
 
         /// <summary>
+        /// 批量处理变更客户名称任务操作
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        public async Task<bool> BatchHandleChangeCustomerTaskOperateAsync(string[] ids, string userid)
+        {
+            var boolFlag = false;
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var batchId = Guid.NewGuid().ToString("N");
+
+                var queryUsers = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
+                var userName = queryUsers.RealName;
+                var loginName = queryUsers.LoginName;
+                var updateTime = DateTime.Now;
+
+                var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+
+                var queryBasicInformationIdArray = queryExitWebTaskList.Select(x => x.BasicInformationId).ToList();
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.Id)).ToListAsync();
+
+                foreach (var item in queryExitWebTaskList)
+                {
+                    UpdateExitWebTask(item, loginName, userName, userid, updateTime);
+                }
+
+                foreach (var item in queryBasicInformationList)
+                {
+                    var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.BasicInformationId == item.Id);
+
+                    UpdateBasicInformation(queryExitWebTask, item, false, batchId, " 变更客户名称", loginName, userName, updateTime);
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
+
+        /// <summary>
         /// 批量将客户转为意向客户
         /// </summary>
         /// <param name="ids">id数组</param>
+        /// <param name="taskType">任务类型</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<bool> BatchCustomerTransferIntentionAsync(string[] ids, string userName)
+        public async Task<bool> BatchCustomerTransferIntentionAsync(string[] ids, string taskType, string userName)
         {
             var boolFlag = false;
             List<CustomerArchivesChangeContentEntity> customerArchivesChangeContentEntities = new();
@@ -1021,14 +1066,15 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                     if (basicInformationList.Count == 0)
                     {
-                        var customerArchives = queryCustomerArchivesList.FirstOrDefault(x => x.CustomerUnit == item); //不存在车辆就将客户档案的客户分类由行业客户转为意向客户
-                        if (customerArchives != null)
+                        var customerArchives = queryCustomerArchivesList.FirstOrDefault(x => x.CustomerUnit == item);
+                        //该客户底下不存在车辆并且是已合作客户，就将客户档案的客户分类由已合作客户转为意向客户
+                        if (customerArchives != null && !customerArchives.IsIntention)
                         {
                             customerArchives.IsIntention = true;
                             customerArchives.Updater = userName;
                             customerArchives.UpdateTime = DateTime.Now;
 
-                            var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理退网任务，该客户下已无车辆，所以系统自动将该客户由已合作客户转为意向" + Environment.NewLine;
+                            var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，该客户下已无车辆，所以系统自动将该客户由已合作客户转为意向" + Environment.NewLine;
                             customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(customerArchives, userName, modifiedContent));
                         }
                     }
@@ -1197,14 +1243,47 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             return boolFlag;
         }
 
+        /// <summary>
+        /// 处理变更客户名称任务操作
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        public async Task<bool> HandleChangeCustomerTaskOperateAsync(string id, string userid)
+        {
+            var boolFlag = false;
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var batchId = Guid.NewGuid().ToString("N");
+
+                var queryUsers = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
+                var userName = queryUsers.RealName;
+                var loginName = queryUsers.LoginName;
+                var updateTime = DateTime.Now;
+
+                var queryExitWebTask = await _context.ExitWebTask.FirstOrDefaultAsync(x => !x.IsDeleted && id == x.Id);
+                UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
+
+                var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
+                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, false, batchId, "变更客户名称", loginName, userName, updateTime);
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
+
 
         /// <summary>
         /// 将客户转为意向客户
         /// </summary>
         /// <param name="id">id</param>
+        /// <param name="taskType">任务类型</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<bool> CustomerTransferIntentionAsync(string id, string userName)
+        public async Task<bool> CustomerTransferIntentionAsync(string id, string taskType, string userName)
         {
             var boolFlag = false;
 
@@ -1217,13 +1296,14 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                     if (queryBasicInformationList.Count == 0)
                     {
-                        var customerArchives = await _context.CustomerArchives.FirstOrDefaultAsync(x => !x.IsDeleted && x.CustomerType != "代办客户" && x.CustomerType != "渠道客户" && exitWebTask.CostomerUnit == x.CustomerUnit);//不存在车辆就将客户档案的客户分类由行业客户转为意向客户
-                        if (customerArchives != null)
+                        var customerArchives = await _context.CustomerArchives.FirstOrDefaultAsync(x => !x.IsDeleted && x.CustomerType != "代办客户" && x.CustomerType != "渠道客户" && exitWebTask.CostomerUnit == x.CustomerUnit);
+                        //该客户底下不存在车辆并且是已合作客户，就将客户档案的客户分类由已合作客户转为意向客户
+                        if (customerArchives != null && !customerArchives.IsIntention)
                         {
                             customerArchives.IsIntention = true;
                             customerArchives.Updater = userName;
                             customerArchives.UpdateTime = DateTime.Now;
-                            var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理退网任务，该客户下已无车辆，所以系统自动将该客户由已合作客户转为意向" + Environment.NewLine;
+                            var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，该客户下已无车辆，所以系统自动将该客户由已合作客户转为意向" + Environment.NewLine;
                             var customerArchivesChangeContentEntitie = CreateCustomerArchivesChangeContentEntity(customerArchives, userName, modifiedContent);
 
                             await _context.CustomerArchivesChangeContent.AddAsync(customerArchivesChangeContentEntitie);
