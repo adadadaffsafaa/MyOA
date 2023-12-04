@@ -953,6 +953,50 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         }
 
         /// <summary>
+        /// 批量处理变更车牌任务操作
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        public async Task<bool> BatchHandleChangeCarNumTaskOperateAsync(string[] ids, string userid)
+        {
+            var boolFlag = false;
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var batchId = Guid.NewGuid().ToString("N");
+
+                var queryUsers = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
+                var userName = queryUsers.RealName;
+                var loginName = queryUsers.LoginName;
+                var updateTime = DateTime.Now;
+
+                var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+
+                var queryBasicInformationIdArray = queryExitWebTaskList.Select(x => x.BasicInformationId).ToList();
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.Id)).ToListAsync();
+
+                foreach (var item in queryExitWebTaskList)
+                {
+                    UpdateExitWebTask(item, loginName, userName, userid, updateTime);
+                }
+
+                foreach (var item in queryBasicInformationList)
+                {
+                    var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.BasicInformationId == item.Id);
+
+                    UpdateBasicInformation(queryExitWebTask, item, false, batchId, " 变更车牌", loginName, userName, updateTime);
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
+
+        /// <summary>
         /// 批量将客户转为意向客户
         /// </summary>
         /// <param name="ids">id数组</param>
@@ -1122,6 +1166,38 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             return boolFlag;
         }
 
+        /// <summary>
+        /// 处理变更车牌任务操作
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        public async Task<bool> HandleChangeCarNumTaskOperateAsync(string id, string userid)
+        {
+            var boolFlag = false;
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var batchId = Guid.NewGuid().ToString("N");
+
+                var queryUsers = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
+                var userName = queryUsers.RealName;
+                var loginName = queryUsers.LoginName;
+                var updateTime = DateTime.Now;
+
+                var queryExitWebTask = await _context.ExitWebTask.FirstOrDefaultAsync(x => !x.IsDeleted && id == x.Id);
+                UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
+
+                var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
+                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, false, batchId, "变更车牌", loginName, userName, updateTime);
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
+
 
         /// <summary>
         /// 将客户转为意向客户
@@ -1205,7 +1281,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                     //当变更后的所属业务员不为空时，说明业务员填写了需要变更所属业务员
                     if (queryExitWebTask.ChangeBelongingBusiness.IsNotBlank())
                     {
-                        queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将所属业务员由" + queryBasicInformation.BelongingBusiness + "更改为" + queryExitWebTask.ChangeBelongingBusiness + "】";
+                        queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了"+taskType+"任务，并更新了数据，将所属业务员由" + queryBasicInformation.BelongingBusiness + "更改为" + queryExitWebTask.ChangeBelongingBusiness + "】" + "\n" + queryBasicInformation.Remarks;
                         queryBasicInformation.BelongingBusiness = queryExitWebTask.ChangeBelongingBusiness;
                         queryBasicInformation.BelongingBusinessId = queryExitWebTask.ChangeBelongingBusinessId;
                     }
@@ -1213,14 +1289,14 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                     //当变更后的车牌不为空时，说明业务员填写了需要变更车牌号
                     if (queryExitWebTask.ChangeCarNum.IsNotBlank())
                     {
-                        queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将车牌号由" + queryBasicInformation.CarNum + "更改为" + queryExitWebTask.ChangeCarNum + "】";
-                        queryBasicInformation.CarNum = queryExitWebTask.CarNum;
+                        queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将车牌号由" + queryBasicInformation.CarNum + "更改为" + queryExitWebTask.ChangeCarNum + "】" + "\n" + queryBasicInformation.Remarks;
+                        queryBasicInformation.CarNum = queryExitWebTask.ChangeCarNum;
                     }
 
                     //当变更后的客户名称不为空时，说明业务员填写了需要变更客户名称
                     if (queryExitWebTask.ChangeCostomerUnit.IsNotBlank())
                     {
-                        queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将客户名称由" + queryBasicInformation.CostomerUnit + "更改为" + queryExitWebTask.ChangeCostomerUnit + "】";
+                        queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将客户名称由" + queryBasicInformation.CostomerUnit + "更改为" + queryExitWebTask.ChangeCostomerUnit + "】" + "\n" + queryBasicInformation.Remarks;
                         queryBasicInformation.CostomerUnit = queryExitWebTask.ChangeCostomerUnit;
                     }
                 }
@@ -1232,7 +1308,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 //例（以在网做比喻，其他状态也会有这种情况）：会存在平台是暂停，基础资料是在网的情况，这时候就不需要将基础资料的状态更改为在网
                 if (isChangeUseState && queryBasicInformation.UseState != taskType)
                 {
-                    queryBasicInformation.Remarks = "【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将使用状态由" + queryBasicInformation.UseState + "更改为" + taskType + "】" + "\n" + queryBasicInformation.Remarks;
+                    queryBasicInformation.Remarks = "【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将使用状态由" + queryBasicInformation.UseState + "更改为" + taskType + "】" + "\n" + queryBasicInformation.Remarks;
                     queryBasicInformation.UseState = taskType;
                 }
             }

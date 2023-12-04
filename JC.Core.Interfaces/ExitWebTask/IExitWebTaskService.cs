@@ -172,6 +172,14 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<bool> BatchHandleRecoverUseTaskOperateAsync(string[] ids, string userid);
 
         /// <summary>
+        /// 批量处理变更车牌任务操作
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        Task<bool> BatchHandleChangeCarNumTaskOperateAsync(string[] ids, string userid);
+
+        /// <summary>
         /// 批量将客户转为意向客户
         /// </summary>
         /// <param name="ids">主键id数组</param>
@@ -202,6 +210,14 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// <param name="userid">操作人id</param>
         /// <returns></returns>
         Task<bool> HandleRecoverUseTaskOperateAsync(string id, string userid);
+
+        /// <summary>
+        /// 处理变更车牌任务操作
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        Task<bool> HandleChangeCarNumTaskOperateAsync(string id, string userid);
 
         /// <summary>
         /// 将客户转为意向客户
