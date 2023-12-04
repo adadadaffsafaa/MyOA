@@ -57,7 +57,7 @@ $('#TaskType').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
-        url: '/TypeGroup/GetTypes?q=新任务类型',
+        url: '/TypeGroup/GetTypes?q=变更任务类型',
         dataType: 'json'
     }
 });
@@ -72,13 +72,31 @@ $("#TaskType").on("change", function (e) {
     }
 });
 
-function handleModel(batchPlaceOrderId) {
+function handleModel(batchPlaceOrderId, taskType) {
+
+    var url = "";
+    if (taskType == "退网") {
+        url = "/ExitWebTask/ExitWebTaskDetailsHandle";
+    } else if (taskType == "报停") {
+        url = "/ExitWebTask/TimeOutTaskDetailsHandle";
+    } else if (taskType == "恢复使用") {
+        url = "/ExitWebTask/RecoverUseTaskDetailsHandle";
+    } else if (taskType == "变更车牌") {
+        url = "/ExitWebTask/ChangeCarNumTaskDetailsHandle";
+    } else if (taskType == "变更客户名称") {
+        url = "/ExitWebTask/ChangeCustomerTaskDetailsHandle";
+    } else if (taskType == "个人车转行业车") {
+        url = "/ExitWebTask/PrivateShiftIndustryTaskDetailsHandle";
+    } else if (taskType == "行业车转为个人车") {
+        url = "/ExitWebTask/IndustryShiftPrivateTaskDetailsHandle";
+    }
+
     parent.layer.open({
-        title: "处理退网任务单",
+        title: "处理" + taskType + "任务单",
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/ExitWebTask/ExitWebTaskDetailsHandle?batchPlaceOrderId=' + batchPlaceOrderId],
+        content: [url + '?batchPlaceOrderId=' + batchPlaceOrderId],
         area: ['90%', '85%'],
         closeBtn: 1,
         end: function () {
@@ -113,7 +131,7 @@ function Exprot() { //导出
                     $('#loading').hide();
                     if (result.success) {
                         // 新文件名
-                        const newFileName = '退网任务';
+                        const newFileName = '任务';
 
                         // 发起fetch请求获取文件
                         fetch(result.fileUrl)
@@ -247,7 +265,7 @@ $(document).ready(function () {
                 }
 
                 if (handleRight == "'True'") {
-                    auditAction += "<a onclick=\"handleModel('" + batchPlaceOrderId + "')\" style='color:#337ab7;margin-left:25px'>处理</a>";
+                    auditAction += "<a onclick=\"handleModel('" + batchPlaceOrderId + "','" + taskType + "')\" style='color:#337ab7;margin-left:25px'>处理</a>";
                 }
 
                 auditAction += "</div>";

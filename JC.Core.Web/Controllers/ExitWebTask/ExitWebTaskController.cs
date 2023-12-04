@@ -546,12 +546,26 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
-        /// 退网任务处理操作页面数据
+        /// 报停任务处理页面
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-报停任务处理页面")]
+        public IActionResult TimeOutTaskDetailsHandle(string batchPlaceOrderId)
+        {
+
+            ExitWebTaskDto exitWebTaskDto = new();
+            exitWebTaskDto.BatchPlaceOrderId = batchPlaceOrderId;
+            return View(exitWebTaskDto);
+        }
+
+        /// <summary>
+        /// 任务处理操作页面数据
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("退网任务-添加页面数据")]
+        [Description("退网任务-任务处理操作页面数据")]
         public async Task<IActionResult> ExitWebTaskDetailsHandleData(ExitWebTaskFiters filters)
         {
 
@@ -592,6 +606,22 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
+        /// 批量处理报停任务操作
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-批量处理报停任务操作")]
+        public async Task<IActionResult> BatchHandleTimeOutTaskOperate(string[] ids)
+        {
+            var userid = User.Identity.GetLoginUserId();
+
+            var result = await _exitWebTaskService.BatchHandleTimeOutTaskOperateAsync(ids, userid).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 批量将客户转为意向客户
         /// </summary>
         /// <param name="ids">id数组</param>
@@ -619,6 +649,22 @@ namespace JC.Core.Web.Controllers.ExitWebTask
             var userid = User.Identity.GetLoginUserId();
 
             var result = await _exitWebTaskService.HandleExitWebTaskOperateAsync(id, userid).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 处理报停任务操作
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-处理报停任务操作")]
+        public async Task<IActionResult> HandleTimeOutTaskOperate(string id)
+        {
+            var userid = User.Identity.GetLoginUserId();
+
+            var result = await _exitWebTaskService.HandleTimeOutTaskOperateAsync(id, userid).ConfigureAwait(false);
 
             return Json(result);
         }

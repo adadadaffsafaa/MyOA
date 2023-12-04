@@ -51,7 +51,7 @@ $("#onBatchHandle").click(function () {
             type: 'POST',
             traditional: true,
             url: '/ExitWebTask/IsHandleExitWebTask',	//这是后端接口的url
-            data: { ids: idsArray },
+            data: { ids: idsArray},
             success: function (data) {
                 if (data) {
                     parent.layer.confirm("是否将选中的车辆进行退网操作", {

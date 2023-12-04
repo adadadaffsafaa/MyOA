@@ -22,7 +22,7 @@ using System.Threading.Tasks;
 
 namespace JC.Core.Services.AppServices.ExitWebTask
 {
-    public  class ExitWebTaskService : IExitWebTaskService
+    public class ExitWebTaskService : IExitWebTaskService
     {
         private readonly MySQLContext _context;
         private readonly IDataCacheService _dataCacheService;
@@ -97,7 +97,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             var exitWebTaskList = queryExitWebTaskList.Where(x => idArray.Contains(x.BatchPlaceOrderId)).ToList();
 
             foreach (var item in queryList)
-            { 
+            {
                 var list = exitWebTaskList.Where(x => x.BatchPlaceOrderId == item.BatchPlaceOrderId).ToList();
                 var handleStateCount = list.Where(x => x.HandleState == "已处理").ToList().Count;
 
@@ -141,7 +141,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 }
             }
 
-            var queryList =await queryBasicInformationEntity.Select(x => new ExitWebTaskDto
+            var queryList = await queryBasicInformationEntity.Select(x => new ExitWebTaskDto
             {
                 Id = x.Id,
                 CostomerUnit = x.CostomerUnit,
@@ -188,7 +188,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <returns></returns>
         public async Task<PagedResult<ExitWebTaskDto>> SelectDataAsync(ExitWebTaskFiters filters)
         {
-            var queryExitWebTaskEntityList = _context.ExitWebTask.Where(x => !x.IsDeleted && x.BatchPlaceOrderId == filters.BatchPlaceOrderId).OrderByDescending(x=>x.CarNum);
+            var queryExitWebTaskEntityList = _context.ExitWebTask.Where(x => !x.IsDeleted && x.BatchPlaceOrderId == filters.BatchPlaceOrderId).OrderByDescending(x => x.CarNum);
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
@@ -213,7 +213,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
             var queryBasicInformationList = await _context.BasicInformation.Where(x => basicInformationIdArray.Contains(x.Id)).ToListAsync();
 
-            foreach(var item in queryList)
+            foreach (var item in queryList)
             {
                 var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
 
@@ -318,7 +318,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             //除了管理员外，其余人只能查看自己的车辆数据(拥有查看个人车辆所有的角色时可以查看所有个人车辆数据)
             if (filters.UserId.IsNotBlank() && !filters.IsSuperAdminFlag)
             {
-                query = query.Where(x =>(filters.IsPrivateCarFlag && x.CarType == "个人车辆") || x.BelongingBusinessId == filters.UserId);
+                query = query.Where(x => (filters.IsPrivateCarFlag && x.CarType == "个人车辆") || x.BelongingBusinessId == filters.UserId);
             }
             if (filters.CostomerUnit.IsNotBlank())
             {
@@ -416,7 +416,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <param name="selectTaskType">任务类型</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<bool> AddExitTaskAsync(string[] ids, string remarks,string selectTaskType, string userName)
+        public async Task<bool> AddExitTaskAsync(string[] ids, string remarks, string selectTaskType, string userName)
         {
             var query = await _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
 
@@ -644,12 +644,12 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.BatchPlaceOrderId == batchPlaceOrderId).ToListAsync();
 
             var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.HandleState == "已处理");
-            if(queryExitWebTask != null)
+            if (queryExitWebTask != null)
             {
                 return false;
             }
 
-            foreach(var item in queryExitWebTaskList)
+            foreach (var item in queryExitWebTaskList)
             {
                 item.Updater = userName;
                 item.IsDeleted = true;
@@ -669,7 +669,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 var queryExitWebTaskList = await QueryFilterData(filter);
 
-                var exitWebTaskEntityList = queryExitWebTaskList.OrderByDescending(x=>x.CreateDateTime).ToList();
+                var exitWebTaskEntityList = queryExitWebTaskList.OrderByDescending(x => x.CreateDateTime).ToList();
 
                 if (exitWebTaskEntityList.Count > 0)
                 {
@@ -746,7 +746,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
 
         /// <summary>
-        /// 退完任务处理操作页面数据
+        /// 任务处理操作页面数据
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -774,11 +774,17 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 HandleState = x.HandleState,
                 TaskType = x.TaskType,
                 BasicInformationId = x.BasicInformationId,
+                BelongingBusiness = x.BelongingBusiness,
+                BelongingBusinessId = x.BelongingBusinessId,
+                ChangeBelongingBusiness = x.ChangeBelongingBusiness,
+                ChangeBelongingBusinessId = x.ChangeBelongingBusinessId,
+                ChangeCarNum = x.ChangeCarNum,
+                ChangeCostomerUnit = x.ChangeCostomerUnit,
             }).Skip(skip).Take(filters.rows).ToList();
 
             //查询出分页后的数据id，这样查询退网任务数据就会跟分页数量一致，在查询所需数据时只需要在少量数据中寻找，达到提升加载速度的作用
             var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
-            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted  && basicInformationIdArray.Contains(x.Id)).ToListAsync();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.Id)).ToListAsync();
 
             foreach (var item in queryList)
             {
@@ -832,7 +838,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 var batchId = Guid.NewGuid().ToString("N");
 
-                var queryUsers =await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
+                var queryUsers = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
                 var userName = queryUsers.RealName;
                 var loginName = queryUsers.LoginName;
                 var updateTime = DateTime.Now;
@@ -843,7 +849,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                 var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.Id)).ToListAsync();
 
-                foreach(var item in queryExitWebTaskList)
+                foreach (var item in queryExitWebTaskList)
                 {
                     item.Updater = userName;
                     item.UpdateTime = updateTime;
@@ -862,6 +868,48 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                         item.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将使用状态由" + item.UseState + "更改为退网】";
                         item.UseState = "退网";
                     }
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 批量处理报停任务操作
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        public async Task<bool> BatchHandleTimeOutTaskOperateAsync(string[] ids, string userid)
+        {
+            var boolFlag = false;
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var batchId = Guid.NewGuid().ToString("N");
+
+                var queryUsers = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
+                var userName = queryUsers.RealName;
+                var loginName = queryUsers.LoginName;
+                var updateTime = DateTime.Now;
+
+                var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+
+                var queryBasicInformationIdArray = queryExitWebTaskList.Select(x => x.BasicInformationId).ToList();
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.Id)).ToListAsync();
+
+                foreach (var item in queryExitWebTaskList)
+                {
+                    UpdateExitWebTask(item, loginName, userName, userid, updateTime);
+                }
+
+                foreach (var item in queryBasicInformationList)
+                {
+                    UpdateBasicInformation(item, batchId, "暂停", loginName, userName, updateTime);
                 }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
@@ -891,11 +939,11 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                 var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.CustomerType != "代办客户" && x.CustomerType != "渠道客户" && costomerUnitArray.Contains(x.CustomerUnit)).ToListAsync();
 
-                foreach(var item in costomerUnitArray)
+                foreach (var item in costomerUnitArray)
                 {
                     var basicInformationList = queryBasicInformationList.Where(x => x.CostomerUnit == item).ToList(); //查询该客户在基础资料是否还存在未退网的车
 
-                    if(basicInformationList.Count == 0)
+                    if (basicInformationList.Count == 0)
                     {
                         var customerArchives = queryCustomerArchivesList.FirstOrDefault(x => x.CustomerUnit == item); //不存在车辆就将客户档案的客户分类由行业客户转为意向客户
                         if (customerArchives != null)
@@ -975,7 +1023,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 queryExitWebTask.HandleTime = updateTime;
                 queryExitWebTask.HandleRemarks = "在" + updateTime + "时刻，" + loginName + "对该车辆进行了处理";
                 queryExitWebTask.HandleState = "已处理";
-                
+
                 if (queryBasicInformation.UseState != "退网")
                 {
                     queryBasicInformation.Updater = userName;
@@ -990,6 +1038,39 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             return boolFlag;
         }
+
+        /// <summary>
+        /// 处理报停任务操作
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        public async Task<bool> HandleTimeOutTaskOperateAsync(string id, string userid)
+        {
+            var boolFlag = false;
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var batchId = Guid.NewGuid().ToString("N");
+
+                var queryUsers = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
+                var userName = queryUsers.RealName;
+                var loginName = queryUsers.LoginName;
+                var updateTime = DateTime.Now;
+
+                var queryExitWebTask = await _context.ExitWebTask.FirstOrDefaultAsync(x => !x.IsDeleted && id == x.Id);
+                UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
+
+                var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
+                UpdateBasicInformation(queryBasicInformation, batchId, "暂停", loginName, userName, updateTime);
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
+
 
         /// <summary>
         /// 将客户转为意向客户
@@ -1029,6 +1110,48 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             }
 
             return boolFlag;
+        }
+
+        /// <summary>
+        /// 更新任务表
+        /// </summary>
+        /// <param name="queryExitWebTask">任务数据</param>
+        /// <param name="loginName">登录账号</param>
+        /// <param name="userName">操作人</param>
+        /// <param name="userid">操作人id</param>
+        /// <param name="updateTime">操作时间</param>
+        private static void UpdateExitWebTask(ExitWebTaskEntity queryExitWebTask, string loginName, string userName, string userid, DateTime updateTime)
+        {
+            if (queryExitWebTask != null)
+            {
+                queryExitWebTask.Updater = userName;
+                queryExitWebTask.UpdateTime = updateTime;
+                queryExitWebTask.HandleName = userName;
+                queryExitWebTask.HandleNameId = userid;
+                queryExitWebTask.HandleTime = updateTime;
+                queryExitWebTask.HandleRemarks = "在" + updateTime + "时刻，" + loginName + "对该车辆进行了处理";
+                queryExitWebTask.HandleState = "已处理";
+            }
+        }
+
+        /// <summary>
+        /// 更新基础资料
+        /// </summary>
+        /// <param name="queryBasicInformation">基础资料数据</param>
+        /// <param name="batchId">批量操作id</param>
+        /// <param name="taskType">任务类型</param>
+        /// <param name="loginName">登录账号</param>
+        /// <param name="userName">操作人</param>
+        /// <param name="updateTime">操作时间</param>
+        private static void UpdateBasicInformation(BasicInformationEntity queryBasicInformation, string batchId, string taskType, string loginName, string userName, DateTime updateTime)
+        {
+            if (queryBasicInformation != null && queryBasicInformation.UseState != taskType)
+            {
+                queryBasicInformation.Updater = userName;
+                queryBasicInformation.UpdateTime = updateTime;
+                queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将使用状态由" + queryBasicInformation.UseState + "更改为"+ taskType + "】";
+                queryBasicInformation.UseState = taskType;
+            }
         }
 
         /// <summary>

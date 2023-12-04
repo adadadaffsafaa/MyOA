@@ -58,7 +58,7 @@ $('#TaskType').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
-        url: '/TypeGroup/GetTypes?q=新任务类型',
+        url: '/TypeGroup/GetTypes?q=变更任务类型',
         dataType: 'json'
     }
 });

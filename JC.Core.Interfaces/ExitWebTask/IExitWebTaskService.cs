@@ -134,7 +134,7 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<string> ImportExcelAsync(ExitWebTaskFiters filter);
 
         /// <summary>
-        /// 退网任务处理操作页面数据
+        /// 任务处理操作页面数据
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
@@ -156,6 +156,14 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<bool> BatchHandleExitWebTaskOperateAsync(string[] ids, string userid);
 
         /// <summary>
+        /// 批量处理报停任务操作
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        Task<bool> BatchHandleTimeOutTaskOperateAsync(string[] ids, string userid);
+
+        /// <summary>
         /// 批量将客户转为意向客户
         /// </summary>
         /// <param name="ids">主键id数组</param>
@@ -170,6 +178,14 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// <param name="userid">操作人id</param>
         /// <returns></returns>
         Task<bool> HandleExitWebTaskOperateAsync(string id, string userid);
+
+        /// <summary>
+        /// 处理报停任务操作
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        Task<bool> HandleTimeOutTaskOperateAsync(string id, string userid);
 
         /// <summary>
         /// 将客户转为意向客户
