@@ -164,6 +164,14 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<bool> BatchHandleTimeOutTaskOperateAsync(string[] ids, string userid);
 
         /// <summary>
+        /// 批量处理恢复使用任务操作
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        Task<bool> BatchHandleRecoverUseTaskOperateAsync(string[] ids, string userid);
+
+        /// <summary>
         /// 批量将客户转为意向客户
         /// </summary>
         /// <param name="ids">主键id数组</param>
@@ -186,6 +194,14 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// <param name="userid">操作人id</param>
         /// <returns></returns>
         Task<bool> HandleTimeOutTaskOperateAsync(string id, string userid);
+
+        /// <summary>
+        /// 处理恢复使用任务操作
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        Task<bool> HandleRecoverUseTaskOperateAsync(string id, string userid);
 
         /// <summary>
         /// 将客户转为意向客户

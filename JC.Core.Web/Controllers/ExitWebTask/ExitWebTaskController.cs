@@ -560,6 +560,20 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
+        /// 恢复使用任务处理页面
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-恢复使用任务处理页面")]
+        public IActionResult RecoverUseTaskDetailsHandle(string batchPlaceOrderId)
+        {
+
+            ExitWebTaskDto exitWebTaskDto = new();
+            exitWebTaskDto.BatchPlaceOrderId = batchPlaceOrderId;
+            return View(exitWebTaskDto);
+        }
+
+        /// <summary>
         /// 任务处理操作页面数据
         /// </summary>
         /// <param name="filters">查询参数</param>
@@ -622,6 +636,22 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
+        /// 批量处理恢复使用任务操作
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-批量处理恢复使用任务操作")]
+        public async Task<IActionResult> BatchHandleRecoverUseTaskOperate(string[] ids)
+        {
+            var userid = User.Identity.GetLoginUserId();
+
+            var result = await _exitWebTaskService.BatchHandleRecoverUseTaskOperateAsync(ids, userid).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 批量将客户转为意向客户
         /// </summary>
         /// <param name="ids">id数组</param>
@@ -665,6 +695,22 @@ namespace JC.Core.Web.Controllers.ExitWebTask
             var userid = User.Identity.GetLoginUserId();
 
             var result = await _exitWebTaskService.HandleTimeOutTaskOperateAsync(id, userid).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 处理恢复使用任务操作
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-处理恢复使用任务操作")]
+        public async Task<IActionResult> HandleRecoverUseTaskOperate(string id)
+        {
+            var userid = User.Identity.GetLoginUserId();
+
+            var result = await _exitWebTaskService.HandleRecoverUseTaskOperateAsync(id, userid).ConfigureAwait(false);
 
             return Json(result);
         }

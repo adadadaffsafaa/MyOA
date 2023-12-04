@@ -909,7 +909,51 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                 foreach (var item in queryBasicInformationList)
                 {
-                    UpdateBasicInformation(item, batchId, "暂停", loginName, userName, updateTime);
+                    UpdateBasicInformation(null, item, true, batchId, "暂停", loginName, userName, updateTime);
+                }
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 批量处理恢复使用任务操作
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        public async Task<bool> BatchHandleRecoverUseTaskOperateAsync(string[] ids, string userid)
+        {
+            var boolFlag = false;
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var batchId = Guid.NewGuid().ToString("N");
+
+                var queryUsers = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
+                var userName = queryUsers.RealName;
+                var loginName = queryUsers.LoginName;
+                var updateTime = DateTime.Now;
+
+                var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+
+                var queryBasicInformationIdArray = queryExitWebTaskList.Select(x => x.BasicInformationId).ToList();
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.Id)).ToListAsync();
+
+                foreach (var item in queryExitWebTaskList)
+                {
+                    UpdateExitWebTask(item, loginName, userName, userid, updateTime);
+                }
+
+                foreach (var item in queryBasicInformationList)
+                {
+                    var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.BasicInformationId == item.Id);
+
+                    UpdateBasicInformation(queryExitWebTask, item, true, batchId, "在网", loginName, userName, updateTime);
                 }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
@@ -1062,7 +1106,39 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
 
                 var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
-                UpdateBasicInformation(queryBasicInformation, batchId, "暂停", loginName, userName, updateTime);
+                UpdateBasicInformation(null, queryBasicInformation, true, batchId, "暂停", loginName, userName, updateTime);
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
+            }
+
+            return boolFlag;
+        }
+
+        /// <summary>
+        /// 处理恢复使用任务操作
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="userid">操作人id</param>
+        /// <returns></returns>
+        public async Task<bool> HandleRecoverUseTaskOperateAsync(string id, string userid)
+        {
+            var boolFlag = false;
+
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var batchId = Guid.NewGuid().ToString("N");
+
+                var queryUsers = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
+                var userName = queryUsers.RealName;
+                var loginName = queryUsers.LoginName;
+                var updateTime = DateTime.Now;
+
+                var queryExitWebTask = await _context.ExitWebTask.FirstOrDefaultAsync(x => !x.IsDeleted && id == x.Id);
+                UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
+
+                var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
+                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, true, batchId, "在网", loginName, userName, updateTime);
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
                 transaction.Commit();
@@ -1137,20 +1213,53 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <summary>
         /// 更新基础资料
         /// </summary>
+        /// <param name="queryExitWebTask">任务数据</param>
         /// <param name="queryBasicInformation">基础资料数据</param>
+        /// <param name="isChangeUseState">是否变更使用状态</param>
         /// <param name="batchId">批量操作id</param>
         /// <param name="taskType">任务类型</param>
         /// <param name="loginName">登录账号</param>
         /// <param name="userName">操作人</param>
         /// <param name="updateTime">操作时间</param>
-        private static void UpdateBasicInformation(BasicInformationEntity queryBasicInformation, string batchId, string taskType, string loginName, string userName, DateTime updateTime)
+        private static void UpdateBasicInformation(ExitWebTaskEntity queryExitWebTask, BasicInformationEntity queryBasicInformation, bool isChangeUseState, string batchId, string taskType, string loginName, string userName, DateTime updateTime)
         {
-            if (queryBasicInformation != null && queryBasicInformation.UseState != taskType)
+            if (queryBasicInformation != null)
             {
+                if (queryExitWebTask != null)
+                {
+                    //当变更后的所属业务员不为空时，说明业务员填写了需要变更所属业务员
+                    if (queryExitWebTask.ChangeBelongingBusiness.IsNotBlank())
+                    {
+                        queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将所属业务员由" + queryBasicInformation.BelongingBusiness + "更改为" + queryExitWebTask.ChangeBelongingBusiness + "】";
+                        queryBasicInformation.BelongingBusiness = queryExitWebTask.ChangeBelongingBusiness;
+                        queryBasicInformation.BelongingBusinessId = queryExitWebTask.ChangeBelongingBusinessId;
+                    }
+
+                    //当变更后的车牌不为空时，说明业务员填写了需要变更车牌号
+                    if (queryExitWebTask.ChangeCarNum.IsNotBlank())
+                    {
+                        queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将车牌号由" + queryBasicInformation.CarNum + "更改为" + queryExitWebTask.ChangeCarNum + "】";
+                        queryBasicInformation.CarNum = queryExitWebTask.CarNum;
+                    }
+
+                    //当变更后的客户名称不为空时，说明业务员填写了需要变更客户名称
+                    if (queryExitWebTask.ChangeCostomerUnit.IsNotBlank())
+                    {
+                        queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将客户名称由" + queryBasicInformation.CostomerUnit + "更改为" + queryExitWebTask.ChangeCostomerUnit + "】";
+                        queryBasicInformation.CostomerUnit = queryExitWebTask.ChangeCostomerUnit;
+                    }
+                }
+
                 queryBasicInformation.Updater = userName;
                 queryBasicInformation.UpdateTime = updateTime;
-                queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将使用状态由" + queryBasicInformation.UseState + "更改为"+ taskType + "】";
-                queryBasicInformation.UseState = taskType;
+
+                //需要变更状态时，还需判断变更前后的状态是否不同
+                //例（以在网做比喻，其他状态也会有这种情况）：会存在平台是暂停，基础资料是在网的情况，这时候就不需要将基础资料的状态更改为在网
+                if (isChangeUseState && queryBasicInformation.UseState != taskType)
+                {
+                    queryBasicInformation.Remarks = "【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "更新了数据，将使用状态由" + queryBasicInformation.UseState + "更改为" + taskType + "】" + "\n" + queryBasicInformation.Remarks;
+                    queryBasicInformation.UseState = taskType;
+                }
             }
         }
 
