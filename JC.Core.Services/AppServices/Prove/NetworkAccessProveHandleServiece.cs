@@ -258,9 +258,9 @@ namespace JC.Core.Services.AppServices.Prove
                         worksheet.Cells["A7"].Value = query.CarBrand;
                         worksheet.Cells["B7"].Value = query.CarModel;
                         worksheet.Cells["D7"].Value = query.FrameNumber;
-                        worksheet.Cells["A8"].Value = query.QuasiTractionTotalMass != 0 ? query.QuasiTractionTotalMass : "";
+                        worksheet.Cells["A8"].Value = query.QuasiTractionTotalMass;
                         worksheet.Cells["B8"].Value = query.ApprovedLoadCapacity;
-                        worksheet.Cells["D8"].Value = query.ApprovedPassengerCapacity != 0 ? query.ApprovedPassengerCapacity : "";
+                        worksheet.Cells["D8"].Value = query.ApprovedPassengerCapacity;
                         worksheet.Cells["A10"].Value = query.VehicleTerminalModel;
                         worksheet.Cells["C10"].Value = query.ProduceFactory;
                         worksheet.Cells["A11"].Value = query.AnnouncementBatch;

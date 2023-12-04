@@ -82,7 +82,7 @@ namespace JC.Core.Data.Entity.Prove
         /// 准牵引总质量
         /// </summary>
         [Description("准牵引总质量")]
-        public decimal? QuasiTractionTotalMass { get; set; }
+        public string QuasiTractionTotalMass { get; set; }
 
         /// <summary>
         /// 核定载质量
@@ -94,7 +94,7 @@ namespace JC.Core.Data.Entity.Prove
         /// 核定载客数
         /// </summary>
         [Description("核定载客数")]
-        public decimal? ApprovedPassengerCapacity { get; set; }
+        public string ApprovedPassengerCapacity { get; set; }
 
         /// <summary>
         /// 车载终端型号

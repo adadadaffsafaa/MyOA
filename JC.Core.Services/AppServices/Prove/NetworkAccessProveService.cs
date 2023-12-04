@@ -360,9 +360,9 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.EquipmentName = item.EquipmentName.IsNotBlank() ? item.EquipmentName : "";
                     dto.NetworkAccessDate = item.InstallDate;
                     dto.VehicleTerminalModel = "";
-                    dto.QuasiTractionTotalMass = 0;
+                    dto.QuasiTractionTotalMass = "";
                     dto.ApprovedLoadCapacity = "";
-                    dto.ApprovedPassengerCapacity = 0;
+                    dto.ApprovedPassengerCapacity = "";
                     dto.CarOwner = "";
                     dto.Contacts = "";
                     dto.ContactPhone = "";
@@ -452,9 +452,9 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.EquipmentName = item.EquipmentName.IsNotBlank() ? item.EquipmentName : "";
                     dto.NetworkAccessDate = item.InstallDate;
                     dto.VehicleTerminalModel = "";
-                    dto.QuasiTractionTotalMass = 0;
+                    dto.QuasiTractionTotalMass = "";
                     dto.ApprovedLoadCapacity = "";
-                    dto.ApprovedPassengerCapacity = 0;
+                    dto.ApprovedPassengerCapacity = "";
                     dto.CarOwner = "";
                     dto.Contacts = "";
                     dto.ContactPhone = "";
@@ -979,9 +979,9 @@ namespace JC.Core.Services.AppServices.Prove
                     query.CarType = data.CarType.IsNotBlank() ? data.CarType : query.CarType;
                     query.CarBrand = data.CarBrand.IsNotBlank() ? data.CarBrand : query.CarBrand;
                     query.CarModel = data.CarModel.IsNotBlank() ? data.CarModel : query.CarModel;
-                    query.QuasiTractionTotalMass = data.QuasiTractionTotalMass != null ? data.QuasiTractionTotalMass : query.QuasiTractionTotalMass;
+                    query.QuasiTractionTotalMass = data.QuasiTractionTotalMass.IsNotBlank() ? data.QuasiTractionTotalMass : query.QuasiTractionTotalMass;
                     query.ApprovedLoadCapacity = data.ApprovedLoadCapacity.IsNotBlank() ? data.ApprovedLoadCapacity : query.ApprovedLoadCapacity;
-                    query.ApprovedPassengerCapacity = data.ApprovedPassengerCapacity != null ? data.ApprovedPassengerCapacity : query.ApprovedPassengerCapacity;
+                    query.ApprovedPassengerCapacity = data.ApprovedPassengerCapacity.IsNotBlank() ? data.ApprovedPassengerCapacity : query.ApprovedPassengerCapacity;
                     if (data.VehicleTerminalModel.IsNotBlank())
                     {
                         query.VehicleTerminalModel = data.VehicleTerminalModel;
@@ -1541,29 +1541,9 @@ namespace JC.Core.Services.AppServices.Prove
             entity.CarBrand = rows["车辆品牌"].ToString().Replace(" ", "");
             entity.CarType = rows["车辆类型"].ToString().Replace(" ", "");
             entity.CarModel = rows["车辆型号"].ToString().Replace(" ", "");
-            if (rows["准牵引总质量(Kg)"].ToString() != null && rows["准牵引总质量(Kg)"].ToString() != "")
-            {
-                if (!decimal.TryParse(rows["准牵引总质量(Kg)"].ToString(), out decimal temp))
-                {
-                    return "第" + sum + "条数据 -" + "准牵引总质量(Kg)格式不对，请输入数字";
-                }
-                else
-                {
-                    entity.QuasiTractionTotalMass = temp;
-                }
-            }
+            entity.QuasiTractionTotalMass = rows["准牵引总质量(Kg)"].ToString().Replace(" ", "");
             entity.ApprovedLoadCapacity = rows["核定载质量(Kg)"].ToString().Replace(" ", "");
-            if (rows["核定载客数(人)"].ToString() != null && rows["核定载客数(人)"].ToString() != "")
-            {
-                if (!decimal.TryParse(rows["核定载客数(人)"].ToString(), out decimal temp))
-                {
-                    return "第" + sum + "条数据 -" + "核定载客数(人)格式不对，请输入数字";
-                }
-                else
-                {
-                    entity.ApprovedPassengerCapacity = temp;
-                }
-            }
+            entity.ApprovedPassengerCapacity = rows["核定载客数(人)"].ToString().Replace(" ", "");
             if (rows["车载终端型号"].ToString() != null && rows["车载终端型号"].ToString() != "")
             {
                 var vehicleTerminalModel = rows["车载终端型号"].ToString().Replace(" ", "");
