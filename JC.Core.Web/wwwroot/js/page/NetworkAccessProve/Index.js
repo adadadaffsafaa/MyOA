@@ -281,8 +281,12 @@ $(document).ready(function () {
 
                 auditAction += "<div style='text-align: center;'>";
 
-                if (editRight == "'True'" && (handleState == "已下单,未处理" || handleState == "已处理")) {
-                    auditAction += "<a onclick=\"editModel('" + batchPlaceAnOrderId + "','" + networkAccessProveType + "')\" style='color:#337ab7'>编辑/查看</a>";
+                if (editRight == "'True'") {
+                    if (handleState == "已下单,未处理") {
+                        auditAction += "<a onclick=\"editModel('" + batchPlaceAnOrderId + "','" + networkAccessProveType + "')\" style='color:#337ab7'>编辑</a>";
+                    } else if (handleState == "已处理") {
+                        auditAction += "<a onclick=\"editModel('" + batchPlaceAnOrderId + "','" + networkAccessProveType + "')\" style='color:#337ab7'>查看</a>";
+                    }
                 }
                 if (deleteRight == "'True'" && handleState == "已下单,未处理") {
                     auditAction += "<a onclick=\"deleteModel('" + batchPlaceAnOrderId + "','" + carOwner + "','" + networkAccessProveType + "')\" style='color:#ed5565; margin-left:15px'>删除</a>";
