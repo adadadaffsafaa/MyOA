@@ -141,7 +141,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/ExitWebTask/ExitWebTaskDetailsHandleData?batchPlaceOrderId=' + batchPlaceOrderId,
-        colNames: ['操作', '处理情况', '任务类型','客户名称', '客户类型', "车牌号", '车载号', '车类型','使用状态'],
+        colNames: ['操作', '处理状态', '任务类型','客户名称', '客户类型', "车牌号", '车载号', '车类型','使用状态'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 100, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 140, hidden: common.fieldVisible('HandleState') },

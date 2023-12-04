@@ -9,7 +9,6 @@ using JC.Core.Interfaces.ExitWebTask;
 using JC.Core.Models;
 using JC.Core.Models.ExitWebTask;
 using JC.Core.Models.Filters.ExitWebTask;
-using Jcts.Core.Infrastructure.Utilities;
 using JctsSafe.Core.Infrastructure.Utilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;

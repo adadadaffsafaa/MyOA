@@ -177,7 +177,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务下单-查看退网任务页面数据")]
         public async Task<IActionResult> SelectData(ExitWebTaskFiters filters)
         {
-
             var result = await _exitWebTaskService.SelectDataAsync(filters).ConfigureAwait(false);
 
             return Json(result);
@@ -193,7 +192,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务下单-返回选中车牌数据")]
         public async Task<IActionResult> GetCarNumDate(string[] idArray, string selectTaskType)
         {
-
             var result = await _exitWebTaskService.GetCarNumDateAsync(idArray, selectTaskType).ConfigureAwait(false);
 
             return Json(result);
@@ -210,7 +208,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务下单-确认是否添加退网，报停任务页面")]
         public IActionResult AddExitTaskConfirm(string idArrayString, string carNumString, string selectTaskType)
         {
-
             ExitWebTaskDto exitWebTaskDto = new();
             exitWebTaskDto.IdArrayString = idArrayString;
             exitWebTaskDto.CarNumString = carNumString;
@@ -229,7 +226,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务下单-确认是否恢复使用页面")]
         public IActionResult AddRecoverUseConfirm(string idArrayString, string carNumString)
         {
-
             ExitWebTaskDto exitWebTaskDto = new();
             exitWebTaskDto.IdArrayString = idArrayString;
             exitWebTaskDto.CarNumString = carNumString;
@@ -247,7 +243,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务下单-确认是否变更车牌页面")]
         public IActionResult AddChangeCarNumConfirm(string idArrayString, string carNumString)
         {
-
             ExitWebTaskDto exitWebTaskDto = new();
             exitWebTaskDto.IdArrayString = idArrayString;
             exitWebTaskDto.CarNumString = carNumString;
@@ -265,7 +260,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务下单-确认是否变更客户名称页面")]
         public IActionResult AddChangeCustomerConfirm(string idArrayString, string carNumString)
         {
-
             ExitWebTaskDto exitWebTaskDto = new();
             exitWebTaskDto.IdArrayString = idArrayString;
             exitWebTaskDto.CarNumString = carNumString;
@@ -283,7 +277,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务下单-确认是否个人转行业页面")]
         public IActionResult AddPrivateShiftIndustryConfirm(string idArrayString, string carNumString)
         {
-
             ExitWebTaskDto exitWebTaskDto = new();
             exitWebTaskDto.IdArrayString = idArrayString;
             exitWebTaskDto.CarNumString = carNumString;
@@ -302,7 +295,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务下单-确认是否行业转个人页面")]
         public IActionResult AddIndustryShiftPrivateConfirm(string idArrayString, string carNumString)
         {
-
             ExitWebTaskDto exitWebTaskDto = new();
             exitWebTaskDto.IdArrayString = idArrayString;
             exitWebTaskDto.CarNumString = carNumString;
@@ -502,7 +494,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务处理-退网任务处理首页分页搜索")]
         public async Task<IActionResult> ExitWebTaskHandleGetListWithPager(ExitWebTaskFiters filters)
         {
-
             var result = await _exitWebTaskService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
@@ -516,7 +507,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [IgnoreRightFilter]
         public async Task<IActionResult> ImportExcel(ExitWebTaskFiters filters)
         {
-
             var result = await _exitWebTaskService.ImportExcelAsync(filters);
 
             if (result.Contains("导出成功"))
@@ -539,7 +529,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务处理-退网任务处理页面")]
         public IActionResult ExitWebTaskDetailsHandle(string batchPlaceOrderId)
         {
-
             ExitWebTaskDto exitWebTaskDto = new();
             exitWebTaskDto.BatchPlaceOrderId = batchPlaceOrderId;
             return View(exitWebTaskDto);
@@ -553,7 +542,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务处理-报停任务处理页面")]
         public IActionResult TimeOutTaskDetailsHandle(string batchPlaceOrderId)
         {
-
             ExitWebTaskDto exitWebTaskDto = new();
             exitWebTaskDto.BatchPlaceOrderId = batchPlaceOrderId;
             return View(exitWebTaskDto);
@@ -567,7 +555,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务处理-恢复使用任务处理页面")]
         public IActionResult RecoverUseTaskDetailsHandle(string batchPlaceOrderId)
         {
-
             ExitWebTaskDto exitWebTaskDto = new();
             exitWebTaskDto.BatchPlaceOrderId = batchPlaceOrderId;
             return View(exitWebTaskDto);
@@ -581,7 +568,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务处理-变更车牌号任务处理页面")]
         public IActionResult ChangeCarNumTaskDetailsHandle(string batchPlaceOrderId)
         {
-
             ExitWebTaskDto exitWebTaskDto = new();
             exitWebTaskDto.BatchPlaceOrderId = batchPlaceOrderId;
             return View(exitWebTaskDto);
@@ -596,7 +582,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务-任务处理操作页面数据")]
         public async Task<IActionResult> ExitWebTaskDetailsHandleData(ExitWebTaskFiters filters)
         {
-
             var result = await _exitWebTaskService.ExitWebTaskDetailsHandleDataAsync(filters).ConfigureAwait(false);
 
             return Json(result);
@@ -611,7 +596,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务处理-查询所选批量处理的车辆中是否有已处理的车")]
         public async Task<IActionResult> IsHandleExitWebTask(string[] ids)
         {
-
             var result = await _exitWebTaskService.IsHandleExitWebTaskAsync(ids).ConfigureAwait(false);
 
             return Json(result);
