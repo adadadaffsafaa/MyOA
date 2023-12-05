@@ -1180,7 +1180,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
                 //获取该笔安装单中存在基础资料的车辆数据以及新装挂账的数据
                 var cKSIMInfoEntityListCarNumArray = cKSIMInfoEntityList.Select(x => x.CarNum).ToArray();
-                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && cKSIMInfoEntityListCarNumArray.Contains(x.CarNum)).ToListAsync();
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && cKSIMInfoEntityListCarNumArray.Contains(x.CarNum) && x.UseState != "退网").ToListAsync();
                 var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && cKSIMInfoEntityListCarNumArray.Contains(x.CarNum)).ToListAsync();
 
                 List<BasicInformationEntity> basicInformationEntityList = new();

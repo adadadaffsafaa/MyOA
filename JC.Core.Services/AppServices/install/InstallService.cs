@@ -341,7 +341,7 @@ namespace JC.Core.Services.AppServices.Install
             {
                 //获取该笔安装单中存在基础资料的车辆数据以及新装挂账的数据
                 var cKSIMInfoEntityListCarNumArray = motorCadeInfos.Select(x => x.CarNum).ToArray();
-                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && cKSIMInfoEntityListCarNumArray.Contains(x.CarNum)).ToListAsync();
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && cKSIMInfoEntityListCarNumArray.Contains(x.CarNum) && x.UseState != "退网").ToListAsync();
                 var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && cKSIMInfoEntityListCarNumArray.Contains(x.CarNum)).ToListAsync();
                 
                 foreach (var item in motorCadeInfos)
@@ -2188,7 +2188,7 @@ namespace JC.Core.Services.AppServices.Install
                         //         2.存在基础资料的情况下同时存在新装挂账数据，则更新新装挂账数据，不存在新装挂账数据，则新增一条新装挂账数据
                         if (installdata.InstallationMode == "移装" || installdata.InstallationMode == "平移" || installdata.InstallationMode == "安装" || installdata.InstallationMode == "对接+新安装" || installdata.InstallationMode == "对接")
                         {
-                            var queryBasicInformation = _context.BasicInformation.FirstOrDefault(x => !x.IsDeleted && x.CarNum == dto.CarNum);
+                            var queryBasicInformation = _context.BasicInformation.FirstOrDefault(x => !x.IsDeleted && x.CarNum == dto.CarNum && x.UseState != "退网");
                             if (queryBasicInformation != null && installdata.CostomerType == "网约车")
                             {
                                 UpdateBasicInformation(queryBasicInformation, installdata, data);
