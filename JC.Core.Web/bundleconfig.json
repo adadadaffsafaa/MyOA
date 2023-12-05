@@ -725,6 +725,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/ExitWebTaskHandleIndex.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/ExitWebTaskHandleIndex.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/ExitWebTask/ExitWebTaskDetailsHandle.min.js",
     "inputFiles": [
       "wwwroot/js/page/ExitWebTask/ExitWebTaskDetailsHandle.js"
