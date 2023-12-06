@@ -54,6 +54,24 @@ $("#CostomerType").on("change", function (e) {
     }
 });
 
+$('#BelongingBusinessId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
+    }
+});
+
+$('#CreatorId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
+    }
+});
+
 $('#TaskType').select2({
     placeholder: "",
     allowClear: true,
@@ -149,6 +167,8 @@ function filterJson() {
         StartCreateDateTime: $("#StartCreateDateTime").val(),
         HandleState: $("#HandleState").val(),
         TaskType: $("#TaskTypeName").val(),
+        BelongingBusinessId: $("#BelongingBusinessId").val(),
+        CreatorId: $("#CreatorId").val(),
     };
 }
 

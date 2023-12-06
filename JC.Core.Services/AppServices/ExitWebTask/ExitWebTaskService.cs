@@ -331,10 +331,6 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
             }
-            if (filters.BelongingBusiness.IsNotBlank())
-            {
-                query = query.Where(x => x.BelongingBusiness.Contains(filters.BelongingBusiness));
-            }
             if (filters.HandleState.IsNotBlank() && filters.HandleState != "全部")
             {
                 query = query.Where(x => x.HandleState.Contains(filters.HandleState));
@@ -354,6 +350,18 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             if (filters.TaskType.IsNotBlank())
             {
                 query = query.Where(x => x.TaskType == filters.TaskType);
+            }
+            if (filters.BelongingBusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
+            }
+            if (filters.CreatorId.IsNotBlank())
+            {
+                var user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == filters.CreatorId);
+                if (user != null)
+                {
+                    query = query.Where(x => x.Creator == user.RealName);
+                }
             }
 
             var queryList = await query.ToListAsync();
@@ -704,7 +712,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                         row["下单时间"] = ve.CreateDateTime.ToString("yyyy-MM-dd");
                         dt.Rows.Add(row);
                     }
-                    var fileName = "任务";
+                    var fileName = "变更任务";
 
                     var guid = Guid.NewGuid().ToString("N");
                     var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";

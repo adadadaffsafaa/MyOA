@@ -733,6 +733,8 @@
   {
     "outputFileName": "wwwroot/js/page/ExitWebTask/ExitWebTaskHandleIndex.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/ExitWebTask/ExitWebTaskHandleIndex.js"
     ]
   },
@@ -787,6 +789,8 @@
   {
     "outputFileName": "wwwroot/js/page/ExitWebTask/ExitWebTaskIndex.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/ExitWebTask/ExitWebTaskIndex.js"
     ]
   },

@@ -125,5 +125,15 @@ namespace JC.Core.Models.Filters.ExitWebTask
         /// 是否拥有超级管理员的角色
         /// </summary>
         public bool IsSuperAdminFlag { get; set; }
+
+        /// <summary>
+        /// 所属业务员Id
+        /// </summary>
+        public string BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 创建人Id
+        /// </summary>
+        public string CreatorId { get; set; }
     }
 }

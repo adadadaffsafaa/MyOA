@@ -72,6 +72,24 @@ $("#TaskType").on("change", function (e) {
     }
 });
 
+$('#BelongingBusinessId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
+    }
+});
+
+$('#CreatorId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
+    }
+});
+
 function handleModel(batchPlaceOrderId, taskType) {
 
     var url = "";
@@ -110,13 +128,14 @@ function Exprot() { //导出
     var filters = new Object();
     filters.CarNum= $("#CarNum").val();
     filters.TerminalID=$("#TerminalID").val();
-    filters.BelongingBusiness= $("#BelongingBusiness").val();
     filters.CostomerUnit= $("#CostomerUnit").val();
     filters.CostomerType= $("#CostomerTypeName").val();
     filters.EndCreateDateTime= $("#EndCreateDateTime").val();
     filters.StartCreateDateTime= $("#StartCreateDateTime").val();
     filters.HandleState= $("#HandleState").val();
     filters.TaskType = $("#TaskTypeName").val();
+    filters.BelongingBusinessId = $("#BelongingBusinessId").val();
+    filters.CreatorId = $("#CreatorId").val();
 
     if (importExcelRight == "'True'") {
         var o = jQuery("#table_list");
@@ -131,7 +150,7 @@ function Exprot() { //导出
                     $('#loading').hide();
                     if (result.success) {
                         // 新文件名
-                        const newFileName = '任务';
+                        const newFileName = '变更任务';
 
                         // 发起fetch请求获取文件
                         fetch(result.fileUrl)
@@ -203,13 +222,14 @@ function filterJson() {
     return {
         CarNum: $("#CarNum").val(),
         TerminalID: $("#TerminalID").val(),
-        BelongingBusiness: $("#BelongingBusiness").val(),
         CostomerUnit: $("#CostomerUnit").val(),
         CostomerType: $("#CostomerTypeName").val(),
         EndCreateDateTime: $("#EndCreateDateTime").val(),
         StartCreateDateTime: $("#StartCreateDateTime").val(),
         HandleState: $("#HandleState").val(),
         TaskType: $("#TaskTypeName").val(),
+        BelongingBusinessId: $("#BelongingBusinessId").val(),
+        CreatorId: $("#CreatorId").val(),
     };
 }
 
