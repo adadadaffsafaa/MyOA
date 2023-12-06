@@ -5,10 +5,12 @@ using JC.Core.Data.Entity.Customer;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
 using JC.Core.Models;
 using JC.Core.Models.AppDto;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Api;
+using log4net;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -21,6 +23,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
     {
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         public FollowUpService(MySQLContext context, IMapper mapper)
         {
@@ -71,7 +74,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
-                IsIntentionStr = x.IsIntention == true ? "意向客户" : "行业客户",
+                IsIntentionStr = x.IsIntention == true ? "意向客户" : "已合作客户",
             }).Skip(skip).Take(pageSize);
 
             return new PagedResult<AppCustomerFollowUpDto>
@@ -126,7 +129,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
-                IsIntentionStr = x.IsIntention == true ? "意向客户" : "行业客户",
+                IsIntentionStr = x.IsIntention == true ? "意向客户" : "已合作客户",
             }).Skip(skip).Take(pageSize);
 
             return new PagedResult<AppCustomerFollowUpDto>
@@ -183,7 +186,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                                  BelongingBusinessName = c.BelongingBusiness,
                                                                  CustomerArchivesId = c.Id,
                                                                  CustomerUnit = c.CustomerUnit,
-                                                                 IsIntentionStr = c.IsIntention == true ? "意向客户" : "行业客户",
+                                                                 IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
                                                                  LastFollowUpDate = dept.LastFollowUpDate,
                                                                  LastFollowUpDateStr = dept.LastFollowUpDate == null ? "" : dept.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                                  NextFollowUpDateStr = dept.NextFollowUpDate == null ? "" : dept.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -252,7 +255,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                                  BelongingBusinessName = c.BelongingBusiness,
                                                                  CustomerArchivesId = c.Id,
                                                                  CustomerUnit = c.CustomerUnit,
-                                                                 IsIntentionStr = c.IsIntention == true ? "意向客户" : "行业客户",
+                                                                 IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
                                                                  LastFollowUpDate = dept.LastFollowUpDate,
                                                                  LastFollowUpDateStr = dept.LastFollowUpDate == null ? "" : dept.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                                  NextFollowUpDateStr = dept.NextFollowUpDate == null ? "" : dept.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -319,7 +322,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                                  BelongingBusinessName = c.BelongingBusiness,
                                                                  CustomerArchivesId = c.Id,
                                                                  CustomerUnit = c.CustomerUnit,
-                                                                 IsIntentionStr = c.IsIntention == true ? "意向客户" : "行业客户",
+                                                                 IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
                                                                  LastFollowUpDate = f.LastFollowUpDate,
                                                                  LastFollowUpDateStr = f.LastFollowUpDate == null ? "" : f.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                                  NextFollowUpDateStr = f.NextFollowUpDate == null ? "" : f.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -386,7 +389,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                                  BelongingBusinessName = c.BelongingBusiness,
                                                                  CustomerArchivesId = c.Id,
                                                                  CustomerUnit = c.CustomerUnit,
-                                                                 IsIntentionStr = c.IsIntention == true ? "意向客户" : "行业客户",
+                                                                 IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
                                                                  LastFollowUpDate = f.LastFollowUpDate,
                                                                  LastFollowUpDateStr = f.LastFollowUpDate == null ? "" : f.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                                  NextFollowUpDateStr = f.NextFollowUpDate == null ? "" : f.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -454,7 +457,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                                  BelongingBusinessName = c.BelongingBusiness,
                                                                  CustomerArchivesId = c.Id,
                                                                  CustomerUnit = c.CustomerUnit,
-                                                                 IsIntentionStr = c.IsIntention == true ? "意向客户" : "行业客户",
+                                                                 IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
                                                                  LastFollowUpDate = f.LastFollowUpDate,
                                                                  LastFollowUpDateStr = f.LastFollowUpDate == null ? "" : f.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                                  NextFollowUpDateStr = f.NextFollowUpDate == null ? "" : f.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -522,7 +525,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                                  BelongingBusinessName = c.BelongingBusiness,
                                                                  CustomerArchivesId = c.Id,
                                                                  CustomerUnit = c.CustomerUnit,
-                                                                 IsIntentionStr = c.IsIntention == true ? "意向客户" : "行业客户",
+                                                                 IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
                                                                  LastFollowUpDate = f.LastFollowUpDate,
                                                                  LastFollowUpDateStr = f.LastFollowUpDate == null ? "" : f.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                                  NextFollowUpDateStr = f.NextFollowUpDate == null ? "" : f.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -637,7 +640,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                              BelongingBusinessId = c.BelongingBusinessId,
                                                              CustomerArchivesId = c.Id,
                                                              CustomerUnit = c.CustomerUnit,
-                                                             IsIntentionStr = c.IsIntention == true ? "意向客户" : "行业客户",
+                                                             IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
                                                              LastFollowUpDate = dept.LastFollowUpDate,
                                                              LastFollowUpDateStr = dept.LastFollowUpDate == null ? "" : dept.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                              NextFollowUpDateStr = dept.NextFollowUpDate == null ? "" : dept.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -730,61 +733,71 @@ namespace JC.Core.Interfaces.Api.FollowUp
         {
             PagedResult<AppCustomerFollowUpDto> customerListPagedResult = new();
 
-            if (customerType == "行业")
+            log.Info("成功进入GetCustomerDataList");
+
+            try
             {
-                if (followUpTimeScope == "超三个月")
+                if (customerType == "行业")
                 {
-                    customerListPagedResult = await GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(belongingBusinessIdArray,searchValue, pageIndex, pageSize);
+                    if (followUpTimeScope == "超三个月")
+                    {
+                        customerListPagedResult = await GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                    }
+                    else if (followUpTimeScope == "超三个月VIP")
+                    {
+                        customerListPagedResult = await GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                    }
+                    else if (followUpTimeScope == "预约已到期")
+                    {
+                        customerListPagedResult = await GetReservationExpireIndustryCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                    }
+                    else if (followUpTimeScope == "预约即将到期")
+                    {
+                        customerListPagedResult = await GetReservationWillExpireIndustryCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                    }
+                    else if (followUpTimeScope == "全部")
+                    {
+                        customerListPagedResult = await GetIndustryCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                    }
                 }
-                else if (followUpTimeScope == "超三个月VIP")
+                else
                 {
-                    customerListPagedResult = await GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                    if (followUpTimeScope == "预约已到期")
+                    {
+                        customerListPagedResult = await GetReservationExpireIntentionCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                    }
+                    else if (followUpTimeScope == "预约即将到期")
+                    {
+                        customerListPagedResult = await GetReservationWillExpireIntentionCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                    }
+                    else if (followUpTimeScope == "全部")
+                    {
+                        customerListPagedResult = await GetIntentionCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                    }
+
                 }
-                else if (followUpTimeScope == "预约已到期")
+
+                var customerUnitList = customerListPagedResult.rows.Select(x => x.CustomerUnit).ToArray();
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && customerUnitList.Contains(x.CostomerUnit)).ToListAsync();
+
+                foreach (var item in customerListPagedResult.rows)
                 {
-                    customerListPagedResult = await GetReservationExpireIndustryCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                    item.CarNumber = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).GroupBy(x => x.CarNum).Count();
+
+                    //查出下次缴费时间最小并且非空的数据
+                    var queeryBasicInformation = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit && x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).FirstOrDefault();
+                    if (queeryBasicInformation != null)
+                    {
+                        item.NextTimePayDateStr = queeryBasicInformation.NextTimePayDate?.ToString("yyyy-MM-dd");
+                    }
                 }
-                else if (followUpTimeScope == "预约即将到期")
-                {
-                    customerListPagedResult = await GetReservationWillExpireIndustryCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
-                }
-                else if (followUpTimeScope == "全部")
-                {
-                    customerListPagedResult = await GetIndustryCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
-                }
-            }
-            else
+            }catch(Exception ex)
             {
-                if (followUpTimeScope == "预约已到期")
-                {
-                    customerListPagedResult = await GetReservationExpireIntentionCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
-                }
-                else if (followUpTimeScope == "预约即将到期")
-                {
-                    customerListPagedResult = await GetReservationWillExpireIntentionCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
-                }
-                else if (followUpTimeScope == "全部")
-                {
-                    customerListPagedResult = await GetIntentionCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
-                }
-
+                log.Error("GetCustomerDataList客户跟进返回客户数据异常：" + ex.Message);
             }
 
-            var customerUnitList = customerListPagedResult.rows.Select(x => x.CustomerUnit).ToArray();
-
-            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && customerUnitList.Contains(x.CostomerUnit)).ToListAsync();
-
-            foreach (var item in customerListPagedResult.rows)
-            {
-                item.CarNumber = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).GroupBy(x => x.CarNum).Count();
-
-                //查出下次缴费时间最小并且非空的数据
-                var queeryBasicInformation = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit && x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).FirstOrDefault();
-                if (queeryBasicInformation != null)
-                {
-                    item.NextTimePayDateStr = queeryBasicInformation.NextTimePayDate?.ToString("yyyy-MM-dd");
-                }
-            }
+            log.Info("GetCustomerDataList返回客户跟进数量：" + customerListPagedResult.records);
 
             return new PagedResult<AppCustomerFollowUpDto>
             {
@@ -834,7 +847,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                              BelongingBusinessName = c.BelongingBusiness,
                                                              CustomerArchivesId = c.Id,
                                                              CustomerUnit = c.CustomerUnit,
-                                                             IsIntentionStr = c.IsIntention == true ? "意向客户" : "行业客户",
+                                                             IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
                                                              LastFollowUpDate = dept.LastFollowUpDate,
                                                              LastFollowUpDateStr = dept.LastFollowUpDate == null ? "" : dept.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                              NextFollowUpDateStr = dept.NextFollowUpDate == null ? "" : dept.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -916,7 +929,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                              BelongingBusinessName = c.BelongingBusiness,
                                                              CustomerArchivesId = c.Id,
                                                              CustomerUnit = c.CustomerUnit,
-                                                             IsIntentionStr = c.IsIntention == true ? "意向客户" : "行业客户",
+                                                             IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
                                                              LastFollowUpDate = f.LastFollowUpDate,
                                                              LastFollowUpDateStr = f.LastFollowUpDate == null ? "" : f.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                              NextFollowUpDateStr = f.NextFollowUpDate == null ? "" : f.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -1170,7 +1183,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 var queryCustomerArchives = await _context.CustomerArchives.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == customerArchivesId);
 
                 customerArchivesDto = _mapper.Map<CustomerArchivesEntity, CustomerArchivesDto>(queryCustomerArchives);
-                customerArchivesDto.IsIntentionStr = customerArchivesDto.IsIntention ? "意向客户" : "行业客户";
+                customerArchivesDto.IsIntentionStr = customerArchivesDto.IsIntention ? "意向客户" : "已合作客户";
                 customerArchivesDto.CustomerLevelStr = customerArchivesDto.CustomerLevel == 0 ? "普通客户" : "VIP客户";
             }
 
