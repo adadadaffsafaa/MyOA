@@ -25,90 +25,54 @@
                 <div class="row">
                     <div class="form-group">
                         <label id="isIntentionLabel" class="col-sm-2 control-label">@Html.LabelFor(m => m.IsIntention)<span class="red">*</span></label>
-                        @if (Model.Department != "市场部")
-                        {
-                            <div class="col-sm-4">
-                                <table>
-                                    <tr>
-                                        <td>
-                                            @Html.RadioButtonFor(n => n.IsIntention, false, new { @class = "input-group1" }) 已合作客户
-                                        </td>
-                                        <td style="padding-left: 40px;">
-                                            @Html.RadioButtonFor(n => n.IsIntention, true, new { @class = "input-group2" }) 意向客户
-                                        </td>
-                                    </tr>
-                                </table>
-
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="col-sm-4 input-group">
-                                @Html.TextBoxFor(m => m.IsIntentionStr, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "是否意向" })
-                            </div>
-                        }
+                        <div class="col-sm-4">
+                            <table>
+                                <tr>
+                                    <td>
+                                        @Html.RadioButtonFor(n => n.IsIntention, false, new { @class = "input-group1" }) 已合作客户
+                                    </td>
+                                    <td style="padding-left: 40px;">
+                                        @Html.RadioButtonFor(n => n.IsIntention, true, new { @class = "input-group2" }) 意向客户
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerLevel)<span class="red">*</span></label>
-                        @if (Model.Department != "市场部")
-                        {
-                            <div class="col-sm-4">
-                                <table>
-                                    <tr>
-                                        <td>
-                                            @Html.RadioButtonFor(n => n.CustomerLevel, "0", new { @class = "input-group1" }) 普通客户
-                                        </td>
-                                        <td style="padding-left: 40px;">
-                                            @Html.RadioButtonFor(n => n.CustomerLevel, "1", new { @class = "input-group2" }) VIP客户
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="col-sm-4 input-group">
-                                @Html.TextBoxFor(m => m.CustomerLevelStr, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "是否意向" })
-                            </div>
-                        }
+                        <div class="col-sm-4">
+                            <table>
+                                <tr>
+                                    <td>
+                                        @Html.RadioButtonFor(n => n.CustomerLevel, "0", new { @class = "input-group1" }) 普通客户
+                                    </td>
+                                    <td style="padding-left: 40px;">
+                                        @Html.RadioButtonFor(n => n.CustomerLevel, "1", new { @class = "input-group2" }) VIP客户
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerUnit)<span class="red">*</span></label>
                         <div class="col-sm-4 input-group">
-                            @if (@ViewBag.FirstSignerRight)
-                            {
                                 @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control", placeholder = "客户单位" })
                                 @Html.ValidationMessageFor(m => m.CustomerUnit)
-                            }
-                            else
-                            {
-                                @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "客户单位" })
-                                @Html.ValidationMessageFor(m => m.CustomerUnit)
-                            }
                         </div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerType)<span class="red">*</span></label>
-                        @if (Model.Department != "市场部")
-                        {
-                            <div class="col-sm-4 input-group">
-                                @Html.TextBoxFor(m => m.CustomerType, new { @class = "form-control", placeholder = "客户类型" })
-                                <div class="input-group-btn">
-                                    <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                        <span class="caret"></span>
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-right"></ul>
-                                </div>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.CustomerType, new { @class = "form-control", placeholder = "客户类型" })
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"></ul>
                             </div>
-                        }
-                        else
-                        {
-                            <div class="col-sm-4 input-group">
-                                @Html.TextBoxFor(m => m.CustomerType, new { @class = "form-control text-background-color", disabled = "disabled" })
-                            </div>
-                        }
+                        </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Principal)<span class="red">*</span></label>
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.Principal, new { @class = "form-control", placeholder = "负责人姓名" })
@@ -136,10 +100,7 @@
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigner)</label>
                         <div class="col-sm-4">
                             <select id="FirstSigner" name="FirstSigner" class="form-control" disabled="disabled">
-                                @if (Model.FirstSigner != null)
-                                {
-                                    <option value="@Model.FirstSigner" selected="selected">@Model.FirstSigner</option>
-                                }
+                                <option value="@Model.FirstSigner" selected="selected">@Model.FirstSigner</option>
                             </select>
                             @Html.HiddenFor(m => m.FirstSignerExt)
                         </div>
@@ -152,34 +113,17 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        @if (Model.Department != "市场部")
-                        {
-                            @Html.HiddenFor(m => m.BelongingBusinessId)
-                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)<span class="red">*</span></label>
-                            <div class="col-sm-4">
-                                <select id="BelongingBusiness" name="BelongingBusiness" class="form-control">
-                                    @if (Model.BelongingBusiness != null)
-                                    {
-                                        <option value="@Model.BelongingBusiness" selected="selected">@Model.BelongingBusiness</option>
-                                    }
-                                </select>
-                            </div>
-                            @Html.HiddenFor(m => m.BelongingBusinessExt)
-                        }
-                        else
-                        {
-                            @Html.HiddenFor(m => m.BelongingBusinessId)
-                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)<span class="red">*</span></label>
-                            <div class="col-sm-4">
-                                <select id="BelongingBusiness" name="BelongingBusiness" class="form-control" disabled="disabled">
-                                    @if (Model.BelongingBusiness != null)
-                                    {
-                                        <option value="@Model.BelongingBusiness" selected="selected">@Model.BelongingBusiness</option>
-                                    }
-                                </select>
-                            </div>
-                            @Html.HiddenFor(m => m.BelongingBusinessExt)
-                        }
+                        @Html.HiddenFor(m => m.BelongingBusinessId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <select id="BelongingBusiness" name="BelongingBusiness" class="form-control">
+                                @if (Model.BelongingBusiness != null)
+                                {
+                                    <option value="@Model.BelongingBusiness" selected="selected">@Model.BelongingBusiness</option>
+                                }
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.BelongingBusinessExt)
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextFollowRemindTerm)（日）<span class="red">*</span></label>
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.NextFollowRemindTerm, new { @class = "form-control", placeholder = "下次跟进提醒的期限(日)" })
@@ -200,11 +144,6 @@
                 <div class="box_btm" style="margin-top:100px">
                     <button class="btn btn-info" type="button" id="btnSave"><i class="fa fa-floppy-o"></i>保 存</button>
                     <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
-                </div>
-                <input id="FirstSignerRight" name="FirstSignerRight" hidden="hidden" value="'@ViewBag.FirstSignerRight'" />
-                <div style="display: none;">
-                    @Html.TextAreaFor(m => m.Department, new { @class = "form-control", placeholder = "部门名称" })
-                    @Html.ValidationMessageFor(m => m.Department)
                 </div>
             }
         </div>

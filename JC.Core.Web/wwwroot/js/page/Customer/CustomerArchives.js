@@ -179,40 +179,36 @@ $("#CustomerType").bsSuggest({
 });
 
 $("#btnSave").click(function () {
-    var department = $("#Department").val();
+    var isIntention = $("input:radio[name='IsIntention']:checked").val();
 
-    if (department != "市场部") {
-        var isIntention = $("input:radio[name='IsIntention']:checked").val();
+    var customerUnit = $("#CustomerUnit").val();
+    if (common.isEmpty(customerUnit)) {
+        layer.msg("客户单位不能为空");
+        return false;
+    }
 
-        var customerUnit = $("#CustomerUnit").val();
-        if (common.isEmpty(customerUnit)) {
-            layer.msg("客户单位不能为空");
-            return false;
-        }
+    var customerType = $("#CustomerType").val();
+    if (common.isEmpty(customerType)) {
+        layer.msg("客户类型不能为空");
+        return false;
+    }
 
-        var customerType = $("#CustomerType").val();
-        if (common.isEmpty(customerType)) {
-            layer.msg("客户类型不能为空");
-            return false;
-        }
+    var firstSigner = $("#FirstSigner").val();
+    if (isIntention == "False" && common.isEmpty(firstSigner)) {
+        layer.msg("第一签约人不能为空");
+        return false;
+    }
 
-        var firstSigner = $("#FirstSigner").val();
-        if (isIntention == "False" && common.isEmpty(firstSigner)) {
-            layer.msg("第一签约人不能为空");
-            return false;
-        }
+    var firstSigningTime = $("#FirstSigningTime").val();
+    if (isIntention == "False" && common.isEmpty(firstSigningTime)) {
+        layer.msg("第一签约时间不能为空");
+        return false;
+    }
 
-        var firstSigningTime = $("#FirstSigningTime").val();
-        if (isIntention == "False" && common.isEmpty(firstSigningTime)) {
-            layer.msg("第一签约时间不能为空");
-            return false;
-        }
-
-        var belongingBusiness = $("#BelongingBusiness").val();
-        if (common.isEmpty(belongingBusiness)) {
-            layer.msg("所属业务员不能为空");
-            return false;
-        }
+    var belongingBusiness = $("#BelongingBusiness").val();
+    if (common.isEmpty(belongingBusiness)) {
+        layer.msg("所属业务员不能为空");
+        return false;
     }
 
     var principal = $("#Principal").val();

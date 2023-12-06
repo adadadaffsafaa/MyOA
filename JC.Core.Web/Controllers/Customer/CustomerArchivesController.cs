@@ -193,8 +193,6 @@ namespace JC.Core.Web.Controllers.Customer
             dto.FirstSignerExt = dto.FirstSigner;
             dto.BelongingBusinessExt = dto.BelongingBusiness;
             dto.FirstSigningTimeStr = dto.FirstSigningTime == null ? "" : Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd");
-            bool result = await _roleService.IsPossessRoleNameAsync(userId, "超级管理员").ConfigureAwait(false);
-            @ViewBag.FirstSignerRight = result;
             return View(dto);
         }
 

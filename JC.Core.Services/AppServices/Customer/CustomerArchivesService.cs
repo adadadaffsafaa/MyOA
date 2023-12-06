@@ -255,14 +255,7 @@ namespace JC.Core.Services.AppServices
                 dto.ModifiedContents += item.ModifiedContent;
             });
 
-            var departmentId = await _context.Users.Where(x => x.Id == userId).Select(x=>x.DepartmentId).FirstOrDefaultAsync();
-            if (departmentId.IsNotBlank())
-            {
-                var department = await _context.Departments.Where(x => x.Id == departmentId).Select(x => x.Name).FirstOrDefaultAsync();
-                dto.Department = department;
-            }
             var queryBasicInformationList = await _context.BasicInformation.Where(x =>!x.IsDeleted && x.CostomerUnit == dto.CustomerUnit && x.UseState!= "退网").ToListAsync();
-
             dto.CarSum = queryBasicInformationList.Count.ToString();
             dto.CarNumArrayStr = queryBasicInformationList.Select(x => x.CarNum).OrderBy(x=>x).ToArray().Join(",");
             return dto;
