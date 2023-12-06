@@ -326,6 +326,65 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 部分字段编辑保存
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        public async Task<bool> PartFieldEditAsync(CustomerArchivesUpdateDto dto)
+        {
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
+            {
+                var ent = _context.CustomerArchives.FirstOrDefault(x => x.Id == dto.Id);
+
+                List<CustomerArchivesChangeContentEntity> customerArchivesChangeContentEntities = new();
+                string modifiedContent;
+                if (dto.Principal != ent.Principal)
+                {
+                    modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“负责人姓名” " + " ，由 “" + ent.Principal + "” 变更为 “" + dto.Principal + "”" + Environment.NewLine;
+                    customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(ent.Id, dto.Updater, modifiedContent));
+                }
+
+                if (dto.PrincipalPhone != ent.PrincipalPhone)
+                {
+                    modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“负责人联系方式” " + " ，由 “" + ent.PrincipalPhone + "” 变更为 “" + dto.PrincipalPhone + "”" + Environment.NewLine;
+                    customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(ent.Id, dto.Updater, modifiedContent));
+                }
+
+                if (dto.PrincipalDuty != ent.PrincipalDuty)
+                {
+                    modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“负责人职务” " + " ，由 “" + ent.PrincipalDuty + "” 变更为 “" + dto.PrincipalDuty + "”" + Environment.NewLine;
+                    customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(ent.Id, dto.Updater, modifiedContent));
+                }
+                if (dto.Address != ent.Address)
+                {
+                    modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“客户地址” " + " ，由 “" + ent.Address + "” 变更为 “" + dto.Address + "”" + Environment.NewLine;
+                    customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(ent.Id, dto.Updater, modifiedContent));
+                }
+
+                if (customerArchivesChangeContentEntities.Count > 0)
+                {
+                    await _context.CustomerArchivesChangeContent.AddRangeAsync(customerArchivesChangeContentEntities);
+                }
+
+                ent.Principal = dto.Principal;
+                ent.PrincipalPhone = dto.PrincipalPhone;
+                ent.PrincipalDuty = dto.PrincipalDuty;
+                ent.NextFollowRemindTerm = dto.NextFollowRemindTerm;
+                ent.Address = dto.Address;
+                ent.Updater = dto.Updater;
+                ent.UpdateTime = dto.UpdateTime;
+
+                _context.CustomerArchives.Update(ent);
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+
+                transaction.Commit();
+            }
+            return boolFlag;
+        }
+
+        /// <summary>
         /// 查询过滤
         /// </summary>
         /// <param name="filters">过滤类</param>

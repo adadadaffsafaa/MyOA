@@ -1,6 +1,7 @@
 ﻿var addRight = $("#AddRight").val();
 var deleteRight = $("#DeleteRight").val();
 var editRight = $("#EditRight").val();
+var partFieldEditRight = $("#PartFieldEditRight").val();
 var selectRight = $("#SelectRight").val();
 var batchEditRight = $("#BatchEditRight").val();
 var exportRight = $("#ExportRight").val();
@@ -108,6 +109,25 @@ function editModel(id) {
             skin: 'demo-class',
             type: 2,
             content: ['/CustomerArchives/edit?id=' + id],
+            area: ['70%', '65%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    } else {
+        parent.layer.alert("请选择要编辑的数据");
+    }
+}
+
+function partFieldEditModel(id) {
+    if (id != null) {
+        parent.layer.open({
+            title: "编辑",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/CustomerArchives/PartFieldEdit?id=' + id],
             area: ['70%', '65%'],
             closeBtn: 1,
             end: function () {
@@ -378,6 +398,10 @@ $(document).ready(function () {
 
                 if (editRight == "'True'") {
                     auditAction += "<a onclick=\"editModel('" + id[0] + "')\" style='color:#337ab7;margin-left:25px'>编辑</a>";
+                }
+
+                if (partFieldEditRight == "'True'") {
+                    auditAction += "<a onclick=\"partFieldEditModel('" + id[0] + "')\" style='color:#337ab7;margin-left:25px'>编辑</a>";
                 }
 
                 auditAction += "</div>";

@@ -1,0 +1,142 @@
+﻿@model JC.Core.Models.CustomerArchivesUpdateDto
+
+@{
+    ViewBag.Title = "部分字段编辑";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            @using (Html.BeginForm("PartFieldEdit", "CustomerArchives", FormMethod.Post, new { @class = "form-horizontal", id = "FromCustomerArchivesPartFieldEdit" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+                <div class="row">
+                    <div class="form-group">
+                        <label id="isIntentionLabel" class="col-sm-2 control-label">@Html.LabelFor(m => m.IsIntention)<span class="red">*</span></label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.IsIntentionStr, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "是否意向" })
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerLevel)<span class="red">*</span></label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.CustomerLevelStr, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "客户级别" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerUnit)<span class="red">*</span></label>
+                        <div class="col-sm-4 input-group">
+                                @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "客户单位" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerType)<span class="red">*</span></label>
+                        <div class="col-sm-4 input-group">
+                            @Html.TextBoxFor(m => m.CustomerType, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "客户类型" })
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Principal)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.Principal, new { @class = "form-control", placeholder = "负责人姓名" })
+                            @Html.ValidationMessageFor(m => m.Principal)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PrincipalPhone)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.PrincipalPhone, new { @class = "form-control", placeholder = "负责人电话" })
+                            @Html.ValidationMessageFor(m => m.PrincipalPhone)
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PrincipalDuty)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.PrincipalDuty, new { @class = "form-control", placeholder = "负责人职务" })
+                            @Html.ValidationMessageFor(m => m.PrincipalDuty)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigner)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.FirstSigner, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "第一签约人" })
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigningTime)</label>
+                        <div class="col-sm-4">
+                            <input id="FirstSigningTime" name="FirstSigningTime" class="form-control" disabled="disabled" style="background-color: #e5e6e7" value="@Model.FirstSigningTimeStr" />
+                        </div>
+                        @Html.HiddenFor(m => m.FirstSigningTimeStr)
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.BelongingBusiness, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "所属业务员" })
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextFollowRemindTerm)（日）<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.NextFollowRemindTerm, new { @class = "form-control", placeholder = "下次跟进提醒的期限(日)" })
+                            @Html.ValidationMessageFor(m => m.NextFollowRemindTerm)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">客户地址:<span class="red">*</span></label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.Address, new { @class = "form-control", placeholder = "", rows = "2" })
+                            @Html.ValidationMessageFor(m => m.Address)
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-bottom:165px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnPartFieldEditSave"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+    @section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/Customer/CustomerArchivesPartFieldEdit.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/CustomerArchivesPartFieldEdit.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        var firstSignerRight = $("#FirstSignerRight").val();
+        if (firstSignerRight == "'True'") {
+            $("#FirstSigner").prop('disabled', '');
+            $("#FirstSigningTime").prop('disabled', '');
+            common.SetBackGroundColor("FirstSigningTime", "#FFFFFF");
+        }
+    </script> 
+}

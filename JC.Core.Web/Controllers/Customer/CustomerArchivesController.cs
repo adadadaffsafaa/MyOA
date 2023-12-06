@@ -49,11 +49,13 @@ namespace JC.Core.Web.Controllers.Customer
             var addRight = _userService.HasRightAsync(userid, "/CustomerArchives/Add").Result;
             var deleteRight = _userService.HasRightAsync(userid, "/CustomerArchives/Delete").Result;
             var editRight = _userService.HasRightAsync(userid, "/CustomerArchives/Edit").Result;
+            var partFieldEditRight = _userService.HasRightAsync(userid, "/CustomerArchives/PartFieldEdit").Result;
             var selectRight = _userService.HasRightAsync(userid, "/CustomerArchives/Select").Result;
             var batchEditRight = _userService.HasRightAsync(userid, "/CustomerArchives/BatchEdit").Result;
             var exportRight = _userService.HasRightAsync(userid, "/CustomerArchives/Export").Result;
 
             @ViewBag.EditRight = editRight;
+            @ViewBag.PartFieldEditRight = partFieldEditRight;
             @ViewBag.AddRight = addRight;
             @ViewBag.DeleteRight = deleteRight;
             @ViewBag.SelectRight = selectRight;
@@ -197,6 +199,22 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
+        /// 部分字段编辑
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public async Task<IActionResult> PartFieldEdit(string id)
+        {
+            var userId = User.Identity.GetLoginUserId();
+            var entity = await _customerarchivesService.FindAsync(id, userId).ConfigureAwait(false);
+            var dto = _mapper.Map<CustomerArchivesDto, CustomerArchivesUpdateDto>(entity);
+            dto.FirstSignerExt = dto.FirstSigner;
+            dto.BelongingBusinessExt = dto.BelongingBusiness;
+            dto.FirstSigningTimeStr = dto.FirstSigningTime == null ? "" : Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd");
+            return View(dto);
+        }
+
+        /// <summary>
         /// 批量编辑
         /// </summary>
         /// <param name="id"></param>
@@ -224,6 +242,27 @@ namespace JC.Core.Web.Controllers.Customer
                 dto.Updater = User.Identity.Name;
                 dto.UpdateTime = DateTime.Now;
                 var result = await _customerarchivesService.UpdateAsync(dto).ConfigureAwait(false);
+                if (result)
+                    return Json(result);
+            }
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 部分字段编辑保存
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Description("客户档案-部分字段编辑保存")]
+        public async Task<IActionResult> PartFieldEdit(CustomerArchivesUpdateDto dto)
+        {
+            if (ModelState.IsValid)
+            {
+                dto.Updater = User.Identity.Name;
+                dto.UpdateTime = DateTime.Now;
+                var result = await _customerarchivesService.PartFieldEditAsync(dto).ConfigureAwait(false);
                 if (result)
                     return Json(result);
             }

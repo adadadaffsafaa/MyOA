@@ -305,6 +305,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/CustomerArchivesPartFieldEdit.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/CustomerArchivesPartFieldEdit.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerIndex.min.js",
     "inputFiles": [
       "wwwroot/js/page/Customer/IndustryCustomerIndex.js"
