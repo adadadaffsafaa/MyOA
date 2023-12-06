@@ -733,8 +733,6 @@ namespace JC.Core.Interfaces.Api.FollowUp
         {
             PagedResult<AppCustomerFollowUpDto> customerListPagedResult = new();
 
-            log.Info("成功进入GetCustomerDataList");
-
             try
             {
                 if (customerType == "行业")
@@ -796,8 +794,6 @@ namespace JC.Core.Interfaces.Api.FollowUp
             {
                 log.Error("GetCustomerDataList客户跟进返回客户数据异常：" + ex.Message);
             }
-
-            log.Info("GetCustomerDataList返回客户跟进数量：" + customerListPagedResult.records);
 
             return new PagedResult<AppCustomerFollowUpDto>
             {
