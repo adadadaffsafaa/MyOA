@@ -343,7 +343,8 @@ namespace JC.Core.Services.AppServices.Install
                 var cKSIMInfoEntityListCarNumArray = motorCadeInfos.Select(x => x.CarNum).ToArray();
                 var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && cKSIMInfoEntityListCarNumArray.Contains(x.CarNum) && x.UseState != "退网").ToListAsync();
                 var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && cKSIMInfoEntityListCarNumArray.Contains(x.CarNum)).ToListAsync();
-                
+                List<BasicInformationEntity> storageBasicInformation = new();//存储当前操作，要准备存储的基础资料数据
+
                 foreach (var item in motorCadeInfos)
                 {
                     //组装前端列表数据
@@ -413,7 +414,7 @@ namespace JC.Core.Services.AppServices.Install
                                 installCKSIMInfoDto.Costomerunit = install.Costomerunit;
                                 installCKSIMInfoDto.BasicInformationId = Guid.NewGuid().ToString("N");
                                 installCKSIMInfoDto.InstallAccountId = Guid.NewGuid().ToString("N");
-                                await AddDateToBasicInformation(install.Creator, install, entity, installCKSIMInfoDto);
+                                await AddDateToBasicInformation(storageBasicInformation, install.Creator, install, entity, installCKSIMInfoDto);
                             }
                         }
                         else
@@ -432,8 +433,8 @@ namespace JC.Core.Services.AppServices.Install
         /// <param name="cKSIMInfo">sim卡表</param>
         public void EditUpdateBasicInformation(BasicInformationEntity basicInformation, InstallEntity entity, CKSIMInfoEntity cKSIMInfo)
         {
-            basicInformation.InstallId = entity.Id;
-            basicInformation.CKSIMInfoId = cKSIMInfo.Id;
+            var remarks = " 【在" + DateTime.Now + "时刻，" + cKSIMInfo.Creator + "编辑了安装单信息，系统同步更新了数据,但不更新费用金额\n";
+
             basicInformation.InstallDate = cKSIMInfo.installTime == null ? entity.PlannedInstallationTime : cKSIMInfo.installTime;
             basicInformation.CostomerType = entity.CostomerType;
             basicInformation.SimID = cKSIMInfo.SimNumber;
@@ -442,13 +443,22 @@ namespace JC.Core.Services.AppServices.Install
             basicInformation.EquipmentName = cKSIMInfo.CKSimEquipment;
             basicInformation.PlatformType = entity.PlatformName;
             basicInformation.InstallationMode = entity.InstallationMode;//安装模式
-            basicInformation.ServiceFee = entity.ServiceFee;//服务费
-            basicInformation.ServiceFeeUnit = entity.ServiceFeeUnit;//服务费单位
-            basicInformation.PaymentMode = entity.PaymentMode;//缴费方式
-            basicInformation.InstallFee = entity.InstallFee;//安装费
+            if (basicInformation.ServiceFee != 0)
+            {
+                if (basicInformation.ServiceFee != entity.ServiceFee || basicInformation.InstallFee != entity.InstallFee)
+                {
+                    remarks = " 【在" + DateTime.Now + "时刻，" + cKSIMInfo.Creator + "编辑了安装单信息，系统同步更新了数据,并更新了费用\n";
+                }
+                basicInformation.ServiceFee = entity.ServiceFee;//服务费
+                basicInformation.ServiceFeeUnit = entity.ServiceFeeUnit;//服务费单位
+                basicInformation.PaymentMode = entity.PaymentMode;//缴费方式
+                basicInformation.InstallFee = entity.InstallFee;//安装费
+
+            }
             basicInformation.CarType = entity.CarType;
             basicInformation.Updater = cKSIMInfo.Creator;
             basicInformation.UpdateTime = DateTime.Now;
+            basicInformation.Remarks = remarks + basicInformation.Remarks;
             _context.BasicInformation.UpdateRange(basicInformation);
         }
 
@@ -459,6 +469,14 @@ namespace JC.Core.Services.AppServices.Install
         /// <param name="entity">新装挂账</param>
         public void EditUpdateInstallAccount(BasicInformationEntity basicInformation, InstallAccountEntity entity)
         {
+            if (basicInformation.ServiceFee != entity.ServiceFee || basicInformation.InstallFee != entity.InstallFee)
+            {
+                entity.Remarks = " 【在" + DateTime.Now + "时刻，" + basicInformation.Updater + "编辑了安装单信息，系统同步更新了数据,并更新了费用\n" + entity.Remarks;
+            }
+            else
+            {
+                entity.Remarks = " 【在" + DateTime.Now + "时刻，" + basicInformation.Updater + "编辑了安装单信息，系统同步更新了数据,但不更新费用\n" + entity.Remarks;
+            }
             entity.InstallDate = basicInformation.InstallDate;
             entity.PaymentMode = basicInformation.PaymentMode;
             entity.InstallFee = basicInformation.InstallFee;
@@ -468,6 +486,7 @@ namespace JC.Core.Services.AppServices.Install
             entity.NotReceivedAmount = basicInformation.InstallFee;
             entity.Updater = basicInformation.Updater;
             entity.UpdateTime =DateTime.Now;
+
             _context.InstallAccount.UpdateRange(entity);
         }
 
@@ -1678,11 +1697,9 @@ namespace JC.Core.Services.AppServices.Install
 
             var cksiminfoentitys =await _context.CKSIMInfo.Where(u => u.InstallID == entity.Id).ToListAsync();
 
-            var queryCarNumArray = cksiminfoentitys.Select(x => x.CarNum).ToArray();
-            var queryEquipmentIDArray = cksiminfoentitys.Select(x => x.EquipmentID).ToArray();
-            var queryBasicInformationList = await _context.BasicInformation.Where(x =>!x.IsDeleted && x.UseState != "退网" && queryCarNumArray.Contains(x.CarNum) && queryEquipmentIDArray.Contains(x.TerminalID)).ToListAsync();
-            var queryInstallAccountList = await _context.InstallAccount.Where(x =>!x.IsDeleted && queryCarNumArray.Contains(x.CarNum) && queryEquipmentIDArray.Contains(x.TerminalID)).ToListAsync();
-            
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.InstallId == entity.Id).ToListAsync();
+            var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.InstallId == entity.Id).ToListAsync();
+            List<BasicInformationEntity> storageBasicInformation = new();
             foreach (var cksiminfoentity in cksiminfoentitys)
             {
                 if (dto.OnThePlatform == "是" && dto.YNTechnologyScene == false && cksiminfoentity.CarInfoISComplete == true)
@@ -1695,13 +1712,13 @@ namespace JC.Core.Services.AppServices.Install
                     }
 
                     //如果基础资料已经存在该辆车的数据，则更新基础资料的数据
-                    var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.CarNum == cksiminfoentity.CarNum && x.TerminalID == cksiminfoentity.EquipmentID);
-                    var queryInstallAccount = queryInstallAccountList.FirstOrDefault(x => x.CarNum == cksiminfoentity.CarNum && x.TerminalID == cksiminfoentity.EquipmentID);
+                    var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.CKSIMInfoId == cksiminfoentity.Id);
                     if (queryBasicInformation != null)
                     {
                         EditUpdateBasicInformation(queryBasicInformation, entity, cksiminfoentity);
 
-                        if(queryInstallAccount != null)//如果新装挂账已经存在数据，则更新新装挂账的数据
+                        var queryInstallAccount = queryInstallAccountList.FirstOrDefault(x => x.BasicInformationId == queryBasicInformation.Id);
+                        if (queryInstallAccount != null)//如果新装挂账已经存在数据，则更新新装挂账的数据
                         {
                             EditUpdateInstallAccount(queryBasicInformation, queryInstallAccount);
                         }
@@ -1716,7 +1733,7 @@ namespace JC.Core.Services.AppServices.Install
                             installCKSIMInfoDto.Costomerunit = dto.Costomerunit;
                             installCKSIMInfoDto.BasicInformationId = Guid.NewGuid().ToString("N");
                             installCKSIMInfoDto.InstallAccountId = Guid.NewGuid().ToString("N");
-                            await AddDateToBasicInformation(dto.Updater, entity, cksiminfoentity, installCKSIMInfoDto);
+                            await AddDateToBasicInformation(storageBasicInformation, dto.Updater, entity, cksiminfoentity, installCKSIMInfoDto);
                         }
                         else
                             await AddFinanceOtherTasks(dto.Updater, entity, cksiminfoentity);
@@ -1742,6 +1759,7 @@ namespace JC.Core.Services.AppServices.Install
             using (var transaction = _context.Database.BeginTransaction())
             {
                 var entity = _context.Install.FirstOrDefault(u => u.Id == dto.Id);
+                
                 entity.Iscomplete = dto.Iscomplete;
 
                 //【是否结单业务】：结单将数据添加到【财务管理-基础资料】
@@ -1788,7 +1806,7 @@ namespace JC.Core.Services.AppServices.Install
                 var cksiminfoCarNumList = quertCksiminfoList.Select(x => x.CarNum).ToList();
 
                 var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && cksiminfoCarNumList.Contains(x.CarNum)).ToListAsync();
-
+                List<BasicInformationEntity> storageBasicInformation = new();
                 foreach (var item in quertCksiminfoList)
                 {
                     var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.CarNum == item.CarNum && x.TerminalID == item.EquipmentID);
@@ -1803,7 +1821,7 @@ namespace JC.Core.Services.AppServices.Install
                         //本来只有安装单进入基础资料表
                         //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
                         if (entity.InstallationMode == "移装" || entity.InstallationMode == "平移" || entity.InstallationMode == "安装" || entity.InstallationMode == "对接+新安装" || entity.InstallationMode == "对接")
-                            await AddDateToBasicInformation(username, entity, item, installCKSIMInfoDto);
+                            await AddDateToBasicInformation(storageBasicInformation, username, entity, item, installCKSIMInfoDto);
                     }
                 }
             }
@@ -1908,7 +1926,7 @@ namespace JC.Core.Services.AppServices.Install
         /// 新装结单--安装模式为移装、平移、安装、对接+新安装、对接的数据，添加到基础资料表
         /// </summary>
         /// <returns></returns>
-        public async Task AddDateToBasicInformation(string username, InstallEntity entity, CKSIMInfoEntity CKSIMInfo, InstallCKSIMInfoDto installCKSIMInfoDto)
+        public async Task AddDateToBasicInformation(List<BasicInformationEntity> storageBasicInformation, string username, InstallEntity entity, CKSIMInfoEntity CKSIMInfo, InstallCKSIMInfoDto installCKSIMInfoDto)
         {
             var basicInformationEntity = await _context.BasicInformation.OrderByDescending(u => u.CreateDateTime).FirstOrDefaultAsync(u => !u.IsDeleted && u.CostomerUnit == entity.Costomerunit);
             
@@ -2029,7 +2047,25 @@ namespace JC.Core.Services.AppServices.Install
             //数据来源：PC端
             basicInformation.DataSource = DataSourceType.PC;
 
+            
+            if (storageBasicInformation != null)
+            {
+                //storageBasicInformation为存在基础资料的数据
+                //用于判断同一笔安装单下同一辆车是否有多个设备
+                //多个设备只需要给其中一条数据赋值金额，其他数据金额为0并且不挂帐
+                //单个设备正常流程赋值金额
+                var query = storageBasicInformation.OrderByDescending(x=>x.ServiceFee).FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
+                if(query != null && query.ServiceFee != 0)
+                {
+                    basicInformation.InstallFee = 0;
+                    basicInformation.ServiceFee = 0;
+                    basicInformation.IsOnAccount = false;
+                    basicInformation.Remarks = "同一笔安装单同一车牌下面存在多个设备，只在其中一个设备挂金额，其他设备金额均为零";
+                }
+            }
+
             _context.BasicInformation.Add(basicInformation);
+            storageBasicInformation.Add(basicInformation);
             if (basicInformation.IsOnAccount)//安装模式为移装的不需要挂新装账
             {
                 InstallAccountAddDto installAccountAddDto = new()
@@ -2188,9 +2224,10 @@ namespace JC.Core.Services.AppServices.Install
                         //         2.存在基础资料的情况下同时存在新装挂账数据，则更新新装挂账数据，不存在新装挂账数据，则新增一条新装挂账数据
                         if (installdata.InstallationMode == "移装" || installdata.InstallationMode == "平移" || installdata.InstallationMode == "安装" || installdata.InstallationMode == "对接+新安装" || installdata.InstallationMode == "对接")
                         {
-                            var queryBasicInformation = _context.BasicInformation.FirstOrDefault(x => !x.IsDeleted && x.CarNum == dto.CarNum && x.UseState != "退网");
-                            if (queryBasicInformation != null && installdata.CostomerType == "网约车")
+                            var queryBasicInformationList = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarNum == dto.CarNum && x.UseState != "退网").ToList();
+                            if (queryBasicInformationList.Count > 0 && installdata.CostomerType == "网约车")
                             {
+                                var queryBasicInformation = queryBasicInformationList.FirstOrDefault();
                                 UpdateBasicInformation(queryBasicInformation, installdata, data);
 
                                 var queryInstallAccount = _context.InstallAccount.FirstOrDefault(x => x.CarNum == dto.CarNum);
@@ -2205,7 +2242,9 @@ namespace JC.Core.Services.AppServices.Install
                             }
                             else
                             {
-                                await AddDateToBasicInformation(username, installdata, data, dto);
+                                List<BasicInformationEntity> storageBasicInformation = queryBasicInformationList.Where(x =>x.InstallId == data.InstallID).ToList();
+
+                                await AddDateToBasicInformation(storageBasicInformation, username, installdata, data, dto);
                             }
                         }
                         else
@@ -2552,6 +2591,57 @@ namespace JC.Core.Services.AppServices.Install
             cksiminfoentity.AmountCollected = dto.AmountCollected;
             cksiminfoentity.AbnormalRegister = dto.AbnormalRegister;
             cksiminfoentity.JFRemarks = dto.JFRemarks;
+
+            //如果基础资料已经存在该辆车的数据，则更新基础资料的数据
+            var basicInformation = _context.BasicInformation.FirstOrDefault(x => x.CKSIMInfoId == cksiminfoentity.Id);
+            if (basicInformation != null)
+            {
+                if (basicInformation.FrameNumber != dto.FrameNumber)
+                {
+                    basicInformation.Remarks = " 【在" + DateTime.Now + "时刻，" + dto.Updater + "编辑了安装单车辆信息，系统同步更新了数据，将车架号由" + basicInformation.FrameNumber + "变更为" + dto.FrameNumber + "\n" + basicInformation.Remarks;
+                    basicInformation.FrameNumber = dto.FrameNumber;
+                }
+                if (basicInformation.CarNum != dto.CarNum)
+                {
+                    basicInformation.Remarks = " 【在" + DateTime.Now + "时刻，" + dto.Updater + "编辑了安装单车辆信息，系统同步更新了数据，将车牌号由" + basicInformation.CarNum + "变更为" + dto.CarNum + "\n" + basicInformation.Remarks;
+                    basicInformation.CarNum = dto.CarNum;
+                }
+                if (basicInformation.TerminalID != dto.EquipmentID)
+                {
+                    basicInformation.Remarks = " 【在" + DateTime.Now + "时刻，" + dto.Updater + "编辑了安装单车辆信息，系统同步更新了数据，将车载号由" + basicInformation.TerminalID + "变更为" + dto.EquipmentID + "\n" + basicInformation.Remarks;
+                    basicInformation.TerminalID = dto.EquipmentID;
+                }
+                if (basicInformation.SimID != dto.SimNumber)
+                {
+                    basicInformation.Remarks = " 【在" + DateTime.Now + "时刻，" + dto.Updater + "编辑了安装单车辆信息，系统同步更新了数据，将Sim卡号由" + basicInformation.SimID + "变更为" + dto.SimNumber + "\n" + basicInformation.Remarks;
+                    basicInformation.SimID = dto.SimNumber;
+                }
+                if (basicInformation.EquipmentName != dto.CKEquipment)
+                {
+                    basicInformation.Remarks = " 【在" + DateTime.Now + "时刻，" + dto.Updater + "编辑了安装单车辆信息，系统同步更新了数据，将设备名称由" + basicInformation.EquipmentName + "变更为" + dto.CKEquipment + "\n" + basicInformation.Remarks;
+                    basicInformation.EquipmentName = dto.CKEquipment;
+                }
+
+                var installAccount = _context.InstallAccount.FirstOrDefault(x => x.BasicInformationId == basicInformation.Id);
+                if (installAccount != null)//如果新装挂账已经存在数据，则更新新装挂账的数据
+                {
+                    if (installAccount.CarNum != dto.CarNum)
+                    {
+                        installAccount.Remarks = " 【在" + DateTime.Now + "时刻，" + dto.Updater + "编辑了安装单车辆信息，系统同步更新了数据，将车牌号由" + installAccount.CarNum + "变更为" + dto.CarNum + "\n" + installAccount.Remarks;
+                        installAccount.CarNum = dto.CarNum;
+                    }
+                    if (installAccount.TerminalID != dto.EquipmentID)
+                    {
+                        installAccount.Remarks = " 【在" + DateTime.Now + "时刻，" + dto.Updater + "编辑了安装单车辆信息，系统同步更新了数据，将车载号由" + installAccount.TerminalID + "变更为" + dto.EquipmentID + "\n" + installAccount.Remarks;
+                        installAccount.TerminalID = dto.EquipmentID;
+                    }
+                    if (installAccount.EquipmentName != dto.CKEquipment)
+                    {
+                        installAccount.Remarks = " 【在" + DateTime.Now + "时刻，" + dto.Updater + "编辑了安装单车辆信息，系统同步更新了数据，将设备名称由" + installAccount.EquipmentName + "变更为" + dto.CKEquipment + "\n" + installAccount.Remarks;
+                        installAccount.EquipmentName = dto.CKEquipment;
+                    }
+                }
+            }
 
             return await _context.SaveChangesAsync() > 0;
         }
@@ -3176,19 +3266,43 @@ namespace JC.Core.Services.AppServices.Install
                     var basicInformationEntity = await _context.BasicInformation.FirstOrDefaultAsync(u => !u.IsDeleted && u.CKSIMInfoId == dto.Id);
                     if (null != basicInformationEntity)
                     {
-                        basicInformationEntity.CarNum = dto.CarNum; //车牌号
-                        basicInformationEntity.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", ""); 
-                        basicInformationEntity.FrameNumber = dto.FrameNumber; //车架号
-                        basicInformationEntity.SimID = dto.SimNumber; //SIM卡号
-                        basicInformationEntity.TerminalID = dto.EquipmentID; //D（即车载号）
+                        if (basicInformationEntity.CarNum != dto.CarNum)
+                        {
+                            basicInformationEntity.Remarks = " 【在" + DateTime.Now + "时刻，" + dto.Updater + "编辑了安装车辆管理补充信息，系统同步更新了数据，将车牌号由" + basicInformationEntity.CarNum + "变更为" + dto.CarNum + "\n" + basicInformationEntity.Remarks;
+                            basicInformationEntity.CarNum = dto.CarNum;
+                            basicInformationEntity.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
+                        }
+                        if (basicInformationEntity.FrameNumber != dto.FrameNumber)
+                        {
+                            basicInformationEntity.Remarks = " 【在" + DateTime.Now + "时刻，" + dto.Updater + "编辑了安装车辆管理补充信息，系统同步更新了数据，将车架号由" + basicInformationEntity.FrameNumber + "变更为" + dto.FrameNumber + "\n" + basicInformationEntity.Remarks;
+                            basicInformationEntity.FrameNumber = dto.FrameNumber;
+                        }
+                        if (basicInformationEntity.SimID != dto.SimNumber)
+                        {
+                            basicInformationEntity.Remarks = " 【在" + DateTime.Now + "时刻，" + dto.Updater + "编辑了安装车辆管理补充信息，系统同步更新了数据，将Sim卡号由" + basicInformationEntity.SimID + "变更为" + dto.SimNumber + "\n" + basicInformationEntity.Remarks;
+                            basicInformationEntity.SimID = dto.SimNumber;
+                        }
+                        if (basicInformationEntity.TerminalID != dto.EquipmentID)
+                        {
+                            basicInformationEntity.Remarks = " 【在" + DateTime.Now + "时刻，" + dto.Updater + "编辑了安装车辆管理补充信息，系统同步更新了数据，将车载号由" + basicInformationEntity.TerminalID + "变更为" + dto.EquipmentID + "\n" + basicInformationEntity.Remarks;
+                            basicInformationEntity.TerminalID = dto.EquipmentID;
+                        }
 
                         //更改基础资料时同步更新新装挂账的数据
                         var installAccountEntity = await _context.InstallAccount.FirstOrDefaultAsync(u => !u.IsDeleted && u.BasicInformationId == basicInformationEntity.Id);
                         if(installAccountEntity != null)
                         {
-                            installAccountEntity.CarNum = basicInformationEntity.CarNum;
-                            installAccountEntity.CarNum_query = basicInformationEntity.CarNum_query;
-                            installAccountEntity.TerminalID = basicInformationEntity.TerminalID;
+                            if (installAccountEntity.CarNum != dto.CarNum)
+                            {
+                                installAccountEntity.Remarks = " 【在" + DateTime.Now + "时刻，" + dto.Updater + "编辑了安装车辆管理补充信息，系统同步更新了数据，将车牌号由" + installAccountEntity.CarNum + "变更为" + dto.CarNum + "\n" + installAccountEntity.Remarks;
+                                installAccountEntity.CarNum = dto.CarNum;
+                                installAccountEntity.CarNum_query = dto.CarNum == null ? "" : Regex.Replace(dto.CarNum.Replace(" ", "").Replace("（", "(").Replace("）", ")"), @"\(.*\)", "");
+                            }
+                            if (installAccountEntity.TerminalID != dto.EquipmentID)
+                            {
+                                installAccountEntity.Remarks = " 【在" + DateTime.Now + "时刻，" + dto.Updater + "编辑了安装车辆管理补充信息，系统同步更新了数据，将车载号由" + installAccountEntity.TerminalID + "变更为" + dto.EquipmentID + "\n" + installAccountEntity.Remarks;
+                                installAccountEntity.TerminalID = dto.EquipmentID;
+                            }
                         }
                     }
                 }

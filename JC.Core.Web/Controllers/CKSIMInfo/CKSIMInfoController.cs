@@ -140,9 +140,8 @@ namespace JC.Core.Web.CKSIMInfo.Controllers
         [Description("安装编辑-编辑车辆信息页面-操作")]
         public async Task<IActionResult> EditCKSimCarInfo(CKSIMInfoUpdateDto dto)
         {
-            var userid = User.Identity.GetLoginUserId();
-            var UserName = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userid);
-            dto.Updater = UserName.RealName;
+            var userName = User.Identity.GetLoginUserName();
+            dto.Updater = userName;
 
             var Entity = await _context.CKSIMInfo.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.Id);
             Entity.UsedCar = dto.UsedCar;
@@ -159,13 +158,53 @@ namespace JC.Core.Web.CKSIMInfo.Controllers
             if (InstallEntity.OnThePlatform == "是" && InstallEntity.YNTechnologyScene == false && Entity.CarInfoISComplete == true)
             {
                 Entity.XTYNExamine = "已审核";//已审核
+
+                //符合这三个条件说明已经添加数据到基础资料，需要更新基础资料数据跟新装挂账数据
+                //在更新数据时候记录下来更新的数据，以便排查
+                var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && x.CKSIMInfoId == dto.Id);
+                if(basicInformation != null)
+                {
+                    if (basicInformation.FrameNumber != dto.FrameNumber)
+                    {
+                        basicInformation.Remarks = " 【在" + DateTime.Now + "时刻，" + userName + "编辑了安装单车辆信息，系统同步更新了数据，将车架号由" + basicInformation.FrameNumber + "变更为" + dto.FrameNumber + "\n" + basicInformation.Remarks;
+                        basicInformation.FrameNumber = dto.FrameNumber;
+                    }
+                    if (basicInformation.SimID != dto.SimNumber)
+                    {
+                        basicInformation.Remarks = " 【在" + DateTime.Now + "时刻，" + userName + "编辑了安装单车辆信息，系统同步更新了数据，将Sim卡号由" + basicInformation.SimID + "变更为" + dto.SimNumber + "\n" + basicInformation.Remarks;
+                        basicInformation.SimID = dto.SimNumber;
+                    }
+                    if (basicInformation.CarNum != dto.CarNum)
+                    {
+                        basicInformation.Remarks = " 【在" + DateTime.Now + "时刻，" + userName + "编辑了安装单车辆信息，系统同步更新了数据，将车牌号由" + basicInformation.CarNum + "变更为" + dto.CarNum + "\n" + basicInformation.Remarks;
+                        basicInformation.CarNum = dto.CarNum;
+                    }
+                    if (basicInformation.TerminalID != dto.EquipmentID)
+                    {
+                        basicInformation.Remarks = " 【在" + DateTime.Now + "时刻，" + userName + "编辑了安装单车辆信息，系统同步更新了数据，将车载号由" + basicInformation.TerminalID + "变更为" + dto.EquipmentID + "\n" + basicInformation.Remarks;
+                        basicInformation.TerminalID = dto.EquipmentID;
+                    }
+
+                    var installAccount = await _context.InstallAccount.FirstOrDefaultAsync(x => !x.IsDeleted && x.BasicInformationId == basicInformation.Id);
+                    if(installAccount != null)
+                    {
+                        if(installAccount.CarNum != dto.CarNum)
+                        {
+                            installAccount.Remarks = " 【在" + DateTime.Now + "时刻，" + userName + "编辑了安装单车辆信息，系统同步更新了数据，将车牌号由" + installAccount.CarNum + "变更为" + dto.CarNum + "\n" + installAccount.Remarks;
+                            installAccount.CarNum = dto.CarNum;
+                        }
+                        if (installAccount.TerminalID != dto.EquipmentID)
+                        {
+                            installAccount.Remarks = " 【在" + DateTime.Now + "时刻，" + userName + "编辑了安装单车辆信息，系统同步更新了数据，将车载号由" + installAccount.TerminalID + "变更为" + dto.EquipmentID + "\n" + installAccount.Remarks;
+                            installAccount.TerminalID = dto.EquipmentID;
+                        }
+                    }
+                }
             }
             else
             {
                 Entity.XTYNExamine = "未审核";//未审核
             }
-
-
 
             var d = await _context.SaveChangesAsync();
 
