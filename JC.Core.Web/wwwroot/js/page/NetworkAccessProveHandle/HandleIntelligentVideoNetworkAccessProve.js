@@ -12,6 +12,7 @@ function searchData() {
         CarNum: $("#CarNum").val(),
         TerminalID: $("#TerminalID").val(),
         FrameNumber: $("#FrameNumber").val(),
+        ProveNumber: $("#ProveNumber").val(),
         BatchPlaceAnOrderId: $("#BatchPlaceAnOrderId").val(),
     };
     XPage.Search(json);

@@ -152,6 +152,11 @@ namespace JC.Core.Models.Filters.Prove
         public string ProveNumber { get; set; }
 
         /// <summary>
+        /// Sim卡号
+        /// </summary>
+        public string SimCardNumber { get; set; }
+
+        /// <summary>
         /// 备注
         /// </summary>
         public string Remarks { get; set; }

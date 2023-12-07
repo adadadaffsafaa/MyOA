@@ -672,20 +672,25 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 finalProveNumber = gpsNetworkAccessProve.ProveNumber;
             }
-
             if (filters.CarNum.IsNotBlank())
             {
                 query = query.Where(x => x.CarNum.Contains(filters.CarNum));
             }
-
             if (filters.TerminalID.IsNotBlank())
             {
                 query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
             }
-
             if (filters.FrameNumber.IsNotBlank())
             {
                 query = query.Where(x => x.FrameNumber.Contains(filters.FrameNumber));
+            }
+            if (filters.ProveNumber.IsNotBlank())
+            {
+                query = query.Where(x => x.ProveNumber.Contains(filters.ProveNumber));
+            }
+            if (filters.SimCardNumber.IsNotBlank())
+            {
+                query = query.Where(x => x.SimCardNumber.Contains(filters.SimCardNumber));
             }
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
@@ -751,15 +756,17 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 query = query.Where(x => x.CarNum.Contains(filters.CarNum));
             }
-
             if (filters.TerminalID.IsNotBlank())
             {
                 query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
             }
-
             if (filters.FrameNumber.IsNotBlank())
             {
                 query = query.Where(x => x.FrameNumber.Contains(filters.FrameNumber));
+            }
+            if (filters.ProveNumber.IsNotBlank())
+            {
+                query = query.Where(x => x.ProveNumber.Contains(filters.ProveNumber));
             }
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
