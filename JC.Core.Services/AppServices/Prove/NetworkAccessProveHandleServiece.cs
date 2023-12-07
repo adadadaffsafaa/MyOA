@@ -264,7 +264,7 @@ namespace JC.Core.Services.AppServices.Prove
                         worksheet.Cells["A10"].Value = query.VehicleTerminalModel;
                         worksheet.Cells["C10"].Value = query.ProduceFactory;
                         worksheet.Cells["A11"].Value = query.AnnouncementBatch;
-                        worksheet.Cells["D11"].Value = query.SimCardNumber;
+                        worksheet.Cells["E11"].Value = query.SimCardNumber;
                         worksheet.Cells["A12"].Value = query.NetworkAccessDate == null ? "" : query.NetworkAccessDate.Value.Year + "  " + query.NetworkAccessDate.Value.Month +  "  " + query.NetworkAccessDate.Value.Day;
                         worksheet.Cells["C12"].Value = query.HandledBy;
                         worksheet.Cells["E12"].Value = query.HandledByPhone;
