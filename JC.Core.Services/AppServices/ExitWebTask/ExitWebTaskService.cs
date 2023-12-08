@@ -684,6 +684,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                     DataTable dt = new();
                     dt.Columns.Add("处理状态", typeof(string));
                     dt.Columns.Add("任务类型", typeof(string));
+                    dt.Columns.Add("备注", typeof(string));
                     dt.Columns.Add("原客户名称", typeof(string));
                     dt.Columns.Add("变更后的客户名称", typeof(string));
                     dt.Columns.Add("原车牌号", typeof(string));
@@ -700,6 +701,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                         DataRow row = dt.NewRow();
                         row["处理状态"] = ve.HandleState;
                         row["任务类型"] = ve.TaskType;
+                        row["备注"] = ve.Remarks;
                         row["原客户名称"] = ve.CostomerUnit;
                         row["变更后的客户名称"] = ve.ChangeCostomerUnit;
                         row["原车牌号"] = ve.CarNum;
