@@ -1223,7 +1223,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                             }
                             else
                             {
-                                var basicInformation = AddDateToBasicInformation(customerInfo, userEntity, departmentsEntityList, installEntity, item);
+                                var basicInformation = AddDateToBasicInformation(basicInformationEntityList, customerInfo, userEntity, departmentsEntityList, installEntity, item);
                                 basicInformationEntityList.Add(basicInformation);
                                 if (basicInformation.IsOnAccount)
                                 {
@@ -1263,7 +1263,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <param name="installEntity">新装单数据</param>
         /// <param name="CKSIMInfo">仓库SIM数据</param>
         /// <returns></returns>
-        private BasicInformationEntity AddDateToBasicInformation(CustomerArchivesEntity customerInfo, UserEntity userEntity, List<DepartmentEntity> departmentsEntityList, InstallEntity installEntity, CKSIMInfoEntity CKSIMInfo)
+        private BasicInformationEntity AddDateToBasicInformation(List<BasicInformationEntity> basicInformationEntityList, CustomerArchivesEntity customerInfo, UserEntity userEntity, List<DepartmentEntity> departmentsEntityList, InstallEntity installEntity, CKSIMInfoEntity CKSIMInfo)
         {
             BasicInformationEntity basicInformation = new();
             try
@@ -1345,20 +1345,34 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 basicInformation.IsRead = false;
                 basicInformation.Remarks = "";
                 basicInformation.InstallationMode = installEntity.InstallationMode;//安装模式
-                if (basicInformation.InstallationMode == "移装")//安装模式为移装的不需要挂新装账
-                {
-                    basicInformation.IsOnAccount = false;
-                }
-                else
-                {
-                    basicInformation.IsOnAccount = true;
-                }
+                basicInformation.IsOnAccount = true;
                 basicInformation.ServiceFee = installEntity.ServiceFee;//服务费
                 basicInformation.ServiceFeeUnit = installEntity.ServiceFeeUnit;//服务费单位
                 basicInformation.PaymentMode = installEntity.PaymentMode;//缴费方式
                 basicInformation.InstallFee = installEntity.InstallFee;//安装费
                 basicInformation.CarType = installEntity.CarType;
                 basicInformation.DataSource = DataSourceType.DingTalk;
+
+                if (basicInformation.InstallationMode == "移装")//安装模式为移装的不需要挂新装账
+                {
+                    basicInformation.IsOnAccount = false;
+                }
+
+                if (basicInformationEntityList.Count >0)
+                {
+                    //basicInformationEntityList为存在基础资料的数据
+                    //用于判断同一笔安装单下同一辆车是否有多个设备
+                    //多个设备只需要给其中一条数据赋值金额，其他数据金额为0并且不挂帐
+                    //单个设备正常流程赋值金额
+                    var queryBasicInformation = basicInformationEntityList.OrderByDescending(x => x.ServiceFee).FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
+                    if (queryBasicInformation != null && queryBasicInformation.InstallFee != 0)
+                    {
+                        basicInformation.InstallFee = 0;
+                        basicInformation.ServiceFee = 0;
+                        basicInformation.IsOnAccount = false;
+                        basicInformation.Remarks = "同一笔安装单同一车牌下面存在多个设备，只在其中一个设备挂金额，其他设备金额均为零";
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -1375,24 +1389,6 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <returns></returns>
         private InstallAccountEntity AddDateToInstallAccount(BasicInformationEntity basicInformation)
         {
-            var belongingBusinessid = "";
-            var belongingBusiness = "";
-            //客户单位在客户档案中若存在且安装单为行业车，则获取此条数据的所属业务员
-            if (basicInformation.CarType == "行业车")
-            {
-                var customerInfo = _context.CustomerArchives.FirstOrDefault(b => !b.IsDeleted && b.CustomerUnit == basicInformation.CostomerUnit);
-                if (null != customerInfo)
-                {
-                    belongingBusinessid = customerInfo.BelongingBusinessId;
-                    belongingBusiness = customerInfo.BelongingBusiness;
-                }
-            }
-            else
-            {
-                belongingBusiness = basicInformation.Business;
-                belongingBusinessid = basicInformation.BusinessId;
-            }
-
             InstallAccountEntity installAccountEntity = new()
             {
                 Creator = basicInformation.Creator,
@@ -1422,8 +1418,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 MarketFee = basicInformation.MarketFee,
                 NotReceivedAmount = basicInformation.InstallFee,
                 Remarks = basicInformation.Creator + "审核安装单后并同步信息到基础资料，并挂账了； " + basicInformation.Remarks,
-                BelongingBusinessId = belongingBusinessid,
-                BelongingBusiness = belongingBusiness,
+                BelongingBusinessId = basicInformation.BelongingBusinessId,
+                BelongingBusiness = basicInformation.BelongingBusiness,
                 DataSource = DataSourceType.DingTalk,
 
             };
@@ -2486,7 +2482,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             List<InstallAccountEntity> deleteInstallAccountList = new();
 
             var cKSIMInfoIdArray = cKSIMInfoEntityList.Select(x => x.Id).ToArray();
-            var queryBasicInformationList = await _context.BasicInformation.OrderByDescending(u => u.CreateDateTime).Where(u => !u.IsDeleted && u.CostomerUnit == installEntity.Costomerunit && u.InstallId == installEntity.Id && cKSIMInfoIdArray.Contains(u.CKSIMInfoId)).ToListAsync();
+            var queryBasicInformationList = await _context.BasicInformation.OrderByDescending(u => u.InstallFee).Where(u => !u.IsDeleted && u.CostomerUnit == installEntity.Costomerunit && u.InstallId == installEntity.Id && cKSIMInfoIdArray.Contains(u.CKSIMInfoId)).ToListAsync();
 
             var basicInformationIdArray = queryBasicInformationList.Select(x => x.Id).ToArray();
             var queryInstallAccountList = await _context.InstallAccount.Where(x => basicInformationIdArray.Contains(x.BasicInformationId)).ToListAsync();
@@ -2500,7 +2496,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     //安装模式是移装、平移、安装、对接+新安装、对接都进基础资料表
                     if (installEntity.InstallationMode == "移装" || installEntity.InstallationMode == "平移" || installEntity.InstallationMode == "安装" || installEntity.InstallationMode == "对接+新安装" || installEntity.InstallationMode == "对接")
                     {
-                        var basicInformation = AddDateToBasicInformation(customerInfo, userEntity, departmentsEntityList, installEntity, item);
+                        var basicInformation = AddDateToBasicInformation(queryBasicInformationList, customerInfo, userEntity, departmentsEntityList, installEntity, item);
                         basicInformationEntityList.Add(basicInformation);
                         if (basicInformation.IsOnAccount)
                         {
@@ -2587,19 +2583,22 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             queryBasicInformation.InstallDate = item.installTime == null ? installEntity.PlannedInstallationTime : item.installTime ;
             queryBasicInformation.PlatformType = installEntity.PlatformName;
             queryBasicInformation.InstallationMode = installEntity.InstallationMode;//安装模式
-            if (queryBasicInformation.InstallationMode == "移装")//安装模式为移装的不需要挂新装账
+            queryBasicInformation.PaymentMode = installEntity.PaymentMode;//缴费方式
+            queryBasicInformation.ServiceFeeUnit = installEntity.ServiceFeeUnit;//服务费单位
+            queryBasicInformation.CarType = installEntity.CarType;
+            queryBasicInformation.IsOnAccount = true;
+            //安装模式为移装的不需要挂新装账
+            //服务费为零的也不用挂账，服务费为零说明该条数据是多设备数据
+            if (queryBasicInformation.InstallationMode == "移装" || queryBasicInformation.InstallFee == 0)
             {
                 queryBasicInformation.IsOnAccount = false;
             }
-            else
+
+            if (queryBasicInformation.InstallFee != 0)
             {
-                queryBasicInformation.IsOnAccount = true;
+                queryBasicInformation.ServiceFee = installEntity.ServiceFee;//服务费
+                queryBasicInformation.InstallFee = installEntity.InstallFee;//安装费
             }
-            queryBasicInformation.ServiceFee = installEntity.ServiceFee;//服务费
-            queryBasicInformation.ServiceFeeUnit = installEntity.ServiceFeeUnit;//服务费单位
-            queryBasicInformation.PaymentMode = installEntity.PaymentMode;//缴费方式
-            queryBasicInformation.InstallFee = installEntity.InstallFee;//安装费
-            queryBasicInformation.CarType = installEntity.CarType;
 
             return queryBasicInformation;
         }
