@@ -99,14 +99,14 @@
                         @Html.HiddenFor(m => m.FirstSignerId)
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigner)</label>
                         <div class="col-sm-4">
-                            <select id="FirstSigner" name="FirstSigner" class="form-control" disabled="disabled">
+                            <select id="FirstSigner" name="FirstSigner" class="form-control">
                                 <option value="@Model.FirstSigner" selected="selected">@Model.FirstSigner</option>
                             </select>
                             @Html.HiddenFor(m => m.FirstSignerExt)
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigningTime)</label>
                         <div class="col-sm-4">
-                            <input id="FirstSigningTime" name="FirstSigningTime" class="form-control" disabled="disabled" style="background-color: #e5e6e7" value="@Model.FirstSigningTimeStr" />
+                            <input id="FirstSigningTime" name="FirstSigningTime" class="form-control" value="@Model.FirstSigningTimeStr" />
                         </div>
                         @Html.HiddenFor(m => m.FirstSigningTimeStr)
                     </div>
