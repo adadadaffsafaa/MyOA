@@ -354,6 +354,9 @@ namespace JC.Core.Services.AppServices.Customer
                         join a in _context.InstallAccount on b.Id equals a.BasicInformationId
                         where !a.IsDeleted && a.CostomerUnit.Equals(filters.CostomerUnit) && a.PaymentState != "已回款"
                         select b;
+            }else if(filters.FeeType == "服务费")
+            {
+                query = query.Where(x => x.ServiceFee != 0);
             }
             var queryList = query.Select(x => new BasicInformationDto
             {
@@ -468,7 +471,7 @@ namespace JC.Core.Services.AppServices.Customer
                 filters.BasicInformationIdArray = queryIndustryCustomerMessageList.Select(x => x.BasicinformationId).ToArray();
             }
 
-            var queryBasicInformation = _context.BasicInformation.Where(x =>!x.IsDeleted && x.CostomerUnit.Equals(filters.CostomerUnit));
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit.Equals(filters.CostomerUnit));
 
             if (null != filters.BasicInformationIdArray && !filters.BasicInformationIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
@@ -487,6 +490,10 @@ namespace JC.Core.Services.AppServices.Customer
                                         join a in _context.InstallAccount on b.Id equals a.BasicInformationId
                                         where !a.IsDeleted && b.CostomerUnit.Equals(filters.CostomerUnit) && a.CostomerUnit.Equals(filters.CostomerUnit) && a.PaymentState != "已回款"
                                         select b;
+            }
+            else if (filters.FeeType == "服务费")
+            {
+                queryBasicInformation = queryBasicInformation.Where(x => x.ServiceFee != 0);
             }
 
             var carCount = queryBasicInformation.Count();
@@ -517,6 +524,10 @@ namespace JC.Core.Services.AppServices.Customer
                                         join a in _context.InstallAccount on b.Id equals a.BasicInformationId
                                         where !a.IsDeleted && a.CostomerUnit.Equals(costomerUnit) && a.PaymentState != "已回款"
                                         select b;
+            }
+            else if(feeType == "服务费")
+            {
+                queryBasicInformation = queryBasicInformation.Where(x => x.ServiceFee != 0);
             }
 
             var basicInformation = await queryBasicInformation.FirstOrDefaultAsync();
@@ -620,6 +631,10 @@ namespace JC.Core.Services.AppServices.Customer
                                             BelongingBusinessId = b.BelongingBusinessId,
                                             FirstSignerId = b.FirstSignerId,
                                         };
+            }
+            else if(filters.FeeType == "服务费")
+            {
+                queryBasicInformation = queryBasicInformation.Where(x => x.ServiceFee != 0);
             }
 
             if (filters.SelectedIdArray != null)
@@ -866,6 +881,10 @@ namespace JC.Core.Services.AppServices.Customer
                                             BelongingBusinessId = b.BelongingBusinessId,
                                             FirstSignerId = b.FirstSignerId,
                                         };
+            }
+            else if(filters.FeeType == "服务费")
+            {
+                queryBasicInformation = queryBasicInformation.Where(x => x.ServiceFee != 0);
             }
 
             List<IndustryCustomerMessageEntity> query = new();
