@@ -443,7 +443,7 @@ namespace JC.Core.Services.AppServices.Install
             basicInformation.EquipmentName = cKSIMInfo.CKSimEquipment;
             basicInformation.PlatformType = entity.PlatformName;
             basicInformation.InstallationMode = entity.InstallationMode;//安装模式
-            if (basicInformation.ServiceFee != 0)
+            if (basicInformation.InstallFee != 0)
             {
                 if (basicInformation.ServiceFee != entity.ServiceFee || basicInformation.InstallFee != entity.InstallFee)
                 {
@@ -2054,8 +2054,8 @@ namespace JC.Core.Services.AppServices.Install
                 //用于判断同一笔安装单下同一辆车是否有多个设备
                 //多个设备只需要给其中一条数据赋值金额，其他数据金额为0并且不挂帐
                 //单个设备正常流程赋值金额
-                var query = storageBasicInformation.OrderByDescending(x => x.ServiceFee).FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
-                if (query != null && query.ServiceFee != 0)
+                var query = storageBasicInformation.OrderByDescending(x => x.InstallFee).FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
+                if (query != null && query.InstallFee != 0)
                 {
                     basicInformation.InstallFee = 0;
                     basicInformation.ServiceFee = 0;
