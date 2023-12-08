@@ -443,6 +443,9 @@ namespace JC.Core.Services.AppServices.Install
             basicInformation.EquipmentName = cKSIMInfo.CKSimEquipment;
             basicInformation.PlatformType = entity.PlatformName;
             basicInformation.InstallationMode = entity.InstallationMode;//安装模式
+            basicInformation.PaymentMode = entity.PaymentMode;//缴费方式
+            basicInformation.ServiceFeeUnit = entity.ServiceFeeUnit;//服务费单位
+
             if (basicInformation.InstallFee != 0)
             {
                 if (basicInformation.ServiceFee != entity.ServiceFee || basicInformation.InstallFee != entity.InstallFee)
@@ -450,8 +453,6 @@ namespace JC.Core.Services.AppServices.Install
                     remarks = " 【在" + DateTime.Now + "时刻，" + cKSIMInfo.Creator + "编辑了安装单信息，系统同步更新了数据,并更新了费用\n";
                 }
                 basicInformation.ServiceFee = entity.ServiceFee;//服务费
-                basicInformation.ServiceFeeUnit = entity.ServiceFeeUnit;//服务费单位
-                basicInformation.PaymentMode = entity.PaymentMode;//缴费方式
                 basicInformation.InstallFee = entity.InstallFee;//安装费
 
             }
