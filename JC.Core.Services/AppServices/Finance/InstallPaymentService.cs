@@ -800,48 +800,57 @@ namespace JC.Core.Services.AppServices
                     var basicInformationIds = entities.Select(x => x.BasicInformationId);
                     var industryCustomerAccountIds = entities.Select(x => x.IndustryCustomerAccountId);
                     var basicInformationList = _context.BasicInformation.Where(u => !u.IsDeleted && basicInformationIds.Contains(u.Id)).ToList();
+
+                    var carNumArrays = basicInformationList.Select(x => x.CarNum);
+                    var installIdArrays = basicInformationList.Select(x => x.InstallId);
+                    var queryBasicInformationList = await _context.BasicInformation.Where(u => !u.IsDeleted && carNumArrays.Contains(u.CarNum) && installIdArrays.Contains(u.InstallId)).ToListAsync();
                     foreach (var entity in entities)
                     {
                         entity.CheckStatus = "已审核";
                         entity.Updater = updater;
                         entity.UpdateTime = updateTime;
                         entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了审核】";
-                        var basicInformationEntity = basicInformationList.FirstOrDefault(u => u.Id == entity.BasicInformationId);
-                        if (null != basicInformationEntity)
+                        var basicInformation = basicInformationList.FirstOrDefault(u => u.Id == entity.BasicInformationId);
+                        if (null != basicInformation)
                         {
-                            JObject obj = FillJObject(basicInformationEntity);
-                            basicInformationEntity.InstallPayOldContent = obj.ToString();
-                            basicInformationEntity.SelfMadeNumber = entity.SelfMadeNumber;
-                            basicInformationEntity.CostomerUnit = entity.CostomerUnit;
-                            basicInformationEntity.EquipmentName = entity.EquipmentName;
-                            basicInformationEntity.InstallDate = entity.InstallDate;
-                            basicInformationEntity.DepartmentId = entity.DepartmentId;
-                            basicInformationEntity.DepartmentName = entity.DepartmentName;
-                            basicInformationEntity.BusinessId = entity.BusinessId;
-                            basicInformationEntity.Business = entity.Business;
-                            basicInformationEntity.EntryBusinessId = entity.EntryBusinessId;
-                            basicInformationEntity.EntryBusiness = entity.EntryBusiness;
-                            basicInformationEntity.FirstSignerId = entity.FirstSignerId;
-                            basicInformationEntity.FirstSigner = entity.FirstSigner;
-                            basicInformationEntity.FirstSigningTime = entity.FirstSigningTime;
-                            //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
-                            if (entity.NextTimePayDate > basicInformationEntity.NextTimePayDate) {
-                                basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
+                            var queryList = queryBasicInformationList.Where(x => x.InstallId == basicInformation.InstallId && x.CarNum == basicInformation.CarNum).ToList();
+                            foreach (var query in queryList)
+                            {
+                                JObject obj = FillJObject(query);
+                                query.InstallPayOldContent = obj.ToString();
+                                query.SelfMadeNumber = entity.SelfMadeNumber;
+                                query.CostomerUnit = entity.CostomerUnit;
+                                query.EquipmentName = entity.EquipmentName;
+                                query.InstallDate = entity.InstallDate;
+                                query.DepartmentId = entity.DepartmentId;
+                                query.DepartmentName = entity.DepartmentName;
+                                query.BusinessId = entity.BusinessId;
+                                query.Business = entity.Business;
+                                query.EntryBusinessId = entity.EntryBusinessId;
+                                query.EntryBusiness = entity.EntryBusiness;
+                                query.FirstSignerId = entity.FirstSignerId;
+                                query.FirstSigner = entity.FirstSigner;
+                                query.FirstSigningTime = entity.FirstSigningTime;
+                                //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
+                                if (entity.NextTimePayDate > query.NextTimePayDate)
+                                {
+                                    query.NextTimePayDate = entity.NextTimePayDate;
+                                }
+                                query.MarketFee = entity.MarketFee;
+                                var str = query.ModifiedContents;
+                                if (query.CarNum != entity.CarNum)
+                                    str += " 【" + DateTime.Now + "|原车牌：" + query.CarNum + "|" + entity.Updater + "】";
+                                if ((!query.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && query.MotorCade != entity.MotorCade)
+                                    str += " 【" + DateTime.Now + "|原车队：" + query.MotorCade + "|" + entity.Updater + "】";
+                                if (query.TerminalID != entity.TerminalID)
+                                    str += " 【" + DateTime.Now + "|原车载号：" + query.TerminalID + "|" + entity.Updater + "】";
+                                query.CarNum = entity.CarNum;
+                                query.CarNum_query = entity.CarNum_query;
+                                query.TerminalID = entity.TerminalID;
+                                query.MotorCade = entity.MotorCade;
+                                query.LastPayDate = entity.EntryDate;
+                                query.ModifiedContents = str;
                             }
-                            basicInformationEntity.MarketFee = entity.MarketFee;
-                            var str = basicInformationEntity.ModifiedContents;
-                            if (basicInformationEntity.CarNum != entity.CarNum)
-                                str += " 【" + DateTime.Now + "|原车牌：" + basicInformationEntity.CarNum + "|" + entity.Updater + "】";
-                            if ((!basicInformationEntity.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && basicInformationEntity.MotorCade != entity.MotorCade)
-                                str += " 【" + DateTime.Now + "|原车队：" + basicInformationEntity.MotorCade + "|" + entity.Updater + "】";
-                            if (basicInformationEntity.TerminalID != entity.TerminalID)
-                                str += " 【" + DateTime.Now + "|原车载号：" + basicInformationEntity.TerminalID + "|" + entity.Updater + "】";
-                            basicInformationEntity.CarNum = entity.CarNum;
-                            basicInformationEntity.CarNum_query = entity.CarNum_query;
-                            basicInformationEntity.TerminalID = entity.TerminalID;
-                            basicInformationEntity.MotorCade = entity.MotorCade;
-                            basicInformationEntity.LastPayDate = entity.EntryDate;
-                            basicInformationEntity.ModifiedContents = str;
                         }
 
                         #region 使用回款表后，需要删掉的
@@ -932,43 +941,50 @@ namespace JC.Core.Services.AppServices
                 #region 使用回款表，经测试使用无Bug问题后，再删除
                 //await CheckInstallPayment(entity.OldId, updater, updateTime);
                 #endregion
-                var basicInformationEntity = _context.BasicInformation.FirstOrDefault(u => !u.IsDeleted && u.Id == entity.BasicInformationId);
-                if (null != basicInformationEntity)
+                var basicInformation = _context.BasicInformation.FirstOrDefault(u => !u.IsDeleted && u.Id == entity.BasicInformationId);;
+
+                if (null != basicInformation)
                 {
-                    JObject obj = FillJObject(basicInformationEntity);
-                    basicInformationEntity.InstallPayOldContent = obj.ToString();
-                    basicInformationEntity.SelfMadeNumber = entity.SelfMadeNumber;
-                    basicInformationEntity.CostomerUnit = entity.CostomerUnit;
-                    basicInformationEntity.EquipmentName = entity.EquipmentName;
-                    basicInformationEntity.InstallDate = entity.InstallDate;
-                    basicInformationEntity.DepartmentId = entity.DepartmentId;
-                    basicInformationEntity.DepartmentName = entity.DepartmentName;
-                    basicInformationEntity.BusinessId = entity.BusinessId;
-                    basicInformationEntity.Business = entity.Business;
-                    basicInformationEntity.EntryBusinessId = entity.EntryBusinessId;
-                    basicInformationEntity.EntryBusiness = entity.EntryBusiness;
-                    basicInformationEntity.FirstSignerId = entity.FirstSignerId;
-                    basicInformationEntity.FirstSigner = entity.FirstSigner;
-                    basicInformationEntity.FirstSigningTime = entity.FirstSigningTime;
-                    //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
-                    if (entity.NextTimePayDate > basicInformationEntity.NextTimePayDate)
+                    //审核时将同一笔安装单下同一车牌号的下次缴费时间同步更新
+                    var queryBasicInformationList =await _context.BasicInformation.Where(x => !x.IsDeleted && basicInformation.CarNum == x.CarNum && basicInformation.InstallId == x.InstallId).ToListAsync();
+
+                    foreach (var basicInformationEntity in queryBasicInformationList)
                     {
-                        basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
+                        JObject obj = FillJObject(basicInformationEntity);
+                        basicInformationEntity.InstallPayOldContent = obj.ToString();
+                        basicInformationEntity.SelfMadeNumber = entity.SelfMadeNumber;
+                        basicInformationEntity.CostomerUnit = entity.CostomerUnit;
+                        basicInformationEntity.EquipmentName = entity.EquipmentName;
+                        basicInformationEntity.InstallDate = entity.InstallDate;
+                        basicInformationEntity.DepartmentId = entity.DepartmentId;
+                        basicInformationEntity.DepartmentName = entity.DepartmentName;
+                        basicInformationEntity.BusinessId = entity.BusinessId;
+                        basicInformationEntity.Business = entity.Business;
+                        basicInformationEntity.EntryBusinessId = entity.EntryBusinessId;
+                        basicInformationEntity.EntryBusiness = entity.EntryBusiness;
+                        basicInformationEntity.FirstSignerId = entity.FirstSignerId;
+                        basicInformationEntity.FirstSigner = entity.FirstSigner;
+                        basicInformationEntity.FirstSigningTime = entity.FirstSigningTime;
+                        //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
+                        if (entity.NextTimePayDate > basicInformationEntity.NextTimePayDate)
+                        {
+                            basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
+                        }
+                        basicInformationEntity.MarketFee = entity.MarketFee;
+                        var str = basicInformationEntity.ModifiedContents;
+                        if (basicInformationEntity.CarNum != entity.CarNum)
+                            str += " 【" + DateTime.Now + "|原车牌：" + basicInformationEntity.CarNum + "|" + entity.Updater + "】";
+                        if ((!basicInformationEntity.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && basicInformationEntity.MotorCade != entity.MotorCade)
+                            str += " 【" + DateTime.Now + "|原车队：" + basicInformationEntity.MotorCade + "|" + entity.Updater + "】";
+                        if (basicInformationEntity.TerminalID != entity.TerminalID)
+                            str += " 【" + DateTime.Now + "|车载号：" + basicInformationEntity.TerminalID + "|" + entity.Updater + "】";
+                        basicInformationEntity.CarNum = entity.CarNum;
+                        basicInformationEntity.CarNum_query = entity.CarNum_query;
+                        basicInformationEntity.TerminalID = entity.TerminalID;
+                        basicInformationEntity.MotorCade = entity.MotorCade;
+                        basicInformationEntity.LastPayDate = entity.EntryDate;
+                        basicInformationEntity.ModifiedContents = str;
                     }
-                    basicInformationEntity.MarketFee = entity.MarketFee;
-                    var str = basicInformationEntity.ModifiedContents;
-                    if (basicInformationEntity.CarNum != entity.CarNum)
-                        str += " 【" + DateTime.Now + "|原车牌：" + basicInformationEntity.CarNum + "|" + entity.Updater + "】";
-                    if ((!basicInformationEntity.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && basicInformationEntity.MotorCade != entity.MotorCade)
-                        str += " 【" + DateTime.Now + "|原车队：" + basicInformationEntity.MotorCade + "|" + entity.Updater + "】";
-                    if (basicInformationEntity.TerminalID != entity.TerminalID)
-                        str += " 【" + DateTime.Now + "|车载号：" + basicInformationEntity.TerminalID + "|" + entity.Updater + "】";
-                    basicInformationEntity.CarNum = entity.CarNum;
-                    basicInformationEntity.CarNum_query = entity.CarNum_query;
-                    basicInformationEntity.TerminalID = entity.TerminalID;
-                    basicInformationEntity.MotorCade = entity.MotorCade;
-                    basicInformationEntity.LastPayDate = entity.EntryDate;
-                    basicInformationEntity.ModifiedContents = str;
                 }
 
                 if (!string.IsNullOrWhiteSpace(entity.IndustryCustomerAccountId))
@@ -1085,18 +1101,29 @@ namespace JC.Core.Services.AppServices
                     var basicInformationIdArray = entities.Select(x => x.BasicInformationId).ToArray();
                     var basicInformationList = await _context.BasicInformation.Where(item => !item.IsDeleted && basicInformationIdArray.Contains(item.Id)).ToListAsync();
 
+                    var carNumArrays = basicInformationList.Select(x => x.CarNum);
+                    var installIdArrays = basicInformationList.Select(x => x.InstallId);
+                    var queryBasicInformationList = await _context.BasicInformation.Where(u => !u.IsDeleted && carNumArrays.Contains(u.CarNum) && installIdArrays.Contains(u.InstallId)).ToListAsync();
                     foreach (var entity in entities)
                     {
-                        var basicInformationIdEntity = basicInformationList.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
-                        if (null != basicInformationIdEntity && basicInformationIdEntity.InstallPayOldContent.IsNotBlank())
+                        var basicInformation= basicInformationList.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
+                        if (null != basicInformation)
                         {
-                            var json = JsonConvert.DeserializeObject(basicInformationIdEntity.InstallPayOldContent);
-                            JObject obj = JObject.Parse(basicInformationIdEntity.InstallPayOldContent);
-                            basicInformationIdEntity.NextTimePayDate = string.IsNullOrEmpty(obj["NextTimePayDate"].ToString()) ? new DateTime?() : Convert.ToDateTime(obj["NextTimePayDate"].ToString());
-                            basicInformationIdEntity.LastPayDate = string.IsNullOrEmpty(obj["LastPayDate"].ToString()) ? new DateTime?() : Convert.ToDateTime(obj["LastPayDate"].ToString());
-                            basicInformationIdEntity.MarketFee = string.IsNullOrEmpty(obj["MarketFee"].ToString()) ? new decimal() : Convert.ToDecimal(obj["MarketFee"].ToString());
-                            basicInformationIdEntity.EntryBusinessId = obj["EntryBusinessId"].ToString();
-                            basicInformationIdEntity.EntryBusiness = obj["EntryBusiness"].ToString();
+                            var queryList = queryBasicInformationList.Where(x => x.CarNum == basicInformation.CarNum && x.InstallId == basicInformation.InstallId).ToList();
+
+                            foreach (var query in queryList)
+                            {
+                                if (query.InstallPayOldContent.IsNotBlank())
+                                {
+                                    var json = JsonConvert.DeserializeObject(query.InstallPayOldContent);
+                                    JObject obj = JObject.Parse(query.InstallPayOldContent);
+                                    query.NextTimePayDate = string.IsNullOrEmpty(obj["NextTimePayDate"].ToString()) ? new DateTime?() : Convert.ToDateTime(obj["NextTimePayDate"].ToString());
+                                    query.LastPayDate = string.IsNullOrEmpty(obj["LastPayDate"].ToString()) ? new DateTime?() : Convert.ToDateTime(obj["LastPayDate"].ToString());
+                                    query.MarketFee = string.IsNullOrEmpty(obj["MarketFee"].ToString()) ? new decimal() : Convert.ToDecimal(obj["MarketFee"].ToString());
+                                    query.EntryBusinessId = obj["EntryBusinessId"].ToString();
+                                    query.EntryBusiness = obj["EntryBusiness"].ToString();
+                                }
+                            }
 
                         }
                         entity.CheckStatus = "未审核";
@@ -1641,11 +1668,16 @@ namespace JC.Core.Services.AppServices
                 #endregion
                 if (null != entity)
                 {
-                    var basicInformationIdEntity = _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
-                    if (null != basicInformationIdEntity)
+                    var basicInformation= _context.BasicInformation.FirstOrDefault(item => !item.IsDeleted && entity.BasicInformationId == item.Id);
+
+                    if (null != basicInformation)
                     {
-                        basicInformationIdEntity.NextTimePayDate = dto.OldNextTimePayDate;
-                        basicInformationIdEntity.LastPayDate = dto.OldLastPayDate;
+                        var queryBasicInformationIdEntityList = await _context.BasicInformation.Where(item => !item.IsDeleted && item.CarNum == basicInformation.CarNum && item.InstallId == basicInformation.InstallId).ToListAsync();
+                        foreach (var basicInformationIdEntity in queryBasicInformationIdEntityList)
+                        {
+                            basicInformationIdEntity.NextTimePayDate = dto.OldNextTimePayDate;
+                            basicInformationIdEntity.LastPayDate = dto.OldLastPayDate;
+                        }
                     }
                     entity.CheckStatus = "未审核";
                     entity.Updater = updater;
