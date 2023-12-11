@@ -53,17 +53,23 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         {
             List<AddRecordedDto> addRecordedDtoList = new();
 
-            var queryBasicInformationList = (await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆").ToListAsync());
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆");
 
             //判断当前客户下的车辆是安装费还是服务费
             if (feeType == "安装费")
             {
                 //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
-                queryBasicInformationList = (from b in queryBasicInformationList
-                                            join a in _context.InstallAccount on b.Id equals a.BasicInformationId
+                queryBasicInformation = from b in queryBasicInformation
+                                        join a in _context.InstallAccount on b.Id equals a.BasicInformationId
                                             where !a.IsDeleted  && a.PaymentState != "已回款"
-                                            select b).ToList();
+                                            select b;
             }
+            else if (feeType == "服务费")
+            {
+                queryBasicInformation = queryBasicInformation.Where(x => x.ServiceFee != 0);
+            }
+
+            var queryBasicInformationList = await queryBasicInformation.ToListAsync();
 
             foreach (var item in queryBasicInformationList)
             {
@@ -87,6 +93,21 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
 
             var queryBasicInformation =  _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆");
 
+            //判断当前客户下的车辆是安装费还是服务费
+            if (apiFilters.FeeType == "安装费")
+            {
+
+                //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
+                queryBasicInformation = from b in queryBasicInformation
+                                        join a in _context.InstallAccount on b.Id equals a.BasicInformationId
+                                        where !a.IsDeleted && a.PaymentState != "已回款"
+                                        select b;
+            }
+            else if (apiFilters.FeeType == "服务费")
+            {
+                queryBasicInformation = queryBasicInformation.Where(x => x.ServiceFee != 0);
+            }
+
             if (apiFilters.SearchValue.IsNotBlank())
             {
                 queryBasicInformation = queryBasicInformation.Where(x => x.CarNum.Contains(apiFilters.SearchValue));
@@ -94,25 +115,6 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
 
             var queryBasicInformationList = await queryBasicInformation.ToListAsync();
 
-            //判断当前客户下的车辆是安装费还是服务费
-            if (apiFilters.FeeType == "安装费")
-            {
-
-                var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款");
-
-                if (apiFilters.SearchValue.IsNotBlank())
-                {
-                    queryInstallAccount = queryInstallAccount.Where(x => x.CarNum.Contains(apiFilters.SearchValue));
-                }
-
-                var queryInstallAccountList = await queryInstallAccount.ToListAsync();
-
-                //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
-                queryBasicInformationList = (from b in queryBasicInformationList
-                                             join a in queryInstallAccountList on b.Id equals a.BasicInformationId
-                                             select b).ToList();
-            }
-           
             foreach (var item in queryBasicInformationList)
             {
                 AddRecordedDto addRecordedDto = new();
