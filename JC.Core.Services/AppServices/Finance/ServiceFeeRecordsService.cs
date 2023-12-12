@@ -522,7 +522,6 @@ namespace JC.Core.Services.AppServices
                                 query.CarNum_query = entity.CarNum_query;
                                 query.TerminalID = entity.TerminalID;
                                 query.MotorCade = entity.MotorCade;
-                                query.ModifiedContents = str;
 
                                 query.OldContent = "ThisTimePayDate：" + query.ThisTimePayDate + "|NextTimePayDate：" + query.NextTimePayDate + "|LastPayDate：" + query.LastPayDate
                                                    + "|MarketFee：" + query.MarketFee + "|EntryBusinessId：" + query.EntryBusinessId + "|EntryBusiness：" + query.EntryBusiness;
@@ -537,6 +536,13 @@ namespace JC.Core.Services.AppServices
                                 query.MarketFee = entity.MarketFee;
                                 query.EntryBusinessId = entity.EntryBusinessId;
                                 query.EntryBusiness = entity.EntryBusiness;
+                                if (query.ServiceFee != entity.EntryAmount && query.ServiceFee != 0)
+                                {
+                                    str += " 【" + DateTime.Now + "|原服务费：" + query.ServiceFee + "|审核后变更" + entity.EntryAmount + "】";
+                                    query.ServiceFee = entity.EntryAmount;
+                                }
+
+                                query.ModifiedContents = str;
                             }
                         }
 
@@ -659,8 +665,7 @@ namespace JC.Core.Services.AppServices
                         query.CarNum_query = entity.CarNum_query;
                         query.TerminalID = entity.TerminalID;
                         query.MotorCade = entity.MotorCade;
-                        query.ModifiedContents = str;
-                        
+
                         query.OldContent = "ThisTimePayDate：" + query.ThisTimePayDate + "|NextTimePayDate：" + query.NextTimePayDate + "|LastPayDate：" + query.LastPayDate
                                                    + "|MarketFee：" + query.MarketFee + "|EntryBusinessId：" + query.EntryBusinessId + "|EntryBusiness：" + query.EntryBusiness;
 
@@ -674,6 +679,14 @@ namespace JC.Core.Services.AppServices
                         query.MarketFee = entity.MarketFee;
                         query.EntryBusinessId = entity.EntryBusinessId;
                         query.EntryBusiness = entity.EntryBusiness;
+                        if (query.ServiceFee != entity.EntryAmount && query.ServiceFee != 0)
+                        {
+                            str += " 【" + DateTime.Now + "|原服务费：" + query.ServiceFee + "|审核后变更" + entity.EntryAmount + "】";
+                            query.ServiceFee = entity.EntryAmount;
+                        }
+
+                        query.ModifiedContents = str;
+
                     }
 
                 }
