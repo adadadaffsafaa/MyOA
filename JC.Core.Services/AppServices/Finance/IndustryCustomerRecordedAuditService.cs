@@ -70,7 +70,8 @@ namespace JC.Core.Services.AppServices.Finance
                                  CostType = m.FeeType,
                                  NextTimePayDate = m.ServiceEndTime,
                                  ThisTimePayDate = m.ServiceBeginTime,
-                                 Remarks = m.EntryRemarks,
+                                 Remarks =(m.Remarks.IsNotBlank() ? "车辆备注：" + m.Remarks + "\n" : "") +
+                                          (m.EntryRemarks.IsNotBlank() ? "入账备注：" + m.EntryRemarks : ""),
                                  CreateDateTime = m.CreateDateTime,
                                  Creator = m.Creator,
                                  Updater = m.Updater,
