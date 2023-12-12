@@ -813,6 +813,18 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             Regex regex = new(pattern);
             str = regex.Replace(str, ",");//将.、。，符号转为逗号
 
+            if (str.EndsWith(","))
+            {
+                // 移除结尾的逗号
+                str = str.TrimEnd(',');
+            }
+
+            if (str.StartsWith(","))
+            {
+                // 移除开头的逗号
+                str = str.TrimStart(',');
+            }
+
             return str;
         }
     }
