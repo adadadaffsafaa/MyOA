@@ -512,16 +512,7 @@ namespace JC.Core.Services.AppServices
                                 query.FirstSigningTime = entity.FirstSigningTime;
                                 //basicInformationEntity.NextTimePayDate = item.NextTimePayDate;
                                 var str = query.ModifiedContents;
-                                if (query.CarNum != entity.CarNum)
-                                    str += " 【" + DateTime.Now + "|原车牌：" + query.CarNum + "|" + entity.Updater + "】";
-                                if ((!query.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && query.MotorCade != entity.MotorCade)
-                                    str += " 【" + DateTime.Now + "|原车队：" + query.MotorCade + "|" + entity.Updater + "】";
-                                if (query.TerminalID != entity.TerminalID)
-                                    str += " 【" + DateTime.Now + "|原车载号：" + query.TerminalID + "|" + entity.Updater + "】";
-                                query.CarNum = entity.CarNum;
                                 query.CarNum_query = entity.CarNum_query;
-                                query.TerminalID = entity.TerminalID;
-                                query.MotorCade = entity.MotorCade;
 
                                 query.OldContent = "ThisTimePayDate：" + query.ThisTimePayDate + "|NextTimePayDate：" + query.NextTimePayDate + "|LastPayDate：" + query.LastPayDate
                                                    + "|MarketFee：" + query.MarketFee + "|EntryBusinessId：" + query.EntryBusinessId + "|EntryBusiness：" + query.EntryBusiness;
@@ -655,16 +646,7 @@ namespace JC.Core.Services.AppServices
                         query.FirstSigningTime = entity.FirstSigningTime;
                         //basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
                         var str = query.ModifiedContents;
-                        if (query.CarNum != entity.CarNum)
-                            str += " 【" + DateTime.Now + "|原车牌：" + query.CarNum + "|" + entity.Updater + "】";
-                        if ((!query.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && query.MotorCade != entity.MotorCade)
-                            str += " 【" + DateTime.Now + "|原车队：" + query.MotorCade + "|" + entity.Updater + "】";
-                        if (query.TerminalID != entity.TerminalID)
-                            str += " 【" + DateTime.Now + "|原车载号：" + query.TerminalID + "|" + entity.Updater + "】";
-                        query.CarNum = entity.CarNum;
                         query.CarNum_query = entity.CarNum_query;
-                        query.TerminalID = entity.TerminalID;
-                        query.MotorCade = entity.MotorCade;
 
                         query.OldContent = "ThisTimePayDate：" + query.ThisTimePayDate + "|NextTimePayDate：" + query.NextTimePayDate + "|LastPayDate：" + query.LastPayDate
                                                    + "|MarketFee：" + query.MarketFee + "|EntryBusinessId：" + query.EntryBusinessId + "|EntryBusiness：" + query.EntryBusiness;

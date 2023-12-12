@@ -838,16 +838,8 @@ namespace JC.Core.Services.AppServices
                                 }
                                 query.MarketFee = entity.MarketFee;
                                 var str = query.ModifiedContents;
-                                if (query.CarNum != entity.CarNum)
-                                    str += " 【" + DateTime.Now + "|原车牌：" + query.CarNum + "|" + entity.Updater + "】";
-                                if ((!query.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && query.MotorCade != entity.MotorCade)
-                                    str += " 【" + DateTime.Now + "|原车队：" + query.MotorCade + "|" + entity.Updater + "】";
-                                if (query.TerminalID != entity.TerminalID)
-                                    str += " 【" + DateTime.Now + "|原车载号：" + query.TerminalID + "|" + entity.Updater + "】";
-                                query.CarNum = entity.CarNum;
+                                
                                 query.CarNum_query = entity.CarNum_query;
-                                query.TerminalID = entity.TerminalID;
-                                query.MotorCade = entity.MotorCade;
                                 query.LastPayDate = entity.EntryDate;
                                 query.ModifiedContents = str;
                             }
@@ -972,16 +964,7 @@ namespace JC.Core.Services.AppServices
                         }
                         basicInformationEntity.MarketFee = entity.MarketFee;
                         var str = basicInformationEntity.ModifiedContents;
-                        if (basicInformationEntity.CarNum != entity.CarNum)
-                            str += " 【" + DateTime.Now + "|原车牌：" + basicInformationEntity.CarNum + "|" + entity.Updater + "】";
-                        if ((!basicInformationEntity.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && basicInformationEntity.MotorCade != entity.MotorCade)
-                            str += " 【" + DateTime.Now + "|原车队：" + basicInformationEntity.MotorCade + "|" + entity.Updater + "】";
-                        if (basicInformationEntity.TerminalID != entity.TerminalID)
-                            str += " 【" + DateTime.Now + "|车载号：" + basicInformationEntity.TerminalID + "|" + entity.Updater + "】";
-                        basicInformationEntity.CarNum = entity.CarNum;
                         basicInformationEntity.CarNum_query = entity.CarNum_query;
-                        basicInformationEntity.TerminalID = entity.TerminalID;
-                        basicInformationEntity.MotorCade = entity.MotorCade;
                         basicInformationEntity.LastPayDate = entity.EntryDate;
                         basicInformationEntity.ModifiedContents = str;
                     }
