@@ -323,6 +323,12 @@ namespace JC.Core.Models
         public string OldEntryBusiness { get; set; }
 
         public string OldLastPayDateStr { get; set; }
+
+        /// <summary>
+        /// 基础资料审核之前的服务费
+        /// </summary>
+        [Display(Name = "服务费（审核前）")]
+        public decimal? OldServiceFee { get; set; }
         ///----------------------------------------------------------------
     }
 }
