@@ -235,7 +235,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <returns></returns>
         private IQueryable<BasicInformationEntity> QueryFilterAddData(ExitWebTaskFiters filters)
         {
-            var query = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网");
+            var query = _context.BasicInformation.Where(x => !x.IsDeleted);
 
             //除了管理员外，其余人只能对自己的车辆数据下单(拥有查看个人车辆所有的角色时可以对所有个人车辆数据进行下单)
             if (filters.UserId.IsNotBlank() && !filters.IsSuperAdminFlag)
@@ -386,7 +386,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             }
 
             //没下过单就正常返回
-            var query = await _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && idArray.Contains(x.Id)).ToListAsync();
+            var query = await _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
 
             var carNumArray = query.Select(x => x.CarNum).ToArray();
 
