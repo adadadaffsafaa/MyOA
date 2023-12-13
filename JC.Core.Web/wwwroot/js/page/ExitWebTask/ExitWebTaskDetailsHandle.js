@@ -70,11 +70,19 @@ $("#onBatchHandle").click(function () {
                                     $.ajax({
                                         type: 'POST',
                                         traditional: true,
-                                        url: '/ExitWebTask/BatchCustomerTransferIntention',	//这是后端接口的url
+                                        url: '/ExitWebTask/BatchCustomerTransferIntention',	//检测是否要将客户转为意向客户
                                         data: { ids: idsArray },
                                         success: function (data) {
-                                            parent.layer.alert("处理完成");
-                                            $("#table_list").trigger("reloadGrid");
+                                            $.ajax({
+                                                type: 'POST',
+                                                traditional: true,
+                                                url: '/ExitWebTask/BatchUpdateExitWebUpdateMoneyState',	//更新退网任务修改金额状态
+                                                data: { ids: idsArray },
+                                                success: function (data) {
+                                                    parent.layer.alert("处理完成");
+                                                    $("#table_list").trigger("reloadGrid");
+                                                }
+                                            });
                                         },
                                     });
                                 } else {
@@ -89,9 +97,6 @@ $("#onBatchHandle").click(function () {
                 }
             },
         });
-
-        
-        
     } else {
         parent.layer.alert("请选择要处理的数据");
     }
@@ -114,10 +119,17 @@ function handleModel(id, carNum) {
                     $.ajax({
                         type: 'Get',
                         traditional: true,
-                        url: '/ExitWebTask/CustomerTransferIntention?id=' + id,	//这是后端接口的url
+                        url: '/ExitWebTask/CustomerTransferIntention?id=' + id,	//检测是否要将客户转为意向客户
                         success: function (data) {
-                            parent.layer.alert("处理完成");
-                            $("#table_list").trigger("reloadGrid");
+                            $.ajax({
+                                type: 'Get',
+                                traditional: true,
+                                url: '/ExitWebTask/UpdateExitWebUpdateMoneyState?id=' + id,	//更新退网任务修改金额状态
+                                success: function (data) {
+                                    parent.layer.alert("处理完成");
+                                    $("#table_list").trigger("reloadGrid");
+                                }
+                            });
                         },
                     });
                 } else {

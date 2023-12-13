@@ -770,6 +770,20 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
+        /// 批量更新退网任务修改金额状态
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-批量更新退网任务修改金额状态")]
+        public async Task<IActionResult> BatchUpdateExitWebUpdateMoneyState(string[] ids)
+        {
+            var result = await _exitWebTaskService.BatchUpdateExitWebUpdateMoneyStateAsync(ids).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 处理退网任务操作
         /// </summary>
         /// <param name="ids">id数组</param>
@@ -894,6 +908,20 @@ namespace JC.Core.Web.Controllers.ExitWebTask
             var userName = User.Identity.GetLoginUserName();
 
             var result = await _exitWebTaskService.CustomerTransferIntentionAsync(id, taskType, userName).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 更新退网任务修改金额状态
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-更新退网任务修改金额状态")]
+        public async Task<IActionResult> UpdateExitWebUpdateMoneyState(string id)
+        {
+            var result = await _exitWebTaskService.UpdateExitWebUpdateMoneyStateAsync(id).ConfigureAwait(false);
 
             return Json(result);
         }

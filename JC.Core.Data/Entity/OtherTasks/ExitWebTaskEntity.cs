@@ -133,5 +133,10 @@ namespace JC.Core.Data.Entity.OtherTasks
         [Description("处理备注")]
         public string HandleRemarks { get; set; }
 
+        /// <summary>
+        /// 退网修改金额状态
+        /// </summary>
+        [Description("退网修改金额状态")]
+        public string ExitWebUpdateMoneyState { get; set; }
     }
 }

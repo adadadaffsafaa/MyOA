@@ -636,6 +636,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             exitWebTaskEntity.BatchPlaceOrderId = batchPlaceOrderId;
             exitWebTaskEntity.TaskType = taskType;
             exitWebTaskEntity.HandleState = "待处理";
+            exitWebTaskEntity.ExitWebUpdateMoneyState = "无需处理";
 
             return exitWebTaskEntity;
         }
@@ -1200,6 +1201,43 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             return boolFlag;
         }
+        /// <summary>
+        /// 批量更新退网任务修改金额状态
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <returns></returns>
+        public async Task<bool> BatchUpdateExitWebUpdateMoneyStateAsync(string[] ids)
+        {
+            var queryExitWebTaskList = _context.ExitWebTask.Where(x => !x.IsDeleted && x.TaskType == "退网").ToList();
+
+            var exitWebTaskList = queryExitWebTaskList.Where(x => ids.Contains(x.Id)).ToList();
+
+            var carNumArray = exitWebTaskList.Select(x => x.CarNum).ToArray();
+            var queryBasicInformationList = _context.BasicInformation.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum)).ToList();//查询该客户在基础资料是否还存在未退网的车
+
+            foreach (var exitWebTask in exitWebTaskList)
+            {
+                var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == exitWebTask.BasicInformationId);
+
+                var queryNotExitWebBasicInformationList = queryBasicInformationList.Where(x => x.CarNum == exitWebTask.CarNum && x.UseState != "退网").ToList();
+
+                //如果基础资料还存在该车牌的其他设备数据，并且该退网车辆的服务费不为零
+                //需要将更改金额状态变更为待处理，需要人工更改其他数据的金额
+                if (queryNotExitWebBasicInformationList.Count != 0 && queryBasicInformation != null && queryBasicInformation.ServiceFee != 0)
+                {
+                    //还需要查询其他设备数据是否下了退网任务单待处理
+                    //避免一辆车三个设备同时退网三个设备，然后生成两条更改金额待处理的数据。
+                    var basicInformationIdArray = queryNotExitWebBasicInformationList.Select(x => x.Id).ToArray();
+                    var list = queryExitWebTaskList.Where(x => x.HandleState == "待处理" && basicInformationIdArray.Contains(x.BasicInformationId)).ToList();
+                    if (list.Count != basicInformationIdArray.Length)
+                    {
+                        exitWebTask.ExitWebUpdateMoneyState = "待处理";
+                    }
+                }
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
 
         /// <summary>
         /// 创建客户档案变更记录实体数据
@@ -1501,6 +1539,40 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             }
 
             return boolFlag;
+        }
+
+        /// <summary>
+        /// 更新退网任务修改金额状态
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        public async Task<bool> UpdateExitWebUpdateMoneyStateAsync(string id)
+        {
+            var exitWebTask = _context.ExitWebTask.FirstOrDefault(x => !x.IsDeleted && id == x.Id);
+            if (exitWebTask != null)
+            {
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && exitWebTask.CarNum == x.CarNum).ToListAsync();//查询该客户在基础资料是否还存在未退网的车
+
+                var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == exitWebTask.BasicInformationId);
+
+                var queryNotExitWebBasicInformationList = queryBasicInformationList.Where(x => x.UseState != "退网").ToList();
+
+                //如果基础资料还存在该车牌的其他设备数据，并且该退网车辆的服务费不为零
+                //需要将更改金额状态变更为待处理，需要人工更改其他数据的金额
+                if (queryNotExitWebBasicInformationList.Count != 0 && queryBasicInformation != null && queryBasicInformation.ServiceFee != 0)
+                {
+                    //还需要查询其他设备数据是否下了退网任务单待处理
+                    //避免一辆车三个设备同时退网三个设备，然后生成两条更改金额待处理的数据。
+                    var basicInformationIdArray = queryNotExitWebBasicInformationList.Select(x => x.Id).ToArray();
+                    var queryExitWebTaskList = _context.ExitWebTask.Where(x => !x.IsDeleted && x.HandleState == "待处理" && x.TaskType == "退网" && basicInformationIdArray.Contains(x.BasicInformationId)).ToList();
+                    if (queryExitWebTaskList.Count != basicInformationIdArray.Length)
+                    {
+                        exitWebTask.ExitWebUpdateMoneyState = "待处理";
+                    }
+                }
+            }
+
+            return await _context.SaveChangesAsync() > 0; 
         }
 
         /// <summary>

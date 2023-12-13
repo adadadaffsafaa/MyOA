@@ -213,6 +213,13 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<bool> BatchCustomerTransferIntentionAsync(string[] ids, string taskType, string userName);
 
         /// <summary>
+        /// 批量更新退网任务修改金额状态
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <returns></returns>
+        Task<bool> BatchUpdateExitWebUpdateMoneyStateAsync(string[] ids);
+
+        /// <summary>
         /// 处理退网任务操作
         /// </summary>
         /// <param name="id">主键id</param>
@@ -276,6 +283,13 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// <param name="userName">操作人</param>
         /// <returns></returns>
         Task<bool> CustomerTransferIntentionAsync(string id, string taskType, string userName);
+
+        /// <summary>
+        /// 更新退网任务修改金额状态
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        Task<bool> UpdateExitWebUpdateMoneyStateAsync(string id);
 
 
         /// <summary>

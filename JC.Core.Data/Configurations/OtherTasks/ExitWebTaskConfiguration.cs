@@ -41,8 +41,9 @@ namespace JC.Core.Data.Configurations.OtherTasks
 			builder.Property(e => e.HandleRemarks);
 			builder.Property(e => e.TaskType);
 			builder.Property(e => e.BatchPlaceOrderId);
+			builder.Property(e => e.ExitWebUpdateMoneyState);
 
-            builder.ToTable("ExitWebTask");
+			builder.ToTable("ExitWebTask");
         }
     }
 }
