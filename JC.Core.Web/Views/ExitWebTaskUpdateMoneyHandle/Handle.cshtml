@@ -1,0 +1,72 @@
+﻿@{
+    ViewBag.Title = "处理";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@model JC.Core.Models.ExitWebTask.ExitWebTaskDto
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div style="display: none;">
+                <input id="CarNum" name=@Html.TextBoxFor(m => m.CarNum) />
+                <input id="Id" name=@Html.TextBoxFor(m => m.Id) />
+            </div>
+
+            <div class="mb15"></div>
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+            <div class="box_btm" style="margin-top:100px">
+                <button class="btn btn-info" type="button" id="btnSave"><i class="fa fa-floppy-o"></i>已处理完成</button>
+                <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/ExitWebTaskUpdateMoneyHandle/Handle.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/ExitWebTaskUpdateMoneyHandle/Handle.min.js" asp-append-version="true"></script>
+    </environment>
+}

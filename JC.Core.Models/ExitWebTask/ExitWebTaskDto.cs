@@ -157,6 +157,12 @@ namespace JC.Core.Models.ExitWebTask
         public string HandleState { get; set; }
 
         /// <summary>
+        ///退网任务更新金额处理状态（已处理、未处理）
+        /// </summary>
+        [Display(Name = "退网任务更新金额处理状态（已处理、未处理）")]
+        public string ExitWebUpdateMoneyState { get; set; }
+
+        /// <summary>
         /// 处理时间
         /// </summary>
         [Display(Name ="处理时间")]

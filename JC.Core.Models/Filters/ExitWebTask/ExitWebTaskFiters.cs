@@ -37,6 +37,11 @@ namespace JC.Core.Models.Filters.ExitWebTask
         public string HandleState { get; set; }
 
         /// <summary>
+        /// 退网任务更新金额处理状态
+        /// </summary>
+        public string ExitWebUpdateMoneyState { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         public string CarNum { get; set; }

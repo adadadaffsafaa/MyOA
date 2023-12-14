@@ -416,8 +416,11 @@ namespace JC.Core.Web
             //钉钉角色授权
             services.AddScoped<IDingTalkRolesMenusService, DingTalkRolesMenusService>();
 
-            //钉钉角色授权
+            //退网任务
             services.AddScoped<IExitWebTaskService, ExitWebTaskService>();
+
+            //退网任务更新金额
+            services.AddScoped<IExitWebTaskUpdateMoneyHandleService, ExitWebTaskUpdateMoneyHandleService>();
 
             //入网证明设备信息
             services.AddScoped<INetworkAccessProveEquipmentMessageService, NetworkAccessProveEquipmentMessageService>();
