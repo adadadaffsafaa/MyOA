@@ -279,6 +279,10 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 query = query.Where(x => x.NextTimePayDate <= filters.EndNextTimePayDate);
             }
+            if (filters.UseState.IsNotBlank())
+            {
+                query = query.Where(x => x.UseState == filters.UseState);
+            }
 
             return query;
         }

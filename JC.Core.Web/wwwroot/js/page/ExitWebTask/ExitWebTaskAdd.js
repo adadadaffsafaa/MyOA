@@ -54,6 +54,25 @@ $('#EndNextTimePayDate').datetimepicker({
     forceParse: 0
 });
 
+$('#UseState').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes?q=使用状态',
+        dataType: 'json'
+    }
+});
+
+$("#UseState").on("change", function (e) {
+    var useState = $(this).val();
+    if (useState != "" && useState != null) {
+        $("#UseStateName").val($("#UseState").select2("data")[0].text);
+    }
+    else {
+        $("#UseStateName").val("");
+    }
+});
+
 $("#btnPlaceOrder").click(function () {
     var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
     var idsArray = batchEditDatas.Data;
@@ -91,6 +110,7 @@ function filterJson() {
         CarType: $("#CarType").val(),
         StartNextTimePayDate: $("#StartNextTimePayDate").val(),
         EndNextTimePayDate: $("#EndNextTimePayDate").val(),
+        UseState: $("#UseStateName").val(),
         Field: "",
         Content: "",
         Separator: "",

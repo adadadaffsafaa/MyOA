@@ -140,5 +140,10 @@ namespace JC.Core.Models.Filters.ExitWebTask
         /// 创建人Id
         /// </summary>
         public string CreatorId { get; set; }
+
+        /// <summary>
+        /// 使用状态
+        /// </summary>
+        public string UseState { get; set; }
     }
 }
