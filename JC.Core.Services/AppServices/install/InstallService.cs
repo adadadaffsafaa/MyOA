@@ -2423,6 +2423,7 @@ namespace JC.Core.Services.AppServices.Install
                 SBName += item.PartsName + ",";
                 SBNum += item.PartsNum + ",";
             }
+            dto.EquipmentCount = partsSB.Count;
             dto.Equipment = SBName;
             dto.EquipmentNumber = SBNum;
 

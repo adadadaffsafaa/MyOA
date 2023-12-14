@@ -88,6 +88,12 @@ namespace JC.Core.Models
 		public String Equipment { get; set; }
 
 		/// <summary>
+		/// 设备数量
+		/// </summary>
+		[Display(Name = "设备数量")]
+		public int EquipmentCount { get; set; }
+
+		/// <summary>
 		/// 常规配件ID
 		/// </summary>
 		[Display(Name = "常规配件ID")]
