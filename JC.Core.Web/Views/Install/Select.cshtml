@@ -70,6 +70,7 @@
             <ul class="layui-tab-title">
                 <li class="layui-this">客户信息</li>
                 <li>设备信息</li>
+                <li>费用信息</li>
                 <li>平台信息</li>
                 <li>ID及安装信息</li>
             </ul>
@@ -281,7 +282,7 @@
                     </div>
                     <div style="margin-bottom:100px"></div>
                 </div>
-                
+
                 <!--设备信息-->
                 <div class="layui-tab-item">
                     <div class="form-group">
@@ -350,7 +351,39 @@
                     </div>
                     <div style="margin-bottom:100px"></div>
                 </div>
-                
+                <!--费用信息-->
+                <div class="layui-tab-item">
+                    <div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">安装费(单价)：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.InstallFee, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.InstallFee)
+                            </div>
+                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFee)：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.ServiceFee, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.ServiceFee)
+                            </div>
+
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">缴费方式（首次缴费方式）：</label>
+                            <div class="col-sm-3 input-group">
+                                @Html.TextBoxFor(m => m.PaymentMode, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.PaymentMode)
+                            </div>
+                            <label class="col-sm-2 control-label">服务年限：</label>
+                            <div class="col-sm-3 input-group">
+                                @Html.TextBoxFor(m => m.ServiceFeeUnit, new { @class = "form-control", disabled = "disabled" })
+                                @Html.ValidationMessageFor(m => m.ServiceFeeUnit)
+                            </div>
+                        </div>
+                        <div style="margin-bottom:500px"></div>
+                    </div>
+                </div>
+
                 <!--平台信息-->
                 <div class="layui-tab-item">
                     <div class="form-group">
