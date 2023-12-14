@@ -286,46 +286,6 @@
                 </div>
                 <div style="margin-bottom:100px"></div>
 
-                <h2 class="pdi_h2" id="SBTitle" align="center" style="font-size:15px;">【&nbsp;缴&nbsp;&nbsp;费&nbsp;】</h2>
-                <div>
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFee)<span class="red">*</span></label>
-                        <div class="col-sm-3">
-                            @Html.TextBoxFor(m => m.ServiceFee, new { @type = "number", @class = "form-control", placeholder = "服务费" })
-                            @Html.ValidationMessageFor(m => m.ServiceFee)
-                        </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFeeUnit)<span class="red">*</span></label>
-                        <div class="col-sm-3 input-group">
-                            @Html.TextBoxFor(m => m.ServiceFeeUnit, new { @class = "form-control", placeholder = "服务费单位" })
-                            <div class="input-group-btn">
-                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right"></ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PaymentMode)<span class="red">*</span></label>
-                        <div class="col-sm-3 input-group">
-                            @Html.TextBoxFor(m => m.PaymentMode, new { @class = "form-control", placeholder = "缴费方式" })
-                            <div class="input-group-btn">
-                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right"></ul>
-                            </div>
-                        </div>
-                        <label class="col-sm-2 control-label">安装费(单价)<span class="red">*</span></label>
-                        <div class="col-sm-3">
-                            @Html.TextBoxFor(m => m.InstallFee, new { @type = "number", @class = "form-control", placeholder = "安装费(单价)" })
-                            @Html.ValidationMessageFor(m => m.InstallFee)
-                        </div>
-                    </div>
-                </div>
-
-
                 <!--仓库备货表单-->
                 <h2 class="pdi_h2" id="SBTitle" align="center" style="font-size:15px;">【&nbsp;仓&nbsp;&nbsp;库&nbsp;&nbsp;备&nbsp;&nbsp;货&nbsp;】</h2>
                 <div class="form-group">
@@ -376,6 +336,45 @@
                     <input id="StorageAccessories" name="StorageAccessories" hidden="hidden" placeholder="存储配件存放值" />
                     <input id="StorageAccessoriesNumber" name="StorageAccessoriesNumber" hidden="hidden" placeholder="存储配件存放值" />
 
+                </div>
+
+                <h2 class="pdi_h2" id="SBTitle" align="center" style="font-size:15px;">【&nbsp;缴&nbsp;&nbsp;费&nbsp;】</h2>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">安装费(单价)<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        @Html.TextBoxFor(m => m.InstallFee, new { @type = "number", @class = "form-control", placeholder = "安装费(单价)" })
+                        @Html.ValidationMessageFor(m => m.InstallFee)
+                    </div>
+                    <label id="ServiceFeeLabel" style="display: none;" class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFee)<span class="red">*</span></label>
+                    <div id="ServiceFeeDiv" style="display: none;" class="col-sm-3">
+                        @Html.TextBoxFor(m => m.ServiceFee, new { @type = "number", @class = "form-control", placeholder = "服务费" })
+                        @Html.ValidationMessageFor(m => m.ServiceFee)
+                    </div>
+                </div>
+                <div id="EquipmentIsNotNull" style="display: none;">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">缴费方式（首次缴费方式）<span class="red">*</span></label>
+                        <div class="col-sm-3 input-group">
+                            @Html.TextBoxFor(m => m.PaymentMode, new { @class = "form-control", placeholder = "缴费方式" })
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                            </div>
+                        </div>
+                        <label class="col-sm-2 control-label">服务年限<span class="red">*</span></label>
+                        <div class="col-sm-3 input-group">
+                            @Html.TextBoxFor(m => m.ServiceFeeUnit, new { @class = "form-control", placeholder = "服务费单位" })
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
 
                 <!--平台表单-->
@@ -699,6 +698,7 @@
 
         //------------------------设备名称---------------------------------
         var numSB = 0;
+        var equipmentCount = 0;
         function insert_row_SB() {
             var tables = $('#addDIV_SB');
             var addtr = $("<div class='form-group repSB' id='HDiv" + numSB + "' name='HDiv'>" +
@@ -737,14 +737,35 @@
                         }
                     }
                     numSB += 1;
-                },
+                    equipmentCount++;
 
+                    // 根据设备是否为空切换显示不同的部分
+                    toggleEquipmentSections();
+                },
             });
+
+
         }
         //删除行
         function del_SB(obj) {
             //console.log("删除常规配件");
             obj.parents(".repSB").remove();
+            equipmentCount--;
+            // 根据设备是否为空切换显示不同的部分
+            toggleEquipmentSections();
+        }
+
+        // 切换显示不同的部分
+        function toggleEquipmentSections() {
+            if (equipmentCount > 0) {
+                $("#EquipmentIsNotNull").show();
+                $("#ServiceFeeLabel").show();
+                $("#ServiceFeeDiv").show();
+            } else {
+                $("#EquipmentIsNotNull").hide();
+                $("#ServiceFeeLabel").hide();
+                $("#ServiceFeeDiv").hide();
+            }
         }
 
         //------------------------常规配件---------------------------------
@@ -1158,6 +1179,7 @@
 
         });
 
+
         //用于判断子表的全局变量
         var UsedCar_ = null;
         var Car_FrameNumber = null;
@@ -1356,25 +1378,6 @@
                 layer.msg("请输入计划安装数量")
                 $("#PlanInstalledQuantity").focus();
                 return false;
-            } else if ($("#ServiceFee").val() == "" || $("#ServiceFee").val() == null) {
-                layer.msg("请输入服务费")
-                $("#ServiceFee").focus();
-                return false;
-            } else if ($("#ServiceFee").val() == "0") {
-                layer.msg("服务费不能为0");
-                return false;
-            } else if (($("#ServiceFee").val().toString().indexOf(".") != -1 && $("#ServiceFee").val().toString().split('.')[0].length < 2) || $("#ServiceFee").val().toString().length < 2) {
-                layer.msg("服务费不能小于两位数");
-                return false;
-            } else if (($("#ServiceFee").val().toString()).indexOf(".") != -1 && $("#ServiceFee").val().toString().split('.')[1].length > 2) {
-                layer.msg("服务费不能超过两位小数");
-                return false;
-            } else if ($("#ServiceFeeUnit").val() == "" || $("#ServiceFeeUnit").val() == null) {
-                layer.msg("请选择服务费单位")
-                return false;
-            } else if ($("#PaymentMode").val() == "" || $("#PaymentMode").val() == null) {
-                layer.msg("请选择缴费方式")
-                return false;
             } else if ($("#InstallFee").val() == "" || $("#InstallFee").val() == null) {
                 layer.msg("请输入安装费")
                 $("#InstallFee").focus();
@@ -1406,6 +1409,34 @@
             } else if (rowIds.length > 0 && RowsNotNull == null) {
                layer.msg("存在空行，请处理...");
                return false;
+            }
+
+            //存在设备时才需要填写服务费，服务费单位，缴费方式
+            if (equipmentCount > 0) {
+                if ($("#ServiceFee").val() == "" || $("#ServiceFee").val() == null) {
+                    layer.msg("请输入服务费")
+                    $("#ServiceFee").focus();
+                    return false;
+                } else if ($("#ServiceFee").val() == "0") {
+                    layer.msg("服务费不能为0");
+                    return false;
+                } else if (($("#ServiceFee").val().toString().indexOf(".") != -1 && $("#ServiceFee").val().toString().split('.')[0].length < 2) || $("#ServiceFee").val().toString().length < 2) {
+                    layer.msg("服务费不能小于两位数");
+                    return false;
+                } else if (($("#ServiceFee").val().toString()).indexOf(".") != -1 && $("#ServiceFee").val().toString().split('.')[1].length > 2) {
+                    layer.msg("服务费不能超过两位小数");
+                    return false;
+                } else if ($("#ServiceFeeUnit").val() == "" || $("#ServiceFeeUnit").val() == null) {
+                    layer.msg("请选择服务费单位")
+                    return false;
+                } else if ($("#PaymentMode").val() == "" || $("#PaymentMode").val() == null) {
+                    layer.msg("请选择缴费方式")
+                    return false;
+                }
+            } else {
+                $("#ServiceFee").val(0);
+                $("#ServiceFeeUnit").val("");
+                $("#PaymentMode").val("");
             }
 
             //列表赋给存放值
