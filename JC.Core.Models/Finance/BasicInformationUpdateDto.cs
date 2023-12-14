@@ -316,6 +316,12 @@ namespace JC.Core.Models
         public String Remarks { get; set; }
 
         /// <summary>
+        /// 备注扩展
+        /// </summary>
+        [Display(Name = "备注扩展")]
+        public String RemarksExt { get; set; }
+
+        /// <summary>
         /// 变更内容
         /// </summary>
         [Display(Name = "变更内容")]

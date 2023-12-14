@@ -153,7 +153,10 @@ namespace JC.Core.Services.AppServices
                 entity.MotorCade = dto.MotorCade;
                 entity.UseState = dto.UseState;
                 entity.UseStateDate = dto.UseStateDate;
-                entity.Remarks = dto.Remarks;//备注
+                if (dto.RemarksExt.IsNotBlank())
+                {
+                    entity.Remarks = " 【" + DateTime.Now + "|" + dto.Updater + "操作了基础资料并备注" + dto.RemarksExt + "】" + "\n" + entity.Remarks;//备注
+                }
 
                 if (!dto.IsPlatFormHillock)//不是平台岗账号才对一下数据进行更新
                 {
