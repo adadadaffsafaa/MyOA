@@ -255,8 +255,8 @@ namespace JC.Core.Services.AppServices.Prove
             var carNumArray = queryList.Select(x => x.CarNum).ToArray();
             var terminalIDArray = queryList.Select(x => x.TerminalID).ToArray();
 
-            var queryGpsNetworkAccessProveList = await _context.GpsNetworkAccessProve.Where(x => carNumArray.Contains(x.CarNum) && terminalIDArray.Contains(x.TerminalID)).ToListAsync();
-            var queryIntelligentVideoNetworkAccessProveList = await _context.IntelligentVideoNetworkAccessProve.Where(x => carNumArray.Contains(x.CarNum) && terminalIDArray.Contains(x.TerminalID)).ToListAsync();
+            var queryGpsNetworkAccessProveList = await _context.GpsNetworkAccessProve.Where(x =>!x.IsDeleted && x.HandleState == "待处理" && carNumArray.Contains(x.CarNum) && terminalIDArray.Contains(x.TerminalID)).ToListAsync();
+            var queryIntelligentVideoNetworkAccessProveList = await _context.IntelligentVideoNetworkAccessProve.Where(x => !x.IsDeleted && x.HandleState == "待处理" && carNumArray.Contains(x.CarNum) && terminalIDArray.Contains(x.TerminalID)).ToListAsync();
 
             foreach(var item in queryList)
             {
