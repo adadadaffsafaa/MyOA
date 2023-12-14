@@ -103,8 +103,9 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/NetworkAccessProve/GetBasicInformation',
-        colNames: ['车牌号', '车架号', '客户单位名称', '车载号', 'SIM 卡号', '设备名称', '所属业务员', '安装业务员', '安装日期'],
+        colNames: ['已下单待处理证明','车牌号', '车架号', '客户单位名称', '车载号', 'SIM 卡号', '设备名称', '所属业务员', '安装业务员', '安装日期'],
         colModel: [
+            { name: 'waitDisposeProve', index: 'waitDisposeProve', width: 150, hidden: common.fieldVisible('WaitDisposeProve') },
             { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
             { name: 'frameNumber', index: 'frameNumber', width: 160, hidden: common.fieldVisible('FrameNumber') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 200, hidden: common.fieldVisible('CostomerUnit') },

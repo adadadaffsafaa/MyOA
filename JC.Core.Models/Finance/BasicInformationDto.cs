@@ -380,5 +380,11 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "购买一站式服务记录")]
         public string BuyOneStopRecord { get; set; }
+
+        /// <summary>
+        /// 待处理证明
+        /// </summary>
+        [Display(Name = "待处理证明")]
+        public string WaitDisposeProve { get; set; }
     }
 }

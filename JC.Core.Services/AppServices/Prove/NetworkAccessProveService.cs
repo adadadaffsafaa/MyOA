@@ -252,9 +252,40 @@ namespace JC.Core.Services.AppServices.Prove
                                        FrameNumber = i.FrameNumber
                                    }).OrderByDescending(x => x.InstallDate).Skip(skip).Take(filters.rows).ToListAsync();
 
+            var carNumArray = queryList.Select(x => x.CarNum).ToArray();
+            var terminalIDArray = queryList.Select(x => x.TerminalID).ToArray();
+
+            var queryGpsNetworkAccessProveList = await _context.GpsNetworkAccessProve.Where(x => carNumArray.Contains(x.CarNum) && terminalIDArray.Contains(x.TerminalID)).ToListAsync();
+            var queryIntelligentVideoNetworkAccessProveList = await _context.IntelligentVideoNetworkAccessProve.Where(x => carNumArray.Contains(x.CarNum) && terminalIDArray.Contains(x.TerminalID)).ToListAsync();
+
+            foreach(var item in queryList)
+            {
+                var queryGpsNetworkAccessProve = queryGpsNetworkAccessProveList.FirstOrDefault(x => x.CarNum == item.CarNum && x.TerminalID == item.TerminalID);
+                var queryIntelligentVideoNetworkAccessProve = queryIntelligentVideoNetworkAccessProveList.FirstOrDefault(x => x.CarNum == item.CarNum && x.TerminalID == item.TerminalID);
+
+                var waitDisposeProve = "";
+
+                if(queryGpsNetworkAccessProve!= null)
+                {
+                    waitDisposeProve = "GPS";
+                }
+
+                if (queryIntelligentVideoNetworkAccessProve != null)
+                {
+                    waitDisposeProve = waitDisposeProve == "" ?  "智能视频" : waitDisposeProve+ "和智能视频";
+                }
+
+                if(waitDisposeProve == "")
+                {
+                    waitDisposeProve = "不存在待处理的证明";
+                }
+
+                item.WaitDisposeProve = waitDisposeProve;
+            }
+
             return new PagedResult<BasicInformationDto>
             {
-                rows = queryList.ToList(),
+                rows = queryList,
                 records = query.Count(),
                 page = filters.page,
                 pagesize = filters.rows,
