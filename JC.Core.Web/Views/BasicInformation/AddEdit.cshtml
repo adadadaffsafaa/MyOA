@@ -180,6 +180,15 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">备注</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.RemarksExt, new { @class = "form-control", placeholder = "备注", rows = "2" })
+                            @Html.ValidationMessageFor(m => m.RemarksExt)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Remarks)</label>
                         <div class="col-sm-10">
                             @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "备注", rows = "7", disabled = "disabled" })

@@ -541,7 +541,12 @@ namespace JC.Core.Services.AppServices
                     var oldCostomerType = item.CostomerType; //旧客户类型
                     var oldInstallationMode = item.InstallationMode; //旧客户类型
 
-                    var remarks = " 【本次批量操作号为：" + BatchId + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据，";
+                    var remarks = " 【本次批量操作号为：" + BatchId + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据,";
+
+                    if (dto.RemarksExt.IsNotBlank())
+                    {
+                        remarks += "并备注了：" + dto.RemarksExt + "；";
+                    }
 
                     if (!string.IsNullOrEmpty(dto.CostomerUnit))
                     {

@@ -228,8 +228,9 @@ $("#btnInformationSave").click(function () {
     var belongingBusinessId = $("#BelongingBusinessId").val();//所属业务员Id
     var BelongingBusinessExt = $("#BelongingBusinessExt").val();//所属业务员名称
     var installationMode = $("#InstallationMode").val();
+    var remarksExt = $("#RemarksExt").val();
 
-    if (common.isEmpty(costomerUnit) && common.isEmpty(useState) && common.isEmpty(equipmentName) && common.isEmpty(departmentId) && common.isEmpty(entryBusinessId) && common.isEmpty(firstSignerId) && common.isEmpty(firstSigningTime) && common.isEmpty(nextTimePayDate) && common.isEmpty(serviceFee) && common.isEmpty(serviceFeeUnit) && common.isEmpty(paymentMode) && common.isEmpty(installFee) && common.isEmpty(carType) && common.isEmpty(costomerType) && common.isEmpty(BelongingBusinessExt) && common.isEmpty(belongingBusinessId) && common.isEmpty(installationMode)) {
+    if (common.isEmpty(remarksExt) && common.isEmpty(costomerUnit) && common.isEmpty(useState) && common.isEmpty(equipmentName) && common.isEmpty(departmentId) && common.isEmpty(entryBusinessId) && common.isEmpty(firstSignerId) && common.isEmpty(firstSigningTime) && common.isEmpty(nextTimePayDate) && common.isEmpty(serviceFee) && common.isEmpty(serviceFeeUnit) && common.isEmpty(paymentMode) && common.isEmpty(installFee) && common.isEmpty(carType) && common.isEmpty(costomerType) && common.isEmpty(BelongingBusinessExt) && common.isEmpty(belongingBusinessId) && common.isEmpty(installationMode)) {
         layer.msg("不能全部都为空");
         return false;
     }
