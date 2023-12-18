@@ -339,7 +339,7 @@ namespace JC.Core.Services.AppServices.Finance
             entity.Updater = updater;
             entity.UpdateTime = DateTime.Now;
             entity.NotReceivedAmount = entity.NotReceivedAmount == 0 ? 0 : entity.NotReceivedAmount - entryAmount;
-            if (entity.NotReceivedAmount == 0)
+            if (entity.NotReceivedAmount <= 0)
             {
                 entity.PaymentState = "已回款";
             }
