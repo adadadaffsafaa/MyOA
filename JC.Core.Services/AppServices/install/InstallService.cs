@@ -2217,7 +2217,13 @@ namespace JC.Core.Services.AppServices.Install
                     {
                         installdata.ShStartTime = data.ShCompleteTime;
                     }
-                    if (dto.IsAddBasicInformationStr == "是")
+
+                    //IsAddBasicInformationStr分为四种情况
+                    //1.添加：正常流程流转到基础资料跟新装挂账
+                    //2.不添加：不流转到基础资料跟新装挂账
+                    //3.更新并挂账：更新基础资料指定字段并重新挂账
+                    //4.更新不挂帐：更新基础资料指定字段但不重新挂账
+                    if (dto.IsAddBasicInformationStr == "添加")
                     {
                         //本来只有安装单进入基础资料表
                         //现在是移装、平移、安装、对接+新安装、对接都进基础资料表
@@ -2243,13 +2249,44 @@ namespace JC.Core.Services.AppServices.Install
                             }
                             else
                             {
-                                List<BasicInformationEntity> storageBasicInformation = queryBasicInformationList.Where(x =>x.InstallId == data.InstallID).ToList();
+                                List<BasicInformationEntity> storageBasicInformation = queryBasicInformationList.Where(x => x.InstallId == data.InstallID).ToList();
 
                                 await AddDateToBasicInformation(storageBasicInformation, username, installdata, data, dto);
                             }
                         }
                         else
                             await AddFinanceOtherTasks(username, installdata, data);
+                    }
+                    else if (dto.IsAddBasicInformationStr == "更新并挂账" || dto.IsAddBasicInformationStr == "更新不挂帐")
+                    {
+                        var queryBasicInformation = _context.BasicInformation.FirstOrDefault(x => !x.IsDeleted && x.CarNum == dto.CarNum && x.TerminalID == dto.EquipmentID && x.UseState != "退网");
+                        if (queryBasicInformation != null)
+                        {
+                            var installTime = data.installTime;
+                            if (data.installTime == null && data.ShCompleteTime == null)
+                            {
+                                installTime = installdata.PlannedInstallationTime;
+                            }
+                            queryBasicInformation.InstallDate = installTime;
+                            queryBasicInformation.NextTimePayDate = installTime;
+
+                            queryBasicInformation.Business = installdata.Bussiness; //下单业务员姓名
+                            var user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.RealName == queryBasicInformation.Business);
+                            if (user != null)
+                            {
+                                queryBasicInformation.BusinessId = user.Id;
+                            }
+
+                            queryBasicInformation.EquipmentName = data.CKSimEquipment;
+                            queryBasicInformation.InstallFee = installdata.InstallFee;
+                            queryBasicInformation.ServiceFee = installdata.ServiceFee;
+                        }
+                        if(dto.IsAddBasicInformationStr == "更新并挂账")
+                        {
+                            queryBasicInformation.IsOnAccount = true;
+
+                            await AddInstallAccount(installdata, queryBasicInformation);
+                        }
                     }
                     boolFlag = await _context.SaveChangesAsync() > 0;
                     transaction.Commit();
