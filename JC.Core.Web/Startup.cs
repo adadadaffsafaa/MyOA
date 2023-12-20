@@ -89,6 +89,8 @@ using JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse;
 using JC.Core.Interfaces.TimingStorageTask;
 using JC.Core.Interfaces.Api.DingTalkDataAnalyse;
 using JC.Core.Services.AppServices.Api.DingTalkDataAnalyse;
+using JC.Core.Interfaces.Api.ChangeTask;
+using JC.Core.Services.AppServices.Api.ChangeTask;
 
 namespace JC.Core.Web
 {
@@ -469,6 +471,8 @@ namespace JC.Core.Web
             services.AddScoped<IHarmonizeService, HarmonizeService>();
 
             services.AddScoped<IDingTalkDataAnalyseService, DingTalkDataAnalyseService>();
+
+            services.AddScoped<IChangeTaskService, ChangeTaskService>();
 
             //´úÂëÉú³ÉÆ÷
             services.AddScoped<ICodeGenertor, CodeGenerator>();

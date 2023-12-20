@@ -1,0 +1,51 @@
+﻿using JC.Core.Models.ExitWebTask;
+using JC.Core.Models.Filters.Api;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace JC.Core.Interfaces.Api.ChangeTask
+{
+    public interface IChangeTaskService
+    {
+        /// <summary>
+        /// 获取待处理任务的数量
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetChangeTaskCountAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 存储变更车牌任务
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<bool> AddChangCarNumTaskAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取业务员集合
+        /// </summary>
+        /// <returns></returns>
+        Task<List<ExitWebTaskDto>> GetBusinessListAsync();
+
+        /// <summary>
+        /// 获取车牌集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<List<ExitWebTaskDto>> GetCarNumListAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取客户名称集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        List<ExitWebTaskDto> GetCustomerUnitList(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 验证该车辆是否存在待处理的任务
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> VerifyCarNumIsExistTaskAsync(ApiFilters apiFilters);
+    }
+}

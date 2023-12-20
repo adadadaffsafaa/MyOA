@@ -323,5 +323,55 @@
         /// 时间年份
         /// </summary>
         public string DateYear { get; set; }
+
+        /// <summary>
+        /// 任务类型
+        /// </summary>
+        public string TaskType { get; set; }
+
+        /// <summary>
+        /// 处理状态
+        /// </summary>
+        public string DisposeState { get; set; }
+
+        /// <summary>
+        /// 是否拥有超级管理员的角色
+        /// </summary>
+        public bool IsSuperAdminFlag { get; set; }
+
+        /// <summary>
+        /// 是否拥有查看个人车辆所有的角色
+        /// </summary>
+        public bool IsPrivateCarFlag { get; set; }
+
+        /// <summary>
+        /// 变更后的客户名称
+        /// </summary>
+        public string ChangeCustomerUnit { get; set; }
+
+        /// <summary>
+        /// 变更后的所属业务员
+        /// </summary>
+        public string ChangeBelongingBusiness { get; set; }
+
+        /// <summary>
+        /// 变更后的所属业务员id
+        /// </summary>
+        public string ChangeBelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 备注
+        /// </summary>
+        public string Remarks { get; set; }
+
+        /// <summary>
+        /// 变更后的id数组字符串
+        /// </summary>
+        public string IdArrayString { get; set; }
+
+        /// <summary>
+        /// 变更后的车牌数组字符串
+        /// </summary>
+        public string ChangeCarNumArrayString { get; set; }
     }
 }
