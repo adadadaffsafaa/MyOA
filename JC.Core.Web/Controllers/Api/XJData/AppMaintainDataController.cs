@@ -595,8 +595,10 @@ namespace JC.Core.Web.Controllers.Api
             DateTime Time_ = dtStart.Add(toNow);
 
             //去掉括号及括号内的内容，获得客户名称
-            var CostomerName_ = CostomerName.Replace("（", "(").Replace("）", ")");
-            CostomerName_ = Regex.Replace(CostomerName_.Replace("（", "(").Replace("）", ")"), @"\([^\(]*\)", "");
+            //var CostomerName_ = CostomerName.Replace("（", "(").Replace("）", ")");
+            //CostomerName_ = Regex.Replace(CostomerName_.Replace("（", "(").Replace("）", ")"), @"\([^\(]*\)", "");
+
+            var CostomerName_ = Regex.Replace(CostomerName, @"\([^()]*\)(?=[^()]*$)", "");
 
             //根据客户名称得到数据
             //var XJUserData = _context.XJUser.Where(y => !y.IsDeleted && y.CostomerName == CostomerName_);
