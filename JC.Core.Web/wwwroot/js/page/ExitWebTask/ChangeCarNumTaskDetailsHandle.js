@@ -108,10 +108,9 @@ function handleModel(id, carNum) {
             success: function (data) {
                 if (data) {
                     $.ajax({
-                        type: 'POST',
+                        type: 'Get',
                         traditional: true,
-                        url: '/ExitWebTask/BatchCustomerTransferIntention',	//这是后端接口的url
-                        data: { ids: idsArray },
+                        url: '/ExitWebTask/CustomerTransferIntention?id=' + id + "&taskType=" + "变更车牌",	//这是后端接口的url
                         success: function (data) {
                             parent.layer.alert("处理完成");
                             $("#table_list").trigger("reloadGrid");
