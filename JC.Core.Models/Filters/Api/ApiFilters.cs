@@ -1,4 +1,7 @@
-﻿namespace JC.Core.Models.Filters.Api
+﻿using JC.Core.Models.ExitWebTask;
+using System.Collections.Generic;
+
+namespace JC.Core.Models.Filters.Api
 {
     /// <summary>
     /// API参数集
@@ -372,6 +375,6 @@
         /// <summary>
         /// 变更后的车牌数组字符串
         /// </summary>
-        public string ChangeCarNumArrayString { get; set; }
+        public List<ExitWebTaskDto> CarMessageList { get; set; }
     }
 }

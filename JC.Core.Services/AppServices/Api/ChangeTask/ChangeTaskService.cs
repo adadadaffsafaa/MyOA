@@ -150,10 +150,9 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         /// <returns></returns>
         public async Task<bool> AddChangCarNumTaskAsync(ApiFilters apiFilters)
         {
-            if (apiFilters != null && apiFilters.IdArrayString.IsNotBlank())
+            if (apiFilters != null && apiFilters.CarMessageList.Count > 0)
             {
-                var idArray = apiFilters.IdArrayString.Split(",");
-                var changeCarNumArray = apiFilters.ChangeCarNumArrayString.Split(",");
+                var idArray = apiFilters.CarMessageList.Select(x=>x.Id).ToArray();
 
                 var queryBasicInformationList = _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToList();
 
@@ -167,12 +166,12 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                 List<ExitWebTaskEntity> list = new();
                 var batchPlaceOrderId = Guid.NewGuid().ToString("N");
 
-                for (var i = 0; i < idArray.Length; i++)
+                foreach (var item in apiFilters.CarMessageList)
                 {
-                    var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == idArray[i]);
+                    var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.Id);
                     if (queryBasicInformation != null)
                     {
-                        var entity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, apiFilters.Remarks, apiFilters.ChangeBelongingBusiness, apiFilters.ChangeBelongingBusinessId, apiFilters.ChangeCustomerUnit, changeCarNumArray[i], userName, apiFilters.TaskType);
+                        var entity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, apiFilters.Remarks, apiFilters.ChangeBelongingBusiness, apiFilters.ChangeBelongingBusinessId, apiFilters.ChangeCustomerUnit, item.ChangeCarNum, userName, apiFilters.TaskType);
                         list.Add(entity);
                     }
                 }
