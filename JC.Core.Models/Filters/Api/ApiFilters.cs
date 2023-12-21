@@ -373,7 +373,12 @@ namespace JC.Core.Models.Filters.Api
         public string IdArrayString { get; set; }
 
         /// <summary>
-        /// 变更后的车牌数组字符串
+        /// 批量下单id
+        /// </summary>
+        public string BatchPlaceOrderId { get; set; }
+
+        /// <summary>
+        /// 车辆信息
         /// </summary>
         public List<ExitWebTaskDto> CarMessageList { get; set; }
     }

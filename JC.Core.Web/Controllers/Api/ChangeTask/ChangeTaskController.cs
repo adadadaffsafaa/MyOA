@@ -57,6 +57,37 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
             return Json(result);
         }
 
+        /// <summary>
+        /// 获取变更任务集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetChangeTaskList([FromBody] ApiFilters apiFilters)
+        {
+            bool isPrivateCarFlag = await _roleService.IsPossessRoleNameAsync(apiFilters.UserId, "查看个人车辆所有").ConfigureAwait(false);
+            bool isSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(apiFilters.UserId, "超级管理员").ConfigureAwait(false);
+            apiFilters.IsPrivateCarFlag = isPrivateCarFlag;
+            apiFilters.IsSuperAdminFlag = isSuperAdminFlag;
+
+            var result = await _changeTaskService.GetChangeTaskListAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 删除变更任务
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> DeleteChangeTask([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _changeTaskService.DeleteChangeTaskAsync(apiFilters);
+
+            return Json(result);
+        }
+
 
         /// <summary>
         /// 存储变更车牌任务
@@ -67,6 +98,19 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
         public async Task<IActionResult> AddChangCarNumTask([FromBody] ApiFilters apiFilters)
         {
             var result = await _changeTaskService.AddChangCarNumTaskAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取变更车牌任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetChangeCarNumTaskDetauled([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _changeTaskService.GetChangeCarNumTaskDetauledAsync(apiFilters);
 
             return Json(result);
         }

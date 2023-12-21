@@ -215,5 +215,11 @@ namespace JC.Core.Models.ExitWebTask
         /// </summary>
         [Display(Name = "任务类型")]
         public string SelectTaskType { get; set; }
+
+        /// <summary>
+        /// 车辆信息字符串
+        /// </summary>
+        [Display(Name = "车辆信息字符串")]
+        public string CarMessageShowStr { get; set; }
     }
 }

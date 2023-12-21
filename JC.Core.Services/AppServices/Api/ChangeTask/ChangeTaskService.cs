@@ -1,6 +1,7 @@
 ﻿using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.OtherTasks;
+using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Api.ChangeTask;
 using JC.Core.Models.ExitWebTask;
@@ -58,6 +59,197 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
             }
 
             return taskWaitDisposeCount;
+        }
+
+        /// <summary>
+        /// 获取变更任务集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<ExitWebTaskDto>> GetChangeTaskListAsync(ApiFilters apiFilters)
+        {
+            var query = _context.ExitWebTask.Where(x => !x.IsDeleted && x.TaskType == apiFilters.TaskType);
+            
+            //除了管理员外，其余人只能查看自己的车辆数据(拥有查看个人车辆所有的角色时可以查看所有个人车辆数据)
+            if (apiFilters.UserId.IsNotBlank() && !apiFilters.IsSuperAdminFlag)
+            {
+                query = query.Where(x => (apiFilters.IsPrivateCarFlag && x.CarType == "个人车辆") || x.BelongingBusinessId == apiFilters.UserId);
+            }
+            
+            var queryList = await query.OrderByDescending(x=>x.CreateDateTime).ToListAsync();
+
+            var groupList = queryList.OrderByDescending(x=>x.HandleState).GroupBy(x => x.BatchPlaceOrderId).Select(x => x.FirstOrDefault()).ToList();
+
+            if (apiFilters.DisposeState.IsNotBlank())
+            {
+                groupList = groupList.Where(x => x.HandleState == apiFilters.DisposeState).ToList();
+            }
+            if (apiFilters.SearchValue.IsNotBlank())
+            {
+                groupList = groupList.Where(x => x.CarNum.Contains(apiFilters.SearchValue) || x.CostomerUnit.Contains(apiFilters.SearchValue) || x.BelongingBusiness.Contains(apiFilters.SearchValue)).ToList();
+            }   
+
+            var skip = Math.Max((apiFilters.page - 1) * apiFilters.rows, 0);
+
+            var exitWebTaskDtoSelect = groupList.Select(x => new ExitWebTaskDto
+            {
+                Id = x.Id,
+                BatchPlaceOrderId = x.BatchPlaceOrderId,
+                BelongingBusiness = x.BelongingBusiness,
+                CostomerUnit = x.CostomerUnit,
+            }).Skip(skip).Take(apiFilters.rows).ToList();
+
+            foreach(var item in exitWebTaskDtoSelect)
+            {
+                var list = queryList.Where(x => x.BatchPlaceOrderId == item.BatchPlaceOrderId).Select(x=>x.CarNum).ToList();
+                item.CarSum = list.Count;
+                item.CarNumString = list.Join(",");
+            }
+
+            return new PagedResult<ExitWebTaskDto>
+            {
+                rows = exitWebTaskDtoSelect,
+                records = groupList.Count,
+                page = apiFilters.page,
+                pagesize = apiFilters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 删除变更任务
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<bool> DeleteChangeTaskAsync(ApiFilters apiFilters)
+        {
+            var userName = "";
+            var user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == apiFilters.UserId);
+            if(user != null)
+            {
+                userName = user.RealName;
+            }
+
+            var queryList = _context.ExitWebTask.Where(x => !x.IsDeleted && x.TaskType == apiFilters.TaskType && x.HandleState == "待处理" && x.BatchPlaceOrderId == apiFilters.BatchPlaceOrderId).ToList();
+            foreach(var item in queryList)
+            {
+                item.IsDeleted = true;
+                item.Updater = userName;
+                item.UpdateTime = DateTime.Now;
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 存储变更车牌任务
+        /// </summary>
+        /// <param name="apiFilters"></param>
+        /// <returns></returns>
+        public async Task<bool> AddChangCarNumTaskAsync(ApiFilters apiFilters)
+        {
+            if (apiFilters != null && apiFilters.CarMessageList.Count > 0)
+            {
+                var idArray = apiFilters.CarMessageList.Select(x => x.Id).ToArray();
+
+                var queryBasicInformationList = _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToList();
+
+                var userName = "";
+                var user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == apiFilters.UserId);
+                if (user != null)
+                {
+                    userName = user.RealName;
+                }
+
+                List<ExitWebTaskEntity> list = new();
+                var batchPlaceOrderId = Guid.NewGuid().ToString("N");
+
+                foreach (var item in apiFilters.CarMessageList)
+                {
+                    var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.Id);
+                    if (queryBasicInformation != null)
+                    {
+                        var entity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, apiFilters.Remarks, apiFilters.ChangeBelongingBusiness, apiFilters.ChangeBelongingBusinessId, apiFilters.ChangeCustomerUnit, item.ChangeCarNum, userName, apiFilters.TaskType);
+                        list.Add(entity);
+                    }
+                }
+
+                if (list.Count > 0)
+                {
+                    await _context.ExitWebTask.AddRangeAsync(list);
+                }
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 获取变更车牌任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<ExitWebTaskDto> GetChangeCarNumTaskDetauledAsync(ApiFilters apiFilters)
+        {
+            var queryList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.TaskType == apiFilters.TaskType && x.BatchPlaceOrderId == apiFilters.BatchPlaceOrderId).ToListAsync();
+
+            var exitWebTask = queryList.GroupBy(x => x.BatchPlaceOrderId).Select(x => x.FirstOrDefault()).ToList();
+
+            var query = (from e in exitWebTask
+                         select new ExitWebTaskDto
+                         {
+                             Id = e.Id,
+                             ChangeBelongingBusiness = e.ChangeBelongingBusiness,
+                             ChangeCostomerUnit = e.ChangeCostomerUnit,
+                             Remarks = e.Remarks
+                         }).FirstOrDefault();
+
+            var carMessageShowStr = string.Join("\n", queryList.Select((item, index) =>
+            {
+                var carMessage = $"序号:{index + 1}\n车牌号:{item.CarNum}\n车载号:{item.TerminalID}\n变更后的车牌号:{item.ChangeCarNum}";
+                return index == 0 ? carMessage : $"\n{carMessage}\n";
+            }));
+
+            query.CarMessageShowStr = carMessageShowStr;
+
+            return query;
+        }
+
+        /// <summary>
+        /// 返回ExitWebTaskEntity实体
+        /// </summary>
+        /// <param name="item">基础资料</param>
+        /// <param name="batchPlaceOrderId">批量下单id</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
+        /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
+        /// <param name="changeCostomerUnit">变更后的客户名称</param>
+        /// <param name="changeCarNum">变更后的车牌号</param>
+        /// <param name="userName">操作人</param>
+        /// <param name="taskType">任务类型</param>
+        /// <returns></returns>
+        private static ExitWebTaskEntity GetExitWebTaskEntity(BasicInformationEntity item, string batchPlaceOrderId, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarNum, string userName, string taskType)
+        {
+            ExitWebTaskEntity exitWebTaskEntity = new();
+            exitWebTaskEntity.Init();
+            exitWebTaskEntity.Creator = userName;
+            exitWebTaskEntity.BasicInformationId = item.Id;
+            exitWebTaskEntity.CostomerUnit = item.CostomerUnit;
+            exitWebTaskEntity.CostomerType = item.CostomerType;
+            exitWebTaskEntity.CarNum = item.CarNum;
+            exitWebTaskEntity.TerminalID = item.TerminalID;
+            exitWebTaskEntity.CarType = item.CarType;
+            exitWebTaskEntity.BelongingBusiness = item.BelongingBusiness;
+            exitWebTaskEntity.BelongingBusinessId = item.BelongingBusinessId;
+            exitWebTaskEntity.ChangeBelongingBusiness = changeBelongingBusiness;
+            exitWebTaskEntity.ChangeBelongingBusinessId = changeBelongingBusinessId;
+            exitWebTaskEntity.ChangeCostomerUnit = changeCostomerUnit;
+            exitWebTaskEntity.ChangeCarNum = changeCarNum;
+            exitWebTaskEntity.Remarks = remarks;
+            exitWebTaskEntity.BatchPlaceOrderId = batchPlaceOrderId;
+            exitWebTaskEntity.TaskType = taskType;
+            exitWebTaskEntity.HandleState = "待处理";
+            exitWebTaskEntity.ExitWebUpdateMoneyState = "无需处理";
+
+            return exitWebTaskEntity;
         }
 
         /// <summary>
@@ -141,87 +333,6 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                 .ToList();
 
             return queryList;
-        }
-
-        /// <summary>
-        /// 存储变更车牌任务
-        /// </summary>
-        /// <param name="apiFilters"></param>
-        /// <returns></returns>
-        public async Task<bool> AddChangCarNumTaskAsync(ApiFilters apiFilters)
-        {
-            if (apiFilters != null && apiFilters.CarMessageList.Count > 0)
-            {
-                var idArray = apiFilters.CarMessageList.Select(x=>x.Id).ToArray();
-
-                var queryBasicInformationList = _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToList();
-
-                var userName = "";
-                var user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == apiFilters.UserId);
-                if(user != null)
-                {
-                    userName = user.RealName;
-                }
-
-                List<ExitWebTaskEntity> list = new();
-                var batchPlaceOrderId = Guid.NewGuid().ToString("N");
-
-                foreach (var item in apiFilters.CarMessageList)
-                {
-                    var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.Id);
-                    if (queryBasicInformation != null)
-                    {
-                        var entity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, apiFilters.Remarks, apiFilters.ChangeBelongingBusiness, apiFilters.ChangeBelongingBusinessId, apiFilters.ChangeCustomerUnit, item.ChangeCarNum, userName, apiFilters.TaskType);
-                        list.Add(entity);
-                    }
-                }
-
-                if (list.Count > 0)
-                {
-                    await _context.ExitWebTask.AddRangeAsync(list);
-                }
-            }
-
-            return await _context.SaveChangesAsync() > 0;
-        }
-
-        /// <summary>
-        /// 返回ExitWebTaskEntity实体
-        /// </summary>
-        /// <param name="item">基础资料</param>
-        /// <param name="batchPlaceOrderId">批量下单id</param>
-        /// <param name="remarks">备注</param>
-        /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
-        /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
-        /// <param name="changeCostomerUnit">变更后的客户名称</param>
-        /// <param name="changeCarNum">变更后的车牌号</param>
-        /// <param name="userName">操作人</param>
-        /// <param name="taskType">任务类型</param>
-        /// <returns></returns>
-        private static ExitWebTaskEntity GetExitWebTaskEntity(BasicInformationEntity item, string batchPlaceOrderId, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarNum, string userName, string taskType)
-        {
-            ExitWebTaskEntity exitWebTaskEntity = new();
-            exitWebTaskEntity.Init();
-            exitWebTaskEntity.Creator = userName;
-            exitWebTaskEntity.BasicInformationId = item.Id;
-            exitWebTaskEntity.CostomerUnit = item.CostomerUnit;
-            exitWebTaskEntity.CostomerType = item.CostomerType;
-            exitWebTaskEntity.CarNum = item.CarNum;
-            exitWebTaskEntity.TerminalID = item.TerminalID;
-            exitWebTaskEntity.CarType = item.CarType;
-            exitWebTaskEntity.BelongingBusiness = item.BelongingBusiness;
-            exitWebTaskEntity.BelongingBusinessId = item.BelongingBusinessId;
-            exitWebTaskEntity.ChangeBelongingBusiness = changeBelongingBusiness;
-            exitWebTaskEntity.ChangeBelongingBusinessId = changeBelongingBusinessId;
-            exitWebTaskEntity.ChangeCostomerUnit = changeCostomerUnit;
-            exitWebTaskEntity.ChangeCarNum = changeCarNum;
-            exitWebTaskEntity.Remarks = remarks;
-            exitWebTaskEntity.BatchPlaceOrderId = batchPlaceOrderId;
-            exitWebTaskEntity.TaskType = taskType;
-            exitWebTaskEntity.HandleState = "待处理";
-            exitWebTaskEntity.ExitWebUpdateMoneyState = "无需处理";
-
-            return exitWebTaskEntity;
         }
 
         /// <summary>
