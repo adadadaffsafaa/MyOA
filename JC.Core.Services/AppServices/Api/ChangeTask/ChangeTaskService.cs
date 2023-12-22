@@ -183,6 +183,48 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         }
 
         /// <summary>
+        /// 存储变更客户名称任务
+        /// </summary>
+        /// <param name="apiFilters"></param>
+        /// <returns></returns>
+        public async Task<bool> AddChangeCustomerTaskAsync(ApiFilters apiFilters)
+        {
+            if (apiFilters != null && apiFilters.CarMessageList.Count > 0)
+            {
+                var idArray = apiFilters.CarMessageList.Select(x => x.Id).ToArray();
+
+                var queryBasicInformationList = _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToList();
+
+                var userName = "";
+                var user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == apiFilters.UserId);
+                if (user != null)
+                {
+                    userName = user.RealName;
+                }
+
+                List<ExitWebTaskEntity> list = new();
+                var batchPlaceOrderId = Guid.NewGuid().ToString("N");
+
+                foreach (var item in apiFilters.CarMessageList)
+                {
+                    var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.Id);
+                    if (queryBasicInformation != null)
+                    {
+                        var entity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, apiFilters.Remarks, apiFilters.ChangeBelongingBusiness, apiFilters.ChangeBelongingBusinessId, apiFilters.ChangeCustomerUnit, item.ChangeCarNum, userName, apiFilters.TaskType);
+                        list.Add(entity);
+                    }
+                }
+
+                if (list.Count > 0)
+                {
+                    await _context.ExitWebTask.AddRangeAsync(list);
+                }
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
         /// 获取变更车牌任务详情
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
@@ -205,6 +247,37 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
             var carMessageShowStr = string.Join("\n", queryList.Select((item, index) =>
             {
                 var carMessage = $"序号:{index + 1}\n车牌号:{item.CarNum}\n车载号:{item.TerminalID}\n变更后的车牌号:{item.ChangeCarNum}";
+                return $"{carMessage}\n";
+            }));
+
+            query.CarMessageShowStr = carMessageShowStr;
+
+            return query;
+        }
+
+        /// <summary>
+        /// 获取变更客户名称任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<ExitWebTaskDto> GetChangeCustomerTaskDetauledAsync(ApiFilters apiFilters)
+        {
+            var queryList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.TaskType == apiFilters.TaskType && x.BatchPlaceOrderId == apiFilters.BatchPlaceOrderId).ToListAsync();
+
+            var exitWebTask = queryList.GroupBy(x => x.BatchPlaceOrderId).Select(x => x.FirstOrDefault()).ToList();
+
+            var query = (from e in exitWebTask
+                         select new ExitWebTaskDto
+                         {
+                             Id = e.Id,
+                             ChangeBelongingBusiness = e.ChangeBelongingBusiness,
+                             ChangeCostomerUnit = e.ChangeCostomerUnit,
+                             Remarks = e.Remarks
+                         }).FirstOrDefault();
+
+            var carMessageShowStr = string.Join("\n", queryList.Select((item, index) =>
+            {
+                var carMessage = $"序号:{index + 1}\n车牌号:{item.CarNum}\n车载号:{item.TerminalID}\n客户名称:{item.CostomerUnit}";
                 return $"{carMessage}\n";
             }));
 
@@ -344,9 +417,9 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         public async Task<string> VerifyCarNumIsExistTaskAsync(ApiFilters apiFilters)
         {
             var result = "不存在";
-            if (apiFilters != null && apiFilters.IdArrayString.IsNotBlank())
+            if (apiFilters != null && apiFilters.CarMessageList.Count>0)
             {
-                var idArray = apiFilters.IdArrayString.Split(",");
+                var idArray = apiFilters.CarMessageList.Select(x => x.Id).ToArray();
 
                 var queryList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.HandleState == "待处理" && x.TaskType == apiFilters.TaskType && idArray.Contains(x.BasicInformationId)).ToListAsync();
 

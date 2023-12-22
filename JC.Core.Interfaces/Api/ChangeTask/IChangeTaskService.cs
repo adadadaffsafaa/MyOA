@@ -9,7 +9,7 @@ namespace JC.Core.Interfaces.Api.ChangeTask
     public interface IChangeTaskService
     {
         /// <summary>
-        /// 获取待处理任务的数量
+        /// 获取变更任务的数量
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -37,11 +37,25 @@ namespace JC.Core.Interfaces.Api.ChangeTask
         Task<bool> AddChangCarNumTaskAsync(ApiFilters apiFilters);
 
         /// <summary>
+        /// 存储变更客户名称任务
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<bool> AddChangeCustomerTaskAsync(ApiFilters apiFilters);
+
+        /// <summary>
         /// 获取变更车牌任务详情
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         Task<ExitWebTaskDto> GetChangeCarNumTaskDetauledAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取变更客户名称任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<ExitWebTaskDto> GetChangeCustomerTaskDetauledAsync(ApiFilters apiFilters);
 
         /// <summary>
         /// 获取业务员集合

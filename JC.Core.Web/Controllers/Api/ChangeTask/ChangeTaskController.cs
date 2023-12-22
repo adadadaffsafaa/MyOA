@@ -23,29 +23,12 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
         }
 
         /// <summary>
-        /// 获取变更车牌待处理任务数量   
-        /// </summary>
-        /// <returns></returns>
-        [HttpPost]
-        public async Task<IActionResult> GetChangeCarNumTaskWaitDisposeCount([FromBody] ApiFilters apiFilters)
-        {
-            bool isPrivateCarFlag = await _roleService.IsPossessRoleNameAsync(apiFilters.UserId, "查看个人车辆所有").ConfigureAwait(false);
-            bool isSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(apiFilters.UserId, "超级管理员").ConfigureAwait(false);
-            apiFilters.IsPrivateCarFlag = isPrivateCarFlag;
-            apiFilters.IsSuperAdminFlag = isSuperAdminFlag;
-
-            var result = await _changeTaskService.GetChangeTaskCountAsync(apiFilters);
-
-            return Json(result);
-        }
-
-        /// <summary>
-        /// 获取变更车牌已处理任务数量
+        /// 获取变更任务数量
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> GetChangeCarNumTaskAlreadyDisposeCount([FromBody] ApiFilters apiFilters)
+        public async Task<IActionResult> GetChangeTaskCount([FromBody] ApiFilters apiFilters)
         {
             bool isPrivateCarFlag = await _roleService.IsPossessRoleNameAsync(apiFilters.UserId, "查看个人车辆所有").ConfigureAwait(false);
             bool isSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(apiFilters.UserId, "超级管理员").ConfigureAwait(false);
@@ -88,7 +71,6 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
             return Json(result);
         }
 
-
         /// <summary>
         /// 存储变更车牌任务
         /// </summary>
@@ -103,6 +85,19 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
         }
 
         /// <summary>
+        /// 存储变更客户名称任务
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> AddChangeCustomerTask([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _changeTaskService.AddChangeCustomerTaskAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 获取变更车牌任务详情
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
@@ -111,6 +106,19 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
         public async Task<IActionResult> GetChangeCarNumTaskDetauled([FromBody] ApiFilters apiFilters)
         {
             var result = await _changeTaskService.GetChangeCarNumTaskDetauledAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取变更客户名称任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetChangeCustomerTaskDetauled([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _changeTaskService.GetChangeCustomerTaskDetauledAsync(apiFilters);
 
             return Json(result);
         }
