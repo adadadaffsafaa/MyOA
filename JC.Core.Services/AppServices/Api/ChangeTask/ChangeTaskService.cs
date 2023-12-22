@@ -299,7 +299,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                                        Id = q.Id,
                                        CarNum = q.CarNum + "(" + q.TerminalID + q.UseState + ")", //拼接车载号跟状态是为了方便业务员识别入账的车辆
                                        TerminalID = q.TerminalID,
-
+                                       CostomerUnit = q.CostomerUnit,
                                    }).Skip(skip).Take(15).ToListAsync();
 
             return queryList;
@@ -312,17 +312,18 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         /// <returns></returns>
         public List<ExitWebTaskDto> GetCustomerUnitList(ApiFilters apiFilters)
         {
-            var query = _context.BasicInformation.Where(x => !x.IsDeleted).AsEnumerable().GroupBy(x => x.CostomerUnit);
+            var query = _context.BasicInformation.Where(x => !x.IsDeleted);
 
             if (apiFilters.SearchValue.IsNotBlank())
             {
-                query = query.Where(group => group.Key.Contains(apiFilters.SearchValue));
+                query = query.Where(x => x.CostomerUnit.Contains(apiFilters.SearchValue));
             }
+
+            var queryGroupByList = query.AsEnumerable().GroupBy(x => x.CostomerUnit).Select(group => group.FirstOrDefault()).ToList();
 
             var skip = Math.Max((1 - 1) * 15, 0);
 
-            var queryList = query
-                .Select(group => group.FirstOrDefault())
+            var queryList = queryGroupByList
                 .Select(q => new ExitWebTaskDto
                 {
                     Id = q.Id,
