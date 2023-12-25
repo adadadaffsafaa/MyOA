@@ -261,6 +261,26 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         }
 
         /// <summary>
+        /// 存储恢复使用任务
+        /// </summary>
+        /// <param name="apiFilters">存储参数</param>
+        /// <returns></returns>
+        public async Task<bool> AddRecoverUseTaskAsync(ApiFilters apiFilters)
+        {
+            if (apiFilters != null && apiFilters.CarMessageList.Count > 0)
+            {
+                var addList = GetExitWebTaskEntityList(apiFilters);
+
+                if (addList.Count > 0)
+                {
+                    await _context.ExitWebTask.AddRangeAsync(addList);
+                }
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
         /// 获取变更车牌任务详情
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
@@ -428,6 +448,36 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                          select new ExitWebTaskDto
                          {
                              Id = e.Id,
+                             Remarks = e.Remarks
+                         }).FirstOrDefault();
+
+            var carMessageShowStr = string.Join("\n", queryList.Select((item, index) =>
+            {
+                var carMessage = $"序号:{index + 1}\n车牌号:{item.CarNum}\n车载号:{item.TerminalID}\n客户名称:{item.CostomerUnit}";
+                return $"{carMessage}\n";
+            }));
+
+            query.CarMessageShowStr = carMessageShowStr;
+
+            return query;
+        }
+
+        /// <summary>
+        /// 获取恢复使用任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<ExitWebTaskDto> GetRecoverUseTaskDetailedAsync(ApiFilters apiFilters)
+        {
+            var queryList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.TaskType == apiFilters.TaskType && x.BatchPlaceOrderId == apiFilters.BatchPlaceOrderId).ToListAsync();
+
+            var exitWebTask = queryList.GroupBy(x => x.BatchPlaceOrderId).Select(x => x.FirstOrDefault()).ToList();
+
+            var query = (from e in exitWebTask
+                         select new ExitWebTaskDto
+                         {
+                             Id = e.Id,
+                             ChangeBelongingBusiness = e.ChangeBelongingBusiness,
                              Remarks = e.Remarks
                          }).FirstOrDefault();
 

@@ -72,6 +72,13 @@ namespace JC.Core.Interfaces.Api.ChangeTask
         Task<bool> AddTimeOutTaskAsync(ApiFilters apiFilters);
 
         /// <summary>
+        /// 存储恢复使用任务
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<bool> AddRecoverUseTaskAsync(ApiFilters apiFilters);
+
+        /// <summary>
         /// 获取变更车牌任务详情
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
@@ -112,6 +119,13 @@ namespace JC.Core.Interfaces.Api.ChangeTask
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         Task<ExitWebTaskDto> GetTimeOutTaskDetailedAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取恢复使用任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<ExitWebTaskDto> GetRecoverUseTaskDetailedAsync(ApiFilters apiFilters);
 
         /// <summary>
         /// 获取业务员集合

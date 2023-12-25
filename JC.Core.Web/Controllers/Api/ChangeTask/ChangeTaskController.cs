@@ -150,6 +150,19 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
         }
 
         /// <summary>
+        /// 存储恢复使用任务
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> AddRecoverUseTask([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _changeTaskService.AddRecoverUseTaskAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 获取变更车牌任务详情
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
@@ -223,6 +236,19 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
         public async Task<IActionResult> GetTimeOutTaskDetailed([FromBody] ApiFilters apiFilters)
         {
             var result = await _changeTaskService.GetTimeOutTaskDetailedAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取恢复使用任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetRecoverUseTaskDetailed([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _changeTaskService.GetRecoverUseTaskDetailedAsync(apiFilters);
 
             return Json(result);
         }
