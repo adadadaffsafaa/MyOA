@@ -111,6 +111,19 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
         }
 
         /// <summary>
+        /// 存储行业车转个人车任务
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> AddIndustryShiftPrivateTask([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _changeTaskService.AddIndustryShiftPrivateTaskAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 获取变更车牌任务详情
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
@@ -145,6 +158,19 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
         public async Task<IActionResult> GetPrivateShiftIndustryTaskDetailed([FromBody] ApiFilters apiFilters)
         {
             var result = await _changeTaskService.GetPrivateShiftIndustryTaskDetailedAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取行业车转个人车任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetIndustryShiftPrivateTaskDetailed([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _changeTaskService.GetIndustryShiftPrivateTaskDetailedAsync(apiFilters);
 
             return Json(result);
         }
