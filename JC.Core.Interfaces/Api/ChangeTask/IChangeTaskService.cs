@@ -44,18 +44,32 @@ namespace JC.Core.Interfaces.Api.ChangeTask
         Task<bool> AddChangeCustomerTaskAsync(ApiFilters apiFilters);
 
         /// <summary>
+        /// 存储个人车转行业车任务
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<bool> AddPrivateShiftIndustryTaskAsync(ApiFilters apiFilters);
+
+        /// <summary>
         /// 获取变更车牌任务详情
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<ExitWebTaskDto> GetChangeCarNumTaskDetauledAsync(ApiFilters apiFilters);
+        Task<ExitWebTaskDto> GetChangeCarNumTaskDetailedAsync(ApiFilters apiFilters);
 
         /// <summary>
         /// 获取变更客户名称任务详情
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<ExitWebTaskDto> GetChangeCustomerTaskDetauledAsync(ApiFilters apiFilters);
+        Task<ExitWebTaskDto> GetChangeCustomerTaskDetailedAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取个人车转行业车任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<ExitWebTaskDto> GetPrivateShiftIndustryTaskDetailedAsync(ApiFilters apiFilters);
 
         /// <summary>
         /// 获取业务员集合

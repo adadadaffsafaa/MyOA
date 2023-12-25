@@ -98,14 +98,27 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
         }
 
         /// <summary>
+        /// 存储个人车转行业车任务
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> AddPrivateShiftIndustryTask([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _changeTaskService.AddPrivateShiftIndustryTaskAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 获取变更车牌任务详情
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> GetChangeCarNumTaskDetauled([FromBody] ApiFilters apiFilters)
+        public async Task<IActionResult> GetChangeCarNumTaskDetailed([FromBody] ApiFilters apiFilters)
         {
-            var result = await _changeTaskService.GetChangeCarNumTaskDetauledAsync(apiFilters);
+            var result = await _changeTaskService.GetChangeCarNumTaskDetailedAsync(apiFilters);
 
             return Json(result);
         }
@@ -116,9 +129,22 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> GetChangeCustomerTaskDetauled([FromBody] ApiFilters apiFilters)
+        public async Task<IActionResult> GetChangeCustomerTaskDetailed([FromBody] ApiFilters apiFilters)
         {
-            var result = await _changeTaskService.GetChangeCustomerTaskDetauledAsync(apiFilters);
+            var result = await _changeTaskService.GetChangeCustomerTaskDetailedAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取个人车转行业车任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetPrivateShiftIndustryTaskDetailed([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _changeTaskService.GetPrivateShiftIndustryTaskDetailedAsync(apiFilters);
 
             return Json(result);
         }
