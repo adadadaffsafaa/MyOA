@@ -241,6 +241,26 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         }
 
         /// <summary>
+        /// 存储报停任务
+        /// </summary>
+        /// <param name="apiFilters">存储参数</param>
+        /// <returns></returns>
+        public async Task<bool> AddTimeOutTaskAsync(ApiFilters apiFilters)
+        {
+            if (apiFilters != null && apiFilters.CarMessageList.Count > 0)
+            {
+                var addList = GetExitWebTaskEntityList(apiFilters);
+
+                if (addList.Count > 0)
+                {
+                    await _context.ExitWebTask.AddRangeAsync(addList);
+                }
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
         /// 获取变更车牌任务详情
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
@@ -370,6 +390,35 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         public async Task<ExitWebTaskDto> GetExitWebTaskDetailedAsync(ApiFilters apiFilters)
+        {
+            var queryList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.TaskType == apiFilters.TaskType && x.BatchPlaceOrderId == apiFilters.BatchPlaceOrderId).ToListAsync();
+
+            var exitWebTask = queryList.GroupBy(x => x.BatchPlaceOrderId).Select(x => x.FirstOrDefault()).ToList();
+
+            var query = (from e in exitWebTask
+                         select new ExitWebTaskDto
+                         {
+                             Id = e.Id,
+                             Remarks = e.Remarks
+                         }).FirstOrDefault();
+
+            var carMessageShowStr = string.Join("\n", queryList.Select((item, index) =>
+            {
+                var carMessage = $"序号:{index + 1}\n车牌号:{item.CarNum}\n车载号:{item.TerminalID}\n客户名称:{item.CostomerUnit}";
+                return $"{carMessage}\n";
+            }));
+
+            query.CarMessageShowStr = carMessageShowStr;
+
+            return query;
+        }
+
+        /// <summary>
+        /// 获取报停任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<ExitWebTaskDto> GetTimeOutTaskDetailedAsync(ApiFilters apiFilters)
         {
             var queryList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.TaskType == apiFilters.TaskType && x.BatchPlaceOrderId == apiFilters.BatchPlaceOrderId).ToListAsync();
 

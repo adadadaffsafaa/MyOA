@@ -137,6 +137,19 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
         }
 
         /// <summary>
+        /// 存储报停任务
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> AddTimeOutTask([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _changeTaskService.AddTimeOutTaskAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 获取变更车牌任务详情
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
@@ -197,6 +210,19 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
         public async Task<IActionResult> GetExitWebTaskDetailed([FromBody] ApiFilters apiFilters)
         {
             var result = await _changeTaskService.GetExitWebTaskDetailedAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取报停任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetTimeOutTaskDetailed([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _changeTaskService.GetTimeOutTaskDetailedAsync(apiFilters);
 
             return Json(result);
         }
