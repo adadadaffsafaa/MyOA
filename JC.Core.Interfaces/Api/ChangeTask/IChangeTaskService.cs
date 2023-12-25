@@ -58,6 +58,13 @@ namespace JC.Core.Interfaces.Api.ChangeTask
         Task<bool> AddIndustryShiftPrivateTaskAsync(ApiFilters apiFilters);
 
         /// <summary>
+        /// 存储退网任务
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<bool> AddExitWebTaskAsync(ApiFilters apiFilters);
+
+        /// <summary>
         /// 获取变更车牌任务详情
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
@@ -84,6 +91,13 @@ namespace JC.Core.Interfaces.Api.ChangeTask
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         Task<ExitWebTaskDto> GetIndustryShiftPrivateTaskDetailedAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取退网任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<ExitWebTaskDto> GetExitWebTaskDetailedAsync(ApiFilters apiFilters);
 
         /// <summary>
         /// 获取业务员集合
