@@ -599,7 +599,29 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
             {
                 query = query.Where(x => (apiFilters.IsPrivateCarFlag && x.CarType == "个人车辆") || x.BelongingBusinessId == apiFilters.UserId);
             }
-
+            if (apiFilters.TaskType.IsNotBlank())
+            {
+                if (apiFilters.TaskType == "退网")
+                {
+                    query = query.Where(x => x.UseState != "退网");
+                }
+                else if(apiFilters.TaskType == "行业车转个人车")
+                {
+                    query = query.Where(x => x.CarType != "个人车辆" && x.UseState != "退网");
+                }
+                else if (apiFilters.TaskType == "个人车转行业车")
+                {
+                    query = query.Where(x => x.CarType != "行业车" && x.UseState != "退网");
+                }
+                else if(apiFilters.TaskType == "恢复使用")
+                {
+                    query = query.Where(x => x.UseState == "退网");
+                }
+                else if (apiFilters.TaskType == "报停")
+                {
+                    query = query.Where(x => x.UseState != "退网" && x.UseState != "暂停");
+                }
+            }
             if (apiFilters.SearchValue.IsNotBlank())
             {
                 query = query.Where(x => x.CarNum.Contains(apiFilters.SearchValue));
