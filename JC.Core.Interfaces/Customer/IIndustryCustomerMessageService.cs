@@ -101,6 +101,17 @@ namespace JC.Core.Interfaces.Customer
         bool ExportCarExcal(string costomerUnit, string fileName, string carType);
 
         /// <summary>
+        /// 导出付款申请
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="costomerUnit">客户名称</param>
+        /// <param name="feeType">费用类型</param>
+        /// <param name="isDownloadSelfMadeNumber">是否附带自编号</param>
+        /// <param name="fileName">导出表格名称</param>
+        /// <returns></returns>
+        bool ExportPaymentRequestForm(string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber, string fileName);
+
+        /// <summary>
         /// 查询该客户是否存在申请单
         /// </summary>
         /// <param name="costomerUnit">客户名称</param>

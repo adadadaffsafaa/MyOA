@@ -1236,6 +1236,131 @@ namespace JC.Core.Services.AppServices.Customer
         }
 
         /// <summary>
+        /// 导出付款申请
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="costomerUnit">客户名称</param>
+        /// <param name="feeType">费用类型</param>
+        /// <param name="isDownloadSelfMadeNumber">是否附带自编号</param>
+        /// <param name="fileName">导出表格名称</param>
+        /// <returns></returns>
+        public bool ExportPaymentRequestForm(string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber, string fileName)
+        {
+            bool flag = false;
+            try
+            {
+                var query = _context.BasicInformation.Where(x => x.CostomerUnit == costomerUnit && !x.IsDeleted);
+                if (ids != null && ids.Length > 0 && ids[0] != null)
+                {
+                    query = query.Where(x => ids.Contains(x.Id));
+                }
+               
+                //判断当前客户下的车辆是安装费还是服务费
+                if (feeType == "安装费")
+                {
+                    //如果是安装费就将新装挂帐表跟基础表联查，目的是为了过滤出基础资料表跟新装挂账表里都存在的车辆
+                    query = from b in query
+                            join a in _context.InstallAccount on b.Id equals a.BasicInformationId
+                            where !a.IsDeleted && a.CostomerUnit.Equals(costomerUnit) && a.PaymentState != "已回款"
+                            select b;
+                }
+                else if (feeType == "服务费")
+                {
+                    query = query.Where(x => x.ServiceFee != 0);
+                }
+
+                var queryList = query.Select(x => new BasicInformationDto
+                {
+                    CostomerUnit = x.CostomerUnit,
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    TerminalID = x.TerminalID,
+                    NextTimePayDate = x.NextTimePayDate,
+                    InstallDate = x.InstallDate,
+                    ServiceFee = x.ServiceFee,
+                    InstallFee = x.InstallFee,
+                    BelongingBusiness = x.BelongingBusiness,
+                    SelfMadeNumber = x.SelfMadeNumber,
+                }).ToList();
+
+                //添加Excel列头
+                DataTable dt = new();
+                dt.Columns.Add("序号", typeof(int));
+                dt.Columns.Add("车牌号", typeof(string));
+                if (isDownloadSelfMadeNumber)
+                {
+                    dt.Columns.Add("自编号", typeof(string));
+                }
+                dt.Columns.Add("车载号", typeof(string));
+                if (feeType == "服务费")
+                {
+                    dt.Columns.Add("服务起始时间", typeof(string));
+                    dt.Columns.Add("服务截止时间", typeof(string));
+                    dt.Columns.Add("服务费/年", typeof(string));
+                }
+                else if (feeType == "安装费")
+                {
+                    dt.Columns.Add("安装时间", typeof(string));
+                    dt.Columns.Add("服务截止时间", typeof(string));
+                    dt.Columns.Add("设备费/年", typeof(string));
+                }
+                dt.Columns.Add("备注", typeof(string));
+
+                int num = 1;
+                foreach (var ve in queryList)
+                {
+                    DataRow row = dt.NewRow();
+                    row["序号"] = num;
+                    row["车牌号"] = ve.CarNum;
+                    if (isDownloadSelfMadeNumber)
+                    {
+                        row["自编号"] = ve.SelfMadeNumber;
+                    }
+                    row["车载号"] = ve.TerminalID;
+                    if (feeType == "服务费")
+                    {
+                        row["服务起始时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
+                        row["服务截止时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate?.AddYears(1)).ToString("yyyy-MM-dd");
+                        row["服务费/年"] = String.Format("{0:N2}", ve.ServiceFee);
+                    }else if(feeType == "安装费")
+                    {
+                        row["安装时间"] = ve.InstallDate == null ? "" : Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
+                        row["服务截止时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
+                        row["设备费/年"] = String.Format("{0:N2}", ve.InstallFee);
+                    }
+                    row["备注"] = "";
+
+                    dt.Rows.Add(row);
+                    num += 1;
+                }
+                //IO文件流
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName;
+
+                var customerUnit = query.ToList()[0].CostomerUnit.ToString();
+                var smallMoney = (feeType == "服务费"? queryList.Sum(x => x.ServiceFee): queryList.Sum(x => x.InstallFee)).Value;
+                var bigMoney = ConvertToChinese(smallMoney);
+                var businessContacts = queryList.Select(x => x.BelongingBusiness).FirstOrDefault();
+
+                var sheetName = "";
+
+                FileInfo file = new(path);
+                if (file.Exists)
+                {
+                    file.Delete();
+                    file = new FileInfo(path);
+                }
+
+                flag = EPPlusExcelExportHelper.ExportPaymentRequestExcel(dt, file, customerUnit, feeType, smallMoney, bigMoney, businessContacts, "", sheetName, false, null);
+            }
+            catch (Exception ex)
+            {
+                flag = false;
+                log.Error("【付款申请单导出】" + ex.ToString());
+            }
+            return flag;
+        }
+
+        /// <summary>
         /// 查询该客户下是否已经存在申请单
         /// </summary>
         /// <param name="costomerUnit">客户名称</param>

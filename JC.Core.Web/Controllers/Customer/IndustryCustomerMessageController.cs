@@ -83,7 +83,6 @@ namespace JC.Core.Web.Controllers.Customer
             }
         }
 
-
         /// <summary>
         /// 查看车辆明细数据
         /// </summary>
@@ -204,6 +203,23 @@ namespace JC.Core.Web.Controllers.Customer
         {
             string fileName = $"车辆明细-{DateTime.Now:yyyyMMddHHmmssfff}.xlsx";
             var result = _industryCustomerMessageService.ExportCarExcal(costomerUnit, fileName, carType);
+            return result ? Json(fileName) : Json("");
+        }
+
+        /// <summary>
+        /// 导出付款申请
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="costomerUnit">客户名称</param>
+        /// <param name="feeType">费用类型</param>
+        /// <param name="isDownloadSelfMadeNumber">是否附带自编号</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("行业客户信息-导出付款申请")]
+        public IActionResult ExportPaymentRequestForm(string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber)
+        {
+            string fileName = $"付款申请明细-{Guid.NewGuid():N}.xlsx";
+            var result = _industryCustomerMessageService.ExportPaymentRequestForm(ids, costomerUnit, feeType, isDownloadSelfMadeNumber, fileName);
             return result ? Json(fileName) : Json("");
         }
 

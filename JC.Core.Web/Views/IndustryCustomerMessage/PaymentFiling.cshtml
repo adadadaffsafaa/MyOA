@@ -61,6 +61,8 @@
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
                 <button id="BatchSelect" type="button" class="btn btn-info" onclick="common.batchIndustryCustomerMessageQuery()"><img src="~/images/icon_cakan.png">&nbsp;批量查询</button>
                 <button id="btnExport" type="button" class="btn btn-info" onclick="exportExcal()"><i class="fa fa-upload"></i> 导出</button>
+                <button id="btnExport" type="button" class="btn btn-info" onclick="exportAllCarPaymentRequestForm()"><i class="fa fa-upload"></i> 导出全部车辆付款申请单</button>
+                <button id="btnExport" type="button" class="btn btn-info" onclick="exportSelectedCarPaymentRequestForm()"><i class="fa fa-upload"></i> 导出所选车辆付款申请单</button>
             </div>
             <div id="SelectDiv" style="display: none;">
                 <table>
@@ -126,9 +128,12 @@
             <div class="jqGrid_wrapper">
                 <table id="table_list"></table>
             </div>
+            <div id="loading" style="display:none">
+                <img src="~/img/loading.gif">
+            </div>
             <div style="text-align: center;margin-top: 20px">
-                <button class="btn btn-info" type="button" id="allCar" onclick="allCarFiled()">全部车辆生成付款申请</button>
-                <button class="btn btn-info" type="button" id="selectCar" onclick="selectedCarFiled()">所选车辆生成付款申请</button>
+                <button class="btn btn-info" type="button" id="allCar" onclick="allCarFiled()">全部车辆生成入账单</button>
+                <button class="btn btn-info" type="button" id="selectCar" onclick="selectedCarFiled()">所选车辆生成入账单</button>
             </div>
         </div>
     </div>
