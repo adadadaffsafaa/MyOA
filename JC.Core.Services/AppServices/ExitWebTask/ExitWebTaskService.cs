@@ -386,17 +386,87 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             if (queryExitWebTaskList.Count > 0)
             {
                 var carNum = queryExitWebTaskList.Select(x => x.CarNum).ToArray().Join(",");
-                return carNum + "已经存在待处理的" + selectTaskType + "单，请不要重复下单";
+                return carNum + "错误已经存在待处理的" + selectTaskType + "单，请不要重复下单";
             }
 
             //没下过单就正常返回
-            var query = await _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+            var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
 
-            var carNumArray = query.Select(x => x.CarNum).ToArray();
+            //根据不同的任务判断不同的车类型状态是否符合下单标准
+            var errorList = CheckTaskTypeConditions(selectTaskType, basicInformationList);
+
+            if (errorList.Count > 0)
+            {
+                return "错误" + errorList.Select(x => x.CarNum).ToArray().Join(",") + errorList[0].ErrorMessage;
+            }
+
+            var carNumArray = basicInformationList.Select(x => x.CarNum).ToArray();
 
             var carNumString = carNumArray.Join(",");
 
             return carNumString;
+        }
+
+        /// <summary>
+        /// 根据不同的任务判断不同的车类型状态是否符合下单标准
+        /// </summary>
+        /// <param name="selectTaskType">任务类型</param>
+        /// <param name="basicInformationList">基础资料</param>
+        /// <returns></returns>
+        private static List<(string CarNum, string ErrorMessage)> CheckTaskTypeConditions(string selectTaskType, List<BasicInformationEntity> basicInformationList)
+        {
+            var errorList = new List<(string CarNum, string ErrorMessage)>();
+
+            switch (selectTaskType)
+            {
+                case "退网":
+                case "变更车牌":
+                case "变更客户名称":
+                    errorList.AddRange(CheckCondition(selectTaskType, "是退网", x => x.UseState == "退网", basicInformationList));
+                    break;
+
+                case "行业车转个人车":
+                    errorList.AddRange(CheckCondition(selectTaskType, "是个人车辆或者退网", x => x.CarType == "个人车辆" || x.UseState == "退网", basicInformationList));
+                    break;
+
+                case "个人车转行业车":
+                    errorList.AddRange(CheckCondition(selectTaskType, "是行业车或者退网", x => x.CarType == "行业车" || x.UseState == "退网", basicInformationList));
+                    break;
+
+                case "恢复使用":
+                    errorList.AddRange(CheckCondition(selectTaskType, "不是退网", x => x.UseState != "退网", basicInformationList));
+                    break;
+
+                case "报停":
+                    errorList.AddRange(CheckCondition(selectTaskType, "是退网或者暂停", x => x.UseState == "退网" || x.UseState == "暂停", basicInformationList));
+                    break;
+               
+                default:
+                    break;
+            }
+
+            return errorList;
+        }
+
+        /// <summary>
+        /// 返回不符合任务类型的车辆
+        /// </summary>
+        /// <param name="taskType">任务类型</param>
+        /// <param name="state">车辆状态</param>
+        /// <param name="condition">筛选条件</param>
+        /// <param name="basicInformationList">基础资料</param>
+        /// <returns></returns>
+        private static List<(string CarNum, string ErrorMessage)> CheckCondition(string taskType,string state, Func<BasicInformationEntity, bool> condition, List<BasicInformationEntity> basicInformationList)
+        {
+            var errorList = new List<(string CarNum, string ErrorMessage)>();
+            var list = basicInformationList.Where(condition).ToList();
+
+            if (list.Count > 0)
+            {
+                errorList.Add(($"错误{list.Select(x => x.CarNum).ToArray().Join(",")}{state}车辆，不能下“{taskType}”任务单，请重新检查", ""));
+            }
+
+            return errorList;
         }
 
         /// <summary>

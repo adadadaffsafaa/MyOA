@@ -65,17 +65,16 @@ $("#btnSearch").click(function (e) {
         traditional: true,
         url: '/ExitWebTask/GetCarNumDate',	//这是后端接口的url
         data: { idArray: idArray, selectTaskType: selectTaskType },
-        success: function (data) {
-            var str1 = data.indexOf("请不要重复下单");
-            if (str1 != -1) {
-                alert(data);
+        success: function (result) {
+            if (!result.success) {
+                alert(result.data);
             } else {
                 parent.layer.open({
                     title: titleName,
                     offset: 'auto',
                     skin: 'demo-class',
                     type: 2,
-                    content: [url + '?idArrayString=' + idArrayString + "&carNumString=" + data + "&selectTaskType=" + selectTaskType],
+                    content: [url + '?idArrayString=' + idArrayString + "&carNumString=" + result.data + "&selectTaskType=" + selectTaskType],
                     area: ['80%', '75%'],
                     closeBtn: 1,
                     end: function () {

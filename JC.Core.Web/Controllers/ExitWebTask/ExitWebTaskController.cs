@@ -194,7 +194,16 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         {
             var result = await _exitWebTaskService.GetCarNumDateAsync(idArray, selectTaskType).ConfigureAwait(false);
 
-            return Json(result);
+            if (result.Contains("错误"))
+            {
+                result = result.Replace("错误", "");
+                // 返回成功响应，包括打印文件的URL
+                return Json(new { success = false, data = result });
+            }
+            else
+            {
+                return Json(new { success = true, data = result });
+            }
         }
 
         /// <summary>
