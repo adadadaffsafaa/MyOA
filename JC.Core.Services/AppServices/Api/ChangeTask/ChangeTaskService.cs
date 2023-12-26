@@ -599,9 +599,11 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
             {
                 query = query.Where(x => (apiFilters.IsPrivateCarFlag && x.CarType == "个人车辆") || x.BelongingBusinessId == apiFilters.UserId);
             }
+
+            //根据不同的任务返回不同类型的车辆
             if (apiFilters.TaskType.IsNotBlank())
             {
-                if (apiFilters.TaskType == "退网")
+                if (apiFilters.TaskType == "退网" || apiFilters.TaskType == "变更车牌" || apiFilters.TaskType == "变更客户名称")
                 {
                     query = query.Where(x => x.UseState != "退网");
                 }
