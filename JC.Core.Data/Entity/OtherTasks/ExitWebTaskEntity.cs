@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JC.Core.Infrastructure.Enums;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -138,5 +139,12 @@ namespace JC.Core.Data.Entity.OtherTasks
         /// </summary>
         [Description("退网修改金额状态")]
         public string ExitWebUpdateMoneyState { get; set; }
+
+
+        /// <summary>
+        /// 数据来源
+        /// </summary>
+        [Description("数据来源")]
+        public DataSourceType DataSource { get; set; }
     }
 }
