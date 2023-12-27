@@ -2,6 +2,7 @@
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.OtherTasks;
 using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Api.ChangeTask;
 using JC.Core.Models.ExitWebTask;
@@ -562,6 +563,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
             exitWebTaskEntity.TaskType = taskType;
             exitWebTaskEntity.HandleState = "待处理";
             exitWebTaskEntity.ExitWebUpdateMoneyState = "无需处理";
+            exitWebTaskEntity.DataSource = DataSourceType.DingTalk;
 
             return exitWebTaskEntity;
         }
