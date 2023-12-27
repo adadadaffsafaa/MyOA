@@ -411,16 +411,29 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
+        /// 生成入帐单车辆明细
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("行业客户信息-生成入帐单车辆明细")]
+        public IActionResult EntryFiling(IndustryCustomerMessageEditFilters filters)
+        {
+            return View(filters);
+        }
+
+        /// <summary>
         /// 生成付款申请车辆明细
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("行业客户信息-生成付款申请车辆明细")]
-        public IActionResult PaymentFiling(IndustryCustomerMessageEditFilters filters)
+        public IActionResult PaymentRequest(IndustryCustomerMessageEditFilters filters)
         {
             return View(filters);
         }
+
 
         /// <summary>
         /// 过滤批量查询

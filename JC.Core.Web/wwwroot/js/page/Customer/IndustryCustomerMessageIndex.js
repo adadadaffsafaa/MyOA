@@ -1,7 +1,6 @@
 ﻿var selectRight = $("#SelectRight").val();
 var typeSelectRight = $("#TypeSelectRight").val();
 
-
 $('#CustomerUnit').select2({
     placeholder: "",
     allowClear: true,
@@ -83,15 +82,15 @@ function selectModel(id, carType) {
     
 }
 
-function typeSelectModel(id, carType) {
-   
+function typeSelectModel(id, carType, fromType) {
+
     if (id != null) {
         parent.layer.open({
             title: "选择收款类型",
             offset: 'auto',
             skin: 'demo-class',
             type: 2,
-            content: ['/IndustryCustomerMessage/TypeSelect?Id=' + id + "&CarType=" + carType],
+            content: ['/IndustryCustomerMessage/TypeSelect?Id=' + id + "&CarType=" + carType + "&fromType=" + fromType],
             area: ['30%', '28%'],
             closeBtn: 1,
             end: function () {
@@ -101,7 +100,7 @@ function typeSelectModel(id, carType) {
     } else {
         parent.layer.alert("请选择要查看的数据");
     }
-    
+
 }
 
 $("#Iselect").click(function () {
@@ -162,7 +161,7 @@ $(document).ready(function () {
         url: '/IndustryCustomerMessage/GetListWithPager',
         colNames: ['操作', '客户全称', '车辆数', '最早到期时间', '状态', '所属集团', '客户类型', '第一签约人', '第一签约时间', '所属人'],
         colModel: [
-            { name: 'All', index: 'All', width: 220, frozen: false, sortable: false },
+            { name: 'All', index: 'All', width: 250, frozen: false, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 300, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'carCount', index: 'carCount', width: 60, hidden: common.fieldVisible('CarCount') },
             {
@@ -196,10 +195,11 @@ $(document).ready(function () {
                 jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });//将行对齐
                 all += "<div style='text-align: center;'>"
 
-                all += "<a onclick=\"selectModel('" + id[0] +"'"+","+"'"+carType +"')\" style='color:#337ab7'>查看车辆明细</a>";
+                all += "<a onclick=\"selectModel('" + id[0] + "','" + carType + "')\" style='color:#337ab7'>查看</a>";
 
+                all += "<a onclick=\"typeSelectModel('" + id[0] + "','" + carType + "','" + "付款申请单" + "')\" style='color:#337ab7;margin-left:25px'>生成付款申请</a>";
 
-                all += "<a onclick=\"typeSelectModel('" + id[0] + "'" + "," + "'" + carType + "')\" style='color:#337ab7;margin-left:25px'>生成付款申请</a>";
+                all += "<a onclick=\"typeSelectModel('" + id[0] + "','" + carType + "','" + "入账单" + "')\" style='color:#337ab7;margin-left:25px'>生成入帐单</a>";
 
                 all += "</div>"
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { All: all });

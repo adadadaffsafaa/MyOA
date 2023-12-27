@@ -191,6 +191,11 @@ namespace JC.Core.Models.Filters.Customer
         public string UseState { get; set; }
 
         /// <summary>
+        /// 表单类型
+        /// </summary>
+        public string FromType { get; set; }
+
+        /// <summary>
         /// 字段
         /// </summary>
         public string Field { get; set; }

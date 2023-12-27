@@ -409,6 +409,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerMessagePaymentRequest.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/IndustryCustomerMessagePaymentRequest.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Customer/IndustryCustomerMessageEdit.min.js",
     "inputFiles": [
       "wwwroot/js/page/Customer/IndustryCustomerMessageEdit.js"

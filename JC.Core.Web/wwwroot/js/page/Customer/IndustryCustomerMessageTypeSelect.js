@@ -11,6 +11,7 @@ $("#InstallFee").click(function () {
 $("#btnSearch").click(function (e) {
     var id = $("#Id").val();
     var carType = $("#CarType").val();
+    var fromType = $("#FromType").val();
     if (id != null) {
         $.ajax({
             type: 'POST',
@@ -20,12 +21,24 @@ $("#btnSearch").click(function (e) {
             dataType: 'json',
             success: function (res) {
                 if (res.carCount > 0) {
+                    var url = "";
+                    var title = "";
+
+                    if (fromType == "入账单") {
+                        title="生成入帐单"
+                        url ="/IndustryCustomerMessage/EntryFiling"
+                    }
+                    else if (fromType == "付款申请单") {
+                        title = "生成付款申请单"
+                        url = "/IndustryCustomerMessage/PaymentRequest"
+                    }
+
                     parent.layer.open({
-                        title: "生成付款申请",
+                        title: title,
                         offset: 'auto',
                         skin: 'demo-class',
                         type: 2,
-                        content: ['/IndustryCustomerMessage/PaymentFiling?FeeType=' + res.feeType + "&CarCount=" + res.carCount + "&CostomerUnit=" + res.costomerUnit + "&CarType=" + res.carType],
+                        content: [url + '?FeeType=' + res.feeType + "&CarCount=" + res.carCount + "&CostomerUnit=" + res.costomerUnit + "&CarType=" + res.carType],
                         area: ['90%', '95%'],
                         closeBtn: 1,
                         end: function () {

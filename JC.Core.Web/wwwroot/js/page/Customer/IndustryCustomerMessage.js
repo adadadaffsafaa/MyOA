@@ -1,13 +1,4 @@
-﻿$("#Select").click(function (e) {
-    if ($("#SelectDiv").attr("style") == "display: none;") {
-        $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
-    } else {
-        $("#table_list").setGridHeight($(window).height() * 0.7);
-    }
-    $("#SelectDiv").toggle();
-});
-
-$('#StartNextTimePayDate').datetimepicker({
+﻿$('#StartNextTimePayDate').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
     weekStart: 1,
@@ -236,61 +227,6 @@ function exportExcal() {
     });
 }
 
-//全部车辆导入付款申请
-function exportAllCarPaymentRequestForm() {
-   
-    parent.layer.confirm("导出付款申请单是否附带自编号", {
-        title: ['生成付款申请', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
-        area: ['420px', '200px'],
-        btn: ['不附带', '附带']
-    }, function (index) {
-        exportPaymentRequestForm(false, null, index);
-    }, function (index) {
-        exportPaymentRequestForm(true, null, index);
-    });
-}
-
-//所选车辆导出付款申请
-function exportSelectedCarPaymentRequestForm() {
-    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
-    var idsArray = batchEditDatas.Data;
-    if (batchEditDatas.Len > 0 && idsArray.length > 0) {
-        parent.layer.confirm("导出付款申请单是否附带自编号", {
-            title: ['导出付款申请', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
-            area: ['420px', '200px'],
-            btn: ['不附带', '附带']
-        }, function (index) {
-            exportPaymentRequestForm(false, idsArray, index);
-        }, function (index) {
-            exportPaymentRequestForm(true, idsArray, index);
-        });
-    } else {
-        parent.layer.alert("请选择要操作的数据！");
-    }
-}
-
-function exportPaymentRequestForm(isDownloadSelfMadeNumber, idsArray, index) {
-    parent.layer.close(index);
-
-    $('#loading').show();
-    layer.msg("正在导出...")
-    var costomerUnit = $("#CostomerUnit").val();
-    var feeType = $("#FeeType").val();
-
-    $.ajax({
-        type: 'POST',
-        traditional: true,
-        url: '/IndustryCustomerMessage/ExportPaymentRequestForm',	//这是后端接口的url
-        data: { ids: idsArray, costomerUnit: costomerUnit, feeType: feeType, isDownloadSelfMadeNumber: isDownloadSelfMadeNumber },
-        success: function (data) {
-            $('#loading').hide();
-            if (data) {
-                window.location.href = "/UploadFile/" + data;//数据的文件路径
-                layer.msg("导出完毕")
-            }
-        }
-    });
-}
 function searchData() {
     var json = filterJson();
     XPage.Search(json);
@@ -375,6 +311,8 @@ $(document).ready(function () {
     $("#table_list").jqGrid('setFrozenColumns');
     $(".frozen-div").css("top", "0px");
     $(".frozen-bdiv").css("top", "38.5px");
+
+    $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
 });
 
 //回调函数
