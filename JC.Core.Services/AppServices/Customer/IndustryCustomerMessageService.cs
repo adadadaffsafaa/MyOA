@@ -368,6 +368,7 @@ namespace JC.Core.Services.AppServices.Customer
                 UseState = x.UseState,
                 ServiceFee = x.ServiceFee,
                 InstallFee = x.InstallFee,
+                InstallDate = x.InstallDate,
                 Id = x.Id,
             }).ToList();
 

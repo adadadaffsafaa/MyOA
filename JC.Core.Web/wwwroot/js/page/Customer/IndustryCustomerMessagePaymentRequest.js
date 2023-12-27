@@ -150,15 +150,23 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: "/IndustryCustomerMessage/GetBasicInformation?CostomerUnit=" + CostomerUnit + "&FeeType=" + feeType + "&CarType=" + carType,
-        colNames: ['车牌号', '自编号', '车载号', '下次缴费时间', '最后回款时间', '服务费', '安装费', '使用状态', '车辆数'],
+        colNames: ['车牌号', '自编号', '车载号', '安装时间', '下次缴费时间', '最后回款时间', '服务费', '安装费', '使用状态', '车辆数'],
         colModel: [
-            { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
-            { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 120, hidden: common.fieldVisible('SelfMadeNumber') },
-            { name: 'terminalID', index: 'terminalID', width: 200, hidden: common.fieldVisible('TerminalID') },
+            { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
+            { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 100, hidden: common.fieldVisible('SelfMadeNumber') },
+            { name: 'terminalID', index: 'terminalID', width: 180, hidden: common.fieldVisible('TerminalID') },
+            {
+                name: 'installDate',
+                index: 'installDate',
+                width: 150,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('InstallDate')
+            },
             {
                 name: 'nextTimePayDate',
                 index: 'nextTimePayDate',
-                width: 200,
+                width: 150,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('NextTimePayDate')
@@ -166,15 +174,15 @@ $(document).ready(function () {
             {
                 name: 'lastPayDate',
                 index: 'lastPayDate',
-                width: 200,
+                width: 150,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('LastPayDate')
             },
-            { name: 'serviceFee', index: 'serviceFee', width: 120, hidden: common.fieldVisible('ServiceFee') },
-            { name: 'installFee', index: 'installFee', width: 120, hidden: common.fieldVisible('InstallFee') },
-            { name: 'useState', index: 'useState', width: 120, hidden: common.fieldVisible('UseState') },
-            { name: 'carCount', index: 'carCount', width: 120, hidden: true },
+            { name: 'serviceFee', index: 'serviceFee', width: 100, hidden: common.fieldVisible('ServiceFee') },
+            { name: 'installFee', index: 'installFee', width: 100, hidden: common.fieldVisible('InstallFee') },
+            { name: 'useState', index: 'useState', width: 100, hidden: common.fieldVisible('UseState') },
+            { name: 'carCount', index: 'carCount', width: 100, hidden: true },
         ],
         gridComplete: function () {
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
