@@ -1,0 +1,86 @@
+﻿
+@{
+    ViewBag.Title = "用户变更记录首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div id="SelectDiv">
+                <table>
+                    <tr>
+                        <td align="right">
+                            业务员
+                        </td>
+                        <td>
+                            <select id="UserId" style="width:200px" name="UserId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+            <div id="loading" style="display:none">
+                <img src="~/img/loading.gif">
+            </div>
+            <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
+            <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/UserChangeContent/Index.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/UserChangeContent/Index.min.js" asp-append-version="true"></script>
+    </environment>
+}

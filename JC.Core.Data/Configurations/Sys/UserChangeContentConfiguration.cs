@@ -15,6 +15,9 @@ namespace JC.Core.Data.Configurations
             builder.Property(e => e.Id).HasMaxLength(36).ValueGeneratedNever();
             builder.Property(e => e.CreateDateTime).IsRequired();
             builder.Property(e => e.Creator);
+            builder.Property(e => e.UpdateTime);
+            builder.Property(e => e.Updater);
+            builder.Property(e => e.IsDeleted).IsRequired();
             builder.Property(e => e.UserName);
             builder.Property(e => e.UserId);
             builder.Property(e => e.GroupName);
@@ -24,6 +27,7 @@ namespace JC.Core.Data.Configurations
             builder.Property(e => e.StartTime).IsRequired();
             builder.Property(e => e.EndTime);
             builder.Property(e => e.UserState);
+            builder.Property(e => e.Remarks);
             builder.ToTable("UserChangeContent");
         }
     }

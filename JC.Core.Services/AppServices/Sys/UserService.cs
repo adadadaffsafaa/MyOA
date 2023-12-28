@@ -74,8 +74,7 @@ namespace JC.CoreServices.AppServices
                 if (userAddDto.IsParticipateStats)
                 {
                     UserChangeContentEntity userChangeContent = new();
-                    userChangeContent.Id = Guid.NewGuid().ToString("N");
-                    userChangeContent.CreateDateTime = DateTime.Now;
+                    userChangeContent.Init();
                     userChangeContent.Creator = userName;
                     userChangeContent.UserName = userAddDto.RealName;
                     userChangeContent.UserId = userId;
@@ -221,8 +220,7 @@ namespace JC.CoreServices.AppServices
         private UserChangeContentEntity GetUserChangeContentEntity(UserEntity entity, UserUpdateDto dto)
         {
             UserChangeContentEntity ucce = new();
-            ucce.Id = Guid.NewGuid().ToString("N");
-            ucce.CreateDateTime = DateTime.Now;
+            ucce.Init();
             ucce.UserId = entity.Id;
             ucce.UserName = entity.RealName;
             ucce.Creator = dto.Updater;

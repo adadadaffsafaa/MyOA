@@ -439,6 +439,9 @@ namespace JC.Core.Web
             //定时存储数据分析数据
             services.AddScoped<IDataAnalyseService, DataAnalyseService>();
 
+            //用户变更记录
+            services.AddScoped<IUserChangeContentService, UserChangeContentService>();
+
 
             //ElasticSearch
             services.Configure<EsConfig>(options =>

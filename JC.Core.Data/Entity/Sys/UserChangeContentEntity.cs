@@ -7,28 +7,10 @@ namespace JC.Core.Data.Entity
     /// <summary>
     /// 用户实体
     /// </summary>
-    public class UserChangeContentEntity
+    public class UserChangeContentEntity : BaseEntity
     {
         /// <summary>
-        /// 主键
-        /// </summary>
-        [Description("主键")]
-        public string Id { get; set; }
-
-        /// <summary>
-        /// 创建日期
-        /// </summary>
-        [Description("创建日期")]
-        public DateTime CreateDateTime { get; set; }
-
-        /// <summary>
-        /// 创建者
-        /// </summary>
-        [Description("创建者")]
-        public string Creator { get; set; }
-
-        /// <summary>
-        /// 登录账号
+        /// 用户姓名
         /// </summary>
         [Description("用户姓名")]
         public string UserName { get; set; }
@@ -80,5 +62,11 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("员工状态")]
         public string UserState { get; set; }
+
+        /// <summary>
+        /// 备注
+        /// </summary>
+        [Description("备注")]
+        public string Remarks { get; set; }
     }
 }

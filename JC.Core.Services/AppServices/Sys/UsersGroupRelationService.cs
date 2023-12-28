@@ -331,8 +331,7 @@ namespace JC.Core.Services.AppServices.Sys
         public UserChangeContentEntity FillUserChangeContent(UserEntity entity, DateTime groupAlterTime, string groupId, string groupName, string creator)
         {
             UserChangeContentEntity ucce = new();
-            ucce.Id = Guid.NewGuid().ToString("N");
-            ucce.CreateDateTime = DateTime.Now;
+            ucce.Init();
             ucce.StartTime = groupAlterTime; //新的用户变更记录数据从变更小组时间开始计算
             ucce.UserId = entity.Id;
             ucce.UserName = entity.RealName;

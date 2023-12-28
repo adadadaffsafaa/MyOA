@@ -1,0 +1,107 @@
+﻿@model JC.Core.Models.Sys.UserChangeContentDto
+
+@{
+    ViewBag.Title = "编辑";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            @using (Html.BeginForm("Edit", "UserChangeContent", FormMethod.Post, new { @class = "form-horizontal", id = "FromEditUserChangeContent" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.UserName)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.UserName, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "用户名称" })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        @Html.HiddenFor(m => m.DepartmentId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.DepartmentName)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <select id="DepartmentName" name="DepartmentName" class="form-control">
+                                @if (Model.DepartmentName != null)
+                                {
+                                    <option value="@Model.DepartmentName" selected="selected">@Model.DepartmentName</option>
+                                }
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.DepartmentNameExt)
+                        @Html.HiddenFor(m => m.GroupId)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.GroupName)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <select id="GroupName" name="GroupName" class="form-control">
+                                @if (Model.GroupName != null)
+                                {
+                                    <option value="@Model.GroupName" selected="selected">@Model.GroupName</option>
+                                }
+                            </select>
+                        </div>
+                        @Html.HiddenFor(m => m.GroupNameExt)
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.StartTime)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <input id="StartTime" name="StartTime" class="form-control" value="@Model.StartTimeStr" />
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EndTime)</label>
+                        <div class="col-sm-4">
+                            <input id="EndTime" name="EndTime" class="form-control" value="@Model.EndTimeStr" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Remarks)</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "", rows = "2" })
+                            @Html.ValidationMessageFor(m => m.Remarks)
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-bottom:260px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnSave"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/UserChangeContent/Edit.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/UserChangeContent/Edit.min.js" asp-append-version="true"></script>
+    </environment>
+}
