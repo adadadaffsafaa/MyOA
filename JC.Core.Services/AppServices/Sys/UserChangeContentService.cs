@@ -50,7 +50,7 @@ namespace JC.Core.Services.AppServices.Sys
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
             if (String.IsNullOrEmpty(filters.sidx))
             {
-                query = query.OrderByDescending(x => x.UserName);
+                query = query.OrderByDescending(x => x.UserName).ThenBy(x => x.StartTime);
             }
             else
             {
