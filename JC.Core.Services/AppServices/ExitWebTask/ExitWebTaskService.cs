@@ -435,7 +435,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                     break;
 
                 case "恢复使用":
-                    errorList.AddRange(CheckCondition(selectTaskType, "不是退网或者暂停", x => x.UseState != "退网" || x.UseState != "暂停", basicInformationList));
+                    errorList.AddRange(CheckCondition(selectTaskType, "不是退网或者暂停", x => x.UseState != "退网" && x.UseState != "暂停", basicInformationList));
                     break;
 
                 case "报停":
