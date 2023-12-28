@@ -619,7 +619,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                 }
                 else if(apiFilters.TaskType == "恢复使用")
                 {
-                    query = query.Where(x => x.UseState == "退网");
+                    query = query.Where(x => x.UseState == "退网" || x.UseState == "暂停");
                 }
                 else if (apiFilters.TaskType == "报停")
                 {
