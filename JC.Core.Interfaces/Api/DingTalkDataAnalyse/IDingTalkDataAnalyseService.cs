@@ -1,131 +1,132 @@
-﻿using System.Threading.Tasks;
+﻿using JC.Core.Models.Filters.Api;
+using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.Api.DingTalkDataAnalyse
 {
     public interface IDingTalkDataAnalyseService
     {
         /// <summary>
-        /// 获取公司指定年份每个月回款的金额数组
+        /// 获取指定年份每个月回款的金额数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string[]> GetAllCompanyDateYearPaymentAmountArrayAsync(int dateYear);
+        Task<string[]> GetCompanyDateYearPaymentAmountArrayAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司指定年份每个月服务费欠款的金额数组
+        /// 获取指定年份每个月服务费欠款的金额数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string[]> GetAllCompanyDateYearServiceDefaultersAmountArrayAsync(int dateYear);
+        Task<string[]> GetCompanyDateYearServiceDefaultersAmountArrayAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司指定年份每个月安装费欠款的金额数组
+        /// 获取指定年份每个月安装费欠款的金额数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string[]> GetAllCompanyDateYearInstallDefaultersAmountArrayAsync(int dateYear);
+        Task<string[]> GetCompanyDateYearInstallDefaultersAmountArrayAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司历史服务费总欠款
+        /// 获取历史服务费总欠款
         /// </summary>
         /// <returns></returns>
-        Task<string> GetAllCompanyHistoryServiceFeeDefaultersAsync();
+        Task<string> GetCompanyHistoryServiceFeeDefaultersAsync();
 
         /// <summary>
-        /// 获取公司历史安装费总欠款
+        /// 获取历史安装费总欠款
         /// </summary>
         /// <returns></returns>
-        Task<string> GetAllCompanyHistoryInstallFeeDefaultersAsync();
+        Task<string> GetCompanyHistoryInstallFeeDefaultersAsync();
 
         /// <summary>
-        /// 获取公司指定年份服务费总欠款
+        /// 获取指定年份服务费总欠款
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string> GetAllCompanyDateYearServiceFeeDefaultersAsync(int dateYear);
+        Task<string> GetCompanyDateYearServiceFeeDefaultersAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司指定年份安装费总欠款
+        /// 获取指定年份安装费总欠款
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string> GetAllCompanyDateYearInstallFeeDefaultersAsync(int dateYear);
+        Task<string> GetCompanyDateYearInstallFeeDefaultersAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司指定年份回款金额
+        /// 获取指定年份回款金额
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string> GetAllCompanyDateYearPaymentAmountAsync(int dateYear);
+        Task<string> GetCompanyDateYearPaymentAmountAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司指定年份每个月新增已合作客户数量数组
+        /// 获取指定年份每个月新增已合作客户数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string[]> GetAllCompanyDateYearIndustryCustomerArrayAsync(int dateYear);
+        Task<string[]> GetCompanyDateYearIndustryCustomerArrayAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司指定年份每个月新增意向客户数量数组
+        /// 获取指定年份每个月新增意向客户数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string[]> GetAllCompanyDateYearIntentionCustomerArrayAsync(int dateYear);
+        Task<string[]> GetCompanyDateYearIntentionCustomerArrayAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司指定年份每个月新增渠道客户数量数组
+        /// 获取指定年份每个月新增渠道客户数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string[]> GetAllCompanyDateYearChannelCustomerArrayAsync(int dateYear);
+        Task<string[]> GetCompanyDateYearChannelCustomerArrayAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司指定年份每个月新增代办客户数量数组
+        /// 获取指定年份每个月新增代办客户数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string[]> GetAllCompanyDateYearAgentCustomerArrayAsync(int dateYear);
+        Task<string[]> GetCompanyDateYearAgentCustomerArrayAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司指定年份每个月行业转意向客户数量数组
+        /// 获取指定年份每个月行业转意向客户数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string[]> GetAllCompanyDateYearShiftIntentionCustomerArrayAsync(int dateYear);
+        Task<string[]> GetCompanyDateYearShiftIntentionCustomerArrayAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司指定年份每个月意向转行业客户数量数组
+        /// 获取指定年份每个月意向转行业客户数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string[]> GetAllCompanyDateYearShiftIndustryCustomerArrayAsync(int dateYear);
+        Task<string[]> GetCompanyDateYearShiftIndustryCustomerArrayAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司指定年份每个月新装车辆数量数组
+        /// 获取指定年份每个月新装车辆数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string[]> GetAllCompanyDateYearInstallCarSumArrayAsync(int dateYear);
+        Task<string[]> GetCompanyDateYearInstallCarSumArrayAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司指定年份每个月退网车辆数量数组
+        /// 获取指定年份每个月退网车辆数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string[]> GetAllCompanyDateYearExitWebCarSumArrayAsync(int dateYear);
+        Task<string[]> GetCompanyDateYearExitWebCarSumArrayAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司指定年份每个月回款同比比例数组
+        /// 获取指定年份每个月回款同比比例数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string[]> GetAllCompanyDateYearPaymentSameRatioArrayAsync(int dateYear);
+        Task<string[]> GetCompanyDateYearPaymentSameRatioArrayAsync(ApiFilters apiFilters);
 
         /// <summary>
-        /// 获取公司指定年份每个月回款环比比例数组
+        /// 获取指定年份每个月回款环比比例数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string[]> GetAllCompanyDateYearPaymentAnnulusArrayAsync(int dateYear);
+        Task<string[]> GetCompanyDateYearPaymentAnnulusArrayAsync(ApiFilters apiFilters);
     }
 }

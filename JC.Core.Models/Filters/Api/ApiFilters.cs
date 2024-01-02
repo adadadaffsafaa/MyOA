@@ -325,7 +325,7 @@ namespace JC.Core.Models.Filters.Api
         /// <summary>
         /// 时间年份
         /// </summary>
-        public string DateYear { get; set; }
+        public int DateYear { get; set; }
 
         /// <summary>
         /// 任务类型

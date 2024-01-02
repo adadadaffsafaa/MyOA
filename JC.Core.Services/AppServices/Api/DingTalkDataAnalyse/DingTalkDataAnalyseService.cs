@@ -1,5 +1,6 @@
 ﻿using JC.Core.Data;
 using JC.Core.Interfaces.Api.DingTalkDataAnalyse;
+using JC.Core.Models.Filters.Api;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -20,13 +21,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份每个月回款的金额数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string[]> GetAllCompanyDateYearPaymentAmountArrayAsync(int dateYear)
+        public async Task<string[]> GetCompanyDateYearPaymentAmountArrayAsync(ApiFilters apiFilters)
         {
             string[] paymentAmountArray = new string[12];
-            var minDate = GetCurMonthFirstDay(dateYear, 1);
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var queryPaymentDataAnalyseList =await _context.PaymentDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -34,8 +35,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
 
             for(var i = 0; i < 12; i++)
             {
-                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
-                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+                var startTime = GetCurMonthFirstDay(apiFilters.DateYear, i + 1);
+                var endTime = GetCurMonthLastDay(apiFilters.DateYear, i + 1);
 
                 var paymentDataAnalyseList = queryPaymentDataAnalyseList.Where(x => x.StartTime >= startTime && x.EndTime <= endTime).ToList();
 
@@ -59,13 +60,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份服务费每个月欠款的金额数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string[]> GetAllCompanyDateYearServiceDefaultersAmountArrayAsync(int dateYear)
+        public async Task<string[]> GetCompanyDateYearServiceDefaultersAmountArrayAsync(ApiFilters apiFilters)
         {
             string[] serviceDefaultersArray = new string[12];
-            var minDate = GetCurMonthFirstDay(dateYear, 1);
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var queryDefaultersDataAnalyseList = await _context.DefaultersDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -73,8 +74,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
 
             for (var i = 0; i < 12; i++)
             {
-                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
-                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+                var startTime = GetCurMonthFirstDay(apiFilters.DateYear, i + 1);
+                var endTime = GetCurMonthLastDay(apiFilters.DateYear, i + 1);
 
                 var gpsServiceDefaultersSum = queryDefaultersDataAnalyseList
                     .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
@@ -92,13 +93,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份服务费每个月欠款的金额数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string[]> GetAllCompanyDateYearInstallDefaultersAmountArrayAsync(int dateYear)
+        public async Task<string[]> GetCompanyDateYearInstallDefaultersAmountArrayAsync(ApiFilters apiFilters)
         {
             string[] installDefaultersArray = new string[12];
-            var minDate = GetCurMonthFirstDay(dateYear, 1);
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var queryDefaultersDataAnalyseList = await _context.DefaultersDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -106,8 +107,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
 
             for (var i = 0; i < 12; i++)
             {
-                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
-                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+                var startTime = GetCurMonthFirstDay(apiFilters.DateYear, i + 1);
+                var endTime = GetCurMonthLastDay(apiFilters.DateYear, i + 1);
 
                 var gpsInstallDefaultersSum = queryDefaultersDataAnalyseList
                     .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
@@ -126,7 +127,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// 获取公司历史服务费总欠款
         /// </summary>
         /// <returns></returns>
-        public async Task<string> GetAllCompanyHistoryServiceFeeDefaultersAsync()
+        public async Task<string> GetCompanyHistoryServiceFeeDefaultersAsync()
         {
             var gpsServiceDefaultersSum = await _context.DefaultersDataAnalyse.Where(x => !x.IsDeleted).SumAsync(x=>x.GpsServiceDefaulters);
 
@@ -137,7 +138,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// 获取公司历史安装费总欠款
         /// </summary>
         /// <returns></returns>
-        public async Task<string> GetAllCompanyHistoryInstallFeeDefaultersAsync()
+        public async Task<string> GetCompanyHistoryInstallFeeDefaultersAsync()
         {
             var gpsInstallDefaultersSum = await _context.DefaultersDataAnalyse.Where(x => !x.IsDeleted).SumAsync(x => x.GpsInstallDefaulters);
 
@@ -147,12 +148,12 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份服务费总欠款
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string> GetAllCompanyDateYearServiceFeeDefaultersAsync(int dateYear)
+        public async Task<string> GetCompanyDateYearServiceFeeDefaultersAsync(ApiFilters apiFilters)
         {
-            var minDate = GetCurMonthFirstDay(dateYear, 1);
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var gpsServiceDefaultersSum = await _context.DefaultersDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -164,12 +165,12 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份安装费总欠款
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string> GetAllCompanyDateYearInstallFeeDefaultersAsync(int dateYear)
+        public async Task<string> GetCompanyDateYearInstallFeeDefaultersAsync(ApiFilters apiFilters)
         {
-            var minDate = GetCurMonthFirstDay(dateYear, 1);
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var gpsInstallDefaultersSum = await _context.DefaultersDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -181,12 +182,12 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份回款金额
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string> GetAllCompanyDateYearPaymentAmountAsync(int dateYear)
+        public async Task<string> GetCompanyDateYearPaymentAmountAsync(ApiFilters apiFilters)
         {
-            var minDate = GetCurMonthFirstDay(dateYear, 1);
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var queryPaymentDataAnalyseList = await _context.PaymentDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -206,13 +207,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份每个月新增已合作客户数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string[]> GetAllCompanyDateYearIndustryCustomerArrayAsync(int dateYear)
+        public async Task<string[]> GetCompanyDateYearIndustryCustomerArrayAsync(ApiFilters apiFilters)
         {
             string[] industryCustomerArray = new string[12];
-            var minDate = GetCurMonthFirstDay(dateYear, 1);
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -220,8 +221,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
 
             for (var i = 0; i < 12; i++)
             {
-                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
-                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+                var startTime = GetCurMonthFirstDay(apiFilters.DateYear, i + 1);
+                var endTime = GetCurMonthLastDay(apiFilters.DateYear, i + 1);
 
                 var industryCustomerSum = queryCustomerDataAnalyseList
                     .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
@@ -236,13 +237,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份每个月新增意向客户数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string[]> GetAllCompanyDateYearIntentionCustomerArrayAsync(int dateYear)
+        public async Task<string[]> GetCompanyDateYearIntentionCustomerArrayAsync(ApiFilters apiFilters)
         {
             string[] intentionCustomerArray = new string[12];
-            var minDate = GetCurMonthFirstDay(dateYear, 1);
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -250,8 +251,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
 
             for (var i = 0; i < 12; i++)
             {
-                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
-                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+                var startTime = GetCurMonthFirstDay(apiFilters.DateYear, i + 1);
+                var endTime = GetCurMonthLastDay(apiFilters.DateYear, i + 1);
 
                 var intentionCustomerSum = queryCustomerDataAnalyseList
                     .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
@@ -266,13 +267,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份每个月新增渠道客户数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string[]> GetAllCompanyDateYearChannelCustomerArrayAsync(int dateYear)
+        public async Task<string[]> GetCompanyDateYearChannelCustomerArrayAsync(ApiFilters apiFilters)
         {
             string[] channelCustomerArray = new string[12];
-            var minDate = GetCurMonthFirstDay(dateYear, 1);
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -280,8 +281,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
 
             for (var i = 0; i < 12; i++)
             {
-                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
-                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+                var startTime = GetCurMonthFirstDay(apiFilters.DateYear, i + 1);
+                var endTime = GetCurMonthLastDay(apiFilters.DateYear, i + 1);
 
                 var channelCustomerSum = queryCustomerDataAnalyseList
                     .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
@@ -296,13 +297,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份每个月新增代办客户数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string[]> GetAllCompanyDateYearAgentCustomerArrayAsync(int dateYear)
+        public async Task<string[]> GetCompanyDateYearAgentCustomerArrayAsync(ApiFilters apiFilters)
         {
             string[] agentCustomerArray = new string[12];
-            var minDate = GetCurMonthFirstDay(dateYear, 1);
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -310,8 +311,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
 
             for (var i = 0; i < 12; i++)
             {
-                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
-                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+                var startTime = GetCurMonthFirstDay(apiFilters.DateYear, i + 1);
+                var endTime = GetCurMonthLastDay(apiFilters.DateYear, i + 1);
 
                 var agentCustomerSum = queryCustomerDataAnalyseList
                     .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
@@ -326,13 +327,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份每个月行业转意向客户数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string[]> GetAllCompanyDateYearShiftIntentionCustomerArrayAsync(int dateYear)
+        public async Task<string[]> GetCompanyDateYearShiftIntentionCustomerArrayAsync(ApiFilters apiFilters)
         {
             string[] shiftIntentionCustomerArray = new string[12];
-            var minDate = GetCurMonthFirstDay(dateYear, 1);
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -340,8 +341,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
 
             for (var i = 0; i < 12; i++)
             {
-                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
-                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+                var startTime = GetCurMonthFirstDay(apiFilters.DateYear, i + 1);
+                var endTime = GetCurMonthLastDay(apiFilters.DateYear, i + 1);
 
                 var shiftIntentionCustomerSum = queryCustomerDataAnalyseList
                     .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
@@ -356,13 +357,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份每个月意向转行业客户数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string[]> GetAllCompanyDateYearShiftIndustryCustomerArrayAsync(int dateYear)
+        public async Task<string[]> GetCompanyDateYearShiftIndustryCustomerArrayAsync(ApiFilters apiFilters)
         {
             string[] shiftIndustryCustomerArray = new string[12];
-            var minDate = GetCurMonthFirstDay(dateYear, 1);
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -370,8 +371,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
 
             for (var i = 0; i < 12; i++)
             {
-                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
-                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+                var startTime = GetCurMonthFirstDay(apiFilters.DateYear, i + 1);
+                var endTime = GetCurMonthLastDay(apiFilters.DateYear, i + 1);
 
                 var shiftIndustryCustomerSum = queryCustomerDataAnalyseList
                     .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
@@ -386,13 +387,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份每个月新装车辆数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string[]> GetAllCompanyDateYearInstallCarSumArrayAsync(int dateYear)
+        public async Task<string[]> GetCompanyDateYearInstallCarSumArrayAsync(ApiFilters apiFilters)
         {
             string[] installCarSumArray = new string[12];
-            var minDate = GetCurMonthFirstDay(dateYear, 1);
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var queryQuantifyDataAnalyseList = await _context.QuantifyDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -400,8 +401,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
 
             for (var i = 0; i < 12; i++)
             {
-                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
-                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+                var startTime = GetCurMonthFirstDay(apiFilters.DateYear, i + 1);
+                var endTime = GetCurMonthLastDay(apiFilters.DateYear, i + 1);
 
                 var installCarSum = queryQuantifyDataAnalyseList
                     .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
@@ -416,13 +417,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份每个月退网车辆数量数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string[]> GetAllCompanyDateYearExitWebCarSumArrayAsync(int dateYear)
+        public async Task<string[]> GetCompanyDateYearExitWebCarSumArrayAsync(ApiFilters apiFilters)
         {
             string[] exitWebCarSumArray = new string[12];
-            var minDate = GetCurMonthFirstDay(dateYear, 1);
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var queryQuantifyDataAnalyseList = await _context.QuantifyDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -430,8 +431,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
 
             for (var i = 0; i < 12; i++)
             {
-                var startTime = GetCurMonthFirstDay(dateYear, i + 1);
-                var endTime = GetCurMonthLastDay(dateYear, i + 1);
+                var startTime = GetCurMonthFirstDay(apiFilters.DateYear, i + 1);
+                var endTime = GetCurMonthLastDay(apiFilters.DateYear, i + 1);
 
                 var exitWebCarSum = queryQuantifyDataAnalyseList
                     .Where(x => x.StartTime >= startTime && x.EndTime <= endTime)
@@ -447,14 +448,14 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份每个月回款同比比例数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string[]> GetAllCompanyDateYearPaymentSameRatioArrayAsync(int dateYear)
+        public async Task<string[]> GetCompanyDateYearPaymentSameRatioArrayAsync(ApiFilters apiFilters)
         {
             string[] sameRatioArray = new string[12];
 
-            var minDate = GetCurMonthFirstDay(dateYear - 1, 1); //初始数据查询从去年第一天到今年的最后一天
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear - 1, 1); //初始数据查询从去年第一天到今年的最后一天
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var queryPaymentDataAnalyseList = await _context.PaymentDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -463,14 +464,14 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             for (var i = 0; i < 12; i++)
             {
                 //当查询的是当前年份的数据时，并且月份大于本月，那比例就为0，因为后面都还没开始入账自然没有数据
-                if (dateYear == DateTime.Now.Year && i+1 > DateTime.Now.Month) 
+                if (apiFilters.DateYear == DateTime.Now.Year && i+1 > DateTime.Now.Month) 
                 {
                     sameRatioArray[i] = "0";
                     continue;
                 }
                 //今年的回款金额
-                var thisYearStartTime = GetCurMonthFirstDay(dateYear, i + 1);
-                var thisYearEndTime = GetCurMonthLastDay(dateYear, i + 1);
+                var thisYearStartTime = GetCurMonthFirstDay(apiFilters.DateYear, i + 1);
+                var thisYearEndTime = GetCurMonthLastDay(apiFilters.DateYear, i + 1);
 
                 var thisYearPaymentDataAnalyseList = queryPaymentDataAnalyseList
                     .Where(x => x.StartTime >= thisYearStartTime && x.EndTime <= thisYearEndTime)
@@ -484,8 +485,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
                 var thisYearPaymentSum = thisYearGpsServicePaymentSum + thisYearGpsInstallPaymentSum + thisYearOneStopPaymentSum + thisYearInSurancePaymentSum;
 
                 //去年的回款金额
-                var lastYearStartTime = GetCurMonthFirstDay(dateYear - 1, i + 1);
-                var lastYearEndTime = GetCurMonthLastDay(dateYear - 1, i + 1);
+                var lastYearStartTime = GetCurMonthFirstDay(apiFilters.DateYear - 1, i + 1);
+                var lastYearEndTime = GetCurMonthLastDay(apiFilters.DateYear - 1, i + 1);
 
                 var lastYearPaymentDataAnalyseList = queryPaymentDataAnalyseList
                     .Where(x => x.StartTime >= lastYearStartTime && x.EndTime <= lastYearEndTime)
@@ -513,14 +514,14 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取公司指定年份每个月回款环比比例数组
         /// </summary>
-        /// <param name="dateYear">年份</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string[]> GetAllCompanyDateYearPaymentAnnulusArrayAsync(int dateYear)
+        public async Task<string[]> GetCompanyDateYearPaymentAnnulusArrayAsync(ApiFilters apiFilters)
         {
             string[] annulusArray = new string[12];
 
-            var minDate = GetCurMonthFirstDay(dateYear - 1, 1); //初始数据查询从去年第一天到今年的最后一天
-            var maxDate = GetCurMonthLastDay(dateYear, 12);
+            var minDate = GetCurMonthFirstDay(apiFilters.DateYear - 1, 1); //初始数据查询从去年第一天到今年的最后一天
+            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
             var queryPaymentDataAnalyseList = await _context.PaymentDataAnalyse
                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
@@ -529,14 +530,14 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             for (var i = 0; i < 12; i++)
             {
                 //当查询的是当前年份的数据时，并且月份大于本月，那比例就为0，因为后面都还没开始入账自然没有数据
-                if (dateYear == DateTime.Now.Year && i + 1 > DateTime.Now.Month)
+                if (apiFilters.DateYear == DateTime.Now.Year && i + 1 > DateTime.Now.Month)
                 {
                     annulusArray[i] = "0";
                     continue;
                 }
                 //本月的回款金额
-                var thisMonthStartTime = GetCurMonthFirstDay(dateYear, i + 1);
-                var thisMonthEndTime = GetCurMonthLastDay(dateYear, i + 1);
+                var thisMonthStartTime = GetCurMonthFirstDay(apiFilters.DateYear, i + 1);
+                var thisMonthEndTime = GetCurMonthLastDay(apiFilters.DateYear, i + 1);
 
                 var thisMonthPaymentDataAnalyseList = queryPaymentDataAnalyseList
                     .Where(x => x.StartTime >= thisMonthStartTime && x.EndTime <= thisMonthEndTime)
@@ -550,8 +551,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
                 var thisMonthPaymentSum = thisMonthGpsServicePaymentSum + thisMonthGpsInstallPaymentSum + thisMonthOneStopPaymentSum + thisMonthInSurancePaymentSum;
 
                 //上个月的回款金额,今年1月份应该比较的是去年12月份的数据
-                var lastMonthStartTime = i == 0 ? GetCurMonthFirstDay(dateYear - 1, 12) : GetCurMonthFirstDay(dateYear, i);
-                var lastMonthEndTime = i == 0 ? GetCurMonthLastDay(dateYear - 1, 12) : GetCurMonthLastDay(dateYear, i);
+                var lastMonthStartTime = i == 0 ? GetCurMonthFirstDay(apiFilters.DateYear - 1, 12) : GetCurMonthFirstDay(apiFilters.DateYear, i);
+                var lastMonthEndTime = i == 0 ? GetCurMonthLastDay(apiFilters.DateYear - 1, 12) : GetCurMonthLastDay(apiFilters.DateYear, i);
 
                 var lastMonthPaymentDataAnalyseList = queryPaymentDataAnalyseList
                     .Where(x => x.StartTime >= lastMonthStartTime && x.EndTime <= lastMonthEndTime)
