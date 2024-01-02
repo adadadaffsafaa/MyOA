@@ -1208,10 +1208,10 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                 foreach (var item in queryBasicInformationList)
                 {
-                    if (item.CarType != "个人车")
+                    if (item.CarType != "个人车辆")
                     {
-                        item.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了行业车转个人车任务，并更新了数据，将车类型由" + item.CarType + "更改为个人车】" + "\n" + item.Remarks;
-                        item.CarType = "个人车";
+                        item.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了行业车转个人车任务，并更新了数据，将车类型由" + item.CarType + "更改为个人车辆】" + "\n" + item.Remarks;
+                        item.CarType = "个人车辆";
                     }
 
                     var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.BasicInformationId == item.Id);
@@ -1560,10 +1560,10 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
 
                 var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
-                if (queryBasicInformation.CarType != "个人车")
+                if (queryBasicInformation.CarType != "个人车辆")
                 {
-                    queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了行业车转个人车任务，并更新了数据，将车类型由" + queryBasicInformation.CarType + "更改为个人车】" + "\n" + queryBasicInformation.Remarks;
-                    queryBasicInformation.CarType = "个人车";
+                    queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了行业车转个人车任务，并更新了数据，将车类型由" + queryBasicInformation.CarType + "更改为个人车辆】" + "\n" + queryBasicInformation.Remarks;
+                    queryBasicInformation.CarType = "个人车辆";
                 }
 
                 UpdateBasicInformation(queryExitWebTask, queryBasicInformation, false, batchId, "个人车转行业车", loginName, userName, updateTime);
