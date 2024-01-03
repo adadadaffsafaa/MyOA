@@ -292,7 +292,7 @@ namespace JC.Core.Services.AppServices.Sys
         /// <returns></returns>
         public void UpdateUserChangeContentEndTime(string userId, DateTime groupAlterTime)
         {
-            var query = _context.UserChangeContent.OrderByDescending(x => x.StartTime).FirstOrDefault(x => x.UserId == userId);
+            var query = _context.UserChangeContent.Where(x => !x.IsDeleted).OrderByDescending(x => x.StartTime).FirstOrDefault(x => x.UserId == userId);
             if (query != null && query.EndTime == null)//变更记录为空或者结束时间不为空说明该用户已经不参与统计
             {
                 query.EndTime = groupAlterTime; //将最近的变更记录数据结束时间变更为小组变更时间
@@ -310,7 +310,7 @@ namespace JC.Core.Services.AppServices.Sys
         /// <returns></returns>
         public bool UpdateUserChangeContentGroup(UserEntity entity, string groupId, string groupName)
         {
-            var query = _context.UserChangeContent.OrderByDescending(x => x.StartTime).FirstOrDefault(x => x.UserId == entity.Id);
+            var query = _context.UserChangeContent.Where(x => !x.IsDeleted).OrderByDescending(x => x.StartTime).FirstOrDefault(x => x.UserId == entity.Id);
             if (query != null)
             {
                 query.GroupId = groupId; 

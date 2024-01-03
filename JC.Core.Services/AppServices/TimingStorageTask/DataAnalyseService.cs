@@ -43,7 +43,7 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 var currentCurMonthLastDay = GetCurMonthLastDay(currentYear, 12); //获取到今年最后一天的日期
 
                 //获取用户变更记录表数用作主循环
-                var queyUserChangeContentList = _context.UserChangeContent.ToList();
+                var queyUserChangeContentList = _context.UserChangeContent.Where(x=>!x.IsDeleted).ToList();
 
                 //获取需要统计的用户id，这样查询客户时只需要查询这些用户的即可
                 var queryUserIdArray = queyUserChangeContentList.Select(x => x.UserId).Distinct().ToArray();
@@ -147,7 +147,7 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 var currentCurMonthLastDay = GetCurMonthLastDay(currentYear, 12); //获取到今年最后一天的日期
 
                 //获取用户变更记录表数用作主循环(欠款不跟部门挂钩，只查询当前所属人的欠款)
-                var queyUserChangeContentList = _context.UserChangeContent.OrderByDescending(x=>x.StartTime).ToList();
+                var queyUserChangeContentList = _context.UserChangeContent.Where(x => !x.IsDeleted).OrderByDescending(x=>x.StartTime).ToList();
                 var queyUserChangeContentGroupByList = queyUserChangeContentList.GroupBy(x=>x.UserId).Select(x=>x.First()).ToList();
 
                 //获取需要统计用户id，这样查询客户时只需要查询这些用户的即可
@@ -157,7 +157,7 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 var queryInstallAccountList = _context.InstallAccount
                     .Where(x => !x.IsDeleted && x.PaymentState != "已回款" && queryUserIdArray.Contains(x.BelongingBusinessId)).ToList();
                 var queryBasicInformationList = _context.BasicInformation
-                    .Where(x => !x.IsDeleted && x.UseState != "退网" && x.NextTimePayDate <= DateTime.Now && queryUserIdArray.Contains(x.BelongingBusinessId))
+                    .Where(x => !x.IsDeleted && x.UseState != "退网" && x.NextTimePayDate <= currentCurMonthLastDay && queryUserIdArray.Contains(x.BelongingBusinessId))
                     .ToList();
 
                 foreach (var item in queyUserChangeContentGroupByList)
@@ -253,7 +253,7 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 var currentCurMonthLastDay = GetCurMonthLastDay(currentYear, 12); //获取到今年最后一天的日期
 
                 //获取用户变更记录表数用作主循环
-                var queyUserChangeContentList = _context.UserChangeContent.ToList();
+                var queyUserChangeContentList = _context.UserChangeContent.Where(x => !x.IsDeleted).ToList();
 
                 //获取需要统计用户id，这样查询客户时只需要查询这些用户的即可
                 var queryUserIdArray = queyUserChangeContentList.Select(x => x.UserId).Distinct().ToArray();
@@ -415,7 +415,7 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 var currentCurMonthLastDay = GetCurMonthLastDay(currentYear, 12); //获取到今年最后一天的日期
 
                 //获取用户变更记录表数用作主循环
-                var queyUserChangeContentList = _context.UserChangeContent.ToList();
+                var queyUserChangeContentList = _context.UserChangeContent.Where(x => !x.IsDeleted).ToList();
 
                 //获取需要统计的用户名称跟用户id，这样查询安装跟退网车辆时只需要查询这些用户的即可
                 var queryUserNaneArray = queyUserChangeContentList.Select(x => x.UserName).Distinct().ToArray();

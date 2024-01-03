@@ -190,7 +190,7 @@ namespace JC.CoreServices.AppServices
         /// <returns></returns>
         public void UpdateUserChangeContentEndTimeAsync(string userId, DateTime? endTime)
         {
-            var userChangeContent = _context.UserChangeContent.OrderByDescending(x => x.StartTime).FirstOrDefault(x => x.UserId == userId);
+            var userChangeContent = _context.UserChangeContent.Where(x => !x.IsDeleted).OrderByDescending(x => x.StartTime).FirstOrDefault(x => x.UserId == userId);
             if (userChangeContent != null && userChangeContent.EndTime == null)
             {
                 userChangeContent.EndTime = endTime;
