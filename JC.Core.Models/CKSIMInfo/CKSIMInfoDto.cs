@@ -487,5 +487,11 @@ namespace JC.Core.Models.CKSIMInfo
 		[Display(Name = "显示状态")]
 		public string Status { get; set; }
 
+		/// <summary>
+		/// 下单业务员
+		/// </summary>
+		[Display(Name = "下单业务员")]
+		public string Bussiness { get; set; }
+
 	}
 }

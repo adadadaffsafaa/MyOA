@@ -2,6 +2,7 @@
 using JC.Core.Data.Entity.TimingStorageTask.DataAnalyse;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.TimingStorageTask;
+using JC.Core.Models.CKSIMInfo;
 using log4net;
 using System;
 using System.Collections.Generic;
@@ -91,6 +92,9 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
 
                         //最后一次循环，时间段结束时间应该为内循环最大时间，例：A在9.15离职获取更换部门，那么9.15号之后的数据是没有意义的，所以我们要统计9.15之前的数据
                         var endTime = time.AddMonths(1) > lastDay ? lastDay : GetCurMonthLastDay(time.Year, time.Month);
+                        //结束时间需要拼接最后时分秒
+                        //因为结束时间格式为2023-12-31 00:00:00，数据库的数据有的为2023-12-31 12:13:30
+                        endTime = new DateTime(endTime.Year, endTime.Month, endTime.Day, 23, 59, 59);
 
                         CustomerDataAnalyseEntity entity = new();
                         entity.Id = Guid.NewGuid().ToString("N");
@@ -199,6 +203,9 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                     for (var time = firstDay; time < lastDay; time = time.AddMonths(1))
                     {                      
                         var endTime = GetCurMonthLastDay(time.Year, time.Month);
+                        //结束时间需要拼接最后时分秒
+                        //因为结束时间格式为2023-12-31 00:00:00，数据库的数据有的为2023-12-31 12:13:30
+                        endTime = new DateTime(endTime.Year, endTime.Month, endTime.Day, 23, 59, 59);
 
                         DefaultersDataAnalyseEntity entity = new();
                         entity.Id = Guid.NewGuid().ToString("N");
@@ -327,6 +334,9 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
 
                         //最后一次循环，时间段结束时间应该为内循环最大时间，例：A在9.15离职获取更换部门，那么9.15号之后的数据是没有意义的，所以我们要统计9.15之前的数据
                         var endTime = time.AddMonths(1) > lastDay ? lastDay : GetCurMonthLastDay(time.Year, time.Month);
+                        //结束时间需要拼接最后时分秒
+                        //因为结束时间格式为2023-12-31 00:00:00，数据库的数据有的为2023-12-31 12:13:30
+                        endTime = new DateTime(endTime.Year, endTime.Month, endTime.Day, 23, 59, 59);
 
                         //一站式回款
                         var oneStopAnnualAuditPayment = oneStopAnnualAuditList
@@ -422,15 +432,17 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 var queryUserIdArray = queyUserChangeContentList.Select(x => x.UserId).Distinct().ToArray();
 
                 //获取用户的安装车辆数据集合
-                var queryInstallCarList = (from i in _context.Install
-                                           join k in _context.CKSIMInfo
-                                           on i.Id equals k.InstallID
-                                           where !i.IsDeleted && !k.IsDeleted && queryUserNaneArray.Contains(i.Bussiness) && k.XTYNExamine == "已审核" && k.JFCompleteTime >= theFirstTwoCurMonthFirstDay
-                                           select new
-                                           {
-                                               i.Bussiness,
-                                               k.JFCompleteTime
-                                           }).ToList();
+                var queryInstallCar = from i in _context.Install
+                                      join k in _context.CKSIMInfo
+                                      on i.Id equals k.InstallID
+                                      where !i.IsDeleted && !k.IsDeleted && queryUserNaneArray.Contains(i.Bussiness) && k.XTYNExamine == "已审核"
+                                      select new CKSIMInfoDto
+                                      {
+                                          Bussiness = i.Bussiness,
+                                          JFCompleteTime = k.JFCompleteTime == null ? i.PlannedInstallationTime : k.JFCompleteTime
+                                      };
+                var queryInstallCarList = queryInstallCar.Where(k => k.JFCompleteTime >= theFirstTwoCurMonthFirstDay).ToList();
+
                 //获取用户的退网车辆数据集合
                 var queryExitWebTaskList = _context.ExitWebTask
                     .Where(x => !x.IsDeleted && queryUserIdArray.Contains(x.BelongingBusinessId) && x.CreateDateTime >= theFirstTwoCurMonthFirstDay).ToList();
@@ -442,7 +454,7 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
 
                     //内循环最大时间，用户变更结束时间不为空并且小于今年最后一天，就取用户变更结束时间
                     var lastDay = item.EndTime != null && item.EndTime < currentCurMonthLastDay ? item.EndTime.Value : currentCurMonthLastDay;
-                   
+
                     //内循环开始时间应该是最小时间的当月第一天，这样子我们在循环叠加时就会是完整的一月，例如：最小时间是3-15，不采取一号的话，循环叠加就是变成，3-15到4-15，4-15到5-15。
                     var cycleStartTime = GetCurMonthFirstDay(firstDay.Year, firstDay.Month);
                    
@@ -462,6 +474,9 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
 
                         //最后一次循环，时间段结束时间应该为内循环最大时间，例：A在9.15离职获取更换部门，那么9.15号之后的数据是没有意义的，所以我们要统计9.15之前的数据
                         var endTime = time.AddMonths(1) > lastDay ? lastDay : GetCurMonthLastDay(time.Year, time.Month);
+                        //结束时间需要拼接最后时分秒
+                        //因为结束时间格式为2023-12-31 00:00:00，数据库的数据有的为2023-12-31 12:13:30
+                        endTime = new DateTime(endTime.Year, endTime.Month, endTime.Day, 23, 59, 59);
 
                         QuantifyDataAnalyseEntity entity = new();
                         entity.Id = Guid.NewGuid().ToString("N");
