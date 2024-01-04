@@ -47,16 +47,20 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         {
             var queryExitWebTaskList = await QueryFilterData(filters);
 
-            List<ExitWebTaskEntity> exitWebTaskEntityList = queryExitWebTaskList;
+            var queryList = queryExitWebTaskList.ToList();
+
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                queryList = queryList.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit)).ToList();
+            }
+            if (filters.CarNum.IsNotBlank())
+            {
+                queryList = queryList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+            }
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
-            if (filters.CarNum.IsNotBlank())
-            {
-                exitWebTaskEntityList = queryExitWebTaskList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
-            }
-
-            var queryExitWebTaskGroupBy = exitWebTaskEntityList.GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList();
+            var queryExitWebTaskGroupBy = queryList.GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList();
 
             if (filters.sidx.IsNotBlank() && filters.sidx != "carSum")
             {
@@ -74,7 +78,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 queryExitWebTaskGroupBy = queryExitWebTaskGroupBy.OrderByDescending(x => x.CreateDateTime).ToList();
             }
 
-            var queryList = queryExitWebTaskGroupBy.Select(x => new ExitWebTaskDto
+            var querySelectList = queryExitWebTaskGroupBy.Select(x => new ExitWebTaskDto
             {
                 Id = x.Id,
                 CostomerUnit = x.CostomerUnit,
@@ -91,12 +95,12 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             }).Skip(skip).Take(filters.rows).ToList();
 
             //查询出分页后的数据id，这样查询退网任务数据就会跟分页数量一致，在查询所需数据时只需要在少量数据中寻找，达到提升加载速度的作用
-            var idArray = queryList.Select(x => x.BatchPlaceOrderId).ToArray();
+            var idArray = querySelectList.Select(x => x.BatchPlaceOrderId).ToArray();
 
             //查询未对车牌进行过滤的集合，这样子才能统计正确的下单车辆数
             var exitWebTaskList = queryExitWebTaskList.Where(x => idArray.Contains(x.BatchPlaceOrderId)).ToList();
 
-            foreach (var item in queryList)
+            foreach (var item in querySelectList)
             {
                 var list = exitWebTaskList.Where(x => x.BatchPlaceOrderId == item.BatchPlaceOrderId).ToList();
                 var handleStateCount = list.Where(x => x.HandleState == "已处理").ToList().Count;
@@ -107,7 +111,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             return new PagedResult<ExitWebTaskDto>
             {
-                rows = queryList.ToList(),
+                rows = querySelectList.ToList(),
                 records = queryExitWebTaskGroupBy.Count,
                 page = filters.page,
                 pagesize = filters.rows,
@@ -188,7 +192,23 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <returns></returns>
         public async Task<PagedResult<ExitWebTaskDto>> SelectDataAsync(ExitWebTaskFiters filters)
         {
-            var queryExitWebTaskEntityList = _context.ExitWebTask.Where(x => !x.IsDeleted && x.BatchPlaceOrderId == filters.BatchPlaceOrderId).OrderByDescending(x => x.CarNum);
+            var queryExitWebTaskEntityList = _context.ExitWebTask.Where(x => !x.IsDeleted && x.BatchPlaceOrderId == filters.BatchPlaceOrderId);
+
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                queryExitWebTaskEntityList = queryExitWebTaskEntityList.OrderByDescending(x => x.CarNum);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    queryExitWebTaskEntityList = QueryableExtensions.ApplySorting(queryExitWebTaskEntityList, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], false);
+                }
+                else
+                {
+                    queryExitWebTaskEntityList = QueryableExtensions.ApplySorting(queryExitWebTaskEntityList, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], true);
+                }
+            }
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
@@ -323,10 +343,6 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             if (filters.UserId.IsNotBlank() && !filters.IsSuperAdminFlag)
             {
                 query = query.Where(x => (filters.IsPrivateCarFlag && x.CarType == "个人车辆") || x.BelongingBusinessId == filters.UserId);
-            }
-            if (filters.CostomerUnit.IsNotBlank())
-            {
-                query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
             }
             if (filters.CostomerType.IsNotBlank())
             {
@@ -753,6 +769,12 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 var queryExitWebTaskList = await QueryFilterData(filter);
 
+                if (filter.CostomerUnit.IsNotBlank())
+                {
+                    var batchPlaceOrderIdList = queryExitWebTaskList.Where(x => x.CostomerUnit.Contains(filter.CostomerUnit)).Select(x=>x.BatchPlaceOrderId).ToList();
+                    queryExitWebTaskList = queryExitWebTaskList.Where(x => batchPlaceOrderIdList.Contains(x.BatchPlaceOrderId)).ToList();
+                }
+
                 var exitWebTaskEntityList = queryExitWebTaskList.OrderByDescending(x => x.CreateDateTime).ToList();
 
                 if (exitWebTaskEntityList.Count > 0)
@@ -830,7 +852,6 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             }
         }
 
-
         /// <summary>
         /// 任务处理操作页面数据
         /// </summary>
@@ -840,11 +861,29 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         {
             var queryExitWebTaskEntityList = await QueryFilterData(filters);
 
-            queryExitWebTaskEntityList = queryExitWebTaskEntityList.OrderByDescending(x => x.CarNum).ToList();
-
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                queryExitWebTaskEntityList = queryExitWebTaskEntityList.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit)).ToList();
+            }
             if (filters.CarNum.IsNotBlank())
             {
                 queryExitWebTaskEntityList = queryExitWebTaskEntityList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+            }
+
+            if (filters.sidx.IsNotBlank() && filters.sidx != "carSum")
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    queryExitWebTaskEntityList = queryExitWebTaskEntityList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+                else
+                {
+                    queryExitWebTaskEntityList = queryExitWebTaskEntityList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+            }
+            else
+            {
+                queryExitWebTaskEntityList = queryExitWebTaskEntityList.OrderByDescending(x => x.CarNum).ToList();
             }
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
