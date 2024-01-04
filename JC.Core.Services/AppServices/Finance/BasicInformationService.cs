@@ -841,7 +841,7 @@ namespace JC.Core.Services.AppServices
         public async Task<string> CalculateSumByFilters(BasicInformationFilters filters)
         {
             var resultStr = "";
-            IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters, true);
+            IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters);
             var queryList = await query.Where(x => x.NextTimePayDate < DateTime.Now && x.UseState != "退网").Select(x => new { x.ServiceFee }).ToListAsync();
 
             if (null != queryList && queryList.Count > 0)
