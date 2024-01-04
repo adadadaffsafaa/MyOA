@@ -182,12 +182,12 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("行业客户信息-下载付款申请单")]
-        public IActionResult Download(string allArray, string costomerUnit, string industryCustomerAccountId, bool isDownloadSelfMadeNumber)
+        public async Task<IActionResult> Download(string allArray, string costomerUnit, string industryCustomerAccountId, bool isDownloadSelfMadeNumber)
         {
             string fileName = $"付款申请单-{DateTime.Now:yyyyMMddHHmmssfff}.xlsx";
             //客户信息数组
             var CustomerArray = JsonConvert.DeserializeObject<List<IndustryCustomerMessageEntity>>(allArray);
-            var result = _industryCustomerMessageService.DownloadApplicationForm(CustomerArray, costomerUnit, fileName, industryCustomerAccountId, isDownloadSelfMadeNumber);
+            var result =await _industryCustomerMessageService.DownloadApplicationForm(CustomerArray, costomerUnit, fileName, industryCustomerAccountId, isDownloadSelfMadeNumber);
             return result ? Json(fileName) : Json("");
         }
 
@@ -217,10 +217,10 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("行业客户信息-导出付款申请")]
-        public IActionResult ExportPaymentRequestForm(string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber)
+        public async Task<IActionResult> ExportPaymentRequestForm(string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber)
         {
             string fileName = $"付款申请明细-{Guid.NewGuid():N}.xlsx";
-            var result = _industryCustomerMessageService.ExportPaymentRequestForm(ids, costomerUnit, feeType, isDownloadSelfMadeNumber, fileName);
+            var result =await _industryCustomerMessageService.ExportPaymentRequestForm(ids, costomerUnit, feeType, isDownloadSelfMadeNumber, fileName);
             return result ? Json(fileName) : Json("");
         }
 

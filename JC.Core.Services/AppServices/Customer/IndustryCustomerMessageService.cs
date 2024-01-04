@@ -1044,27 +1044,21 @@ namespace JC.Core.Services.AppServices.Customer
         ///  <param name="industryCustomerAccountId">入账id</param>
         ///  <param name="isDownloadSelfMadeNumber">是否导出自编号</param>
         /// <returns></returns>
-        public bool DownloadApplicationForm(List<IndustryCustomerMessageEntity> allArray, string costomerUnit, string fileName,string industryCustomerAccountId, bool isDownloadSelfMadeNumber)
+        public async Task<bool> DownloadApplicationForm(List<IndustryCustomerMessageEntity> allArray, string costomerUnit, string fileName,string industryCustomerAccountId, bool isDownloadSelfMadeNumber)
         {
             bool flag = false;
             try
             {
-                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.CostomerUnit.Equals(costomerUnit) && !x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId == industryCustomerAccountId );
+                var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => x.CostomerUnit.Equals(costomerUnit) && !x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId == industryCustomerAccountId);
                 if (allArray != null)
                 {
                     //前端数组的id数组
-                    string[] idArray = new string[allArray.Count()];
-                    int i = 0;
-                    foreach (var item in allArray)
-                    {
-                        item.CreateDateTime = DateTime.Now;
-                        idArray[i] = item.Id;
-                        i += 1;
-                    }
-                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => idArray.Contains(x.BasicinformationId) && x.CarType == allArray[0].CarType);
+                    string[] idArray = allArray.Select(x => x.Id).ToArray();
+                    var carType = allArray.Select(x => x.CarType).FirstOrDefault();
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => idArray.Contains(x.BasicinformationId) && x.CarType == carType);
                 }
 
-                var query = queryIndustryCustomerMessage.Select(x => new IndustryCustomerMessageDto
+                var queryList = await (queryIndustryCustomerMessage.Select(x => new IndustryCustomerMessageDto
                 {
                     CostomerUnit = x.CostomerUnit,
                     FeeType = x.FeeType,
@@ -1084,7 +1078,7 @@ namespace JC.Core.Services.AppServices.Customer
                     PreferentialAmount = x.PreferentialAmount,
                     PreferentialMonths = x.PreferentialMonths,
                     SelfMadeNumber = x.SelfMadeNumber,
-                });
+                })).ToListAsync();
 
                 //添加Excel列头
                 DataTable dt = new();
@@ -1107,7 +1101,7 @@ namespace JC.Core.Services.AppServices.Customer
                 dt.Columns.Add("备注", typeof(string));
 
                 int num = 1;
-                foreach (IndustryCustomerMessageDto ve in query)
+                foreach (var ve in queryList)
                 {
                     DataRow row = dt.NewRow();
                     row["序号"] = num;
@@ -1133,11 +1127,11 @@ namespace JC.Core.Services.AppServices.Customer
                 //IO文件流
                 var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName;
 
-                var customerUnit = query.ToList()[0].CostomerUnit.ToString();
-                var feeType = query.ToList()[0].FeeType.ToString();
-                var smallMoney = query.ToList()[0].ReceivablesMoney;
+                var customerUnit = queryList.Select(x => x.CostomerUnit).FirstOrDefault();
+                var feeType = queryList.Select(x => x.FeeType).FirstOrDefault();
+                var smallMoney = queryList.Select(x => x.ReceivablesMoney).FirstOrDefault();
                 var bigMoney = ConvertToChinese(smallMoney);
-                var businessContacts = query.ToList()[0].BusinessContacts.ToString();
+                var businessContacts = queryList.Select(x => x.BusinessContacts).FirstOrDefault();
 
                 var sheetName = "";
 
@@ -1264,7 +1258,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <param name="isDownloadSelfMadeNumber">是否附带自编号</param>
         /// <param name="fileName">导出表格名称</param>
         /// <returns></returns>
-        public bool ExportPaymentRequestForm(string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber, string fileName)
+        public async Task<bool> ExportPaymentRequestForm(string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber, string fileName)
         {
             bool flag = false;
             try
@@ -1289,7 +1283,7 @@ namespace JC.Core.Services.AppServices.Customer
                     query = query.Where(x => x.ServiceFee != 0);
                 }
 
-                var queryList = query.Select(x => new BasicInformationDto
+                var queryList =await( query.Select(x => new BasicInformationDto
                 {
                     CostomerUnit = x.CostomerUnit,
                     Id = x.Id,
@@ -1302,7 +1296,7 @@ namespace JC.Core.Services.AppServices.Customer
                     BelongingBusiness = x.BelongingBusiness,
                     SelfMadeNumber = x.SelfMadeNumber,
                     MotorCade = x.MotorCade,
-                }).ToList();
+                })).ToListAsync();
 
                 //添加Excel列头
                 DataTable dt = new();
@@ -1359,7 +1353,7 @@ namespace JC.Core.Services.AppServices.Customer
                 //IO文件流
                 var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName;
 
-                var customerUnit = query.ToList()[0].CostomerUnit.ToString();
+                var customerUnit = queryList.Select(x => x.CostomerUnit).FirstOrDefault();
                 var smallMoney = (feeType == "服务费"? queryList.Sum(x => x.ServiceFee): queryList.Sum(x => x.InstallFee)).Value;
                 var bigMoney = ConvertToChinese(smallMoney);
                 var businessContacts = queryList.Select(x => x.BelongingBusiness).FirstOrDefault();
