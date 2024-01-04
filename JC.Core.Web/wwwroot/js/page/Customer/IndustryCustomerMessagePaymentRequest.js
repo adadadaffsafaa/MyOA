@@ -150,9 +150,10 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: "/IndustryCustomerMessage/GetBasicInformation?CostomerUnit=" + CostomerUnit + "&FeeType=" + feeType + "&CarType=" + carType,
-        colNames: ['车牌号', '自编号', '车载号', '安装时间', '下次缴费时间', '最后回款时间', '服务费', '安装费', '使用状态', '车辆数'],
+        colNames: ['车牌号', '车队', '自编号', '车载号', '安装时间', '下次缴费时间', '最后回款时间', '服务费', '安装费', '使用状态', '车辆数'],
         colModel: [
             { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
+            { name: 'motorCade', index: 'motorCade', width: 100, hidden: common.fieldVisible('MotorCade') },
             { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 100, hidden: common.fieldVisible('SelfMadeNumber') },
             { name: 'terminalID', index: 'terminalID', width: 180, hidden: common.fieldVisible('TerminalID') },
             {

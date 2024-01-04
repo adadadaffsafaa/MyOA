@@ -369,6 +369,7 @@ namespace JC.Core.Services.AppServices.Customer
                 ServiceFee = x.ServiceFee,
                 InstallFee = x.InstallFee,
                 InstallDate = x.InstallDate,
+                MotorCade = x.MotorCade,
                 Id = x.Id,
             }).ToList();
 
@@ -1282,12 +1283,14 @@ namespace JC.Core.Services.AppServices.Customer
                     InstallFee = x.InstallFee,
                     BelongingBusiness = x.BelongingBusiness,
                     SelfMadeNumber = x.SelfMadeNumber,
+                    MotorCade = x.MotorCade,
                 }).ToList();
 
                 //添加Excel列头
                 DataTable dt = new();
                 dt.Columns.Add("序号", typeof(int));
                 dt.Columns.Add("车牌号", typeof(string));
+                dt.Columns.Add("车队", typeof(string));
                 if (isDownloadSelfMadeNumber)
                 {
                     dt.Columns.Add("自编号", typeof(string));
@@ -1312,6 +1315,7 @@ namespace JC.Core.Services.AppServices.Customer
                 {
                     DataRow row = dt.NewRow();
                     row["序号"] = num;
+                    row["车队"] = ve.MotorCade;
                     row["车牌号"] = ve.CarNum;
                     if (isDownloadSelfMadeNumber)
                     {
