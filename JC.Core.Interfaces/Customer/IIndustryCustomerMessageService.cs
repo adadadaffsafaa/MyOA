@@ -97,8 +97,9 @@ namespace JC.Core.Interfaces.Customer
         /// <param name="costomerUnit">客户名称</param>
         /// <param name="fileName">导出表格名称</param>
         /// <param name="carType">车类型</param>
+        /// <param name="feeType">费用类型</param>
         /// <returns></returns>
-        bool ExportCarExcal(string costomerUnit, string fileName, string carType);
+        Task<bool> ExportCarExcal(string costomerUnit, string fileName, string carType, string feeType);
 
         /// <summary>
         /// 导出付款申请

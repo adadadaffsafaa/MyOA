@@ -196,13 +196,14 @@ namespace JC.Core.Web.Controllers.Customer
         /// </summary>
         /// <param name="costomerUnit">客户名称</param>
         /// <param name="carType">车类型</param>
+        /// <param name="feeType">费用类型</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("行业客户信息-导出车辆明细")]
-        public IActionResult ExportExcal(string costomerUnit,string carType)
+        public async Task<IActionResult> ExportExcal(string costomerUnit,string carType,string feeType)
         {
             string fileName = $"车辆明细-{DateTime.Now:yyyyMMddHHmmssfff}.xlsx";
-            var result = _industryCustomerMessageService.ExportCarExcal(costomerUnit, fileName, carType);
+            var result =await _industryCustomerMessageService.ExportCarExcal(costomerUnit, fileName, carType, feeType);
             return result ? Json(fileName) : Json("");
         }
 

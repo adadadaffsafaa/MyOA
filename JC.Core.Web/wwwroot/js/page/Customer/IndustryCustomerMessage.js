@@ -212,12 +212,13 @@ function selectedCarFiled() {
 function exportExcal() {
     var costomerUnit = $("#CostomerUnit").val();
     var carType = $("#CarType").val(); //车类型
+    var feeType = $("#FeeType").val(); //服务类型
     layer.msg("正在导出...")
     $.ajax({
         type: 'POST',
         traditional: true,
         url: '/IndustryCustomerMessage/ExportExcal',	//这是后端接口的url
-        data: { costomerUnit: costomerUnit, carType: carType },
+        data: { costomerUnit: costomerUnit, carType: carType, feeType: feeType },
         success: function (data) {
             if (data) {
                 window.location.href = "/UploadFile/" + data;//数据的文件路径
@@ -263,9 +264,10 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: "/IndustryCustomerMessage/GetBasicInformation?CostomerUnit=" + CostomerUnit + "&FeeType=" + feeType + "&CarType=" + carType,
-        colNames: ['车牌号', '自编号', '车载号', '安装时间', '下次缴费时间', '最后回款时间', '服务费', '安装费', '使用状态', '车辆数'],
+        colNames: ['车牌号', '车队', '自编号', '车载号', '安装时间', '下次缴费时间', '最后回款时间', '服务费', '安装费', '使用状态', '车辆数'],
         colModel: [
             { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
+            { name: 'motorCade', index: 'motorCade', width: 100, hidden: common.fieldVisible('MotorCade') },
             { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 100, hidden: common.fieldVisible('SelfMadeNumber') },
             { name: 'terminalID', index: 'terminalID', width: 180, hidden: common.fieldVisible('TerminalID') },
             {
