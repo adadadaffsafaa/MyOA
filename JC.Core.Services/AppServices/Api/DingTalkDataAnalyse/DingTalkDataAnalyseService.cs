@@ -861,7 +861,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             }
             else if (apiFilters.DepartmentId.IsNotBlank())
             {
-                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
+                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.UserState != "离职" && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
             }
 
             var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && !x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户" && userIdList.Contains(x.BelongingBusinessId)).ToListAsync();
@@ -884,7 +884,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             }
             else if (apiFilters.DepartmentId.IsNotBlank())
             {
-                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
+                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.UserState != "离职" && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
             }
 
             var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户" && userIdList.Contains(x.BelongingBusinessId)).ToListAsync();
@@ -907,7 +907,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             }
             else if (apiFilters.DepartmentId.IsNotBlank())
             {
-                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
+                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.UserState != "离职" && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
             }
 
             var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.CustomerType == "渠道客户" && userIdList.Contains(x.BelongingBusinessId)).ToListAsync();
@@ -930,7 +930,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             }
             else if (apiFilters.DepartmentId.IsNotBlank())
             {
-                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
+                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.UserState != "离职" && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
             }
 
             var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.CustomerType == "代办客户" && userIdList.Contains(x.BelongingBusinessId)).ToListAsync();
