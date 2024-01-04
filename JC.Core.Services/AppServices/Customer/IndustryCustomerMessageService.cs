@@ -52,125 +52,85 @@ namespace JC.Core.Services.AppServices.Customer
             if (filters == null)
                 return new PagedResult<IndustryCustomerMessageIndexDto>(1, 0);
 
-            IQueryable<BasicInformationEntity> queryBasicInformation;
-            IQueryable<CustomerArchivesEntity> queryCustomerArchives;
+            var queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "行业车");
 
             //判断所属业务员id数组是否为空（为空说明没有分组）
-            if (filters.BelongingBusinessIdArray == null || filters.BelongingBusinessIdArray.Length == 0)
+            if (filters.BelongingBusinessIdArray != null && filters.BelongingBusinessIdArray.Length > 0)
             {
                 //查询基础资料数据
-                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "行业车" );
-
-                //查询客户档案数据
-                queryCustomerArchives = _context.CustomerArchives.Where(item => !item.IsDeleted);
-
-            }
-            //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
-            else
-            {
-                //查询基础资料数据
-                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.CarType == "行业车" );
-                //查询客户档案数据
-                queryCustomerArchives = _context.CustomerArchives.Where(item => filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && !item.IsDeleted);
+                queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) && item.CarType == "行业车");
             }
             //对基础资料数据进行过滤
             if (filters.CustomerUnit.IsNotBlank())
             {
                 queryBasicInformation = queryBasicInformation.Where(x => x.CostomerUnit.Contains(filters.CustomerUnit));
-                /*query_CarCount = query_CarCount.Where(x => x.CostomerUnit.Contains(filters.CustomerUnit));*/
-                queryCustomerArchives = queryCustomerArchives.Where(x => x.CustomerUnit.Contains(filters.CustomerUnit));
             }
-
-            //对基础资料数据根据客户分组，得到每个客户下的车辆总数
-            var query_CarCount = from b in queryBasicInformation
-                                 group b by new { b.CostomerUnit } into grp
-                                 select new
-                                 {
-                                     grp.Key.CostomerUnit,
-                                     CarCount = grp.Count(),
-                                 };
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
-            var queryBasicInformationList = queryBasicInformation.ToList();
+            var queryBasicInformationList = await queryBasicInformation.ToListAsync();
 
             //对基础资料数据按最早到期时间排序，然后根据客户分组只取第一条，达到去重的效果(查询出分组后去重的客户组)
-            var queryGroup = queryBasicInformationList.OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
-            var queryGroupList = queryGroup.ToList();
-
-            //循环遍历找出客户信息中最早的下次缴费时间里有空的数据
-            foreach (var item in queryGroupList)
-            {
-                if (item.NextTimePayDate == null)
-                {
-                    //当最早到期时间为空时，取去除空值后最早的下次缴费时间
-                    var queryFirstExpireTime = queryBasicInformationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
-                    //将去除空值后最早的下次缴费时间赋值给下次缴费时间
-                    item.NextTimePayDate = queryFirstExpireTime.Select(x => x.NextTimePayDate).FirstOrDefault();
-                }
-            }
-
-            //基础资料表与分组数据联查，给基础资料数据赋值上车辆数
-            var query = (from b in queryGroupList
-                         join a in queryCustomerArchives on b.CostomerUnit equals a.CustomerUnit
-                         join c in query_CarCount on b.CostomerUnit equals c.CostomerUnit
-                         select new IndustryCustomerMessageIndexDto
-                         {
-                             Id = b.Id,
-                             CustomerUnit = c.CostomerUnit,
-                             MemberShipGroup = a.MemberShipGroup,
-                             CustomerType = a.CustomerType,
-                             FirstSigner = a.FirstSigner,
-                             FirstSigningTime = a.FirstSigningTime,
-                             BelongingBusiness = a.BelongingBusiness,
-                             FirstExpireTime = b.NextTimePayDate,
-                             CarCount = c.CarCount,
-                         });
+            var queryGroupList = queryBasicInformationList.OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
 
             //对客户组query_Group进行条件过滤
             if (filters.StartFirstExpireTime != null)
             {
-                query = query.Where(x => x.FirstExpireTime >= filters.StartFirstExpireTime);
+                queryGroupList = queryGroupList.Where(x => x.NextTimePayDate >= filters.StartFirstExpireTime).ToList();
             }
             if (filters.EndFirstExpireTime != null)
             {
-                query = query.Where(x => x.FirstExpireTime <= filters.EndFirstExpireTime);
+                queryGroupList = queryGroupList.Where(x => x.NextTimePayDate <= filters.EndFirstExpireTime).ToList();
             }
 
             if (filters.State.IsNotBlank())
             {
                 if (filters.State == "已到期")
                 {
-                    query = query.Where(x => x.FirstExpireTime < DateTime.Now || x.FirstExpireTime == null);
+                    queryGroupList = queryGroupList.Where(x => x.NextTimePayDate < DateTime.Now || x.NextTimePayDate == null).ToList();
                 }
                 else if (filters.State == "近三个月到期")
                 {
-                    query = query.Where(x => x.FirstExpireTime < DateTime.Now.AddMonths(3) && x.FirstExpireTime >= DateTime.Now);
+                    queryGroupList = queryGroupList.Where(x => x.NextTimePayDate < DateTime.Now.AddMonths(3) && x.NextTimePayDate >= DateTime.Now).ToList();
                 }
                 else if (filters.State == "未到期")
                 {
-                    query = query.Where(x => x.FirstExpireTime >= DateTime.Now.AddMonths(3));
+                    queryGroupList = queryGroupList.Where(x => x.NextTimePayDate >= DateTime.Now.AddMonths(3)).ToList();
                 }
             }
 
-            var queryList = query.Select(x => new IndustryCustomerMessageIndexDto
+            var querySelectList = queryGroupList.Select(x => new IndustryCustomerMessageIndexDto
             {
                 Id = x.Id,
-                CustomerUnit = x.CustomerUnit,
-                MemberShipGroup = x.MemberShipGroup,
-                CustomerType = x.CustomerType,
+                CustomerUnit = x.CostomerUnit,
+                CustomerType = x.CostomerType,
                 FirstSigner = x.FirstSigner,
                 FirstSigningTime = x.FirstSigningTime,
                 BelongingBusiness = x.BelongingBusiness,
-                FirstExpireTime = x.FirstExpireTime,
-                CarCount = x.CarCount,
-                State = (x.FirstExpireTime < DateTime.Now || x.FirstExpireTime == null) ? "已过期" : x.FirstExpireTime > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期",
+                FirstExpireTime = x.NextTimePayDate,
             }).Skip(skip).Take(filters.rows).ToList();
+
+            var customerUnitArray = querySelectList.Select(x => x.CustomerUnit).ToArray();
+            var selectList = queryBasicInformationList.Where(x => customerUnitArray.Contains(x.CostomerUnit)).ToList();
+
+            foreach (var item in querySelectList)
+            {
+                var list = selectList.Where(x => x.CostomerUnit == item.CustomerUnit).ToList();
+                item.CarCount = list.Count;
+                //循环遍历找出客户信息中最早的下次缴费时间里有空的数据
+                if (item.FirstExpireTime == null)
+                {
+                    //当最早到期时间为空时，取去除空值后最早的下次缴费时间
+                    //将去除空值后最早的下次缴费时间赋值给下次缴费时间
+                    item.FirstExpireTime = list.Where(x => x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).Select(x => x.NextTimePayDate).FirstOrDefault();
+                }
+                item.State = (item.FirstExpireTime < DateTime.Now || item.FirstExpireTime == null) ? "已过期" : item.FirstExpireTime > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期";
+            }
 
             return new PagedResult<IndustryCustomerMessageIndexDto>
             {
-                rows = queryList.ToList(),
-                records = query.Count(),
+                rows = querySelectList.ToList(),
+                records = queryGroupList.Count,
                 page = filters.page,
                 pagesize = filters.rows
             };
@@ -186,7 +146,7 @@ namespace JC.Core.Services.AppServices.Customer
             if (filters == null)
                 return new PagedResult<IndustryCustomerMessageIndexDto>(1, 0);
 
-            IQueryable<BasicInformationEntity> queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆"); ;
+            var queryBasicInformation = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆");
 
             //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
             if (!filters.IsPrivateCarFlag && (filters.BelongingBusinessIdArray != null && filters.BelongingBusinessIdArray.Length > 0))
@@ -205,94 +165,70 @@ namespace JC.Core.Services.AppServices.Customer
                 queryBasicInformation = queryBasicInformation.Where(x => x.CostomerUnit.Contains(filters.PersonalCostomerUnit));
             }
 
-            //对基础资料数据根据客户分组，得到每个客户下的车辆总数
-            var query_CarCount = from b in queryBasicInformation
-                                 group b by new { b.CostomerUnit } into grp
-                                 select new
-                                 {
-                                     grp.Key.CostomerUnit,
-                                     CarCount = grp.Count(),
-                                 };
-
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
-            var queryBasicInformationList =await queryBasicInformation.ToListAsync();
+            var queryBasicInformationList = await queryBasicInformation.ToListAsync();
 
             //对基础资料数据按最早到期时间排序，然后根据客户分组只取第一条，达到去重的效果(查询出分组后去重的客户组)
-            var queryGroup = queryBasicInformationList.OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
-            var queryGroupList = queryGroup.ToList();
-
-            //循环遍历找出客户信息中最早的下次缴费时间里有空的数据
-            foreach (var item in queryGroupList)
-            {
-                if (item.NextTimePayDate == null)
-                {
-                    //当最早到期时间为空时，取去除空值后最早的下次缴费时间
-                    var queryFirstExpireTime = queryBasicInformationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
-                    //将去除空值后最早的下次缴费时间赋值给下次缴费时间
-                    item.NextTimePayDate = queryFirstExpireTime.Select(x => x.NextTimePayDate).FirstOrDefault();
-                }
-            }
-
-            //基础资料表与分组数据联查，给基础资料数据赋值上车辆数
-            var query = (from b in queryGroupList
-                         join c in query_CarCount on b.CostomerUnit equals c.CostomerUnit
-                         select new IndustryCustomerMessageIndexDto
-                         {
-                             Id = b.Id,
-                             CustomerUnit = c.CostomerUnit,
-                             CustomerType = b.CostomerType,
-                             FirstSigner = b.FirstSigner,
-                             FirstSigningTime = b.FirstSigningTime,
-                             BelongingBusiness = b.BelongingBusiness,
-                             FirstExpireTime = b.NextTimePayDate,
-                             CarCount = c.CarCount,
-                         });
+            var queryGroupList = queryBasicInformationList.OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
 
             //对客户组query_Group进行条件过滤
             if (filters.StartFirstExpireTime != null)
             {
-                query = query.Where(x => x.FirstExpireTime >= filters.StartFirstExpireTime);
+                queryGroupList = queryGroupList.Where(x => x.NextTimePayDate >= filters.StartFirstExpireTime).ToList();
             }
             if (filters.EndFirstExpireTime != null)
             {
-                query = query.Where(x => x.FirstExpireTime <= filters.EndFirstExpireTime);
+                queryGroupList = queryGroupList.Where(x => x.NextTimePayDate <= filters.EndFirstExpireTime).ToList();
             }
 
             if (filters.State.IsNotBlank())
             {
                 if (filters.State == "已到期")
                 {
-                    query = query.Where(x => x.FirstExpireTime < DateTime.Now || x.FirstExpireTime == null);
+                    queryGroupList = queryGroupList.Where(x => x.NextTimePayDate < DateTime.Now || x.NextTimePayDate == null).ToList();
                 }
                 else if (filters.State == "近三个月到期")
                 {
-                    query = query.Where(x => x.FirstExpireTime < DateTime.Now.AddMonths(3) && x.FirstExpireTime >= DateTime.Now);
+                    queryGroupList = queryGroupList.Where(x => x.NextTimePayDate < DateTime.Now.AddMonths(3) && x.NextTimePayDate >= DateTime.Now).ToList();
                 }
                 else if (filters.State == "未到期")
                 {
-                    query = query.Where(x => x.FirstExpireTime >= DateTime.Now.AddMonths(3));
+                    queryGroupList = queryGroupList.Where(x => x.NextTimePayDate >= DateTime.Now.AddMonths(3)).ToList();
                 }
             }
 
-            var queryList = query.Select(x => new IndustryCustomerMessageIndexDto
+            var querySelectList = queryGroupList.Select(x => new IndustryCustomerMessageIndexDto
             {
                 Id = x.Id,
-                CustomerUnit = x.CustomerUnit,
-                MemberShipGroup = x.MemberShipGroup,
-                CustomerType = x.CustomerType,
+                CustomerUnit = x.CostomerUnit,
+                CustomerType = x.CostomerUnit,
                 FirstSigner = x.FirstSigner,
                 FirstSigningTime = x.FirstSigningTime,
                 BelongingBusiness = x.BelongingBusiness,
-                FirstExpireTime = x.FirstExpireTime,
-                CarCount = x.CarCount,
-                State = (x.FirstExpireTime < DateTime.Now || x.FirstExpireTime == null) ? "已过期" : x.FirstExpireTime > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期",
+                FirstExpireTime = x.NextTimePayDate,
             }).Skip(skip).Take(filters.rows).ToList();
+
+            var customerUnitArray = querySelectList.Select(x => x.CustomerUnit).ToArray();
+            var selectList = queryBasicInformationList.Where(x => customerUnitArray.Contains(x.CostomerUnit)).ToList();
+            foreach (var item in querySelectList)
+            {
+                var list = selectList.Where(x => x.CostomerUnit == item.CustomerUnit).ToList();
+                item.CarCount = list.Count;
+                //循环遍历找出客户信息中最早的下次缴费时间里有空的数据
+                if (item.FirstExpireTime == null)
+                {
+                    //当最早到期时间为空时，取去除空值后最早的下次缴费时间
+                    //将去除空值后最早的下次缴费时间赋值给下次缴费时间
+                    item.FirstExpireTime = list.Where(x => x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).Select(x => x.NextTimePayDate).FirstOrDefault();
+                }
+                item.State = (item.FirstExpireTime < DateTime.Now || item.FirstExpireTime == null) ? "已过期" : item.FirstExpireTime > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期";
+            }
 
             return new PagedResult<IndustryCustomerMessageIndexDto>
             {
-                rows = queryList.ToList(),
-                records = query.Count(),
+                rows = querySelectList.ToList(),
+                records = queryGroupList.Count,
                 page = filters.page,
                 pagesize = filters.rows
             };
