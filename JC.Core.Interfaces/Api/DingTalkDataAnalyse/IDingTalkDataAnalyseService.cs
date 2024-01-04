@@ -29,14 +29,16 @@ namespace JC.Core.Interfaces.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取历史服务费总欠款
         /// </summary>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string> GetCompanyHistoryServiceFeeDefaultersAsync();
+        Task<string> GetCompanyHistoryServiceFeeDefaultersAsync(ApiFilters apiFilters);
 
         /// <summary>
         /// 获取历史安装费总欠款
         /// </summary>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string> GetCompanyHistoryInstallFeeDefaultersAsync();
+        Task<string> GetCompanyHistoryInstallFeeDefaultersAsync(ApiFilters apiFilters);
 
         /// <summary>
         /// 获取指定年份服务费总欠款
@@ -128,5 +130,103 @@ namespace JC.Core.Interfaces.Api.DingTalkDataAnalyse
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         Task<string[]> GetCompanyDateYearPaymentAnnulusArrayAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间新装车辆数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetDateTimeInstallCarSumAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间退网车辆数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetDateTimeExitWebCarSumAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取行业客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetIndustryCustomerSumAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取意向客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetIntentionCustomerSumAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取渠道客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetChannelCustomerSumAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取代办客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetAgentCustomerSumAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间新增已合作客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetDateTimeAddIndustryCustomerSumAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间新增意向客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetDateTimeAddIntentionCustomerSumAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间新增渠道客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetDateTimeAddChannelCustomerSumAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间新增代办客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetDateTimeAddAgentCustomerSumAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间行业转意向客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetDateTimeShiftIndustryCustomerSumAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间意向转行业客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetDateTimeShiftIntentionCustomerSumAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间已合作客户跟进数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetDateTimeIndustryCustomerFollowUpSumAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间意向客户跟进数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetDateTimeIntentionCustomerFollowUpSumAsync(ApiFilters apiFilters);
     }
 }

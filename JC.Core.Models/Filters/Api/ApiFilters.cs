@@ -378,6 +378,16 @@ namespace JC.Core.Models.Filters.Api
         public string BatchPlaceOrderId { get; set; }
 
         /// <summary>
+        /// 用户小组id
+        /// </summary>
+        public string GroupId { get; set; }
+
+        /// <summary>
+        /// 用户部门id
+        /// </summary>
+        public string DepartmentId { get; set; }
+
+        /// <summary>
         /// 车辆信息
         /// </summary>
         public List<ExitWebTaskDto> CarMessageList { get; set; }

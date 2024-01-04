@@ -58,11 +58,12 @@ namespace JC.Core.Web.Controllers.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取历史服务费总欠款
         /// </summary>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> GetCompanyHistoryServiceFeeDefaulters()
+        public async Task<IActionResult> GetCompanyHistoryServiceFeeDefaulters([FromBody] ApiFilters apiFilters)
         {
-            var result = await _dingTalkDataAnalyseService.GetCompanyHistoryServiceFeeDefaultersAsync();
+            var result = await _dingTalkDataAnalyseService.GetCompanyHistoryServiceFeeDefaultersAsync(apiFilters);
 
             return Json(result);
         }
@@ -70,11 +71,12 @@ namespace JC.Core.Web.Controllers.Api.DingTalkDataAnalyse
         /// <summary>
         /// 获取历史安装费总欠款
         /// </summary>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> GetCompanyHistoryInstallFeeDefaulters()
+        public async Task<IActionResult> GetCompanyHistoryInstallFeeDefaulters([FromBody] ApiFilters apiFilters)
         {
-            var result = await _dingTalkDataAnalyseService.GetCompanyHistoryInstallFeeDefaultersAsync();
+            var result = await _dingTalkDataAnalyseService.GetCompanyHistoryInstallFeeDefaultersAsync(apiFilters);
 
             return Json(result);
         }
@@ -244,6 +246,188 @@ namespace JC.Core.Web.Controllers.Api.DingTalkDataAnalyse
         public async Task<IActionResult> GetCompanyDateYearPaymentAnnulusArray([FromBody] ApiFilters apiFilters)
         {
             var result = await _dingTalkDataAnalyseService.GetCompanyDateYearPaymentAnnulusArrayAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取指定时间新装车辆数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeInstallCarSum([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeInstallCarSumAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取指定时间退网车辆数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeExitWebCarSum([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeExitWebCarSumAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取行业客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetIndustryCustomerSum([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetIndustryCustomerSumAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取意向客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetIntentionCustomerSum([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetIntentionCustomerSumAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取渠道客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetChannelCustomerSum([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetChannelCustomerSumAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取代办客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetAgentCustomerSum([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetAgentCustomerSumAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取指定时间新增已合作客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeAddIndustryCustomerSum([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeAddIndustryCustomerSumAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取指定时间新增意向客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeAddIntentionCustomerSum([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeAddIntentionCustomerSumAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取指定时间新增渠道客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeAddChannelCustomerSum([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeAddChannelCustomerSumAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取指定时间新增代办客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeAddAgentCustomerSum([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeAddAgentCustomerSumAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取指定时间行业转意向客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeShiftIndustryCustomerSum([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeShiftIndustryCustomerSumAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取指定时间意向转行业客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeShiftIntentionCustomerSum([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeShiftIntentionCustomerSumAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取指定时间已合作客户跟进数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeIndustryCustomerFollowUpSum([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeIndustryCustomerFollowUpSumAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取指定时间意向客户跟进数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeIntentionCustomerFollowUpSum([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeIntentionCustomerFollowUpSumAsync(apiFilters);
 
             return Json(result);
         }

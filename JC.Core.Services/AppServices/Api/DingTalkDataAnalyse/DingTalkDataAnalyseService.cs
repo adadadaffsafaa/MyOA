@@ -1,5 +1,7 @@
 ﻿using JC.Core.Data;
+using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Api.DingTalkDataAnalyse;
+using JC.Core.Models;
 using JC.Core.Models.Filters.Api;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -19,7 +21,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
-        /// 获取公司指定年份每个月回款的金额数组
+        /// 获取指定年份每个月回款的金额数组
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -29,11 +31,21 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var queryPaymentDataAnalyseList =await _context.PaymentDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .ToListAsync();
+            var queryPaymentDataAnalyse = _context.PaymentDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
 
-            for(var i = 0; i < 12; i++)
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryPaymentDataAnalyse = queryPaymentDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryPaymentDataAnalyse = queryPaymentDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var queryPaymentDataAnalyseList = await queryPaymentDataAnalyse.ToListAsync();
+
+            for (var i = 0; i < 12; i++)
             {
                 var startTime = GetCurMonthFirstDay(apiFilters.DateYear, i + 1);
                 var endTime = GetCurMonthLastDay(apiFilters.DateYear, i + 1);
@@ -58,7 +70,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
-        /// 获取公司指定年份服务费每个月欠款的金额数组
+        /// 获取指定年份服务费每个月欠款的金额数组
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -68,9 +80,19 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var queryDefaultersDataAnalyseList = await _context.DefaultersDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .Select(x=>new { x.StartTime,x.EndTime,x.GpsServiceDefaulters}).ToListAsync();
+            var queryDefaultersDataAnalyse = _context.DefaultersDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var queryDefaultersDataAnalyseList = await queryDefaultersDataAnalyse.ToListAsync();
 
             for (var i = 0; i < 12; i++)
             {
@@ -91,7 +113,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
-        /// 获取公司指定年份服务费每个月欠款的金额数组
+        /// 获取指定年份安装费每个月欠款的金额数组
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -101,9 +123,19 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var queryDefaultersDataAnalyseList = await _context.DefaultersDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .Select(x => new { x.StartTime, x.EndTime, x.GpsInstallDefaulters }).ToListAsync();
+            var queryDefaultersDataAnalyse = _context.DefaultersDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var queryDefaultersDataAnalyseList = await queryDefaultersDataAnalyse.ToListAsync();
 
             for (var i = 0; i < 12; i++)
             {
@@ -124,29 +156,67 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
-        /// 获取公司历史服务费总欠款
+        /// 获取历史服务费总欠款
         /// </summary>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string> GetCompanyHistoryServiceFeeDefaultersAsync()
+        public async Task<string> GetCompanyHistoryServiceFeeDefaultersAsync(ApiFilters apiFilters)
         {
-            var gpsServiceDefaultersSum = await _context.DefaultersDataAnalyse.Where(x => !x.IsDeleted).SumAsync(x=>x.GpsServiceDefaulters);
+            var queryDefaultersDataAnalyse = _context.DefaultersDataAnalyse.Where(x => !x.IsDeleted);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            {
+                var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+                var endDateArray = apiFilters.EndDateStr.Split("/");
+                var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.StartTime >= startDate && x.EndTime <= endDate);
+            }
+
+            var gpsServiceDefaultersSum = await queryDefaultersDataAnalyse.SumAsync(x => x.GpsServiceDefaulters);
 
             return gpsServiceDefaultersSum.ToString();
         }
 
         /// <summary>
-        /// 获取公司历史安装费总欠款
+        /// 获取历史安装费总欠款
         /// </summary>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string> GetCompanyHistoryInstallFeeDefaultersAsync()
+        public async Task<string> GetCompanyHistoryInstallFeeDefaultersAsync(ApiFilters apiFilters)
         {
-            var gpsInstallDefaultersSum = await _context.DefaultersDataAnalyse.Where(x => !x.IsDeleted).SumAsync(x => x.GpsInstallDefaulters);
+            var queryDefaultersDataAnalyse = _context.DefaultersDataAnalyse.Where(x => !x.IsDeleted);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            {
+                var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+                var endDateArray = apiFilters.EndDateStr.Split("/");
+                var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.StartTime >= startDate && x.EndTime <= endDate);
+            }
+
+            var gpsInstallDefaultersSum = await queryDefaultersDataAnalyse.SumAsync(x => x.GpsInstallDefaulters);
 
             return gpsInstallDefaultersSum.ToString();
         }
 
         /// <summary>
-        /// 获取公司指定年份服务费总欠款
+        /// 获取指定年份服务费总欠款
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -155,15 +225,25 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var gpsServiceDefaultersSum = await _context.DefaultersDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .SumAsync(x => x.GpsServiceDefaulters);
+            var queryDefaultersDataAnalyse = _context.DefaultersDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var gpsServiceDefaultersSum = await queryDefaultersDataAnalyse.SumAsync(x => x.GpsServiceDefaulters);
 
             return gpsServiceDefaultersSum.ToString();
         }
 
         /// <summary>
-        /// 获取公司指定年份安装费总欠款
+        /// 获取指定年份安装费总欠款
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -172,26 +252,56 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var gpsInstallDefaultersSum = await _context.DefaultersDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .SumAsync(x => x.GpsInstallDefaulters);
+            var queryDefaultersDataAnalyse = _context.DefaultersDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var gpsInstallDefaultersSum = await queryDefaultersDataAnalyse.SumAsync(x => x.GpsInstallDefaulters);
 
             return gpsInstallDefaultersSum.ToString();
         }
 
         /// <summary>
-        /// 获取公司指定年份回款金额
+        /// 获取指定年份回款金额
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         public async Task<string> GetCompanyDateYearPaymentAmountAsync(ApiFilters apiFilters)
         {
-            var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
-            var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
+            var queryPaymentDataAnalyse = _context.PaymentDataAnalyse.Where(x => !x.IsDeleted);
 
-            var queryPaymentDataAnalyseList = await _context.PaymentDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .ToListAsync();
+            if(apiFilters.DateYear != 0)
+            {
+                var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
+                var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
+
+                queryPaymentDataAnalyse = queryPaymentDataAnalyse.Where(x =>x.StartTime >= minDate && x.EndTime <= maxDate);
+            }
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryPaymentDataAnalyse = queryPaymentDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryPaymentDataAnalyse = queryPaymentDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            {
+                var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+                var endDateArray = apiFilters.EndDateStr.Split("/");
+                var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+                queryPaymentDataAnalyse = queryPaymentDataAnalyse.Where(x => x.StartTime >= startDate && x.EndTime <= endDate);
+            }
+
+            var queryPaymentDataAnalyseList = await queryPaymentDataAnalyse.ToListAsync();
 
             var gpsServicePaymentSum = queryPaymentDataAnalyseList.Sum(x => x.GpsServicePayment);
             var gpsInstallPaymentSum = queryPaymentDataAnalyseList.Sum(x => x.GpsInstallPayment);
@@ -205,7 +315,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
-        /// 获取公司指定年份每个月新增已合作客户数量数组
+        /// 获取指定年份每个月新增已合作客户数量数组
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -215,9 +325,19 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .Select(x => new { x.StartTime, x.EndTime, x.IndustryCustomerSum }).ToListAsync();
+            var queryCustomerDataAnalyse = _context.CustomerDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var queryCustomerDataAnalyseList = await queryCustomerDataAnalyse.ToListAsync();
 
             for (var i = 0; i < 12; i++)
             {
@@ -235,7 +355,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
-        /// 获取公司指定年份每个月新增意向客户数量数组
+        /// 获取指定年份每个月新增意向客户数量数组
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -245,9 +365,19 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .Select(x => new { x.StartTime, x.EndTime, x.IntentionCustomerSum }).ToListAsync();
+            var queryCustomerDataAnalyse = _context.CustomerDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var queryCustomerDataAnalyseList = await queryCustomerDataAnalyse.ToListAsync();
 
             for (var i = 0; i < 12; i++)
             {
@@ -265,7 +395,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
-        /// 获取公司指定年份每个月新增渠道客户数量数组
+        /// 获取指定年份每个月新增渠道客户数量数组
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -275,9 +405,19 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .Select(x => new { x.StartTime, x.EndTime, x.ChannelCustomerSum }).ToListAsync();
+            var queryCustomerDataAnalyse = _context.CustomerDataAnalyse
+                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var queryCustomerDataAnalyseList = await queryCustomerDataAnalyse.ToListAsync();
 
             for (var i = 0; i < 12; i++)
             {
@@ -295,7 +435,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
-        /// 获取公司指定年份每个月新增代办客户数量数组
+        /// 获取指定年份每个月新增代办客户数量数组
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -305,9 +445,19 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .Select(x => new { x.StartTime, x.EndTime, x.AgentCustomerSum }).ToListAsync();
+            var queryCustomerDataAnalyse = _context.CustomerDataAnalyse
+                 .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var queryCustomerDataAnalyseList = await queryCustomerDataAnalyse.ToListAsync();
 
             for (var i = 0; i < 12; i++)
             {
@@ -325,7 +475,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
-        /// 获取公司指定年份每个月行业转意向客户数量数组
+        /// 获取指定年份每个月行业转意向客户数量数组
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -335,9 +485,19 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .Select(x => new { x.StartTime, x.EndTime, x.ShiftIntentionCustomerSum }).ToListAsync();
+            var queryCustomerDataAnalyse = _context.CustomerDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var queryCustomerDataAnalyseList = await queryCustomerDataAnalyse.ToListAsync();
 
             for (var i = 0; i < 12; i++)
             {
@@ -355,7 +515,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
-        /// 获取公司指定年份每个月意向转行业客户数量数组
+        /// 获取指定年份每个月意向转行业客户数量数组
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -365,9 +525,19 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var queryCustomerDataAnalyseList = await _context.CustomerDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .Select(x => new { x.StartTime, x.EndTime, x.ShiftIndustryCustomerSum }).ToListAsync();
+            var queryCustomerDataAnalyse = _context.CustomerDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var queryCustomerDataAnalyseList = await queryCustomerDataAnalyse.ToListAsync();
 
             for (var i = 0; i < 12; i++)
             {
@@ -385,7 +555,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
-        /// 获取公司指定年份每个月新装车辆数量数组
+        /// 获取指定年份每个月新装车辆数量数组
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -395,9 +565,19 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var queryQuantifyDataAnalyseList = await _context.QuantifyDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .Select(x => new { x.StartTime, x.EndTime, x.InstallCarSum }).ToListAsync();
+            var queryQuantifyDataAnalyse = _context.QuantifyDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryQuantifyDataAnalyse = queryQuantifyDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryQuantifyDataAnalyse = queryQuantifyDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var queryQuantifyDataAnalyseList = await queryQuantifyDataAnalyse.ToListAsync();
 
             for (var i = 0; i < 12; i++)
             {
@@ -415,7 +595,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
-        /// 获取公司指定年份每个月退网车辆数量数组
+        /// 获取指定年份每个月退网车辆数量数组
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -425,9 +605,19 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear, 1);
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var queryQuantifyDataAnalyseList = await _context.QuantifyDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .Select(x => new { x.StartTime, x.EndTime, x.ExitWebCarSum }).ToListAsync();
+            var queryQuantifyDataAnalyse = _context.QuantifyDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryQuantifyDataAnalyse = queryQuantifyDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryQuantifyDataAnalyse = queryQuantifyDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var queryQuantifyDataAnalyseList = await queryQuantifyDataAnalyse.ToListAsync();
 
             for (var i = 0; i < 12; i++)
             {
@@ -444,9 +634,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             return exitWebCarSumArray;
         }
 
-
         /// <summary>
-        /// 获取公司指定年份每个月回款同比比例数组
+        /// 获取指定年份每个月回款同比比例数组
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -457,9 +646,19 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear - 1, 1); //初始数据查询从去年第一天到今年的最后一天
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var queryPaymentDataAnalyseList = await _context.PaymentDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .ToListAsync();
+            var queryPaymentDataAnalyse = _context.PaymentDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryPaymentDataAnalyse = queryPaymentDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryPaymentDataAnalyse = queryPaymentDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var queryPaymentDataAnalyseList = await queryPaymentDataAnalyse.ToListAsync();
 
             for (var i = 0; i < 12; i++)
             {
@@ -512,7 +711,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
-        /// 获取公司指定年份每个月回款环比比例数组
+        /// 获取指定年份每个月回款环比比例数组
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
@@ -523,9 +722,19 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var minDate = GetCurMonthFirstDay(apiFilters.DateYear - 1, 1); //初始数据查询从去年第一天到今年的最后一天
             var maxDate = GetCurMonthLastDay(apiFilters.DateYear, 12);
 
-            var queryPaymentDataAnalyseList = await _context.PaymentDataAnalyse
-                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate)
-                .ToListAsync();
+            var queryPaymentDataAnalyse = _context.PaymentDataAnalyse
+                .Where(x => !x.IsDeleted && x.StartTime >= minDate && x.EndTime <= maxDate);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryPaymentDataAnalyse = queryPaymentDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryPaymentDataAnalyse = queryPaymentDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+
+            var queryPaymentDataAnalyseList = await queryPaymentDataAnalyse.ToListAsync();
 
             for (var i = 0; i < 12; i++)
             {
@@ -578,6 +787,466 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
+        /// 获取指定时间新装车辆数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetDateTimeInstallCarSumAsync(ApiFilters apiFilters)
+        {
+            var queryQuantifyDataAnalyse = _context.QuantifyDataAnalyse.Where(x => !x.IsDeleted);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryQuantifyDataAnalyse = queryQuantifyDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryQuantifyDataAnalyse = queryQuantifyDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            {
+                var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+                var endDateArray = apiFilters.EndDateStr.Split("/");
+                var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+                queryQuantifyDataAnalyse = queryQuantifyDataAnalyse.Where(x => x.StartTime >= startDate && x.EndTime <= endDate);
+            }
+
+            var installCarSum = (await queryQuantifyDataAnalyse.SumAsync(x => x.InstallCarSum)).ToString();
+
+            return installCarSum;
+        }
+
+        /// <summary>
+        /// 获取指定时间退网车辆数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetDateTimeExitWebCarSumAsync(ApiFilters apiFilters)
+        {
+            var queryQuantifyDataAnalyse = _context.QuantifyDataAnalyse.Where(x => !x.IsDeleted);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryQuantifyDataAnalyse = queryQuantifyDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryQuantifyDataAnalyse = queryQuantifyDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            {
+                var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+                var endDateArray = apiFilters.EndDateStr.Split("/");
+                var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+                queryQuantifyDataAnalyse = queryQuantifyDataAnalyse.Where(x => x.StartTime >= startDate && x.EndTime <= endDate);
+            }
+
+            var exitWebCarSum = (await queryQuantifyDataAnalyse.SumAsync(x => x.ExitWebCarSum)).ToString();
+
+            return exitWebCarSum;
+        }
+
+        /// <summary>
+        /// 获取行业客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetIndustryCustomerSumAsync(ApiFilters apiFilters)
+        {
+            List<string> userIdList = new();
+
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                userIdList = await _context.UsersGroupRelation.Where(x => !x.IsDeleted && x.GroupId == apiFilters.GroupId).Select(x=>x.UsersId).ToListAsync(); 
+            }
+            else if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
+            }
+
+            var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && !x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户" && userIdList.Contains(x.BelongingBusinessId)).ToListAsync();
+
+            return queryCustomerArchivesList.Count.ToString();
+        }
+
+        /// <summary>
+        /// 获取意向客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetIntentionCustomerSumAsync(ApiFilters apiFilters)
+        {
+            List<string> userIdList = new();
+
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                userIdList = await _context.UsersGroupRelation.Where(x => !x.IsDeleted && x.GroupId == apiFilters.GroupId).Select(x => x.UsersId).ToListAsync();
+            }
+            else if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
+            }
+
+            var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户" && userIdList.Contains(x.BelongingBusinessId)).ToListAsync();
+
+            return queryCustomerArchivesList.Count.ToString();
+        }
+
+        /// <summary>
+        /// 获取渠道客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetChannelCustomerSumAsync(ApiFilters apiFilters)
+        {
+            List<string> userIdList = new();
+
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                userIdList = await _context.UsersGroupRelation.Where(x => !x.IsDeleted && x.GroupId == apiFilters.GroupId).Select(x => x.UsersId).ToListAsync();
+            }
+            else if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
+            }
+
+            var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.CustomerType == "渠道客户" && userIdList.Contains(x.BelongingBusinessId)).ToListAsync();
+
+            return queryCustomerArchivesList.Count.ToString();
+        }
+
+        /// <summary>
+        /// 获取代办客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetAgentCustomerSumAsync(ApiFilters apiFilters)
+        {
+            List<string> userIdList = new();
+
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                userIdList = await _context.UsersGroupRelation.Where(x => !x.IsDeleted && x.GroupId == apiFilters.GroupId).Select(x => x.UsersId).ToListAsync();
+            }
+            else if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
+            }
+
+            var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.CustomerType == "代办客户" && userIdList.Contains(x.BelongingBusinessId)).ToListAsync();
+
+            return queryCustomerArchivesList.Count.ToString();
+        }
+
+        /// <summary>
+        /// 获取指定时间新增已合作客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetDateTimeAddIndustryCustomerSumAsync(ApiFilters apiFilters)
+        {
+            var queryCustomerDataAnalyse = _context.CustomerDataAnalyse.Where(x => !x.IsDeleted);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            {
+                var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+                var endDateArray = apiFilters.EndDateStr.Split("/");
+                var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.StartTime >= startDate && x.EndTime <= endDate);
+            }
+
+            var addIndustryCustomerSum = await queryCustomerDataAnalyse.SumAsync(x=>x.IndustryCustomerSum);
+
+            return addIndustryCustomerSum.ToString();
+        }
+
+        /// <summary>
+        /// 获取指定时间新增意向客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetDateTimeAddIntentionCustomerSumAsync(ApiFilters apiFilters)
+        {
+            var queryCustomerDataAnalyse = _context.CustomerDataAnalyse.Where(x => !x.IsDeleted);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            {
+                var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+                var endDateArray = apiFilters.EndDateStr.Split("/");
+                var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.StartTime >= startDate && x.EndTime <= endDate);
+            }
+
+            var addIntentionCustomerSum = await queryCustomerDataAnalyse.SumAsync(x => x.IntentionCustomerSum);
+
+            return addIntentionCustomerSum.ToString();
+        }
+
+        /// <summary>
+        /// 获取指定时间新增渠道客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetDateTimeAddChannelCustomerSumAsync(ApiFilters apiFilters)
+        {
+            var queryCustomerDataAnalyse = _context.CustomerDataAnalyse.Where(x => !x.IsDeleted);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            {
+                var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+                var endDateArray = apiFilters.EndDateStr.Split("/");
+                var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.StartTime >= startDate && x.EndTime <= endDate);
+            }
+
+            var addChannelCustomerSum = await queryCustomerDataAnalyse.SumAsync(x => x.ChannelCustomerSum);
+
+            return addChannelCustomerSum.ToString();
+        }
+
+        /// <summary>
+        /// 获取指定时间新增代办客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetDateTimeAddAgentCustomerSumAsync(ApiFilters apiFilters)
+        {
+            var queryCustomerDataAnalyse = _context.CustomerDataAnalyse.Where(x => !x.IsDeleted);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            {
+                var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+                var endDateArray = apiFilters.EndDateStr.Split("/");
+                var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.StartTime >= startDate && x.EndTime <= endDate);
+            }
+
+            var addAgentCustomerSum = await queryCustomerDataAnalyse.SumAsync(x => x.AgentCustomerSum);
+
+            return addAgentCustomerSum.ToString();
+        }
+
+        /// <summary>
+        /// 获取指定时间行业转意向客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetDateTimeShiftIndustryCustomerSumAsync(ApiFilters apiFilters)
+        {
+            var queryCustomerDataAnalyse = _context.CustomerDataAnalyse.Where(x => !x.IsDeleted);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            {
+                var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+                var endDateArray = apiFilters.EndDateStr.Split("/");
+                var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.StartTime >= startDate && x.EndTime <= endDate);
+            }
+
+            var shiftIndustryCustomerSum = await queryCustomerDataAnalyse.SumAsync(x => x.ShiftIndustryCustomerSum);
+
+            return shiftIndustryCustomerSum.ToString();
+        }
+
+        /// <summary>
+        /// 获取指定时间意向转行业客户数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetDateTimeShiftIntentionCustomerSumAsync(ApiFilters apiFilters)
+        {
+            var queryCustomerDataAnalyse = _context.CustomerDataAnalyse.Where(x => !x.IsDeleted);
+
+            if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            {
+                var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+                var endDateArray = apiFilters.EndDateStr.Split("/");
+                var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.StartTime >= startDate && x.EndTime <= endDate);
+            }
+
+            var shiftIntentionCustomerSum = await queryCustomerDataAnalyse.SumAsync(x => x.ShiftIntentionCustomerSum);
+
+            return shiftIntentionCustomerSum.ToString();
+        }
+
+        /// <summary>
+        /// 获取指定时间已合作客户跟进数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetDateTimeIndustryCustomerFollowUpSumAsync(ApiFilters apiFilters)
+        {
+            var queryUserChangeContent = _context.UserChangeContent.Where(x => !x.IsDeleted);
+
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryUserChangeContent = queryUserChangeContent.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            else if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryUserChangeContent = queryUserChangeContent.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+
+            var queryUserChangeContentList = await queryUserChangeContent.ToListAsync();
+            var userIdList = queryUserChangeContentList.Select(x => x.UserId).ToArray();
+
+            var queryCustomerFollowRecord = _context.CustomerFollowRecord.Where(x => !x.IsDeleted && userIdList.Contains(x.FollowUpPersonId));
+            var queryCustomerArchives = _context.CustomerArchives.Where(x => !x.IsDeleted);
+
+            var queryList = await (from f in queryCustomerFollowRecord
+                                   join c in queryCustomerArchives
+                                   on f.CustomerArchivesId equals c.Id
+                                   where !c.IsIntention
+                                   select new CustomerArchivesDto
+                                   {
+                                       BelongingBusinessId = f.FollowUpPersonId,
+                                       BelongingBusiness = f.FollowUpPerson,
+                                       FollowUpDate = f.LastFollowUpDate.Value,
+                                       CustomerUnit = c.CustomerUnit,
+                                   }).ToListAsync();
+
+            var industryCustomerFollowUpSum = 0;
+            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            {
+                //循环查询该时间段内部门的新增客户数
+                foreach (var item in queryUserChangeContentList)
+                {
+                    //前端返回的开始结束时间
+                    var apiStartDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+                    var endDateArray = apiFilters.EndDateStr.Split("/");
+                    var apiEndDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+
+                    //开始时间：变更记录开始时间与前端返回的开始时间比较，取最大的
+                    //结束时间：变更记录结束时间与前端返回的结束时间比较，取最小的
+                    //因为变更记录时间为2023-02-04前端返回开始时间为2023-01-01，那么2023-01-01到2023-02-03时间段的数据是无效的，结束时间同理
+                    var startDateTime = item.StartTime > apiStartDate ? item.StartTime : apiStartDate;
+                    var endDateTime = item.EndTime < apiEndDate ? item.EndTime : apiEndDate;
+
+                    var list = queryList.Where(x => x.BelongingBusinessId == item.UserId && x.FollowUpDate >= startDateTime && x.FollowUpDate <= endDateTime).ToList();
+                    
+                    var groupByList = list.GroupBy(x => x.CustomerUnit).Select(x => x.FirstOrDefault()).ToList();
+
+                    industryCustomerFollowUpSum += groupByList.Count;
+                }
+            }
+
+            return industryCustomerFollowUpSum.ToString();
+        }
+
+        /// <summary>
+        /// 获取指定时间意向客户跟进数
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetDateTimeIntentionCustomerFollowUpSumAsync(ApiFilters apiFilters)
+        {
+            var queryUserChangeContent = _context.UserChangeContent.Where(x => !x.IsDeleted);
+
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryUserChangeContent = queryUserChangeContent.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            else if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryUserChangeContent = queryUserChangeContent.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+
+            var queryUserChangeContentList = await queryUserChangeContent.ToListAsync();
+            var userIdList = queryUserChangeContentList.Select(x => x.UserId).ToArray();
+
+            var queryCustomerFollowRecord = _context.CustomerFollowRecord.Where(x => !x.IsDeleted && userIdList.Contains(x.FollowUpPersonId));
+            var queryCustomerArchives = _context.CustomerArchives.Where(x => !x.IsDeleted);
+
+            var queryList = await (from f in queryCustomerFollowRecord
+                                   join c in queryCustomerArchives
+                                   on f.CustomerArchivesId equals c.Id
+                                   where c.IsIntention
+                                   select new CustomerArchivesDto
+                                   {
+                                       BelongingBusinessId = f.FollowUpPersonId,
+                                       BelongingBusiness = f.FollowUpPerson,
+                                       FollowUpDate = f.LastFollowUpDate.Value,
+                                       CustomerUnit = c.CustomerUnit,
+                                   }).ToListAsync();
+
+            var industryCustomerFollowUpSum = 0;
+            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            {
+                //循环查询该时间段内部门的新增客户数
+                foreach (var item in queryUserChangeContentList)
+                {
+                    //前端返回的开始结束时间
+                    var apiStartDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+                    var endDateArray = apiFilters.EndDateStr.Split("/");
+                    var apiEndDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+
+                    //开始时间：变更记录开始时间与前端返回的开始时间比较，取最大的
+                    //结束时间：变更记录结束时间与前端返回的结束时间比较，取最小的
+                    //因为变更记录时间为2023-02-04前端返回开始时间为2023-01-01，那么2023-01-01到2023-02-03时间段的数据是无效的，结束时间同理
+                    var startDateTime = item.StartTime > apiStartDate ? item.StartTime : apiStartDate;
+                    var endDateTime = item.EndTime < apiEndDate ? item.EndTime : apiEndDate;
+
+                    var list = queryList.Where(x => x.BelongingBusinessId == item.UserId && x.FollowUpDate >= startDateTime && x.FollowUpDate <= endDateTime).ToList();
+
+                    var groupByList = list.GroupBy(x => x.CustomerUnit).Select(x => x.FirstOrDefault()).ToList();
+
+                    industryCustomerFollowUpSum += groupByList.Count;
+                }
+            }
+
+            return industryCustomerFollowUpSum.ToString();
+        }
+
+        /// <summary>
         /// 返回指定年月的第一天
         /// </summary>
         /// <param name="year">年份</param>
@@ -598,7 +1267,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         public static DateTime GetCurMonthLastDay(int year, int mon)
         {
             DateTime AssemblDate = Convert.ToDateTime(year + "-" + mon + "-" + "01");  // 组装当前指定月份
-            return AssemblDate.AddDays(1 - AssemblDate.Day).AddMonths(1).AddDays(-1);  // 返回指定当前月份的最后一天
+            return AssemblDate.AddDays(1 - AssemblDate.Day).AddMonths(1).AddDays(-1).AddHours(23).AddMinutes(59).AddSeconds(59);  // 返回指定当前月份的最后一天
         }
     }
 }

@@ -205,5 +205,11 @@ namespace JC.Core.Models
         [Display(Name = "车辆数组字符串")]
         public string CarNumArrayStr { get; set; }
 
+        /// <summary>
+        /// 跟进时间
+        /// </summary>
+        [Display(Name = "跟进时间")]
+        public DateTime FollowUpDate;
+
     }
 }
