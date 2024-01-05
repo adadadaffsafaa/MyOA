@@ -59,6 +59,8 @@
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content">
+            <span style="font-size: 20px; color: red;" id="calculateSum">
+            </span>
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
                 <button id="btnBatchQuery" type="button" class="btn btn-info" onclick="common.batchQuery()">
@@ -71,9 +73,6 @@
                 </button>
                 <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
                 <button id="btnFieldSet" type="button" class="btn btn-info" onclick="common.fieldSet('InstallAccount')"><i class="fa fa-gear"></i>字段设置</button>
-                &nbsp;&nbsp;&nbsp;
-                <span id="calculateSum">
-                </span>
             </div>
             <div id="SelectDiv" style="display: none;">
                 <table>
