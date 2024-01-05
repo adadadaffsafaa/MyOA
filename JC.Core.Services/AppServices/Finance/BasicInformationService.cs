@@ -120,6 +120,7 @@ namespace JC.Core.Services.AppServices
             {
                 var entity = _context.BasicInformation.FirstOrDefault(u => u.Id == dto.Id);
                 var installAccountEntity = _context.InstallAccount.FirstOrDefault(x =>!x.IsDeleted && x.BasicInformationId == entity.Id);
+                var dtoCostomerUnit = dto.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
 
                 //变更内容
                 var str = "";
@@ -139,6 +140,22 @@ namespace JC.Core.Services.AppServices
                 {
                     str += " 【" + DateTime.Now + "|" + dto.Updater + "|原车载号：" + entity.TerminalID + "|新车载号：" + dto.TerminalID + "】" + "\n";
                 }
+                if (entity.BelongingBusiness != dto.BelongingBusiness)
+                {
+                    str += " 【" + DateTime.Now + "|" + dto.Updater + "|原所属业务员：" + entity.BelongingBusiness + "|新所属业务员：" + dto.BelongingBusiness + "】" + "\n";
+                }
+                if (dto.NextTimePayDate != null && entity.NextTimePayDate != dto.NextTimePayDate)
+                {
+                    str += " 【" + DateTime.Now + "|" + dto.Updater + "|原下次缴费时间：" + entity.NextTimePayDate + "|新下次缴费时间：" + dto.NextTimePayDate + "】" + "\n";
+                }
+                if (entity.CostomerUnit != dtoCostomerUnit)
+                {
+                    str += " 【" + DateTime.Now + "|" + dto.Updater + "|原客户名称：" + entity.CostomerUnit + "|新客户名称：" + dtoCostomerUnit + "】" + "\n";
+                }
+                if (entity.InstallationMode != dto.InstallationMode)
+                {
+                    str += " 【" + DateTime.Now + "|" + dto.Updater + "|原安装模式：" + entity.InstallationMode + "|新安装模式：" + dto.InstallationMode + "】" + "\n";
+                }
                 str += entity.ModifiedContents;
 
                 entity.InstallationMode = dto.InstallationMode;
@@ -147,7 +164,7 @@ namespace JC.Core.Services.AppServices
                 entity.CarNum_query = dto.CarNum_query;
                 entity.SelfMadeNumber = dto.SelfMadeNumber;
                 //去掉客户名称中的空格、回车、tab以及空行
-                entity.CostomerUnit = dto.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
+                entity.CostomerUnit = dtoCostomerUnit;
                 entity.SimID = dto.SimID;
                 entity.TerminalID = dto.TerminalID;
                 entity.MotorCade = dto.MotorCade;
@@ -539,7 +556,8 @@ namespace JC.Core.Services.AppServices
                     var oldCarType = item.CarType; //车类型【行业车或是个人车辆】
                     var oldBelongingBusiness = item.BelongingBusiness; //旧所属业务员
                     var oldCostomerType = item.CostomerType; //旧客户类型
-                    var oldInstallationMode = item.InstallationMode; //旧客户类型
+                    var oldInstallationMode = item.InstallationMode; //旧安装模式
+                    var oldMotorCade = item.MotorCade; //旧车队
 
                     var remarks = " 【本次批量操作号为：" + BatchId + "；在" + dto.UpdateTime + "时刻，" + dto.Updater + "更新了数据,";
 
@@ -688,9 +706,25 @@ namespace JC.Core.Services.AppServices
 
                     if (!string.IsNullOrEmpty(dto.InstallationMode))
                     {
-                        item.InstallationMode = dto.InstallationMode;
-                     
                         remarks += "安装模式：由" + oldInstallationMode + "变更为" + item.InstallationMode + "；";
+
+                        if (installAccountEntity != null && dto.InstallationMode == "移装") //安装模式为移装，删除挂账
+                        {
+                            installAccountEntity.IsDeleted = true;
+                            item.IsOnAccount = false;
+                            remarks += "安装模式更改为移装后同步删除挂账记录。";
+                        }
+                        item.InstallationMode = dto.InstallationMode;
+                    }
+                    if (!string.IsNullOrEmpty(dto.MotorCade))
+                    {
+                        if (installAccountEntity != null)
+                        {
+                            installAccountEntity.MotorCade = dto.MotorCade;
+                        }
+                        item.MotorCade = dto.MotorCade;
+
+                        remarks += "隶属车队：由" + oldMotorCade + "变更为" + item.MotorCade + "；";
                     }
 
                     if (installAccountEntity != null)

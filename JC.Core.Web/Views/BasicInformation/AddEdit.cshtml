@@ -20,6 +20,26 @@
                 @Html.HiddenFor(m => m.Ids)
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InstallationMode)</label>
+                        <div class="col-sm-4 input-group">
+                            <input asp-for="InstallationMode" class="form-control" />
+                            <span asp-validation-for="InstallationMode"></span>
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.MotorCade)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.MotorCade, new { @class = "form-control", placeholder = "隶属车队" })
+                            @Html.ValidationMessageFor(m => m.MotorCade)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
 
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CostomerUnit)</label>
                         <div class="col-sm-4">

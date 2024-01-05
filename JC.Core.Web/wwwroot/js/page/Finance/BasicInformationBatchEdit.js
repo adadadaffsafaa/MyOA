@@ -205,12 +205,30 @@ $("#CarType").bsSuggest({
 
 });
 
+$("#InstallationMode").bsSuggest({
+    allowNoKeyword: true,
+    multiWord: true,
+    showHeader: true,
+    effectiveFieldsAlias: { typeName: "安装模式" },
+    effectiveFields: ["typeName"],
+    getDataMethod: "url",
+    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=InstallationMode&typeGroupName=",
+    idField: "typeCode",
+    keyField: "typeName"
+}).on('onSetSelectValue', function (e, data) {
+
+}).on('onUnsetSelectValue', function () {
+
+});
+
 $("#btnBack").bind("click", function (e) {
     var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
     parent.layer.close(index); //再执行关闭
 });
 
 $("#btnInformationSave").click(function () {
+    var installationMode = $("#InstallationMode").val(); //安装模式
+    var motorCade = $("#MotorCade").val(); //隶属车队
     var costomerUnit = $("#CostomerUnit").val(); //客户单位名称
     var useState = $("#UseState").val(); //使用状态
     var equipmentName = $("#EquipmentName").val(); //设备名称
@@ -227,10 +245,9 @@ $("#btnInformationSave").click(function () {
     var costomerType = $("#CostomerType").val();//客户类型
     var belongingBusinessId = $("#BelongingBusinessId").val();//所属业务员Id
     var BelongingBusinessExt = $("#BelongingBusinessExt").val();//所属业务员名称
-    var installationMode = $("#InstallationMode").val();
     var remarksExt = $("#RemarksExt").val();
 
-    if (common.isEmpty(remarksExt) && common.isEmpty(costomerUnit) && common.isEmpty(useState) && common.isEmpty(equipmentName) && common.isEmpty(departmentId) && common.isEmpty(entryBusinessId) && common.isEmpty(firstSignerId) && common.isEmpty(firstSigningTime) && common.isEmpty(nextTimePayDate) && common.isEmpty(serviceFee) && common.isEmpty(serviceFeeUnit) && common.isEmpty(paymentMode) && common.isEmpty(installFee) && common.isEmpty(carType) && common.isEmpty(costomerType) && common.isEmpty(BelongingBusinessExt) && common.isEmpty(belongingBusinessId) && common.isEmpty(installationMode)) {
+    if (common.isEmpty(installationMode) && common.isEmpty(motorCade) &&common.isEmpty(remarksExt) && common.isEmpty(costomerUnit) && common.isEmpty(useState) && common.isEmpty(equipmentName) && common.isEmpty(departmentId) && common.isEmpty(entryBusinessId) && common.isEmpty(firstSignerId) && common.isEmpty(firstSigningTime) && common.isEmpty(nextTimePayDate) && common.isEmpty(serviceFee) && common.isEmpty(serviceFeeUnit) && common.isEmpty(paymentMode) && common.isEmpty(installFee) && common.isEmpty(carType) && common.isEmpty(costomerType) && common.isEmpty(BelongingBusinessExt) && common.isEmpty(belongingBusinessId) && common.isEmpty(installationMode)) {
         layer.msg("不能全部都为空");
         return false;
     }
