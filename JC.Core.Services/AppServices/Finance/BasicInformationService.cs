@@ -528,6 +528,32 @@ namespace JC.Core.Services.AppServices
         }
 
         /// <summary>
+        /// 补充车主联系电话
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <param name="ownerPhone">联系电话</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> AddOwnersPhoneAsync(string[] ids, string ownerPhone, string userName)
+        {
+            var queryList = await _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+
+            foreach(var item in queryList)
+            {
+                if (item.ContactMode != ownerPhone)
+                {
+                    var remarks = " 【" + DateTime.Now + "|" + userName + "|原联系方式：" + item.ContactMode + "|新联系方式：" + ownerPhone + "】" + "\n"; ;
+                    item.ContactMode = ownerPhone;
+                    item.Updater = userName;
+                    item.UpdateTime = DateTime.Now;
+                    item.Remarks = remarks + item.Remarks;
+                }
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
         /// 批量更新
         /// </summary>
         /// <param name="dto">模型</param>

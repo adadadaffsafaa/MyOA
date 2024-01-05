@@ -68,6 +68,15 @@ namespace JC.Core.Interfaces
         BasicInformationUpdateDto BatchEdit(IEnumerable<string> ids);
 
         /// <summary>
+        /// 补充车主联系电话
+        /// </summary>
+        /// <param name="ids">主键ID集合</param>
+        /// <param name="ownerPhone">联系电话</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> AddOwnersPhoneAsync(string[] ids, string ownerPhone,string userName);
+
+        /// <summary>
         /// 批量更新
         /// </summary>
         /// <param name="dto">模型</param>

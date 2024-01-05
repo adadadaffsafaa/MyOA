@@ -73,6 +73,7 @@ namespace JC.Core.Web.Finance.Controllers
             var batchCheckRight = _userService.HasRightAsync(userid, "/ServiceFeeRecords/BatchCheck").Result;
             var batchEdit = _userService.HasRightAsync(userid, "/BasicInformation/BatchEdit").Result;
             var chargeRight = _userService.HasRightAsync(userid, "/BasicInformation/Charge").Result;
+            var addOwnersPhoneRight = _userService.HasRightAsync(userid, "/BasicInformation/AddOwnersPhone").Result;
 
             @ViewBag.AddRight = addRight;
             @ViewBag.EditRight = editRight;
@@ -87,6 +88,7 @@ namespace JC.Core.Web.Finance.Controllers
             @ViewBag.BatchCheckRight = batchCheckRight;
             @ViewBag.BatchEdit = batchEdit;
             @ViewBag.ChargeRight = chargeRight;
+            @ViewBag.AddOwnersPhoneRight = addOwnersPhoneRight;
 
             return View();
         }
@@ -253,6 +255,22 @@ namespace JC.Core.Web.Finance.Controllers
                     return Json(result.flag);
             }
             return View(dto);
+        }
+
+        /// <summary>
+        /// 补充车主联系电话
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-补充车主联系电话")]
+        public async Task<IActionResult> AddOwnersPhone(string[] ids, string ownerPhone)
+        {
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = await _basicinformationService.AddOwnersPhoneAsync(ids, ownerPhone, userName).ConfigureAwait(false);
+
+            return Json(result);
         }
 
         /// <summary>

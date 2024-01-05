@@ -78,6 +78,9 @@
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content">
+            &nbsp;&nbsp;&nbsp;
+            <span id="calculateSum">
+            </span>
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
                 <button id="btnBatchQuery" type="button" class="btn btn-info" onclick="common.batchQuery()">
@@ -86,6 +89,9 @@
                 <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="/images/tianjia.png">&nbsp;添加</button>
                 <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
                     <i class="fa fa-dedent"></i><span class="bold">删除</span>
+                </button>
+                <button id="btnAddOwnersPhone" type="button" class="btn btn-info " onclick="addOwnersPhone()">
+                    <img src="~/images/tianjia.png"><span class="bold">补充车主电话</span>
                 </button>
                 <button id="btnBatchEidt" type="button" class="btn btn-info" onclick="batchEdit()">
                     <img src="~/images/tianjia.png"><span class="bold">批量编辑</span>
@@ -99,9 +105,6 @@
                 <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
                 <button id="btnUp" type="button" class="btn btn-info" data-toggle="modal" data-target="#import"><i class="fa fa-download"></i>批量导入</button>
                 <button id="btnFieldSet" type="button" class="btn btn-info" onclick="common.fieldSet('BasicInformation')"><i class="fa fa-gear"></i>字段设置</button>
-                &nbsp;&nbsp;&nbsp;
-                <span id="calculateSum">
-                </span>
             </div>
             <div id="SelectDiv" style="display: none;">
                 <table>
@@ -268,6 +271,7 @@
             <input id="CheckRight" name="CheckRight" hidden="hidden" value="'@ViewBag.CheckRight'" />
             <input id="BatchEdit" name="BatchEdit" hidden="hidden" value="'@ViewBag.BatchEdit'" />
             <input id="ChargeRight" name="CheckRight" hidden="hidden" value="'@ViewBag.ChargeRight'" />
+            <input id="AddOwnersPhoneRight" name="AddOwnersPhoneRight" hidden="hidden" value="'@ViewBag.AddOwnersPhoneRight'" />
             <input id="BatchQueryId" name="BatchQueryId" hidden="hidden" value="" />
             <input id="Field" name="Field" hidden="hidden" value="" />
             <input id="Separator" name="Separator" hidden="hidden" value="" />

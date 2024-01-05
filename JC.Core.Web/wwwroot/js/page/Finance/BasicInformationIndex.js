@@ -79,6 +79,43 @@ function getDataLog(ID) {
     }
 }
 
+function addOwnersPhone() {
+    var addOwnersPhone = $("#AddOwnersPhoneRight").val();
+    if (addOwnersPhone == "'False'") {
+        layer.msg("没有操作权限,需要请联系管理员！");
+        return false;
+    }
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    var idsArray = batchEditDatas.Data;
+    if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+        layer.prompt({
+            formType: 0,
+            value: '',
+            title: '请输入车主联系电话',
+            btn: ['确定', '取消'], //按钮，
+            btnAlign: 'c'
+        }, function (value, index) {
+            layer.close(index);
+            var ownerPhone = value; // 获取输入框的值
+            $.ajax({
+                type: 'POST',
+                traditional: true,
+                url: '/BasicInformation/addOwnersPhone',	//这是后端接口的url
+                data: { ids: idsArray, ownerPhone: ownerPhone},
+                success: function (data) {
+                    if (data) {
+                        layer.msg("补充完成");
+                        $("#table_list").trigger("reloadGrid");
+                    }
+                },
+            });
+        }
+        );
+    } else {
+        parent.layer.alert("请选择要操作的数据！");
+    }
+}
+
 function batchEdit() {
     var batchEdit = $("#BatchEdit").val();
     if (batchEdit == "'False'") {
