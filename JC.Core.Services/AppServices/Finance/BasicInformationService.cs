@@ -156,6 +156,10 @@ namespace JC.Core.Services.AppServices
                 {
                     str += " 【" + DateTime.Now + "|" + dto.Updater + "|原安装模式：" + entity.InstallationMode + "|新安装模式：" + dto.InstallationMode + "】" + "\n";
                 }
+                if (entity.MotorCade != dto.MotorCade)
+                {
+                    str += " 【" + DateTime.Now + "|" + dto.Updater + "|原车队：" + entity.MotorCade + "|新车队：" + dto.MotorCade + "】" + "\n";
+                }
                 str += entity.ModifiedContents;
 
                 entity.InstallationMode = dto.InstallationMode;
