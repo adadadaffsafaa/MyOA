@@ -1,4 +1,6 @@
-﻿using JC.Core.Models.Filters.Api;
+﻿using JC.Core.Models.AppDto;
+using JC.Core.Models.Filters.Api;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.Api.DingTalkDataAnalyse
@@ -228,5 +230,19 @@ namespace JC.Core.Interfaces.Api.DingTalkDataAnalyse
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         Task<string> GetDateTimeIntentionCustomerFollowUpSumAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间用户费用欠款集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<List<AppDataAnalyseDto>> GetDateTimeBussinessFeeDefaultersListAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间用户入账费用集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<List<AppDataAnalyseDto>> GetDateTimeBussinessPaymentAmountListAsync(ApiFilters apiFilters);
     }
 }

@@ -431,5 +431,31 @@ namespace JC.Core.Web.Controllers.Api.DingTalkDataAnalyse
 
             return Json(result);
         }
+
+        /// <summary>
+        /// 获取指定时间用户费用欠款集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeBussinessFeeDefaultersList([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeBussinessFeeDefaultersListAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取指定时间用户入账费用集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeBussinessPaymentAmountList([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeBussinessPaymentAmountListAsync(apiFilters);
+
+            return Json(result);
+        }
     }
 }

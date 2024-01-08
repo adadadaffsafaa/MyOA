@@ -2,6 +2,7 @@
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Api.DingTalkDataAnalyse;
 using JC.Core.Models;
+using JC.Core.Models.AppDto;
 using JC.Core.Models.Filters.Api;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -1244,6 +1245,107 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             }
 
             return industryCustomerFollowUpSum.ToString();
+        }
+
+        /// <summary>
+        /// 获取指定时间用户费用欠款集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<List<AppDataAnalyseDto>> GetDateTimeBussinessFeeDefaultersListAsync(ApiFilters apiFilters)
+        {
+            //前端返回的开始结束时间
+            var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+            var endDateArray = apiFilters.EndDateStr.Split("/");
+            var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+
+            var queryDefaultersDataAnalyse = _context.DefaultersDataAnalyse.Where(x => !x.IsDeleted && x.StartTime >= startDate && x.EndTime <= endDate);
+
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            else if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryDefaultersDataAnalyse = queryDefaultersDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+
+            var queryDefaultersDataAnalyseList = await queryDefaultersDataAnalyse.ToListAsync();
+            var queryGroupByList = queryDefaultersDataAnalyseList.GroupBy(x => x.UserId).Select(x => x.First()).ToList();
+
+            List<AppDataAnalyseDto> list = new();
+
+            foreach (var item in queryGroupByList)
+            {
+                AppDataAnalyseDto dto = new();
+                dto.Bussiness = item.UserName;
+                dto.BussinessId = item.UserId;
+
+                var installFeeDefaulters = queryDefaultersDataAnalyseList.Where(x => x.UserId == item.UserId).Sum(x => x.GpsInstallDefaulters);
+                dto.InstallFeeDefaulters = installFeeDefaulters.ToString("#,##0.00"); //对金额进行千分位处理
+                
+                var srviceFeeDefaulters = queryDefaultersDataAnalyseList.Where(x => x.UserId == item.UserId).Sum(x => x.GpsServiceDefaulters);
+                dto.SrviceFeeDefaulters = srviceFeeDefaulters.ToString("#,##0.00");//对金额进行千分位处理
+
+                var allFeeDefaulters = installFeeDefaulters + srviceFeeDefaulters;
+                dto.AllFeeDefaulters = allFeeDefaulters.ToString("#,##0.00");//对金额进行千分位处理
+
+                list.Add(dto);
+            }
+
+            return list;
+        }
+
+        /// <summary>
+        /// 获取指定时间用户入账费用集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<List<AppDataAnalyseDto>> GetDateTimeBussinessPaymentAmountListAsync(ApiFilters apiFilters)
+        {
+            //前端返回的开始结束时间
+            var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+            var endDateArray = apiFilters.EndDateStr.Split("/");
+            var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+
+            var queryPaymentDataAnalyse = _context.PaymentDataAnalyse.Where(x => !x.IsDeleted && x.StartTime >= startDate && x.EndTime <= endDate);
+
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryPaymentDataAnalyse = queryPaymentDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            else if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryPaymentDataAnalyse = queryPaymentDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+
+            var queryPaymentDataAnalyseList = await queryPaymentDataAnalyse.ToListAsync();
+            var queryGroupByList = queryPaymentDataAnalyseList.GroupBy(x => x.UserId).Select(x => x.First()).ToList();
+
+            List<AppDataAnalyseDto> list = new();
+
+            foreach (var item in queryGroupByList)
+            {
+                AppDataAnalyseDto dto = new();
+                dto.Bussiness = item.UserName;
+                dto.BussinessId = item.UserId;
+
+                var installPaymentAmount = queryPaymentDataAnalyseList.Where(x => x.UserId == item.UserId).Sum(x => x.GpsInstallPayment);
+                dto.InstallPaymentAmount = installPaymentAmount.ToString("#,##0.00"); //对金额进行千分位处理
+
+                var srvicePaymentAmount = queryPaymentDataAnalyseList.Where(x => x.UserId == item.UserId).Sum(x => x.GpsServicePayment);
+                dto.SrvicePaymentAmount = srvicePaymentAmount.ToString("#,##0.00");//对金额进行千分位处理
+
+                var oneStopPaymentAmount = queryPaymentDataAnalyseList.Where(x => x.UserId == item.UserId).Sum(x => x.OneStopPayment);
+                dto.OneStopPaymentAmount = oneStopPaymentAmount.ToString("#,##0.00");//对金额进行千分位处理
+
+                var inSurancePaymentAmount = queryPaymentDataAnalyseList.Where(x => x.UserId == item.UserId).Sum(x => x.InSurancePayment);
+                dto.InSurancePaymentAmount = inSurancePaymentAmount.ToString("#,##0.00");//对金额进行千分位处理
+
+                list.Add(dto);
+            }
+
+            return list;
         }
 
         /// <summary>
