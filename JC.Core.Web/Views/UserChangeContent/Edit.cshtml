@@ -21,14 +21,30 @@
             @using (Html.BeginForm("Edit", "UserChangeContent", FormMethod.Post, new { @class = "form-horizontal", id = "FromEditUserChangeContent" }))
             {
                 @Html.HiddenFor(m => m.Id)
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.UserName)<span class="red">*</span></label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.UserName, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "用户名称" })
-                        </div>
+            <div class="row">
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.UserName)</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.UserName, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "用户名称" })
+                    </div>
+                    <label class="col-sm-2 control-label" asp-for="UserState"></label>
+                    <div class="col-sm-4">
+                        <select asp-for="UserState" id="UserState" name="UserState" class="form-control">
+                            @if (Model.UserState == "在职")
+                            {
+                                <option value="在职" selected>在职</option>
+                                <option value="离职">离职</option>
+                            }
+                            @if (Model.UserState == "离职")
+                            {
+                                <option value="在职">在职</option>
+                                <option value="离职" selected>离职</option>
+                            }
+                        </select>
+                        <span asp-validation-for="UserState"></span>
                     </div>
                 </div>
+            </div>
 
                 <div class="row">
                     <div class="form-group">

@@ -68,16 +68,16 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/UserChangeContent/GetListWithPager',
-        colNames: ['操作', '用户名称', '部门名称', '小组名称', '开始时间', '结束时间', '备注', '备注扩展'],
+        colNames: ['操作', '用户名称', '部门名称', '小组名称', '开始时间', '结束时间', '用户状态', '备注', '备注扩展'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 120, sortable: false, frozen: false },
-            { name: 'userName', index: 'userName', width: 120, hidden: common.fieldVisible('UserName') },
-            { name: 'departmentName', index: 'departmentName', width: 150, hidden: common.fieldVisible('DepartmentName') },
-            { name: 'groupName', index: 'groupName', width: 150, hidden: common.fieldVisible('GroupName') },
+            { name: 'auditAction', index: 'auditAction', width: 100, sortable: false, frozen: false },
+            { name: 'userName', index: 'userName', width: 100, hidden: common.fieldVisible('UserName') },
+            { name: 'departmentName', index: 'departmentName', width: 120, hidden: common.fieldVisible('DepartmentName') },
+            { name: 'groupName', index: 'groupName', width: 120, hidden: common.fieldVisible('GroupName') },
             {
                 name: 'startTime',
                 index: 'startTime',
-                width: 150,
+                width: 140,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('StartTime')
@@ -85,11 +85,12 @@ $(document).ready(function () {
             {
                 name: 'endTime',
                 index: 'endTime',
-                width: 150,
+                width: 140,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('EndTime')
             },
+            { name: 'userState', index: 'userState', width: 120, hidden: common.fieldVisible('UserState') },
             { name: 'remarks', index: 'remarks', width: 400, hidden: common.fieldVisible('Remarks') },
             { name: 'remarksExt', index: 'remarksExt', width: 250, hidden: true },
         ],

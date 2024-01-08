@@ -140,6 +140,7 @@ namespace JC.Core.Services.AppServices.Sys
                                  GroupId = u.GroupId,
                                  GroupName = u.GroupName,
                                  GroupNameExt = u.GroupName,
+                                 UserState = u.UserState,
                                  StartTime = u.StartTime,
                                  StartTimeStr = u.StartTime.ToString("yyyy-MM-dd"),
                                  EndTime = u.EndTime,
@@ -163,6 +164,11 @@ namespace JC.Core.Services.AppServices.Sys
             {
                 //变更内容
                 var str = "";
+                if (filters.UserState != query.UserState)
+                {
+                    str += " 【" + DateTime.Now + "|" + filters.UpdateName + "操作了编辑" + "|原状态：" + query.UserState + "|新状态：" + filters.UserState + "】" + "\n";
+                    query.UserState = filters.UserState;
+                }
                 if (filters.DepartmentId != query.DepartmentId)
                 {
                     str += " 【" + DateTime.Now + "|" + filters.UpdateName + "操作了编辑" + "|原部门：" + query.DepartmentName + "|新部门：" + filters.DepartmentNameExt + "】" + "\n";

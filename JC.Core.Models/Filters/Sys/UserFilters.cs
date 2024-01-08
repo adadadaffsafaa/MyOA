@@ -28,6 +28,11 @@ namespace JC.Core.Models.Filters
         public string RealName { get; set; }
 
         /// <summary>
+        /// 员工状态
+        /// </summary>
+        public string UserState { get; set; }
+
+        /// <summary>
         /// 部门id
         /// </summary>
         public string DepartmentId { get; set; }
