@@ -2,6 +2,7 @@
 using JC.Core.Data.Entity.TimingStorageTask.DataAnalyse;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.TimingStorageTask;
+using JC.Core.Models;
 using JC.Core.Models.CKSIMInfo;
 using log4net;
 using System;
@@ -151,7 +152,7 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 var currentCurMonthLastDay = GetCurMonthLastDay(currentYear, 12); //获取到今年最后一天的日期
 
                 //获取用户变更记录表数用作主循环(欠款不跟部门挂钩，只查询当前所属人的欠款)
-                var queyUserChangeContentList = _context.UserChangeContent.Where(x => !x.IsDeleted).OrderByDescending(x=>x.StartTime).ToList();
+                var queyUserChangeContentList = _context.UserChangeContent.Where(x => !x.IsDeleted && x.UserState != "离职").OrderByDescending(x=>x.StartTime).ToList();
                 var queyUserChangeContentGroupByList = queyUserChangeContentList.GroupBy(x=>x.UserId).Select(x=>x.First()).ToList();
 
                 //获取需要统计用户id，这样查询客户时只需要查询这些用户的即可
