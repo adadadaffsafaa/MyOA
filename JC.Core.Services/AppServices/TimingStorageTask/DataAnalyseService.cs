@@ -151,12 +151,20 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 var theFirstTwoCurMonthFirstDay = GetCurMonthFirstDay(theFirstTwoYear, 1); //获取到两年前第一天的日期
                 var currentCurMonthLastDay = GetCurMonthLastDay(currentYear, 12); //获取到今年最后一天的日期
 
-                //获取用户变更记录表数用作主循环(欠款不跟部门挂钩，只查询当前所属人的欠款)
-                var queyUserChangeContentList = _context.UserChangeContent.Where(x => !x.IsDeleted && x.UserState != "离职").OrderByDescending(x=>x.StartTime).ToList();
-                var queyUserChangeContentGroupByList = queyUserChangeContentList.GroupBy(x=>x.UserId).Select(x=>x.First()).ToList();
+                //获取用户表用作主循环(欠款不跟用户变更挂钩，只查询当前小组，部门底下人员的欠款)
+                var queryUsersList = _context.Users.Where(x => !x.IsDeleted && x.UserState != "离职" && x.IsParticipateStats).ToList();
 
                 //获取需要统计用户id，这样查询客户时只需要查询这些用户的即可
-                var queryUserIdArray = queyUserChangeContentGroupByList.Select(x => x.UserId).Distinct().ToArray();
+                var queryUserIdArray = queryUsersList.Select(x => x.Id).Distinct().ToArray();
+                var queryDepartmentIdArray = queryUsersList.Select(x => x.DepartmentId).Distinct().ToArray();
+
+                //用户部门
+                var queryDepartmentsList = _context.Departments.Where(x => !x.IsDeleted && queryDepartmentIdArray.Contains(x.Id)).ToList();
+
+                //用户小组
+                var queryUsersGroupRelationList = _context.UsersGroupRelation.Where(x => !x.IsDeleted && queryUserIdArray.Contains(x.UsersId)).ToList();
+                var groupArray = queryUsersGroupRelationList.Select(x => x.GroupId).ToArray();
+                var queryTGroupList = _context.TGroup.Where(x => !x.IsDeleted && groupArray.Contains(x.Id)).ToList();
 
                 //安装费欠款跟服务费欠款
                 var queryInstallAccountList = _context.InstallAccount
@@ -165,41 +173,64 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                     .Where(x => !x.IsDeleted && x.UseState != "退网" && x.NextTimePayDate <= currentCurMonthLastDay && queryUserIdArray.Contains(x.BelongingBusinessId))
                     .ToList();
 
-                foreach (var item in queyUserChangeContentGroupByList)
+                foreach (var item in queryUsersList)
                 {
+                    var groupId = "";
+                    var groupName = "";
+                    var departmentName = "";
+
+                    //小组信息
+                    var queryUsersGroupRelation = queryUsersGroupRelationList.FirstOrDefault(x => x.UsersId == item.Id);
+                    if(queryUsersGroupRelation != null)
+                    {
+                        var queryTGroup = queryTGroupList.FirstOrDefault(x => x.Id == queryUsersGroupRelation.GroupId);
+                        if(queryTGroup != null)
+                        {
+                            groupId = queryTGroup.Id;
+                            groupName = queryTGroup.GroupName;
+                        }
+                    }
+
+                    //部门信息
+                    var queryDepartments = queryDepartmentsList.FirstOrDefault(x => x.Id == item.DepartmentId);
+                    if(queryDepartments != null)
+                    {
+                        departmentName = queryDepartments.Name;
+                    }
+
                     //内循环最小时间为两年前第一天
                     var firstDay = theFirstTwoCurMonthFirstDay;
                     //内循环最大时间为今年最后一天
                     var lastDay = currentCurMonthLastDay;
 
                     // 存储历史欠款的数据(小于两年前第一天)
-                    var historyInstallAccountList = queryInstallAccountList.Where(x => x.BelongingBusinessId == item.UserId && x.InstallDate < firstDay).ToList();
-                    var historyBasicInformationList = queryBasicInformationList.Where(x => x.BelongingBusinessId == item.UserId && x.NextTimePayDate < firstDay).ToList();
+                    var historyInstallAccountList = queryInstallAccountList.Where(x => x.BelongingBusinessId == item.Id && x.InstallDate < firstDay).ToList();
+                    var historyBasicInformationList = queryBasicInformationList.Where(x => x.BelongingBusinessId == item.Id && x.NextTimePayDate < firstDay).ToList();
                     if(historyBasicInformationList !=null || historyInstallAccountList != null)
                     {
                         DefaultersDataAnalyseEntity entity = new();
                         entity.Id = Guid.NewGuid().ToString("N");
                         entity.CreateDateTime = DateTime.Now;
-                        entity.UserId = item.UserId;
-                        entity.UserName = item.UserName;
-                        entity.GroupId = item.GroupId;
-                        entity.GroupName = item.GroupName;
+                        entity.UserId = item.Id;
+                        entity.UserName = item.RealName;
+                        entity.GroupId = groupId;
+                        entity.GroupName = groupName;
                         entity.DepartmentId = item.DepartmentId;
-                        entity.DepartmentName = item.DepartmentName;
+                        entity.DepartmentName = departmentName;
                         entity.StartTime = GetCurMonthFirstDay(2000, 1); //历史欠款开始时间默认为2000年1月
                         entity.EndTime =  GetCurMonthLastDay(theFirstThreeYear, 12); //历史欠款结束时间为三年前最后一天
                         entity.GpsInstallDefaulters = historyInstallAccountList
-                            .Where(x => x.BelongingBusinessId == item.UserId).ToList()
+                            .Where(x => x.BelongingBusinessId == item.Id).ToList()
                             .Sum(x => x.NotReceivedAmount).Value;
                         entity.GpsServiceDefaulters = historyBasicInformationList
-                            .Where(x => x.BelongingBusinessId == item.UserId).ToList()
+                            .Where(x => x.BelongingBusinessId == item.Id).ToList()
                             .Sum(x => x.ServiceFee).Value;
                         list.Add(entity);
                     }
 
                     //提前查找出内循环所需的数据，避免每次都去总数据查找
-                    var installAccountList = queryInstallAccountList.Where(x => x.BelongingBusinessId == item.UserId && x.InstallDate >= firstDay && x.InstallDate <= lastDay).ToList();
-                    var basicInformationList = queryBasicInformationList.Where(x => x.BelongingBusinessId == item.UserId && x.NextTimePayDate >= firstDay && x.NextTimePayDate <= lastDay).ToList();
+                    var installAccountList = queryInstallAccountList.Where(x => x.BelongingBusinessId == item.Id && x.InstallDate >= firstDay && x.InstallDate <= lastDay).ToList();
+                    var basicInformationList = queryBasicInformationList.Where(x => x.BelongingBusinessId == item.Id && x.NextTimePayDate >= firstDay && x.NextTimePayDate <= lastDay).ToList();
 
                     for (var time = firstDay; time < lastDay; time = time.AddMonths(1))
                     {                      
@@ -211,19 +242,19 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                         DefaultersDataAnalyseEntity entity = new();
                         entity.Id = Guid.NewGuid().ToString("N");
                         entity.CreateDateTime = DateTime.Now;
-                        entity.UserId = item.UserId;
-                        entity.UserName = item.UserName;
-                        entity.GroupId = item.GroupId;
-                        entity.GroupName = item.GroupName;
+                        entity.UserId = item.Id;
+                        entity.UserName = item.RealName;
+                        entity.GroupId = groupId;
+                        entity.GroupName = groupName;
                         entity.DepartmentId = item.DepartmentId;
-                        entity.DepartmentName = item.DepartmentName;
+                        entity.DepartmentName = departmentName;
                         entity.StartTime = time;
                         entity.EndTime = endTime;
                         entity.GpsInstallDefaulters = installAccountList
-                            .Where(x => x.BelongingBusinessId == item.UserId && x.InstallDate >= time && x.InstallDate <= endTime).ToList()
+                            .Where(x => x.BelongingBusinessId == item.Id && x.InstallDate >= time && x.InstallDate <= endTime).ToList()
                             .Sum(x => x.NotReceivedAmount).Value;
                         entity.GpsServiceDefaulters = basicInformationList
-                            .Where(x => x.BelongingBusinessId == item.UserId && x.NextTimePayDate >= time && x.NextTimePayDate <= endTime).ToList()
+                            .Where(x => x.BelongingBusinessId == item.Id && x.NextTimePayDate >= time && x.NextTimePayDate <= endTime).ToList()
                             .Sum(x => x.ServiceFee).Value;
                         list.Add(entity);
                     }
