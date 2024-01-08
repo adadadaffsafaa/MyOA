@@ -231,6 +231,8 @@ function batchSelectModel() {
             var content = res["Content"];
             //去掉空格,换行，tab键，标点符号
             content = content.replace(/[\s\.\/#!$%\^&\*;:{}=\-_`~()\[\]\\\|！@￥（）+?><"'|【】；’、。《》？——！@=·~``……：”‘]/g, '');
+            $("#Content").val(content);
+
             var json = {
                 Field: field,
                 Separator: separator,
@@ -260,6 +262,7 @@ function exportModel() {
     filters.IsIntention = $("#IsIntention").val();
     filters.CustomerLevel = $("#CustomerLevel").val();
 
+    filters.Content = $("#Content").val();
     if (exportRight == "'True'") {
         var o = jQuery("#table_list");
         var rowNum = o.jqGrid('getRowData'); //获取列表行数量
@@ -342,6 +345,7 @@ function searchData() {
         EndFirstSigningTime: $("#EndFirstSigningTime").val(),
         IsIntention: $("#IsIntention").val(),
         CustomerLevel: $("#CustomerLevel").val(),
+        Content: ""
     };
     XPage.Search(json);
     document.getElementById("Select").click();
