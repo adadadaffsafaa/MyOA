@@ -107,7 +107,7 @@ namespace JC.CoreServices.AppServices
         {
             bool flag = false;
             List<UserChangeContentEntity> uccAddList = new();//存储新增的用户变更记录表
-            
+
             using (Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction transaction = _context.Database.BeginTransaction())
             {
                 try
@@ -119,7 +119,7 @@ namespace JC.CoreServices.AppServices
                     var oldDepartmentId = entity.DepartmentId; //记录旧部门
                     if (oldDepartmentId != userUpdateDto.DepartmentId)
                     {
-                        UpdateUserChangeContentEndTimeAsync(entity.Id, userUpdateDto.DepartmentTime); //部门发生变化=>更新用户变更记录表数据
+                        UpdateUserChangeContentEndTimeAsync(entity.Id, userUpdateDto.DepartmentTime, false); //部门发生变化=>更新用户变更记录表数据
                         entity.DepartmentId = userUpdateDto.DepartmentId;
 
                         //部门发生变化并且还继续参与统计=>重新生成一条用户变更记录表数据
@@ -133,7 +133,7 @@ namespace JC.CoreServices.AppServices
                     if (entity.IsParticipateStats != userUpdateDto.IsParticipateStats)
                     {
                         //状态发生改变=》将最后一条用户变更记录数据的结束时间变更为“开始/结束统计时间”
-                        UpdateUserChangeContentEndTimeAsync(entity.Id, userUpdateDto.IsParticipateStatsTime);
+                        UpdateUserChangeContentEndTimeAsync(entity.Id, userUpdateDto.IsParticipateStatsTime, false);
 
                         //状态由否改为是并且部门没有发生改变=》新增一条用户变更记录数据，这里增加判断部门没有发生改变才新增是为了避免重复添加记录，因为上边的部门发生改变已经存储一条新的变更记录
                         if (userUpdateDto.IsParticipateStats && oldDepartmentId == userUpdateDto.DepartmentId)
@@ -151,7 +151,7 @@ namespace JC.CoreServices.AppServices
                         entity.UserState = userUpdateDto.UserState;
                         if (entity.UserState == "离职")
                         {
-                            UpdateUserChangeContentEndTimeAsync(entity.Id, userUpdateDto.DimissionTime); //由在职转为离职 =》将最后一条用户变更记录数据的结束时间变更为“离职时间”
+                            UpdateUserChangeContentEndTimeAsync(entity.Id, userUpdateDto.DimissionTime, true); //由在职转为离职 =》将最后一条用户变更记录数据的结束时间变更为“离职时间”
                         }
                         else if (entity.UserState == "在职")
                         {
@@ -171,7 +171,8 @@ namespace JC.CoreServices.AppServices
 
                     flag = await _context.SaveChangesAsync() > 0;
                     transaction.Commit();
-                }catch(Exception ex)
+                }
+                catch (Exception ex)
                 {
                     var msg = ex.Message;
                     log.Error("UserService-Edit-Exception: " + ex);
@@ -187,13 +188,18 @@ namespace JC.CoreServices.AppServices
         /// </summary>
         /// <param name="userId">用户表id</param>
         /// <param name="endTime">结束时间</param>
+        /// <param name="isUserState">是否更新用户状态</param>
         /// <returns></returns>
-        public void UpdateUserChangeContentEndTimeAsync(string userId, DateTime? endTime)
+        public void UpdateUserChangeContentEndTimeAsync(string userId, DateTime? endTime, bool isUserState)
         {
             var userChangeContent = _context.UserChangeContent.Where(x => !x.IsDeleted).OrderByDescending(x => x.StartTime).FirstOrDefault(x => x.UserId == userId);
             if (userChangeContent != null && userChangeContent.EndTime == null)
             {
                 userChangeContent.EndTime = endTime;
+                if (isUserState)
+                {
+                    userChangeContent.UserState = "离职";
+                }
             }
         }
 
