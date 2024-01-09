@@ -72,16 +72,17 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                     var num = 0;
 
                     //行业，意向客户数据集合（去除渠道跟代办）,已合作客户用第一签约时间比较，意向采用创建时间，因为意向没有签约时间
+                    //行业跟渠道代办客户业务员统计，按第一签约人分配统计，第一签约人为公司，说明该第一签约人已离职，应分配给创建人
                     var industryCustomerList = queryCustomerArchivesList
-                        .Where(x => x.Creator == item.UserName && !x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户" && x.FirstSigningTime >= firstDay && x.FirstSigningTime <= lastDay).ToList();
+                        .Where(x => (x.FirstSigner == item.UserName || (x.FirstSigner == "公司" && x.Creator ==  item.UserName)) && !x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户" && x.FirstSigningTime >= firstDay && x.FirstSigningTime <= lastDay).ToList();
                     var intentionCustomerList = queryCustomerArchivesList
                         .Where(x => x.Creator == item.UserName && x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户" && x.CreateDateTime >= firstDay && x.CreateDateTime <= lastDay).ToList();
 
                     //渠道跟代办客户数据集合
                     var channelCustomerList = queryCustomerArchivesList
-                        .Where(x => x.Creator == item.UserName && x.CustomerType == "渠道客户" && x.FirstSigningTime >= firstDay && x.CreateDateTime <= lastDay).ToList();
+                        .Where(x => (x.FirstSigner == item.UserName || (x.FirstSigner == "公司" && x.Creator == item.UserName)) && x.CustomerType == "渠道客户" && x.FirstSigningTime >= firstDay && x.FirstSigningTime <= lastDay).ToList();
                     var agentCustomerList = queryCustomerArchivesList
-                        .Where(x => x.Creator == item.UserName && x.CustomerType == "代办客户" && x.FirstSigningTime >= firstDay && x.CreateDateTime <= lastDay).ToList();
+                        .Where(x => (x.FirstSigner == item.UserName || (x.FirstSigner == "公司" && x.Creator == item.UserName)) && x.CustomerType == "代办客户" && x.FirstSigningTime >= firstDay && x.FirstSigningTime <= lastDay).ToList();
 
                     //转移客户数集合
                     var customerArchivesChangeContentList = queryCustomerArchivesChangeContentList.Where(x => x.BelongingBusinessId == item.UserId).ToList();
@@ -108,12 +109,12 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                         entity.DepartmentName = item.DepartmentName;
                         entity.StartTime = startTime;
                         entity.EndTime = endTime;
-                        entity.IndustryCustomerSum = industryCustomerList.Where(x => x.Creator == item.UserName && x.FirstSigningTime >= startTime && x.FirstSigningTime <= endTime).ToList().Count;
-                        entity.IntentionCustomerSum = intentionCustomerList.Where(x => x.Creator == item.UserName && x.CreateDateTime >= startTime && x.CreateDateTime <= endTime).ToList().Count;
-                        entity.AgentCustomerSum = channelCustomerList.Where(x => x.Creator == item.UserName && x.FirstSigningTime >= startTime && x.FirstSigningTime <= endTime).ToList().Count;
-                        entity.ChannelCustomerSum = agentCustomerList.Where(x => x.Creator == item.UserName && x.FirstSigningTime >= startTime && x.FirstSigningTime <= endTime).ToList().Count;
-                        entity.ShiftIntentionCustomerSum = customerArchivesChangeContentList.Where(x => x.BelongingBusinessId == item.UserId && x.IndustryTransferIntentionTime >= startTime && x.IndustryTransferIntentionTime <= endTime).ToList().Count;
-                        entity.ShiftIndustryCustomerSum = customerArchivesChangeContentList.Where(x => x.BelongingBusinessId == item.UserId && x.IntentionTransferIndustryTime >= startTime && x.IntentionTransferIndustryTime <= endTime).ToList().Count;
+                        entity.IndustryCustomerSum = industryCustomerList.Where(x => x.FirstSigningTime >= startTime && x.FirstSigningTime <= endTime).ToList().Count;
+                        entity.IntentionCustomerSum = intentionCustomerList.Where(x => x.CreateDateTime >= startTime && x.CreateDateTime <= endTime).ToList().Count;
+                        entity.AgentCustomerSum = channelCustomerList.Where(x => x.FirstSigningTime >= startTime && x.FirstSigningTime <= endTime).ToList().Count;
+                        entity.ChannelCustomerSum = agentCustomerList.Where(x => x.FirstSigningTime >= startTime && x.FirstSigningTime <= endTime).ToList().Count;
+                        entity.ShiftIntentionCustomerSum = customerArchivesChangeContentList.Where(x => x.IndustryTransferIntentionTime >= startTime && x.IndustryTransferIntentionTime <= endTime).ToList().Count;
+                        entity.ShiftIndustryCustomerSum = customerArchivesChangeContentList.Where(x => x.IntentionTransferIndustryTime >= startTime && x.IntentionTransferIndustryTime <= endTime).ToList().Count;
                         list.Add(entity);
 
                         num++;
