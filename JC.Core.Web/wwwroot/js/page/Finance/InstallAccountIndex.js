@@ -185,6 +185,7 @@ function Exprot() { //导出
                 url: '/InstallAccount/ImportExcel',
                 data: filters,
                 success: function (result) {
+                    $('#loading').hide();
                     if (result.success) {
                         // 新文件名
                         const newFileName = '财务新装未回款资料';
