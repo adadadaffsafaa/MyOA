@@ -1349,6 +1349,268 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         }
 
         /// <summary>
+        /// 获取指定时间用户车辆统计集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<List<AppDataAnalyseDto>> GetDateTimeBussinessCarSumStatsListAsync(ApiFilters apiFilters)
+        {
+            //前端返回的开始结束时间
+            var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+            var endDateArray = apiFilters.EndDateStr.Split("/");
+            var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+
+            var queryQuantifyDataAnalyse = _context.QuantifyDataAnalyse.Where(x => !x.IsDeleted && x.StartTime >= startDate && x.EndTime <= endDate);
+
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryQuantifyDataAnalyse = queryQuantifyDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            else if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryQuantifyDataAnalyse = queryQuantifyDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+
+            var queryQuantifyDataAnalyseList = await queryQuantifyDataAnalyse.ToListAsync();
+            var queryGroupByList = queryQuantifyDataAnalyseList.GroupBy(x => x.UserId).Select(x => x.First()).ToList();
+
+            List<AppDataAnalyseDto> list = new();
+
+            foreach (var item in queryGroupByList)
+            {
+                AppDataAnalyseDto dto = new();
+                dto.Bussiness = item.UserName;
+                dto.BussinessId = item.UserId;
+
+                dto.InstallCarSum = queryQuantifyDataAnalyseList.Where(x => x.UserId == item.UserId).Sum(x => x.InstallCarSum).ToString();
+
+                dto.ExitWebCarSum = queryQuantifyDataAnalyseList.Where(x => x.UserId == item.UserId).Sum(x => x.ExitWebCarSum).ToString();
+
+                list.Add(dto);
+            }
+
+            return list;
+        }
+
+        /// <summary>
+        /// 获取指定时间用户客户总量集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<List<AppDataAnalyseDto>> GetDateTimeBussinessCustomerSumListAsync(ApiFilters apiFilters)
+        {
+            List<UserDto> userDtoList = new();
+
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                userDtoList = await (from u in _context.UsersGroupRelation
+                                     where !u.IsDeleted && u.GroupId == apiFilters.GroupId
+                                     select new UserDto
+                                     {
+                                         Id = u.UsersId,
+                                         RealName = u.UsersName
+                                     }).ToListAsync();
+            }
+            else if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                userDtoList = await (from u in _context.Users
+                                     where !u.IsDeleted && u.DepartmentId == apiFilters.DepartmentId
+                                     select new UserDto
+                                     {
+                                         Id = u.Id,
+                                         RealName = u.RealName
+                                     }).ToListAsync();
+            }
+            var userIdArray = userDtoList.Select(x => x.Id).ToArray();
+
+            var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && userIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+
+            List<AppDataAnalyseDto> list = new();
+
+            foreach (var item in userDtoList)
+            {
+                AppDataAnalyseDto dto = new();
+                dto.Bussiness = item.RealName;
+                dto.BussinessId = item.Id;
+
+                dto.IndustryCustomerSum = queryCustomerArchivesList
+                    .Where(x => x.BelongingBusinessId == item.Id && !x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户")
+                    .ToList().Count.ToString();
+
+                dto.IntentionCustomerSum = queryCustomerArchivesList
+                    .Where(x => x.BelongingBusinessId == item.Id && x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户")
+                    .ToList().Count.ToString();
+
+                dto.ChannelCustomerSum = queryCustomerArchivesList
+                    .Where(x => x.BelongingBusinessId == item.Id && x.CustomerType == "渠道客户")
+                    .ToList().Count.ToString();
+
+                dto.AgentCustomerSum = queryCustomerArchivesList
+                    .Where(x => x.BelongingBusinessId == item.Id && x.CustomerType == "代办客户")
+                    .ToList().Count.ToString();
+
+                list.Add(dto);
+            }
+
+            return list;
+        }
+
+        /// <summary>
+        /// 获取指定时间用户客户增量集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<List<AppDataAnalyseDto>> GetDateTimeBussinessCustomerIncrementListAsync(ApiFilters apiFilters)
+        {
+            //前端返回的开始结束时间
+            var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+            var endDateArray = apiFilters.EndDateStr.Split("/");
+            var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+
+            var queryCustomerDataAnalyse = _context.CustomerDataAnalyse.Where(x => !x.IsDeleted && x.StartTime >= startDate && x.EndTime <= endDate);
+
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            else if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+
+            var queryCustomerDataAnalyseList = await queryCustomerDataAnalyse.ToListAsync();
+            var queryGroupByList = queryCustomerDataAnalyseList.GroupBy(x => x.UserId).Select(x => x.First()).ToList();
+
+            List<AppDataAnalyseDto> list = new();
+
+            foreach (var item in queryGroupByList)
+            {
+                AppDataAnalyseDto dto = new();
+                dto.Bussiness = item.UserName;
+                dto.BussinessId = item.UserId;
+
+                dto.AddIndustryCustomerSum = queryCustomerDataAnalyseList.Where(x => x.UserId == item.UserId).Sum(x => x.IndustryCustomerSum).ToString();
+
+                dto.AddIntentionCustomerSum = queryCustomerDataAnalyseList.Where(x => x.UserId == item.UserId).Sum(x => x.IntentionCustomerSum).ToString();
+
+                dto.AddChannelCustomerSum = queryCustomerDataAnalyseList.Where(x => x.UserId == item.UserId).Sum(x => x.ChannelCustomerSum).ToString();
+
+                dto.AddAgentCustomerSum = queryCustomerDataAnalyseList.Where(x => x.UserId == item.UserId).Sum(x => x.AgentCustomerSum).ToString();
+
+                list.Add(dto);
+            }
+
+            return list;
+        }
+
+        /// <summary>
+        /// 获取指定时间用户客户转移集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<List<AppDataAnalyseDto>> GetDateTimeBussinessCustomerShiftListAsync(ApiFilters apiFilters)
+        {
+            //前端返回的开始结束时间
+            var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+            var endDateArray = apiFilters.EndDateStr.Split("/");
+            var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+
+            var queryCustomerDataAnalyse = _context.CustomerDataAnalyse.Where(x => !x.IsDeleted && x.StartTime >= startDate && x.EndTime <= endDate);
+
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            else if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryCustomerDataAnalyse = queryCustomerDataAnalyse.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+
+            var queryCustomerDataAnalyseList = await queryCustomerDataAnalyse.ToListAsync();
+            var queryGroupByList = queryCustomerDataAnalyseList.GroupBy(x => x.UserId).Select(x => x.First()).ToList();
+
+            List<AppDataAnalyseDto> list = new();
+
+            foreach (var item in queryGroupByList)
+            {
+                AppDataAnalyseDto dto = new();
+                dto.Bussiness = item.UserName;
+                dto.BussinessId = item.UserId;
+
+                dto.ShiftIndustryCustomerSum = queryCustomerDataAnalyseList.Where(x => x.UserId == item.UserId).Sum(x => x.ShiftIndustryCustomerSum).ToString();
+
+                dto.ShiftIntentionCustomerSum = queryCustomerDataAnalyseList.Where(x => x.UserId == item.UserId).Sum(x => x.ShiftIntentionCustomerSum).ToString();
+
+                list.Add(dto);
+            }
+
+            return list;
+        }
+
+        /// <summary>
+        /// 获取指定时间用户客户跟进集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<List<AppDataAnalyseDto>> GetDateTimeBussinessCustomerFollowUpListAsync(ApiFilters apiFilters)
+        {
+            //前端返回的开始结束时间
+            var startDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+            var endDateArray = apiFilters.EndDateStr.Split("/");
+            var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+
+            var queryUserChangeContent = _context.UserChangeContent.Where(x => !x.IsDeleted);
+
+            if (apiFilters.GroupId.IsNotBlank())
+            {
+                queryUserChangeContent = queryUserChangeContent.Where(x => x.GroupId == apiFilters.GroupId);
+            }
+            else if (apiFilters.DepartmentId.IsNotBlank())
+            {
+                queryUserChangeContent = queryUserChangeContent.Where(x => x.DepartmentId == apiFilters.DepartmentId);
+            }
+
+            var queryUserChangeContentList = await queryUserChangeContent.ToListAsync();
+            var userIdList = queryUserChangeContentList.Select(x => x.UserId).ToArray();
+
+            var queryCustomerFollowRecord = _context.CustomerFollowRecord.Where(x => !x.IsDeleted && userIdList.Contains(x.FollowUpPersonId) && x.LastFollowUpDate >= startDate && x.LastFollowUpDate <= endDate);
+            var queryCustomerArchives = _context.CustomerArchives.Where(x => !x.IsDeleted);
+
+            var queryCustomerArchivesDtoList = await (from f in queryCustomerFollowRecord
+                                                      join c in queryCustomerArchives
+                                                      on f.CustomerArchivesId equals c.Id
+                                                      select new CustomerArchivesDto
+                                                      {
+                                                          BelongingBusinessId = f.FollowUpPersonId,
+                                                          BelongingBusiness = f.FollowUpPerson,
+                                                          FollowUpDate = f.LastFollowUpDate.Value,
+                                                          IsIntention = c.IsIntention,
+                                                          CustomerUnit = c.CustomerUnit,
+                                                      }).ToListAsync();
+
+            List<AppDataAnalyseDto> list = new();
+
+            //循环查询该时间段内部门的新增客户数
+            foreach (var item in queryUserChangeContentList)
+            {
+                AppDataAnalyseDto dto = new();
+                dto.Bussiness = item.UserName;
+                dto.BussinessId = item.UserId;
+
+                var customerArchivesDtoList = queryCustomerArchivesDtoList.Where(x => x.BelongingBusinessId == item.UserId).ToList();
+
+                var groupByList = customerArchivesDtoList.GroupBy(x => x.CustomerUnit).Select(x => x.FirstOrDefault()).ToList();
+
+                dto.IndustryCustomerFollowUpSum = groupByList.Where(x => !x.IsIntention).ToList().Count.ToString();
+                dto.IntentionCustomerFollowUpSum = groupByList.Where(x => x.IsIntention).ToList().Count.ToString();
+
+                list.Add(dto);
+            }
+
+            return list;
+        }
+
+        /// <summary>
         /// 返回指定年月的第一天
         /// </summary>
         /// <param name="year">年份</param>

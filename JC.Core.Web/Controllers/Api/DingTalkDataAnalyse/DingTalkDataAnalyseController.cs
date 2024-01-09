@@ -457,5 +457,70 @@ namespace JC.Core.Web.Controllers.Api.DingTalkDataAnalyse
 
             return Json(result);
         }
+
+        /// <summary>
+        /// 获取指定时间用户车辆统计集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeBussinessCarSumStatsList([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeBussinessCarSumStatsListAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取用户客户总量集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeBussinessCustomerSumList([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeBussinessCustomerSumListAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取指定时间用户客户增量集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeBussinessCustomerIncrementList([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeBussinessCustomerIncrementListAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取指定时间用户客户转移集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeBussinessCustomerShiftList([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeBussinessCustomerShiftListAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取指定时间用户客户跟进集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetDateTimeBussinessCustomerFollowUpList([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkDataAnalyseService.GetDateTimeBussinessCustomerFollowUpListAsync(apiFilters);
+
+            return Json(result);
+        }
     }
 }

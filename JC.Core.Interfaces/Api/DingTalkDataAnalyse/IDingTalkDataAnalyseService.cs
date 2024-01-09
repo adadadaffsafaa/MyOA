@@ -244,5 +244,41 @@ namespace JC.Core.Interfaces.Api.DingTalkDataAnalyse
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         Task<List<AppDataAnalyseDto>> GetDateTimeBussinessPaymentAmountListAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间用户车辆统计集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<List<AppDataAnalyseDto>> GetDateTimeBussinessCarSumStatsListAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间用户客户总量集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<List<AppDataAnalyseDto>> GetDateTimeBussinessCustomerSumListAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间用户客户增量集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<List<AppDataAnalyseDto>> GetDateTimeBussinessCustomerIncrementListAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间用户客户转移集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<List<AppDataAnalyseDto>> GetDateTimeBussinessCustomerShiftListAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取指定时间用户客户跟进集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<List<AppDataAnalyseDto>> GetDateTimeBussinessCustomerFollowUpListAsync(ApiFilters apiFilters);
+
     }
 }
