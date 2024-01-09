@@ -465,16 +465,8 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                 var queryUserIdArray = queyUserChangeContentList.Select(x => x.UserId).Distinct().ToArray();
 
                 //获取用户的安装车辆数据集合
-                var queryInstallCar = from i in _context.Install
-                                      join k in _context.CKSIMInfo
-                                      on i.Id equals k.InstallID
-                                      where !i.IsDeleted && !k.IsDeleted && queryUserNaneArray.Contains(i.Bussiness) && k.XTYNExamine == "已审核"
-                                      select new CKSIMInfoDto
-                                      {
-                                          Bussiness = i.Bussiness,
-                                          JFCompleteTime = k.JFCompleteTime == null ? i.PlannedInstallationTime : k.JFCompleteTime
-                                      };
-                var queryInstallCarList = queryInstallCar.Where(k => k.JFCompleteTime >= theFirstTwoCurMonthFirstDay).ToList();
+                //根据基础资料统计，只统计服务费大于零并且不是移装的车
+                var queryBasicInformationList = _context.BasicInformation.Where(x => !x.IsDeleted && queryUserNaneArray.Contains(x.Business) && x.InstallationMode != "移装" && x.ServiceFee > 0 && x.InstallDate >= theFirstTwoCurMonthFirstDay).ToList();
 
                 //获取用户的退网车辆数据集合
                 var queryExitWebTaskList = _context.ExitWebTask
@@ -495,8 +487,8 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                     var num = 0;
 
                     //提前查找出内循环所需的数据，避免每次都去总数据查找
-                    var installCarList = queryInstallCarList
-                        .Where(x => x.Bussiness == item.UserName && x.JFCompleteTime >= firstDay && x.JFCompleteTime <= lastDay).ToList();
+                    var installCarList = queryBasicInformationList
+                        .Where(x => x.Business == item.UserName && x.InstallDate >= firstDay && x.InstallDate <= lastDay).ToList();
                     var exitWebTaskList = queryExitWebTaskList
                         .Where(x => x.BelongingBusinessId == item.UserId && x.CreateDateTime >= firstDay && x.CreateDateTime <= lastDay).ToList();
 
@@ -522,7 +514,7 @@ namespace JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse
                         entity.DepartmentName = item.DepartmentName;
                         entity.StartTime = startTime;
                         entity.EndTime = endTime;
-                        entity.InstallCarSum = installCarList.Where(x => x.JFCompleteTime >= startTime && x.JFCompleteTime <= endTime).ToList().Count;
+                        entity.InstallCarSum = installCarList.Where(x => x.InstallDate >= startTime && x.InstallDate <= endTime).ToList().Count;
                         entity.ExitWebCarSum = exitWebTaskList.Where(x => x.CreateDateTime >= startTime && x.CreateDateTime <= endTime).ToList().Count;
 
                         list.Add(entity);
