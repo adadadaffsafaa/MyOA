@@ -862,7 +862,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             }
             else if (apiFilters.DepartmentId.IsNotBlank())
             {
-                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.UserState != "离职" && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
+                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.UserState != "离职" && x.IsParticipateStats && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
             }
 
             var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && !x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户" && userIdList.Contains(x.BelongingBusinessId)).ToListAsync();
@@ -885,7 +885,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             }
             else if (apiFilters.DepartmentId.IsNotBlank())
             {
-                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.UserState != "离职" && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
+                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.UserState != "离职" && x.IsParticipateStats && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
             }
 
             var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.IsIntention && x.CustomerType != "渠道客户" && x.CustomerType != "代办客户" && userIdList.Contains(x.BelongingBusinessId)).ToListAsync();
@@ -908,7 +908,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             }
             else if (apiFilters.DepartmentId.IsNotBlank())
             {
-                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.UserState != "离职" && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
+                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.UserState != "离职" && x.IsParticipateStats && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
             }
 
             var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.CustomerType == "渠道客户" && userIdList.Contains(x.BelongingBusinessId)).ToListAsync();
@@ -931,7 +931,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             }
             else if (apiFilters.DepartmentId.IsNotBlank())
             {
-                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.UserState != "离职" && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
+                userIdList = await _context.Users.Where(x => !x.IsDeleted && x.UserState != "离职" && x.IsParticipateStats && x.DepartmentId == apiFilters.DepartmentId).Select(x => x.Id).ToListAsync();
             }
 
             var queryCustomerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.CustomerType == "代办客户" && userIdList.Contains(x.BelongingBusinessId)).ToListAsync();
@@ -1126,7 +1126,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <returns></returns>
         public async Task<string> GetDateTimeIndustryCustomerFollowUpSumAsync(ApiFilters apiFilters)
         {
-            var queryUserChangeContent = _context.UserChangeContent.Where(x => !x.IsDeleted);
+            //前端返回的开始结束时间
+            var apiStartDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+            var endDateArray = apiFilters.EndDateStr.Split("/");
+            var apiEndDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+
+            var queryUserChangeContent = _context.UserChangeContent
+                .Where(x => !x.IsDeleted && x.StartTime <= apiStartDate && (x.EndTime == null || x.EndTime >= apiEndDate));
 
             if (apiFilters.GroupId.IsNotBlank())
             {
@@ -1156,28 +1162,20 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
                                    }).ToListAsync();
 
             var industryCustomerFollowUpSum = 0;
-            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            //循环查询该时间段内部门的新增客户数
+            foreach (var item in queryUserChangeContentList)
             {
-                //循环查询该时间段内部门的新增客户数
-                foreach (var item in queryUserChangeContentList)
-                {
-                    //前端返回的开始结束时间
-                    var apiStartDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
-                    var endDateArray = apiFilters.EndDateStr.Split("/");
-                    var apiEndDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+                //开始时间：变更记录开始时间与前端返回的开始时间比较，取最大的
+                //结束时间：变更记录结束时间与前端返回的结束时间比较，取最小的
+                //因为变更记录时间为2023-02-04前端返回开始时间为2023-01-01，那么2023-01-01到2023-02-03时间段的数据是无效的，结束时间同理
+                var startDateTime = item.StartTime > apiStartDate ? item.StartTime : apiStartDate;
+                var endDateTime = item.EndTime < apiEndDate ? item.EndTime : apiEndDate;
 
-                    //开始时间：变更记录开始时间与前端返回的开始时间比较，取最大的
-                    //结束时间：变更记录结束时间与前端返回的结束时间比较，取最小的
-                    //因为变更记录时间为2023-02-04前端返回开始时间为2023-01-01，那么2023-01-01到2023-02-03时间段的数据是无效的，结束时间同理
-                    var startDateTime = item.StartTime > apiStartDate ? item.StartTime : apiStartDate;
-                    var endDateTime = item.EndTime < apiEndDate ? item.EndTime : apiEndDate;
+                var list = queryList.Where(x => x.BelongingBusinessId == item.UserId && x.FollowUpDate >= startDateTime && x.FollowUpDate <= endDateTime).ToList();
 
-                    var list = queryList.Where(x => x.BelongingBusinessId == item.UserId && x.FollowUpDate >= startDateTime && x.FollowUpDate <= endDateTime).ToList();
-                    
-                    var groupByList = list.GroupBy(x => x.CustomerUnit).Select(x => x.FirstOrDefault()).ToList();
+                var groupByList = list.GroupBy(x => x.CustomerUnit).Select(x => x.FirstOrDefault()).ToList();
 
-                    industryCustomerFollowUpSum += groupByList.Count;
-                }
+                industryCustomerFollowUpSum += groupByList.Count;
             }
 
             return industryCustomerFollowUpSum.ToString();
@@ -1190,7 +1188,13 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
         /// <returns></returns>
         public async Task<string> GetDateTimeIntentionCustomerFollowUpSumAsync(ApiFilters apiFilters)
         {
-            var queryUserChangeContent = _context.UserChangeContent.Where(x => !x.IsDeleted);
+            //前端返回的开始结束时间
+            var apiStartDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
+            var endDateArray = apiFilters.EndDateStr.Split("/");
+            var apiEndDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+
+            var queryUserChangeContent = _context.UserChangeContent
+                .Where(x => !x.IsDeleted && x.StartTime <= apiStartDate && (x.EndTime == null || x.EndTime >= apiEndDate));
 
             if (apiFilters.GroupId.IsNotBlank())
             {
@@ -1220,28 +1224,20 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
                                    }).ToListAsync();
 
             var industryCustomerFollowUpSum = 0;
-            if (apiFilters.StartDateStr.IsNotBlank() && apiFilters.EndDateStr.IsNotBlank())
+            //循环查询该时间段内部门的新增客户数
+            foreach (var item in queryUserChangeContentList)
             {
-                //循环查询该时间段内部门的新增客户数
-                foreach (var item in queryUserChangeContentList)
-                {
-                    //前端返回的开始结束时间
-                    var apiStartDate = DateTime.Parse(apiFilters.StartDateStr + "/1");
-                    var endDateArray = apiFilters.EndDateStr.Split("/");
-                    var apiEndDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
+                //开始时间：变更记录开始时间与前端返回的开始时间比较，取最大的
+                //结束时间：变更记录结束时间与前端返回的结束时间比较，取最小的
+                //因为变更记录时间为2023-02-04前端返回开始时间为2023-01-01，那么2023-01-01到2023-02-03时间段的数据是无效的，结束时间同理
+                var startDateTime = item.StartTime > apiStartDate ? item.StartTime : apiStartDate;
+                var endDateTime = item.EndTime < apiEndDate ? item.EndTime : apiEndDate;
 
-                    //开始时间：变更记录开始时间与前端返回的开始时间比较，取最大的
-                    //结束时间：变更记录结束时间与前端返回的结束时间比较，取最小的
-                    //因为变更记录时间为2023-02-04前端返回开始时间为2023-01-01，那么2023-01-01到2023-02-03时间段的数据是无效的，结束时间同理
-                    var startDateTime = item.StartTime > apiStartDate ? item.StartTime : apiStartDate;
-                    var endDateTime = item.EndTime < apiEndDate ? item.EndTime : apiEndDate;
+                var list = queryList.Where(x => x.BelongingBusinessId == item.UserId && x.FollowUpDate >= startDateTime && x.FollowUpDate <= endDateTime).ToList();
 
-                    var list = queryList.Where(x => x.BelongingBusinessId == item.UserId && x.FollowUpDate >= startDateTime && x.FollowUpDate <= endDateTime).ToList();
+                var groupByList = list.GroupBy(x => x.CustomerUnit).Select(x => x.FirstOrDefault()).ToList();
 
-                    var groupByList = list.GroupBy(x => x.CustomerUnit).Select(x => x.FirstOrDefault()).ToList();
-
-                    industryCustomerFollowUpSum += groupByList.Count;
-                }
+                industryCustomerFollowUpSum += groupByList.Count;
             }
 
             return industryCustomerFollowUpSum.ToString();
@@ -1403,18 +1399,20 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
 
             if (apiFilters.GroupId.IsNotBlank())
             {
-                userDtoList = await (from u in _context.UsersGroupRelation
-                                     where !u.IsDeleted && u.GroupId == apiFilters.GroupId
+                userDtoList = await (from r in _context.UsersGroupRelation
+                                     join u in _context.Users 
+                                     on r.UsersId equals u.Id
+                                     where !r.IsDeleted && r.GroupId == apiFilters.GroupId
                                      select new UserDto
                                      {
-                                         Id = u.UsersId,
-                                         RealName = u.UsersName
+                                         Id = u.Id,
+                                         RealName = u.RealName
                                      }).ToListAsync();
             }
             else if (apiFilters.DepartmentId.IsNotBlank())
             {
                 userDtoList = await (from u in _context.Users
-                                     where !u.IsDeleted && u.DepartmentId == apiFilters.DepartmentId
+                                     where !u.IsDeleted && u.UserState != "离职" && u.IsParticipateStats && u.DepartmentId == apiFilters.DepartmentId 
                                      select new UserDto
                                      {
                                          Id = u.Id,
@@ -1559,7 +1557,8 @@ namespace JC.Core.Services.AppServices.Api.DingTalkDataAnalyse
             var endDateArray = apiFilters.EndDateStr.Split("/");
             var endDate = GetCurMonthLastDay(Convert.ToInt32(endDateArray[0]), Convert.ToInt32(endDateArray[1]));
 
-            var queryUserChangeContent = _context.UserChangeContent.Where(x => !x.IsDeleted);
+            var queryUserChangeContent = _context.UserChangeContent
+                .Where(x => !x.IsDeleted && x.StartTime <= endDate && (x.EndTime == null || x.EndTime >= startDate));
 
             if (apiFilters.GroupId.IsNotBlank())
             {
