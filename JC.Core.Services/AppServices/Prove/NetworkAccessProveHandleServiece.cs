@@ -268,6 +268,7 @@ namespace JC.Core.Services.AppServices.Prove
                         worksheet.Cells["A12"].Value = query.NetworkAccessDate == null ? "" : query.NetworkAccessDate.Value.Year + "  " + query.NetworkAccessDate.Value.Month +  "  " + query.NetworkAccessDate.Value.Day;
                         worksheet.Cells["C12"].Value = query.HandledBy;
                         worksheet.Cells["E12"].Value = query.HandledByPhone;
+                        worksheet.Cells["A15"].Value = query.Remarks;
 
                         // 保存为新文件
                         package.SaveAs(new FileInfo(psiFileName));
