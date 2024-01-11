@@ -500,7 +500,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
                             CarNum = c.CarNum,
                             FrameNumber = c.FrameNumber,
                             Costomerunit = i.Costomerunit,
-                            InstallersOrMaintainSelectDate = c.installTime,
+                            InstallersOrMaintainSelectDate = c.JFCompleteTime,
                             ShCoordinate = c.ShCoordinate,
                             OversightPeople = c.InstallersPeople,
                             InstalledQuantity = i.PlanInstalledQuantity,
