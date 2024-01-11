@@ -1069,14 +1069,14 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 {
                     var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.BasicInformationId == item.Id);
 
-                    UpdateBasicInformation(queryExitWebTask, item, true, batchId, "恢复使用", loginName, userName, updateTime);
+                    UpdateBasicInformation(queryExitWebTask, item, true, batchId, "在网", loginName, userName, updateTime);
                 }
 
                 foreach (var item in queryInstallAccountList)
                 {
                     var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.BasicInformationId == item.BasicInformationId);
 
-                    UpdateInstallAccount(queryExitWebTask, item, batchId, "恢复使用", loginName, userName, updateTime);
+                    UpdateInstallAccount(queryExitWebTask, item, batchId, "在网", loginName, userName, updateTime);
                 }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
@@ -1510,10 +1510,10 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
 
                 var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
-                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, true, batchId, "恢复使用", loginName, userName, updateTime);
+                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, true, batchId, "在网", loginName, userName, updateTime);
 
                 var queryInstallAccount = await _context.InstallAccount.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.BasicInformationId);
-                UpdateInstallAccount(queryExitWebTask, queryInstallAccount, batchId, "恢复使用", loginName, userName, updateTime);
+                UpdateInstallAccount(queryExitWebTask, queryInstallAccount, batchId, "在网", loginName, userName, updateTime);
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
                 transaction.Commit();
