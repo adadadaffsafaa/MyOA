@@ -35,12 +35,6 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
 
             var query = _context.ExitWebTask.Where(x => !x.IsDeleted);
 
-            //除了管理员外，其余人只能查看自己的车辆数据(拥有查看个人车辆所有的角色时可以查看所有个人车辆数据)
-            if (apiFilters.UserId.IsNotBlank() && !apiFilters.IsSuperAdminFlag)
-            {
-                query = query.Where(x => (apiFilters.IsPrivateCarFlag && x.CarType == "个人车辆") || x.BelongingBusinessId == apiFilters.UserId);
-            }
-
             if (apiFilters.TaskType.IsNotBlank())
             {
                 query = query.Where(x => x.TaskType == apiFilters.TaskType);
@@ -71,12 +65,6 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         {
             var query = _context.ExitWebTask.Where(x => !x.IsDeleted && x.TaskType == apiFilters.TaskType);
             
-            //除了管理员外，其余人只能查看自己的车辆数据(拥有查看个人车辆所有的角色时可以查看所有个人车辆数据)
-            if (apiFilters.UserId.IsNotBlank() && !apiFilters.IsSuperAdminFlag)
-            {
-                query = query.Where(x => (apiFilters.IsPrivateCarFlag && x.CarType == "个人车辆") || x.BelongingBusinessId == apiFilters.UserId);
-            }
-            
             var queryList = await query.OrderByDescending(x=>x.CreateDateTime).ToListAsync();
 
             var groupList = queryList.OrderByDescending(x=>x.HandleState).GroupBy(x => x.BatchPlaceOrderId).Select(x => x.FirstOrDefault()).ToList();
@@ -98,6 +86,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                 BatchPlaceOrderId = x.BatchPlaceOrderId,
                 BelongingBusiness = x.BelongingBusiness,
                 CostomerUnit = x.CostomerUnit,
+                Creator = x.Creator,
             }).Skip(skip).Take(apiFilters.rows).ToList();
 
             foreach(var item in exitWebTaskDtoSelect)
@@ -596,10 +585,10 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         {
             var query = _context.BasicInformation.Where(x => !x.IsDeleted);
 
-            //除了管理员外，其余人只能查看自己的车辆数据(拥有查看个人车辆所有的角色时可以查看所有个人车辆数据)
+            //除了管理员外，其余人只能查看自己的车辆数据(拥有查看个人车辆所有的角色时可以查看所有个人跟退网车辆数据)
             if (apiFilters.UserId.IsNotBlank() && !apiFilters.IsSuperAdminFlag)
             {
-                query = query.Where(x => (apiFilters.IsPrivateCarFlag && x.CarType == "个人车辆") || x.BelongingBusinessId == apiFilters.UserId);
+                query = query.Where(x => (apiFilters.IsPrivateCarFlag && (x.CarType == "个人车辆" || x.UseState == "退网")) || x.BelongingBusinessId == apiFilters.UserId);
             }
 
             //根据不同的任务返回不同类型的车辆
