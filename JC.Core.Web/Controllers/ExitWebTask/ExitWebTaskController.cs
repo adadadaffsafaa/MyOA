@@ -56,13 +56,6 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务下单-搜索页面")]
         public async Task<IActionResult> GetListWithPager(ExitWebTaskFiters filters)
         {
-            filters.UserId = User.Identity.GetLoginUserId();
-
-            bool isPrivateCarFlag = await _roleService.IsPossessRoleNameAsync(filters.UserId, "查看个人车辆所有").ConfigureAwait(false);
-            bool isSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(filters.UserId, "超级管理员").ConfigureAwait(false);
-            filters.IsPrivateCarFlag = isPrivateCarFlag;
-            filters.IsSuperAdminFlag = isSuperAdminFlag;
-
             var result = await _exitWebTaskService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
