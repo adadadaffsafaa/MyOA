@@ -468,6 +468,8 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                          {
                              Id = e.Id,
                              ChangeBelongingBusiness = e.ChangeBelongingBusiness,
+                             ChangeCostomerUnit = e.ChangeCostomerUnit,
+                             ChangeCarType = e.ChangeCarType,
                              Remarks = e.Remarks
                          }).FirstOrDefault();
 
@@ -508,14 +510,13 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                 var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.Id);
                 if (queryBasicInformation != null)
                 {
-                    var entity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, apiFilters.Remarks, apiFilters.ChangeBelongingBusiness, apiFilters.ChangeBelongingBusinessId, apiFilters.ChangeCustomerUnit, item.ChangeCarNum, userName, apiFilters.TaskType);
+                    var entity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, apiFilters.Remarks, apiFilters.ChangeBelongingBusiness, apiFilters.ChangeBelongingBusinessId, apiFilters.ChangeCustomerUnit, item.ChangeCarNum, apiFilters.ChangeCarType, userName, apiFilters.TaskType);
                     list.Add(entity);
                 }
             }
 
             return list;
         }
-
 
         /// <summary>
         /// 返回退网任务表实体
@@ -527,10 +528,11 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
         /// <param name="changeCarNum">变更后的车牌号</param>
+        /// <param name="changeCarType">变更后的车类型</param>
         /// <param name="userName">操作人</param>
         /// <param name="taskType">任务类型</param>
         /// <returns></returns>
-        private static ExitWebTaskEntity GetExitWebTaskEntity(BasicInformationEntity item, string batchPlaceOrderId, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarNum, string userName, string taskType)
+        private static ExitWebTaskEntity GetExitWebTaskEntity(BasicInformationEntity item, string batchPlaceOrderId, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarNum, string changeCarType, string userName, string taskType)
         {
             ExitWebTaskEntity exitWebTaskEntity = new();
             exitWebTaskEntity.Init();
@@ -547,6 +549,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
             exitWebTaskEntity.ChangeBelongingBusinessId = changeBelongingBusinessId;
             exitWebTaskEntity.ChangeCostomerUnit = changeCostomerUnit;
             exitWebTaskEntity.ChangeCarNum = changeCarNum;
+            exitWebTaskEntity.ChangeCarType = changeCarType;
             exitWebTaskEntity.Remarks = remarks;
             exitWebTaskEntity.BatchPlaceOrderId = batchPlaceOrderId;
             exitWebTaskEntity.TaskType = taskType;

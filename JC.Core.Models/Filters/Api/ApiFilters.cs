@@ -363,6 +363,11 @@ namespace JC.Core.Models.Filters.Api
         public string ChangeBelongingBusinessId { get; set; }
 
         /// <summary>
+        /// 变更后的车类型
+        /// </summary>
+        public string ChangeCarType { get; set; }
+
+        /// <summary>
         /// 备注
         /// </summary>
         public string Remarks { get; set; }
