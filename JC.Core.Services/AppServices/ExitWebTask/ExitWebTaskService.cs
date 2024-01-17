@@ -258,10 +258,10 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         {
             var query = _context.BasicInformation.Where(x => !x.IsDeleted);
 
-            //除了管理员外，其余人只能对自己的车辆数据下单(拥有查看个人车辆所有的角色时可以对所有个人车辆数据进行下单)
+            //除了管理员外，其余人只能对自己的车辆数据下单(拥有查看个人车辆所有的角色时可以对所有个人跟退网车辆数据进行下单)
             if (filters.UserId.IsNotBlank() && !filters.IsSuperAdminFlag)
             {
-                query = query.Where(x => (filters.IsPrivateCarFlag && x.CarType == "个人车辆") || x.BelongingBusinessId == filters.UserId);
+                query = query.Where(x => (filters.IsPrivateCarFlag && (x.CarType == "个人车辆" || x.UseState == "退网")) || x.BelongingBusinessId == filters.UserId);
             }
             if (filters.CostomerUnit.IsNotBlank())
             {
@@ -339,11 +339,6 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         {
             var query = _context.ExitWebTask.Where(x => !x.IsDeleted);
 
-            //除了管理员外，其余人只能查看自己的车辆数据(拥有查看个人车辆所有的角色时可以查看所有个人车辆数据)
-            if (filters.UserId.IsNotBlank() && !filters.IsSuperAdminFlag)
-            {
-                query = query.Where(x => (filters.IsPrivateCarFlag && x.CarType == "个人车辆") || x.BelongingBusinessId == filters.UserId);
-            }
             if (filters.CostomerType.IsNotBlank())
             {
                 query = query.Where(x => x.CostomerType.Contains(filters.CostomerType));
