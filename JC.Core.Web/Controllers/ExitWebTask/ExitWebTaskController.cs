@@ -331,16 +331,18 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         /// <param name="remarks">备注</param>
         /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
+        /// <param name="changeCostomerUnit">变更后的客户名称</param>
+        /// <param name="changeCarType">变更后的车辆类型</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("退网任务下单-存储恢复使用任务数据")]
-        public async Task<IActionResult> AddRecoverUseTask(string idArrayString, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId)
+        public async Task<IActionResult> AddRecoverUseTask(string idArrayString, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType)
         {
             var userName = User.Identity.GetLoginUserName();
 
             var ids = idArrayString.Split(",");
 
-            var result = await _exitWebTaskService.AddRecoverUseConfirmAsync(ids, remarks, changeBelongingBusiness,changeBelongingBusinessId, userName).ConfigureAwait(false);
+            var result = await _exitWebTaskService.AddRecoverUseConfirmAsync(ids, remarks, changeBelongingBusiness,changeBelongingBusinessId, changeCostomerUnit, changeCarType, userName).ConfigureAwait(false);
 
             return Json(result);
         }

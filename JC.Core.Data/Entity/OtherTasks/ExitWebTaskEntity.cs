@@ -69,6 +69,12 @@ namespace JC.Core.Data.Entity.OtherTasks
         public string ChangeCostomerUnit { get; set; }
 
         /// <summary>
+        /// 变更车类型
+        /// </summary>
+        [Description("变更车类型")]
+        public string ChangeCarType { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         [Description("车牌号")]

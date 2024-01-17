@@ -133,6 +133,12 @@ namespace JC.Core.Models.ExitWebTask
         public string CarType { get; set; }
 
         /// <summary>
+        /// 变更后车辆类型
+        /// </summary>
+        [Display(Name = "变更后车辆类型")]
+        public string ChangeCarType { get; set; }
+
+        /// <summary>
         /// 使用状态
         /// </summary>
         [Display(Name = "使用状态")]

@@ -519,7 +519,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             foreach (var item in query)
             {
-                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, null, null, null, null, userName, selectTaskType);
+                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, null, null, null, null, null, userName, selectTaskType);
 
                 exitWebTaskEntityList.Add(exitWebTaskEntity);
             }
@@ -536,9 +536,11 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <param name="remarks">备注</param>
         /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
+        /// <param name="changeCostomerUnit">变更后的客户名称</param>
+        /// <param name="changeCarType">变更后的车类型</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<bool> AddRecoverUseConfirmAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string userName)
+        public async Task<bool> AddRecoverUseConfirmAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string userName)
         {
             var query = await _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
 
@@ -548,7 +550,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             foreach (var item in query)
             {
-                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, null, null, userName, "恢复使用");
+                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, null, changeCarType, userName, "恢复使用");
 
                 exitWebTaskEntityList.Add(exitWebTaskEntity);
             }
@@ -585,7 +587,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                     if (queryBasicInformation != null)
                     {
-                        var exitWebTaskEntity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, item.ChangeCarNum, userName, "变更车牌");
+                        var exitWebTaskEntity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, item.ChangeCarNum, null, userName, "变更车牌");
 
                         exitWebTaskEntityList.Add(exitWebTaskEntity);
                     }
@@ -618,7 +620,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             foreach (var item in query)
             {
-                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, null, userName, "变更客户名称");
+                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, null, null, userName, "变更客户名称");
 
                 exitWebTaskEntityList.Add(exitWebTaskEntity);
             }
@@ -648,7 +650,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             foreach (var item in query)
             {
-                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, null, userName, "个人车转行业车");
+                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, null, "行业车", userName, "个人车转行业车");
 
                 exitWebTaskEntityList.Add(exitWebTaskEntity);
             }
@@ -678,7 +680,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             foreach (var item in query)
             {
-                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, null, userName, "行业车转个人车");
+                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, null, "个人车辆", userName, "行业车转个人车");
 
                 exitWebTaskEntityList.Add(exitWebTaskEntity);
             }
@@ -698,10 +700,11 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
         /// <param name="changeCarNum">变更后的车牌号</param>
+        /// <param name="changeCarType">变更后的车类型</param>
         /// <param name="userName">操作人</param>
         /// <param name="taskType">任务类型</param>
         /// <returns></returns>
-        private static ExitWebTaskEntity GetExitWebTaskEntity(BasicInformationEntity item, string batchPlaceOrderId, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarNum, string userName, string taskType)
+        private static ExitWebTaskEntity GetExitWebTaskEntity(BasicInformationEntity item, string batchPlaceOrderId, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarNum, string changeCarType, string userName, string taskType)
         {
             ExitWebTaskEntity exitWebTaskEntity = new();
             exitWebTaskEntity.Init();
@@ -718,6 +721,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             exitWebTaskEntity.ChangeBelongingBusinessId = changeBelongingBusinessId;
             exitWebTaskEntity.ChangeCostomerUnit = changeCostomerUnit;
             exitWebTaskEntity.ChangeCarNum = changeCarNum;
+            exitWebTaskEntity.ChangeCarType = changeCarType;
             exitWebTaskEntity.Remarks = remarks;
             exitWebTaskEntity.BatchPlaceOrderId = batchPlaceOrderId;
             exitWebTaskEntity.TaskType = taskType;
@@ -784,7 +788,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                     dt.Columns.Add("原车牌号", typeof(string));
                     dt.Columns.Add("变更后的车牌号", typeof(string));
                     dt.Columns.Add("车载号", typeof(string));
-                    dt.Columns.Add("车类型", typeof(string));
+                    dt.Columns.Add("原车类型", typeof(string));
+                    dt.Columns.Add("变更后车类型", typeof(string));
                     dt.Columns.Add("原所属业务员", typeof(string));
                     dt.Columns.Add("变更后的所属业务员", typeof(string));
                     dt.Columns.Add("下单人", typeof(string));
@@ -801,7 +806,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                         row["原车牌号"] = ve.CarNum;
                         row["变更后的车牌号"] = ve.ChangeCarNum;
                         row["车载号"] = ve.TerminalID;
-                        row["车类型"] = ve.CarType;
+                        row["原车类型"] = ve.CarType;
+                        row["变更后车类型"] = ve.ChangeCarType;
                         row["原所属业务员"] = ve.BelongingBusiness;
                         row["变更后的所属业务员"] = ve.ChangeBelongingBusiness;
                         row["下单人"] = ve.Creator;
@@ -891,6 +897,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
                 CarType = x.CarType,
+                ChangeCarType = x.ChangeCarType,
                 HandleState = x.HandleState,
                 TaskType = x.TaskType,
                 BasicInformationId = x.BasicInformationId,
@@ -976,7 +983,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                 foreach (var item in queryBasicInformationList)
                 {
-                    UpdateBasicInformation(null, item, true, batchId, "退网", loginName, userName, updateTime);
+                    UpdateBasicInformation(null, item, true, "退网", batchId, "退网", loginName, userName, updateTime);
                 }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
@@ -1018,7 +1025,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                 foreach (var item in queryBasicInformationList)
                 {
-                    UpdateBasicInformation(null, item, true, batchId, "暂停", loginName, userName, updateTime);
+                    UpdateBasicInformation(null, item, true, "暂停", batchId, "暂停", loginName, userName, updateTime);
                 }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
@@ -1064,14 +1071,14 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 {
                     var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.BasicInformationId == item.Id);
 
-                    UpdateBasicInformation(queryExitWebTask, item, true, batchId, "在网", loginName, userName, updateTime);
+                    UpdateBasicInformation(queryExitWebTask, item, true, "在网", batchId, "恢复使用", loginName, userName, updateTime);
                 }
 
                 foreach (var item in queryInstallAccountList)
                 {
                     var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.BasicInformationId == item.BasicInformationId);
 
-                    UpdateInstallAccount(queryExitWebTask, item, batchId, "在网", loginName, userName, updateTime);
+                    UpdateInstallAccount(queryExitWebTask, item, batchId, "恢复使用", loginName, userName, updateTime);
                 }
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
@@ -1117,7 +1124,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 {
                     var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.BasicInformationId == item.Id);
 
-                    UpdateBasicInformation(queryExitWebTask, item, false, batchId, "变更车牌", loginName, userName, updateTime);
+                    UpdateBasicInformation(queryExitWebTask, item, false, null, batchId, "变更车牌", loginName, userName, updateTime);
                 }
 
                 foreach (var item in queryInstallAccountList)
@@ -1170,7 +1177,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 {
                     var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.BasicInformationId == item.Id);
 
-                    UpdateBasicInformation(queryExitWebTask, item, false, batchId, " 变更客户名称", loginName, userName, updateTime);
+                    UpdateBasicInformation(queryExitWebTask, item, false, null, batchId, " 变更客户名称", loginName, userName, updateTime);
                 }
 
                 foreach (var item in queryInstallAccountList)
@@ -1221,15 +1228,9 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                 foreach (var item in queryBasicInformationList)
                 {
-                    if (item.CarType != "行业车")
-                    {
-                        item.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了个人车转行业车任务，并更新了数据，将车类型由" + item.CarType + "更改为行业车】" + "\n" + item.Remarks;
-                        item.CarType = "行业车";
-                    }
-
                     var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.BasicInformationId == item.Id);
 
-                    UpdateBasicInformation(queryExitWebTask, item, false, batchId, "个人车转行业车", loginName, userName, updateTime);
+                    UpdateBasicInformation(queryExitWebTask, item, false, null, batchId, "个人车转行业车", loginName, userName, updateTime);
                 }
 
                 foreach (var item in queryInstallAccountList)
@@ -1280,15 +1281,9 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                 foreach (var item in queryBasicInformationList)
                 {
-                    if (item.CarType != "个人车辆")
-                    {
-                        item.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了行业车转个人车任务，并更新了数据，将车类型由" + item.CarType + "更改为个人车辆】" + "\n" + item.Remarks;
-                        item.CarType = "个人车辆";
-                    }
-
                     var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.BasicInformationId == item.Id);
 
-                    UpdateBasicInformation(queryExitWebTask, item, false, batchId, "行业车转个人车", loginName, userName, updateTime);
+                    UpdateBasicInformation(queryExitWebTask, item, false, null, batchId, "行业车转个人车", loginName, userName, updateTime);
                 }
 
                 foreach (var item in queryInstallAccountList)
@@ -1441,7 +1436,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
 
                 var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
-                UpdateBasicInformation(null, queryBasicInformation, true, batchId, "退网", loginName, userName, updateTime);
+                UpdateBasicInformation(null, queryBasicInformation, true, "退网", batchId, "退网", loginName, userName, updateTime);
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
                 transaction.Commit();
@@ -1473,7 +1468,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
 
                 var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
-                UpdateBasicInformation(null, queryBasicInformation, true, batchId, "暂停", loginName, userName, updateTime);
+                UpdateBasicInformation(null, queryBasicInformation, true, "暂停", batchId, "暂停", loginName, userName, updateTime);
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
                 transaction.Commit();
@@ -1505,10 +1500,10 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
 
                 var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
-                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, true, batchId, "在网", loginName, userName, updateTime);
+                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, true, "在网", batchId, "恢复使用", loginName, userName, updateTime);
 
                 var queryInstallAccount = await _context.InstallAccount.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.BasicInformationId);
-                UpdateInstallAccount(queryExitWebTask, queryInstallAccount, batchId, "在网", loginName, userName, updateTime);
+                UpdateInstallAccount(queryExitWebTask, queryInstallAccount, batchId, "恢复使用", loginName, userName, updateTime);
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
                 transaction.Commit();
@@ -1540,7 +1535,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
 
                 var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
-                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, false, batchId, "变更车牌", loginName, userName, updateTime);
+                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, false, null, batchId, "变更车牌", loginName, userName, updateTime);
 
                 var queryInstallAccount = await _context.InstallAccount.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.BasicInformationId);
                 UpdateInstallAccount(queryExitWebTask, queryInstallAccount, batchId, "变更车牌", loginName, userName, updateTime);
@@ -1575,7 +1570,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
 
                 var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
-                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, false, batchId, "变更客户名称", loginName, userName, updateTime);
+                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, false, null, batchId, "变更客户名称", loginName, userName, updateTime);
 
                 var queryInstallAccount = await _context.InstallAccount.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.BasicInformationId);
                 UpdateInstallAccount(queryExitWebTask, queryInstallAccount, batchId, "变更客户名称", loginName, userName, updateTime);
@@ -1610,13 +1605,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
 
                 var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
-                if (queryBasicInformation.CarType != "行业车")
-                {
-                    queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了个人车转行业车任务，并更新了数据，将车类型由" + queryBasicInformation.CarType + "更改为行业车】" + "\n" + queryBasicInformation.Remarks;
-                    queryBasicInformation.CarType = "行业车";
-                }
-
-                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, false, batchId, "个人车转行业车", loginName, userName, updateTime);
+                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, false, null, batchId, "个人车转行业车", loginName, userName, updateTime);
 
                 var queryInstallAccount = await _context.InstallAccount.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.BasicInformationId);
                 UpdateInstallAccount(queryExitWebTask, queryInstallAccount, batchId, "个人车转行业车", loginName, userName, updateTime);
@@ -1651,13 +1640,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 UpdateExitWebTask(queryExitWebTask, loginName, userName, userid, updateTime);
 
                 var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.Id);
-                if (queryBasicInformation.CarType != "个人车辆")
-                {
-                    queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了行业车转个人车任务，并更新了数据，将车类型由" + queryBasicInformation.CarType + "更改为个人车辆】" + "\n" + queryBasicInformation.Remarks;
-                    queryBasicInformation.CarType = "个人车辆";
-                }
-
-                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, false, batchId, "个人车转行业车", loginName, userName, updateTime);
+                UpdateBasicInformation(queryExitWebTask, queryBasicInformation, false, null, batchId, "个人车转行业车", loginName, userName, updateTime);
 
                 var queryInstallAccount = await _context.InstallAccount.FirstOrDefaultAsync(x => !x.IsDeleted && queryExitWebTask.BasicInformationId == x.BasicInformationId);
                 UpdateInstallAccount(queryExitWebTask, queryInstallAccount, batchId, "个人车转行业车", loginName, userName, updateTime);
@@ -1773,12 +1756,13 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <param name="queryExitWebTask">任务数据</param>
         /// <param name="queryBasicInformation">基础资料数据</param>
         /// <param name="isChangeUseState">是否变更使用状态</param>
+        /// <param name="changeUseState">变更后的使用状态</param>
         /// <param name="batchId">批量操作id</param>
         /// <param name="taskType">任务类型</param>
         /// <param name="loginName">登录账号</param>
         /// <param name="userName">操作人</param>
         /// <param name="updateTime">操作时间</param>
-        private static void UpdateBasicInformation(ExitWebTaskEntity queryExitWebTask, BasicInformationEntity queryBasicInformation, bool isChangeUseState, string batchId, string taskType, string loginName, string userName, DateTime updateTime)
+        private static void UpdateBasicInformation(ExitWebTaskEntity queryExitWebTask, BasicInformationEntity queryBasicInformation, bool isChangeUseState, string changeUseState, string batchId, string taskType, string loginName, string userName, DateTime updateTime)
         {
             if (queryBasicInformation != null)
             {
@@ -1805,6 +1789,13 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                         queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将客户名称由" + queryBasicInformation.CostomerUnit + "更改为" + queryExitWebTask.ChangeCostomerUnit + "】" + "\n" + queryBasicInformation.Remarks;
                         queryBasicInformation.CostomerUnit = queryExitWebTask.ChangeCostomerUnit;
                     }
+
+                    //当变更后的车类型不为空时，说明业务员填写了需要变更车类型
+                    if (queryExitWebTask.ChangeCarType.IsNotBlank() && queryBasicInformation.CarType != queryExitWebTask.ChangeCarType)
+                    {
+                        queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将车类型由" + queryBasicInformation.CarType + "更改为" + queryExitWebTask.ChangeCarType + "】" + "\n" + queryBasicInformation.Remarks;
+                        queryBasicInformation.CarType = queryExitWebTask.ChangeCarType;
+                    }
                 }
 
                 queryBasicInformation.Updater = userName;
@@ -1814,8 +1805,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 //例（以在网做比喻，其他状态也会有这种情况）：会存在平台是暂停，基础资料是在网的情况，这时候就不需要将基础资料的状态更改为在网
                 if (isChangeUseState && queryBasicInformation.UseState != taskType)
                 {
-                    queryBasicInformation.Remarks = "【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将使用状态由" + queryBasicInformation.UseState + "更改为" + taskType + "】" + "\n" + queryBasicInformation.Remarks;
-                    queryBasicInformation.UseState = taskType;
+                    queryBasicInformation.Remarks = "【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将使用状态由" + queryBasicInformation.UseState + "更改为" + changeUseState + "】" + "\n" + queryBasicInformation.Remarks;
+                    queryBasicInformation.UseState = changeUseState;
                 }
             }
         }
