@@ -25,8 +25,8 @@
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('NextTimePayDate')
             },
-            { name: 'serviceFee', index: 'serviceFee', width: 120, hidden: common.fieldVisible('ServiceFee') },
             { name: 'installFee', index: 'installFee', width: 120, hidden: common.fieldVisible('InstallFee') },
+            { name: 'serviceFee', index: 'serviceFee', width: 120, hidden: common.fieldVisible('ServiceFee') },
             { name: 'useState', index: 'useState', width: 100, hidden: common.fieldVisible('UseState') },
         ]
     };
