@@ -442,6 +442,9 @@ namespace JC.Core.Web
             //用户变更记录
             services.AddScoped<IUserChangeContentService, UserChangeContentService>();
 
+            //GPS续费证明
+            services.AddScoped<IGpsRenewalProveService, GpsRenewalProveService>();
+
 
             //ElasticSearch
             services.Configure<EsConfig>(options =>

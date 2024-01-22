@@ -816,6 +816,11 @@ namespace JC.Core.Data
         /// 实体类--量化管理数据分析  
         /// </summary>
         public DbSet<QuantifyDataAnalyseEntity> QuantifyDataAnalyse { get; set; }
+
+        /// <summary>
+        /// 实体类--GPS续费证明
+        /// </summary>
+        public DbSet<GpsRenewalProveEntity> GpsRenewalProve { get; set; }
         #endregion
     }
 }

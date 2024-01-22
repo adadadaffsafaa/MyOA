@@ -1,0 +1,257 @@
+﻿using JC.Core.Interfaces.Prove;
+using JC.Core.Models.Filters;
+using JC.Core.Models.Filters.Prove;
+using JC.Core.Models.Prove;
+using JC.Core.Web.Filters;
+using JC.CoreInterfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Threading.Tasks;
+
+namespace JC.Core.Web.Controllers.Prove
+{
+    /// <summary>
+    /// GPS续费证明控制器
+    /// </summary>
+    [Authorize]
+    [Description("GPS续费证明控制器")]
+    public class GpsRenewalProveController : Controller
+    {
+        private readonly IUserService _userService;
+        private readonly IGpsRenewalProveService _gpsRenewalProveService;
+        private readonly IRoleService _roleService;
+
+        public GpsRenewalProveController(IUserService userService, IGpsRenewalProveService gpsRenewalProveService, IRoleService roleService)
+        {
+            _userService = userService;
+            _gpsRenewalProveService = gpsRenewalProveService;
+            _roleService = roleService;
+        }
+
+        /// <summary>
+        /// GPS续费证明-列表页
+        /// </summary>
+        /// <returns></returns>
+        [Description("GPS续费证明-列表页")]
+        public IActionResult Index()
+        {
+            var userid = User.Identity.GetLoginUserId();
+            var selectRight = _userService.HasRightAsync(userid, "/GpsRenewalProve/Select").Result;
+            var addRight = _userService.HasRightAsync(userid, "/GpsRenewalProve/Add").Result;
+            var editRight = _userService.HasRightAsync(userid, "/GpsRenewalProve/Edit").Result;
+            @ViewBag.SelectRight = selectRight;
+            @ViewBag.AddRight = addRight;
+            @ViewBag.EditRight = editRight;
+            return View();
+        }
+
+        /// <summary>
+        /// 搜索页面
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-搜索页面")]
+        public async Task<IActionResult> GetListWithPager(GpsRenewalProveFiters filters)
+        {
+            filters.UserName = User.Identity.GetLoginUserName();
+            filters.IsSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(filters.UserId, "超级管理员").ConfigureAwait(false);
+           
+            var result = await _gpsRenewalProveService.SearchAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// GPS续费证明-下单
+        /// </summary>
+        /// <returns></returns>
+        [Description("GPS续费证明-下单")]
+        public IActionResult Add()
+        {
+            return View();
+        }
+
+        /// <summary>
+        /// GPS续费证明下单
+        /// </summary>
+        /// <param name="idArrayStr">主键id数组字符串</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-GPS续费证明下单")]
+        public IActionResult GpsRenewalProveAdd(string idArrayStr)
+        {
+            GpsRenewalProveDto dto = new();
+            dto.IdArrayStr = idArrayStr;
+
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 返回基础资料数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-返回基础资料数据")]
+        public async Task<IActionResult> GetBasicInformation(GpsRenewalProveFiters filters)
+        {
+            BatchQueryFilters batchQueryFilters = new()
+            {
+                Field = filters.Field,
+                Separator = filters.Separator,
+                Content = filters.Content
+            };
+
+            FiltersClassAssignment.BatchQueryFilters(batchQueryFilters);
+
+            filters.CarNumArray = batchQueryFilters.CarNumArray;
+            filters.TerminalIDArray = batchQueryFilters.TerminalIDArray;
+
+
+            var result = await _gpsRenewalProveService.GetBasicInformationAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 校验基础资料数据
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-校验基础资料数据")]
+        public async Task<IActionResult> IsVerifyBasicInformation(string[] ids)
+        {
+            var userId = User.Identity.GetLoginUserId();
+
+            var result = await _gpsRenewalProveService.IsVerifyBasicInformationAsync(ids, userId).ConfigureAwait(false);
+            if (result.Contains("成功"))
+            {
+                return Json(new { success = true, message = "" });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
+        }
+
+        /// <summary>
+        /// 返回要开GPS续费证明的车辆集合
+        /// </summary>
+        /// <param name="idArrayStr">基础资料主键id数组字符串</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-返回要开GPS入网证明的车辆集合")]
+        public async Task<IActionResult> GetGpsRenewalProveCarDataList(string idArrayStr)
+        {
+
+            var result = await _gpsRenewalProveService.GetGpsRenewalProveCarDataListAsync(idArrayStr).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// GPS续费证明编辑页面
+        /// </summary>
+        /// <param name="dto">要编辑的GPS入网证明数据</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-GPS入网证明编辑页面")]
+        public IActionResult EditGPSRenewalPage(GpsRenewalProveDto dto)
+        {
+            dto.VehicleTerminalModelExt = dto.VehicleTerminalModel != "null" ? dto.VehicleTerminalModel : null;
+            dto.BelongingBusinessExt = dto.BelongingBusiness != "null" ? dto.BelongingBusiness : null;
+            dto.LastOnlineDateStr = dto.LastOnlineDate?.ToString("yyyy-MM-dd");
+            dto.ServeValidStartDateStr = dto.ServeValidStartDate?.ToString("yyyy-MM-dd");
+            dto.ServeValidLastDateStr = dto.ServeValidLastDate?.ToString("yyyy-MM-dd");
+            return View(dto);
+        }
+
+        /// <summary>
+        /// GPS续费证明批量编辑页面
+        /// </summary>
+        /// <param name="dto">要编辑的GPS入网证明数据</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-GPS续费证明批量编辑页面")]
+        public IActionResult BatchEditGPSRenewalPage(GpsRenewalProveDto dto)
+        {
+            return View(dto);
+        }
+
+        /// <summary>
+        /// GPS续费证明-批量查询页面
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-批量查询页面")]
+        public IActionResult BatchQuery()
+        {
+            return View(new GpsRenewalProveDto());
+        }
+
+        /// <summary>
+        /// 存储要开GPS续费证明的数据
+        /// </summary>
+        /// <param name="gpsRenewalProveAddData">要下单的gps续费证明数据集合</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-存储要开GPS续费证明的数据")]
+        public async Task<IActionResult> GpsRenewalProvePlaceAnOrder(string gpsRenewalProveAddData)
+        {
+            var gpsRenewalProveAddDataList = JsonConvert.DeserializeObject<List<GpsRenewalProveDto>>(gpsRenewalProveAddData);
+
+            var userName = User.Identity.GetLoginUserName();
+
+            var userId = User.Identity.GetLoginUserId();
+
+            var result = await _gpsRenewalProveService.GpsRenewalProvePlaceAnOrderAsync(gpsRenewalProveAddDataList, userName, userId).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 查看GPS续费证明页面
+        /// </summary>
+        /// <param name="dto">前端传递参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-查看GPS续费证明页面")]
+        public IActionResult Select(GpsRenewalProveDto dto)
+        {
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 查看GPS续费证明详情页面
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-查看GPS续费证明页面")]
+        public async Task<IActionResult> SelectDetail(string id)
+        {
+            var result = await _gpsRenewalProveService.GetGpsRenewalProveDataAsync(id).ConfigureAwait(false);
+
+            return View(result);
+        }
+
+        /// <summary>
+        /// 返回GPS续费证明数据集合
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-返回GPS续费证明数据集合")]
+        public async Task<IActionResult> GetGpsRenewalProveList(GpsRenewalProveFiters filters)
+        {
+            var result = await _gpsRenewalProveService.GetGpsRenewalProveListAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+    }
+}

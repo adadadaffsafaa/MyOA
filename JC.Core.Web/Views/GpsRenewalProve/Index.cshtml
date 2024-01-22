@@ -1,0 +1,132 @@
+@{
+    ViewBag.Title = "续费证明首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                <button id="btnAdd" type="button" class="btn btn-info"><img src="/images/tianjia.png">&nbsp;下单</button>
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right">
+                            车主
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="CarOwner" name="CarOwner" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            车牌号
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            所属业务员
+                        </td>
+                        <td>
+                            <select id="BelongingBusinessId" style="width:200px" name="BelongingBusinessId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td align="right">
+                            证明编号
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="ProveNumber" name="ProveNumber" type="text" class="input form-control" placeholder="" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            下单日期
+                        </td>
+                        <td>
+                            <input id="StartCreateDateTime" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndCreateDateTime" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td align="right">
+                            下单人
+                        </td>
+                        <td>
+                            <select id="CreatorId" style="width:200px" name="CreatorId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                        <td style="display: none;">
+                            <input id="SelectRight" name="SelectRight" hidden="hidden" value="'@ViewBag.SelectRight'" />
+                            <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
+                            <input id="AddRight" name="AddRight" hidden="hidden" value="'@ViewBag.AddRight'" />
+                            <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
+                            <input id="UnlockRight" name="UnlockRight" hidden="hidden" value="'@ViewBag.UnlockRight'" />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+            <input id="BatchQueryId" name="BatchQueryId" hidden="hidden" value="" />
+            <input id="Field" name="Field" hidden="hidden" value="" />
+            <input id="Separator" name="Separator" hidden="hidden" value="" />
+            <input id="BatchCheckStatus" name="BatchCheckStatus" hidden="hidden" value="" />
+            <input id="Content" name="Content" hidden="hidden" value="" />
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/GpsRenewalProve/Index.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/GpsRenewalProve/Index.min.js" asp-append-version="true"></script>
+    </environment>
+}

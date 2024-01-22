@@ -1,0 +1,88 @@
+﻿@{
+    ViewBag.Title = "查看GPS续费证明";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@model JC.Core.Models.Prove.GpsRenewalProveDto
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div id="SelectDiv">
+                <table>
+                    <tr>
+                        <td align="right">
+                            车牌号
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            车载号
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="TerminalID" name="TerminalID" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i>搜 索</button>
+                        </td>
+                        <td style="display: none;">
+                            <input style="width:200px;" id="BatchPlaceAnOrderId" name=@Html.TextBoxFor(m => m.BatchPlaceAnOrderId) />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/GpsRenewalProve/Select.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/GpsRenewalProve/Select.min.js" asp-append-version="true"></script>
+    </environment>
+}

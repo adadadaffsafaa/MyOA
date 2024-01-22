@@ -1009,6 +1009,34 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/GpsRenewalProve/Index.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/GpsRenewalProve/Index.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/GpsRenewalProve/Add.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/GpsRenewalProve/Add.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/GpsRenewalProve/GpsRenewalProveAdd.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/GpsRenewalProve/GpsRenewalProveAdd.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/GpsRenewalProve/Select.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/GpsRenewalProve/Select.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",

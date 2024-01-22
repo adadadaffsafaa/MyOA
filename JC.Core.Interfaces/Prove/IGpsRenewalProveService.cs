@@ -1,0 +1,67 @@
+﻿using JC.Core.Infrastructure;
+using JC.Core.Models;
+using JC.Core.Models.Filters.Prove;
+using JC.Core.Models.Prove;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace JC.Core.Interfaces.Prove
+{
+    /// <summary>
+    /// GPS续费证明接口
+    /// </summary>
+    public interface IGpsRenewalProveService
+    {
+        /// <summary>
+        /// GPS续费证明分页搜索
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<PagedResult<GpsRenewalProveDto>> SearchAsync(GpsRenewalProveFiters filters);
+
+        /// <summary>
+        /// 返回基础资料数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<PagedResult<BasicInformationDto>> GetBasicInformationAsync(GpsRenewalProveFiters filters);
+
+        /// <summary>
+        /// 校验基础资料
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <param name="userId">当前登录人</param>
+        /// <returns></returns>
+        Task<string> IsVerifyBasicInformationAsync(string[] ids, string userId);
+
+        /// <summary>
+        /// 返回要开GPS续费证明的车辆集合
+        /// </summary>
+        /// <param name="idArrayStr">基础资料主键id数组字符串</param>
+        /// <returns></returns>
+        Task<List<GpsRenewalProveDto>> GetGpsRenewalProveCarDataListAsync(string idArrayStr);
+
+        /// <summary>
+        /// 存储要开GPS续费证明的数据
+        /// </summary>
+        /// <param name="gpsRenewalProveAddDataList">要下单的gps续费证明数据集合</param>
+        /// <param name="userName">操作人</param>
+        /// <param name="userId">操作人Id</param>
+        /// <returns></returns>
+        Task<bool> GpsRenewalProvePlaceAnOrderAsync(List<GpsRenewalProveDto> gpsRenewalProveAddDataList, string userName, string userId);
+
+        /// <summary>
+        /// 返回GPS续费证明数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        Task<GpsRenewalProveDto> GetGpsRenewalProveDataAsync(string id);
+
+        /// <summary>
+        /// 返回GPS续费证明数据集合
+        /// </summary>
+        /// <param name="filters">查询过滤</param>
+        /// <returns></returns>
+        Task<PagedResult<GpsRenewalProveDto>> GetGpsRenewalProveListAsync(GpsRenewalProveFiters filters);
+    }
+}

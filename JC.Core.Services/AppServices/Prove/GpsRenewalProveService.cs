@@ -1,0 +1,519 @@
+﻿using JC.Core.Data;
+using JC.Core.Data.Entity;
+using JC.Core.Data.Entity.Prove;
+using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Enums;
+using JC.Core.Infrastructure.Extentions;
+using JC.Core.Interfaces;
+using JC.Core.Interfaces.Prove;
+using JC.Core.Models;
+using JC.Core.Models.Filters.Prove;
+using JC.Core.Models.Prove;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace JC.Core.Services.AppServices.Prove
+{
+    /// <summary>
+    /// GPS续费证明逻辑层
+    /// </summary>
+    public class GpsRenewalProveService : IGpsRenewalProveService
+    {
+        private readonly MySQLContext _context;
+        private readonly IDataCacheService _dataCacheService;
+
+        /// <summary>
+        /// ctor
+        /// </summary>
+        /// <param name="context"></param>
+        public GpsRenewalProveService(MySQLContext context, IDataCacheService dataCacheService)
+        {
+            _context = context;
+            _dataCacheService = dataCacheService;
+        }
+
+        /// <summary>
+        /// GPS续费证明分页搜索
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<GpsRenewalProveDto>> SearchAsync(GpsRenewalProveFiters filters)
+        {
+            var queryGpsRenewalProve = _context.GpsRenewalProve.Where(x => !x.IsDeleted);
+
+            if (filters.UserName.IsNotBlank() && !filters.IsSuperAdminFlag)
+            {
+                queryGpsRenewalProve = queryGpsRenewalProve.Where(x => x.Creator == filters.UserName || x.BelongingBusiness == filters.UserName);
+            }
+            if (filters.CarOwner.IsNotBlank())
+            {
+                queryGpsRenewalProve = queryGpsRenewalProve.Where(x => x.CarOwner.Contains(filters.CarOwner));
+            }
+            if (filters.StartCreateDateTime != null)
+            {
+                queryGpsRenewalProve = queryGpsRenewalProve.Where(x => x.CreateDateTime >= filters.StartCreateDateTime);
+            }
+            if (filters.EndCreateDateTime != null)
+            {
+                queryGpsRenewalProve = queryGpsRenewalProve.Where(x => x.CreateDateTime <= filters.EndCreateDateTime);
+            }
+            if (filters.CreatorId.IsNotBlank())
+            {
+                var userName = await _context.Users.Where(x => x.Id == filters.CreatorId).Select(x => x.RealName).FirstOrDefaultAsync();
+
+                queryGpsRenewalProve = queryGpsRenewalProve.Where(x => x.Creator == userName);
+            }
+            if (filters.BelongingBusinessId.IsNotBlank())
+            {
+                queryGpsRenewalProve = queryGpsRenewalProve.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
+            }
+
+            var queryGpsRenewalProveList = await (from g in queryGpsRenewalProve
+                                                  select new GpsRenewalProveDto
+                                                  {
+                                                      Id = g.Id,
+                                                      CarOwner = g.CarOwner,
+                                                      Creator = g.Creator,
+                                                      CreateDateTime = g.CreateDateTime,
+                                                      BatchPlaceAnOrderId = g.BatchPlaceAnOrderId,
+                                                      BelongingBusiness = g.BelongingBusiness,
+                                                      GeneratedState =g.GeneratedState,
+                                                      PrintedHandleState =g.PrintedHandleState,
+                                                      FreightHandleState = g.FreightHandleState,
+                                                  }).ToListAsync();
+
+            var queryGroupByList = queryGpsRenewalProveList;
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                queryGroupByList = queryGroupByList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+            }
+            if (filters.ProveNumber.IsNotBlank())
+            {
+                queryGroupByList = queryGroupByList.Where(x => x.ProveNumber.Contains(filters.ProveNumber)).ToList();
+            }
+
+            queryGroupByList = queryGroupByList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.BatchPlaceAnOrderId).Select(x => x.FirstOrDefault()).ToList();
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList = queryGroupByList.Skip(skip).Take(filters.rows).ToList();
+
+            var queryBatchPlaceAnOrderIdArray = queryList.Select(x => x.BatchPlaceAnOrderId).ToArray();
+            var gpsRenewalProveList = queryGpsRenewalProveList.Where(x => queryBatchPlaceAnOrderIdArray.Contains(x.BatchPlaceAnOrderId)).ToList();
+
+            foreach (var item in queryList)
+            {
+                var list = gpsRenewalProveList.Where(x => x.BatchPlaceAnOrderId == item.BatchPlaceAnOrderId).ToList();
+                item.CarSum = list.Count;
+                var generatedStateCount = list.Where(x => x.GeneratedState == "已生成").ToList().Count;
+
+                item.GeneratedState = generatedStateCount == 0 ? "待生成" : (generatedStateCount == list.Count ? "已完全生成" : "未完全生成");
+            }
+
+            return new PagedResult<GpsRenewalProveDto>
+            {
+                rows = queryList.ToList(),
+                records = queryGroupByList.Count,
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 返回基础资料数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<BasicInformationDto>> GetBasicInformationAsync(GpsRenewalProveFiters filters)
+        {
+            if (filters == null || (filters.CostomerUnit.IsBlank() && filters.CarNum.IsBlank() && filters.TerminalID.IsBlank() && filters.BelongingBusinessId.IsBlank() && filters.BusinessId.IsBlank() && filters.UseState.IsBlank() && filters.CarNumArray == null && filters.TerminalIDArray == null))
+            {
+                return new PagedResult<BasicInformationDto>
+                {
+                    rows = null,
+                    records = 0,
+                    page = filters.page,
+                    pagesize = filters.rows
+                };
+            }
+
+            var query = await QueryBasicInformation(filters);
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList = await (from i in query
+                                   select new BasicInformationDto
+                                   {
+                                       Id = i.Id,
+                                       CostomerUnit = i.CostomerUnit,
+                                       CarNum = i.CarNum,
+                                       TerminalID = i.TerminalID,
+                                       CarType = i.CarType,
+                                       EquipmentName = i.EquipmentName,
+                                       BelongingBusiness = i.BelongingBusiness,
+                                       Business = i.Business,
+                                       InstallDate = i.InstallDate,
+                                       NextTimePayDate = i.NextTimePayDate,
+                                       UseState = i.UseState,
+                                   }).OrderByDescending(x => x.CarNum).Skip(skip).Take(filters.rows).ToListAsync();
+
+            var idArray = queryList.Select(x => x.Id).ToArray();
+
+            var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.GeneratedState == "待生成" && idArray.Contains(x.BasicInformationId)).ToListAsync();
+
+            foreach (var item in queryList)
+            {
+                var queryGpsRenewalProve = queryGpsRenewalProveList.FirstOrDefault(x => x.BasicInformationId == item.Id);
+
+                var waitDisposeProve = "不存在";
+
+                if (queryGpsRenewalProve != null)
+                {
+                    waitDisposeProve = "存在";
+                }
+
+                item.WaitDisposeProve = waitDisposeProve;
+            }
+
+            return new PagedResult<BasicInformationDto>
+            {
+                rows = queryList,
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 基础资料查询过滤
+        /// </summary>
+        /// <param name="filters">过滤类</param>
+        /// <returns></returns>
+        private async Task<IQueryable<BasicInformationEntity>> QueryBasicInformation(GpsRenewalProveFiters filters)
+        {
+            var query = _context.BasicInformation.Where(item => !item.IsDeleted);
+
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
+            }
+            if (filters.BelongingBusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
+            }
+            if (filters.BusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BusinessId == filters.BusinessId);
+            }
+            if (filters.UseState.IsNotBlank())
+            {
+                query = query.Where(x => x.UseState == filters.UseState);
+            }
+            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
+            }
+            if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum)));
+
+                await CacheNoExistCarNum(filters, query);
+            }
+            return query;
+        }
+
+        /// <summary>
+        /// 缓存不存在的车牌号
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="query"></param>
+        private async Task CacheNoExistCarNum(GpsRenewalProveFiters filters, IQueryable<BasicInformationEntity> query)
+        {
+            string[] queryCarNumArray = await query.Select(a => a.CarNum.Trim()).ToArrayAsync();
+            string[] queryCarNum_queryArray = await query.Select(a => a.CarNum_query.Trim()).ToArrayAsync();
+            string[] carNumArray = queryCarNumArray.Union(queryCarNum_queryArray).ToArray<string>(); //剔除重复项
+            string[] differenceCarNumArray = filters.CarNumArray.Except(carNumArray).ToArray();//filters.CarNumArray中有carNumArray中没有的
+            var differenceCarNumArrayString = differenceCarNumArray.Join(",");
+            if (string.IsNullOrEmpty(differenceCarNumArrayString))
+                differenceCarNumArrayString = "空值";
+            MemoryCacheEntryOptions options = new()
+            {
+                AbsoluteExpiration = DateTime.Now.AddSeconds(120)
+            };
+            _dataCacheService.AddDataCache(filters.BatchQueryId, differenceCarNumArrayString, options);
+        }
+
+        /// <summary>
+        /// 校验基础资料
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <param name="userId">当前登录人</param>
+        /// <returns></returns>
+        public async Task<string> IsVerifyBasicInformationAsync(string[] ids, string userId)
+        {
+            var result = "";
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => ids.Contains(x.Id)).ToListAsync();
+
+            var queryStateList = queryBasicInformationList.Where(x => x.UseState == "退网" || x.UseState == "暂停").ToList();
+            var queryCarTypeList = queryBasicInformationList.Where(x => x.UseState == "退网" && x.UseState == "暂停" && x.CarType == "行业车" && x.BelongingBusinessId != userId).ToList();
+
+            if(queryStateList.Count > 0)
+            {
+                var carNumArrayString = queryStateList.Select(x => x.CarNum).ToArray().Join(",");
+                result += carNumArrayString + "是退网或暂停车辆，请恢复使用后再来下续费证明单";
+            }
+
+            if (queryCarTypeList.Count > 0)
+            {
+                var carNumArrayString = queryCarTypeList.Select(x => x.CarNum).ToArray().Join(",");
+                result += "\n" + carNumArrayString + "是行业车并且所属业务员不是你，请更改所属业务员为你再来下续费证明单";
+            }
+
+            if(result == "")
+            {
+                result = "成功";
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 返回要开GPS入网证明的车辆集合
+        /// </summary>
+        /// <param name="idArrayStr">基础资料主键id数组字符串</param>
+        /// <returns></returns>
+        public async Task<List<GpsRenewalProveDto>> GetGpsRenewalProveCarDataListAsync(string idArrayStr)
+        {
+            List<GpsRenewalProveDto> list = new();
+
+            var idArray = idArrayStr.Split(",");
+
+            if (idArray != null && idArray.Length > 0)
+            {
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+
+                foreach (var item in queryBasicInformationList)
+                {
+                    GpsRenewalProveDto dto = new();
+                    dto.Id = item.Id;
+                    dto.CarNum = item.CarNum;
+                    dto.TerminalID = item.TerminalID;
+                    dto.IsPrintedStr = "";
+                    dto.IsFreightStr = "";
+                    dto.Money = 0;
+                    dto.EquipmentName = item.EquipmentName;
+                    dto.NetworkAccessDate = item.InstallDate;
+                    dto.CarOwner = "";
+                    dto.VehicleTerminalModel = "";
+                    dto.ProduceFactory = "";
+                    dto.AnnouncementBatch = "";
+                    dto.LastOnlineDate = null;
+                    dto.ServeValidStartDate = item.NextTimePayDate;
+                    dto.ServeValidLastDate = item.NextTimePayDate.Value.AddYears(1);
+                    dto.ProveRemarks = "";
+                    dto.Remarks = "";
+
+                    list.Add(dto);
+                }
+            }
+
+            return list;
+        }
+
+        /// <summary>
+        /// 存储要开GPS续费证明的数据
+        /// </summary>
+        /// <param name="gpsRenewalProveAddDataList">要下单的gps续费证明数据集合</param>
+        /// <param name="userName">操作人</param>
+        /// <param name="userId">操作人Id</param>
+        /// <returns></returns>
+        public async Task<bool> GpsRenewalProvePlaceAnOrderAsync(List<GpsRenewalProveDto> gpsRenewalProveAddDataList, string userName, string userId)
+        {
+            var basicInformationIdArray = gpsRenewalProveAddDataList.Select(x => x.Id).ToArray();
+            var queryGpsRenewalProveList = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && basicInformationIdArray.Contains(x.BasicInformationId)).ToList();
+            
+            List<GpsRenewalProveEntity> entityList = new();
+
+            var batchPlaceAnOrderId = Guid.NewGuid().ToString("N");
+
+            foreach (var item in gpsRenewalProveAddDataList)
+            {
+                GpsRenewalProveEntity entity = new();
+                entity.Init();
+                entity.Creator = userName;
+                entity.IsInvalidated = false;
+                entity.IsPrinted = item.IsPrintedStr == "是";
+                entity.PrintedHandleState = entity.IsPrinted ? "待处理" : "无需处理";
+                entity.IsFreight = item.IsFreightStr == "是";
+                entity.FreightHandleState = entity.IsFreight ? "待处理" : "无需处理";
+                entity.GeneratedState = "待生成";
+                entity.PaymentState = "未回款";
+                entity.Money = item.Money;
+                entity.CarOwner = item.CarOwner;
+                entity.CarNum = item.CarNum;
+                entity.TerminalID = item.TerminalID;
+                entity.VehicleTerminalModel = item.VehicleTerminalModel;
+                entity.AnnouncementBatch = item.AnnouncementBatch;
+                entity.ProduceFactory = item.ProduceFactory;
+                entity.NetworkAccessDate = item.NetworkAccessDate;
+                entity.LastOnlineDate = item.LastOnlineDate;
+                entity.ServeValidStartDate = item.ServeValidStartDate;
+                entity.ServeValidLastDate = item.ServeValidLastDate;
+                entity.BelongingBusiness = userName;
+                entity.BelongingBusinessId = userId;
+                entity.ProveRemarks = item.ProveRemarks;
+                entity.Remarks = item.Remarks;
+                entity.BatchPlaceAnOrderId = batchPlaceAnOrderId;
+                entity.BasicInformationId = item.Id;
+                entity.DataSource = DataSourceType.PC;
+
+                var gpsRenewalProve = queryGpsRenewalProveList
+                                         .FirstOrDefault(x => x.BasicInformationId == item.Id && x.ServeValidStartDate?.AddDays(-3) <= item.ServeValidStartDate && x.ServeValidLastDate?.AddDays(3) >= item.ServeValidLastDate);
+
+                if(gpsRenewalProve != null)
+                {
+                    entity.PaymentState = "已回款";
+                }
+
+                entityList.Add(entity);
+            }
+
+            await _context.GpsRenewalProve.AddRangeAsync(entityList);
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 返回GPS续费证明数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        public async Task<GpsRenewalProveDto> GetGpsRenewalProveDataAsync(string id)
+        {
+            var query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+
+            GpsRenewalProveDto dto = new();
+
+            if(query != null)
+            {
+                dto.Id = query.Id;
+                dto.Creator = query.Creator;
+                dto.IsInvalidatedStr = query.IsInvalidated ? "是" : "否";
+                dto.IsPrintedStr = query.IsPrinted ? "是" : "否";
+                dto.PrintedHandleState = query.PrintedHandleState;
+                dto.Printed = query.Printed;
+                dto.PrintedTime = query.PrintedTime;
+                dto.IsFreightStr = query.IsFreight ? "是" : "否";
+                dto.FreightHandleState = query.FreightHandleState;
+                dto.Freight = query.Freight;
+                dto.FreightTime = query.FreightTime;
+                dto.GeneratedState = query.GeneratedState;
+                dto.Generated = query.Generated;
+                dto.GeneratedTime = query.GeneratedTime;
+                dto.PaymentState = query.PaymentState;
+                dto.ProveNumber = query.ProveNumber;
+                dto.Money = query.Money;
+                dto.CarOwner = query.CarOwner;
+                dto.CarNum = query.CarNum;
+                dto.TerminalID = query.TerminalID;
+                dto.VehicleTerminalModel = query.VehicleTerminalModel;
+                dto.AnnouncementBatch = query.AnnouncementBatch;
+                dto.ProduceFactory = query.ProduceFactory;
+                dto.NetworkAccessDate = query.NetworkAccessDate;
+                dto.LastOnlineDate = query.LastOnlineDate;
+                dto.ServeValidStartDate = query.ServeValidStartDate;
+                dto.ServeValidLastDate = query.ServeValidLastDate;
+                dto.NetworkAccessDateStr = query.NetworkAccessDate?.ToString("yyyy-MM-dd");
+                dto.LastOnlineDateStr = query.LastOnlineDate?.ToString("yyyy-MM-dd");
+                dto.ServeValidStartDateStr = query.ServeValidStartDate?.ToString("yyyy-MM-dd");
+                dto.ServeValidLastDateStr = query.ServeValidLastDate?.ToString("yyyy-MM-dd");
+                dto.BelongingBusiness = query.BelongingBusiness;
+                dto.BelongingBusinessId = query.BelongingBusinessId;
+                dto.ProveRemarks = query.ProveRemarks;
+                dto.Remarks = query.Remarks;
+                dto.BatchPlaceAnOrderId = query.BasicInformationId;
+                dto.BasicInformationId = query.BasicInformationId;
+            }
+
+            return dto;
+        }
+
+        /// <summary>
+        /// 返回GPS续费证明数据集合
+        /// </summary>
+        /// <param name="filters">查询过滤</param>
+        /// <returns></returns>
+        public async Task<PagedResult<GpsRenewalProveDto>> GetGpsRenewalProveListAsync(GpsRenewalProveFiters filters)
+        {
+            var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.BatchPlaceAnOrderId == filters.BatchPlaceAnOrderId);
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
+            }
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList = await query.Select(x => new GpsRenewalProveDto
+            {
+                Id = x.Id,
+                Creator = x.Creator,
+                IsInvalidatedStr = x.IsInvalidated ? "是" : "否",
+                IsPrintedStr = x.IsPrinted ? "是" : "否",
+                PrintedHandleState = x.PrintedHandleState,
+                Printed = x.Printed,
+                PrintedTime= x.PrintedTime,
+                IsFreightStr = x.IsFreight ? "是":"否",
+                FreightHandleState = x.FreightHandleState,
+                Freight = x.Freight,
+                FreightTime = x.FreightTime,
+                GeneratedState = x.GeneratedState,
+                Generated=x.Generated,
+                GeneratedTime= x.GeneratedTime,
+                PaymentState = x.PaymentState,
+                ProveNumber = x.ProveNumber,
+                Money=x.Money,
+                CarOwner = x.CarOwner,
+                CarNum =x.CarNum,
+                TerminalID =x.TerminalID,
+                VehicleTerminalModel = x.VehicleTerminalModel,
+                AnnouncementBatch = x.AnnouncementBatch,
+                ProduceFactory=x.ProduceFactory,
+                NetworkAccessDate=x.NetworkAccessDate,
+                LastOnlineDate=x.LastOnlineDate,
+                ServeValidStartDate=x.ServeValidStartDate,
+                ServeValidLastDate=x.ServeValidLastDate,
+                BelongingBusiness=x.BelongingBusiness,
+                BelongingBusinessId=x.BelongingBusinessId,
+                ProveRemarks=x.ProveRemarks,
+                Remarks=x.Remarks,
+                BatchPlaceAnOrderId=x.BasicInformationId,
+                BasicInformationId= x.BasicInformationId,
+            }).OrderByDescending(x => x.ProveNumber).Skip(skip).Take(filters.rows).ToListAsync();
+
+            return new PagedResult<GpsRenewalProveDto>
+            {
+                rows = queryList,
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+    }
+}
