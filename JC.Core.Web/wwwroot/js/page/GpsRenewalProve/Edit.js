@@ -1,0 +1,231 @@
+﻿$("#Select").click(function (e) {
+    if ($("#SelectDiv").attr("style") == "display: none;") {
+        $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
+    } else {
+        $("#table_list").setGridHeight($(window).height() * 0.7);
+    }
+    $("#SelectDiv").toggle();
+});
+
+function searchData() {
+    var json = {
+        CarNum: $("#CarNum").val(),
+        TerminalID: $("#TerminalID").val(),
+        BatchPlaceAnOrderId: $("#BatchPlaceAnOrderId").val(),
+    };
+    XPage.Search(json);
+    document.getElementById("Select").click();
+}
+
+//查看详情操作方法
+function selectModel(id) {
+    parent.layer.open({
+        title: "查看GPS入网证明详情",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/GpsRenewalProve/SelectDetail?id=' + id],
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
+//删除操作方法
+function deleteModel(id, carNum) {
+    //弹窗提示信息框
+    parent.layer.confirm("是否删除车牌号为" + carNum + "的数据", {
+        title: ['删除操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+        area: ['400px', '200px'],
+        btn: ['确认', '取消']
+    }, function (index) {
+        $.ajax({
+            type: 'POST',
+            url: '/GpsRenewalProve/DeleteGpsRenewalProveData',	//这是后端接口的url
+            data: { id: id },
+            dataType: 'json',
+            success: function (res) {
+                if (res) {
+                    layer.msg("删除完成");
+                    parent.layer.close(index);
+                    $("#table_list").trigger("reloadGrid");
+                } else {
+                    layer.msg("删除失败");
+                    return false;
+                }
+            }
+        });
+
+    });
+}
+
+//批量删除操作方法
+$("#BatchDelete").click(function () {
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    var idsArray = batchEditDatas.Data;
+    if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+        $.ajax({
+            type: 'POST',
+            url: '/GpsRenewalProve/IsVerifyGpsRenewalProve',	//这是后端接口的url
+            data: { ids: idsArray },
+            dataType: 'json',
+            success: function (res) {
+                if (res.success) {
+                    parent.layer.confirm("是否删除选中的" + idsArray.length + "条数据", {
+                        title: ['删除操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+                        area: ['400px', '200px'],
+                        btn: ['确认', '取消']
+                    }, function (index) {
+                        $.ajax({
+                            type: 'POST',
+                            url: '/GpsRenewalProve/DeleteGpsRenewalProveData',	//这是后端接口的url
+                            data: { idArray: idsArray },
+                            dataType: 'json',
+                            success: function (res) {
+                                if (res) {
+                                    layer.msg("删除完成");
+                                    parent.layer.close(index);
+                                    $("#table_list").trigger("reloadGrid");
+                                } else {
+                                    layer.msg("删除失败");
+                                    return false;
+                                }
+                            }
+                        });
+                    });
+                } else {
+                    layer.msg(res.message);
+                }
+            }
+        });
+    } else {
+        parent.layer.alert("请选择要删除的数据");
+    }
+});
+
+$(document).ready(function () {
+    var batchPlaceAnOrderId = $("#BatchPlaceAnOrderId").val();
+
+    var config = {
+        title: '列表',
+        shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
+        autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
+        autoScroll: false,
+        frozen: true,
+        rownumbers: true,//显示序列号
+        rownumWidth: 60,　　//序号列宽
+        url: '/GpsRenewalProve/GetGpsRenewalProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
+        colNames: ['操作', '是否需要打印', '打印处理状态', '是否需要修改货运', '货运处理状态', '是否作废', '电子档生成状态', '回款状态', '证明编号', '金额', '车牌号', '车载号', '业主/车主', '车载终端型号', '交通运输部公告批次', '生产厂家', '入网时间', '最后上线时间', '服务有效期开始时间', '服务有效期结束时间', '备注（证明打印）', '备注（系统展示）'],
+        colModel: [
+            { name: 'auditAction', index: 'auditAction', width: 250, frozen: false, sortable: false },
+            { name: 'isPrintedStr', index: 'isPrintedStr', width: 110, hidden: common.fieldVisible('IsPrintedStr') },
+            { name: 'printedHandleState', index: 'printedHandleState', width: 110, hidden: common.fieldVisible('PrintedHandleState') },
+            { name: 'isFreightStr', index: 'isFreightStr', width: 130, hidden: common.fieldVisible('IsFreightStr') },
+            { name: 'freightHandleState', index: 'freightHandleState', width: 110, hidden: common.fieldVisible('FreightHandleState') },
+            { name: 'isInvalidatedStr', index: 'isInvalidatedStr', width: 80, hidden: common.fieldVisible('IsInvalidatedStr') },
+            { name: 'generatedState', index: 'generatedState', width: 120, hidden: common.fieldVisible('GeneratedState') },
+            { name: 'paymentState', index: 'paymentState', width: 80, hidden: common.fieldVisible('PaymentState') },
+            { name: 'proveNumber', index: 'proveNumber', width: 120, hidden: common.fieldVisible('ProveNumber') },
+            { name: 'money', index: 'money', width: 80, hidden: common.fieldVisible('Money') },
+            { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
+            { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },
+            { name: 'carOwner', index: 'carOwner', width: 250, hidden: common.fieldVisible('CarOwner') },
+            { name: 'vehicleTerminalModel', index: 'vehicleTerminalModel', width: 120, hidden: common.fieldVisible('VehicleTerminalModel') },
+            { name: 'produceFactory', index: 'produceFactory', width: 250, hidden: common.fieldVisible('ProduceFactory') },
+            { name: 'announcementBatch', index: 'announcementBatch', width: 150, hidden: common.fieldVisible('AnnouncementBatch') },
+            {
+                name: 'networkAccessDate',
+                index: 'networkAccessDate',
+                width: 100,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('NetworkAccessDate')
+            },
+            {
+                name: 'lastOnlineDate',
+                index: 'lastOnlineDate',
+                width: 100,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('LastOnlineDate')
+            },
+            {
+                name: 'serveValidStartDate',
+                index: 'serveValidStartDate',
+                width: 160,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('ServeValidStartDate')
+            },
+            {
+                name: 'serveValidLastDate',
+                index: 'serveValidLastDate',
+                width: 160,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('ServeValidLastDate')
+            },
+            { name: 'proveRemarks', index: 'proveRemarks', width: 400, hidden: common.fieldVisible('ProveRemarks') },
+            { name: 'remarks', index: 'remarks', width: 400, hidden: common.fieldVisible('Remarks') },
+        ],
+        gridComplete: function () {
+            var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
+            var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
+            for (var i = 0; i < dataIDs.length; i++) {
+                var printedHandleState = allRowsInGrid[i].printedHandleState;
+                var freightHandleState = allRowsInGrid[i].freightHandleState;
+                var isInvalidatedStr = allRowsInGrid[i].isInvalidatedStr;
+                var generatedState = allRowsInGrid[i].generatedState;
+                var carNum = allRowsInGrid[i].carNum;
+
+                //作废后不能进行任何操作
+                if (isInvalidatedStr == "否") {
+                    var auditAction = "";
+
+                    auditAction += "<div style='text-align: center;'>";
+
+                    auditAction += "<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7'>查看</a>";
+                    
+                    if (generatedState == "待生成") {
+                        //证明没有打印并且没有处理货运以及没有生成电子档的数据才能继续编辑或者删除
+                        if (printedHandleState != "已处理" && freightHandleState != "已处理") {
+                            auditAction += "<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7; margin-left:15px''>编辑</a>";
+                            auditAction += "<a onclick=\"deleteModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#ed5565; margin-left:15px''>删除</a>";
+                        }
+                        
+                        auditAction += "<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7; margin-left:15px''>生成电子档</a>";
+                    }
+                    else if (generatedState == "已生成") {
+
+                        auditAction += "<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7; margin-left:15px''>下载电子档</a>";
+
+                        //生成电子档后，证明已打印或者处理好货运就只能由财务作废
+                        if (printedHandleState != "已处理" && freightHandleState != "已处理") {
+                            auditAction += "<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#ed5565; margin-left:15px''>作废</a>";
+                        }
+                    }
+
+                    auditAction += "</div>";
+
+                    jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { auditAction: auditAction });
+                }
+
+                //更新行的值，rowid为行id。
+                //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
+                //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
+                jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
+            }
+        },
+    };
+
+    JucheapGrid.Load(config);
+
+    $("#btnSearch").bind("click", searchData);
+    $("#table_list").setGridHeight($(window).height() * 0.7);
+    //冻结列
+    $("#table_list").jqGrid('setFrozenColumns');
+    $(".frozen-div").css("top", "0px");
+    $(".frozen-bdiv").css("top", "38.5px");
+});

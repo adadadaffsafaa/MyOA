@@ -16,10 +16,22 @@ namespace JC.Core.Models.Prove
         public String Id { get; set; }
 
         /// <summary>
+        /// 主键id数组
+        /// </summary>
+        [Display(Name = "主键id数组")]
+        public String[] IdArray { get; set; }
+
+        /// <summary>
         /// 主键id数组字符串
         /// </summary>
         [Display(Name = "主键id数组字符串")]
         public String IdArrayStr { get; set; }
+
+        /// <summary>
+		/// 操作人
+		/// </summary>
+		[Display(Name = "操作人")]
+        public String UserName { get; set; }
 
         /// <summary>
         /// 生成电子档状态

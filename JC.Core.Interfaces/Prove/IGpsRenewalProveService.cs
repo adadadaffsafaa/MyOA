@@ -58,6 +58,20 @@ namespace JC.Core.Interfaces.Prove
         Task<GpsRenewalProveDto> GetGpsRenewalProveDataAsync(string id);
 
         /// <summary>
+        /// 删除GPS续费证明数据
+        /// </summary>
+        /// <param name="dto">查询过滤</param>
+        /// <returns></returns>
+        Task<bool> DeleteGpsRenewalProveDataAsync(GpsRenewalProveDto dto);
+
+        /// <summary>
+        /// 校验续费证明数据
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <returns></returns>
+        Task<string> IsVerifyGpsRenewalProveAsync(string[] ids);
+
+        /// <summary>
         /// 返回GPS续费证明数据集合
         /// </summary>
         /// <param name="filters">查询过滤</param>

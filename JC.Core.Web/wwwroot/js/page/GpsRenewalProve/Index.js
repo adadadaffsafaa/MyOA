@@ -79,11 +79,27 @@ function searchData() {
 //查看操作方法
 function selectModel(batchPlaceAnOrderId) {
     parent.layer.open({
-        title: "查看GPS入网证明",
+        title: "查看GPS续费证明",
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
         content: ['/GpsRenewalProve/Select?batchPlaceAnOrderId=' + batchPlaceAnOrderId],
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
+//查看操作方法
+function editModel(batchPlaceAnOrderId) {
+    parent.layer.open({
+        title: "编辑GPS续费证明",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/GpsRenewalProve/edit?batchPlaceAnOrderId=' + batchPlaceAnOrderId],
         area: ['90%', '95%'],
         closeBtn: 1,
         end: function () {
@@ -132,7 +148,7 @@ $(document).ready(function () {
 
                 auditAction += "<div style='text-align: center;'>";
                 if (selectRight == "'True'") {
-                    auditAction += "<a onclick=\"selectModel('" + batchPlaceAnOrderId + "')\" style='color:#ed5565'>查看</a>";
+                    auditAction += "<a onclick=\"selectModel('" + batchPlaceAnOrderId + "')\" style='color:#337ab7'>查看</a>";
                 }
 
                 if (editRight == "'True'") {

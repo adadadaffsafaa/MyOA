@@ -85,7 +85,7 @@ $("#BatchSelect").click(function (e) {
             const separator = res["Separator"];
             var content = res["Content"];
             //去掉空格,换行，tab键，标点符号
-            content = content.replace(/[\s\.,\/#!$%\^&\*;:{}=\-_`~()\[\]\\\|！@￥（）+?><"'|【】；’、。，《》？——！@=·~``……：”‘]/g, '');
+            content = content.replace(/[\s\.,\/#!$%\^&\*;:{}=\-_`~\[\]\\\|！@￥+?><"'|【】；’、。，《》？——！@=·~``……：”‘]/g, '');
 
             //最后关闭弹出层
             layer.close(index);

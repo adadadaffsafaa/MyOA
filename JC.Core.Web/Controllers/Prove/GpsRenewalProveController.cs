@@ -241,6 +241,54 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// 编辑GPS续费证明页面
+        /// </summary>
+        /// <param name="dto">前端传递参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-编辑GPS续费证明页面")]
+        public IActionResult Edit(GpsRenewalProveDto dto)
+        {
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 删除GPS续费证明数据
+        /// </summary>
+        /// <param name="dto">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-返回GPS续费证明数据集合")]
+        public async Task<IActionResult> DeleteGpsRenewalProveData(GpsRenewalProveDto dto)
+        {
+            dto.UserName = User.Identity.GetLoginUserName();
+
+            var result = await _gpsRenewalProveService.DeleteGpsRenewalProveDataAsync(dto).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 校验续费证明数据
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-校验续费证明数据")]
+        public async Task<IActionResult> IsVerifyGpsRenewalProve(string[] ids)
+        {
+            var result = await _gpsRenewalProveService.IsVerifyGpsRenewalProveAsync(ids).ConfigureAwait(false);
+            if (result.Contains("成功"))
+            {
+                return Json(new { success = true, message = "" });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
+        }
+
+        /// <summary>
         /// 返回GPS续费证明数据集合
         /// </summary>
         /// <param name="filters">查询参数</param>
