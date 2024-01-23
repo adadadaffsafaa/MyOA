@@ -68,8 +68,9 @@ namespace JC.Core.Interfaces.Prove
         /// 校验续费证明数据
         /// </summary>
         /// <param name="ids">主键id数组</param>
+        /// <param name="operateType">操作类型</param>
         /// <returns></returns>
-        Task<string> IsVerifyGpsRenewalProveAsync(string[] ids);
+        Task<string> IsVerifyGpsRenewalProveAsync(string[] ids, string operateType);
 
         /// <summary>
         /// 返回GPS续费证明数据集合
@@ -77,5 +78,19 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="filters">查询过滤</param>
         /// <returns></returns>
         Task<PagedResult<GpsRenewalProveDto>> GetGpsRenewalProveListAsync(GpsRenewalProveFiters filters);
+
+        /// <summary>
+        /// 编辑GPS续费证明数据
+        /// </summary>
+        /// <param name="data">更新的数据</param>
+        /// <returns></returns>
+        Task<bool> EditGPSRenewalPageDataAsync(GpsRenewalProveDto data);
+
+        /// <summary>
+        /// 批量编辑GPS续费证明数据
+        /// </summary>
+        /// <param name="data">更新的数据</param>
+        /// <returns></returns>
+        Task<bool> BatchEditGpsRenewalProveDataAsync(GpsRenewalProveDto data);
     }
 }

@@ -33,6 +33,190 @@ function selectModel(id) {
     });
 }
 
+//编辑操作，获取编辑后的数据以及动态生成查询后的数据表格,将可以编辑的字段数据传入页面展示
+function editModel(id) {
+    $.ajax({
+        url: '/GpsRenewalProve/GetGpsRenewalProve?id=' + id,
+        dataType: "json",
+        async: true,
+        type: "Get",
+        success: function (data) {
+            layer.open({
+                title: "修改GPS入网证明信息",
+                type: 2,
+                area: ['90%', '90%'],
+                content: ['/GpsRenewalProve/EditGPSRenewalPage?CarNum=' + data.carNum + "&TerminalID=" + data.terminalID + "&IsPrintedStr=" + data.isPrintedStr + "&IsFreightStr=" + data.isFreightStr + "&Money=" + data.money + "&EquipmentName=" + data.equipmentName + "&NetworkAccessDate=" + data.networkAccessDate + "&CarOwner=" + data.carOwner + "&VehicleTerminalModel=" + data.vehicleTerminalModel + "&ProduceFactory=" + data.produceFactory + "&AnnouncementBatch=" + data.announcementBatch + "&LastOnlineDate=" + data.lastOnlineDate + "&ServeValidStartDate=" + data.serveValidStartDate + "&ServeValidLastDate=" + data.serveValidLastDate + "&ProveRemarks=" + data.proveRemarks + "&Remarks=" + data.remarks],
+                btn: ['保存', '返回'],
+                yes: function (index) {
+                    //当点击‘确定’按钮的时候，获取弹出层返回的值
+                    const res = window["layui-layer-iframe" + index].callbackdata();
+                    let obj = Object.create(null);
+
+                    obj.IsPrintedStr = res["IsPrintedStr"];
+                    obj.IsFreightStr = res["IsFreightStr"];
+                    obj.Money = res["Money"];
+                    obj.CarOwner = res["CarOwner"];
+                    obj.VehicleTerminalModel = res["VehicleTerminalModel"];
+                    obj.ProduceFactory = res["ProduceFactory"];
+                    obj.AnnouncementBatch = res["AnnouncementBatch"];
+                    obj.LastOnlineDate = res["LastOnlineDate"];
+                    obj.ServeValidStartDate = res["ServeValidStartDate"];
+                    obj.ServeValidLastDate = res["ServeValidLastDate"];
+                    obj.ProveRemarks = res["ProveRemarks"];
+                    obj.Remarks = res["Remarks"];
+
+                    if (obj.Money < 100) {
+                        layer.msg("金额不能小于100");
+                        return false;
+                    }
+                    if ((obj.Money.toString().split('.')[1] || '').length > 2) {
+                        layer.msg("金额不能大于两位小数");
+                        return false;
+                    }
+                    if (common.isEmpty(obj.ServeValidStartDate)) {
+                        layer.msg("服务有效期开始时间不能为空");
+                        return false;
+                    }
+                    if (common.isEmpty(obj.ServeValidLastDate)) {
+                        layer.msg("服务有效期结束时间不能为空");
+                        return false;
+                    }
+                    if (obj.ServeValidStartDate > obj.ServeValidLastDate) {
+                        layer.msg("服务有效期开始时间不能大于服务有效期结束时间");
+                        return false;
+                    }
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '/GpsRenewalProve/EditGPSRenewalPageData',	//这是后端接口的url
+                        data: { dataStr: JSON.stringify(obj), id: id },
+                        dataType: 'json',
+                        success: function (res) {
+                            if (res) {
+                                layer.msg("编辑完成");
+                                //最后关闭弹出层
+                                layer.close(index);
+                                $("#table_list").trigger("reloadGrid");
+                            } else {
+                                layer.msg("编辑失败");
+                                return false;
+                            }
+                        }
+                    });
+                }
+            })
+        },
+    });
+}
+
+$("#BatchEdit").click(function () {
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    var idsArray = batchEditDatas.Data;
+    if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+
+        $.ajax({
+            type: 'POST',
+            url: '/GpsRenewalProve/IsVerifyGpsRenewalProve',	//这是后端接口的url
+            data: { ids: idsArray, operateType: "删除" },
+            dataType: 'json',
+            success: function (res) {
+                if (res.success) {
+                    showRemarks = "此次批量操作了" + idsArray.length + "辆车";
+                    layer.open({
+                        title: "批量编辑",
+                        type: 2,
+                        area: ['90%', '90%'],
+                        content: ['/GpsRenewalProve/BatchEditGPSRenewalPage?ShowRemarks=' + showRemarks],
+                        btn: ['保存', '返回'],
+                        yes: function (index) {
+                            //当点击‘确定’按钮的时候，获取弹出层返回的值
+                            const res = window["layui-layer-iframe" + index].callbackdata();
+
+                            if (res["IsPrintedStr"] == "" && res["IsFreightStr"] == "" && res["Money"] == "" && res["CarOwner"] == "" && res["LastOnlineDate"] == "" && res["ServeValidStartDate"] == "" && res["ServeValidLastDate"] == "" && res["VehicleTerminalModel"] == "" && res["ProveRemarks"] == "" && res["Remarks"] == "") {
+                                layer.msg("不能全都为空");
+                                return false;
+                            } else {
+                                let obj = Object.create(null);
+
+                                if (res["IsPrintedStr"] != "") {
+                                    obj.IsPrintedStr = res["IsPrintedStr"];
+                                }
+                                if (res["IsFreightStr"] != "") {
+                                    obj.IsFreightStr = res["IsFreightStr"];
+                                }
+                                if (res["Money"] != "") {
+                                    obj.Money = res["Money"];
+
+                                    if (obj.Money < 100) {
+                                        layer.msg("金额不能小于100");
+                                        return false; 
+                                    }
+                                    if ((obj.Money.toString().split('.')[1] || '').length > 2) {
+                                        layer.msg("金额不能大于两位小数");
+                                        return false;
+                                    }
+                                }
+                                if (res["CarOwner"] != "") {
+                                    obj.CarOwner = res["CarOwner"];
+                                }
+                                if (res["LastOnlineDate"] != "") {
+                                    obj.LastOnlineDate = res["LastOnlineDate"];
+                                }
+                                if (res["ServeValidStartDate"] != "") {
+                                    obj.ServeValidStartDate = res["ServeValidStartDate"];
+                                }
+                                if (res["ServeValidLastDate"] != "") {
+                                    obj.ServeValidLastDate = res["ServeValidLastDate"];
+                                }
+                                if (res["ServeValidStartDate"] != "" && res["ServeValidLastDate"] != "") {
+                                    if (obj.ServeValidStartDate > obj.ServeValidLastDate) {
+                                        layer.msg("服务有效期开始时间不能大于服务有效期结束时间");
+                                        return false;
+                                    }
+                                }
+                                if (res["VehicleTerminalModel"] != "") {
+                                    obj.VehicleTerminalModel = res["VehicleTerminalModel"];
+                                    obj.ProduceFactory = res["ProduceFactory"];
+                                    obj.AnnouncementBatch = res["AnnouncementBatch"];
+                                }
+                                if (res["ProveRemarks"] != "") {
+                                    obj.ProveRemarks = res["ProveRemarks"];
+                                }
+                                if (res["Remarks"] != "") {
+                                    obj.Remarks = res["Remarks"];
+                                }
+
+                                $.ajax({
+                                    type: 'POST',
+                                    url: '/GpsRenewalProve/BatchEditGpsRenewalProveData',	//这是后端接口的url
+                                    data: { dataStr: JSON.stringify(obj), idsArray: idsArray },
+                                    dataType: 'json',
+                                    success: function (res) {
+                                        layer.close(index);
+                                        if (res) {
+                                            layer.msg("编辑完成");
+                                            //最后关闭弹出层
+                                            $("#table_list").trigger("reloadGrid");
+                                        } else {
+                                            layer.msg("编辑失败");
+                                            return false;
+                                        }
+                                    }
+                                });
+                            }
+                        }
+                    });
+                }
+                else {
+                    layer.msg(res.message);
+                }
+            }
+        });
+    } else {
+        parent.layer.alert("请选择要编辑的数据");
+    }
+});
+
 //删除操作方法
 function deleteModel(id, carNum) {
     //弹窗提示信息框
@@ -69,7 +253,7 @@ $("#BatchDelete").click(function () {
         $.ajax({
             type: 'POST',
             url: '/GpsRenewalProve/IsVerifyGpsRenewalProve',	//这是后端接口的url
-            data: { ids: idsArray },
+            data: { ids: idsArray, operateType: "删除" },
             dataType: 'json',
             success: function (res) {
                 if (res.success) {
@@ -191,7 +375,7 @@ $(document).ready(function () {
                     if (generatedState == "待生成") {
                         //证明没有打印并且没有处理货运以及没有生成电子档的数据才能继续编辑或者删除
                         if (printedHandleState != "已处理" && freightHandleState != "已处理") {
-                            auditAction += "<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7; margin-left:15px''>编辑</a>";
+                            auditAction += "<a onclick=\"editModel('" + dataIDs[i] + "')\" style='color:#337ab7; margin-left:15px''>编辑</a>";
                             auditAction += "<a onclick=\"deleteModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#ed5565; margin-left:15px''>删除</a>";
                         }
                         

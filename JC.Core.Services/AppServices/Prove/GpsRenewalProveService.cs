@@ -493,8 +493,9 @@ namespace JC.Core.Services.AppServices.Prove
         /// 校验续费证明数据
         /// </summary>
         /// <param name="ids">主键id数组</param>
+        /// <param name="operateType">操作类型</param>
         /// <returns></returns>
-        public async Task<string> IsVerifyGpsRenewalProveAsync(string[] ids)
+        public async Task<string> IsVerifyGpsRenewalProveAsync(string[] ids, string operateType)
         {
             var result = "";
             var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x => ids.Contains(x.Id)).ToListAsync();
@@ -509,19 +510,19 @@ namespace JC.Core.Services.AppServices.Prove
             if (queryFreightList.Count > 0)
             {
                 var carNumArrayString = queryFreightList.Select(x => x.CarNum).ToArray().Join(",");
-                result += carNumArrayString + "已作废不能删除";
+                result += carNumArrayString + "已作废不能"+ operateType;
             }
 
             if (queryHandleStateList.Count > 0)
             {
                 var carNumArrayString = queryHandleStateList.Select(x => x.CarNum).ToArray().Join(",");
-                result += "\n" + carNumArrayString + "财务已打印或者已修改货运时间不能删除";
+                result += "\n" + carNumArrayString + "财务已打印或者已修改货运时间不能"+ operateType;
             }
 
             if (queryGeneratedStateList.Count > 0)
             {
                 var carNumArrayString = queryGeneratedStateList.Select(x => x.CarNum).ToArray().Join(",");
-                result += "\n" + carNumArrayString + "已生成电子档不能删除";
+                result += "\n" + carNumArrayString + "已生成电子档不能"+ operateType;
             }
 
             if (result == "")
@@ -597,6 +598,86 @@ namespace JC.Core.Services.AppServices.Prove
             };
         }
 
-        
+        /// <summary>
+        /// 编辑GPS续费证明数据
+        /// </summary>
+        /// <param name="data">更新的数据</param>
+        /// <returns></returns>
+        public async Task<bool> EditGPSRenewalPageDataAsync(GpsRenewalProveDto data)
+        {
+            //后端也需要校验编辑的数据还没有被处理，以防处理了，用户没有刷新页面进行编辑数据
+            var query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && !x.IsInvalidated && x.PrintedHandleState != "已处理" && x.FreightHandleState != "已处理" && x.GeneratedState != "已生成" && x.Id == data.Id);
+
+            if (query != null && data != null)
+            {
+                query.Updater = data.UserName;
+                query.UpdateTime = DateTime.Now;
+                query.IsPrinted = data.IsPrintedStr == "是";
+                query.PrintedHandleState = query.IsPrinted ? "待处理" : "无需处理";
+                query.IsFreight = data.IsFreightStr == "是";
+                query.FreightHandleState = query.IsFreight ? "待处理" : "无需处理";
+                query.Money = data.Money;
+                query.CarOwner = data.CarOwner;
+                query.VehicleTerminalModel = data.VehicleTerminalModel;
+                query.ProduceFactory = data.ProduceFactory;
+                query.AnnouncementBatch = data.AnnouncementBatch;
+                query.LastOnlineDate = data.LastOnlineDate;
+                query.ServeValidStartDate = data.ServeValidStartDate;
+                query.ServeValidLastDate = data.ServeValidLastDate;
+                query.ProveRemarks = data.ProveRemarks;
+                query.Remarks = data.Remarks;
+
+                return await _context.SaveChangesAsync() > 0;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 批量编辑GPS续费证明数据
+        /// </summary>
+        /// <param name="data">更新的数据</param>
+        /// <returns></returns>
+        public async Task<bool> BatchEditGpsRenewalProveDataAsync(GpsRenewalProveDto data)
+        {
+            //后端也需要校验编辑的数据还没有被处理，以防处理了，用户没有刷新页面进行编辑数据
+            var queryList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.PrintedHandleState != "已处理" && x.FreightHandleState != "已处理" && x.GeneratedState != "已生成" && data.IdArray.Contains(x.Id)).ToListAsync();
+
+            if (queryList.Count > 0)
+            {
+                foreach (var query in queryList)
+                {
+                    query.Updater = data.UserName;
+                    query.UpdateTime = DateTime.Now;
+                    if (data.IsPrintedStr.IsNotBlank())
+                    {
+                        query.IsPrinted = data.IsPrintedStr == "是";
+                        query.PrintedHandleState = query.IsPrinted ? "待处理" : "无需处理";
+                    }
+                    if (data.IsFreightStr.IsNotBlank())
+                    {
+                        query.IsFreight = data.IsFreightStr == "是";
+                        query.FreightHandleState = query.IsFreight ? "待处理" : "无需处理";
+                    }
+                    query.CarOwner = data.CarOwner.IsNotBlank() ? data.CarOwner : query.CarOwner;
+                    query.Money = data.Money != null ? data.Money : query.Money;
+                    if (data.VehicleTerminalModel.IsNotBlank())
+                    {
+                        query.VehicleTerminalModel = data.VehicleTerminalModel;
+                        query.ProduceFactory = data.ProduceFactory;
+                        query.AnnouncementBatch = data.AnnouncementBatch;
+                    }
+                    query.LastOnlineDate = data.LastOnlineDate != null ? data.LastOnlineDate : query.LastOnlineDate;
+                    query.ServeValidStartDate = data.ServeValidStartDate != null ? data.ServeValidStartDate : query.ServeValidStartDate;
+                    query.ServeValidLastDate = data.ServeValidLastDate != null ? data.ServeValidLastDate : query.ServeValidLastDate;
+                    query.ProveRemarks = data.ProveRemarks.IsNotBlank() ? data.ProveRemarks : query.ProveRemarks;
+                    query.Remarks = data.Remarks.IsNotBlank() ? data.Remarks : query.Remarks;
+                }
+
+                return await _context.SaveChangesAsync() > 0;
+            }
+
+            return false;
+        }
     }
 }

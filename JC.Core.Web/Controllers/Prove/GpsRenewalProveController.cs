@@ -148,8 +148,21 @@ namespace JC.Core.Web.Controllers.Prove
         [Description("GPS续费证明-返回要开GPS入网证明的车辆集合")]
         public async Task<IActionResult> GetGpsRenewalProveCarDataList(string idArrayStr)
         {
-
             var result = await _gpsRenewalProveService.GetGpsRenewalProveCarDataListAsync(idArrayStr).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 返回GPS续费证明数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-返回GPS续费证明数据")]
+        public async Task<IActionResult> GetGpsRenewalProve(string id)
+        {
+            var result = await _gpsRenewalProveService.GetGpsRenewalProveDataAsync(id).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -272,12 +285,13 @@ namespace JC.Core.Web.Controllers.Prove
         /// 校验续费证明数据
         /// </summary>
         /// <param name="ids">主键id数组</param>
+        /// <param name="operateType">操作类型</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("GPS续费证明-校验续费证明数据")]
-        public async Task<IActionResult> IsVerifyGpsRenewalProve(string[] ids)
+        public async Task<IActionResult> IsVerifyGpsRenewalProve(string[] ids,string operateType)
         {
-            var result = await _gpsRenewalProveService.IsVerifyGpsRenewalProveAsync(ids).ConfigureAwait(false);
+            var result = await _gpsRenewalProveService.IsVerifyGpsRenewalProveAsync(ids, operateType).ConfigureAwait(false);
             if (result.Contains("成功"))
             {
                 return Json(new { success = true, message = "" });
@@ -299,6 +313,43 @@ namespace JC.Core.Web.Controllers.Prove
         {
             var result = await _gpsRenewalProveService.GetGpsRenewalProveListAsync(filters).ConfigureAwait(false);
 
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 编辑GPS续费证明数据
+        /// </summary>
+        /// <param name="dataStr">更新的数据</param>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-编辑GPS续费证明数据")]
+        public async Task<IActionResult> EditGPSRenewalPageData(string dataStr, string id)
+        {
+            var data = JsonConvert.DeserializeObject<GpsRenewalProveDto>(dataStr);
+            data.Id = id;
+
+            data.UserName = User.Identity.GetLoginUserName();
+
+            var result = await _gpsRenewalProveService.EditGPSRenewalPageDataAsync(data).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 批量编辑GPS续费证明数据
+        /// </summary>
+        /// <param name="dataStr">更新的数据</param>
+        /// <param name="idsArray">主键id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-批量编辑GPS续费证明数据")]
+        public async Task<IActionResult> BatchEditGpsRenewalProveData(string dataStr, string[] idsArray)
+        {
+            var data = JsonConvert.DeserializeObject<GpsRenewalProveDto>(dataStr);
+            data.IdArray = idsArray;
+            data.UserName = User.Identity.GetLoginUserName();
+
+            var result = await _gpsRenewalProveService.BatchEditGpsRenewalProveDataAsync(data).ConfigureAwait(false);
             return Json(result);
         }
     }
