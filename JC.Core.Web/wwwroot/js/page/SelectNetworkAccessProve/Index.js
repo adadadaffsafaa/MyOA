@@ -142,7 +142,7 @@ $("#ProveNumberScrap").click(function (e) {
                 const separator = res["Separator"];
                 var content = res["Content"];
                 //去掉空格,换行，tab键，标点符号
-                content = content.replace(/[\s\.,\/#!$%\^&\*;:{}=\-_`~()\[\]\\\|！@￥（）+?><"'|【】；’、。，《》？——！@=·~``……：”‘]/g, '');
+                content = content.replace(/[\s\.,\/#!$%\^&\*;:{}=\-_`~\[\]\\\|！@￥+?><"'|【】；’、。，《》？——！@=·~``……：”‘]/g, '');
 
                 //弹窗提示信息框
                 parent.layer.confirm("是否将这些" + content + "编号作废", {
