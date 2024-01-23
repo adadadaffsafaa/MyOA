@@ -436,7 +436,8 @@ $('#UseStateDate').datetimepicker({
     forceParse: 0
 });
 
-$("#CostomerUnit").on("change", function (e) {
+//暂时屏蔽，编辑操作由超级管理员操作，只采用修改哪个就更新哪个，不需要自动查询数据
+/*$("#CostomerUnit").on("change", function (e) {
     var costomerUnit = $(this).val();
     var id = $("#Id").val();
     if (!common.isEmpty(costomerUnit)) {
@@ -473,7 +474,7 @@ $("#CostomerUnit").on("change", function (e) {
         $("#FirstSigningTime").val("");
         $("#NextTimePayDate").val("");
     }
-});
+});*/
 
 $('#DepartmentName').select2({
     placeholder: "",
