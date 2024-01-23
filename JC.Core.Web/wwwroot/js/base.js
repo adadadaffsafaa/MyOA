@@ -475,7 +475,7 @@ var common = {
                 var checkstatus = res["CheckStatus"];
                 var content = res["Content"];
                 //去掉空格,换行，tab键，标点符号
-                content = content.replace(/[\s\.,\/#!$%\^&\*;:{}=\-_`~()\[\]\\\|！@￥（）+?><"'|【】；’、。，《》？——！@=·~``……：”‘]/g, '');
+                content = content.replace(/[\s\.,\/#!$%\^&\*;:{}=\-_`~\[\]\\\|！@￥+?><"'|【】；’、。，《》？——！@=·~``……：”‘]/g, '');
                 var batchQueryId = common.GuidValue();
                 var json = {
                     BatchQueryId: batchQueryId,
