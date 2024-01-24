@@ -695,7 +695,8 @@ namespace JC.Core.Services.AppServices.Prove
         public async Task<string> GeneratedGpsRenewalProveAsync(string id, string userName)
         {
             //最大的证明编号
-            var proveNumber = long.Parse(_context.GpsRenewalProve.OrderByDescending(x => x.ProveNumber).FirstOrDefault().ProveNumber) + 1;
+            var gpsRenewalProve = _context.GpsRenewalProve.OrderByDescending(x => x.ProveNumber).FirstOrDefault();
+            long proveNumber = gpsRenewalProve != null ? (long.Parse(gpsRenewalProve.ProveNumber) + 1) : 50435050000;
             
             //获取要生成电子档的数据
             var query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && !x.IsInvalidated && x.PrintedHandleState != "已处理" && x.FreightHandleState != "已处理" && x.GeneratedState != "已生成" && x.Id == id);
