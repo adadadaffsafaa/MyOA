@@ -352,5 +352,41 @@ namespace JC.Core.Web.Controllers.Prove
             var result = await _gpsRenewalProveService.BatchEditGpsRenewalProveDataAsync(data).ConfigureAwait(false);
             return Json(result);
         }
+
+        /// <summary>
+        /// GPS续费证明生成电子档
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-批量编辑GPS续费证明数据")]
+        public async Task<IActionResult> GeneratedGpsRenewalProve(string id)
+        {
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = await _gpsRenewalProveService.GeneratedGpsRenewalProveAsync(id, userName).ConfigureAwait(false);
+            if (result.Contains("成功"))
+            {
+                return Json(new { success = true, message = "" });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
+        }
+
+        /// <summary>
+        /// 返回证明电子档地址
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-批量编辑GPS续费证明数据")]
+        public async Task<IActionResult> GetProveUrlAddress(string id)
+        {
+            var result = await _gpsRenewalProveService.GetProveUrlAddressAsync(id).ConfigureAwait(false);
+            
+            return Json(result);
+        }
     }
 }

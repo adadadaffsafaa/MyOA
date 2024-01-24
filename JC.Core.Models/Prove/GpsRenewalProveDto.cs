@@ -175,7 +175,7 @@ namespace JC.Core.Models.Prove
         /// 证明编号
         /// </summary>
         [Display(Name = "证明编号")]
-        public String ProveNumber { get; set; }
+        public string ProveNumber { get; set; }
 
         /// <summary>
         /// 车牌号
@@ -296,6 +296,12 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Display(Name = "备注")]
         public String Remarks { get; set; }
+
+        /// <summary>
+        /// 电子档地址
+        /// </summary>
+        [Display(Name = "电子档地址")]
+        public String ProveUrlAddress { get; set; }
 
         /// <summary>
         /// 批量展示备注

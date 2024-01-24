@@ -1,19 +1,24 @@
-﻿using JC.Core.Data;
+﻿using iTextSharp.text.pdf;
+using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Prove;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.Prove;
 using JC.Core.Models;
 using JC.Core.Models.Filters.Prove;
 using JC.Core.Models.Prove;
+using log4net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace JC.Core.Services.AppServices.Prove
@@ -25,6 +30,7 @@ namespace JC.Core.Services.AppServices.Prove
     {
         private readonly MySQLContext _context;
         private readonly IDataCacheService _dataCacheService;
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         /// <summary>
         /// ctor
@@ -94,7 +100,7 @@ namespace JC.Core.Services.AppServices.Prove
             }
             if (filters.ProveNumber.IsNotBlank())
             {
-                queryGroupByList = queryGroupByList.Where(x => x.ProveNumber.Contains(filters.ProveNumber)).ToList();
+                queryGroupByList = queryGroupByList.Where(x => x.ProveNumber.ToString().Contains(filters.ProveNumber)).ToList();
             }
 
             queryGroupByList = queryGroupByList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.BatchPlaceAnOrderId).Select(x => x.FirstOrDefault()).ToList();
@@ -560,33 +566,34 @@ namespace JC.Core.Services.AppServices.Prove
                 IsPrintedStr = x.IsPrinted ? "是" : "否",
                 PrintedHandleState = x.PrintedHandleState,
                 Printed = x.Printed,
-                PrintedTime= x.PrintedTime,
-                IsFreightStr = x.IsFreight ? "是":"否",
+                PrintedTime = x.PrintedTime,
+                IsFreightStr = x.IsFreight ? "是" : "否",
                 FreightHandleState = x.FreightHandleState,
                 Freight = x.Freight,
                 FreightTime = x.FreightTime,
                 GeneratedState = x.GeneratedState,
-                Generated=x.Generated,
-                GeneratedTime= x.GeneratedTime,
+                Generated = x.Generated,
+                GeneratedTime = x.GeneratedTime,
                 PaymentState = x.PaymentState,
                 ProveNumber = x.ProveNumber,
-                Money=x.Money,
+                Money = x.Money,
                 CarOwner = x.CarOwner,
-                CarNum =x.CarNum,
-                TerminalID =x.TerminalID,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
                 VehicleTerminalModel = x.VehicleTerminalModel,
                 AnnouncementBatch = x.AnnouncementBatch,
-                ProduceFactory=x.ProduceFactory,
-                NetworkAccessDate=x.NetworkAccessDate,
-                LastOnlineDate=x.LastOnlineDate,
-                ServeValidStartDate=x.ServeValidStartDate,
-                ServeValidLastDate=x.ServeValidLastDate,
-                BelongingBusiness=x.BelongingBusiness,
-                BelongingBusinessId=x.BelongingBusinessId,
-                ProveRemarks=x.ProveRemarks,
-                Remarks=x.Remarks,
-                BatchPlaceAnOrderId=x.BasicInformationId,
-                BasicInformationId= x.BasicInformationId,
+                ProduceFactory = x.ProduceFactory,
+                NetworkAccessDate = x.NetworkAccessDate,
+                LastOnlineDate = x.LastOnlineDate,
+                ServeValidStartDate = x.ServeValidStartDate,
+                ServeValidLastDate = x.ServeValidLastDate,
+                BelongingBusiness = x.BelongingBusiness,
+                BelongingBusinessId = x.BelongingBusinessId,
+                ProveRemarks = x.ProveRemarks,
+                Remarks = x.Remarks,
+                BatchPlaceAnOrderId = x.BasicInformationId,
+                BasicInformationId = x.BasicInformationId,
+                ProveUrlAddress = x.ProveUrlAddress,
             }).OrderByDescending(x => x.ProveNumber).Skip(skip).Take(filters.rows).ToListAsync();
 
             return new PagedResult<GpsRenewalProveDto>
@@ -678,6 +685,132 @@ namespace JC.Core.Services.AppServices.Prove
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// 批量编辑GPS续费证明数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<string> GeneratedGpsRenewalProveAsync(string id, string userName)
+        {
+            //最大的证明编号
+            var proveNumber = long.Parse(_context.GpsRenewalProve.OrderByDescending(x => x.ProveNumber).FirstOrDefault().ProveNumber) + 1;
+            
+            //获取要生成电子档的数据
+            var query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && !x.IsInvalidated && x.PrintedHandleState != "已处理" && x.FreightHandleState != "已处理" && x.GeneratedState != "已生成" && x.Id == id);
+
+            if (query != null)
+            {
+                var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProveTemplate.pdf";
+                string guid = Guid.NewGuid().ToString("N");
+                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + query.CarNum + "-" + guid + ".pdf";
+                var getPsiFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + query.CarNum + "-" + guid + ".pdf";
+
+                // 检查文件是否存在
+                if (File.Exists(filePath))
+                {
+                    try
+                    {
+                        using var reader = new PdfReader(filePath);
+                        using var ms = new MemoryStream();
+                        using var stamper = new PdfStamper(reader, ms);
+                        AcroFields form = stamper.AcroFields;
+                        form.SetField("ProveNumber", proveNumber.ToString());
+                        form.SetField("CarOwner", query.CarOwner);
+                        form.SetField("CarNum", query.CarNum);
+                        form.SetField("VehicleTerminalModel", query.VehicleTerminalModel);
+                        form.SetField("AnnouncementBatch", query.AnnouncementBatch);
+                        form.SetField("ProduceFactory", query.ProduceFactory);
+                        form.SetField("InstallDateYear", (query.NetworkAccessDate?.Year).ToString());
+                        form.SetField("InstallDateMonth", (query.NetworkAccessDate?.Month).ToString());
+                        form.SetField("InstallDateDay", (query.NetworkAccessDate?.Day).ToString());
+                        form.SetField("LastUplineDateYear", (query.LastOnlineDate?.Year).ToString());
+                        form.SetField("LastUplineDateMonth", (query.LastOnlineDate?.Month).ToString());
+                        form.SetField("LastUplineDateDay", (query.LastOnlineDate?.Day).ToString());
+                        form.SetField("ThisPaymentDateYear", (query.ServeValidStartDate?.Year).ToString());
+                        form.SetField("ThisPaymentDateMonth", (query.ServeValidStartDate?.Month).ToString());
+                        form.SetField("ThisPaymentDateDay", (query.ServeValidStartDate?.Day).ToString());
+                        form.SetField("NextPaymentDateYear", (query.ServeValidLastDate?.Year).ToString());
+                        form.SetField("NextPaymentDateMonth", (query.ServeValidLastDate?.Month).ToString());
+                        form.SetField("NextPaymentDateDay", (query.ServeValidLastDate?.Day).ToString());
+                        form.SetField("Remark", query.ProveRemarks);
+                        form.SetField("FillingName", "陈蔚"); //默认是陈蔚，后续需要在进行修改
+                        form.SetField("FillingDateYear", DateTime.Now.Year.ToString());
+                        form.SetField("FillingDateMonth", DateTime.Now.Month.ToString());
+                        form.SetField("FillingDateDay", DateTime.Now.Day.ToString());
+
+                        //windons
+                        String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+                        //liux 服务器
+                        //String fontPath = Path.DirectorySeparatorChar + "usr" + Path.DirectorySeparatorChar + "share" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+
+                        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+                        //指定字体库，并创建字体
+                        BaseFont bfChinese = BaseFont.CreateFont(fontPath, BaseFont.IDENTITY_H, BaseFont.NOT_EMBEDDED);
+
+                        // 设置表单域为只读
+                        foreach (var field in form.Fields)
+                        {
+                            form.SetFieldProperty(field.Key, "textfont", bfChinese, null);
+                            // 显式刷新表单域的外观
+                            stamper.AcroFields.RegenerateField(field.Key);
+                        }
+                        // 关闭PdfStamper，更新PDF文件
+                        stamper.Close();
+
+                        // 将内存流写入到输出文件
+                        File.WriteAllBytes(psiFileName, ms.ToArray());
+
+                        query.ProveNumber = proveNumber.ToString();
+                        query.Generated = userName;
+                        query.GeneratedState = "已生成";
+                        query.GeneratedTime = DateTime.Now;
+                        query.ProveUrlAddress = getPsiFileName;
+
+                        var isBool = await _context.SaveChangesAsync() > 0;
+                        if (isBool)
+                        {
+                            return "成功";
+                        }
+                        else
+                        {
+                            return "生成失败";
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Error("GPS续费证明生成电子档异常信息：" + ex.Message);
+                        return "生成电子档错误（" + ex.Message + "）,请联系管理员";
+                    }
+                }
+                else
+                {
+                    return "不存在打印模板,请联系管理员";
+                }
+            }
+            else
+            {
+                return "要生成电子档的数据为空";
+            }
+        }
+
+        /// <summary>
+        /// 返回证明电子档地址
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        public async Task<string> GetProveUrlAddressAsync(string id)
+        {
+            var query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => x.Id == id);
+            if(query != null)
+            {
+                return query.ProveUrlAddress;
+            }
+            else {
+                return "";
+            }
         }
     }
 }

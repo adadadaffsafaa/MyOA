@@ -86,16 +86,21 @@ function editModel(id) {
                         return false;
                     }
 
+                    layer.close(index);
+
+                    $('#loading').show();
+                    layer.msg("正在存储中...");
+
                     $.ajax({
                         type: 'POST',
                         url: '/GpsRenewalProve/EditGPSRenewalPageData',	//这是后端接口的url
                         data: { dataStr: JSON.stringify(obj), id: id },
                         dataType: 'json',
                         success: function (res) {
+                            $('#loading').hide();
                             if (res) {
                                 layer.msg("编辑完成");
                                 //最后关闭弹出层
-                                layer.close(index);
                                 $("#table_list").trigger("reloadGrid");
                             } else {
                                 layer.msg("编辑失败");
@@ -185,6 +190,10 @@ $("#BatchEdit").click(function () {
                                 if (res["Remarks"] != "") {
                                     obj.Remarks = res["Remarks"];
                                 }
+                                layer.close(index);
+
+                                $('#loading').show();
+                                layer.msg("正在存储中...");
 
                                 $.ajax({
                                     type: 'POST',
@@ -192,7 +201,7 @@ $("#BatchEdit").click(function () {
                                     data: { dataStr: JSON.stringify(obj), idsArray: idsArray },
                                     dataType: 'json',
                                     success: function (res) {
-                                        layer.close(index);
+                                        $('#loading').hide();
                                         if (res) {
                                             layer.msg("编辑完成");
                                             //最后关闭弹出层
@@ -225,15 +234,18 @@ function deleteModel(id, carNum) {
         area: ['400px', '200px'],
         btn: ['确认', '取消']
     }, function (index) {
+        parent.layer.close(index);
+        $('#loading').show();
+        layer.msg("正在删除中...");
         $.ajax({
             type: 'POST',
             url: '/GpsRenewalProve/DeleteGpsRenewalProveData',	//这是后端接口的url
             data: { id: id },
             dataType: 'json',
             success: function (res) {
+                $('#loading').hide();
                 if (res) {
                     layer.msg("删除完成");
-                    parent.layer.close(index);
                     $("#table_list").trigger("reloadGrid");
                 } else {
                     layer.msg("删除失败");
@@ -262,15 +274,19 @@ $("#BatchDelete").click(function () {
                         area: ['400px', '200px'],
                         btn: ['确认', '取消']
                     }, function (index) {
+                        parent.layer.close(index);
+
+                        $('#loading').show();
+                        layer.msg("正在删除中...");
                         $.ajax({
                             type: 'POST',
                             url: '/GpsRenewalProve/DeleteGpsRenewalProveData',	//这是后端接口的url
                             data: { idArray: idsArray },
                             dataType: 'json',
                             success: function (res) {
+                                $('#loading').hide();
                                 if (res) {
                                     layer.msg("删除完成");
-                                    parent.layer.close(index);
                                     $("#table_list").trigger("reloadGrid");
                                 } else {
                                     layer.msg("删除失败");
@@ -288,6 +304,76 @@ $("#BatchDelete").click(function () {
         parent.layer.alert("请选择要删除的数据");
     }
 });
+
+//生成电子档操作方法
+function generatedModel(id, carNum) {
+    //弹窗提示信息框
+    parent.layer.confirm("是否生成车牌号为" + carNum + "的电子档", {
+        title: ['生成电子档操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+        area: ['400px', '200px'],
+        btn: ['确认', '取消']
+    }, function (index) {
+        parent.layer.close(index);
+
+        $('#loading').show();
+        layer.msg("正在生成中...");
+        $.ajax({
+            type: 'POST',
+            url: '/GpsRenewalProve/GeneratedGpsRenewalProve',	//这是后端接口的url
+            data: { id: id },
+            dataType: 'json',
+            success: function (res) {
+                $('#loading').hide();
+                if (res.success) {
+                    layer.msg("生成完成");
+                    $("#table_list").trigger("reloadGrid");
+                } else {
+                    layer.msg(res.message);
+                    return false;
+                }
+            }
+        });
+
+    });
+}
+
+//下载电子档操作
+function downloadModel(id, carNum) {
+    $('#loading').show();
+    layer.msg("正在下载中...");
+    $.ajax({
+        type: 'POST',
+        url: '/GpsRenewalProve/GetProveUrlAddress',	//这是后端接口的url
+        data: { id: id },
+        dataType: 'json',
+        success: function (res) {
+            $('#loading').hide();
+            // 新文件名
+            const newFileName = carNum + 'GPS续费证明';
+
+            // 发起fetch请求获取文件
+            fetch(res)
+                .then(response => response.blob())
+                .then(blob => {
+                    // 创建一个下载链接
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = newFileName;
+
+                    // 模拟点击下载链接
+                    a.click();
+
+                    // 释放URL对象
+                    window.URL.revokeObjectURL(url);
+                })
+                .catch(error => {
+                    console.error('下载文件时出错:', error);
+                });
+        }
+    });
+    
+}
 
 $(document).ready(function () {
     var batchPlaceAnOrderId = $("#BatchPlaceAnOrderId").val();
@@ -379,11 +465,11 @@ $(document).ready(function () {
                             auditAction += "<a onclick=\"deleteModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#ed5565; margin-left:15px''>删除</a>";
                         }
                         
-                        auditAction += "<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7; margin-left:15px''>生成电子档</a>";
+                        auditAction += "<a onclick=\"generatedModel('" + dataIDs[i] + "','" + carNum  + "')\" style='color:#337ab7; margin-left:15px''>生成电子档</a>";
                     }
                     else if (generatedState == "已生成") {
 
-                        auditAction += "<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7; margin-left:15px''>下载电子档</a>";
+                        auditAction += "<a onclick=\"downloadModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#337ab7; margin-left:15px''>下载电子档</a>";
 
                         //生成电子档后，证明已打印或者处理好货运就只能由财务作废
                         if (printedHandleState != "已处理" && freightHandleState != "已处理") {

@@ -48,6 +48,7 @@ namespace JC.Core.Data.Configurations.Prove
             builder.Property(e => e.BatchPlaceAnOrderId);
             builder.Property(e => e.BasicInformationId);
             builder.Property(e => e.DataSource);
+            builder.Property(e => e.ProveUrlAddress);
         }
     }
 }
