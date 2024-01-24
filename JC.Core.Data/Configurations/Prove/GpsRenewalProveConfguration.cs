@@ -15,7 +15,6 @@ namespace JC.Core.Data.Configurations.Prove
             builder.Property(e => e.Creator);
             builder.Property(e => e.UpdateTime);
             builder.Property(e => e.Updater);
-            builder.Property(e => e.IsDeleted).IsRequired();
             builder.Property(e => e.IsInvalidated);
             builder.Property(e => e.IsPrinted);
             builder.Property(e => e.PrintedTime);
