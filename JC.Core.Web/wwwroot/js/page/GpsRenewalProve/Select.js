@@ -2,6 +2,7 @@
     var json = {
         CarNum: $("#CarNum").val(),
         TerminalID: $("#TerminalID").val(),
+        ProveNumber: $("#ProveNumber").val(),
         BatchPlaceAnOrderId: $("#BatchPlaceAnOrderId").val(),
     };
     XPage.Search(json);

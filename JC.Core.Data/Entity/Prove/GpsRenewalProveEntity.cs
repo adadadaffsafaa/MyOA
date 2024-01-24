@@ -64,15 +64,15 @@ namespace JC.Core.Data.Entity.Prove
         public bool IsFreight { get; set; }
 
         /// <summary>
-        /// 货运时间
+        /// 货运处理时间
         /// </summary>
-        [Description("货运时间")]
+        [Description("货运处理时间")]
         public DateTime? FreightTime { get; set; }
 
         /// <summary>
-        /// 货运人
+        /// 货运处理人
         /// </summary>
-        [Description("货运人")]
+        [Description("货运处理人")]
         public string Freight { get; set; }
 
         /// <summary>

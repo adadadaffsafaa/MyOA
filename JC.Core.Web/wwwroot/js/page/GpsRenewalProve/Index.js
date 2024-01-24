@@ -92,7 +92,7 @@ function selectModel(batchPlaceAnOrderId) {
     });
 }
 
-//查看操作方法
+//编辑操作方法
 function editModel(batchPlaceAnOrderId) {
     parent.layer.open({
         title: "编辑GPS续费证明",

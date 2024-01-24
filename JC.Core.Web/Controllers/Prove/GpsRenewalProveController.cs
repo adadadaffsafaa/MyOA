@@ -405,5 +405,65 @@ namespace JC.Core.Web.Controllers.Prove
 
             return Json(result);
         }
+
+        /// <summary>
+        /// GPS续费证明处理货运页面
+        /// </summary>
+        /// <returns></returns>
+        [Description("GPS续费证明-处理货运页面")]
+        public IActionResult GpsRenewalProveHandleFreight()
+        {
+            var userid = User.Identity.GetLoginUserId();
+            var handleRight = _userService.HasRightAsync(userid, "/GpsRenewalProveHandleFreight/Handle").Result;
+            var invalidatedRight = _userService.HasRightAsync(userid, "/GpsRenewalProveHandleFreight/Invalidated").Result;
+            @ViewBag.HandleRight = handleRight;
+            @ViewBag.InvalidatedRight = invalidatedRight;
+            return View();
+        }
+
+        /// <summary>
+        /// 处理货运页面数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-处理货运页面数据")]
+        public async Task<IActionResult> GpsRenewalProveHandleFreightDataList(GpsRenewalProveFiters filters)
+        {
+            var result = await _gpsRenewalProveService.GpsRenewalProveHandleFreightDataList(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 处理GPS续费证明货运数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-处理GPS续费证明货运数据")]
+        public async Task<IActionResult> HandleGpsRenewalProveFreightData(GpsRenewalProveFiters filters)
+        {
+            filters.UserName = User.Identity.GetLoginUserName();
+
+            var result = await _gpsRenewalProveService.HandleGpsRenewalProveFreightDataList(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// GPS续费证明-处理货运页面
+        /// </summary>
+        /// <returns></returns>
+        [Description("GPS续费证明-处理货运页面")]
+        public IActionResult GpsRenewalProveSelect()
+        {
+            var userid = User.Identity.GetLoginUserId();
+            var handleRight = _userService.HasRightAsync(userid, "/GpsRenewalProveHandleFreight/Handle").Result;
+            var invalidatedRight = _userService.HasRightAsync(userid, "/GpsRenewalProveHandleFreight/Invalidated").Result;
+            @ViewBag.HandleRight = handleRight;
+            @ViewBag.InvalidatedRight = invalidatedRight;
+            return View();
+        }
     }
 }

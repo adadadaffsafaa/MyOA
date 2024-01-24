@@ -13,6 +13,11 @@ namespace JC.Core.Models.Filters.Prove
         public string Id { get; set; }
 
         /// <summary>
+        /// 主键id数组
+        /// </summary>
+        public string[] IdArray { get; set; }
+
+        /// <summary>
         /// 用户id
         /// </summary>
         public string UserId { get; set; }

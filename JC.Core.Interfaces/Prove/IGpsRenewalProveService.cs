@@ -114,5 +114,19 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="dto">查询过滤</param>
         /// <returns></returns>
         Task<bool> InvalidatedGpsRenewalProveDataAsync(GpsRenewalProveDto dto);
+
+        /// <summary>
+        /// 处理货运页面数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<PagedResult<GpsRenewalProveDto>> GpsRenewalProveHandleFreightDataList(GpsRenewalProveFiters filters);
+
+        /// <summary>
+        /// 处理GPS续费证明货运数据
+        /// </summary>
+        /// <param name="filters">查询过滤</param>
+        /// <returns></returns>
+        Task<bool> HandleGpsRenewalProveFreightDataList(GpsRenewalProveFiters filters);
     }
 }
