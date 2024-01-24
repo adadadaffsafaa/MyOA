@@ -492,7 +492,6 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 return false;
             }
-
         }
 
         /// <summary>
@@ -810,6 +809,43 @@ namespace JC.Core.Services.AppServices.Prove
             }
             else {
                 return "";
+            }
+        }
+
+        /// <summary>
+        /// 作废GPS续费证明数据
+        /// </summary>
+        /// <param name="dto">查询参数</param>
+        /// <returns></returns>
+        public async Task<bool> InvalidatedGpsRenewalProveDataAsync(GpsRenewalProveDto dto)
+        {
+            if (dto.Id.IsNotBlank() || (dto.IdArray != null && dto.IdArray.Length > 0))
+            {
+                var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated);
+
+                if (dto.Id.IsNotBlank())
+                {
+                    query = query.Where(x => x.Id == dto.Id);
+                }
+                if (dto.IdArray != null && dto.IdArray.Length > 0)
+                {
+                    query = query.Where(x => dto.IdArray.Contains(x.Id));
+                }
+
+                var queryList = query.ToList();
+
+                foreach (var item in query)
+                {
+                    item.Updater = dto.UserName;
+                    item.UpdateTime = DateTime.Now;
+                    item.IsInvalidated = true;
+                }
+
+                return await _context.SaveChangesAsync() > 0;
+            }
+            else
+            {
+                return false;
             }
         }
     }

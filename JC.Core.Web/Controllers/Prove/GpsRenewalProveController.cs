@@ -271,7 +271,7 @@ namespace JC.Core.Web.Controllers.Prove
         /// <param name="dto">查询参数</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("GPS续费证明-返回GPS续费证明数据集合")]
+        [Description("GPS续费证明-删除GPS续费证明数据")]
         public async Task<IActionResult> DeleteGpsRenewalProveData(GpsRenewalProveDto dto)
         {
             dto.UserName = User.Identity.GetLoginUserName();
@@ -359,7 +359,7 @@ namespace JC.Core.Web.Controllers.Prove
         /// <param name="id">主键id</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("GPS续费证明-批量编辑GPS续费证明数据")]
+        [Description("GPS续费证明-GPS续费证明生成电子档")]
         public async Task<IActionResult> GeneratedGpsRenewalProve(string id)
         {
             var userName = User.Identity.GetLoginUserName();
@@ -381,11 +381,27 @@ namespace JC.Core.Web.Controllers.Prove
         /// <param name="id">主键id</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("GPS续费证明-批量编辑GPS续费证明数据")]
+        [Description("GPS续费证明-返回证明电子档地址")]
         public async Task<IActionResult> GetProveUrlAddress(string id)
         {
             var result = await _gpsRenewalProveService.GetProveUrlAddressAsync(id).ConfigureAwait(false);
             
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 作废GPS续费证明数据
+        /// </summary>
+        /// <param name="dto">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-作废GPS续费证明数据")]
+        public async Task<IActionResult> InvalidatedGpsRenewalProveData(GpsRenewalProveDto dto)
+        {
+            dto.UserName = User.Identity.GetLoginUserName();
+
+            var result = await _gpsRenewalProveService.InvalidatedGpsRenewalProveDataAsync(dto).ConfigureAwait(false);
+
             return Json(result);
         }
     }

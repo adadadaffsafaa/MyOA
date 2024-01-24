@@ -107,5 +107,12 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="id">主键id</param>
         /// <returns></returns>
         Task<string> GetProveUrlAddressAsync(string id);
+
+        /// <summary>
+        /// 作废GPS续费证明数据
+        /// </summary>
+        /// <param name="dto">查询过滤</param>
+        /// <returns></returns>
+        Task<bool> InvalidatedGpsRenewalProveDataAsync(GpsRenewalProveDto dto);
     }
 }
