@@ -58,6 +58,7 @@ namespace JC.Core.Web.Controllers.Prove
         public async Task<IActionResult> GetListWithPager(GpsRenewalProveFiters filters)
         {
             filters.UserName = User.Identity.GetLoginUserName();
+            filters.UserId = User.Identity.GetLoginUserId();
             filters.IsSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(filters.UserId, "超级管理员").ConfigureAwait(false);
            
             var result = await _gpsRenewalProveService.SearchAsync(filters).ConfigureAwait(false);
