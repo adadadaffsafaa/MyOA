@@ -48,6 +48,16 @@ namespace JC.Core.Models.Filters.Prove
         public string FreightHandleState { get; set; }
 
         /// <summary>
+        /// 生成电子档状态
+        /// </summary>
+        public string GeneratedState { get; set; }
+
+        /// <summary>
+        /// 回款状态
+        /// </summary>
+        public string PaymentState { get; set; }
+
+        /// <summary>
         /// 下单人
         /// </summary>
         public string CreatorId { get; set; }
@@ -166,5 +176,10 @@ namespace JC.Core.Models.Filters.Prove
         /// 备注
         /// </summary>
         public string Remarks { get; set; }
+
+        /// <summary>
+        /// 是否作废
+        /// </summary>
+        public string IsInvalidatedStr { get; set; }
     }
 }

@@ -52,21 +52,13 @@ $('#EndCreateDateTime').datetimepicker({
     forceParse: 0
 });
 
-$("#btnAdd").click(function () {
-    if (addRight != "'True'") {
-        parent.layer.alert("没有操作权限");
-    }
-    else {
-        window.location.href = "/GpsRenewalProve/Add";
-    }
-});
-
 function searchData() {
     var json = {
         CreatorId: $("#CreatorId").val(),
         BelongingBusinessId: $("#BelongingBusinessId").val(),
         CarOwner: $("#CarOwner").val(),
         CarNum: $("#CarNum").val(),
+        TerminalID: $("#TerminalID").val(),
         ProveNumber: $("#ProveNumber").val(),
         FreightHandleState: $("#FreightHandleState").val(),
     };

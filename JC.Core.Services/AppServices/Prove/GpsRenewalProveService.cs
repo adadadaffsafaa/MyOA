@@ -758,9 +758,9 @@ namespace JC.Core.Services.AppServices.Prove
                         form.SetField("FillingDateDay", DateTime.Now.Day.ToString());
 
                         //windons
-                        String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+                        //String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
                         //liux 服务器
-                        //String fontPath = Path.DirectorySeparatorChar + "usr" + Path.DirectorySeparatorChar + "share" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+                        String fontPath = Path.DirectorySeparatorChar + "usr" + Path.DirectorySeparatorChar + "share" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
 
                         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
                         //指定字体库，并创建字体
@@ -875,37 +875,8 @@ namespace JC.Core.Services.AppServices.Prove
         public async Task<PagedResult<GpsRenewalProveDto>> GpsRenewalProveHandleFreightDataList(GpsRenewalProveFiters filters)
         {
             var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.IsFreight && x.FreightHandleState != "无需处理");
-            
-            if (filters.UserName.IsNotBlank() && !filters.IsSuperAdminFlag)
-            {
-                query = query.Where(x => x.Creator == filters.UserName || x.BelongingBusiness == filters.UserName);
-            }
-            if (filters.CarOwner.IsNotBlank())
-            {
-                query = query.Where(x => x.CarOwner.Contains(filters.CarOwner));
-            }
-            if (filters.FreightHandleState.IsNotBlank() && filters.FreightHandleState != "全部")
-            {
-                query = query.Where(x => x.FreightHandleState == filters.FreightHandleState);
-            }
-            if (filters.CreatorId.IsNotBlank())
-            {
-                var userName = await _context.Users.Where(x => x.Id == filters.CreatorId).Select(x => x.RealName).FirstOrDefaultAsync();
 
-                query = query.Where(x => x.Creator == userName);
-            }
-            if (filters.BelongingBusinessId.IsNotBlank())
-            {
-                query = query.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
-            }
-            if (filters.CarNum.IsNotBlank())
-            {
-                query = query.Where(x => x.CarNum.Contains(filters.CarNum));
-            }
-            if (filters.ProveNumber.IsNotBlank())
-            {
-                query = query.Where(x => x.ProveNumber.Contains(filters.ProveNumber));
-            }
+            query =await QueryGpsRenewalProve(query, filters);
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
@@ -971,6 +942,122 @@ namespace JC.Core.Services.AppServices.Prove
                 return false;
             }                    
 
+        }
+
+        /// <summary>
+        /// GPS续费证明查询页面数据
+        /// </summary>
+        /// <param name="filters">查询过滤</param>
+        /// <returns></returns>
+        public async Task<PagedResult<GpsRenewalProveDto>> GpsRenewalProveSelectDataListAsync(GpsRenewalProveFiters filters)
+        {
+            //没有查询条件返回空值
+            if (filters == null || (filters.CarOwner.IsBlank() && (filters.FreightHandleState.IsBlank() || filters.FreightHandleState == "全部") && (filters.PrintedHandleState.IsBlank() || filters.PrintedHandleState == "全部") && (filters.GeneratedState.IsBlank() || filters.GeneratedState == "全部") && (filters.PaymentState.IsBlank() || filters.PaymentState == "全部") && filters.CreatorId.IsBlank() && filters.BelongingBusinessId.IsBlank() && filters.CarNum.IsBlank() && filters.TerminalID.IsBlank() && filters.ProveNumber.IsBlank() && (filters.IsInvalidatedStr.IsBlank() || filters.IsInvalidatedStr == "全部")))
+            {
+                return new PagedResult<GpsRenewalProveDto>
+                {
+                    rows = null,
+                    records = 0,
+                    page = filters.page,
+                    pagesize = filters.rows
+                };
+            }
+                
+            var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted);
+
+            query = await QueryGpsRenewalProve(query, filters);
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList = await(from g in query
+                                  select new GpsRenewalProveDto
+                                  {
+                                      Id = g.Id,
+                                      IsInvalidatedStr = g.IsInvalidated ? "是" : "否",
+                                      FreightHandleState = g.FreightHandleState,
+                                      PrintedHandleState = g.PrintedHandleState,
+                                      GeneratedState=g.GeneratedState,
+                                      ProveNumber = g.ProveNumber,
+                                      PaymentState =g.PaymentState,
+                                      CarNum = g.CarNum,
+                                      TerminalID = g.TerminalID,
+                                      CarOwner = g.CarOwner,
+                                      ServeValidStartDate = g.ServeValidStartDate,
+                                      ServeValidLastDate = g.ServeValidLastDate,
+                                      BelongingBusiness = g.BelongingBusiness,
+                                      Creator = g.Creator,
+                                  }).OrderByDescending(x => x.ProveNumber).Skip(skip).Take(filters.rows).ToListAsync();
+
+            return new PagedResult<GpsRenewalProveDto>
+            {
+                rows = queryList.ToList(),
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 续费证明查询过滤
+        /// </summary>
+        /// <param name="query">需要过滤的数据</param>
+        /// <param name="filters">过滤类</param>
+        /// <returns></returns>
+        private async Task<IQueryable<GpsRenewalProveEntity>> QueryGpsRenewalProve(IQueryable<GpsRenewalProveEntity> query, GpsRenewalProveFiters filters)
+        {
+            if (filters.UserName.IsNotBlank() && !filters.IsSuperAdminFlag)
+            {
+                query = query.Where(x => x.Creator == filters.UserName || x.BelongingBusiness == filters.UserName);
+            }
+            if (filters.CarOwner.IsNotBlank())
+            {
+                query = query.Where(x => x.CarOwner.Contains(filters.CarOwner));
+            }
+            if (filters.FreightHandleState.IsNotBlank() && filters.FreightHandleState != "全部")
+            {
+                query = query.Where(x => x.FreightHandleState == filters.FreightHandleState);
+            }
+            if (filters.PrintedHandleState.IsNotBlank() && filters.PrintedHandleState != "全部")
+            {
+                query = query.Where(x => x.PrintedHandleState == filters.PrintedHandleState);
+            }
+            if (filters.GeneratedState.IsNotBlank() && filters.GeneratedState != "全部")
+            {
+                query = query.Where(x => x.FreightHandleState == filters.GeneratedState);
+            }
+            if (filters.PaymentState.IsNotBlank() && filters.PaymentState != "全部")
+            {
+                query = query.Where(x => x.PaymentState == filters.PaymentState);
+            }
+            if (filters.CreatorId.IsNotBlank())
+            {
+                var userName = await _context.Users.Where(x => x.Id == filters.CreatorId).Select(x => x.RealName).FirstOrDefaultAsync();
+
+                query = query.Where(x => x.Creator == userName);
+            }
+            if (filters.BelongingBusinessId.IsNotBlank())
+            {
+                query = query.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
+            }
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                query = query.Where(x => x.TerminalID.Contains(filters.TerminalID));
+            }
+            if (filters.ProveNumber.IsNotBlank())
+            {
+                query = query.Where(x => x.ProveNumber.Contains(filters.ProveNumber));
+            }
+            if (filters.IsInvalidatedStr.IsNotBlank() && filters.IsInvalidatedStr != "全部")
+            {
+                var isInvalidated = filters.IsInvalidatedStr == "是";
+                query = query.Where(x => x.IsInvalidated == isInvalidated);
+            }
+
+            return query;
         }
     }
 }
