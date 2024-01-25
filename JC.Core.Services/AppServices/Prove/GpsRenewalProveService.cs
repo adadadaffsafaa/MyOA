@@ -1023,7 +1023,7 @@ namespace JC.Core.Services.AppServices.Prove
             }
             if (filters.GeneratedState.IsNotBlank() && filters.GeneratedState != "全部")
             {
-                query = query.Where(x => x.FreightHandleState == filters.GeneratedState);
+                query = query.Where(x => x.GeneratedState == filters.GeneratedState);
             }
             if (filters.PaymentState.IsNotBlank() && filters.PaymentState != "全部")
             {

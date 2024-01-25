@@ -67,6 +67,22 @@ function searchData() {
     document.getElementById("Select").click();
 }
 
+//查看详情操作方法
+function selectModel(id) {
+    parent.layer.open({
+        title: "查看GPS入网证明详情",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/GpsRenewalProve/SelectDetail?id=' + id],
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
 $(document).ready(function () {
     var config = {
         title: '列表',
@@ -121,7 +137,7 @@ $(document).ready(function () {
 
                 auditAction += "<div style='text-align: center;'>";
 
-                auditAction += "<a onclick=\"invalidatedModel('" + dataIDs[i] + "')\" style='color:#ed5565'>查看</a>";
+                auditAction += "<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7'>查看</a>";
 
                 auditAction += "</div>";
 
