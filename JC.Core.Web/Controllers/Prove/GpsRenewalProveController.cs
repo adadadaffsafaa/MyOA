@@ -39,10 +39,8 @@ namespace JC.Core.Web.Controllers.Prove
         public IActionResult Index()
         {
             var userid = User.Identity.GetLoginUserId();
-            var selectRight = _userService.HasRightAsync(userid, "/GpsRenewalProve/Select").Result;
             var addRight = _userService.HasRightAsync(userid, "/GpsRenewalProve/Add").Result;
             var editRight = _userService.HasRightAsync(userid, "/GpsRenewalProve/Edit").Result;
-            @ViewBag.SelectRight = selectRight;
             @ViewBag.AddRight = addRight;
             @ViewBag.EditRight = editRight;
             return View();

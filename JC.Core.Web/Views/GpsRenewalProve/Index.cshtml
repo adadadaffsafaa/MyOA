@@ -45,7 +45,7 @@
                 <table>
                     <tr>
                         <td align="right">
-                            车主
+                            车主/业主
                         </td>
                         <td>
                             <input style="width:200px;" id="CarOwner" name="CarOwner" type="text" class="input form-control" placeholder="" />
@@ -57,10 +57,10 @@
                             <input style="width:200px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
                         </td>
                         <td align="right">
-                            所属业务员
+                            车载号
                         </td>
                         <td>
-                            <select id="BelongingBusinessId" style="width:200px" name="BelongingBusinessId" class="form-control" placeholder=""></select>
+                            <input style="width:200px;" id="TerminalID" name="TerminalID" type="text" class="input form-control" placeholder="" />
                         </td>
                         <td align="right">
                             证明编号
@@ -88,15 +88,18 @@
                         <td>
                             <select id="CreatorId" style="width:200px" name="CreatorId" class="form-control" placeholder=""></select>
                         </td>
+                        <td align="right">
+                            所属业务员
+                        </td>
+                        <td>
+                            <select id="BelongingBusinessId" style="width:200px" name="BelongingBusinessId" class="form-control" placeholder=""></select>
+                        </td>
                         <td>
                             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
                         </td>
                         <td style="display: none;">
-                            <input id="SelectRight" name="SelectRight" hidden="hidden" value="'@ViewBag.SelectRight'" />
                             <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
                             <input id="AddRight" name="AddRight" hidden="hidden" value="'@ViewBag.AddRight'" />
-                            <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
-                            <input id="UnlockRight" name="UnlockRight" hidden="hidden" value="'@ViewBag.UnlockRight'" />
                         </td>
                     </tr>
                 </table>

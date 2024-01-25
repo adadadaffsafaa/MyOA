@@ -262,6 +262,12 @@ namespace JC.Core.Models.Prove
         public String LastOnlineDateStr { get; set; }
 
         /// <summary>
+        /// 下次缴费时间
+        /// </summary>
+        [Display(Name = "下次缴费时间")]
+        public DateTime? NextTimePayDate { get; set; }
+
+        /// <summary>
         /// 服务有效期开始时间
         /// </summary>
         [Display(Name = "服务有效期开始时间")]
@@ -272,6 +278,12 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Display(Name = "服务有效期开始时间字符串")]
         public String ServeValidStartDateStr { get; set; }
+
+        /// <summary>
+        /// 原服务有效期结束时间
+        /// </summary>
+        [Display(Name = "原服务有效期结束时间")]
+        public DateTime? OldServeValidLastDate { get; set; }
 
         /// <summary>
         /// 服务有效期结束时间

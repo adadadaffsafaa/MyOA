@@ -1,5 +1,4 @@
-﻿var selectRight = $("#SelectRight").val();
-var editRight = $("#EditRight").val();
+﻿var editRight = $("#EditRight").val();
 var addRight = $("#AddRight").val();
 
 $("#Select").click(function (e) {
@@ -15,7 +14,7 @@ $('#CreatorId').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
-        url: '/TypeGroup/GetTypes_User',
+        url: '/TypeGroup/GetTypes_UserExt',
         dataType: 'json'
     }
 });
@@ -24,7 +23,7 @@ $('#BelongingBusinessId').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
-        url: '/TypeGroup/GetTypes_User',
+        url: '/TypeGroup/GetTypes_UserExt',
         dataType: 'json'
     }
 });
@@ -58,7 +57,18 @@ $("#btnAdd").click(function () {
         parent.layer.alert("没有操作权限");
     }
     else {
-        window.location.href = "/GpsRenewalProve/Add";
+        parent.layer.open({
+            title: "GPS续费证明选择车辆下单",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/GpsRenewalProve/Add'],
+            area: ['90%', '95%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
     }
 });
 
@@ -68,28 +78,13 @@ function searchData() {
         BelongingBusinessId: $("#BelongingBusinessId").val(),
         CarOwner: $("#CarOwner").val(),
         CarNum: $("#CarNum").val(),
+        TerminalID: $("#TerminalID").val(),
         ProveNumber: $("#ProveNumber").val(),
         StartCreateDateTime: $("#StartCreateDateTime").val(),
         EndCreateDateTime: $("#EndCreateDateTime").val(),
     };
     XPage.Search(json);
     document.getElementById("Select").click();
-}
-
-//查看操作方法
-function selectModel(batchPlaceAnOrderId) {
-    parent.layer.open({
-        title: "查看GPS续费证明",
-        offset: 'auto',
-        skin: 'demo-class',
-        type: 2,
-        content: ['/GpsRenewalProve/Select?batchPlaceAnOrderId=' + batchPlaceAnOrderId],
-        area: ['90%', '95%'],
-        closeBtn: 1,
-        end: function () {
-            $("#table_list").trigger("reloadGrid");
-        }
-    });
 }
 
 //编辑操作方法
@@ -116,18 +111,19 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/GpsRenewalProve/GetListWithPager',
-        colNames: ['操作', '生成电子档状态', '车主', '车辆数', '所属业务员', '下单人', '下单时间', '批量下单id'],
+        colNames: ['操作', '生成电子档状态', '车主/业主', '车牌号', '车辆数', '所属业务员', '下单人', '下单时间', '批量下单id'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 160, frozen: false, sortable: false },
-            { name: 'generatedState', index: 'generatedState', width: 200, hidden: common.fieldVisible('GeneratedState') },
-            { name: 'carOwner', index: 'carOwner', width: 250, hidden: common.fieldVisible('CarOwner') },
-            { name: 'carSum', index: 'carSum', width: 150, hidden: common.fieldVisible('CarSum') },
+            { name: 'auditAction', index: 'auditAction', width: 100, frozen: false, sortable: false },
+            { name: 'generatedState', index: 'generatedState', width: 150, hidden: common.fieldVisible('GeneratedState') },
+            { name: 'carOwner', index: 'carOwner', width: 220, hidden: common.fieldVisible('CarOwner') },
+            { name: 'carNum', index: 'carNum', width: 250, hidden: common.fieldVisible('CarNum') },
+            { name: 'carSum', index: 'carSum', width: 100, hidden: common.fieldVisible('CarSum') },
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 150, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'creator', index: 'creator', width: 150, hidden: common.fieldVisible('Creator') },
             {
                 name: 'createDateTime',
                 index: 'createDateTime',
-                width: 150,
+                width: 120,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('CreateDateTime')
@@ -147,12 +143,8 @@ $(document).ready(function () {
                 jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
 
                 auditAction += "<div style='text-align: center;'>";
-                if (selectRight == "'True'") {
-                    auditAction += "<a onclick=\"selectModel('" + batchPlaceAnOrderId + "')\" style='color:#337ab7'>查看</a>";
-                }
-
                 if (editRight == "'True'") {
-                    auditAction += "<a onclick=\"editModel('" + batchPlaceAnOrderId + "')\" style='color:#337ab7; margin-left:15px'>编辑</a>";
+                    auditAction += "<a onclick=\"editModel('" + batchPlaceAnOrderId + "')\" style='color:#337ab7'>操作</a>";
                 }
 
                 auditAction += "</div>";

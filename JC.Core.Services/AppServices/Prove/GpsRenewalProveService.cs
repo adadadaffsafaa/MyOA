@@ -95,6 +95,7 @@ namespace JC.Core.Services.AppServices.Prove
                                                       PrintedHandleState = g.PrintedHandleState,
                                                       FreightHandleState = g.FreightHandleState,
                                                       CarNum = g.CarNum,
+                                                      TerminalID = g.TerminalID,
                                                       ProveNumber = g.ProveNumber,
                                                   }).ToListAsync();
 
@@ -103,6 +104,10 @@ namespace JC.Core.Services.AppServices.Prove
             if (filters.CarNum.IsNotBlank())
             {
                 queryGroupByList = queryGroupByList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+            }
+            if (filters.TerminalID.IsNotBlank())
+            {
+                queryGroupByList = queryGroupByList.Where(x => x.TerminalID.Contains(filters.TerminalID)).ToList();
             }
             if (filters.ProveNumber.IsNotBlank())
             {
@@ -122,8 +127,9 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 var list = gpsRenewalProveList.Where(x => x.BatchPlaceAnOrderId == item.BatchPlaceAnOrderId).ToList();
                 item.CarSum = list.Count;
-                var generatedStateCount = list.Where(x => x.GeneratedState == "已生成").ToList().Count;
+                item.CarNum = list.Select(x => x.CarNum).ToArray().Join(",");
 
+                var generatedStateCount = list.Where(x => x.GeneratedState == "已生成").ToList().Count;
                 item.GeneratedState = generatedStateCount == 0 ? "待生成" : (generatedStateCount == list.Count ? "已完全生成" : "未完全生成");
             }
 
@@ -321,6 +327,7 @@ namespace JC.Core.Services.AppServices.Prove
                 {
                     GpsRenewalProveDto dto = new();
                     dto.Id = item.Id;
+                    dto.NextTimePayDate = item.NextTimePayDate;
                     dto.CarNum = item.CarNum;
                     dto.TerminalID = item.TerminalID;
                     dto.IsPrintedStr = "";
@@ -384,6 +391,7 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.LastOnlineDate = item.LastOnlineDate;
                 entity.ServeValidStartDate = item.ServeValidStartDate;
                 entity.ServeValidLastDate = item.ServeValidLastDate;
+                entity.OldServeValidLastDate = item.NextTimePayDate;
                 entity.BelongingBusiness = userName;
                 entity.BelongingBusinessId = userId;
                 entity.ProveRemarks = item.ProveRemarks;
@@ -908,6 +916,7 @@ namespace JC.Core.Services.AppServices.Prove
                                        CarNum = g.CarNum,
                                        TerminalID = g.TerminalID,
                                        CarOwner = g.CarOwner,
+                                       OldServeValidLastDate = g.OldServeValidLastDate,
                                        ServeValidStartDate = g.ServeValidStartDate,
                                        ServeValidLastDate = g.ServeValidLastDate,
                                        BelongingBusiness = g.BelongingBusiness,

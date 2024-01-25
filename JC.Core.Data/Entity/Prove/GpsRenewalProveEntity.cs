@@ -160,6 +160,12 @@ namespace JC.Core.Data.Entity.Prove
         public DateTime? ServeValidLastDate { get; set; }
 
         /// <summary>
+        /// 原服务有效期结束时间
+        /// </summary>
+        [Description("原服务有效期结束时间")]
+        public DateTime? OldServeValidLastDate { get; set; }
+
+        /// <summary>
         /// 所属业务员
         /// </summary>
         [Description("所属业务员")]

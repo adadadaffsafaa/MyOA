@@ -40,6 +40,7 @@ namespace JC.Core.Data.Configurations.Prove
             builder.Property(e => e.LastOnlineDate);
             builder.Property(e => e.ServeValidStartDate);
             builder.Property(e => e.ServeValidLastDate);
+            builder.Property(e => e.OldServeValidLastDate);
             builder.Property(e => e.BelongingBusiness);
             builder.Property(e => e.BelongingBusinessId);
             builder.Property(e => e.ProveRemarks);

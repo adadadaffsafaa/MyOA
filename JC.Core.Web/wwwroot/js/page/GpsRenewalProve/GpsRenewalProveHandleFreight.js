@@ -182,15 +182,20 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/GpsRenewalProve/GpsRenewalProveHandleFreightDataList',
-        colNames: ['操作', '是否作废', '货运处理状态', '证明编号', '车牌号', '车载号', '业主/车主', '服务有效期开始时间', '服务有效期结束时间', '所属业务员', '下单业务员'],
+        colNames: ['操作', '货运处理状态', '证明编号', '车牌号', '原服务有效期时间', '服务有效期开始时间', '服务有效期结束时间', '是否作废', '车载号', '业主/车主', '所属业务员', '下单业务员'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
-            { name: 'isInvalidatedStr', index: 'isInvalidatedStr', width: 80, hidden: common.fieldVisible('IsInvalidatedStr') },
             { name: 'freightHandleState', index: 'freightHandleState', width: 120, hidden: common.fieldVisible('FreightHandleState') },
             { name: 'proveNumber', index: 'proveNumber', width: 100, hidden: common.fieldVisible('ProveNumber') },
             { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
-            { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },
-            { name: 'carOwner', index: 'carOwner', width: 250, hidden: common.fieldVisible('CarOwner') },
+            {
+                name: 'oldServeValidLastDate',
+                index: 'oldServeValidLastDate',
+                width: 150,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('OldServeValidLastDate')
+            },
             {
                 name: 'serveValidStartDate',
                 index: 'serveValidStartDate',
@@ -207,7 +212,9 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('ServeValidLastDate')
             },
-            { name: 'belongingBusiness', index: 'belongingBusiness', width: 100, hidden: common.fieldVisible('BelongingBusiness') },
+            { name: 'isInvalidatedStr', index: 'isInvalidatedStr', width: 80, hidden: common.fieldVisible('IsInvalidatedStr') },
+            { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },
+            { name: 'carOwner', index: 'carOwner', width: 200, hidden: common.fieldVisible('CarOwner') },{ name: 'belongingBusiness', index: 'belongingBusiness', width: 100, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'creator', index: 'creator', width: 100, hidden: common.fieldVisible('Creator') },
         ],
         gridComplete: function () {

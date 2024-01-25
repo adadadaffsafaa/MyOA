@@ -11,7 +11,7 @@ $('#CreatorId').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
-        url: '/TypeGroup/GetTypes_User',
+        url: '/TypeGroup/GetTypes_UserExt',
         dataType: 'json'
     }
 });
@@ -20,7 +20,7 @@ $('#BelongingBusinessId').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
-        url: '/TypeGroup/GetTypes_User',
+        url: '/TypeGroup/GetTypes_UserExt',
         dataType: 'json'
     }
 });

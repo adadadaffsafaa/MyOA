@@ -86,6 +86,10 @@ function editModel(id) {
                         layer.msg("服务有效期开始时间不能大于服务有效期结束时间");
                         return false;
                     }
+                    if (common.isEmpty(obj.VehicleTerminalModel)) {
+                        layer.msg("车载终端型号不能为空");
+                        return false;
+                    }
 
                     layer.close(index);
 

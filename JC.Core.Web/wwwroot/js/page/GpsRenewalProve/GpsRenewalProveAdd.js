@@ -393,6 +393,13 @@ $("#BatchPlaceAnOrder").click(function (e) {
                 isFinite = false;
                 return false; // 提前结束循环
             }
+            if (common.isEmpty(item.VehicleTerminalModel)) {
+                var sum = index + 1;
+                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，车载终端型号为空");
+                $('#loading').hide();
+                isFinite = false;
+                return false; // 提前结束循环
+            }
         });
 
         if (isFinite) {
@@ -405,7 +412,6 @@ $("#BatchPlaceAnOrder").click(function (e) {
                     $('#loading').hide();
                     if (res) {
                         parent.layer.closeAll();
-                        $("#table_list").trigger("reloadGrid");
                     }
                     else {
                         layer.msg("下单失败");
@@ -430,6 +436,7 @@ function GetGpsRenewalProveDataArray(idArrayStr) {
             res.forEach(element => {
                 let obj = Object.create(null);
                 obj.Id = element.id;
+                obj.NextTimePayDate = element.nextTimePayDate;
                 obj.CarNum = element.carNum;
                 obj.TerminalID = element.terminalID;
                 obj.IsPrintedStr = element.isPrintedStr;
