@@ -133,9 +133,9 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/GpsRenewalProve/GetBasicInformation',
-        colNames: ['是否存在待生成电子档的证明', '客户单位名称', '车牌号', '车载号', '车类型', '设备名称', '所属业务员', '下次缴费时间', '安装业务员', '安装日期', '使用状态'],
+        colNames: ['是否已下单', '客户单位名称', '车牌号', '车载号', '车类型', '设备名称', '所属业务员', '下次缴费时间', '安装业务员', '安装日期', '使用状态'],
         colModel: [
-            { name: 'waitDisposeProve', index: 'waitDisposeProve', width: 200, hidden: common.fieldVisible('WaitDisposeProve') },
+            { name: 'waitDisposeProve', index: 'waitDisposeProve', width: 100, hidden: common.fieldVisible('WaitDisposeProve') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 200, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 150, hidden: common.fieldVisible('TerminalID') },

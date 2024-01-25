@@ -188,11 +188,11 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 var queryGpsRenewalProve = queryGpsRenewalProveList.FirstOrDefault(x => x.BasicInformationId == item.Id);
 
-                var waitDisposeProve = "不存在";
+                var waitDisposeProve = "否";
 
                 if (queryGpsRenewalProve != null)
                 {
-                    waitDisposeProve = "存在";
+                    waitDisposeProve = "是";
                 }
 
                 item.WaitDisposeProve = waitDisposeProve;
@@ -784,7 +784,7 @@ namespace JC.Core.Services.AppServices.Prove
                                     //String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
                                     //liux 服务器
                                     String fontPath = Path.DirectorySeparatorChar + "usr" + Path.DirectorySeparatorChar + "share" + Path.DirectorySeparatorChar + "fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
-                                    
+
                                     //使用系统字体
                                     Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
                                     PdfFont systemfont = PdfFontFactory.CreateFont(fontPath, "Identity-H", EmbeddingStrategy.PREFER_NOT_EMBEDDED);
