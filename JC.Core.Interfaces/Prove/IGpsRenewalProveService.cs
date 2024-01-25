@@ -94,7 +94,7 @@ namespace JC.Core.Interfaces.Prove
         Task<bool> BatchEditGpsRenewalProveDataAsync(GpsRenewalProveDto data);
 
         /// <summary>
-        /// 批量编辑GPS续费证明数据
+        /// GPS续费证明生成电子档
         /// </summary>
         /// <param name="id">主键id</param>
         /// <param name="userName">操作人</param>

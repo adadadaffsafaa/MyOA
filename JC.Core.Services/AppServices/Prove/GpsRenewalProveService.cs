@@ -703,7 +703,7 @@ namespace JC.Core.Services.AppServices.Prove
         }
 
         /// <summary>
-        /// 批量编辑GPS续费证明数据
+        /// GPS续费证明生成电子档
         /// </summary>
         /// <param name="id">主键id</param>
         /// <param name="userName">操作人</param>
@@ -712,10 +712,10 @@ namespace JC.Core.Services.AppServices.Prove
         {
             //最大的证明编号
             var gpsRenewalProve = _context.GpsRenewalProve.OrderByDescending(x => x.ProveNumber).FirstOrDefault();
-            long proveNumber = gpsRenewalProve != null ? (long.Parse(gpsRenewalProve.ProveNumber) + 1) : 50435050000;
-            
+            long proveNumber = (gpsRenewalProve != null && gpsRenewalProve.ProveNumber != null) ? (long.Parse(gpsRenewalProve.ProveNumber) + 1) : 50435050000;
+
             //获取要生成电子档的数据
-            var query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && !x.IsInvalidated && x.PrintedHandleState != "已处理" && x.FreightHandleState != "已处理" && x.GeneratedState != "已生成" && x.Id == id);
+            var query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && !x.IsInvalidated && x.GeneratedState != "已生成" && x.Id == id);
 
             if (query != null)
             {
