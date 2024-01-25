@@ -1,4 +1,7 @@
-﻿using iTextSharp.text.pdf;
+﻿using iText.Forms;
+using iText.IO.Font;
+using iText.Kernel.Font;
+using iText.Kernel.Pdf;
 using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Prove;
@@ -20,6 +23,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static iText.Kernel.Font.PdfFontFactory;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -723,80 +727,94 @@ namespace JC.Core.Services.AppServices.Prove
                 string guid = Guid.NewGuid().ToString("N");
                 var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + query.CarNum + "-" + guid + ".pdf";
                 var getPsiFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + query.CarNum + "-" + guid + ".pdf";
-
                 // 检查文件是否存在
                 if (File.Exists(filePath))
                 {
                     try
                     {
-                        using var reader = new PdfReader(filePath);
-                        using var ms = new MemoryStream();
-                        using var stamper = new PdfStamper(reader, ms);
-                        AcroFields form = stamper.AcroFields;
-                        form.SetField("ProveNumber", proveNumber.ToString());
-                        form.SetField("CarOwner", query.CarOwner);
-                        form.SetField("CarNum", query.CarNum);
-                        form.SetField("VehicleTerminalModel", query.VehicleTerminalModel);
-                        form.SetField("AnnouncementBatch", query.AnnouncementBatch);
-                        form.SetField("ProduceFactory", query.ProduceFactory);
-                        form.SetField("InstallDateYear", (query.NetworkAccessDate?.Year).ToString());
-                        form.SetField("InstallDateMonth", (query.NetworkAccessDate?.Month).ToString());
-                        form.SetField("InstallDateDay", (query.NetworkAccessDate?.Day).ToString());
-                        form.SetField("LastUplineDateYear", (query.LastOnlineDate?.Year).ToString());
-                        form.SetField("LastUplineDateMonth", (query.LastOnlineDate?.Month).ToString());
-                        form.SetField("LastUplineDateDay", (query.LastOnlineDate?.Day).ToString());
-                        form.SetField("ThisPaymentDateYear", (query.ServeValidStartDate?.Year).ToString());
-                        form.SetField("ThisPaymentDateMonth", (query.ServeValidStartDate?.Month).ToString());
-                        form.SetField("ThisPaymentDateDay", (query.ServeValidStartDate?.Day).ToString());
-                        form.SetField("NextPaymentDateYear", (query.ServeValidLastDate?.Year).ToString());
-                        form.SetField("NextPaymentDateMonth", (query.ServeValidLastDate?.Month).ToString());
-                        form.SetField("NextPaymentDateDay", (query.ServeValidLastDate?.Day).ToString());
-                        form.SetField("Remark", query.ProveRemarks);
-                        form.SetField("FillingName", "陈蔚"); //默认是陈蔚，后续需要在进行修改
-                        form.SetField("FillingDateYear", DateTime.Now.Year.ToString());
-                        form.SetField("FillingDateMonth", DateTime.Now.Month.ToString());
-                        form.SetField("FillingDateDay", DateTime.Now.Day.ToString());
-
-                        //windons
-                        //String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
-                        //liux 服务器
-                        String fontPath = Path.DirectorySeparatorChar + "usr" + Path.DirectorySeparatorChar + "share" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
-
-                        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-                        //指定字体库，并创建字体
-                        BaseFont bfChinese = BaseFont.CreateFont(fontPath, BaseFont.IDENTITY_H, BaseFont.NOT_EMBEDDED);
-
-                        // 设置表单域为只读
-                        foreach (var field in form.Fields)
+                        // 打开现有的 PDF 文件
+                        using (PdfReader pdfReader = new PdfReader(filePath))
                         {
-                            form.SetFieldProperty(field.Key, "textfont", bfChinese, null);
-                            // 显式刷新表单域的外观
-                            stamper.AcroFields.RegenerateField(field.Key);
-                        }
-                        // 关闭PdfStamper，更新PDF文件
-                        stamper.Close();
+                            // 创建一个新的 PDF 写入器
+                            using (PdfWriter pdfWriter = new PdfWriter(psiFileName)) 
+                            {
+                                // 创建一个 PdfDocument 对象表示 PDF 文档
+                                using (PdfDocument pdfDocument = new PdfDocument(pdfReader, pdfWriter))
+                                {
+                                    // 获取 PDF 表单对象
+                                    var form = PdfAcroForm.GetAcroForm(pdfDocument, true);
 
-                        // 将内存流写入到输出文件
-                        File.WriteAllBytes(psiFileName, ms.ToArray());
+                                    //表单域集合，左边为表单域名称，右边为填充的内容
+                                    var fieldsToUpdate = new List<(string fieldName, string propertyValue)>
+                                    {
+                                        ("ProveNumber", proveNumber.ToString()),
+                                        ("CarOwner", query.CarOwner),
+                                        ("CarNum", query.CarNum),
+                                        ("VehicleTerminalModel", query.VehicleTerminalModel),
+                                        ("AnnouncementBatch", query.AnnouncementBatch),
+                                        ("ProduceFactory", query.ProduceFactory),
+                                        ("InstallDateYear", (query.NetworkAccessDate?.Year).ToString()),
+                                        ("InstallDateMonth", (query.NetworkAccessDate?.Month).ToString()),
+                                        ("InstallDateDay", (query.NetworkAccessDate?.Day).ToString()),
+                                        ("LastUplineDateYear", (query.LastOnlineDate?.Year).ToString()),
+                                        ("LastUplineDateMonth", (query.LastOnlineDate?.Month).ToString()),
+                                        ("LastUplineDateDay", (query.LastOnlineDate?.Day).ToString()),
+                                        ("ThisPaymentDateYear", (query.ServeValidStartDate?.Year).ToString()),
+                                        ("ThisPaymentDateMonth", (query.ServeValidStartDate?.Month).ToString()),
+                                        ("ThisPaymentDateDay", (query.ServeValidStartDate?.Day).ToString()),
+                                        ("NextPaymentDateYear", (query.ServeValidLastDate?.Year).ToString()),
+                                        ("NextPaymentDateMonth", (query.ServeValidLastDate?.Month).ToString()),
+                                        ("NextPaymentDateDay", (query.ServeValidLastDate?.Day).ToString()),
+                                        ("Remark", query.ProveRemarks),
+                                        ("FillingName", "陈蔚"),
+                                        ("FillingDateYear", DateTime.Now.Year.ToString()),
+                                        ("FillingDateMonth", DateTime.Now.Month.ToString()),
+                                        ("FillingDateDay", DateTime.Now.Day.ToString())
+                                    };
 
-                        query.ProveNumber = proveNumber.ToString();
-                        query.Generated = userName;
-                        query.GeneratedState = "已生成";
-                        query.GeneratedTime = DateTime.Now;
-                        query.ProveUrlAddress = getPsiFileName;
+                                    //windons
+                                    String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+                                    //liux 服务器
+                                    //String fontPath = Path.DirectorySeparatorChar + "usr" + Path.DirectorySeparatorChar + "share" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+                                    
+                                    //使用系统字体
+                                    Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+                                    PdfFont systemfont = PdfFontFactory.CreateFont(fontPath, "Identity-H", EmbeddingStrategy.PREFER_NOT_EMBEDDED);
 
-                        var isBool = await _context.SaveChangesAsync() > 0;
-                        if (isBool)
-                        {
-                            return "成功";
-                        }
-                        else
-                        {
-                            return "生成失败";
+                                    foreach (var field in fieldsToUpdate)
+                                    {
+                                        if (field.propertyValue.IsNotBlank())
+                                        {
+                                            // 填充表单域，字体
+                                            form.GetField(field.fieldName).SetValue(field.propertyValue).SetFont(systemfont);
+                                        }
+                                    }
+
+                                    // 关闭 PDF 文档
+                                    pdfDocument.Close();
+
+                                    query.ProveNumber = proveNumber.ToString();
+                                    query.Generated = userName;
+                                    query.GeneratedState = "已生成";
+                                    query.GeneratedTime = DateTime.Now;
+                                    query.ProveUrlAddress = getPsiFileName;
+
+                                    var isBool = await _context.SaveChangesAsync() > 0;
+                                    if (isBool)
+                                    {
+                                        return "成功";
+                                    }
+                                    else
+                                    {
+                                        return "生成失败";
+                                    }
+                                }
+                            }
                         }
                     }
                     catch (Exception ex)
                     {
+                        log.Error("GPS续费证明生成电子档异常详情信息：" + ex.ToString());
                         log.Error("GPS续费证明生成电子档异常信息：" + ex.Message);
                         return "生成电子档错误（" + ex.Message + "）,请联系管理员";
                     }
