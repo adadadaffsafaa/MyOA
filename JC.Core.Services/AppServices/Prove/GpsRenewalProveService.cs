@@ -285,7 +285,7 @@ namespace JC.Core.Services.AppServices.Prove
             var queryBasicInformationList = await _context.BasicInformation.Where(x => ids.Contains(x.Id)).ToListAsync();
 
             var queryStateList = queryBasicInformationList.Where(x => x.UseState == "退网" || x.UseState == "暂停").ToList();
-            var queryCarTypeList = queryBasicInformationList.Where(x => x.UseState == "退网" && x.UseState == "暂停" && x.CarType == "行业车" && x.BelongingBusinessId != userId).ToList();
+            var queryCarTypeList = queryBasicInformationList.Where(x => x.UseState != "退网" && x.UseState != "暂停" && x.CarType == "行业车" && x.BelongingBusinessId != userId).ToList();
 
             if(queryStateList.Count > 0)
             {
