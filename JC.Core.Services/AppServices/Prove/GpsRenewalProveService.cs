@@ -535,7 +535,8 @@ namespace JC.Core.Services.AppServices.Prove
             }
 
             //从批量删除跟批量编辑进来的数据才需要校验是否已经打印跟已经生成电子档
-            if (operateType == "删除" || operateType == "编辑")
+            //从批量作废进来的数据只需要校验是否已经打印
+            if (operateType == "删除" || operateType == "编辑" || operateType == "作废")
             {
                 //财务已打印的数据
                 var queryPrintedHandleStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.PrintedHandleState == "已处理").ToList();
@@ -544,13 +545,15 @@ namespace JC.Core.Services.AppServices.Prove
                     var carNumArrayString = queryPrintedHandleStateList.Select(x => x.CarNum).ToArray().Join(",");
                     result += carNumArrayString + "财务已打印，不能再" + operateType + "\n";
                 }
-
-                //已生成电子档的数据
-                var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.PrintedHandleState != "已处理" && x.FreightHandleState != "已处理" && x.GeneratedState == "已生成").ToList();
-                if (queryGeneratedStateList.Count > 0)
+                if (operateType != "作废")
                 {
-                    var carNumArrayString = queryGeneratedStateList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += carNumArrayString + "已生成电子档，不能再" + operateType + "\n";
+                    //已生成电子档的数据
+                    var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.PrintedHandleState != "已处理" && x.FreightHandleState != "已处理" && x.GeneratedState == "已生成").ToList();
+                    if (queryGeneratedStateList.Count > 0)
+                    {
+                        var carNumArrayString = queryGeneratedStateList.Select(x => x.CarNum).ToArray().Join(",");
+                        result += carNumArrayString + "已生成电子档，不能再" + operateType + "\n";
+                    }
                 }
             }
 
