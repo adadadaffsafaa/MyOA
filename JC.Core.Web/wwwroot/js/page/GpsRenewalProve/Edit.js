@@ -342,6 +342,54 @@ function generatedModel(id, carNum) {
     });
 }
 
+//批量生成操作方法
+$("#BatchGenerated").click(function () {
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    var idsArray = batchEditDatas.Data;
+    if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+        $.ajax({
+            type: 'POST',
+            url: '/GpsRenewalProve/IsVerifyGpsRenewalProve',	//这是后端接口的url
+            data: { ids: idsArray, operateType: "生成" },
+            dataType: 'json',
+            success: function (res) {
+                if (res.success) {
+                    parent.layer.confirm("是否生成选中的" + idsArray.length + "条证明", {
+                        title: ['生成操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+                        area: ['400px', '200px'],
+                        btn: ['确认', '取消']
+                    }, function (index) {
+                        parent.layer.close(index);
+
+                        $('#loading').show();
+                        layer.msg("正在生成中...");
+                        $.ajax({
+                            type: 'POST',
+                            url: '/GpsRenewalProve/GeneratedGpsRenewalProve',	//这是后端接口的url
+                            data: { idArray: idsArray },
+                            dataType: 'json',
+                            success: function (res) {
+                                $('#loading').hide();
+                                if (res.success) {
+                                    layer.msg("生成完成");
+                                    $("#table_list").trigger("reloadGrid");
+                                } else {
+                                    layer.msg(res.message);
+                                    return false;
+                                }
+                            }
+                        });
+                    });
+                } else {
+                    layer.msg(res.message);
+                }
+            }
+        });
+    } else {
+        parent.layer.alert("请选择要生成的数据");
+    }
+});
+
 //下载电子档操作
 function downloadModel(id, carNum) {
     $('#loading').show();
@@ -453,7 +501,7 @@ $("#BatchInvalidated").click(function () {
             }
         });
     } else {
-        parent.layer.alert("请选择要删除的数据");
+        parent.layer.alert("请选择要作废的数据");
     }
 });
 

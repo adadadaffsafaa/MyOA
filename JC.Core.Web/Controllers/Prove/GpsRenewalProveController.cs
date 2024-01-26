@@ -355,15 +355,15 @@ namespace JC.Core.Web.Controllers.Prove
         /// <summary>
         /// GPS续费证明生成电子档
         /// </summary>
-        /// <param name="id">主键id</param>
+        /// <param name="filters">查询过滤</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("GPS续费证明-GPS续费证明生成电子档")]
-        public async Task<IActionResult> GeneratedGpsRenewalProve(string id)
+        public async Task<IActionResult> GeneratedGpsRenewalProve(GpsRenewalProveFiters filters)
         {
-            var userName = User.Identity.GetLoginUserName();
+            filters.UserName = User.Identity.GetLoginUserName();
 
-            var result = await _gpsRenewalProveService.GeneratedGpsRenewalProveAsync(id, userName).ConfigureAwait(false);
+            var result = await _gpsRenewalProveService.GeneratedGpsRenewalProveAsync(filters).ConfigureAwait(false);
             if (result.Contains("成功"))
             {
                 return Json(new { success = true, message = "" });

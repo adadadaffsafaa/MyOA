@@ -96,10 +96,9 @@ namespace JC.Core.Interfaces.Prove
         /// <summary>
         /// GPS续费证明生成电子档
         /// </summary>
-        /// <param name="id">主键id</param>
-        /// <param name="userName">操作人</param>
+        /// <param name="filters">查询过滤</param>
         /// <returns></returns>
-        Task<string> GeneratedGpsRenewalProveAsync(string id, string userName);
+        Task<string> GeneratedGpsRenewalProveAsync(GpsRenewalProveFiters filters);
 
         /// <summary>
         /// 返回证明电子档地址

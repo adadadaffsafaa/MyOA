@@ -510,6 +510,10 @@ namespace JC.Core.Services.AppServices.Prove
 
         /// <summary>
         /// 校验续费证明数据
+        /// 生成=》不能对作废，已生成电子档的数据操作
+        /// 处理=》不能对作废，财务已处理货运的数据操作
+        /// 编辑，删除=》不能对作废，财务已处理货运，财务已打印，已生成电子档的数据操作
+        /// 作废=》不能对作废，财务已处理货运，财务已打印的数据操作
         /// </summary>
         /// <param name="ids">主键id数组</param>
         /// <param name="operateType">操作类型</param>
@@ -519,25 +523,23 @@ namespace JC.Core.Services.AppServices.Prove
             var result = "";
             var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x => ids.Contains(x.Id)).ToListAsync();
 
-            //已作废的数据
+            //已作废的数据，不能进行任何操作
             var queryFreightList = queryGpsRenewalProveList.Where(x => x.IsInvalidated).ToList();
             if (queryFreightList.Count > 0)
             {
                 var carNumArrayString = queryFreightList.Select(x => x.CarNum).ToArray().Join(",");
                 result += carNumArrayString + "已作废，不能再" + operateType + "\n";
             }
-            //财务已处理货运的数据
-            var queryFreightHandleStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.FreightHandleState == "已处理").ToList();
-            if (queryFreightHandleStateList.Count > 0)
+            if(operateType == "编辑" || operateType == "删除" || operateType == "作废")
             {
-                var carNumArrayString = queryFreightHandleStateList.Select(x => x.CarNum).ToArray().Join(",");
-                result += carNumArrayString + "财务已处理货运，不能再" + operateType + "\n";
-            }
+                //财务已处理货运的数据
+                var queryFreightHandleStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.FreightHandleState == "已处理").ToList();
+                if (queryFreightHandleStateList.Count > 0)
+                {
+                    var carNumArrayString = queryFreightHandleStateList.Select(x => x.CarNum).ToArray().Join(",");
+                    result += carNumArrayString + "财务已处理货运，不能再" + operateType + "\n";
+                }
 
-            //从批量删除跟批量编辑进来的数据才需要校验是否已经打印跟已经生成电子档
-            //从批量作废进来的数据只需要校验是否已经打印
-            if (operateType == "删除" || operateType == "编辑" || operateType == "作废")
-            {
                 //财务已打印的数据
                 var queryPrintedHandleStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.PrintedHandleState == "已处理").ToList();
                 if (queryPrintedHandleStateList.Count > 0)
@@ -545,24 +547,19 @@ namespace JC.Core.Services.AppServices.Prove
                     var carNumArrayString = queryPrintedHandleStateList.Select(x => x.CarNum).ToArray().Join(",");
                     result += carNumArrayString + "财务已打印，不能再" + operateType + "\n";
                 }
-                if (operateType != "作废")
+            }
+            if(operateType == "编辑" || operateType == "删除" || operateType == "生成")
+            {
+                //已生成电子档的数据
+                var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.PrintedHandleState != "已处理" && x.FreightHandleState != "已处理" && x.GeneratedState == "已生成").ToList();
+                if (queryGeneratedStateList.Count > 0)
                 {
-                    //已生成电子档的数据
-                    var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.PrintedHandleState != "已处理" && x.FreightHandleState != "已处理" && x.GeneratedState == "已生成").ToList();
-                    if (queryGeneratedStateList.Count > 0)
-                    {
-                        var carNumArrayString = queryGeneratedStateList.Select(x => x.CarNum).ToArray().Join(",");
-                        result += carNumArrayString + "已生成电子档，不能再" + operateType + "\n";
-                    }
+                    var carNumArrayString = queryGeneratedStateList.Select(x => x.CarNum).ToArray().Join(",");
+                    result += carNumArrayString + "已生成电子档，不能再" + operateType + "\n";
                 }
             }
 
-            if (result == "")
-            {
-                result = "成功";
-            }
-
-            return result;
+            return result == "" ? "成功" : result;
         }
 
         /// <summary>
@@ -720,124 +717,134 @@ namespace JC.Core.Services.AppServices.Prove
         /// <summary>
         /// GPS续费证明生成电子档
         /// </summary>
-        /// <param name="id">主键id</param>
-        /// <param name="userName">操作人</param>
+        /// <param name="filters">查询过滤</param>
         /// <returns></returns>
-        public async Task<string> GeneratedGpsRenewalProveAsync(string id, string userName)
+        public async Task<string> GeneratedGpsRenewalProveAsync(GpsRenewalProveFiters filters)
         {
-            //最大的证明编号
-            var gpsRenewalProve = _context.GpsRenewalProve.OrderByDescending(x => x.ProveNumber).FirstOrDefault();
-            long proveNumber = (gpsRenewalProve != null && gpsRenewalProve.ProveNumber != null) ? (long.Parse(gpsRenewalProve.ProveNumber) + 1) : 50435050000;
-
-            //获取要生成电子档的数据
-            var query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && !x.IsInvalidated && x.GeneratedState != "已生成" && x.Id == id);
-
-            if (query != null)
+            try
             {
-                var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProveTemplate.pdf";
-                string guid = Guid.NewGuid().ToString("N");
-                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + query.CarNum + "-" + guid + ".pdf";
-                var getPsiFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + query.CarNum + "-" + guid + ".pdf";
-                // 检查文件是否存在
-                if (File.Exists(filePath))
+                //最大的证明编号
+                var gpsRenewalProve = _context.GpsRenewalProve.OrderByDescending(x => x.ProveNumber).FirstOrDefault();
+                long proveNumber = (gpsRenewalProve != null && gpsRenewalProve.ProveNumber != null) ? long.Parse(gpsRenewalProve.ProveNumber) : 50435050000;
+
+                //获取要生成电子档的数据
+                var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.GeneratedState != "已生成");
+                if (filters.Id.IsNotBlank())
                 {
-                    try
+                    query = query.Where(x => x.Id == filters.Id);
+                }
+                if (filters.IdArray != null && filters.IdArray.Length > 0)
+                {
+                    query = query.Where(x => filters.IdArray.Contains(x.Id));
+                }
+                var queryList = await query.ToListAsync();
+
+                if (queryList.Count > 0)
+                {
+                    foreach (var item in queryList)
                     {
-                        // 打开现有的 PDF 文件
-                        using (PdfReader pdfReader = new PdfReader(filePath))
+                        proveNumber++; //编号增长加1
+
+                        var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProveTemplate.pdf";
+                        string guid = Guid.NewGuid().ToString("N");
+                        var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + item.CarNum + "-" + guid + ".pdf";
+                        var getPsiFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + item.CarNum + "-" + guid + ".pdf";
+                        // 检查文件是否存在
+                        if (File.Exists(filePath))
                         {
-                            // 创建一个新的 PDF 写入器
-                            using (PdfWriter pdfWriter = new PdfWriter(psiFileName)) 
+                            try
                             {
-                                // 创建一个 PdfDocument 对象表示 PDF 文档
-                                using (PdfDocument pdfDocument = new PdfDocument(pdfReader, pdfWriter))
+                                // 创建一个 PdfDocument 对象表示 PDF 文档,PdfReader为打开现有的 PDF 文件，PdfWriter为创建一个新的 PDF 写入器
+                                using PdfDocument pdfDocument = new(new PdfReader(filePath), new PdfWriter(psiFileName));
+                                // 获取 PDF 表单对象
+                                var form = PdfAcroForm.GetAcroForm(pdfDocument, true);
+
+                                //表单域集合，左边为表单域名称，右边为填充的内容
+                                var fieldsToUpdate = new List<(string fieldName, string propertyValue)>{
+                                    ("ProveNumber", proveNumber.ToString()),
+                                    ("CarOwner", item.CarOwner),
+                                    ("CarNum", item.CarNum),
+                                    ("VehicleTerminalModel", item.VehicleTerminalModel),
+                                    ("AnnouncementBatch", item.AnnouncementBatch),
+                                    ("ProduceFactory", item.ProduceFactory),
+                                    ("InstallDateYear", (item.NetworkAccessDate?.Year).ToString()),
+                                    ("InstallDateMonth", (item.NetworkAccessDate?.Month).ToString()),
+                                    ("InstallDateDay", (item.NetworkAccessDate?.Day).ToString()),
+                                    ("LastUplineDateYear", (item.LastOnlineDate?.Year).ToString()),
+                                    ("LastUplineDateMonth", (item.LastOnlineDate?.Month).ToString()),
+                                    ("LastUplineDateDay", (item.LastOnlineDate?.Day).ToString()),
+                                    ("ThisPaymentDateYear", (item.ServeValidStartDate?.Year).ToString()),
+                                    ("ThisPaymentDateMonth", (item.ServeValidStartDate?.Month).ToString()),
+                                    ("ThisPaymentDateDay", (item.ServeValidStartDate?.Day).ToString()),
+                                    ("NextPaymentDateYear", (item.ServeValidLastDate?.Year).ToString()),
+                                    ("NextPaymentDateMonth", (item.ServeValidLastDate?.Month).ToString()),
+                                    ("NextPaymentDateDay", (item.ServeValidLastDate?.Day).ToString()),
+                                    ("Remark", item.ProveRemarks),
+                                    ("FillingName", "陈蔚"),
+                                    ("FillingDateYear", DateTime.Now.Year.ToString()),
+                                    ("FillingDateMonth", DateTime.Now.Month.ToString()),
+                                    ("FillingDateDay", DateTime.Now.Day.ToString())
+                                };
+
+                                //windons
+                                //String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+                                //liux 服务器
+                                String fontPath = Path.DirectorySeparatorChar + "usr" + Path.DirectorySeparatorChar + "share" + Path.DirectorySeparatorChar + "fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+
+                                //使用系统字体
+                                Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+                                PdfFont systemfont = PdfFontFactory.CreateFont(fontPath, "Identity-H", EmbeddingStrategy.PREFER_NOT_EMBEDDED);
+
+                                foreach (var field in fieldsToUpdate)
                                 {
-                                    // 获取 PDF 表单对象
-                                    var form = PdfAcroForm.GetAcroForm(pdfDocument, true);
-
-                                    //表单域集合，左边为表单域名称，右边为填充的内容
-                                    var fieldsToUpdate = new List<(string fieldName, string propertyValue)>
+                                    if (field.propertyValue.IsNotBlank())
                                     {
-                                        ("ProveNumber", proveNumber.ToString()),
-                                        ("CarOwner", query.CarOwner),
-                                        ("CarNum", query.CarNum),
-                                        ("VehicleTerminalModel", query.VehicleTerminalModel),
-                                        ("AnnouncementBatch", query.AnnouncementBatch),
-                                        ("ProduceFactory", query.ProduceFactory),
-                                        ("InstallDateYear", (query.NetworkAccessDate?.Year).ToString()),
-                                        ("InstallDateMonth", (query.NetworkAccessDate?.Month).ToString()),
-                                        ("InstallDateDay", (query.NetworkAccessDate?.Day).ToString()),
-                                        ("LastUplineDateYear", (query.LastOnlineDate?.Year).ToString()),
-                                        ("LastUplineDateMonth", (query.LastOnlineDate?.Month).ToString()),
-                                        ("LastUplineDateDay", (query.LastOnlineDate?.Day).ToString()),
-                                        ("ThisPaymentDateYear", (query.ServeValidStartDate?.Year).ToString()),
-                                        ("ThisPaymentDateMonth", (query.ServeValidStartDate?.Month).ToString()),
-                                        ("ThisPaymentDateDay", (query.ServeValidStartDate?.Day).ToString()),
-                                        ("NextPaymentDateYear", (query.ServeValidLastDate?.Year).ToString()),
-                                        ("NextPaymentDateMonth", (query.ServeValidLastDate?.Month).ToString()),
-                                        ("NextPaymentDateDay", (query.ServeValidLastDate?.Day).ToString()),
-                                        ("Remark", query.ProveRemarks),
-                                        ("FillingName", "陈蔚"),
-                                        ("FillingDateYear", DateTime.Now.Year.ToString()),
-                                        ("FillingDateMonth", DateTime.Now.Month.ToString()),
-                                        ("FillingDateDay", DateTime.Now.Day.ToString())
-                                    };
-
-                                    //windons
-                                    //String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
-                                    //liux 服务器
-                                    String fontPath = Path.DirectorySeparatorChar + "usr" + Path.DirectorySeparatorChar + "share" + Path.DirectorySeparatorChar + "fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
-
-                                    //使用系统字体
-                                    Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-                                    PdfFont systemfont = PdfFontFactory.CreateFont(fontPath, "Identity-H", EmbeddingStrategy.PREFER_NOT_EMBEDDED);
-
-                                    foreach (var field in fieldsToUpdate)
-                                    {
-                                        if (field.propertyValue.IsNotBlank())
-                                        {
-                                            // 填充表单域，字体
-                                            form.GetField(field.fieldName).SetValue(field.propertyValue).SetFont(systemfont);
-                                        }
-                                    }
-
-                                    // 关闭 PDF 文档
-                                    pdfDocument.Close();
-
-                                    query.ProveNumber = proveNumber.ToString();
-                                    query.Generated = userName;
-                                    query.GeneratedState = "已生成";
-                                    query.GeneratedTime = DateTime.Now;
-                                    query.ProveUrlAddress = getPsiFileName;
-
-                                    var isBool = await _context.SaveChangesAsync() > 0;
-                                    if (isBool)
-                                    {
-                                        return "成功";
-                                    }
-                                    else
-                                    {
-                                        return "生成失败";
+                                        // 填充表单域，字体
+                                        form.GetField(field.fieldName).SetValue(field.propertyValue).SetFont(systemfont);
                                     }
                                 }
+
+                                // 关闭 PDF 文档
+                                pdfDocument.Close();
+
+                                item.ProveNumber = proveNumber.ToString();
+                                item.Generated = filters.UserName;
+                                item.GeneratedState = "已生成";
+                                item.GeneratedTime = DateTime.Now;
+                                item.ProveUrlAddress = getPsiFileName;
+                            }
+                            catch (IOException ex)
+                            {
+                                // 记录详细的异常信息
+                                log.Error("GPS续费证明生成电子档输入/输出 (I/O) 操作异常详情信息：" + ex.ToString());
+                                log.Error("GPS续费证明生成电子档输入/输出 (I/O) 操作异常信息：" + ex.Message);
+                                return "生成电子档输入/输出 (I/O) 操作错误（" + ex.Message + "）,请联系管理员";
+                            }
+                            catch (Exception ex)
+                            {
+                                log.Error("GPS续费证明生成电子档其他异常详情信息：" + ex.ToString());
+                                log.Error("GPS续费证明生成电子档其他异常信息：" + ex.Message);
+                                return "生成电子档其他错误（" + ex.Message + "）,请联系管理员";
                             }
                         }
+                        else
+                        {
+                            return "不存在打印模板,请联系管理员";
+                        }
                     }
-                    catch (Exception ex)
-                    {
-                        log.Error("GPS续费证明生成电子档异常详情信息：" + ex.ToString());
-                        log.Error("GPS续费证明生成电子档异常信息：" + ex.Message);
-                        return "生成电子档错误（" + ex.Message + "）,请联系管理员";
-                    }
+
+                    return (await _context.SaveChangesAsync() > 0) ? "成功" : "生成失败";
                 }
                 else
                 {
-                    return "不存在打印模板,请联系管理员";
+                    return "要生成电子档的数据为空";
                 }
             }
-            else
+            catch (Exception ex)
             {
-                return "要生成电子档的数据为空";
+                log.Error("生成电子档过程中出现异常详情信息：" + ex.ToString());
+                log.Error("生成电子档过程中出现异常：" + ex.Message);
+                return "生成电子档过程中出现错误（" + ex.Message + "）,请联系管理员";
             }
         }
 
