@@ -1,5 +1,4 @@
 ﻿using iText.Forms;
-using iText.IO.Font;
 using iText.Kernel.Font;
 using iText.Kernel.Pdf;
 using JC.Core.Data;
@@ -790,17 +789,20 @@ namespace JC.Core.Services.AppServices.Prove
                                 //String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
                                 //liux 服务器
                                 String fontPath = Path.DirectorySeparatorChar + "usr" + Path.DirectorySeparatorChar + "share" + Path.DirectorySeparatorChar + "fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+                                //测试获取配置文件
+                                //String fontPath = Appsettings.app(new string[] { "FontPath", "Address" }).ObjToString();
+
 
                                 //使用系统字体
                                 Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
                                 PdfFont systemfont = PdfFontFactory.CreateFont(fontPath, "Identity-H", EmbeddingStrategy.PREFER_NOT_EMBEDDED);
 
-                                foreach (var field in fieldsToUpdate)
+                                foreach (var (fieldName, propertyValue) in fieldsToUpdate)
                                 {
-                                    if (field.propertyValue.IsNotBlank())
+                                    if (propertyValue.IsNotBlank())
                                     {
                                         // 填充表单域，字体
-                                        form.GetField(field.fieldName).SetValue(field.propertyValue).SetFont(systemfont);
+                                        form.GetField(fieldName).SetValue(propertyValue).SetFont(systemfont);
                                     }
                                 }
 
