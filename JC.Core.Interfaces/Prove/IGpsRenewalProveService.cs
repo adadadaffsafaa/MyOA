@@ -30,9 +30,10 @@ namespace JC.Core.Interfaces.Prove
         /// 校验基础资料
         /// </summary>
         /// <param name="ids">主键id数组</param>
+        /// <param name="isSuperAdminFlag">是否拥有超级管理员角色</param>
         /// <param name="userId">当前登录人</param>
         /// <returns></returns>
-        Task<string> IsVerifyBasicInformationAsync(string[] ids, string userId);
+        Task<string> IsVerifyBasicInformationAsync(string[] ids, bool isSuperAdminFlag, string userId);
 
         /// <summary>
         /// 返回要开GPS续费证明的车辆集合

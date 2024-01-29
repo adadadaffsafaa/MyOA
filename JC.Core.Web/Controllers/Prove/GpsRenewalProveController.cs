@@ -126,8 +126,9 @@ namespace JC.Core.Web.Controllers.Prove
         public async Task<IActionResult> IsVerifyBasicInformation(string[] ids)
         {
             var userId = User.Identity.GetLoginUserId();
+            bool isSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(userId, "超级管理员").ConfigureAwait(false);
 
-            var result = await _gpsRenewalProveService.IsVerifyBasicInformationAsync(ids, userId).ConfigureAwait(false);
+            var result = await _gpsRenewalProveService.IsVerifyBasicInformationAsync(ids, isSuperAdminFlag, userId).ConfigureAwait(false);
             if (result.Contains("成功"))
             {
                 return Json(new { success = true, message = "" });
