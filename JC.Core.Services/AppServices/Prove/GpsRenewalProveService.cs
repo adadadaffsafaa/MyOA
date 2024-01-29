@@ -729,7 +729,7 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 //最大的证明编号
                 var gpsRenewalProve = _context.GpsRenewalProve.OrderByDescending(x => x.ProveNumber).FirstOrDefault();
-                long proveNumber = (gpsRenewalProve != null && gpsRenewalProve.ProveNumber != null) ? long.Parse(gpsRenewalProve.ProveNumber) : 50435050000;
+                long proveNumber = (gpsRenewalProve != null && gpsRenewalProve.ProveNumber != null) ? long.Parse(gpsRenewalProve.ProveNumber) : 50435051000;
 
                 //获取要生成电子档的数据
                 var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.GeneratedState != "已生成");
