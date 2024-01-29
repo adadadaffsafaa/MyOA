@@ -603,7 +603,7 @@ $(document).ready(function () {
 
                         //生成电子档后，证明已打印或者处理好货运就只能由财务作废
                         if (printedHandleState != "已处理" && freightHandleState != "已处理") {
-                            auditAction += "<a onclick=\"invalidatedModel('" + dataIDs[i] + "','" + carNum  + "')\" style='color:#ed5565; margin-left:15px''>作废</a>";
+                            auditAction += "<a onclick=\"invalidatedModel('" + dataIDs[i] + "','" + carNum  + "')\" style='color:#ed5565; margin-left:15px''>申请作废</a>";
                         }
                     }
                 }

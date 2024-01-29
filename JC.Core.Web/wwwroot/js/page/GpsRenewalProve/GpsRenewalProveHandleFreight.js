@@ -144,36 +144,6 @@ $("#BatchHandle").click(function () {
     }
 });
 
-//作废操作方法
-function invalidatedModel(id, carNum) {
-    //弹窗提示信息框
-    parent.layer.confirm("是否作废车牌号为" + carNum + "的证明", {
-        title: ['处理操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
-        area: ['400px', '200px'],
-        btn: ['确认', '取消']
-    }, function (index) {
-        parent.layer.close(index);
-        $('#loading').show();
-        layer.msg("正在处理中...");
-        $.ajax({
-            type: 'POST',
-            url: '/GpsRenewalProve/InvalidatedGpsRenewalProveData',	//这是后端接口的url
-            data: { id: id },
-            dataType: 'json',
-            success: function (res) {
-                $('#loading').hide();
-                if (res) {
-                    layer.msg("处理完成");
-                    $("#table_list").trigger("reloadGrid");
-                } else {
-                    layer.msg("处理失败");
-                    return false;
-                }
-            }
-        });
-    });
-}
-
 $(document).ready(function () {
     var config = {
         title: '列表',
@@ -184,7 +154,7 @@ $(document).ready(function () {
         url: '/GpsRenewalProve/GpsRenewalProveHandleFreightDataList',
         colNames: ['操作', '货运处理状态', '证明编号', '车牌号', '原服务有效期时间', '服务有效期开始时间', '服务有效期结束时间', '是否作废', '车载号', '业主/车主', '所属业务员', '下单业务员'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 100, frozen: false, sortable: false },
             { name: 'freightHandleState', index: 'freightHandleState', width: 120, hidden: common.fieldVisible('FreightHandleState') },
             { name: 'proveNumber', index: 'proveNumber', width: 100, hidden: common.fieldVisible('ProveNumber') },
             { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
@@ -230,13 +200,8 @@ $(document).ready(function () {
                 //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
                 jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
 
-                auditAction += "<div style='text-align: center;'>";
-                if (invalidatedRight == "'True'") {
-                    auditAction += "<a onclick=\"invalidatedModel('" + dataIDs[i] + "','" + carNum  + "')\" style='color:#ed5565'>作废</a>";
-                }
-
                 if (handleRight == "'True'" && freightHandleState == "待处理") {
-                    auditAction += "<a onclick=\"handleModel('" + dataIDs[i] + "','" + carNum  + "')\" style='color:#337ab7; margin-left:15px'>处理</a>";
+                    auditAction += "<a onclick=\"handleModel('" + dataIDs[i] + "','" + carNum  + "')\" style='color:#337ab7'>处理</a>";
                 }
 
                 auditAction += "</div>";

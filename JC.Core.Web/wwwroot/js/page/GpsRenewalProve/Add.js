@@ -85,10 +85,6 @@ function searchData() {
     document.getElementById("Select").click();
 }
 
-$("#btnBack").bind("click", function (e) {
-    XPage.GoTo(e.target, "/GpsRenewalProve/Index");
-});
-
 function addModel() {
     var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
     var idsArray = batchEditDatas.Data;
