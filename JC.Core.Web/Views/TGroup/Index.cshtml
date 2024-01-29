@@ -113,12 +113,13 @@
             var config = {
                 title: '列表',
                 url: '@Url.Action("GetListWithPager")',
-                colNames: ['主键', '组名称', '父组名称', '所属部门', '组描述', '创建者', '添加时间','更新人','更新时间'],
+                colNames: ['主键', '组名称', '父组名称', '所属部门', '组长', '组描述', '创建者', '添加时间','更新人','更新时间'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
-                    { name: 'groupName', index: 'groupName', width: 60 },
-                    { name: 'parentGroupName', index: 'parentGroupName', width: 60 },
-                    { name: 'departmentName', index: 'departmentName', width: 60 },
+                    { name: 'groupName', index: 'groupName', width: 100 },
+                    { name: 'parentGroupName', index: 'parentGroupName', width: 100 },
+                    { name: 'departmentName', index: 'departmentName', width: 100 },
+                    { name: 'teamLeader', index: 'teamLeader', width: 60 },
 		            { name: 'description', index: 'description', width: 200 },
 		            { name: 'creator', index: 'creator', width: 60 },
                     {

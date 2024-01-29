@@ -42,6 +42,18 @@ namespace JC.Core.Models
 		public String DepartmentName { get; set; }
 
 		/// <summary>
+		/// 组长
+		/// </summary>
+		[Display(Name = "组长")]
+		public String TeamLeader { get; set; }
+
+		/// <summary>
+		/// 组长Id
+		/// </summary>
+		[Display(Name = "组长Id")]
+		public String TeamLeaderId { get; set; }
+
+		/// <summary>
 		/// 创建日期
 		/// </summary>
 		[Display(Name = "创建日期")]

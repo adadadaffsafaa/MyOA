@@ -39,6 +39,7 @@ namespace JC.Core.Services.AppServices
         public async Task<string> AddAsync(TGroupAddDto group)
         {
             group.DepartmentName = group.DepartmentNameExt;
+            group.TeamLeader = group.TeamLeaderExt;
             var entity = _mapper.Map<TGroupAddDto, TGroupEntity>(group);
             entity.Init();
 
@@ -59,6 +60,8 @@ namespace JC.Core.Services.AppServices
             entity.ParentGroupId = dto.ParentGroupId;
             entity.ParentGroupName = dto.ParentGroupName;
             entity.Description = dto.Description;
+            entity.TeamLeader = dto.TeamLeaderExt;
+            entity.TeamLeaderId = dto.TeamLeaderId;
             entity.Updater = dto.Updater;
             entity.UpdateTime = dto.UpdateTime;
             entity.IsDeleted = dto.IsDeleted;
@@ -140,6 +143,7 @@ namespace JC.Core.Services.AppServices
                     ParentGroupName = x.ParentGroupName,
                     Description = x.Description,
                     DepartmentName = x.DepartmentName,
+                    TeamLeader = x.TeamLeader,
                     Id = x.Id,
                     CreateDateTime = x.CreateDateTime,
                     Creator = x.Creator,
@@ -160,6 +164,7 @@ namespace JC.Core.Services.AppServices
                         ParentGroupName = x.ParentGroupName,
                         Description = x.Description,
                         DepartmentName = x.DepartmentName,
+                        TeamLeader = x.TeamLeader,
                         Id = x.Id,
                         CreateDateTime = x.CreateDateTime,
                         Creator = x.Creator,
@@ -178,6 +183,7 @@ namespace JC.Core.Services.AppServices
                         ParentGroupName = x.ParentGroupName,
                         Description = x.Description,
                         DepartmentName = x.DepartmentName,
+                        TeamLeader = x.TeamLeader,
                         Id = x.Id,
                         CreateDateTime = x.CreateDateTime,
                         Creator = x.Creator,

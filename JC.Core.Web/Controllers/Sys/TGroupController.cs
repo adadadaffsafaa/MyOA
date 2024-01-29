@@ -68,6 +68,7 @@ namespace JC.Core.Web.Controllers
             var dto = await _groupService.FindAsync(id);
             var model = _mapper.Map<TGroupDto, TGroupUpdateDto>(dto);
             model.DepartmentNameExt = model.DepartmentName;
+            model.TeamLeaderExt = model.TeamLeader;
             return View(model);
         }
 
