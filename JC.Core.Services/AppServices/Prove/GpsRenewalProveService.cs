@@ -956,7 +956,7 @@ namespace JC.Core.Services.AppServices.Prove
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        public async Task<PagedResult<GpsRenewalProveDto>> GpsRenewalProveHandleFreightDataList(GpsRenewalProveFiters filters)
+        public async Task<PagedResult<GpsRenewalProveDto>> GpsRenewalProveHandleFreightDataListAsync(GpsRenewalProveFiters filters)
         {
             var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && x.IsFreight && x.FreightHandleState != "无需处理");
 
@@ -996,7 +996,7 @@ namespace JC.Core.Services.AppServices.Prove
         /// </summary>
         /// <param name="filters">查询过滤</param>
         /// <returns></returns>
-        public async Task<bool> HandleGpsRenewalProveFreightDataList(GpsRenewalProveFiters filters)
+        public async Task<bool> HandleGpsRenewalProveFreightDataAsync(GpsRenewalProveFiters filters)
         {
             if (filters.Id.IsNotBlank() || (filters.IdArray != null && filters.IdArray.Length > 0))
             {

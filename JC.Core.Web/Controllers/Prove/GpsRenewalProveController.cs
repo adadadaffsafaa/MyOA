@@ -430,7 +430,7 @@ namespace JC.Core.Web.Controllers.Prove
         [Description("GPS续费证明-处理货运页面数据")]
         public async Task<IActionResult> GpsRenewalProveHandleFreightDataList(GpsRenewalProveFiters filters)
         {
-            var result = await _gpsRenewalProveService.GpsRenewalProveHandleFreightDataList(filters).ConfigureAwait(false);
+            var result = await _gpsRenewalProveService.GpsRenewalProveHandleFreightDataListAsync(filters).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -446,7 +446,7 @@ namespace JC.Core.Web.Controllers.Prove
         {
             filters.UserName = User.Identity.GetLoginUserName();
 
-            var result = await _gpsRenewalProveService.HandleGpsRenewalProveFreightDataList(filters).ConfigureAwait(false);
+            var result = await _gpsRenewalProveService.HandleGpsRenewalProveFreightDataAsync(filters).ConfigureAwait(false);
 
             return Json(result);
         }
