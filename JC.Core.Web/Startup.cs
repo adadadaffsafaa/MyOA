@@ -91,6 +91,8 @@ using JC.Core.Interfaces.Api.DingTalkDataAnalyse;
 using JC.Core.Services.AppServices.Api.DingTalkDataAnalyse;
 using JC.Core.Interfaces.Api.ChangeTask;
 using JC.Core.Services.AppServices.Api.ChangeTask;
+using JC.Core.Interfaces.Api.GpsRenewalProve;
+using JC.Core.Services.AppServices.Api.GpsRenewalProve;
 
 namespace JC.Core.Web
 {
@@ -479,6 +481,8 @@ namespace JC.Core.Web
             services.AddScoped<IDingTalkDataAnalyseService, DingTalkDataAnalyseService>();
 
             services.AddScoped<IChangeTaskService, ChangeTaskService>();
+
+            services.AddScoped<IDingTalkGpsRenewalProveService, DingTalkGpsRenewalProveService>();
 
             //´úÂëÉú³ÉÆ÷
             services.AddScoped<ICodeGenertor, CodeGenerator>();

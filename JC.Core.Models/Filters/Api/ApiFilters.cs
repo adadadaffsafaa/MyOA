@@ -373,6 +373,11 @@ namespace JC.Core.Models.Filters.Api
         public string Remarks { get; set; }
 
         /// <summary>
+        /// 申请作废审核备注
+        /// </summary>
+        public string InvalidatedAuditRemarks { get; set; }
+
+        /// <summary>
         /// 变更后的id数组字符串
         /// </summary>
         public string IdArrayString { get; set; }
@@ -383,6 +388,11 @@ namespace JC.Core.Models.Filters.Api
         public string BatchPlaceOrderId { get; set; }
 
         /// <summary>
+        /// 批量申请作废id
+        /// </summary>
+        public string BatchInvalidatedId { get; set; }
+
+        /// <summary>
         /// 用户小组id
         /// </summary>
         public string GroupId { get; set; }
@@ -391,6 +401,11 @@ namespace JC.Core.Models.Filters.Api
         /// 用户部门id
         /// </summary>
         public string DepartmentId { get; set; }
+
+        /// <summary>
+        /// 申请作废状态
+        /// </summary>
+        public string InvalidatedState { get; set; }
 
         /// <summary>
         /// 车辆信息

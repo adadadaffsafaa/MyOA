@@ -76,6 +76,12 @@ namespace JC.Core.Models.Prove
         public int CarSum { get; set; }
 
         /// <summary>
+        /// 车辆信息字符串
+        /// </summary>
+        [Display(Name = "车辆信息字符串")]
+        public string CarMessageStr { get; set; }
+
+        /// <summary>
         /// 创建者
         /// </summary>
         [Display(Name = "创建者")]
@@ -188,6 +194,12 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Display(Name = "车牌号")]
         public String CarNum { get; set; }
+
+        /// <summary>
+        /// 车牌号数组字符串
+        /// </summary>
+        [Display(Name = "车牌号数组字符串")]
+        public String CarNumString { get; set; }
 
         /// <summary>
         /// 车载号
@@ -344,6 +356,12 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Display(Name = "审核作废审核备注")]
         public String InvalidatedAuditRemarks { get; set; }
+
+        /// <summary>
+        /// 批量申请作废id
+        /// </summary>
+        [Display(Name = "批量申请作废id")]
+        public String BatchInvalidatedId { get; set; }
 
         /// <summary>
         /// 电子档地址
