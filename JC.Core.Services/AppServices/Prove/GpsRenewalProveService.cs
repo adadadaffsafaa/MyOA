@@ -471,6 +471,8 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.BelongingBusinessId = query.BelongingBusinessId;
                 dto.ProveRemarks = query.ProveRemarks;
                 dto.Remarks = query.Remarks;
+                dto.InvalidatedRemarks = query.InvalidatedRemarks;
+                dto.InvalidatedAuditRemarks = query.InvalidatedAuditRemarks;
                 dto.BatchPlaceAnOrderId = query.BasicInformationId;
                 dto.BasicInformationId = query.BasicInformationId;
             }
@@ -933,7 +935,7 @@ namespace JC.Core.Services.AppServices.Prove
                 {
                     item.InvalidatedState = "待处理";
                     item.BatchInvalidatedId = batchInvalidatedId;
-                    item.InvalidatedRemarks = dto.InvalidatedRemarks;
+                    item.InvalidatedRemarks = dto.UserName + "在" + DateTime.Now + "申请作废\n原因：" + dto.InvalidatedRemarks;
                     if (tGroupDto != null)
                     {
                         item.CurrentInvalidatedAuditName = tGroupDto.TeamLeader;
@@ -956,7 +958,7 @@ namespace JC.Core.Services.AppServices.Prove
         /// <returns></returns>
         public async Task<PagedResult<GpsRenewalProveDto>> GpsRenewalProveHandleFreightDataList(GpsRenewalProveFiters filters)
         {
-            var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.IsFreight && x.FreightHandleState != "无需处理");
+            var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && x.IsFreight && x.FreightHandleState != "无需处理");
 
             query =await QueryGpsRenewalProve(query, filters);
 
