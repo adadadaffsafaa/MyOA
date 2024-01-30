@@ -521,6 +521,7 @@ namespace JC.Core.Services.AppServices.Prove
         /// 校验续费证明数据
         /// 生成=》不能对作废，已生成电子档的数据操作
         /// 处理=》不能对作废，财务已处理货运的数据操作
+        /// 还原=》不能对财务已还原货运的数据操作
         /// 编辑，删除=》不能对作废，财务已处理货运，财务已打印，已生成电子档的数据操作
         /// 作废=》不能对作废，未生成电子档的数据操作
         /// </summary>
@@ -532,16 +533,46 @@ namespace JC.Core.Services.AppServices.Prove
             var result = "";
             var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x => ids.Contains(x.Id)).ToListAsync();
 
-            //已作废的数据，不能进行任何操作
-            var queryFreightList = queryGpsRenewalProveList.Where(x => x.IsInvalidated).ToList();
-            if (queryFreightList.Count > 0)
+            if(operateType == "处理")
             {
-                var carNumArrayString = queryFreightList.Select(x => x.CarNum).ToArray().Join(",");
-                result += carNumArrayString + "已作废，不能再" + operateType + "\n";
+                //已作废的数据，不能进行任何操作
+                var queryFreightList = queryGpsRenewalProveList.Where(x => x.IsInvalidated).ToList();
+                if (queryFreightList.Count > 0)
+                {
+                    var carNumArrayString = queryFreightList.Select(x => x.CarNum).ToArray().Join(",");
+                    result += carNumArrayString + "已作废，不能再" + operateType + "\n";
+                }
+
+                //财务已处理货运的数据
+                var queryFreightHandleStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.FreightHandleState == "已处理").ToList();
+                if (queryFreightHandleStateList.Count > 0)
+                {
+                    var carNumArrayString = queryFreightHandleStateList.Select(x => x.CarNum).ToArray().Join(",");
+                    result += carNumArrayString + "财务已处理货运，不能再" + operateType + "\n";
+                }
             }
 
-            if(operateType == "编辑" || operateType == "删除")
+            if (operateType == "还原")
             {
+                //财务已还原货运的数据
+                var queryFreightHandleStateList = queryGpsRenewalProveList.Where(x => x.RevertFreightHandleState == "已处理").ToList();
+                if (queryFreightHandleStateList.Count > 0)
+                {
+                    var carNumArrayString = queryFreightHandleStateList.Select(x => x.CarNum).ToArray().Join(",");
+                    result += carNumArrayString + "财务已还原货运，不能再处理" + operateType + "\n";
+                }
+            }
+
+            if (operateType == "编辑" || operateType == "删除")
+            {
+                //已作废的数据，不能进行任何操作
+                var queryFreightList = queryGpsRenewalProveList.Where(x => x.IsInvalidated).ToList();
+                if (queryFreightList.Count > 0)
+                {
+                    var carNumArrayString = queryFreightList.Select(x => x.CarNum).ToArray().Join(",");
+                    result += carNumArrayString + "已作废，不能再" + operateType + "\n";
+                }
+
                 //财务已处理货运的数据
                 var queryFreightHandleStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.FreightHandleState == "已处理").ToList();
                 if (queryFreightHandleStateList.Count > 0)
@@ -557,9 +588,25 @@ namespace JC.Core.Services.AppServices.Prove
                     var carNumArrayString = queryPrintedHandleStateList.Select(x => x.CarNum).ToArray().Join(",");
                     result += carNumArrayString + "财务已打印，不能再" + operateType + "\n";
                 }
+
+                //已生成电子档的数据
+                var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.GeneratedState == "已生成").ToList();
+                if (queryGeneratedStateList.Count > 0)
+                {
+                    var carNumArrayString = queryGeneratedStateList.Select(x => x.CarNum).ToArray().Join(",");
+                    result += carNumArrayString + "已生成电子档，不能再" + operateType + "\n";
+                }
             }
-            if(operateType == "编辑" || operateType == "删除" || operateType == "生成")
+            if(operateType == "生成")
             {
+                //已作废的数据，不能进行任何操作
+                var queryFreightList = queryGpsRenewalProveList.Where(x => x.IsInvalidated).ToList();
+                if (queryFreightList.Count > 0)
+                {
+                    var carNumArrayString = queryFreightList.Select(x => x.CarNum).ToArray().Join(",");
+                    result += carNumArrayString + "已作废，不能再" + operateType + "\n";
+                }
+
                 //已生成电子档的数据
                 var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.GeneratedState == "已生成").ToList();
                 if (queryGeneratedStateList.Count > 0)
@@ -570,6 +617,14 @@ namespace JC.Core.Services.AppServices.Prove
             }
             if (operateType == "作废")
             {
+                //已作废的数据，不能进行任何操作
+                var queryFreightList = queryGpsRenewalProveList.Where(x => x.IsInvalidated).ToList();
+                if (queryFreightList.Count > 0)
+                {
+                    var carNumArrayString = queryFreightList.Select(x => x.CarNum).ToArray().Join(",");
+                    result += carNumArrayString + "已作废，不能再" + operateType + "\n";
+                }
+
                 //未生成电子档的数据
                 var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.GeneratedState != "已生成").ToList();
                 if (queryGeneratedStateList.Count > 0)
@@ -1030,6 +1085,79 @@ namespace JC.Core.Services.AppServices.Prove
         }
 
         /// <summary>
+        /// 还原货运页面数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<GpsRenewalProveDto>> GpsRenewalProveRevertFreightDataListAsync(GpsRenewalProveFiters filters)
+        {
+            var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.IsInvalidated && x.RevertFreightHandleState != null  && x.IsFreight && x.FreightHandleState == "已处理");
+
+            query = await QueryGpsRenewalProve(query, filters);
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList = await (from g in query
+                                   select new GpsRenewalProveDto
+                                   {
+                                       Id = g.Id,
+                                       IsInvalidatedStr = g.IsInvalidated ? "是" : "否",
+                                       RevertFreightHandleState = g.RevertFreightHandleState,
+                                       ProveNumber = g.ProveNumber,
+                                       CarNum = g.CarNum,
+                                       TerminalID = g.TerminalID,
+                                       CarOwner = g.CarOwner,
+                                       OldServeValidLastDate = g.OldServeValidLastDate,
+                                       ServeValidStartDate = g.ServeValidStartDate,
+                                       ServeValidLastDate = g.ServeValidLastDate,
+                                       BelongingBusiness = g.BelongingBusiness,
+                                       Creator = g.Creator,
+                                       CreateDateTime = g.CreateDateTime,
+                                   }).OrderByDescending(x => x.CreateDateTime).Skip(skip).Take(filters.rows).ToListAsync();
+
+            return new PagedResult<GpsRenewalProveDto>
+            {
+                rows = queryList.ToList(),
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 还原GPS续费证明货运数据
+        /// </summary>
+        /// <param name="filters">查询过滤</param>
+        /// <returns></returns>
+        public async Task<bool> RenewalGpsRenewalProveFreightDataAsync(GpsRenewalProveFiters filters)
+        {
+            if (filters.Id.IsNotBlank() || (filters.IdArray != null && filters.IdArray.Length > 0))
+            {
+                var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted);
+
+                if (filters.Id.IsNotBlank())
+                {
+                    query = query.Where(x => x.Id == filters.Id);
+                }
+                if (filters.IdArray != null && filters.IdArray.Length > 0)
+                {
+                    query = query.Where(x => filters.IdArray.Contains(x.Id));
+                }
+
+                var queryList = query.ToList();
+
+                foreach (var item in queryList)
+                {
+                    item.RevertFreightHandleState = "已处理";
+                }
+
+                return await _context.SaveChangesAsync() > 0;
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// GPS续费证明查询页面数据
         /// </summary>
         /// <param name="filters">查询过滤</param>
@@ -1101,6 +1229,10 @@ namespace JC.Core.Services.AppServices.Prove
             if (filters.FreightHandleState.IsNotBlank() && filters.FreightHandleState != "全部")
             {
                 query = query.Where(x => x.FreightHandleState == filters.FreightHandleState);
+            }
+            if (filters.RevertFreightHandleState.IsNotBlank() && filters.RevertFreightHandleState != "全部")
+            {
+                query = query.Where(x => x.RevertFreightHandleState == filters.RevertFreightHandleState);
             }
             if (filters.PrintedHandleState.IsNotBlank() && filters.PrintedHandleState != "全部")
             {

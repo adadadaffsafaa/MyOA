@@ -1049,6 +1049,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/GpsRenewalProve/GpsRenewalProveRevertFreight.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/GpsRenewalProve/GpsRenewalProveRevertFreight.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/GpsRenewalProve/GpsRenewalProveSelect.min.js",
     "inputFiles": [
       "wwwroot/js/page/GpsRenewalProve/GpsRenewalProveSelect.js"

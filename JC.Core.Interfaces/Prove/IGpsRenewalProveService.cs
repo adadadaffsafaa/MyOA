@@ -130,6 +130,20 @@ namespace JC.Core.Interfaces.Prove
         Task<bool> HandleGpsRenewalProveFreightDataAsync(GpsRenewalProveFiters filters);
 
         /// <summary>
+        /// 还原货运页面数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<PagedResult<GpsRenewalProveDto>> GpsRenewalProveRevertFreightDataListAsync(GpsRenewalProveFiters filters);
+
+        /// <summary>
+        /// 还原GPS续费证明货运数据
+        /// </summary>
+        /// <param name="filters">查询过滤</param>
+        /// <returns></returns>
+        Task<bool> RenewalGpsRenewalProveFreightDataAsync(GpsRenewalProveFiters filters);
+
+        /// <summary>
         /// GPS续费证明查询页面数据
         /// </summary>
         /// <param name="filters">查询参数</param>

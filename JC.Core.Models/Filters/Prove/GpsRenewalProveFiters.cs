@@ -48,6 +48,11 @@ namespace JC.Core.Models.Filters.Prove
         public string FreightHandleState { get; set; }
 
         /// <summary>
+        /// 还原货运处理状态
+        /// </summary>
+        public string RevertFreightHandleState { get; set; }
+
+        /// <summary>
         /// 生成电子档状态
         /// </summary>
         public string GeneratedState { get; set; }

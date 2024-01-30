@@ -58,6 +58,12 @@ namespace JC.Core.Models.Prove
         public String FreightHandleState { get; set; }
 
         /// <summary>
+        /// 还原货运处理状态
+        /// </summary>
+        [Display(Name = "还原货运处理状态")]
+        public String RevertFreightHandleState { get; set; }
+
+        /// <summary>
         /// 回款状态
         /// </summary>
         [Display(Name = "回款状态")]

@@ -452,6 +452,47 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// GPS续费证明还原货运页面
+        /// </summary>
+        /// <returns></returns>
+        [Description("GPS续费证明-处理货运页面")]
+        public IActionResult GpsRenewalProveRevertFreight()
+        {
+            var userid = User.Identity.GetLoginUserId();
+            var handleRight = _userService.HasRightAsync(userid, "/GpsRenewalProveRevertFreight/Handle").Result;
+            @ViewBag.HandleRight = handleRight;
+            return View();
+        }
+
+        /// <summary>
+        /// 还原货运页面数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-处理货运页面数据")]
+        public async Task<IActionResult> GpsRenewalProveRevertFreightDataList(GpsRenewalProveFiters filters)
+        {
+            var result = await _gpsRenewalProveService.GpsRenewalProveRevertFreightDataListAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 还原GPS续费证明货运数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-处理GPS续费证明货运数据")]
+        public async Task<IActionResult> RenewalGpsRenewalProveFreightData(GpsRenewalProveFiters filters)
+        {
+            var result = await _gpsRenewalProveService.RenewalGpsRenewalProveFreightDataAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// GPS续费证明查询页面
         /// </summary>
         /// <returns></returns>
