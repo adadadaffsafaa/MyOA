@@ -427,29 +427,37 @@ function downloadModel(id, carNum) {
     });
 }
 
-//作废操作方法
+//申请作废操作方法
 function invalidatedModel(id, carNum) {
     //弹窗提示信息框
-    parent.layer.confirm("是否作废车牌号为" + carNum + "的证明", {
-        title: ['作废操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+    layer.prompt({
+        formType: 2,
+        value: "",
+        title: "是否申请作废车牌号为" + carNum + "的证明",
         area: ['400px', '200px'],
-        btn: ['确认', '取消']
-    }, function (index) {
-        parent.layer.close(index);
+        /*placeholder: '请输入申请作废理由（必填）',*/
+        btn: ['确定', '取消'],
+        btnAlign: 'c',
+        success: function (layero) {
+            // 设置占位符文本颜色
+            layero.find(".layui-layer-input").attr("placeholder", "请输入申请作废理由（必填）");
+        }
+    }, function (value, index) {
+        layer.close(index);
         $('#loading').show();
-        layer.msg("正在作废中...");
+        layer.msg("正在申请作废中...");
         $.ajax({
             type: 'POST',
             url: '/GpsRenewalProve/InvalidatedGpsRenewalProveData',	//这是后端接口的url
-            data: { id: id },
+            data: { id: id, InvalidatedRemarks: value},
             dataType: 'json',
             success: function (res) {
                 $('#loading').hide();
                 if (res) {
-                    layer.msg("作废完成");
+                    layer.msg("申请作废完成");
                     $("#table_list").trigger("reloadGrid");
                 } else {
-                    layer.msg("作废失败");
+                    layer.msg("申请作废失败");
                     return false;
                 }
             }
@@ -457,7 +465,7 @@ function invalidatedModel(id, carNum) {
     });
 }
 
-//批量作废操作方法
+//批量申请作废操作方法
 $("#BatchInvalidated").click(function () {
     var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
     var idsArray = batchEditDatas.Data;
@@ -469,27 +477,35 @@ $("#BatchInvalidated").click(function () {
             dataType: 'json',
             success: function (res) {
                 if (res.success) {
-                    parent.layer.confirm("是否作废选中的" + idsArray.length + "条证明", {
-                        title: ['作废操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+                    //弹窗提示信息框
+                    layer.prompt({
+                        formType: 2,
+                        value: "",
+                        title: "是否申请作废选中的" + idsArray.length + "条证明",
                         area: ['400px', '200px'],
-                        btn: ['确认', '取消']
-                    }, function (index) {
-                        parent.layer.close(index);
-
+                        placeholder: '请输入申请作废理由（必填）',
+                        btn: ['确定', '取消'],
+                        btnAlign: 'c',
+                        success: function (layero) {
+                            // 设置占位符文本颜色
+                            layero.find(".layui-layer-input").attr("placeholder", "请输入申请作废理由（必填）");
+                        }
+                    }, function (value, index) {
+                        layer.close(index);
                         $('#loading').show();
-                        layer.msg("正在作废中...");
+                        layer.msg("正在申请作废中...");
                         $.ajax({
                             type: 'POST',
                             url: '/GpsRenewalProve/InvalidatedGpsRenewalProveData',	//这是后端接口的url
-                            data: { idArray: idsArray },
+                            data: { idArray: idsArray, InvalidatedRemarks: value },
                             dataType: 'json',
                             success: function (res) {
                                 $('#loading').hide();
                                 if (res) {
-                                    layer.msg("作废完成");
+                                    layer.msg("申请作废完成");
                                     $("#table_list").trigger("reloadGrid");
                                 } else {
-                                    layer.msg("作废失败");
+                                    layer.msg("申请作废失败");
                                     return false;
                                 }
                             }
@@ -501,7 +517,7 @@ $("#BatchInvalidated").click(function () {
             }
         });
     } else {
-        parent.layer.alert("请选择要作废的数据");
+        parent.layer.alert("请选择要申请作废的数据");
     }
 });
 
@@ -517,10 +533,11 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/GpsRenewalProve/GetGpsRenewalProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
-        colNames: ['操作', '是否作废', '是否需要打印', '打印处理状态', '是否需要修改货运', '货运处理状态', '电子档生成状态', '回款状态', '证明编号', '金额', '车牌号', '车载号', '业主/车主', '车载终端型号', '交通运输部公告批次', '生产厂家', '入网时间', '最后上线时间', '服务有效期开始时间', '服务有效期结束时间', '备注（证明打印）', '备注（系统展示）'],
+        colNames: ['操作', '是否作废', '申请作废状态', '是否需要打印', '打印处理状态', '是否需要修改货运', '货运处理状态', '电子档生成状态', '回款状态', '证明编号', '金额', '车牌号', '车载号', '业主/车主', '车载终端型号', '交通运输部公告批次', '生产厂家', '入网时间', '最后上线时间', '服务有效期开始时间', '服务有效期结束时间', '备注（证明打印）', '备注（系统展示）'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 250, frozen: false, sortable: false },
             { name: 'isInvalidatedStr', index: 'isInvalidatedStr', width: 80, hidden: common.fieldVisible('IsInvalidatedStr') },
+            { name: 'invalidatedState', index: 'invalidatedState', width: 110, hidden: common.fieldVisible('invalidatedState') },
             { name: 'isPrintedStr', index: 'isPrintedStr', width: 110, hidden: common.fieldVisible('IsPrintedStr') },
             { name: 'printedHandleState', index: 'printedHandleState', width: 110, hidden: common.fieldVisible('PrintedHandleState') },
             { name: 'isFreightStr', index: 'isFreightStr', width: 130, hidden: common.fieldVisible('IsFreightStr') },
@@ -577,6 +594,7 @@ $(document).ready(function () {
                 var printedHandleState = allRowsInGrid[i].printedHandleState;
                 var freightHandleState = allRowsInGrid[i].freightHandleState;
                 var isInvalidatedStr = allRowsInGrid[i].isInvalidatedStr;
+                var invalidatedState = allRowsInGrid[i].invalidatedState;
                 var generatedState = allRowsInGrid[i].generatedState;
                 var carNum = allRowsInGrid[i].carNum;
 
@@ -586,25 +604,22 @@ $(document).ready(function () {
 
                 auditAction += "<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7'>查看</a>";
 
-                //作废后不能进行任何操作
-                if (isInvalidatedStr == "否") {
+                //作废后或者正在申请作废中不能进行任何操作
+                if (isInvalidatedStr == "否" && invalidatedState != "待处理" && invalidatedState != "已处理") {
                     if (generatedState == "待生成") {
                         //证明没有打印并且没有处理货运以及没有生成电子档的数据才能继续编辑或者删除
                         if (printedHandleState != "已处理" && freightHandleState != "已处理") {
                             auditAction += "<a onclick=\"editModel('" + dataIDs[i] + "')\" style='color:#337ab7; margin-left:15px''>编辑</a>";
                             auditAction += "<a onclick=\"deleteModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#ed5565; margin-left:15px''>删除</a>";
                         }
-                        
-                        auditAction += "<a onclick=\"generatedModel('" + dataIDs[i] + "','" + carNum  + "')\" style='color:#337ab7; margin-left:15px''>生成电子档</a>";
+
+                        auditAction += "<a onclick=\"generatedModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#337ab7; margin-left:15px''>生成电子档</a>";
                     }
                     else if (generatedState == "已生成") {
 
                         auditAction += "<a onclick=\"downloadModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#337ab7; margin-left:15px''>下载电子档</a>";
 
-                        //生成电子档后，证明已打印或者处理好货运就只能由财务作废
-                        if (printedHandleState != "已处理" && freightHandleState != "已处理") {
-                            auditAction += "<a onclick=\"invalidatedModel('" + dataIDs[i] + "','" + carNum  + "')\" style='color:#ed5565; margin-left:15px''>申请作废</a>";
-                        }
+                        auditAction += "<a onclick=\"invalidatedModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#ed5565; margin-left:15px''>申请作废</a>";
                     }
                 }
 

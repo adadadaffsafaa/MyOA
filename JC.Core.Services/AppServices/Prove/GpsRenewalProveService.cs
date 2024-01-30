@@ -436,6 +436,9 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.Id = query.Id;
                 dto.Creator = query.Creator;
                 dto.IsInvalidatedStr = query.IsInvalidated ? "是" : "否";
+                dto.InvalidatedState = query.InvalidatedState;
+                dto.CurrentInvalidatedAuditName = query.CurrentInvalidatedAuditName;
+                dto.HistoryInvalidatedAuditName = query.HistoryInvalidatedAuditName;
                 dto.IsPrintedStr = query.IsPrinted ? "是" : "否";
                 dto.PrintedHandleState = query.PrintedHandleState;
                 dto.Printed = query.Printed;
@@ -517,7 +520,7 @@ namespace JC.Core.Services.AppServices.Prove
         /// 生成=》不能对作废，已生成电子档的数据操作
         /// 处理=》不能对作废，财务已处理货运的数据操作
         /// 编辑，删除=》不能对作废，财务已处理货运，财务已打印，已生成电子档的数据操作
-        /// 作废=》不能对作废，财务已处理货运，财务已打印的数据操作
+        /// 作废=》不能对作废，未生成电子档的数据操作
         /// </summary>
         /// <param name="ids">主键id数组</param>
         /// <param name="operateType">操作类型</param>
@@ -534,7 +537,8 @@ namespace JC.Core.Services.AppServices.Prove
                 var carNumArrayString = queryFreightList.Select(x => x.CarNum).ToArray().Join(",");
                 result += carNumArrayString + "已作废，不能再" + operateType + "\n";
             }
-            if(operateType == "编辑" || operateType == "删除" || operateType == "作废")
+
+            if(operateType == "编辑" || operateType == "删除")
             {
                 //财务已处理货运的数据
                 var queryFreightHandleStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.FreightHandleState == "已处理").ToList();
@@ -555,11 +559,29 @@ namespace JC.Core.Services.AppServices.Prove
             if(operateType == "编辑" || operateType == "删除" || operateType == "生成")
             {
                 //已生成电子档的数据
-                var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.PrintedHandleState != "已处理" && x.FreightHandleState != "已处理" && x.GeneratedState == "已生成").ToList();
+                var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.GeneratedState == "已生成").ToList();
                 if (queryGeneratedStateList.Count > 0)
                 {
                     var carNumArrayString = queryGeneratedStateList.Select(x => x.CarNum).ToArray().Join(",");
                     result += carNumArrayString + "已生成电子档，不能再" + operateType + "\n";
+                }
+            }
+            if (operateType == "作废")
+            {
+                //未生成电子档的数据
+                var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.GeneratedState != "已生成").ToList();
+                if (queryGeneratedStateList.Count > 0)
+                {
+                    var carNumArrayString = queryGeneratedStateList.Select(x => x.CarNum).ToArray().Join(",");
+                    result += carNumArrayString + "未生成电子档，不能" + operateType + "，直接删除即可\n";
+                }
+
+                //正在申请作废的数据
+                var queryInvalidatedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated &&  x.InvalidatedState == "待处理").ToList();
+                if (queryInvalidatedStateList.Count > 0)
+                {
+                    var carNumArrayString = queryInvalidatedStateList.Select(x => x.CarNum).ToArray().Join(",");
+                    result += carNumArrayString + "正在申请作废，不能重复申请" + operateType + "\n";
                 }
             }
 
@@ -594,6 +616,7 @@ namespace JC.Core.Services.AppServices.Prove
                 Id = x.Id,
                 Creator = x.Creator,
                 IsInvalidatedStr = x.IsInvalidated ? "是" : "否",
+                InvalidatedState = x.InvalidatedState,
                 IsPrintedStr = x.IsPrinted ? "是" : "否",
                 PrintedHandleState = x.PrintedHandleState,
                 Printed = x.Printed,
@@ -872,7 +895,7 @@ namespace JC.Core.Services.AppServices.Prove
         }
 
         /// <summary>
-        /// 作废GPS续费证明数据
+        /// 申请作废GPS续费证明数据
         /// </summary>
         /// <param name="dto">查询参数</param>
         /// <returns></returns>
@@ -880,7 +903,20 @@ namespace JC.Core.Services.AppServices.Prove
         {
             if (dto.Id.IsNotBlank() || (dto.IdArray != null && dto.IdArray.Length > 0))
             {
+                var batchInvalidatedId = Guid.NewGuid().ToString("N"); //批量作废id
+
                 var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated);
+
+                //获取小组组长，审核员为小组组长
+                var tGroupDto = (from u in _context.Users
+                                 join r in _context.UsersGroupRelation on u.Id equals r.UsersId
+                                 join t in _context.TGroup on r.GroupId equals t.Id
+                                 where !u.IsDeleted && !r.IsDeleted && !t.IsDeleted && u.Id == dto.UserId
+                                 select new TGroupDto
+                                 {
+                                     TeamLeader = t.TeamLeader,
+                                     TeamLeaderId = t.TeamLeaderId,
+                                 }).FirstOrDefault();
 
                 if (dto.Id.IsNotBlank())
                 {
@@ -895,10 +931,14 @@ namespace JC.Core.Services.AppServices.Prove
 
                 foreach (var item in query)
                 {
-                    item.Updater = dto.UserName;
-                    item.UpdateTime = DateTime.Now;
-                    item.UpdateTime = DateTime.Now;
-                    item.IsInvalidated = true;
+                    item.InvalidatedState = "待处理";
+                    item.BatchInvalidatedId = batchInvalidatedId;
+                    item.InvalidatedRemarks = dto.InvalidatedRemarks;
+                    if (tGroupDto != null)
+                    {
+                        item.CurrentInvalidatedAuditName = tGroupDto.TeamLeader;
+                        item.CurrentInvalidatedAuditId = tGroupDto.TeamLeaderId;
+                    }
                 }
 
                 return await _context.SaveChangesAsync() > 0;

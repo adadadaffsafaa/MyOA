@@ -16,6 +16,11 @@ namespace JC.Core.Data.Configurations.Prove
             builder.Property(e => e.UpdateTime);
             builder.Property(e => e.Updater);
             builder.Property(e => e.IsInvalidated);
+            builder.Property(e => e.InvalidatedState);
+            builder.Property(e => e.CurrentInvalidatedAuditName);
+            builder.Property(e => e.CurrentInvalidatedAuditId);
+            builder.Property(e => e.HistoryInvalidatedAuditName);
+            builder.Property(e => e.HistoryInvalidatedAuditId);
             builder.Property(e => e.IsPrinted);
             builder.Property(e => e.PrintedTime);
             builder.Property(e => e.Printed);
@@ -27,6 +32,7 @@ namespace JC.Core.Data.Configurations.Prove
             builder.Property(e => e.FreightTime);
             builder.Property(e => e.Freight);
             builder.Property(e => e.FreightHandleState);
+            builder.Property(e => e.RevertFreightHandleState);
             builder.Property(e => e.PaymentState);
             builder.Property(e => e.ProveNumber);
             builder.Property(e => e.Money);
@@ -45,7 +51,10 @@ namespace JC.Core.Data.Configurations.Prove
             builder.Property(e => e.BelongingBusinessId);
             builder.Property(e => e.ProveRemarks);
             builder.Property(e => e.Remarks);
+            builder.Property(e => e.InvalidatedRemarks);
+            builder.Property(e => e.InvalidatedAuditRemarks);
             builder.Property(e => e.BatchPlaceAnOrderId);
+            builder.Property(e => e.BatchInvalidatedId);
             builder.Property(e => e.BasicInformationId);
             builder.Property(e => e.DataSource);
             builder.Property(e => e.ProveUrlAddress);

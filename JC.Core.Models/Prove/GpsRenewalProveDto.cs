@@ -34,6 +34,12 @@ namespace JC.Core.Models.Prove
         public String UserName { get; set; }
 
         /// <summary>
+		/// 操作人Id
+		/// </summary>
+		[Display(Name = "操作人Id")]
+        public String UserId { get; set; }
+
+        /// <summary>
         /// 生成电子档状态
         /// </summary>
         [Display(Name = "生成电子档状态")]
@@ -196,6 +202,24 @@ namespace JC.Core.Models.Prove
         public String IsInvalidatedStr { get; set; }
 
         /// <summary>
+        /// 申请作废状态
+        /// </summary>
+        [Display(Name = "申请作废状态")]
+        public String InvalidatedState { get; set; }
+
+        /// <summary>
+        /// 当前作废审核员
+        /// </summary>
+        [Display(Name = "当前作废审核员")]
+        public String CurrentInvalidatedAuditName { get; set; }
+
+        /// <summary>
+        /// 历史作废审核员
+        /// </summary>
+        [Display(Name = "历史作废审核员")]
+        public String HistoryInvalidatedAuditName { get; set; }
+
+        /// <summary>
         /// 是否打印实体证明字符串
         /// </summary>
         [Display(Name = "是否打印实体证明")]
@@ -308,6 +332,18 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Display(Name = "备注")]
         public String Remarks { get; set; }
+
+        /// <summary>
+        /// 申请作废备注
+        /// </summary>
+        [Display(Name = "申请作废备注")]
+        public String InvalidatedRemarks { get; set; }
+
+        /// <summary>
+        /// 审核作废审核备注
+        /// </summary>
+        [Display(Name = "审核作废审核备注")]
+        public String InvalidatedAuditRemarks { get; set; }
 
         /// <summary>
         /// 电子档地址

@@ -48,9 +48,22 @@
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.IsInvalidatedStr, new { @class = "form-control text-background-color", disabled = "disabled" })
                         </div>
-                        <label class="col-sm-2 control-label">回款状态 :</label>
+                        <label class="col-sm-2 control-label">申请作废状态 :</label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.PaymentState, new { @class = "form-control text-background-color", disabled = "disabled" })
+                            @Html.TextBoxFor(m => m.InvalidatedState, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">当前作废审核员 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CurrentInvalidatedAuditName, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                        <label class="col-sm-2 control-label">历史作废审核员 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.HistoryInvalidatedAuditName, new { @class = "form-control text-background-color", disabled = "disabled" })
                         </div>
                     </div>
                 </div>
@@ -128,6 +141,14 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">回款状态 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.PaymentState, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">金额 :</label>
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.Money, new { @class = "form-control text-background-color", disabled = "disabled" })
@@ -195,6 +216,22 @@
                         <label class="col-sm-2 control-label">备注（系统展示） :</label>
                         <div class="col-sm-10">
                             @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control text-background-color", disabled = "disabled", rows = "3" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">申请作废备注 :</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.InvalidatedRemarks, new { @class = "form-control text-background-color", disabled = "disabled", rows = "3" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">申请作废审核备注 :</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.InvalidatedAuditRemarks, new { @class = "form-control text-background-color", disabled = "disabled", rows = "3" })
                         </div>
                     </div>
                 </div>

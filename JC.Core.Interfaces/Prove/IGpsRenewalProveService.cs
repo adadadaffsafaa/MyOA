@@ -109,7 +109,7 @@ namespace JC.Core.Interfaces.Prove
         Task<string> GetProveUrlAddressAsync(string id);
 
         /// <summary>
-        /// 作废GPS续费证明数据
+        /// 申请作废GPS续费证明数据
         /// </summary>
         /// <param name="dto">查询过滤</param>
         /// <returns></returns>

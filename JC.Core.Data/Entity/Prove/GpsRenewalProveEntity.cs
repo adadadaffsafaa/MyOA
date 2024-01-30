@@ -16,6 +16,36 @@ namespace JC.Core.Data.Entity.Prove
         public bool IsInvalidated { get; set; }
 
         /// <summary>
+        /// 申请作废状态
+        /// </summary>
+        [Description("申请作废状态")]
+        public string InvalidatedState { get; set; }
+
+        /// <summary>
+        /// 当前作废审核员
+        /// </summary>
+        [Description("当前作废审核员")]
+        public string CurrentInvalidatedAuditName { get; set; }
+
+        /// <summary>
+        /// 当前作废审核员Id
+        /// </summary>
+        [Description("当前作废审核员Id")]
+        public string CurrentInvalidatedAuditId { get; set; }
+
+        /// <summary>
+        /// 历史作废审核员
+        /// </summary>
+        [Description("历史作废审核员")]
+        public string HistoryInvalidatedAuditName { get; set; }
+
+        /// <summary>
+        /// 历史作废审核员Id
+        /// </summary>
+        [Description("历史作废审核员Id")]
+        public string HistoryInvalidatedAuditId { get; set; }
+
+        /// <summary>
         /// 是否打印实体证明
         /// </summary>
         [Description("是否打印实体证明")]
@@ -80,6 +110,12 @@ namespace JC.Core.Data.Entity.Prove
         /// </summary>
         [Description("货运处理状态")]
         public string FreightHandleState { get; set; }
+
+        /// <summary>
+        /// 还原货运时间处理状态
+        /// </summary>
+        [Description("还原货运时间处理状态")]
+        public string RevertFreightHandleState { get; set; }
 
         /// <summary>
         /// 回款状态
@@ -190,10 +226,28 @@ namespace JC.Core.Data.Entity.Prove
         public string Remarks { get; set; }
 
         /// <summary>
+        /// 作废备注
+        /// </summary>
+        [Description("作废备注")]
+        public string InvalidatedRemarks { get; set; }
+
+        /// <summary>
+        /// 作废审核备注
+        /// </summary>
+        [Description("作废审核备注")]
+        public string InvalidatedAuditRemarks { get; set; }
+
+        /// <summary>
         /// 批量下单Id
         /// </summary>
         [Description("批量下单Id")]
         public string BatchPlaceAnOrderId { get; set; }
+
+        /// <summary>
+        /// 批量作废Id
+        /// </summary>
+        [Description("批量作废Id")]
+        public string BatchInvalidatedId { get; set; }
 
         /// <summary>
         /// 基础资料Id

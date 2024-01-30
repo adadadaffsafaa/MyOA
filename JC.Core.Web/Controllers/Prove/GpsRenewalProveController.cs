@@ -390,15 +390,16 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
-        /// 作废GPS续费证明数据
+        /// 申请作废GPS续费证明数据
         /// </summary>
         /// <param name="dto">查询参数</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("GPS续费证明-作废GPS续费证明数据")]
+        [Description("GPS续费证明-申请作废GPS续费证明数据")]
         public async Task<IActionResult> InvalidatedGpsRenewalProveData(GpsRenewalProveDto dto)
         {
             dto.UserName = User.Identity.GetLoginUserName();
+            dto.UserId = User.Identity.GetLoginUserId();
 
             var result = await _gpsRenewalProveService.InvalidatedGpsRenewalProveDataAsync(dto).ConfigureAwait(false);
 
