@@ -483,7 +483,6 @@ $("#BatchInvalidated").click(function () {
                         value: "",
                         title: "是否申请作废选中的" + idsArray.length + "条证明",
                         area: ['400px', '200px'],
-                        placeholder: '请输入申请作废理由（必填）',
                         btn: ['确定', '取消'],
                         btnAlign: 'c',
                         success: function (layero) {
