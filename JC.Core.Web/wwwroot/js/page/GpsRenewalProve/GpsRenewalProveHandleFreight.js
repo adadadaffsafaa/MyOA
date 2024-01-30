@@ -1,5 +1,4 @@
 ﻿var handleRight = $("#HandleRight").val();
-var invalidatedRight = $("#InvalidatedRight").val();
 
 $("#Select").click(function (e) {
     if ($("#SelectDiv").attr("style") == "display: none;") {

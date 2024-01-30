@@ -415,9 +415,7 @@ namespace JC.Core.Web.Controllers.Prove
         {
             var userid = User.Identity.GetLoginUserId();
             var handleRight = _userService.HasRightAsync(userid, "/GpsRenewalProveHandleFreight/Handle").Result;
-            var invalidatedRight = _userService.HasRightAsync(userid, "/GpsRenewalProveHandleFreight/Invalidated").Result;
             @ViewBag.HandleRight = handleRight;
-            @ViewBag.InvalidatedRight = invalidatedRight;
             return View();
         }
 
