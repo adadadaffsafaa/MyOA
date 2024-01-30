@@ -93,8 +93,8 @@ $(document).ready(function () {
         colNames: ['操作', '菜单名称', '菜单地址', '创建人', '修改人'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
-            { name: 'name', index: 'name', width: 200, hidden: common.fieldVisible('Name') },
-            { name: 'url', index: 'url', width: 200, hidden: common.fieldVisible('Url') },
+            { name: 'name', index: 'name', width: 250, hidden: common.fieldVisible('Name') },
+            { name: 'url', index: 'url', width: 450, hidden: common.fieldVisible('Url') },
             { name: 'creator', index: 'creator', width: 120, hidden: common.fieldVisible('Creator') },
             { name: 'updater', index: 'updater', width: 120, hidden: common.fieldVisible('Updater') },
         ], gridComplete: function () {
