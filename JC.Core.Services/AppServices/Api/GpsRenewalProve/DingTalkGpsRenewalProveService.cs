@@ -1,4 +1,6 @@
 ﻿using JC.Core.Data;
+using JC.Core.Data.Entity;
+using JC.Core.Data.Entity.Prove;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Api.GpsRenewalProve;
@@ -138,59 +140,93 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
         /// <returns></returns>
         public async Task<bool> AgreeInvalidatedProveAsync(ApiFilters apiFilters)
         {
-            var queryGpsRenewalProveList = _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.BatchInvalidatedId == apiFilters.BatchInvalidatedId).ToList();
+            var queryGpsRenewalProveList = _context.GpsRenewalProve
+                .Where(x => !x.IsDeleted && x.BatchInvalidatedId == apiFilters.BatchInvalidatedId)
+                .ToList();
 
-            var currentInvalidatedAuditId = queryGpsRenewalProveList.FirstOrDefault().CurrentInvalidatedAuditId;
-
-            //获取父组
-            var tGroupDto = (from u in _context.Users
-                             join r in _context.UsersGroupRelation on u.Id equals r.UsersId
-                             join t in _context.TGroup on r.GroupId equals t.Id
-                             where !u.IsDeleted && !r.IsDeleted && !t.IsDeleted && u.Id == currentInvalidatedAuditId
-                             select new TGroupDto
-                             {
-                                 Id = t.Id,
-                                 ParentGroupId = t.ParentGroupId
-                             }).FirstOrDefault();
-
-            //父组不为空并且父组不是超级管理员就将流程流转到父组组长
-            if(tGroupDto != null && tGroupDto.ParentGroupId.IsNotBlank() && tGroupDto.ParentGroupId != "0425f36c2758498786300e4b9fe59443")
+            if (queryGpsRenewalProveList.Any())
             {
-                var tGroup = _context.TGroup.FirstOrDefault(x => !x.IsDeleted && x.Id == tGroupDto.ParentGroupId);
-                if (tGroup != null)
-                {
-                    foreach (var item in queryGpsRenewalProveList)
-                    {
-                        item.InvalidatedAuditRemarks = item.CurrentInvalidatedAuditName + "在" + DateTime.Now + "同意作废" + "\n" + item.InvalidatedAuditRemarks; ;
-                        item.HistoryInvalidatedAuditId += item.CurrentInvalidatedAuditId + ",";
-                        item.HistoryInvalidatedAuditName += item.CurrentInvalidatedAuditName + ",";
-                        item.CurrentInvalidatedAuditId = tGroup.TeamLeaderId;
-                        item.CurrentInvalidatedAuditName = tGroup.TeamLeader;
+                //获取到当前审核人id
+                var currentInvalidatedAuditId = queryGpsRenewalProveList.FirstOrDefault().CurrentInvalidatedAuditId;
 
+                //获取当前审核人id父组
+                var tGroupDto = (from u in _context.Users
+                                 join r in _context.UsersGroupRelation on u.Id equals r.UsersId
+                                 join t in _context.TGroup on r.GroupId equals t.Id
+                                 where !u.IsDeleted && !r.IsDeleted && !t.IsDeleted && u.Id == currentInvalidatedAuditId
+                                 select new TGroupDto
+                                 {
+                                     Id = t.Id,
+                                     ParentGroupId = t.ParentGroupId
+                                 }).FirstOrDefault();
+
+                //父组不为空说明还有上级部门
+                //父组不为空并且父组不是超级管理员就将流程流转到父组组长
+                if (tGroupDto != null && tGroupDto.ParentGroupId.IsNotBlank() && tGroupDto.ParentGroupId != "0425f36c2758498786300e4b9fe59443")
+                {
+                    var tGroup = _context.TGroup.FirstOrDefault(x => !x.IsDeleted && x.Id == tGroupDto.ParentGroupId);
+                    if (tGroup != null)
+                    {
+                        //还有上级部门，需要将流程流转到上级审核
+                        SendToSuperior(queryGpsRenewalProveList, tGroup);
                     }
                 }
-            }
-            else //父组为空结束流程
-            {
-                foreach (var item in queryGpsRenewalProveList)
+                else //父组为空结束流程
                 {
-                    item.InvalidatedAuditRemarks = item.CurrentInvalidatedAuditName + "在" + DateTime.Now + "同意作废" + "\n" + item.InvalidatedAuditRemarks;
-                    item.HistoryInvalidatedAuditId += item.CurrentInvalidatedAuditId + ",";
-                    item.HistoryInvalidatedAuditName += item.CurrentInvalidatedAuditName + ",";
-                    item.CurrentInvalidatedAuditId = "";
-                    item.CurrentInvalidatedAuditName = "";
-                    item.IsInvalidated = true;
-                    item.InvalidatedState = "已处理";
-
-                    //原本证明需要处理货运，并且财务已处理，需要还原货运时间
-                    if (item.IsFreight && item.FreightHandleState == "已处理")
-                    {
-                        item.RevertFreightHandleState = "待处理";
-                    }
+                    //没有上级部门，申请作废流程结束
+                    CompleteProcess(queryGpsRenewalProveList);
                 }
             }
-
             return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 还有上级部门，需要将流程流转到上级审核
+        /// </summary>
+        /// <param name="queryGpsRenewalProveList"></param>
+        /// <param name="tGroup"></param>
+        private static void SendToSuperior(List<GpsRenewalProveEntity> queryGpsRenewalProveList, TGroupEntity tGroup)
+        {
+            foreach (var item in queryGpsRenewalProveList)
+            {
+                item.InvalidatedAuditRemarks = item.CurrentInvalidatedAuditName + "在" + DateTime.Now + "同意作废" + "\n" + item.InvalidatedAuditRemarks; ;
+
+                //将当前审核员拼接到历史审核员上，用于后续的查询
+                item.HistoryInvalidatedAuditId += item.CurrentInvalidatedAuditId + ",";
+                item.HistoryInvalidatedAuditName += item.CurrentInvalidatedAuditName + ",";
+                //将上级的组长赋值给当前审核员，流程例为=》小组组长审核完->部门负责人审核
+                item.CurrentInvalidatedAuditId = tGroup.TeamLeaderId;
+                item.CurrentInvalidatedAuditName = tGroup.TeamLeader;
+            }
+        }
+
+        /// <summary>
+        /// 没有上级部门，流程结束
+        /// </summary>
+        /// <param name="queryGpsRenewalProveList"></param>
+        /// <param name="tGroup"></param>
+        private static void CompleteProcess(List<GpsRenewalProveEntity> queryGpsRenewalProveList)
+        {
+            foreach (var item in queryGpsRenewalProveList)
+            {
+                item.InvalidatedAuditRemarks = item.CurrentInvalidatedAuditName + "在" + DateTime.Now + "同意作废" + "\n" + item.InvalidatedAuditRemarks;
+
+                //将当前审核员拼接到历史审核员上，用于后续的查询
+                item.HistoryInvalidatedAuditId += item.CurrentInvalidatedAuditId + ",";
+                item.HistoryInvalidatedAuditName += item.CurrentInvalidatedAuditName + ",";
+                //流程结束将当前审核人赋值空
+                item.CurrentInvalidatedAuditId = "";
+                item.CurrentInvalidatedAuditName = "";
+
+                item.IsInvalidated = true;
+                item.InvalidatedState = "已处理";
+
+                //原本证明需要处理货运，并且财务已处理货运，需要还原货运时间
+                if (item.IsFreight && item.FreightHandleState == "已处理")
+                {
+                    item.RevertFreightHandleState = "待处理";
+                }
+            }
         }
 
         /// <summary>
