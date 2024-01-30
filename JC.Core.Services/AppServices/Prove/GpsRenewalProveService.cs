@@ -535,114 +535,180 @@ namespace JC.Core.Services.AppServices.Prove
 
             if(operateType == "处理")
             {
-                //已作废的数据，不能进行任何操作
-                var queryFreightList = queryGpsRenewalProveList.Where(x => x.IsInvalidated).ToList();
-                if (queryFreightList.Count > 0)
-                {
-                    var carNumArrayString = queryFreightList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += carNumArrayString + "已作废，不能再" + operateType + "\n";
-                }
+                //校验是否存在已作废的数据
+                result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
 
-                //财务已处理货运的数据
-                var queryFreightHandleStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.FreightHandleState == "已处理").ToList();
-                if (queryFreightHandleStateList.Count > 0)
-                {
-                    var carNumArrayString = queryFreightHandleStateList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += carNumArrayString + "财务已处理货运，不能再" + operateType + "\n";
-                }
+                //校验是否存在财务已处理货运的数据
+                result = HasHandledFreightData(queryGpsRenewalProveList, operateType, result);
             }
 
             if (operateType == "还原")
             {
-                //财务已还原货运的数据
-                var queryFreightHandleStateList = queryGpsRenewalProveList.Where(x => x.RevertFreightHandleState == "已处理").ToList();
-                if (queryFreightHandleStateList.Count > 0)
-                {
-                    var carNumArrayString = queryFreightHandleStateList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += carNumArrayString + "财务已还原货运，不能再处理" + operateType + "\n";
-                }
+                //校验是否存在财务已还原货运的数据
+                result = HasRevertFreightData(queryGpsRenewalProveList, operateType, result);
             }
 
             if (operateType == "编辑" || operateType == "删除")
             {
-                //已作废的数据，不能进行任何操作
-                var queryFreightList = queryGpsRenewalProveList.Where(x => x.IsInvalidated).ToList();
-                if (queryFreightList.Count > 0)
-                {
-                    var carNumArrayString = queryFreightList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += carNumArrayString + "已作废，不能再" + operateType + "\n";
-                }
+                //校验是否存在已作废的数据
+                result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
 
-                //财务已处理货运的数据
-                var queryFreightHandleStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.FreightHandleState == "已处理").ToList();
-                if (queryFreightHandleStateList.Count > 0)
-                {
-                    var carNumArrayString = queryFreightHandleStateList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += carNumArrayString + "财务已处理货运，不能再" + operateType + "\n";
-                }
+                //校验是否存在财务已处理货运的数据
+                result = HasHandledFreightData(queryGpsRenewalProveList, operateType, result);
 
-                //财务已打印的数据
-                var queryPrintedHandleStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.PrintedHandleState == "已处理").ToList();
-                if (queryPrintedHandleStateList.Count > 0)
-                {
-                    var carNumArrayString = queryPrintedHandleStateList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += carNumArrayString + "财务已打印，不能再" + operateType + "\n";
-                }
+                //校验是否存在财务已处理打印的数据
+                result = HasHandledPrintedData(queryGpsRenewalProveList, operateType, result);
 
                 //已生成电子档的数据
-                var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.GeneratedState == "已生成").ToList();
-                if (queryGeneratedStateList.Count > 0)
-                {
-                    var carNumArrayString = queryGeneratedStateList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += carNumArrayString + "已生成电子档，不能再" + operateType + "\n";
-                }
+                result = HasGeneratedElectronicDocsData(queryGpsRenewalProveList, operateType, result);
             }
             if(operateType == "生成")
             {
-                //已作废的数据，不能进行任何操作
-                var queryFreightList = queryGpsRenewalProveList.Where(x => x.IsInvalidated).ToList();
-                if (queryFreightList.Count > 0)
-                {
-                    var carNumArrayString = queryFreightList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += carNumArrayString + "已作废，不能再" + operateType + "\n";
-                }
+                //校验是否存在已作废的数据
+                result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
 
                 //已生成电子档的数据
-                var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.GeneratedState == "已生成").ToList();
-                if (queryGeneratedStateList.Count > 0)
-                {
-                    var carNumArrayString = queryGeneratedStateList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += carNumArrayString + "已生成电子档，不能再" + operateType + "\n";
-                }
+                result = HasGeneratedElectronicDocsData(queryGpsRenewalProveList, operateType, result);
             }
             if (operateType == "作废")
             {
-                //已作废的数据，不能进行任何操作
-                var queryFreightList = queryGpsRenewalProveList.Where(x => x.IsInvalidated).ToList();
-                if (queryFreightList.Count > 0)
-                {
-                    var carNumArrayString = queryFreightList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += carNumArrayString + "已作废，不能再" + operateType + "\n";
-                }
+                //校验是否存在已作废的数据
+                result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
 
                 //未生成电子档的数据
-                var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated && x.GeneratedState != "已生成").ToList();
-                if (queryGeneratedStateList.Count > 0)
-                {
-                    var carNumArrayString = queryGeneratedStateList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += carNumArrayString + "未生成电子档，不能" + operateType + "，直接删除即可\n";
-                }
+                result = HasNotGeneratedElectronicDocsData(queryGpsRenewalProveList, operateType, result);
 
-                //正在申请作废的数据
-                var queryInvalidatedStateList = queryGpsRenewalProveList.Where(x => !x.IsInvalidated &&  x.InvalidatedState == "待处理").ToList();
-                if (queryInvalidatedStateList.Count > 0)
-                {
-                    var carNumArrayString = queryInvalidatedStateList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += carNumArrayString + "正在申请作废，不能重复申请" + operateType + "\n";
-                }
+                //校验是否存在正在申请作废的数据
+                result = HasPendingInvalidationRequestsData(queryGpsRenewalProveList, operateType, result);
             }
 
             return result == "" ? "成功" : result;
+        }
+
+        /// <summary>
+        /// 校验是否存在已作废的数据
+        /// </summary>
+        /// <param name="queryGpsRenewalProveList">选中的续费证明数据</param>
+        /// <param name="operateType">操作的类型</param>
+        /// <param name="result">提示返回值</param>
+        private static string HasInvalidatedData(List<GpsRenewalProveEntity> queryGpsRenewalProveList,string operateType, string result)
+        {
+            var queryFreightList = queryGpsRenewalProveList.Where(x => x.IsInvalidated).ToList();
+            if (queryFreightList.Count > 0)
+            {
+                var carNumArrayString = queryFreightList.Select(x => x.CarNum).ToArray().Join(",");
+                result += carNumArrayString + "已作废，不能再" + operateType + "\n";
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 校验是否存在财务已处理货运的数据
+        /// </summary>
+        /// <param name="queryGpsRenewalProveList">选中的续费证明数据</param>
+        /// <param name="operateType">操作的类型</param>
+        /// <param name="result">提示返回值</param>
+        private static string HasHandledFreightData(List<GpsRenewalProveEntity> queryGpsRenewalProveList, string operateType, string result)
+        {
+            var queryFreightHandleStateList = queryGpsRenewalProveList.Where(x => x.FreightHandleState == "已处理").ToList();
+            if (queryFreightHandleStateList.Count > 0)
+            {
+                var carNumArrayString = queryFreightHandleStateList.Select(x => x.CarNum).ToArray().Join(",");
+                result += carNumArrayString + "财务已处理货运，不能再" + operateType + "\n";
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 校验是否存在财务已还原货运的数据
+        /// </summary>
+        /// <param name="queryGpsRenewalProveList">选中的续费证明数据</param>
+        /// <param name="operateType">操作的类型</param>
+        /// <param name="result">提示返回值</param>
+        private static string HasRevertFreightData(List<GpsRenewalProveEntity> queryGpsRenewalProveList, string operateType, string result)
+        {
+            var queryRevertFreightStateList = queryGpsRenewalProveList.Where(x => x.RevertFreightHandleState == "已处理").ToList();
+            if (queryRevertFreightStateList.Count > 0)
+            {
+                var carNumArrayString = queryRevertFreightStateList.Select(x => x.CarNum).ToArray().Join(",");
+                result += carNumArrayString + "财务已还原货运，不能再处理" + operateType + "\n";
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 校验是否存在财务已处理打印的数据
+        /// </summary>
+        /// <param name="queryGpsRenewalProveList">选中的续费证明数据</param>
+        /// <param name="operateType">操作的类型</param>
+        /// <param name="result">提示返回值</param>
+        private static string HasHandledPrintedData(List<GpsRenewalProveEntity> queryGpsRenewalProveList, string operateType, string result)
+        {
+            var queryPrintedHandleStateList = queryGpsRenewalProveList.Where(x => x.PrintedHandleState == "已处理").ToList();
+            if (queryPrintedHandleStateList.Count > 0)
+            {
+                var carNumArrayString = queryPrintedHandleStateList.Select(x => x.CarNum).ToArray().Join(",");
+                result += carNumArrayString + "财务已打印，不能再" + operateType + "\n";
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 校验是否存在已生成电子档的数据
+        /// </summary>
+        /// <param name="queryGpsRenewalProveList">选中的续费证明数据</param>
+        /// <param name="operateType">操作的类型</param>
+        /// <param name="result">提示返回值</param>
+        private static string HasGeneratedElectronicDocsData(List<GpsRenewalProveEntity> queryGpsRenewalProveList, string operateType, string result)
+        {
+            var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => x.GeneratedState == "已生成").ToList();
+            if (queryGeneratedStateList.Count > 0)
+            {
+                var carNumArrayString = queryGeneratedStateList.Select(x => x.CarNum).ToArray().Join(",");
+                result += carNumArrayString + "已生成电子档，不能再" + operateType + "\n";
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 校验是否存在未生成电子档的数据
+        /// </summary>
+        /// <param name="queryGpsRenewalProveList">选中的续费证明数据</param>
+        /// <param name="operateType">操作的类型</param>
+        /// <param name="result">提示返回值</param>
+        private static string HasNotGeneratedElectronicDocsData(List<GpsRenewalProveEntity> queryGpsRenewalProveList, string operateType, string result)
+        {
+            var queryGeneratedStateList = queryGpsRenewalProveList.Where(x => x.GeneratedState != "已生成").ToList();
+            if (queryGeneratedStateList.Count > 0)
+            {
+                var carNumArrayString = queryGeneratedStateList.Select(x => x.CarNum).ToArray().Join(",");
+                result += carNumArrayString + "未生成电子档，不能" + operateType + "，直接删除即可\n";
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 校验是否存在正在申请作废的数据
+        /// </summary>
+        /// <param name="queryGpsRenewalProveList">选中的续费证明数据</param>
+        /// <param name="operateType">操作的类型</param>
+        /// <param name="result">提示返回值</param>
+        private static string HasPendingInvalidationRequestsData(List<GpsRenewalProveEntity> queryGpsRenewalProveList, string operateType, string result)
+        {
+            var queryInvalidatedStateList = queryGpsRenewalProveList.Where(x => x.InvalidatedState == "待处理").ToList();
+            if (queryInvalidatedStateList.Count > 0)
+            {
+                var carNumArrayString = queryInvalidatedStateList.Select(x => x.CarNum).ToArray().Join(",");
+                result += carNumArrayString + "正在申请作废，不能重复申请" + operateType + "\n";
+            }
+
+            return result;
         }
 
         /// <summary>
