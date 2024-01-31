@@ -58,7 +58,7 @@
         <div class="ibox-content">
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
-                <button id="BatchHandle" type="button" class="btn btn-info"><img src="/images/tianjia.png">&nbsp;批量处理</button>
+                <button id="BatchSelect" type="button" class="btn btn-info" onclick="common.batchIndustryCustomerMessageQuery()"><img src="~/images/icon_cakan.png">&nbsp;批量查询</button>
             </div>
             <div id="SelectDiv" style="display: none;">
                 <table>
@@ -161,6 +161,10 @@
                         </td>
                     </tr>
                 </table>
+                <input id="BatchQueryId" name="BatchQueryId" hidden="hidden" value="" />
+                <input id="Field" name="Field" hidden="hidden" value="" />
+                <input id="Separator" name="Separator" hidden="hidden" value="" />
+                <input id="Content" name="Content" hidden="hidden" value="" />
             </div>
             <div class="mb15"></div>
             <div class="jqGrid_wrapper">

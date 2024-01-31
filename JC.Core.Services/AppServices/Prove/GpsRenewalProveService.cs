@@ -1231,7 +1231,7 @@ namespace JC.Core.Services.AppServices.Prove
         public async Task<PagedResult<GpsRenewalProveDto>> GpsRenewalProveSelectDataListAsync(GpsRenewalProveFiters filters)
         {
             //没有查询条件返回空值
-            if (filters == null || (filters.CarOwner.IsBlank() && (filters.FreightHandleState.IsBlank() || filters.FreightHandleState == "全部") && (filters.PrintedHandleState.IsBlank() || filters.PrintedHandleState == "全部") && (filters.GeneratedState.IsBlank() || filters.GeneratedState == "全部") && (filters.PaymentState.IsBlank() || filters.PaymentState == "全部") && filters.CreatorId.IsBlank() && filters.BelongingBusinessId.IsBlank() && filters.CarNum.IsBlank() && filters.TerminalID.IsBlank() && filters.ProveNumber.IsBlank() && (filters.IsInvalidatedStr.IsBlank() || filters.IsInvalidatedStr == "全部")))
+            if (filters == null || (filters.CarOwner.IsBlank() && filters.CarNumArray == null && filters.TerminalIDArray == null && (filters.FreightHandleState.IsBlank() || filters.FreightHandleState == "全部") && (filters.PrintedHandleState.IsBlank() || filters.PrintedHandleState == "全部") && (filters.GeneratedState.IsBlank() || filters.GeneratedState == "全部") && (filters.PaymentState.IsBlank() || filters.PaymentState == "全部") && filters.CreatorId.IsBlank() && filters.BelongingBusinessId.IsBlank() && filters.CarNum.IsBlank() && filters.TerminalID.IsBlank() && filters.ProveNumber.IsBlank() && (filters.IsInvalidatedStr.IsBlank() || filters.IsInvalidatedStr == "全部")))
             {
                 return new PagedResult<GpsRenewalProveDto>
                 {
@@ -1339,8 +1339,36 @@ namespace JC.Core.Services.AppServices.Prove
                 var isInvalidated = filters.IsInvalidatedStr == "是";
                 query = query.Where(x => x.IsInvalidated == isInvalidated);
             }
+            if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum));
+                await CacheNoExistCarNum(filters, query);
+            }
+            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => filters.TerminalIDArray.ToArray().Contains(x.TerminalID));
+            }
 
             return query;
+        }
+
+        /// <summary>
+        /// 缓存不存在的车牌号
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="query"></param>
+        private async Task CacheNoExistCarNum(GpsRenewalProveFiters filters, IQueryable<GpsRenewalProveEntity> query)
+        {
+            string[] queryCarNumArray = await query.Select(a => a.CarNum.Trim()).ToArrayAsync();
+            string[] differenceCarNumArray = filters.CarNumArray.Except(queryCarNumArray).ToArray();//filters.CarNumArray中有carNumArray中没有的
+            var differenceCarNumArrayString = differenceCarNumArray.Join(",");
+            if (string.IsNullOrEmpty(differenceCarNumArrayString))
+                differenceCarNumArrayString = "空值";
+            MemoryCacheEntryOptions options = new()
+            {
+                AbsoluteExpiration = DateTime.Now.AddSeconds(120)
+            };
+            _dataCacheService.AddDataCache(filters.BatchQueryId, differenceCarNumArrayString, options);
         }
     }
 }

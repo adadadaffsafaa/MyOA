@@ -1,4 +1,5 @@
-﻿using JC.Core.Interfaces.Prove;
+﻿using JC.Core.Infrastructure.Extentions;
+using JC.Core.Interfaces.Prove;
 using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Prove;
 using JC.Core.Models.Prove;
@@ -7,6 +8,7 @@ using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
@@ -509,9 +511,42 @@ namespace JC.Core.Web.Controllers.Prove
         [Description("GPS续费证明-GPS续费证明查询页面数据")]
         public async Task<IActionResult> GpsRenewalProveSelectDataList(GpsRenewalProveFiters filters)
         {
+            await InitFilters(filters).ConfigureAwait(false);
+
             var result = await _gpsRenewalProveService.GpsRenewalProveSelectDataListAsync(filters).ConfigureAwait(false);
 
             return Json(result);
+        }
+
+        /// <summary>
+        /// 初始化查询参数类
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        private async Task InitFilters(GpsRenewalProveFiters filters)
+        {
+            if (!string.IsNullOrEmpty(filters.Separator) && !string.IsNullOrEmpty(filters.Content))
+            {
+                var field = filters.Field;
+                var separator = filters.Separator;
+                var content = filters.Content;
+                if (field == "车牌")
+                {
+                    content = content.Substring(1, content.Length - 1);
+                    string[] sArray = content.Split(separator);
+                    filters.CarNumArray = new string[sArray.Length];
+                    for (int i = 0; i < sArray.Length; i++)
+                    {
+                        filters.CarNumArray[i] = separator + sArray[i];
+                    }
+                }
+                else
+                {
+                    int n = Convert.ToInt32(separator);
+                    if (n > 0)
+                        filters.TerminalIDArray = (string[])StringExtension.GetSeparateSubString(content, n).ToArray(typeof(string));
+                }
+            }
         }
     }
 }

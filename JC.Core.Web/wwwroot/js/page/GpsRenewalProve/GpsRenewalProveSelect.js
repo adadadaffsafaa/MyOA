@@ -62,6 +62,10 @@ function searchData() {
         GeneratedState: $("#GeneratedState").val(),
         PaymentState: $("#PaymentState").val(),
         IsInvalidatedStr: $("#IsInvalidatedStr").val(),
+        BatchQueryId: "",
+        Field: "",
+        Separator: "",
+        Content: ""
     };
     XPage.Search(json);
     document.getElementById("Select").click();
@@ -126,8 +130,6 @@ $(document).ready(function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
             for (var i = 0; i < dataIDs.length; i++) {
-                var freightHandleState = allRowsInGrid[i].freightHandleState;
-                var carNum = allRowsInGrid[i].carNum;
 
                 var auditAction = "";
                 //更新行的值，rowid为行id。
@@ -143,6 +145,11 @@ $(document).ready(function () {
 
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { auditAction: auditAction });
             }
+
+            var batchQueryId = $("#BatchQueryId").val();
+            $("#BatchQueryId").val("");
+            if (!common.isEmpty(batchQueryId))
+                common.NotFoundCarNums(batchQueryId);
         },
     };
     JucheapGrid.Load(config);
@@ -154,3 +161,12 @@ $(document).ready(function () {
     $(".frozen-div").css("top", "0px");
     $(".frozen-bdiv").css("top", "38.5px");
 });
+
+//回调函数
+//批量查询车牌号时会回调这个方法，提示未发现的车牌号
+function SetBatchQueryData(json) {
+    $("#BatchQueryId").val(json.BatchQueryId);
+    $("#Field").val(json.Field);
+    $("#Separator").val(json.Separator);
+    $("#Content").val(json.Content);
+}
