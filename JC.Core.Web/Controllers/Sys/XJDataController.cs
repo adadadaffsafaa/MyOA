@@ -356,28 +356,28 @@ namespace JC.Core.Web.Controllers
                 var STATE = item["STATE"];//不定位：STATE & 0x02 != 0x02 ，离线： STATE & 0x01 != 0x01
 
                 var ACCState = "关";
-                if ((Convert.ToInt32(STATE) & 1) == 1)
+                if ((Convert.ToInt64(STATE) & 1) == 1)
                 {
                     ACCState = "开";
                 }
 
                 var GPSType = "定位";
-                if ((Convert.ToInt32(STATE) & 0x02) != 0x02)
+                if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
                 {
                     GPSType = "不定位";
                 }
 
                 var CZState = "";
-                if ((Convert.ToInt32(STATE) & 0x100) == 0x100)
+                if ((Convert.ToInt64(STATE) & 0x100) == 0x100)
                 {
-                    if ((Convert.ToInt32(STATE) & 0x200) == 0x200)
+                    if ((Convert.ToInt64(STATE) & 0x200) == 0x200)
                         CZState = "满载";
                     else
                         CZState = "半载";
                 }
                 else
                 {
-                    if ((Convert.ToInt32(STATE) & 0x200) == 0x200)
+                    if ((Convert.ToInt64(STATE) & 0x200) == 0x200)
                         CZState = "";
                     else
                         CZState = "空车";
@@ -471,28 +471,28 @@ namespace JC.Core.Web.Controllers
                             dto.OIL = jObject["data"][i]["OIL"].ToString();
                             var STATE = jObject["data"][i]["STATE"].ToString();
                             dto.ACCState = "关";
-                            if ((Convert.ToInt32(STATE) & 1) == 1)
+                            if ((Convert.ToInt64(STATE) & 1) == 1)
                             {
                                 dto.ACCState = "开";
                             }
 
                             dto.GPSType = "定位";
-                            if ((Convert.ToInt32(STATE) & 0x02) != 0x02)
+                            if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
                             {
                                 dto.GPSType = "不定位";
                             }
 
                             dto.CZState = "";
-                            if ((Convert.ToInt32(STATE) & 0x100) == 0x100)
+                            if ((Convert.ToInt64(STATE) & 0x100) == 0x100)
                             {
-                                if ((Convert.ToInt32(STATE) & 0x200) == 0x200)
+                                if ((Convert.ToInt64(STATE) & 0x200) == 0x200)
                                     dto.CZState = "满载";
                                 else
                                     dto.CZState = "半载";
                             }
                             else
                             {
-                                if ((Convert.ToInt32(STATE) & 0x200) == 0x200)
+                                if ((Convert.ToInt64(STATE) & 0x200) == 0x200)
                                     dto.CZState = "";
                                 else
                                     dto.CZState = "空车";
@@ -1698,7 +1698,7 @@ namespace JC.Core.Web.Controllers
                             else
                             {
                                 //在不离线的基础之上，判断是否不定位                          
-                                if ((Convert.ToInt32(STATE) & 0x02) != 0x02)
+                                if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
                                 {
                                     AbnormalNum_Count += 1;
                                     AbnormalType = "不定位";
@@ -1731,7 +1731,7 @@ namespace JC.Core.Web.Controllers
                             }
                             else
                             {
-                                if ((Convert.ToInt32(STATE) & 0x02) != 0x02)
+                                if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
                                 {
                                     AbnormalNum_Count += 1;
                                     AbnormalType = "不定位";
@@ -1765,7 +1765,7 @@ namespace JC.Core.Web.Controllers
                             else
                             {
                                 //在不离线的基础之上，判断是否不定位                            
-                                if ((Convert.ToInt32(STATE) & 0x02) != 0x02)
+                                if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
                                 {
                                     AbnormalNum_Count += 1;
                                     AbnormalType = "不定位";
@@ -2045,7 +2045,7 @@ namespace JC.Core.Web.Controllers
                                 else
                                 {
                                     //在不离线的基础之上，判断是否不定位                          
-                                    if ((Convert.ToInt32(STATE) & 0x02) != 0x02)
+                                    if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
                                     {
                                         AbnormalNum_Count += 1;
                                         AbnormalType = "不定位";
@@ -2078,7 +2078,7 @@ namespace JC.Core.Web.Controllers
                                 }
                                 else
                                 {
-                                    if ((Convert.ToInt32(STATE) & 0x02) != 0x02)
+                                    if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
                                     {
                                         AbnormalNum_Count += 1;
                                         AbnormalType = "不定位";
@@ -2112,7 +2112,7 @@ namespace JC.Core.Web.Controllers
                                 else
                                 {
                                     //在不离线的基础之上，判断是否不定位                            
-                                    if ((Convert.ToInt32(STATE) & 0x02) != 0x02)
+                                    if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
                                     {
                                         AbnormalNum_Count += 1;
                                         AbnormalType = "不定位";
