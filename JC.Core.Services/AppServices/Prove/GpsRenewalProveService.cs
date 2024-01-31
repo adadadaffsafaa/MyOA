@@ -404,13 +404,15 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.BatchPlaceAnOrderId = batchPlaceAnOrderId;
                 entity.BasicInformationId = item.Id;
                 entity.DataSource = DataSourceType.PC;
+                entity.IsWrittenOff = true; //默认需要销账
 
+                //存在服务期内的证明，重新开的证明不需要挂账
                 var gpsRenewalProve = queryGpsRenewalProveList
                                          .FirstOrDefault(x => x.BasicInformationId == item.Id && x.ServeValidStartDate?.AddDays(-3) <= item.ServeValidStartDate && x.ServeValidLastDate?.AddDays(3) >= item.ServeValidLastDate);
-
                 if(gpsRenewalProve != null)
                 {
                     entity.PaymentState = "已回款";
+                    entity.IsWrittenOff = false;
                 }
 
                 entityList.Add(entity);
@@ -732,7 +734,13 @@ namespace JC.Core.Services.AppServices.Prove
                 .Where(x => !x.IsDeleted && x.FeeType == "服务费" && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核"))
                 .ToListAsync();
 
+            //已回款的车辆数据
             var paymentCarNum = string.Join(",", gpsRenewalProveList.Where(x => x.PaymentState == "已回款").Select(x => x.CarNum));
+            
+            //已作废的车辆数据
+            var invalidatedCarNum = string.Join(",", gpsRenewalProveList.Where(x => x.IsInvalidated).Select(x => x.CarNum));
+            
+            //已入账的车辆数据
             var entryCarNum = string.Join(",", gpsRenewalProveList
                 .Where(item => industryCustomerMessageList.Any(x => x.BasicinformationId == item.BasicInformationId && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money))
                 .Select(x => x.CarNum));
@@ -740,6 +748,10 @@ namespace JC.Core.Services.AppServices.Prove
             if (!string.IsNullOrEmpty(paymentCarNum))
             {
                 result.AppendLine($"{paymentCarNum}已回款，不能重复入账");
+            }
+            if (!string.IsNullOrEmpty(invalidatedCarNum))
+            {
+                result.AppendLine($"{invalidatedCarNum}已作废，不能入账");
             }
             if (!string.IsNullOrEmpty(entryCarNum))
             {

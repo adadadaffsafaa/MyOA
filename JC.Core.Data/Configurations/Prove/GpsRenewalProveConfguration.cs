@@ -34,6 +34,7 @@ namespace JC.Core.Data.Configurations.Prove
             builder.Property(e => e.FreightHandleState);
             builder.Property(e => e.RevertFreightHandleState);
             builder.Property(e => e.PaymentState);
+            builder.Property(e => e.IsWrittenOff);
             builder.Property(e => e.ProveNumber);
             builder.Property(e => e.Money);
             builder.Property(e => e.CarOwner);

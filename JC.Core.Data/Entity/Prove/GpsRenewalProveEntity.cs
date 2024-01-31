@@ -124,6 +124,12 @@ namespace JC.Core.Data.Entity.Prove
         public string PaymentState { get; set; }
 
         /// <summary>
+        /// 是否需要销账
+        /// </summary>
+        [Description("是否需要销账")]
+        public bool IsWrittenOff { get; set; }
+
+        /// <summary>
         /// 证明编号
         /// </summary>
         [Description("证明编号")]
