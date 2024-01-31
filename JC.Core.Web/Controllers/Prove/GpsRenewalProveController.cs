@@ -511,7 +511,7 @@ namespace JC.Core.Web.Controllers.Prove
         [Description("GPS续费证明-GPS续费证明查询页面数据")]
         public async Task<IActionResult> GpsRenewalProveSelectDataList(GpsRenewalProveFiters filters)
         {
-            await InitFilters(filters).ConfigureAwait(false);
+            InitFilters(filters);
 
             var result = await _gpsRenewalProveService.GpsRenewalProveSelectDataListAsync(filters).ConfigureAwait(false);
 
@@ -523,7 +523,7 @@ namespace JC.Core.Web.Controllers.Prove
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        private async Task InitFilters(GpsRenewalProveFiters filters)
+        private static void InitFilters(GpsRenewalProveFiters filters)
         {
             if (!string.IsNullOrEmpty(filters.Separator) && !string.IsNullOrEmpty(filters.Content))
             {
