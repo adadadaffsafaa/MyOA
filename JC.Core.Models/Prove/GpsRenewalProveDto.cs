@@ -190,6 +190,12 @@ namespace JC.Core.Models.Prove
         public decimal? Money { get; set; }
 
         /// <summary>
+        /// 入账金额
+        /// </summary>
+        [Display(Name = "入账金额")]
+        public decimal? EntryMoney { get; set; }
+
+        /// <summary>
         /// 证明编号
         /// </summary>
         [Display(Name = "证明编号")]
@@ -352,6 +358,12 @@ namespace JC.Core.Models.Prove
         public String Remarks { get; set; }
 
         /// <summary>
+        /// 入账备注
+        /// </summary>
+        [Display(Name = "入账备注")]
+        public String EntryRemarks { get; set; }
+
+        /// <summary>
         /// 申请作废备注
         /// </summary>
         [Display(Name = "申请作废备注")]
@@ -380,6 +392,42 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Display(Name = "批量展示备注")]
         public String ShowRemarks { get; set; }
+
+        /// <summary>
+        /// 入账时间
+        /// </summary>
+        [Display(Name = "入账时间")]
+        public String EntryTime { get; set; }
+
+        /// <summary>
+        /// 入账业务员Id
+        /// </summary>
+        [Display(Name = "入账业务员Id")]
+        public String EntryBusinessId { get; set; }
+
+        /// <summary>
+        /// 入账业务员
+        /// </summary>
+        [Display(Name = "入账业务员")]
+        public String EntryBusiness { get; set; }
+
+        /// <summary>
+        /// 入账方式
+        /// </summary>
+        [Display(Name = "入账方式")]
+        public String EntryType { get; set; }
+
+        /// <summary>
+        /// 实际收款人
+        /// </summary>
+        [Display(Name = "实际收款人")]
+        public String RealityCollectionPeople { get; set; }
+
+        /// <summary>
+        /// 实际收款人Id
+        /// </summary>
+        [Display(Name = "实际收款人Id")]
+        public String RealityCollectionPeopleId { get; set; }
 
         /// <summary>
         /// 批量查询分隔符

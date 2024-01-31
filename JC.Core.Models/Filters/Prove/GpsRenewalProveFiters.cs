@@ -18,6 +18,11 @@ namespace JC.Core.Models.Filters.Prove
         public string[] IdArray { get; set; }
 
         /// <summary>
+        /// 主键id数组字符串
+        /// </summary>
+        public string IdArrayStr { get; set; }
+
+        /// <summary>
         /// 用户id
         /// </summary>
         public string UserId { get; set; }
@@ -98,6 +103,16 @@ namespace JC.Core.Models.Filters.Prove
         public string CostomerUnit { get; set; }
 
         /// <summary>
+        /// 入账业务员
+        /// </summary>
+        public string EntryBusiness { get; set; }
+
+        /// <summary>
+        /// 入账业务员id
+        /// </summary>
+        public string EntryBusinessId { get; set; }
+
+        /// <summary>
         /// 所属业务员ID
         /// </summary>
         public string BelongingBusinessId { get; set; }
@@ -116,6 +131,26 @@ namespace JC.Core.Models.Filters.Prove
         /// 安装业务员
         /// </summary>
         public string Business { get; set; }
+
+        /// <summary>
+        /// 实际收款人
+        /// </summary>
+        public string RealityCollectionPeople { get; set; }
+
+        /// <summary>
+        /// 实际收款人id
+        /// </summary>
+        public string RealityCollectionPeopleId { get; set; }
+
+        /// <summary>
+        /// 入账方式
+        /// </summary>
+        public string EntryType { get; set; }
+
+        /// <summary>
+        /// 入账时间
+        /// </summary>
+        public DateTime EntryTime { get; set; }
 
         /// <summary>
         /// 安装日期开始
@@ -181,6 +216,11 @@ namespace JC.Core.Models.Filters.Prove
         /// 备注
         /// </summary>
         public string Remarks { get; set; }
+
+        /// <summary>
+        /// 入账备注
+        /// </summary>
+        public string EntryRemarks { get; set; }
 
         /// <summary>
         /// 是否作废

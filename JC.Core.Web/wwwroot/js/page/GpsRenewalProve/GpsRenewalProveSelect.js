@@ -1,4 +1,6 @@
-﻿$("#Select").click(function (e) {
+﻿var entryRight = $("#EntryRight").val();
+
+$("#Select").click(function (e) {
     if ($("#SelectDiv").attr("style") == "display: none;") {
         $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
     } else {
@@ -87,6 +89,33 @@ function selectModel(id) {
     });
 }
 
+//批量入账
+$("#batchEntry").click(function () {
+    if (entryRight != "'True'") {
+        parent.layer.alert("没有操作权限");
+    }
+    else {
+        var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+        var idsArray = batchEditDatas.Data;
+        if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+            parent.layer.open({
+                title: "服务费入账",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/GpsRenewalProve/Entry?idsArrayStr=' + idsArray],
+                area: ['75%', '85%'],
+                closeBtn: 1,
+                end: function () {
+                    $("#table_list").trigger("reloadGrid");
+                },
+            });
+        } else {
+            parent.layer.alert("请选择要入账的数据");
+        }
+    }
+});
+
 $(document).ready(function () {
     var config = {
         title: '列表',
@@ -128,7 +157,6 @@ $(document).ready(function () {
         ],
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
-            var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
             for (var i = 0; i < dataIDs.length; i++) {
 
                 var auditAction = "";

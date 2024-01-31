@@ -496,9 +496,12 @@ namespace JC.Core.Web.Controllers.Prove
         /// GPS续费证明查询页面
         /// </summary>
         /// <returns></returns>
-        [Description("GPS续费证明-处理货运页面")]
+        [Description("GPS续费证明-GPS续费证明查询页面")]
         public IActionResult GpsRenewalProveSelect()
         {
+            var userid = User.Identity.GetLoginUserId();
+            var entryRight = _userService.HasRightAsync(userid, "/GpsRenewalProveSelect/Entry").Result;
+            @ViewBag.EntryRight = entryRight;
             return View();
         }
 
@@ -516,6 +519,45 @@ namespace JC.Core.Web.Controllers.Prove
             var result = await _gpsRenewalProveService.GpsRenewalProveSelectDataListAsync(filters).ConfigureAwait(false);
 
             return Json(result);
+        }
+
+        /// <summary>
+        /// 入账页面
+        /// </summary>
+        /// <param name="idsArrayStr">id数组字符串</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-入账页面")]
+        public async Task<IActionResult> Entry(string idsArrayStr)
+        {
+            var result = await _gpsRenewalProveService.GetGpsRenewalProveEntryDataAsync(idsArrayStr).ConfigureAwait(false);
+            result.EntryTime = DateTime.Now.ToString("yyyy-MM-dd");
+            result.EntryBusiness = User.Identity.GetLoginUserName();
+            result.EntryBusinessId = User.Identity.GetLoginUserId();
+            result.RealityCollectionPeople = User.Identity.GetLoginUserName();
+            result.RealityCollectionPeopleId = User.Identity.GetLoginUserId();
+            return View(result);
+        }
+
+        /// <summary>
+        /// 入账操作
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-入账操作")]
+        public async Task<IActionResult> CustomerEntry(GpsRenewalProveFiters filters)
+        {
+            filters.UserName = User.Identity.GetLoginUserName();
+            var result = await _gpsRenewalProveService.CustomerEntryAsync(filters).ConfigureAwait(false);
+            if (result.Contains("成功"))
+            {
+                return Json(new { success = true, message = "" });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
         }
 
         /// <summary>

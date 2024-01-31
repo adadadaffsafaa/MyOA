@@ -1,0 +1,155 @@
+﻿@model JC.Core.Models.Prove.GpsRenewalProveDto
+
+@{
+    ViewBag.Title = "入账";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            <div class="row">
+                @Html.HiddenFor(m => m.IdArrayStr)
+                <div class="form-group" style="margin-left: 30px">
+                    <label class="col-sm-2 control-label">公司全称:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.CarOwner, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "公司全称" })
+                        @Html.ValidationMessageFor(m => m.CarOwner)
+                    </div>
+
+                    <label class="col-sm-2 control-label">车辆数 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.CarSum, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车辆数" })
+                        @Html.ValidationMessageFor(m => m.CarSum)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 30px">
+                <div class="form-group" style="margin-left: 30px">
+                    <label class="col-sm-2 control-label">应收金额(元):</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.Money, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "应收金额(元)" })
+                        @Html.ValidationMessageFor(m => m.Money)
+                    </div>
+
+                    <label class="col-sm-2 control-label">入账金额(元):</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.EntryMoney, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "入账金额(元)" })
+                        @Html.ValidationMessageFor(m => m.EntryMoney)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 30px">
+                <div class="form-group" style="margin-left: 30px">
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryTime)<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.EntryTime, new { @class = "form-control ", placeholder = "入账时间" })
+                        @Html.ValidationMessageFor(m => m.EntryTime)
+                    </div>
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryType)<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        <select id="EntryType" name="EntryType" class="form-control" placeholder=""></select>
+                        <input id="EntryTypeName" name="EntryTypeName" type="hidden" value="">
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 30px">
+                <div class="form-group" style="margin-left: 30px">
+                    @Html.HiddenFor(m => m.EntryBusinessId)
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryBusiness)<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        <select id="EntryBusiness" name="EntryBusiness" class="form-control">
+                            <option value="@Model.EntryBusiness" selected="selected">@Model.EntryBusiness</option>
+                        </select>
+                        <input id="EntryBusinessName" name="EntryBusinessName" type="hidden" value=@Model.EntryBusiness>
+                    </div>
+                    @Html.HiddenFor(m => m.RealityCollectionPeopleId)
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.RealityCollectionPeople)<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        <select id="RealityCollectionPeople" name="RealityCollectionPeople" class="form-control">
+                            <option value="@Model.RealityCollectionPeople" selected="selected">@Model.RealityCollectionPeople</option>
+                        </select>
+                        <input id="RealityCollectionPeopleName" name="RealityCollectionPeopleName" type="hidden" value=@Model.RealityCollectionPeople>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 30px; ">
+                <div class="form-group" style="margin-left: 30px">
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EntryRemarks):</label>
+                    <div class="col-sm-10">
+                        @Html.TextAreaFor(m => m.EntryRemarks, new { @class = "form-control", placeholder = "", rows = "2" })
+                        @Html.ValidationMessageFor(m => m.EntryRemarks)
+                    </div>
+                </div>
+            </div>
+            <div id="loading" style="display:none">
+                <img src="~/img/loading.gif">
+            </div>
+            <div class="box_btm" style="margin-top:100px">
+                <button class="btn btn-info" type="button" id="btnEntry" onclick="btnEntry()">确 认</button>
+                <button class="btn btn-info" type="button" id="btnBack" style="margin-left:30px" onclick="btnBack()">关 闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/GpsRenewalProve/Entry.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/GpsRenewalProve/Entry.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        $('#EntryTime').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+    </script>
+}
