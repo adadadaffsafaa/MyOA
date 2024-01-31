@@ -124,7 +124,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 
             var carMessageShowStr = string.Join("\n", queryList.Select((item, index) =>
             {
-                var carMessage = $"序号:{index + 1}\n车牌号:{item.CarNum}\n车载号:{item.TerminalID}\n金额:{item.Money}\n服务有效期始止时间:{item.ServeValidStartDate?.ToString("yyyy-MM-dd")}—{item.ServeValidLastDate?.ToString("yyyy-MM-dd")}";
+                var carMessage = $"序号:{index + 1}\n车牌号:{item.CarNum}\n车载号:{item.TerminalID}\n金额:{item.Money}\n服务启止时间:{item.ServeValidStartDate?.ToString("yyyy-MM-dd")}至{item.ServeValidLastDate?.ToString("yyyy-MM-dd")}";
                 return $"{carMessage}\n";
             }));
 
