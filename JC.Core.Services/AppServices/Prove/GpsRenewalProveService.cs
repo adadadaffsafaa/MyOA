@@ -713,6 +713,43 @@ namespace JC.Core.Services.AppServices.Prove
         }
 
         /// <summary>
+        /// 校验入账数据
+        /// 已回款跟已入账的数据不能再入账
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <returns></returns>
+        public async Task<string> IsVerifyEntryDataAsync(string[] ids)
+        {
+            var result = new StringBuilder();
+
+            var gpsRenewalProveList = await _context.GpsRenewalProve
+                .Where(x => !x.IsDeleted && ids.Contains(x.Id))
+                .ToListAsync();
+
+            var basicInformationIdArray = gpsRenewalProveList.Select(x => x.BasicInformationId).ToArray();
+
+            var industryCustomerMessageList = await _context.IndustryCustomerMessage
+                .Where(x => !x.IsDeleted && x.FeeType == "服务费" && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核"))
+                .ToListAsync();
+
+            var paymentCarNum = string.Join(",", gpsRenewalProveList.Where(x => x.PaymentState == "已回款").Select(x => x.CarNum));
+            var entryCarNum = string.Join(",", gpsRenewalProveList
+                .Where(item => industryCustomerMessageList.Any(x => x.BasicinformationId == item.BasicInformationId && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money))
+                .Select(x => x.CarNum));
+
+            if (!string.IsNullOrEmpty(paymentCarNum))
+            {
+                result.AppendLine($"{paymentCarNum}已回款，不能重复入账");
+            }
+            if (!string.IsNullOrEmpty(entryCarNum))
+            {
+                result.AppendLine($"{entryCarNum}已入账，不能重复入账");
+            }
+
+            return result.Length == 0 ? "成功" : result.ToString().Trim();
+        }
+
+        /// <summary>
         /// 返回GPS续费证明数据集合
         /// </summary>
         /// <param name="filters">查询过滤</param>
@@ -1249,24 +1286,38 @@ namespace JC.Core.Services.AppServices.Prove
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
-            var queryList = await(from g in query
-                                  select new GpsRenewalProveDto
-                                  {
-                                      Id = g.Id,
-                                      IsInvalidatedStr = g.IsInvalidated ? "是" : "否",
-                                      FreightHandleState = g.FreightHandleState,
-                                      PrintedHandleState = g.PrintedHandleState,
-                                      GeneratedState=g.GeneratedState,
-                                      ProveNumber = g.ProveNumber,
-                                      PaymentState =g.PaymentState,
-                                      CarNum = g.CarNum,
-                                      TerminalID = g.TerminalID,
-                                      CarOwner = g.CarOwner,
-                                      ServeValidStartDate = g.ServeValidStartDate,
-                                      ServeValidLastDate = g.ServeValidLastDate,
-                                      BelongingBusiness = g.BelongingBusiness,
-                                      Creator = g.Creator,
-                                  }).OrderByDescending(x => x.ProveNumber).Skip(skip).Take(filters.rows).ToListAsync();
+            var queryList = await (from g in query
+                                   select new GpsRenewalProveDto
+                                   {
+                                       Id = g.Id,
+                                       BasicInformationId = g.BasicInformationId,
+                                       IsInvalidatedStr = g.IsInvalidated ? "是" : "否",
+                                       FreightHandleState = g.FreightHandleState,
+                                       PrintedHandleState = g.PrintedHandleState,
+                                       GeneratedState = g.GeneratedState,
+                                       ProveNumber = g.ProveNumber,
+                                       PaymentState = g.PaymentState,
+                                       CarNum = g.CarNum,
+                                       TerminalID = g.TerminalID,
+                                       CarOwner = g.CarOwner,
+                                       ServeValidStartDate = g.ServeValidStartDate,
+                                       ServeValidLastDate = g.ServeValidLastDate,
+                                       Money = g.Money,
+                                       BelongingBusiness = g.BelongingBusiness,
+                                       Creator = g.Creator,
+                                   }).OrderByDescending(x => x.ProveNumber).Skip(skip).Take(filters.rows).ToListAsync();
+
+            var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
+            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.FeeType == "服务费" && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
+
+            foreach (var item in queryList)
+            {
+                //查找该辆车是否已经有入过帐了
+                //条件为服务有效期开始，结束时间跟金额都必须相等，跟销账一致
+                var queryIndustryCustomerMessage = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
+
+                item.EntryState = queryIndustryCustomerMessage != null ? "已入账" : "未入账";
+            }
 
             return new PagedResult<GpsRenewalProveDto>
             {

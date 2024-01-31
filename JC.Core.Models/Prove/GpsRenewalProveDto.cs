@@ -70,6 +70,12 @@ namespace JC.Core.Models.Prove
         public String PaymentState { get; set; }
 
         /// <summary>
+        /// 入账状态
+        /// </summary>
+        [Display(Name = "入账状态")]
+        public String EntryState { get; set; }
+
+        /// <summary>
         /// 车主
         /// </summary>
         [Display(Name = "车主")]

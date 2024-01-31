@@ -98,17 +98,29 @@ $("#batchEntry").click(function () {
         var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
         var idsArray = batchEditDatas.Data;
         if (batchEditDatas.Len > 0 && idsArray.length > 0) {
-            parent.layer.open({
-                title: "服务费入账",
-                offset: 'auto',
-                skin: 'demo-class',
-                type: 2,
-                content: ['/GpsRenewalProve/Entry?idsArrayStr=' + idsArray],
-                area: ['75%', '85%'],
-                closeBtn: 1,
-                end: function () {
-                    $("#table_list").trigger("reloadGrid");
-                },
+            $.ajax({
+                type: 'POST',
+                url: '/GpsRenewalProve/IsVerifyEntryData',	//这是后端接口的url
+                data: { ids: idsArray},
+                dataType: 'json',
+                success: function (res) {
+                    if (res.success) {
+                        parent.layer.open({
+                            title: "服务费入账",
+                            offset: 'auto',
+                            skin: 'demo-class',
+                            type: 2,
+                            content: ['/GpsRenewalProve/Entry?idsArrayStr=' + idsArray],
+                            area: ['75%', '85%'],
+                            closeBtn: 1,
+                            end: function () {
+                                $("#table_list").trigger("reloadGrid");
+                            },
+                        });
+                    } else {
+                        layer.msg(res.message);
+                    }
+                }
             });
         } else {
             parent.layer.alert("请选择要入账的数据");
@@ -124,14 +136,15 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/GpsRenewalProve/GpsRenewalProveSelectDataList',
-        colNames: ['操作', '是否作废', '打印处理状态', '货运处理状态', '电子档生成状态', '回款状态', '证明编号', '车牌号', '车载号', '业主/车主', '服务有效期开始时间', '服务有效期结束时间', '所属业务员', '下单业务员'],
+        colNames: ['操作', '是否作废', '入账状态', '回款状态', '打印处理状态', '货运处理状态', '电子档生成状态', '证明编号', '车牌号', '车载号', '业主/车主', '服务有效期开始时间', '服务有效期结束时间', '所属业务员', '下单业务员'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'isInvalidatedStr', index: 'isInvalidatedStr', width: 80, hidden: common.fieldVisible('IsInvalidatedStr') },
+            { name: 'entryState', index: 'entryState', width: 120, hidden: common.fieldVisible('EntryState') },
+            { name: 'paymentState', index: 'paymentState', width: 120, hidden: common.fieldVisible('PaymentState') },
             { name: 'printedHandleState', index: 'printedHandleState', width: 120, hidden: common.fieldVisible('PrintedHandleState') },
             { name: 'freightHandleState', index: 'freightHandleState', width: 120, hidden: common.fieldVisible('FreightHandleState') },
             { name: 'generatedState', index: 'generatedState', width: 120, hidden: common.fieldVisible('GeneratedState') },
-            { name: 'paymentState', index: 'paymentState', width: 120, hidden: common.fieldVisible('PaymentState') },
             { name: 'proveNumber', index: 'proveNumber', width: 100, hidden: common.fieldVisible('ProveNumber') },
             { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },

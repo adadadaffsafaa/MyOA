@@ -305,6 +305,26 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// 校验入账数据
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-校验续费证明数据")]
+        public async Task<IActionResult> IsVerifyEntryData(string[] ids)
+        {
+            var result = await _gpsRenewalProveService.IsVerifyEntryDataAsync(ids).ConfigureAwait(false);
+            if (result.Contains("成功"))
+            {
+                return Json(new { success = true, message = "" });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
+        }
+
+        /// <summary>
         /// 返回GPS续费证明数据集合
         /// </summary>
         /// <param name="filters">查询参数</param>

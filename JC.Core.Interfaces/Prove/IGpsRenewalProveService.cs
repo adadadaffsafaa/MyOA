@@ -74,6 +74,13 @@ namespace JC.Core.Interfaces.Prove
         Task<string> IsVerifyGpsRenewalProveAsync(string[] ids, string operateType);
 
         /// <summary>
+        /// 校验入账数据
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <returns></returns>
+        Task<string> IsVerifyEntryDataAsync(string[] ids);
+
+        /// <summary>
         /// 返回GPS续费证明数据集合
         /// </summary>
         /// <param name="filters">查询过滤</param>
