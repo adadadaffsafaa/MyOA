@@ -734,6 +734,20 @@ namespace JC.Core.Services.AppServices.Prove
                 .Where(x => !x.IsDeleted && x.FeeType == "服务费" && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核"))
                 .ToListAsync();
 
+            var basicInformationList = await _context.BasicInformation
+                .Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.Id))
+                .ToListAsync();
+
+            var groupByList = basicInformationList.GroupBy(x => x.CarType).Select(x => x.First()).ToList();
+            if (groupByList.Count > 1)
+            {
+                result.AppendLine("请选择相同车类型的车辆入账，不能同时对行业车跟个人车进行入账");
+                var industryCarNum = string.Join(",", basicInformationList.Where(x => x.CarType == "行业车").Select(x => x.CarNum));
+                var personalCarNum = string.Join(",", basicInformationList.Where(x => x.CarType == "个人车辆").Select(x => x.CarNum));
+                result.AppendLine($"{industryCarNum}是行业车");
+                result.AppendLine($"{personalCarNum}是个人车辆");
+            }
+
             //已回款的车辆数据
             var paymentCarNum = string.Join(",", gpsRenewalProveList.Where(x => x.PaymentState == "已回款").Select(x => x.CarNum));
             
