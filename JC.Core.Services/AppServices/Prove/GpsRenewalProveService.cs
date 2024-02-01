@@ -526,7 +526,7 @@ namespace JC.Core.Services.AppServices.Prove
         /// 处理=》不能对作废，财务已处理货运的数据操作
         /// 还原=》不能对财务已还原货运的数据操作
         /// 编辑，删除=》不能对作废，财务已处理货运，财务已打印，已生成电子档的数据操作
-        /// 作废=》不能对作废，未生成电子档的数据操作
+        /// 作废=》不能对作废，正在申请作废，未生成电子档的数据操作
         /// </summary>
         /// <param name="ids">主键id数组</param>
         /// <param name="operateType">操作类型</param>
@@ -1460,7 +1460,7 @@ namespace JC.Core.Services.AppServices.Prove
             entity.DataSource = DataSourceType.PC;
             entity.Creator = filters.UserName;
 
-            //开取证明时填写的数据
+            //开取续费证明时填写的数据
             entity.CarNum = grp.CarNum;
             entity.TerminalID = grp.TerminalID;
             entity.ServiceBeginTime = grp.ServeValidStartDate;
