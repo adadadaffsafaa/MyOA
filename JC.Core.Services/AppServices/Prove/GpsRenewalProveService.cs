@@ -536,53 +536,47 @@ namespace JC.Core.Services.AppServices.Prove
             var result = "";
             var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x => ids.Contains(x.Id)).ToListAsync();
 
-            if(operateType == "处理")
+            switch (operateType)
             {
-                //校验是否存在已作废的数据
-                result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
+                case "处理":
+                    //校验是否存在已作废的数据
+                    result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
+                    //校验是否存在财务已处理货运的数据
+                    result = HasHandledFreightData(queryGpsRenewalProveList, operateType, result);
+                    break;
 
-                //校验是否存在财务已处理货运的数据
-                result = HasHandledFreightData(queryGpsRenewalProveList, operateType, result);
-            }
+                case "还原":
+                    //校验是否存在财务已还原货运的数据
+                    result = HasRevertFreightData(queryGpsRenewalProveList, operateType, result);
+                    break;
 
-            if (operateType == "还原")
-            {
-                //校验是否存在财务已还原货运的数据
-                result = HasRevertFreightData(queryGpsRenewalProveList, operateType, result);
-            }
+                case "编辑":
+                case "删除":
+                    //校验是否存在已作废的数据
+                    result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
+                    //校验是否存在财务已处理货运的数据
+                    result = HasHandledFreightData(queryGpsRenewalProveList, operateType, result);
+                    //校验是否存在财务已处理打印的数据
+                    result = HasHandledPrintedData(queryGpsRenewalProveList, operateType, result);
+                    //已生成电子档的数据
+                    result = HasGeneratedElectronicDocsData(queryGpsRenewalProveList, operateType, result);
+                    break;
 
-            if (operateType == "编辑" || operateType == "删除")
-            {
-                //校验是否存在已作废的数据
-                result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
+                case "生成":
+                    //校验是否存在已作废的数据
+                    result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
+                    //已生成电子档的数据
+                    result = HasGeneratedElectronicDocsData(queryGpsRenewalProveList, operateType, result);
+                    break;
 
-                //校验是否存在财务已处理货运的数据
-                result = HasHandledFreightData(queryGpsRenewalProveList, operateType, result);
-
-                //校验是否存在财务已处理打印的数据
-                result = HasHandledPrintedData(queryGpsRenewalProveList, operateType, result);
-
-                //已生成电子档的数据
-                result = HasGeneratedElectronicDocsData(queryGpsRenewalProveList, operateType, result);
-            }
-            if(operateType == "生成")
-            {
-                //校验是否存在已作废的数据
-                result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
-
-                //已生成电子档的数据
-                result = HasGeneratedElectronicDocsData(queryGpsRenewalProveList, operateType, result);
-            }
-            if (operateType == "作废")
-            {
-                //校验是否存在已作废的数据
-                result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
-
-                //未生成电子档的数据
-                result = HasNotGeneratedElectronicDocsData(queryGpsRenewalProveList, operateType, result);
-
-                //校验是否存在正在申请作废的数据
-                result = HasPendingInvalidationRequestsData(queryGpsRenewalProveList, operateType, result);
+                case "作废":
+                    //校验是否存在已作废的数据
+                    result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
+                    //未生成电子档的数据
+                    result = HasNotGeneratedElectronicDocsData(queryGpsRenewalProveList, operateType, result);
+                    //校验是否存在正在申请作废的数据
+                    result = HasPendingInvalidationRequestsData(queryGpsRenewalProveList, operateType, result);
+                    break;
             }
 
             return result == "" ? "成功" : result;
