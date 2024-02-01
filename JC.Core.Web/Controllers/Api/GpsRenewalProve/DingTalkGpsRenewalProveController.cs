@@ -1,6 +1,7 @@
 ﻿using JC.Core.Interfaces.Api.GpsRenewalProve;
 using JC.Core.Models.Filters.Api;
 using JC.Core.Web.Filters;
+using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 
@@ -13,10 +14,12 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
     public class DingTalkGpsRenewalProveController : Controller
     {
         private readonly IDingTalkGpsRenewalProveService _dingTalkGpsRenewalProveService;
+        private readonly IRoleService _roleService;
 
-        public DingTalkGpsRenewalProveController(IDingTalkGpsRenewalProveService dingTalkGpsRenewalProveService)
+        public DingTalkGpsRenewalProveController(IDingTalkGpsRenewalProveService dingTalkGpsRenewalProveService, IRoleService roleService)
         {
             _dingTalkGpsRenewalProveService = dingTalkGpsRenewalProveService;
+            _roleService = roleService;
         }
 
         /// <summary>
@@ -27,6 +30,7 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
         [HttpPost]
         public async Task<IActionResult> GetInvalidatedTaskCount([FromBody] ApiFilters apiFilters)
         {
+            apiFilters.IsSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(apiFilters.UserId, "超级管理员").ConfigureAwait(false);
             var result = await _dingTalkGpsRenewalProveService.GetInvalidatedTaskCountAsync(apiFilters);
 
             return Json(result);
@@ -40,6 +44,7 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
         [HttpPost]
         public async Task<IActionResult> GetInvalidatedTaskList([FromBody] ApiFilters apiFilters)
         {
+            apiFilters.IsSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(apiFilters.UserId, "超级管理员").ConfigureAwait(false);
             var result = await _dingTalkGpsRenewalProveService.GetInvalidatedTaskListAsync(apiFilters);
 
             return Json(result);

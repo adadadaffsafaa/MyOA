@@ -32,14 +32,18 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
         public async Task<string> GetInvalidatedTaskCountAsync(ApiFilters apiFilters)
         {
             var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.InvalidatedState == apiFilters.InvalidatedState);
-
-            if (apiFilters.InvalidatedState == "待处理")
+            
+            //超级管理员角色可以查看所有数据
+            if (!apiFilters.IsSuperAdminFlag)
             {
-                query = query.Where(x => x.CurrentInvalidatedAuditId != null && x.CurrentInvalidatedAuditId == apiFilters.UserId);
-            }
-            else if (apiFilters.InvalidatedState == "已处理")
-            {
-                query = query.Where(x => x.HistoryInvalidatedAuditId != null && x.HistoryInvalidatedAuditId.Contains(apiFilters.UserId));
+                if (apiFilters.InvalidatedState == "待处理")
+                {
+                    query = query.Where(x => x.CurrentInvalidatedAuditId != null && x.CurrentInvalidatedAuditId == apiFilters.UserId);
+                }
+                else if (apiFilters.InvalidatedState == "已处理")
+                {
+                    query = query.Where(x => x.HistoryInvalidatedAuditId != null && x.HistoryInvalidatedAuditId.Contains(apiFilters.UserId));
+                }
             }
 
             var queryList = await query.ToListAsync();
@@ -62,13 +66,18 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
             {
                 query = query.Where(x => x.CarNum.Contains(apiFilters.SearchValue) || x.CarOwner.Contains(apiFilters.SearchValue) || x.BelongingBusiness.Contains(apiFilters.SearchValue));
             }
-            if (apiFilters.InvalidatedState == "待处理")
+
+            //超级管理员角色可以查看所有数据
+            if (!apiFilters.IsSuperAdminFlag)
             {
-                query = query.Where(x => x.CurrentInvalidatedAuditId != null && x.CurrentInvalidatedAuditId == apiFilters.UserId);
-            }
-            else if (apiFilters.InvalidatedState == "已处理")
-            {
-                query = query.Where(x => x.HistoryInvalidatedAuditId != null && x.HistoryInvalidatedAuditId.Contains(apiFilters.UserId));
+                if (apiFilters.InvalidatedState == "待处理")
+                {
+                    query = query.Where(x => x.CurrentInvalidatedAuditId != null && x.CurrentInvalidatedAuditId == apiFilters.UserId);
+                }
+                else if (apiFilters.InvalidatedState == "已处理")
+                {
+                    query = query.Where(x => x.HistoryInvalidatedAuditId != null && x.HistoryInvalidatedAuditId.Contains(apiFilters.UserId));
+                }
             }
 
             var queryList = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
