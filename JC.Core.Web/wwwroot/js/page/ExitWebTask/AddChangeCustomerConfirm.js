@@ -35,6 +35,30 @@ $("#ChangeCostomerUnit").bsSuggest({
 
 });
 
+$('#ChangeIndustryCostomerUnit').select2({
+    placeholder: "请选择客户单位",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_Customer',
+        dataType: 'json'
+    },
+    language: {
+        noResults: function (params) {
+            return "客户档案中不存在此客户单位信息，请重新输入！请先在客户档案中添加客户信息！";
+        }
+    }
+});
+
+$("#ChangeIndustryCostomerUnit").on("change", function (e) {
+    var costomerunitId = $(this).val();
+    if (!common.isEmpty(costomerunitId)) {
+        $("#ChangeCostomerunitExt").val($("#ChangeIndustryCostomerUnit").select2("data")[0].text);
+    }
+    else {
+        $("#ChangeCostomerunitExt").val("");
+    }
+});
+
 // 获取下拉框元素
 var isChangeBelongingBusiness = document.getElementById("IsChangeBelongingBusiness");
 
@@ -67,7 +91,14 @@ function btnSure() {
     var isChangeBelongingBusiness = $('#IsChangeBelongingBusiness').val();
     var changeBelongingBusiness = $('#ChangeBelongingBusinessExt').val();
     var changeBelongingBusinessId = $('#ChangeBelongingBusinessId').val();
-    var changeCostomerUnit = $('#ChangeCostomerUnit').val();
+    var changeCostomerUnit = "";
+
+    var isExistIndustry = $('#IsExistIndustry').val();
+    if (isExistIndustry == "True") {
+        changeCostomerUnit = $('#ChangeCostomerunitExt').val();
+    } else {
+        changeCostomerUnit = $('#ChangeCostomerUnit').val();
+    }
 
     if (common.isEmpty(changeCostomerUnit)) {
         layer.msg("变更后的客户名称不能为空");
