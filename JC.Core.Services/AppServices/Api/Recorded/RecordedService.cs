@@ -230,20 +230,22 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         /// <returns></returns>
         public async Task<List<AddRecordedDto>> GetEntryBusinessListAsync(string[] belongingBusinessIdArray)
         {
-            List<AddRecordedDto> addRecordedDtoList = new();
+            var queryUsers = _context.Users.Where(x => !x.IsDeleted && x.UserState == "在职");
 
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                var queryUsersList = await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
-                foreach(var item in queryUsersList)
-                {
-                    AddRecordedDto addRecordedDto = new();
-                    addRecordedDto.EntryBusiness = item.RealName;
-                    addRecordedDto.EntryBusinessId = item.Id;
-                    addRecordedDtoList.Add(addRecordedDto);
-                }
-
+                queryUsers = queryUsers.Where(x => belongingBusinessIdArray.Contains(x.Id));
             }
+
+            var queryUsersList = await queryUsers.ToListAsync();
+
+            var addRecordedDtoList = (from u in queryUsersList
+                                      select new AddRecordedDto
+                                      {
+                                          EntryBusiness = u.RealName,
+                                          EntryBusinessId = u.Id,
+                                      }).ToList();
+
             return addRecordedDtoList;
         }
 
