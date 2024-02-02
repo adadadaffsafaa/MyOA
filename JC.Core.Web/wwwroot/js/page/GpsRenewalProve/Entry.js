@@ -41,7 +41,7 @@ $('#RealityCollectionPeople').select2({
     placeholder: "",
     allowClear: true,
     ajax: {
-        url: '/TypeGroup/GetTypes_UserExt',
+        url: '/TypeGroup/GetTypes',
         dataType: 'json'
     }
 });
