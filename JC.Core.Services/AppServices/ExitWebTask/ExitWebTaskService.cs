@@ -502,6 +502,19 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         }
 
         /// <summary>
+        /// 校验基础资料是否存在行业车
+        /// </summary>
+        /// <param name="idArrayString">主键id数组字符串</param>
+        /// <returns></returns>
+        public async Task<bool> IsVerifyExistIndustryAsync(string idArrayString)
+        {
+            var idArray = idArrayString.Split(",");
+            var qeuryList = await _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id) && x.CarType == "行业车").ToListAsync();
+
+            return qeuryList.Any();
+        }
+
+        /// <summary>
         /// 存储退网，报停任务数据
         /// </summary>
         /// <param name="ids">id数组</param>

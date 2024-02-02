@@ -25,6 +25,12 @@ namespace JC.Core.Models.ExitWebTask
         public string IdArrayString { get; set; }
 
         /// <summary>
+        /// 是否存在行业车
+        /// </summary>
+        [Display(Name = "是否存在行业车")]
+        public bool IsExistIndustry { get; set; }
+
+        /// <summary>
         /// 车牌信息字符串
         /// </summary>
         [Display(Name = "车牌信息字符串")]

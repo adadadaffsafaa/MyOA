@@ -243,9 +243,12 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("退网任务下单-确认是否变更车牌页面")]
-        public IActionResult AddChangeCarNumConfirm(string idArrayString, string carNumString)
+        public async Task<IActionResult> AddChangeCarNumConfirm(string idArrayString, string carNumString)
         {
+            var result = await _exitWebTaskService.IsVerifyExistIndustryAsync(idArrayString).ConfigureAwait(false);
+
             ExitWebTaskDto exitWebTaskDto = new();
+            exitWebTaskDto.IsExistIndustry = result;
             exitWebTaskDto.IdArrayString = idArrayString;
             exitWebTaskDto.CarNumString = carNumString;
 

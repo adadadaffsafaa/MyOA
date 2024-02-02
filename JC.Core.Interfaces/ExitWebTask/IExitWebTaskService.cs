@@ -50,6 +50,13 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<List<ExitWebTaskDto>> GetBasicInformationDataListAsync(string[] ids);
 
         /// <summary>
+        /// 校验基础资料是否存在行业车
+        /// </summary>
+        /// <param name="idArrayString">主键id数组字符串</param>
+        /// <returns></returns>
+        Task<bool> IsVerifyExistIndustryAsync(string idArrayString);
+
+        /// <summary>
         /// 存储退网，报停任务数据
         /// </summary>
         /// <param name="ids">id数组</param>

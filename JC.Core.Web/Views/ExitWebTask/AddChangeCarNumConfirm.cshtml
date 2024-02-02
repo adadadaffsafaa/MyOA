@@ -73,16 +73,29 @@
                             </select>
                         </div>
                         <div id="ChangeCostomerUnitDiv">
-                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ChangeCostomerUnit)<span class="red">*</span></label>
-                            <div class="col-sm-4 input-group">
-                                @Html.TextBoxFor(m => m.ChangeCostomerUnit, new { @class = "form-control", placeholder = "变更后的客户名称" })
-                                <div class="input-group-btn">
-                                    <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                        <span class="caret"></span>
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-right"></ul>
+                            @Html.HiddenFor(m => m.IsExistIndustry)
+                            @if (Model.IsExistIndustry != true)
+                            {
+                                <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ChangeCostomerUnit)<span class="red">*</span></label>
+                                <div class="col-sm-4 input-group">
+                                    @Html.TextBoxFor(m => m.ChangeCostomerUnit, new { @class = "form-control", placeholder = "变更后的客户名称" })
+                                    <div class="input-group-btn">
+                                        <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                            <span class="caret"></span>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-right"></ul>
+                                    </div>
                                 </div>
-                            </div>
+                            }
+                            @if (Model.IsExistIndustry == true)
+                            {
+                                <label class="col-sm-2 control-label">客户单位：<span class="red">*</span></label>
+                                <div class="col-sm-4">
+                                    <select id="ChangeIndustryCostomerUnit" name="ChangeIndustryCostomerUnit" class="form-control">
+                                    </select>
+                                </div>
+                                @Html.HiddenFor(m => m.ChangeCostomerunitExt)
+                            }
                         </div>
                     </div>
                 </div>
