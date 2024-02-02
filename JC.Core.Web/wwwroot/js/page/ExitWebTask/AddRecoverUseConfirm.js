@@ -72,6 +72,24 @@ isChangeCostomerUnit.addEventListener("change", function () {
     }
 });
 
+// 获取下拉框元素
+var isChangeCarType = document.getElementById("IsChangeCarType");
+
+// 监听change事件
+isChangeCarType.addEventListener("change", function () {
+    // 获取选中的值
+    var selectedValue = isChangeCarType.value;
+
+    if (selectedValue == "true") {
+        $('#ChangeCarTypeDiv').show();
+
+    } else {
+        //是否变更车类型选否时，要将变更后的车类型初始化
+        $("#ChangeCarTypeDiv").hide();
+        $("#ChangeCarType").val("");
+    }
+});
+
 //关闭当前页面
 function btnCancel() {
     var index = parent.layer.getFrameIndex(window.name);
@@ -87,6 +105,7 @@ function btnSure() {
     var changeBelongingBusinessId = $('#ChangeBelongingBusinessId').val();
     var isChangeCostomerUnit = $('#IsChangeCostomerUnit').val();
     var changeCostomerUnit = $('#ChangeCostomerUnit').val();
+    var isChangeCarType = $('#IsChangeCarType').val();
     var changeCarType = $('#ChangeCarType').val();
 
     if (isChangeBelongingBusiness == "true" && common.isEmpty(changeBelongingBusiness)) {
@@ -95,6 +114,10 @@ function btnSure() {
     }
     if (isChangeCostomerUnit == "true" && common.isEmpty(changeCostomerUnit)) {
         layer.msg("变更后的客户名称不能为空");
+        return false;
+    }
+    if (isChangeCarType == "true" && common.isEmpty(changeCarType)) {
+        layer.msg("变更后的车类型不能为空");
         return false;
     }
 
