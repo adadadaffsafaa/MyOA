@@ -521,34 +521,34 @@ $(document).ready(function () {
         frozen: true,
         url: '/InstallPayment/GetListWithPager?industryCustomerAccountId=' + industryCustomerAccountId,
         //排序如下：单位、车牌、车载号、安装日期、入账业务员、费用类型、入账金额、入账时间、入账方式、下次缴费时间
-        colNames: ['查看', '审核', '审核状态', '客户名称', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '下次缴费时间', '安装费', '隶属车队', '主键', '新装挂账表Id', '基础资料表Id', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '优惠金额', '优惠月数', '市场费', '备注', '行业入账ID'],
+        colNames: ['查看', '审核', '审核状态', '客户名称', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '下次缴费时间', '备注', '安装费', '隶属车队', '主键', '新装挂账表Id', '基础资料表Id', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '优惠金额', '优惠月数', '市场费', '行业入账ID'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, sortable: false },
             { name: 'Check', index: 'Check', width: 80, sortable: false },
             { name: 'checkStatus', index: 'checkStatus', width: 80, sortable: false },
             { name: 'costomerUnit', index: 'costomerUnit', width: 120, hidden: common.fieldVisible('CostomerUnit') },
-            { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
-            { name: 'terminalID', index: 'terminalID', width: 150, hidden: common.fieldVisible('TerminalID') },
+            { name: 'carNum', index: 'carNum', width: 90, hidden: common.fieldVisible('CarNum') },
+            { name: 'terminalID', index: 'terminalID', width: 110, hidden: common.fieldVisible('TerminalID') },
             {
                 name: 'installDate',
                 index: 'installDate',
-                width: 100,
+                width: 90,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('InstallDate')
             },
-            { name: 'entryBusiness', index: 'entryBusiness', width: 150, hidden: common.fieldVisible('EntryBusiness') },
-            { name: 'costType', index: 'costType', width: 100 },
+            { name: 'entryBusiness', index: 'entryBusiness', width: 90, hidden: common.fieldVisible('EntryBusiness') },
+            { name: 'costType', index: 'costType', width: 80 },
             { name: 'entryAmount', index: 'entryAmount', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('EntryAmount') },
             {
                 name: 'entryDate',
                 index: 'entryDate',
-                width: 100,
+                width: 90,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('entryDate')
             },
-            { name: 'entryType', index: 'entryType', width: 150, hidden: common.fieldVisible('EntryType') },
+            { name: 'entryType', index: 'entryType', width: 70, hidden: common.fieldVisible('EntryType') },
             {
                 name: 'nextTimePayDate',
                 index: 'nextTimePayDate',
@@ -557,6 +557,7 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('NextTimePayDate')
             },
+            { name: 'remarks', index: 'remarks', width: 200, hidden: common.fieldVisible('Remarks') },
             { name: 'installFee', index: 'installFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('InstallFee') },
             { name: 'motorCade', index: 'motorCade', width: 120, frozen: true, hidden: common.fieldVisible('MotorCade') },          
             { name: 'id', index: 'id', width: 60, key: true, hidden: true },
@@ -568,9 +569,9 @@ $(document).ready(function () {
             { name: 'entryBusinessId', index: 'entryBusinessId', width: 60, hidden: true },
             { name: 'firstSignerId', index: 'firstSignerId', width: 60, hidden: true },
             { name: 'selfMadeNumber', index: 'selfMadeNumber', width: 150, hidden: common.fieldVisible('SelfMadeNumber') },
-            { name: 'equipmentName', index: 'equipmentName', width: 150, hidden: common.fieldVisible('EquipmentName') },
-            { name: 'business', index: 'business', width: 150, hidden: common.fieldVisible('Business') },
-            { name: 'firstSigner', index: 'firstSigner', width: 150, hidden: common.fieldVisible('FirstSigner') },
+            { name: 'equipmentName', index: 'equipmentName', width: 100, hidden: common.fieldVisible('EquipmentName') },
+            { name: 'business', index: 'business', width: 90, hidden: common.fieldVisible('Business') },
+            { name: 'firstSigner', index: 'firstSigner', width: 90, hidden: common.fieldVisible('FirstSigner') },
             {
                 name: 'firstSigningTime',
                 index: 'firstSigningTime',
@@ -582,7 +583,6 @@ $(document).ready(function () {
             { name: 'preferentialAmount', index: 'preferentialAmount', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('PreferentialAmount') },
             { name: 'preferentialMonths', index: 'preferentialMonths', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('PreferentialMonths') },
             { name: 'marketFee', index: 'marketFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('MarketFee') },
-            { name: 'remarks', index: 'remarks', width: 300, hidden: common.fieldVisible('Remarks') },
             { name: 'industryCustomerAccountId', index: 'industryCustomerAccountId', width: 60, hidden: true }
         ],
         gridComplete: function () {
