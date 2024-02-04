@@ -1,12 +1,42 @@
 ﻿using JC.Core.Infrastructure;
+using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.Api;
 using JC.Core.Models.Prove;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.Api.GpsRenewalProve
 {
     public interface IDingTalkGpsRenewalProveService
     {
+        /// <summary>
+        /// 获取证明数量
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<string> GetProveCountAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 存储要开GPS续费证明的数据
+        /// </summary>
+        /// <param name="dto">要下单的gps续费证明数据</param>
+        /// <returns></returns>
+        Task<StatusDto> AddProveDataAsync(GpsRenewalProveDto dto);
+
+        /// <summary>
+        /// 返回基础资料的车辆集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<List<GpsRenewalProveDto>> GetBasicInformationCarDataListAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 返回设备型号，生产厂家，批次的字典
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<List<GpsRenewalProveDto>> GetEquipmentMessageDataListAsync(ApiFilters apiFilters);
+
         /// <summary>
         /// 获取申请作废任务数量
         /// </summary>

@@ -1,5 +1,6 @@
 ﻿using JC.Core.Interfaces.Api.GpsRenewalProve;
 using JC.Core.Models.Filters.Api;
+using JC.Core.Models.Prove;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -20,6 +21,61 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
         {
             _dingTalkGpsRenewalProveService = dingTalkGpsRenewalProveService;
             _roleService = roleService;
+        }
+
+        /// <summary>
+        /// 获取证明数量
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetProveCount([FromBody] ApiFilters apiFilters)
+        {
+            apiFilters.IsSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(apiFilters.UserId, "超级管理员").ConfigureAwait(false);
+            var result = await _dingTalkGpsRenewalProveService.GetProveCountAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 存储要开GPS续费证明的数据
+        /// </summary>
+        /// <param name="dto">要下单的gps续费证明数据</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> AddProveData([FromBody] GpsRenewalProveDto dto)
+        {
+            var result = await _dingTalkGpsRenewalProveService.AddProveDataAsync(dto).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 返回基础资料的车辆集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> GetBasicInformationCarDataList([FromBody] ApiFilters apiFilters)
+        {
+            apiFilters.IsSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(apiFilters.UserId, "超级管理员").ConfigureAwait(false);
+
+            var result = await _dingTalkGpsRenewalProveService.GetBasicInformationCarDataListAsync(apiFilters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 返回设备型号，生产厂家，批次的字典
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> GetEquipmentMessageDataList([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkGpsRenewalProveService.GetEquipmentMessageDataListAsync(apiFilters);
+
+            return Json(result);
         }
 
         /// <summary>

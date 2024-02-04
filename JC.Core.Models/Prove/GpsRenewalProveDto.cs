@@ -436,6 +436,30 @@ namespace JC.Core.Models.Prove
         public String RealityCollectionPeopleId { get; set; }
 
         /// <summary>
+        /// 车辆使用状态
+        /// </summary>
+        [Display(Name = "车辆使用状态")]
+        public String UseState { get; set; }
+
+        /// <summary>
+        /// 车类型
+        /// </summary>
+        [Display(Name = "车类型")]
+        public String CarType { get; set; }
+
+        /// <summary>
+        /// 是否直接生成电子档
+        /// </summary>
+        [Display(Name = "是否直接生成电子档")]
+        public bool IsGenerated { get; set; }
+
+        /// <summary>
+        /// 是否拥有超级管理员的角色
+        /// </summary>
+        [Display(Name = "是否拥有超级管理员的角色")]
+        public bool IsSuperAdminFlag { get; set; }
+
+        /// <summary>
         /// 批量查询分隔符
         /// </summary>
         [Display(Name = "批量查询分隔符")]

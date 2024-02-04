@@ -1,27 +1,135 @@
-﻿using JC.Core.Data;
+﻿using iText.Forms;
+using iText.Kernel.Font;
+using iText.Kernel.Pdf;
+using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Prove;
 using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Api.GpsRenewalProve;
 using JC.Core.Models;
+using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.Api;
 using JC.Core.Models.Prove;
+using log4net;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
+using static iText.Kernel.Font.PdfFontFactory;
 
 namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 {
     public class DingTalkGpsRenewalProveService : IDingTalkGpsRenewalProveService
     {
         private readonly MySQLContext _context;
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         public DingTalkGpsRenewalProveService(MySQLContext context)
         {
             _context = context;
+        }
+
+        /// <summary>
+        /// 获取证明数量
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> GetProveCountAsync(ApiFilters apiFilters)
+        {
+            var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted);
+
+            if (!apiFilters.IsSuperAdminFlag)
+            {
+                query = query.Where(x => x.BelongingBusinessId == apiFilters.UserId);
+            }
+            if (apiFilters.TaskType.IsNotBlank())
+            {
+                var isInvalidated = apiFilters.TaskType == "作废";
+                query = query.Where(x => x.IsInvalidated == isInvalidated);
+
+                if (apiFilters.TaskType == "回款" && apiFilters.DisposeState.IsNotBlank())
+                {
+                    query = query.Where(x => x.PaymentState == apiFilters.DisposeState);
+                }
+                else if (apiFilters.TaskType == "货运" && apiFilters.DisposeState.IsNotBlank())
+                {
+                    query = query.Where(x => x.IsFreight && x.FreightHandleState == apiFilters.DisposeState);
+                }
+            }
+
+            var queryList = await query.CountAsync();
+
+            return queryList.ToString();
+        }
+
+        /// <summary>
+        /// 返回基础资料的车辆集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<List<GpsRenewalProveDto>> GetBasicInformationCarDataListAsync(ApiFilters apiFilters)
+        {
+            var query = _context.BasicInformation.Where(x => !x.IsDeleted);
+
+            if (apiFilters.SearchValue.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(apiFilters.SearchValue));
+            }
+
+            var skip = Math.Max((1 - 1) * 30, 0); //只返回30条数据
+
+            var queryList = await (from i in query
+                                   select new GpsRenewalProveDto
+                                   {
+                                       Id = i.Id,
+                                       IsSuperAdminFlag = apiFilters.IsSuperAdminFlag,
+                                       CarMessageStr = i.CarNum + "(" + i.TerminalID + i.UseState + ")",
+                                       NextTimePayDate = i.NextTimePayDate,
+                                       CarNum = i.CarNum,
+                                       TerminalID = i.TerminalID,
+                                       EquipmentName = i.EquipmentName,
+                                       BelongingBusinessId = i.BelongingBusinessId,
+                                       UseState = i.UseState,
+                                       CarType = i.CarType,
+                                       NetworkAccessDateStr = i.InstallDate != null ? i.InstallDate.Value.ToString("yyyy-MM-dd") : "",
+                                       ServeValidStartDateStr = i.NextTimePayDate != null ? i.NextTimePayDate.Value.ToString("yyyy-MM-dd") : "",
+                                       ServeValidLastDateStr = i.NextTimePayDate != null ? i.NextTimePayDate.Value.AddYears(1).ToString("yyyy-MM-dd") : "",
+                                   }).OrderBy(x => x.CarNum).Skip(skip).Take(30).ToListAsync();
+
+            return queryList;
+        }
+
+        /// <summary>
+        /// 返回设备型号，生产厂家，批次的字典
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<List<GpsRenewalProveDto>> GetEquipmentMessageDataListAsync(ApiFilters apiFilters)
+        {
+           var query = _context.NetworkAccessProveEquipmentMessage.Where(x => !x.IsDeleted);
+
+            if (apiFilters.SearchValue.IsNotBlank())
+            {
+                query = query.Where(x => x.EquipmentModel.Contains(apiFilters.SearchValue));
+            }
+
+            var queryList = await (from i in query
+                                   select new GpsRenewalProveDto
+                                   {
+                                       Id = i.Id,
+                                       VehicleTerminalModelExt = i.EquipmentModel+"("+ i.Manufacturer + ")",
+                                       VehicleTerminalModel = i.EquipmentModel,
+                                       ProduceFactory = i.Manufacturer,
+                                       AnnouncementBatch = i.Batch,
+                                   }).ToListAsync();
+
+            return queryList;
         }
 
         /// <summary>
@@ -51,6 +159,203 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
             var groupByList = queryList.GroupBy(x => x.BatchInvalidatedId).Select(x => x.First()).ToList();
 
             return groupByList.Count.ToString();
+        }
+
+        // <summary>
+        /// 存储要开GPS续费证明的数据
+        /// </summary>
+        /// <param name="dto">要下单的gps续费证明数据</param>
+        /// <returns></returns>
+        public async Task<StatusDto> AddProveDataAsync(GpsRenewalProveDto dto)
+        {
+            StatusDto returnDto = new();
+
+            var queryUser = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.UserId);
+            var userName = queryUser != null ? queryUser.RealName : "";
+
+            GpsRenewalProveEntity entity = new();
+            entity.Init();
+            entity.Creator = userName;
+            entity.IsInvalidated = false;
+            entity.IsPrinted = dto.IsPrintedStr == "是";
+            entity.PrintedHandleState = entity.IsPrinted ? "待处理" : "无需处理";
+            entity.IsFreight = dto.IsFreightStr == "是";
+            entity.FreightHandleState = entity.IsFreight ? "待处理" : "无需处理";
+            entity.GeneratedState = "待生成";
+            entity.PaymentState = "未回款";
+            entity.Money = dto.Money;
+            entity.CarOwner = dto.CarOwner;
+            entity.CarNum = dto.CarNum;
+            entity.TerminalID = dto.TerminalID;
+            entity.VehicleTerminalModel = dto.VehicleTerminalModel;
+            entity.AnnouncementBatch = dto.AnnouncementBatch;
+            entity.ProduceFactory = dto.ProduceFactory;
+            entity.NetworkAccessDate = dto.NetworkAccessDate;
+            entity.LastOnlineDate = dto.LastOnlineDate;
+            entity.ServeValidStartDate = DateTime.Parse(dto.ServeValidStartDateStr);
+            entity.ServeValidLastDate = DateTime.Parse(dto.ServeValidLastDateStr);
+            entity.OldServeValidLastDate = dto.NextTimePayDate;
+            entity.BelongingBusiness = userName;
+            entity.BelongingBusinessId = dto.UserId;
+            entity.ProveRemarks = dto.ProveRemarks;
+            entity.Remarks = dto.Remarks;
+            entity.BatchPlaceAnOrderId = Guid.NewGuid().ToString("N");
+            entity.BasicInformationId = dto.Id;
+            entity.DataSource = DataSourceType.DingTalk;
+            entity.IsWrittenOff = true; //默认需要销账
+
+            //存在服务期内的证明，重新开的证明不需要挂账
+            var queryGpsRenewalProveList = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && dto.Id == x.BasicInformationId).ToList();
+            var gpsRenewalProve = queryGpsRenewalProveList.FirstOrDefault(x => x.ServeValidStartDate?.AddDays(-3) <= dto.ServeValidStartDate && x.ServeValidLastDate?.AddDays(3) >= dto.ServeValidLastDate);
+            if (gpsRenewalProve != null)
+            {
+                entity.PaymentState = "已回款";
+                entity.IsWrittenOff = false;
+            }
+
+            if (dto.IsGenerated) //是否需要直接生成电子档
+            {
+                var result =await GeneratedGpsRenewalProveAsync(entity);
+                if (result.dto.Success)
+                {
+                    entity.ProveNumber = result.proveNumber.ToString();
+                    entity.Generated = userName;
+                    entity.GeneratedState = "已生成";
+                    entity.GeneratedTime = DateTime.Now;
+                    entity.ProveUrlAddress = result.dto.Url;
+                    returnDto.Url = result.dto.Url;
+                }
+                else
+                {
+                    returnDto.Message = result.dto.Message;
+                    returnDto.Success = result.dto.Success;
+
+                    return returnDto; //报异常不用存储数据到库，直接返回
+                }
+            }
+
+            await _context.GpsRenewalProve.AddAsync(entity);
+            returnDto.Success = await _context.SaveChangesAsync() > 0;
+
+            return returnDto;
+        }
+
+        /// <summary>
+        /// GPS续费证明生成电子档
+        /// </summary>
+        /// <param name="entity">续费证明数据</param>
+        /// <returns></returns>
+        public async Task<(StatusDto dto, long proveNumber)> GeneratedGpsRenewalProveAsync(GpsRenewalProveEntity entity)
+        {
+            StatusDto dto = new();
+            long proveNumber = 0;
+            try
+            {
+                //最大的证明编号
+                var gpsRenewalProve = _context.GpsRenewalProve.OrderByDescending(x => x.ProveNumber).FirstOrDefault();
+                proveNumber = (gpsRenewalProve != null && gpsRenewalProve.ProveNumber != null) ? (long.Parse(gpsRenewalProve.ProveNumber) + 1) : 50435051000;
+
+                var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProveTemplate.pdf";
+                string guid = Guid.NewGuid().ToString("N");
+                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + entity.CarNum + "-" + guid + ".pdf";
+                var getPsiFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + entity.CarNum + "-" + guid + ".pdf";
+
+                // 检查文件是否存在
+                if (File.Exists(filePath))
+                {
+                    try
+                    {
+                        // 创建一个 PdfDocument 对象表示 PDF 文档,PdfReader为打开现有的 PDF 文件，PdfWriter为创建一个新的 PDF 写入器
+                        var fileBytes = await File.ReadAllBytesAsync(filePath);
+                        using var pdfDocument = new PdfDocument(new PdfReader(new MemoryStream(fileBytes)), new PdfWriter(psiFileName));
+                        // 获取 PDF 表单对象
+                        var form = PdfAcroForm.GetAcroForm(pdfDocument, true);
+
+                        //表单域集合，左边为表单域名称，右边为填充的内容
+                        var fieldsToUpdate = new List<(string fieldName, string propertyValue)>{
+                            ("ProveNumber", proveNumber.ToString()),
+                            ("CarOwner", entity.CarOwner),
+                            ("CarNum", entity.CarNum),
+                            ("VehicleTerminalModel", entity.VehicleTerminalModel),
+                            ("AnnouncementBatch", entity.AnnouncementBatch),
+                            ("ProduceFactory", entity.ProduceFactory),
+                            ("InstallDateYear", (entity.NetworkAccessDate?.Year).ToString()),
+                            ("InstallDateMonth", (entity.NetworkAccessDate?.Month).ToString()),
+                            ("InstallDateDay", (entity.NetworkAccessDate?.Day).ToString()),
+                            ("LastUplineDateYear", (entity.LastOnlineDate?.Year).ToString()),
+                            ("LastUplineDateMonth", (entity.LastOnlineDate?.Month).ToString()),
+                            ("LastUplineDateDay", (entity.LastOnlineDate?.Day).ToString()),
+                            ("ThisPaymentDateYear", (entity.ServeValidStartDate?.Year).ToString()),
+                            ("ThisPaymentDateMonth", (entity.ServeValidStartDate?.Month).ToString()),
+                            ("ThisPaymentDateDay", (entity.ServeValidStartDate?.Day).ToString()),
+                            ("NextPaymentDateYear", (entity.ServeValidLastDate?.Year).ToString()),
+                            ("NextPaymentDateMonth", (entity.ServeValidLastDate?.Month).ToString()),
+                            ("NextPaymentDateDay", (entity.ServeValidLastDate?.Day).ToString()),
+                            ("Remark", entity.ProveRemarks),
+                            ("FillingName", entity.Creator),
+                            ("FillingDateYear", DateTime.Now.Year.ToString()),
+                            ("FillingDateMonth", DateTime.Now.Month.ToString()),
+                            ("FillingDateDay", DateTime.Now.Day.ToString())
+                        };
+
+                        //windons
+                        //String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+                        //liux 服务器
+                        //String fontPath = Path.DirectorySeparatorChar + "usr" + Path.DirectorySeparatorChar + "share" + Path.DirectorySeparatorChar + "fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+                        //测试获取配置文件
+                        String fontPath = Appsettings.app(new string[] { "FontPath", "Address" }).ObjToString();
+
+                        //使用系统字体
+                        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+                        PdfFont systemfont = PdfFontFactory.CreateFont(fontPath, "Identity-H", EmbeddingStrategy.PREFER_NOT_EMBEDDED);
+
+                        foreach (var (fieldName, propertyValue) in fieldsToUpdate)
+                        {
+                            if (propertyValue.IsNotBlank())
+                            {
+                                // 填充表单域，字体
+                                form.GetField(fieldName).SetValue(propertyValue).SetFont(systemfont);
+                            }
+                        }
+
+                        // 关闭 PDF 文档
+                        pdfDocument.Close();
+
+                        dto.Url = getPsiFileName;
+                        dto.Success = true;
+
+                    }
+                    catch (IOException ex)
+                    {
+                        // 记录详细的异常信息
+                        log.Error("钉钉GPS续费证明生成电子档输入/输出 (I/O) 操作异常详情信息：" + ex.ToString());
+                        log.Error("钉钉GPS续费证明生成电子档输入/输出 (I/O) 操作异常信息：" + ex.Message);
+                        dto.Success = false;
+                        dto.Message = "生成电子档输入/输出 (I/O) 操作错误（" + ex.Message + "）,请联系管理员";
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Error("钉钉GPS续费证明生成电子档其他异常详情信息：" + ex.ToString());
+                        log.Error("钉钉GPS续费证明生成电子档其他异常信息：" + ex.Message);
+                        dto.Success = false;
+                        dto.Message = "生成电子档其他错误（" + ex.Message + "）,请联系管理员";
+                    }
+                }
+                else
+                {
+                    dto.Success = false;
+                    dto.Message = "不存在打印模板,请联系管理员";
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error("钉钉生成电子档过程中出现异常详情信息：" + ex.ToString());
+                log.Error("钉钉生成电子档过程中出现异常：" + ex.Message);
+                dto.Success = false;
+                dto.Message = "生成电子档过程中出现错误（" + ex.Message + "）,请联系管理员";
+            }
+
+            return (dto, proveNumber);
         }
 
         /// <summary>
