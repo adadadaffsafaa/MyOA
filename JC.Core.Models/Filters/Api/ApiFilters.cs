@@ -373,6 +373,11 @@ namespace JC.Core.Models.Filters.Api
         public string Remarks { get; set; }
 
         /// <summary>
+        /// 申请作废备注
+        /// </summary>
+        public string InvalidatedRemarks { get; set; }
+
+        /// <summary>
         /// 申请作废审核备注
         /// </summary>
         public string InvalidatedAuditRemarks { get; set; }

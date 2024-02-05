@@ -161,7 +161,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
             return groupByList.Count.ToString();
         }
 
-        // <summary>
+        /// <summary>
         /// 存储要开GPS续费证明的数据
         /// </summary>
         /// <param name="dto">要下单的gps续费证明数据</param>
@@ -410,7 +410,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                    {
                                        Id = q.Id,
                                        CreateDateTime = q.CreateDateTime,
-                                       ProveNumber = q.ProveNumber != null ? q.ProveNumber : "未生成电子档",
+                                       ProveNumber = q.ProveNumber ?? "未生成电子档",
                                        CarNum = q.CarNum,
                                        TerminalID = q.TerminalID,
                                        CarOwner = q.CarOwner,
@@ -423,7 +423,10 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                        InvalidatedState = q.InvalidatedState,
                                        ProveUrlAddress = q.ProveUrlAddress,
                                        ServeValidDateStr = (q.ServeValidStartDate != null ? q.ServeValidStartDate.Value.ToString("yyyy-MM-dd") : "") + "至" + (q.ServeValidLastDate != null ? q.ServeValidLastDate.Value.ToString("yyyy-MM-dd") : ""),
-                                   }).OrderByDescending(x => x.CreateDateTime).ThenByDescending(x => x.ProveNumber).Skip(skip).Take(apiFilters.rows).ToListAsync();
+                                   }).OrderByDescending(x => x.CreateDateTime)
+                                   .ThenByDescending(x => x.ProveNumber)
+                                   .Skip(skip).Take(apiFilters.rows)
+                                   .ToListAsync();
 
             return new PagedResult<GpsRenewalProveDto>
             {
@@ -551,6 +554,51 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
             }
 
             return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 申请作废GPS续费证明数据
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<StatusDto> InvalidatedProveDataAsync(ApiFilters apiFilters)
+        {
+            StatusDto dto = new();
+
+            var batchInvalidatedId = Guid.NewGuid().ToString("N"); //批量作废id
+
+            var gpsRenewalProve = _context.GpsRenewalProve.FirstOrDefault(x => !x.IsDeleted && !x.IsInvalidated && x.Id == apiFilters.Id);
+
+            //获取小组组长，审核员为小组组长
+            var tGroupDto = (from u in _context.Users
+                             join r in _context.UsersGroupRelation on u.Id equals r.UsersId
+                             join t in _context.TGroup on r.GroupId equals t.Id
+                             where !u.IsDeleted && !r.IsDeleted && !t.IsDeleted && u.Id == apiFilters.UserId
+                             select new
+                             {
+                                 u.RealName,
+                                 t.TeamLeader,
+                                 t.TeamLeaderId,
+                             }).FirstOrDefault();
+           
+            if (tGroupDto != null)
+            {
+                gpsRenewalProve.InvalidatedState = "待处理";
+                gpsRenewalProve.BatchInvalidatedId = batchInvalidatedId;
+                gpsRenewalProve.InvalidatedRemarks = tGroupDto.RealName + "在" + DateTime.Now + "申请作废\n原因：" + apiFilters.InvalidatedRemarks;
+                gpsRenewalProve.CurrentInvalidatedAuditName = tGroupDto.TeamLeader;
+                gpsRenewalProve.CurrentInvalidatedAuditId = tGroupDto.TeamLeaderId;
+
+                dto.Success = await _context.SaveChangesAsync() > 0;
+                dto.Message = dto.Success ? "存储成功" : "申请失败";
+            }
+            else
+            {
+                dto.Success = false;
+                dto.Message = "不存在小组或者组长";
+            }
+
+            return dto;
         }
 
         /// <summary>

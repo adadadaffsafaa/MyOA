@@ -59,6 +59,13 @@ namespace JC.Core.Interfaces.Api.GpsRenewalProve
         Task<bool> DeleteGpsRenewalProveAsync(ApiFilters apiFilters);
 
         /// <summary>
+        /// 申请作废GPS续费证明数据
+        /// </summary>
+        /// <param name="apiFilters">查询过滤</param>
+        /// <returns></returns>
+        Task<StatusDto> InvalidatedProveDataAsync(ApiFilters apiFilters);
+
+        /// <summary>
         /// 返回基础资料的车辆集合
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
