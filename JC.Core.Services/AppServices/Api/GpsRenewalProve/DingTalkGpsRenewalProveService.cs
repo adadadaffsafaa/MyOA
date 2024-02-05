@@ -410,7 +410,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                    {
                                        Id = q.Id,
                                        CreateDateTime = q.CreateDateTime,
-                                       ProveNumber = q.ProveNumber,
+                                       ProveNumber = q.ProveNumber != null ? q.ProveNumber : "未生成电子档",
                                        CarNum = q.CarNum,
                                        TerminalID = q.TerminalID,
                                        CarOwner = q.CarOwner,
@@ -421,6 +421,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                        PaymentState = q.PaymentState,
                                        IsInvalidatedStr = q.IsInvalidated ? "是" : "否",
                                        InvalidatedState = q.InvalidatedState,
+                                       ProveUrlAddress = q.ProveUrlAddress,
                                        ServeValidDateStr = (q.ServeValidStartDate != null ? q.ServeValidStartDate.Value.ToString("yyyy-MM-dd") : "") + "至" + (q.ServeValidLastDate != null ? q.ServeValidLastDate.Value.ToString("yyyy-MM-dd") : ""),
                                    }).OrderByDescending(x => x.CreateDateTime).ThenByDescending(x => x.ProveNumber).Skip(skip).Take(apiFilters.rows).ToListAsync();
 
@@ -491,6 +492,44 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
             }
 
             return dto;
+        }
+
+        /// <summary>
+        /// 编辑GPS续费证明数据
+        /// </summary>
+        /// <param name="dto">更新的数据</param>
+        /// <returns></returns>
+        public async Task<bool> EditProveDataAsync(GpsRenewalProveDto dto)
+        {
+            //后端也需要校验编辑的数据还没有被处理，以防处理了，用户没有刷新页面进行编辑数据
+            var query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && !x.IsInvalidated && x.PrintedHandleState != "已处理" && x.FreightHandleState != "已处理" && x.GeneratedState != "已生成" && x.Id == dto.Id);
+
+            var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.UserId);
+            var userName = user != null ? user.RealName : "";
+
+            if (query != null)
+            {
+                query.Updater = userName;
+                query.UpdateTime = DateTime.Now;
+                query.IsPrinted = dto.IsPrintedStr == "是";
+                query.PrintedHandleState = query.IsPrinted ? "待处理" : "无需处理";
+                query.IsFreight = dto.IsFreightStr == "是";
+                query.FreightHandleState = query.IsFreight ? "待处理" : "无需处理";
+                query.Money = dto.Money;
+                query.CarOwner = dto.CarOwner;
+                query.VehicleTerminalModel = dto.VehicleTerminalModel;
+                query.ProduceFactory = dto.ProduceFactory;
+                query.AnnouncementBatch = dto.AnnouncementBatch;
+                query.LastOnlineDate = dto.LastOnlineDate;
+                query.ServeValidStartDate = DateTime.Parse(dto.ServeValidStartDateStr);
+                query.ServeValidLastDate = DateTime.Parse(dto.ServeValidLastDateStr);
+                query.ProveRemarks = dto.ProveRemarks;
+                query.Remarks = dto.Remarks;
+
+                return await _context.SaveChangesAsync() > 0;
+            }
+
+            return false;
         }
 
         /// <summary>

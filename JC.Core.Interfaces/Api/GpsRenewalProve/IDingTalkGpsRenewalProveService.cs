@@ -45,6 +45,13 @@ namespace JC.Core.Interfaces.Api.GpsRenewalProve
         Task<GpsRenewalProveDto> GetGpsRenewalProveDataAsync(string id);
 
         /// <summary>
+        /// 编辑GPS续费证明数据
+        /// </summary>
+        /// <param name="dto">更新的数据</param>
+        /// <returns></returns>
+        Task<bool> EditProveDataAsync(GpsRenewalProveDto dto);
+
+        /// <summary>
         /// 删除证明数据
         /// </summary>
         /// <param name="apiFilters">查询参数</param>

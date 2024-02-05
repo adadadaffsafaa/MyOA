@@ -92,6 +92,19 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
         }
 
         /// <summary>
+        /// 编辑GPS续费证明数据
+        /// </summary>
+        /// <param name="dto">更新的数据</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> EditProveData([FromBody] GpsRenewalProveDto dto)
+        {
+            var result = await _dingTalkGpsRenewalProveService.EditProveDataAsync(dto);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 删除证明数据
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
