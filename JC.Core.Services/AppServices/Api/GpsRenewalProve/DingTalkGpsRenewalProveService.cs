@@ -494,6 +494,27 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
         }
 
         /// <summary>
+        /// 删除证明数据
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<bool> DeleteGpsRenewalProveAsync(ApiFilters apiFilters)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == apiFilters.UserId);
+            var userName = user != null ? user.RealName : "";
+
+            var gpsRenewalProve = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == apiFilters.Id);
+            if(gpsRenewalProve != null)
+            {
+                gpsRenewalProve.Updater = userName;
+                gpsRenewalProve.UpdateTime = DateTime.Now;
+                gpsRenewalProve.IsDeleted = true;
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
         /// 获取申请作废任务集合
         /// </summary>
         /// <param name="apiFilters">查询参数</param>

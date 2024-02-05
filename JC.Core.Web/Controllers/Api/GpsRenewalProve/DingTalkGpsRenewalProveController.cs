@@ -92,6 +92,19 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
         }
 
         /// <summary>
+        /// 删除证明数据
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> DeleteGpsRenewalProve([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkGpsRenewalProveService.DeleteGpsRenewalProveAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 返回基础资料的车辆集合
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
