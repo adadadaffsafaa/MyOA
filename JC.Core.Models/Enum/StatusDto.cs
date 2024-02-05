@@ -26,6 +26,12 @@ namespace JC.Core.Models.Enum
         public string Message { get; set; }
 
         /// <summary>
+		/// 返回值
+		/// </summary>
+		[Display(Name = "返回值")]
+        public string Data { get; set; }
+
+        /// <summary>
 		/// 地址
 		/// </summary>
 		[Display(Name = "地址")]

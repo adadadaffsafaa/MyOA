@@ -51,6 +51,19 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
         }
 
         /// <summary>
+        /// GPS续费证明生成电子档
+        /// </summary>
+        /// <param name="filters">查询过滤</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> GeneratedGpsRenewalProve([FromBody] ApiFilters filters)
+        {
+            var result = await _dingTalkGpsRenewalProveService.GeneratedGpsRenewalProveAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 返回基础资料的车辆集合
         /// </summary>
         /// <param name="apiFilters">查询参数</param>

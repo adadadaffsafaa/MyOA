@@ -24,6 +24,13 @@ namespace JC.Core.Interfaces.Api.GpsRenewalProve
         Task<StatusDto> AddProveDataAsync(GpsRenewalProveDto dto);
 
         /// <summary>
+        /// GPS续费证明生成电子档
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<StatusDto> GeneratedGpsRenewalProveAsync(ApiFilters apiFilters);
+
+        /// <summary>
         /// 返回基础资料的车辆集合
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
