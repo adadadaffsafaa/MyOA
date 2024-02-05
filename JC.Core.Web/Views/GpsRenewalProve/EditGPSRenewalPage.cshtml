@@ -33,11 +33,6 @@
             </div>
             <div class="row">
                 <div class="form-group" style="margin-left: 50px;margin-top: 20px">
-                    <label class="col-sm-2 control-label">设备名称 :</label>
-                    <div class="col-sm-4">
-                        @Html.TextBoxFor(m => m.EquipmentName, new { @class = "form-control text-background-color", disabled = "disabled"})
-                        @Html.ValidationMessageFor(m => m.EquipmentName)
-                    </div>
                     <label class="col-sm-2 control-label">入网时间 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.NetworkAccessDate, new { @class = "form-control text-background-color", disabled = "disabled"})
