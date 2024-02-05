@@ -372,6 +372,128 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
         }
 
         /// <summary>
+        /// 获取证明集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<GpsRenewalProveDto>> GetProveDataListAsync(ApiFilters apiFilters)
+        {
+            var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted);
+
+            if (!apiFilters.IsSuperAdminFlag)
+            {
+                query = query.Where(x => x.BelongingBusinessId == apiFilters.UserId);
+            }
+            if (apiFilters.TaskType.IsNotBlank())
+            {
+                var isInvalidated = apiFilters.TaskType == "作废";
+                query = query.Where(x => x.IsInvalidated == isInvalidated);
+
+                if (apiFilters.TaskType == "回款" && apiFilters.DisposeState.IsNotBlank())
+                {
+                    query = query.Where(x => x.PaymentState == apiFilters.DisposeState);
+                }
+                else if (apiFilters.TaskType == "货运" && apiFilters.DisposeState.IsNotBlank())
+                {
+                    query = query.Where(x => x.IsFreight && x.FreightHandleState == apiFilters.DisposeState);
+                }
+            }
+            if (apiFilters.SearchValue.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(apiFilters.SearchValue) || x.ProveNumber.Contains(apiFilters.SearchValue));
+            }
+
+            var skip = Math.Max((apiFilters.page - 1) * apiFilters.rows, 0);
+
+            var queryList = await (from q in query
+                                   select new GpsRenewalProveDto
+                                   {
+                                       Id = q.Id,
+                                       CreateDateTime = q.CreateDateTime,
+                                       ProveNumber = q.ProveNumber,
+                                       CarNum = q.CarNum,
+                                       TerminalID = q.TerminalID,
+                                       CarOwner = q.CarOwner,
+                                       BelongingBusiness = q.BelongingBusiness,
+                                       PrintedHandleState = q.PrintedHandleState,
+                                       FreightHandleState = q.FreightHandleState,
+                                       GeneratedState = q.GeneratedState,
+                                       PaymentState = q.PaymentState,
+                                       IsInvalidatedStr = q.IsInvalidated ? "是" : "否",
+                                       InvalidatedState = q.InvalidatedState,
+                                       ServeValidDateStr = (q.ServeValidStartDate != null ? q.ServeValidStartDate.Value.ToString("yyyy-MM-dd") : "") + "至" + (q.ServeValidLastDate != null ? q.ServeValidLastDate.Value.ToString("yyyy-MM-dd") : ""),
+                                   }).OrderByDescending(x => x.CreateDateTime).ThenByDescending(x => x.ProveNumber).Skip(skip).Take(apiFilters.rows).ToListAsync();
+
+            return new PagedResult<GpsRenewalProveDto>
+            {
+                rows = queryList,
+                records = query.Count(),
+                page = apiFilters.page,
+                pagesize = apiFilters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 返回GPS续费证明数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        public async Task<GpsRenewalProveDto> GetGpsRenewalProveDataAsync(string id)
+        {
+            var query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+
+            GpsRenewalProveDto dto = new();
+
+            if (query != null)
+            {
+                dto.Id = query.Id;
+                dto.Creator = query.Creator;
+                dto.IsInvalidatedStr = query.IsInvalidated ? "是" : "否";
+                dto.InvalidatedState = query.InvalidatedState;
+                dto.CurrentInvalidatedAuditName = query.CurrentInvalidatedAuditName;
+                dto.HistoryInvalidatedAuditName = query.HistoryInvalidatedAuditName;
+                dto.IsPrintedStr = query.IsPrinted ? "是" : "否";
+                dto.PrintedHandleState = query.PrintedHandleState;
+                dto.Printed = query.Printed;
+                dto.PrintedTime = query.PrintedTime;
+                dto.IsFreightStr = query.IsFreight ? "是" : "否";
+                dto.FreightHandleState = query.FreightHandleState;
+                dto.Freight = query.Freight;
+                dto.FreightTime = query.FreightTime;
+                dto.GeneratedState = query.GeneratedState;
+                dto.Generated = query.Generated;
+                dto.GeneratedTime = query.GeneratedTime;
+                dto.PaymentState = query.PaymentState;
+                dto.ProveNumber = query.ProveNumber;
+                dto.Money = query.Money;
+                dto.CarOwner = query.CarOwner;
+                dto.CarNum = query.CarNum;
+                dto.TerminalID = query.TerminalID;
+                dto.VehicleTerminalModel = query.VehicleTerminalModel;
+                dto.AnnouncementBatch = query.AnnouncementBatch;
+                dto.ProduceFactory = query.ProduceFactory;
+                dto.NetworkAccessDate = query.NetworkAccessDate;
+                dto.LastOnlineDate = query.LastOnlineDate;
+                dto.ServeValidStartDate = query.ServeValidStartDate;
+                dto.ServeValidLastDate = query.ServeValidLastDate;
+                dto.NetworkAccessDateStr = query.NetworkAccessDate?.ToString("yyyy-MM-dd");
+                dto.LastOnlineDateStr = query.LastOnlineDate?.ToString("yyyy-MM-dd");
+                dto.ServeValidStartDateStr = query.ServeValidStartDate?.ToString("yyyy-MM-dd");
+                dto.ServeValidLastDateStr = query.ServeValidLastDate?.ToString("yyyy-MM-dd");
+                dto.BelongingBusiness = query.BelongingBusiness;
+                dto.BelongingBusinessId = query.BelongingBusinessId;
+                dto.ProveRemarks = query.ProveRemarks;
+                dto.Remarks = query.Remarks;
+                dto.InvalidatedRemarks = query.InvalidatedRemarks;
+                dto.InvalidatedAuditRemarks = query.InvalidatedAuditRemarks;
+                dto.BatchPlaceAnOrderId = query.BasicInformationId;
+                dto.BasicInformationId = query.BasicInformationId;
+            }
+
+            return dto;
+        }
+
+        /// <summary>
         /// 获取申请作废任务集合
         /// </summary>
         /// <param name="apiFilters">查询参数</param>

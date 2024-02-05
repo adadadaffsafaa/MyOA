@@ -352,6 +352,12 @@ namespace JC.Core.Models.Prove
         public String ServeValidLastDateStr { get; set; }
 
         /// <summary>
+        /// 服务有效期时间字符串
+        /// </summary>
+        [Display(Name = "服务有效期时间字符串")]
+        public String ServeValidDateStr { get; set; }
+
+        /// <summary>
         /// 证明备注
         /// </summary>
         [Display(Name = "证明备注")]

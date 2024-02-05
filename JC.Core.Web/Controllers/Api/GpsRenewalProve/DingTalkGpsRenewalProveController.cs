@@ -64,6 +64,34 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
         }
 
         /// <summary>
+        /// 获取证明数据集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetProveDataList([FromBody] ApiFilters apiFilters)
+        {
+            apiFilters.IsSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(apiFilters.UserId, "超级管理员").ConfigureAwait(false);
+
+            var result = await _dingTalkGpsRenewalProveService.GetProveDataListAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取证明数据
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetGpsRenewalProveData([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkGpsRenewalProveService.GetGpsRenewalProveDataAsync(apiFilters.Id);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 返回基础资料的车辆集合
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
