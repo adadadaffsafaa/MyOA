@@ -414,6 +414,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                        CarNum = q.CarNum,
                                        TerminalID = q.TerminalID,
                                        CarOwner = q.CarOwner,
+                                       Money =q.Money,
                                        BelongingBusiness = q.BelongingBusiness,
                                        PrintedHandleState = q.PrintedHandleState,
                                        FreightHandleState = q.FreightHandleState,
@@ -435,6 +436,39 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                 page = apiFilters.page,
                 pagesize = apiFilters.rows,
             };
+        }
+
+        /// <summary>
+        /// 查询证明数据集合
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <returns></returns>
+        public async Task<List<GpsRenewalProveDto>> SelectProveDataListAsync(string carNum)
+        {
+            var queryList = await (from q in _context.GpsRenewalProve
+                                   where !q.IsDeleted && q.CarNum == carNum
+                                   select new GpsRenewalProveDto
+                                   {
+                                       Id = q.Id,
+                                       ServeValidLastDate = q.ServeValidLastDate,
+                                       ProveNumber = q.ProveNumber ?? "未生成电子档",
+                                       CarNum = q.CarNum,
+                                       TerminalID = q.TerminalID,
+                                       CarOwner = q.CarOwner,
+                                       Money = q.Money,
+                                       BelongingBusiness = q.BelongingBusiness,
+                                       PrintedHandleState = q.PrintedHandleState,
+                                       FreightHandleState = q.FreightHandleState,
+                                       GeneratedState = q.GeneratedState,
+                                       PaymentState = q.PaymentState,
+                                       IsInvalidatedStr = q.IsInvalidated ? "是" : "否",
+                                       InvalidatedState = q.InvalidatedState,
+                                       ProveUrlAddress = q.ProveUrlAddress,
+                                       ServeValidDateStr = (q.ServeValidStartDate != null ? q.ServeValidStartDate.Value.ToString("yyyy-MM-dd") : "") + "至" + (q.ServeValidLastDate != null ? q.ServeValidLastDate.Value.ToString("yyyy-MM-dd") : ""),
+                                   }).OrderByDescending(x => x.ServeValidLastDate)
+                                   .ToListAsync();
+
+            return queryList;
         }
 
         /// <summary>

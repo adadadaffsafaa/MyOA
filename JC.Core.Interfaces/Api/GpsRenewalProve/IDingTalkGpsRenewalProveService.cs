@@ -38,6 +38,13 @@ namespace JC.Core.Interfaces.Api.GpsRenewalProve
         Task<PagedResult<GpsRenewalProveDto>> GetProveDataListAsync(ApiFilters apiFilters);
 
         /// <summary>
+        /// 查询证明数据集合
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <returns></returns>
+        Task<List<GpsRenewalProveDto>> SelectProveDataListAsync(string carNum);
+
+        /// <summary>
         /// 返回GPS续费证明数据
         /// </summary>
         /// <param name="id">主键id</param>

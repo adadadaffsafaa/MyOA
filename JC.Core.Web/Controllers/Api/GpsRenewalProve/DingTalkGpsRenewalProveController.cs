@@ -79,6 +79,19 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
         }
 
         /// <summary>
+        /// 查询证明数据集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> SelectProveDataList([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkGpsRenewalProveService.SelectProveDataListAsync(apiFilters.CarNum);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 获取证明数据
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
