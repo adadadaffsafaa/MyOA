@@ -958,9 +958,9 @@ namespace JC.Core.Services.AppServices.Prove
                         var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProveTemplate.pdf";
                         string guid = Guid.NewGuid().ToString("N");
                         var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + item.CarNum + "-" + guid + ".pdf";
-                        var imageFilePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + item.CarNum + "-" + guid + ".png";
+                        var imageFilePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + item.CarNum + "-" + guid + ".Jpeg";
                         var getPsiFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + item.CarNum + "-" + guid + ".pdf";
-                        var getImageFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + item.CarNum + "-" + guid + ".png";
+                        var getImageFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + item.CarNum + "-" + guid + ".Jpeg";
                         // 检查文件是否存在
                         if (File.Exists(filePath))
                         {
@@ -1021,7 +1021,7 @@ namespace JC.Core.Services.AppServices.Prove
                                 // 关闭 PDF 文档
                                 pdfDocument.Close();
 
-                                PdfToImage(psiFileName, imageFilePath, ImageFormat.Png);
+                                PdfToImage(psiFileName, imageFilePath, ImageFormat.Jpeg);
 
                                 item.ProveNumber = proveNumber.ToString();
                                 item.Generated = filters.UserName;

@@ -17,6 +17,7 @@ using log4net;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -259,7 +260,9 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                     var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProveTemplate.pdf";
                     string guid = Guid.NewGuid().ToString("N");
                     var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + entity.CarNum + "-" + guid + ".pdf";
+                    var imageFilePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + entity.CarNum + "-" + guid + ".Jpeg";
                     var getPsiFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + entity.CarNum + "-" + guid + ".pdf";
+                    var getImageFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + entity.CarNum + "-" + guid + ".Jpeg";
 
                     // 检查文件是否存在
                     if (File.Exists(filePath))
@@ -322,13 +325,16 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                             // 关闭 PDF 文档
                             pdfDocument.Close();
 
+                            PdfToImage(psiFileName, imageFilePath, ImageFormat.Jpeg);
+
                             entity.ProveNumber = proveNumber.ToString();
                             entity.Generated = userName;
                             entity.GeneratedState = "已生成";
                             entity.GeneratedTime = DateTime.Now;
                             entity.ProveUrlAddress = getPsiFileName;
+                            entity.ImageUrlAddress = getImageFileName;
 
-                            dto.Url = getPsiFileName;
+                            dto.Url = getImageFileName;
                             dto.Success = await _context.SaveChangesAsync() > 0;
 
                         }
@@ -369,6 +375,29 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
             }
 
             return dto;
+        }
+
+        /// <summary>
+        /// pdf转图片
+        /// </summary>
+        /// <param name="pdfPath">pdf路径</param>
+        /// <param name="imagePath">输出图片路径</param>
+        /// <param name="imageFormat">输出图片格式</param>
+        public static void PdfToImage(string pdfPath, string imagePath, System.Drawing.Imaging.ImageFormat imageFormat)
+        {
+            using var pdf = PdfiumViewer.PdfDocument.Load(pdfPath); // 使用 using 块确保在使用完后释放资源
+            var pdfSize = pdf.PageSizes;
+
+            System.Drawing.Size size = new()
+            {
+                //只转化第一页
+                Width = (int)pdfSize[0].Width,
+                Height = (int)pdfSize[0].Height
+            };
+
+            using var stream = new System.IO.FileStream(imagePath, System.IO.FileMode.Create); // 使用 using 块确保在使用完后释放资源
+            var image = pdf.Render(0, size.Width, size.Height, 300, 300, PdfiumViewer.PdfRenderFlags.Annotations);
+            image.Save(stream, imageFormat);
         }
 
         /// <summary>
@@ -423,6 +452,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                        IsInvalidatedStr = q.IsInvalidated ? "是" : "否",
                                        InvalidatedState = q.InvalidatedState,
                                        ProveUrlAddress = q.ProveUrlAddress,
+                                       ImageUrlAddress = q.ImageUrlAddress,
                                        ServeValidDateStr = (q.ServeValidStartDate != null ? q.ServeValidStartDate.Value.ToString("yyyy-MM-dd") : "") + "至" + (q.ServeValidLastDate != null ? q.ServeValidLastDate.Value.ToString("yyyy-MM-dd") : ""),
                                    }).OrderByDescending(x => x.CreateDateTime)
                                    .ThenByDescending(x => x.ProveNumber)

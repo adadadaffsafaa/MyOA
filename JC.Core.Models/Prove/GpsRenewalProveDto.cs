@@ -400,6 +400,12 @@ namespace JC.Core.Models.Prove
         public String ProveUrlAddress { get; set; }
 
         /// <summary>
+        /// 电子档图片地址
+        /// </summary>
+        [Display(Name = "电子档图片地址")]
+        public String ImageUrlAddress { get; set; }
+
+        /// <summary>
         /// 批量展示备注
         /// </summary>
         [Display(Name = "批量展示备注")]
