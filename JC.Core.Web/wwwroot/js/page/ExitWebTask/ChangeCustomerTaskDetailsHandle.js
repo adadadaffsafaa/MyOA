@@ -138,7 +138,7 @@ $(document).ready(function () {
         rownumWidth: 60,　　//序号列宽
         rowList: [10, 15, 20, 25, 30, 40, 50, 100],
         url: '/ExitWebTask/ExitWebTaskDetailsHandleData?batchPlaceOrderId=' + batchPlaceOrderId,
-        colNames: ['操作', '处理状态', '任务类型', '变更前客户名称', '变更后客户名称', '客户类型', "车牌号", '车载号', '变更前所属业务员', '变更后所属业务员', '车类型', '使用状态'],
+        colNames: ['操作', '处理状态', '任务类型', '变更前客户名称', '变更后客户名称', '客户类型', "车牌号", '车载号', '变更前所属业务员', '变更后所属业务员', '变更前车类型', '变更后车类型', '使用状态'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 100, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 140, hidden: common.fieldVisible('HandleState') },
@@ -151,6 +151,7 @@ $(document).ready(function () {
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 180, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'changeBelongingBusiness', index: 'changeBelongingBusiness', width: 180, hidden: common.fieldVisible('ChangeBelongingBusiness') },
             { name: 'carType', index: 'carType', width: 180, hidden: common.fieldVisible('CarType') },
+            { name: 'changeCarType', index: 'changeCarType', width: 180, hidden: common.fieldVisible('ChangeCarType') },
             { name: 'useState', index: 'useState', width: 100, hidden: common.fieldVisible('UseState') },
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');

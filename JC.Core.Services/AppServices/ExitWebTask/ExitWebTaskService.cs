@@ -224,6 +224,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 ChangeCarNum = x.ChangeCarNum,
                 ChangeCostomerUnit = x.ChangeCostomerUnit,
                 CarType = x.CarType,
+                ChangeCarType = x.ChangeCarType,
                 HandleState = x.HandleState,
                 TaskType = x.TaskType,
                 BasicInformationId = x.BasicInformationId,
@@ -621,9 +622,10 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
+        /// <param name="changeCarType">变更后的车辆类型</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<bool> AddChangeCustomerTaskAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string userName)
+        public async Task<bool> AddChangeCustomerTaskAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string userName)
         {
             var query = await _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
 
@@ -633,7 +635,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             foreach (var item in query)
             {
-                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, null, null, userName, "变更客户名称");
+                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, null, changeCarType, userName, "变更客户名称");
 
                 exitWebTaskEntityList.Add(exitWebTaskEntity);
             }
