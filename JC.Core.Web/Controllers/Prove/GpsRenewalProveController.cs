@@ -401,13 +401,14 @@ namespace JC.Core.Web.Controllers.Prove
         /// 返回证明电子档地址
         /// </summary>
         /// <param name="id">主键id</param>
+        /// <param name="type">电子档类型 （image为图片，pdf为PDF文档）</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("GPS续费证明-返回证明电子档地址")]
-        public async Task<IActionResult> GetProveUrlAddress(string id)
+        public async Task<IActionResult> GetProveUrlAddress(string id, string type)
         {
-            var result = await _gpsRenewalProveService.GetProveUrlAddressAsync(id).ConfigureAwait(false);
-            
+            var result = await _gpsRenewalProveService.GetProveUrlAddressAsync(id, type).ConfigureAwait(false);
+
             return Json(result);
         }
 

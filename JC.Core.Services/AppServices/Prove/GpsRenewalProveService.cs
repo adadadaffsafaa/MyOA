@@ -1,6 +1,7 @@
 ﻿using iText.Forms;
 using iText.Kernel.Font;
 using iText.Kernel.Pdf;
+using iText.Layout;
 using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Customer;
@@ -24,6 +25,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using static iText.Kernel.Font.PdfFontFactory;
+using System.Drawing.Imaging;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -956,14 +958,16 @@ namespace JC.Core.Services.AppServices.Prove
                         var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProveTemplate.pdf";
                         string guid = Guid.NewGuid().ToString("N");
                         var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + item.CarNum + "-" + guid + ".pdf";
+                        var imageFilePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + item.CarNum + "-" + guid + ".png";
                         var getPsiFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + item.CarNum + "-" + guid + ".pdf";
+                        var getImageFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar + "GPS-" + item.CarNum + "-" + guid + ".png";
                         // 检查文件是否存在
                         if (File.Exists(filePath))
                         {
                             try
                             {
                                 // 创建一个 PdfDocument 对象表示 PDF 文档,PdfReader为打开现有的 PDF 文件，PdfWriter为创建一个新的 PDF 写入器
-                                using PdfDocument pdfDocument = new(new PdfReader(filePath), new PdfWriter(psiFileName));
+                                using iText.Kernel.Pdf.PdfDocument pdfDocument = new(new PdfReader(filePath), new PdfWriter(psiFileName));
                                 // 获取 PDF 表单对象
                                 var form = PdfAcroForm.GetAcroForm(pdfDocument, true);
 
@@ -1017,11 +1021,14 @@ namespace JC.Core.Services.AppServices.Prove
                                 // 关闭 PDF 文档
                                 pdfDocument.Close();
 
+                                PdfToImage(psiFileName, imageFilePath, ImageFormat.Png);
+
                                 item.ProveNumber = proveNumber.ToString();
                                 item.Generated = filters.UserName;
                                 item.GeneratedState = "已生成";
                                 item.GeneratedTime = DateTime.Now;
                                 item.ProveUrlAddress = getPsiFileName;
+                                item.ImageUrlAddress = getImageFileName;
                             }
                             catch (IOException ex)
                             {
@@ -1059,16 +1066,45 @@ namespace JC.Core.Services.AppServices.Prove
         }
 
         /// <summary>
+        /// pdf转图片
+        /// </summary>
+        /// <param name="pdfPath">pdf路径</param>
+        /// <param name="imagePath">输出图片路径</param>
+        /// <param name="imageFormat">输出图片格式</param>
+        public static void PdfToImage(string pdfPath, string imagePath, System.Drawing.Imaging.ImageFormat imageFormat)
+        {
+            using var pdf = PdfiumViewer.PdfDocument.Load(pdfPath); // 使用 using 块确保在使用完后释放资源
+            var pdfSize = pdf.PageSizes;
+
+            System.Drawing.Size size = new()
+            {
+                //只转化第一页
+                Width = (int)pdfSize[0].Width,
+                Height = (int)pdfSize[0].Height
+            };
+
+            using var stream = new System.IO.FileStream(imagePath, System.IO.FileMode.Create); // 使用 using 块确保在使用完后释放资源
+            var image = pdf.Render(0, size.Width, size.Height, 300, 300, PdfiumViewer.PdfRenderFlags.Annotations);
+            image.Save(stream, imageFormat);
+        }
+
+        /// <summary>
         /// 返回证明电子档地址
         /// </summary>
         /// <param name="id">主键id</param>
+        /// <param name="type">电子档类型 （image为图片，pdf为PDF文档）</param>
         /// <returns></returns>
-        public async Task<string> GetProveUrlAddressAsync(string id)
+        public async Task<string> GetProveUrlAddressAsync(string id, string type)
         {
             var query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => x.Id == id);
             if(query != null)
             {
-                return query.ProveUrlAddress;
+                return type switch
+                {
+                    "image" => query.ImageUrlAddress,
+                    "pdf" => query.ProveUrlAddress,
+                    _ => "",
+                };
             }
             else {
                 return "";

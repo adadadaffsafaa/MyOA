@@ -272,5 +272,11 @@ namespace JC.Core.Data.Entity.Prove
         /// </summary>
         [Description("证明电子档地址")]
         public string ProveUrlAddress { get; set; }
+
+        /// <summary>
+        /// 证明电子档图片地址
+        /// </summary>
+        [Description("证明电子档图片地址")]
+        public string ImageUrlAddress { get; set; }
     }
 }

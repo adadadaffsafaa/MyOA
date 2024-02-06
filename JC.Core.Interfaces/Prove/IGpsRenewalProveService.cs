@@ -112,8 +112,9 @@ namespace JC.Core.Interfaces.Prove
         /// 返回证明电子档地址
         /// </summary>
         /// <param name="id">主键id</param>
+        /// <param name="type">电子档类型 （image为图片，pdf为PDF文档）</param>
         /// <returns></returns>
-        Task<string> GetProveUrlAddressAsync(string id);
+        Task<string> GetProveUrlAddressAsync(string id, string type);
 
         /// <summary>
         /// 申请作废GPS续费证明数据

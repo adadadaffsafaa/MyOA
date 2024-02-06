@@ -59,6 +59,7 @@ namespace JC.Core.Data.Configurations.Prove
             builder.Property(e => e.BasicInformationId);
             builder.Property(e => e.DataSource);
             builder.Property(e => e.ProveUrlAddress);
+            builder.Property(e => e.ImageUrlAddress);
         }
     }
 }
