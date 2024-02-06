@@ -100,10 +100,60 @@ namespace JC.Core.Services.AppServices
                 BelongingBusiness = x.BelongingBusiness,
             }).Skip((filters.page - 1) * filters.rows).Take(filters.rows).ToList();
 
+            var carNumArray = data.Select(x => x.CarNum).ToArray();
+
+            //查询一站式表数据（用于查询该辆车历史是否有购买过一站式服务）
+            var oneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
+            var oneStopAnnualDetectionList = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
+            var oneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
+            var oneStopinSurancePurchaseTypesList = await _context.OneStopinSurancePurchaseTypes.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum)).ToListAsync();
+            var oneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
+
+            var idArray = data.Select(x => x.Id).ToArray();
+            //查询续费证明表数据（用于查询该辆车服务结束时间）
+            var gpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && x.GeneratedState == "已生成" && idArray.Contains(x.BasicInformationId)).ToListAsync();
+
             foreach (var basicInformation in data)
             {
                 basicInformation.FollowRecord = privateTruckChangeContent.Where(x => x.BasicInformationId == basicInformation.Id).OrderByDescending(c => c.CreateDateTime).Select(x => x.ModifiedContent).Skip(0).Take(3).Join("") ?? "";
                 basicInformation.FollowRecordExt = basicInformation.FollowRecord.Length > 10 ? basicInformation.FollowRecord[..10] + "..." : basicInformation.FollowRecord;
+
+                var oneStopAnnualAudit = oneStopAnnualAuditList.FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
+                if (oneStopAnnualAudit != null)
+                {
+                    basicInformation.BuyOneStopRecord += "年审,";
+                }
+                var oneStopAnnualDetection = oneStopAnnualDetectionList.FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
+                if (oneStopAnnualDetection != null)
+                {
+                    basicInformation.BuyOneStopRecord += "年检,";
+                }
+                var oneStopBusinessLicense = oneStopBusinessLicenseList.FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
+                if (oneStopBusinessLicense != null)
+                {
+                    basicInformation.BuyOneStopRecord += "工商营业执照,";
+                }
+                var oneStopinSurancePurchaseTypes = oneStopinSurancePurchaseTypesList.FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
+                if (oneStopinSurancePurchaseTypes != null)
+                {
+                    basicInformation.BuyOneStopRecord += "保险,";
+                }
+                var oneStopTransfer = oneStopTransferList.FirstOrDefault(x => x.CarNum == basicInformation.CarNum);
+                if (oneStopTransfer != null)
+                {
+                    basicInformation.BuyOneStopRecord += "过户,";
+                }
+
+                if (basicInformation.BuyOneStopRecord != null)
+                {
+                    basicInformation.BuyOneStopRecord = basicInformation.BuyOneStopRecord.Substring(0, basicInformation.BuyOneStopRecord.LastIndexOf(","));
+                }
+
+                var gpsRenewalProve = gpsRenewalProveList.OrderByDescending(x => x.ServeValidLastDate).FirstOrDefault(x => x.BasicInformationId == basicInformation.Id);
+                if (gpsRenewalProve != null)
+                {
+                    basicInformation.ServeValidLastDate = gpsRenewalProve.ServeValidLastDate;
+                }
             }
 
             return new PagedResult<BasicInformationDto>

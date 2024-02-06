@@ -386,5 +386,11 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "待处理证明")]
         public string WaitDisposeProve { get; set; }
+
+        /// <summary>
+        /// 续费结束时间
+        /// </summary>
+        [Display(Name = "续费结束时间")]
+        public DateTime? ServeValidLastDate { get; set; }
     }
 }

@@ -530,6 +530,7 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             var privateTruckChangeContent = await _context.PrivateTruckChangeContent.ToListAsync();
 
             var carNumArray = query.Select(x => x.CarNum).ToArray();
+            var idArray = query.Select(x => x.Id).ToArray();
 
             //查询一站式表数据（用于查询该辆车历史是否有购买过一站式服务）
             var oneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x=>!x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
@@ -537,6 +538,9 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             var oneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
             var oneStopinSurancePurchaseTypesList = await _context.OneStopinSurancePurchaseTypes.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum)).ToListAsync();
             var oneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
+
+            //查询续费证明表数据（用于查询该辆车服务结束时间）
+            var gpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && x.GeneratedState == "已生成" && idArray.Contains(x.BasicInformationId)).ToListAsync();
 
             var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
 
@@ -639,6 +643,12 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 if(basicInformation.BuyOneStopRecord != null)
                 {
                     basicInformation.BuyOneStopRecord = basicInformation.BuyOneStopRecord.Substring(0, basicInformation.BuyOneStopRecord.LastIndexOf(","));
+                }
+
+                var gpsRenewalProve = gpsRenewalProveList.OrderByDescending(x=>x.ServeValidLastDate).FirstOrDefault(x => x.BasicInformationId == basicInformation.Id);
+                if (gpsRenewalProve != null)
+                {
+                    basicInformation.ServeValidLastDate = gpsRenewalProve.ServeValidLastDate;
                 }
             }
 
