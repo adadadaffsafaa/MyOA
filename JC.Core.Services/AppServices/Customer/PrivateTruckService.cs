@@ -4,6 +4,7 @@ using JC.Core.Data.Entity;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces;
+using JC.Core.Interfaces.Sys;
 using JC.Core.Models;
 using JC.Core.Models.Filters;
 using Jcts.Core.Infrastructure.Utilities;
@@ -26,16 +27,18 @@ namespace JC.Core.Services.AppServices
     {
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
+        private readonly ISysService _sysService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public PrivateTruckService(MySQLContext context, IMapper mapper)
+        public PrivateTruckService(MySQLContext context, IMapper mapper, ISysService sysService)
         {
             _context = context;
             _mapper = mapper;
+            _sysService = sysService;
         }
 
         /// <summary>
@@ -253,6 +256,17 @@ namespace JC.Core.Services.AppServices
                     dto.FollowRecord += item.ModifiedContent;
                 dto.AllFollowRecord += item.ModifiedContent;
             });
+
+            CXCarFilter filters = new();
+            filters.CarNum = dto.CarNum;
+            filters.TerminalId = dto.TerminalID;
+            filters.page = 1;
+            filters.rows = 15;
+            var result = await _sysService.GetCarInfo(filters);
+            if (result.rows.Any())
+            {
+                dto.AbnormalDate = result.rows[0].AbnormalDate;
+            }
 
             return dto;
         }

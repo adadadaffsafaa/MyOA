@@ -66,6 +66,12 @@ namespace JC.Core.Models
         public DateTime? NextFollowTime { get; set; }
 
         /// <summary>
+        /// 异常时间
+        /// </summary>
+        [Display(Name = "异常时间")]
+        public DateTime? AbnormalDate { get; set; }
+
+        /// <summary>
         /// 下次跟进时间字符串格式 yyyy-MM-dd
         /// </summary>
         [Display(Name = "下次跟进时间字符串")]

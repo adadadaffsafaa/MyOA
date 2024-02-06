@@ -68,6 +68,10 @@
                             @Html.TextBoxFor(m => m.BelongingBusiness, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "车牌号" })
                             @Html.ValidationMessageFor(m => m.BelongingBusiness)
                         </div>
+                        <label class="col-sm-2 control-label">异常时间</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.AbnormalDate, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "异常时间" })
+                        </div>
                     </div>
                 </div>
                 <div class="row">
