@@ -88,9 +88,10 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
+        /// <param name="changeCarType">变更后的车辆类型</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        Task<bool> AddChangeCarNumTaskAsync(List<ExitWebTaskDto> exitWebTaskDtoList, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string userName);
+        Task<bool> AddChangeCarNumTaskAsync(List<ExitWebTaskDto> exitWebTaskDtoList, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string userName);
 
         /// <summary>
         /// 存储变更客户名称任务数据

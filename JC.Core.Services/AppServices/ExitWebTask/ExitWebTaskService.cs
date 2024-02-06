@@ -582,9 +582,10 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
+        /// <param name="changeCarType">变更后的车辆类型</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<bool> AddChangeCarNumTaskAsync(List<ExitWebTaskDto> exitWebTaskDtoList, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string userName)
+        public async Task<bool> AddChangeCarNumTaskAsync(List<ExitWebTaskDto> exitWebTaskDtoList, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string userName)
         {
             List<ExitWebTaskEntity> exitWebTaskEntityList = new();
 
@@ -601,7 +602,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                     if (queryBasicInformation != null)
                     {
-                        var exitWebTaskEntity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, item.ChangeCarNum, null, userName, "变更车牌");
+                        var exitWebTaskEntity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, item.ChangeCarNum, changeCarType, userName, "变更车牌");
 
                         exitWebTaskEntityList.Add(exitWebTaskEntity);
                     }

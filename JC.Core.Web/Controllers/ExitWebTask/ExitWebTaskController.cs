@@ -361,17 +361,18 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
+        /// <param name="changeCarType">变更后的车辆类型</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("退网任务下单-存储变更车牌任务数据")]
-        public async Task<IActionResult> AddChangeCarNumTask(string allArray, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit)
+        public async Task<IActionResult> AddChangeCarNumTask(string allArray, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType)
         {
             //客户信息数组
             var exitWebTaskDtoList = JsonConvert.DeserializeObject<List<ExitWebTaskDto>>(allArray);
 
             var userName = User.Identity.GetLoginUserName();
 
-            var result = await _exitWebTaskService.AddChangeCarNumTaskAsync(exitWebTaskDtoList, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, userName).ConfigureAwait(false);
+            var result = await _exitWebTaskService.AddChangeCarNumTaskAsync(exitWebTaskDtoList, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, changeCarType, userName).ConfigureAwait(false);
 
             return Json(result);
         }
