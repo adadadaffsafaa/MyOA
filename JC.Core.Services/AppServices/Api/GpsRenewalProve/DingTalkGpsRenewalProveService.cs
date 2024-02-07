@@ -275,7 +275,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                         {
                             // 创建一个 PdfDocument 对象表示 PDF 文档,PdfReader为打开现有的 PDF 文件，PdfWriter为创建一个新的 PDF 写入器
                             var fileBytes = await File.ReadAllBytesAsync(filePath);
-                            using var pdfDocument = new PdfDocument(new PdfReader(new MemoryStream(fileBytes)), new PdfWriter(psiFileName));
+                            using var pdfDocument = new iText.Kernel.Pdf.PdfDocument(new PdfReader(new MemoryStream(fileBytes)), new PdfWriter(psiFileName));
                             // 获取 PDF 表单对象
                             var form = PdfAcroForm.GetAcroForm(pdfDocument, true);
 
