@@ -26,6 +26,7 @@ using System.Text;
 using System.Threading.Tasks;
 using static iText.Kernel.Font.PdfFontFactory;
 using System.Drawing.Imaging;
+using System.Drawing;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -1021,7 +1022,7 @@ namespace JC.Core.Services.AppServices.Prove
                                 // 关闭 PDF 文档
                                 pdfDocument.Close();
 
-                                PdfToImage(psiFileName, imageFilePath, ImageFormat.Jpeg);
+                                PdfToImage(psiFileName, imageFilePath);
 
                                 item.ProveNumber = proveNumber.ToString();
                                 item.Generated = filters.UserName;
@@ -1070,22 +1071,16 @@ namespace JC.Core.Services.AppServices.Prove
         /// </summary>
         /// <param name="pdfPath">pdf路径</param>
         /// <param name="imagePath">输出图片路径</param>
-        /// <param name="imageFormat">输出图片格式</param>
-        public static void PdfToImage(string pdfPath, string imagePath, System.Drawing.Imaging.ImageFormat imageFormat)
+        public static void PdfToImage(string pdfPath, string imagePath)
         {
-            using var pdf = PdfiumViewer.PdfDocument.Load(pdfPath); // 使用 using 块确保在使用完后释放资源
-            var pdfSize = pdf.PageSizes;
+            System.IO.Directory.CreateDirectory(Path.GetDirectoryName(imagePath));
 
-            System.Drawing.Size size = new()
-            {
-                //只转化第一页
-                Width = (int)pdfSize[0].Width,
-                Height = (int)pdfSize[0].Height
-            };
+            Spire.Pdf.PdfDocument doc = new Spire.Pdf.PdfDocument(pdfPath);
 
-            using var stream = new System.IO.FileStream(imagePath, System.IO.FileMode.Create); // 使用 using 块确保在使用完后释放资源
-            var image = pdf.Render(0, size.Width, size.Height, 300, 300, PdfiumViewer.PdfRenderFlags.Annotations);
-            image.Save(stream, imageFormat);
+            // 仅处理第一页
+            int pageIndex = 0;
+            Image img = doc.SaveAsImage(pageIndex, Spire.Pdf.Graphics.PdfImageType.Bitmap, 300, 300);
+            img.Save(imagePath, ImageFormat.Jpeg);
         }
 
         /// <summary>
