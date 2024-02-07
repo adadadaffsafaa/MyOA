@@ -24,6 +24,9 @@ using System.Text;
 using System.Threading.Tasks;
 using static iText.Kernel.Font.PdfFontFactory;
 using System.Drawing;
+using Spire.Pdf;
+using Spire.License;
+using Spire.Pdf.Graphics;
 
 namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 {
@@ -312,7 +315,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 
                             //使用系统字体
                             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-                            PdfFont systemfont = PdfFontFactory.CreateFont(fontPath, "Identity-H", EmbeddingStrategy.PREFER_NOT_EMBEDDED);
+                            iText.Kernel.Font.PdfFont systemfont = PdfFontFactory.CreateFont(fontPath, "Identity-H", EmbeddingStrategy.PREFER_NOT_EMBEDDED);
 
                             foreach (var (fieldName, propertyValue) in fieldsToUpdate)
                             {
@@ -326,7 +329,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                             // 关闭 PDF 文档
                             pdfDocument.Close();
 
-                            PdfToImage(psiFileName, imageFilePath, ImageFormat.Jpeg);
+                            PdfToImage(psiFileName, imageFilePath);
 
                             entity.ProveNumber = proveNumber.ToString();
                             entity.Generated = userName;
@@ -383,22 +386,19 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
         /// </summary>
         /// <param name="pdfPath">pdf路径</param>
         /// <param name="imagePath">输出图片路径</param>
-        /// <param name="imageFormat">输出图片格式</param>
-        public static void PdfToImage(string pdfPath, string imagePath, System.Drawing.Imaging.ImageFormat imageFormat)
+        public static void PdfToImage(string pdfPath, string imagePath)
         {
-            using var pdf = PdfiumViewer.PdfDocument.Load(pdfPath); // 使用 using 块确保在使用完后释放资源
-            var pdfSize = pdf.PageSizes;
+            //创建一个Document实例
+            Spire.Pdf.PdfDocument pdf = new();
 
-            System.Drawing.Size size = new()
-            {
-                //只转化第一页
-                Width = (int)pdfSize[0].Width,
-                Height = (int)pdfSize[0].Height
-            };
+            //加载示例PDF文档
+            pdf.LoadFromFile(pdfPath);
 
-            using var stream = new System.IO.FileStream(imagePath, System.IO.FileMode.Create); // 使用 using 块确保在使用完后释放资源
-            var image = pdf.Render(0, size.Width, size.Height, 300, 300, PdfiumViewer.PdfRenderFlags.Annotations);
-            image.Save(stream, imageFormat);
+            //将第一页转换为图像并设置图像Dpi
+            Image image = pdf.SaveAsImage(0, PdfImageType.Bitmap, 500, 500);
+
+            //将图像保存为JPG文件
+            image.Save(imagePath, ImageFormat.Jpeg);
         }
 
         /// <summary>
