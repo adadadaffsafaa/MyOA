@@ -60,6 +60,7 @@
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
                 <button id="batchSelect" type="button" class="btn btn-info" onclick="common.batchIndustryCustomerMessageQuery()"><img src="~/images/icon_cakan.png">&nbsp;批量查询</button>
                 <button id="batchEntry" type="button" class="btn btn-info"><img src="/images/tianjia.png">&nbsp;批量入账</button>
+                <button id="writeOff" type="button" class="btn btn-info"><img src="/images/tianjia.png">&nbsp;核销回款</button>
             </div>
             <div id="SelectDiv" style="display: none;">
                 <table>
@@ -166,6 +167,7 @@
                 <input id="Separator" name="Separator" hidden="hidden" value="" />
                 <input id="Content" name="Content" hidden="hidden" value="" />
                 <input id="EntryRight" name="EntryRight" hidden="hidden" value="'@ViewBag.EntryRight'" />
+                <input id="WriteOffRight" name="WriteOffRight" hidden="hidden" value="'@ViewBag.WriteOffRight'" />
             </div>
             <div class="mb15"></div>
             <div class="jqGrid_wrapper">

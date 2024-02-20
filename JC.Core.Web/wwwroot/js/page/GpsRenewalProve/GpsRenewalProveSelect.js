@@ -1,4 +1,5 @@
 ﻿var entryRight = $("#EntryRight").val();
+var writeOffRight = $("#WriteOffRight").val();
 
 $("#Select").click(function (e) {
     if ($("#SelectDiv").attr("style") == "display: none;") {
@@ -124,6 +125,59 @@ $("#batchEntry").click(function () {
             });
         } else {
             parent.layer.alert("请选择要入账的数据");
+        }
+    }
+});
+
+//核销回款操作
+$("#writeOff").click(function () {
+    if (writeOffRight != "'True'") {
+        parent.layer.alert("没有操作权限");
+    }
+    else {
+        var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+        var idsArray = batchEditDatas.Data;
+        if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+            $.ajax({
+                type: 'POST',
+                url: '/GpsRenewalProve/IsVerifyWriteOffData',	//这是后端接口的url
+                data: { ids: idsArray },
+                dataType: 'json',
+                success: function (res) {
+                    if (res.success) {
+                        //弹窗提示信息框
+                        parent.layer.confirm("是否对车牌号为" + res.data + "的车辆进行核销回款", {
+                            title: ['核销操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+                            area: ['400px', '200px'],
+                            btn: ['确认', '取消']
+                        }, function (index) {
+                            parent.layer.close(index);
+                            $('#loading').show();
+                            layer.msg("正在处理中...");
+                            $.ajax({
+                                type: 'POST',
+                                url: '/GpsRenewalProve/WriteOffGpsRenewalProveData',	//这是后端接口的url
+                                data: { ids: idsArray },
+                                dataType: 'json',
+                                success: function (res) {
+                                    $('#loading').hide();
+                                    if (res) {
+                                        layer.msg("处理完成");
+                                        $("#table_list").trigger("reloadGrid");
+                                    } else {
+                                        layer.msg("处理失败");
+                                        return false;
+                                    }
+                                }
+                            });
+                        });
+                    } else {
+                        layer.msg(res.message);
+                    }
+                }
+            });
+        } else {
+            parent.layer.alert("请选择要核销的数据");
         }
     }
 });

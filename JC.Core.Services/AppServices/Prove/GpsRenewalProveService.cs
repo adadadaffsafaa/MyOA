@@ -26,6 +26,7 @@ using System.Text;
 using System.Threading.Tasks;
 using static iText.Kernel.Font.PdfFontFactory;
 using Aspose.Pdf.Devices;
+using JC.Core.Models.Enum;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -772,6 +773,60 @@ namespace JC.Core.Services.AppServices.Prove
         }
 
         /// <summary>
+        /// 校验核销回款数据
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <returns></returns>
+        public async Task<StatusDto> IsVerifyWriteOffDataAsync(string[] ids)
+        {
+            var gpsRenewalProveList = await _context.GpsRenewalProve
+                .Where(x => !x.IsDeleted && ids.Contains(x.Id))
+                .ToListAsync();
+
+            var basicInformationIdArray = gpsRenewalProveList.Select(x => x.BasicInformationId).ToArray();
+
+            var industryCustomerMessageList = await _context.IndustryCustomerMessage
+                .Where(x => !x.IsDeleted && x.FeeType == "服务费" && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核"))
+                .ToListAsync();
+
+            //续费证明车辆数据
+            var gpsRenewalProveCarNum = string.Join(",", gpsRenewalProveList.Select(x => x.CarNum));
+
+            //已回款的车辆数据
+            var paymentCarNum = string.Join(",", gpsRenewalProveList.Where(x => x.PaymentState == "已回款").Select(x => x.CarNum));
+
+            //已作废的车辆数据
+            var invalidatedCarNum = string.Join(",", gpsRenewalProveList.Where(x => x.IsInvalidated).Select(x => x.CarNum));
+
+            //已入账的车辆数据
+            var entryCarNum = string.Join(",", gpsRenewalProveList
+                .Where(item => industryCustomerMessageList.Any(x => x.BasicinformationId == item.BasicInformationId && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money))
+                .Select(x => x.CarNum));
+
+            StatusDto dto = new();
+            dto.Success = true;
+            dto.Data = gpsRenewalProveCarNum;
+
+            if (!string.IsNullOrEmpty(paymentCarNum))
+            {
+                dto.Message += $"{paymentCarNum}已回款，不能重复核销";
+                dto.Success = false;
+            }
+            if (!string.IsNullOrEmpty(invalidatedCarNum))
+            {
+                dto.Message += $"{invalidatedCarNum}已作废，不能核销";
+                dto.Success = false;
+            }
+            if (!string.IsNullOrEmpty(entryCarNum))
+            {
+                dto.Message += $"{entryCarNum}已入账，不能核销";
+                dto.Success = false;
+            }
+
+            return dto;
+        }
+
+        /// <summary>
         /// 返回GPS续费证明数据集合
         /// </summary>
         /// <param name="filters">查询过滤</param>
@@ -1097,7 +1152,6 @@ namespace JC.Core.Services.AppServices.Prove
             // 关闭流
             imageStream.Close();
         }
-
 
         /// <summary>
         /// 返回证明电子档地址
@@ -1541,6 +1595,26 @@ namespace JC.Core.Services.AppServices.Prove
             entity.CarType = bif.CarType;
 
             return entity;
+        }
+
+        /// <summary>
+        /// 核销回款操作
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> WriteOffGpsRenewalProveDataAsync(string[] ids, string userName)
+        {
+            var queryList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+
+            foreach (var item in queryList)
+            {
+                item.Updater = userName;
+                item.UpdateTime = DateTime.Now;
+                item.PaymentState = "已回款";
+            }
+
+            return await _context.SaveChangesAsync() > 0;
         }
 
         /// <summary>

@@ -1,5 +1,6 @@
 ﻿using JC.Core.Infrastructure;
 using JC.Core.Models;
+using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.Prove;
 using JC.Core.Models.Prove;
 using System.Collections.Generic;
@@ -79,6 +80,13 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="ids">主键id数组</param>
         /// <returns></returns>
         Task<string> IsVerifyEntryDataAsync(string[] ids);
+
+        /// <summary>
+        /// 校验核销回款数据
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <returns></returns>
+        Task<StatusDto> IsVerifyWriteOffDataAsync(string[] ids);
 
         /// <summary>
         /// 返回GPS续费证明数据集合
@@ -171,5 +179,13 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         Task<string> CustomerEntryAsync(GpsRenewalProveFiters filters);
+
+        /// <summary>
+        /// 核销回款操作
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> WriteOffGpsRenewalProveDataAsync(string[] ids, string userName);
     }
 }

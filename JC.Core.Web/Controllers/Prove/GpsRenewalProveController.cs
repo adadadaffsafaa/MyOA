@@ -325,6 +325,20 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// 校验核销回款数据
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-校验续费证明数据")]
+        public async Task<IActionResult> IsVerifyWriteOffData(string[] ids)
+        {
+            var result = await _gpsRenewalProveService.IsVerifyWriteOffDataAsync(ids).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 返回GPS续费证明数据集合
         /// </summary>
         /// <param name="filters">查询参数</param>
@@ -522,7 +536,9 @@ namespace JC.Core.Web.Controllers.Prove
         {
             var userid = User.Identity.GetLoginUserId();
             var entryRight = _userService.HasRightAsync(userid, "/GpsRenewalProveSelect/Entry").Result;
+            var writeOffRight = _userService.HasRightAsync(userid, "/GpsRenewalProveSelect/WriteOff").Result;
             @ViewBag.EntryRight = entryRight;
+            @ViewBag.WriteOffRight = writeOffRight;
             return View();
         }
 
@@ -579,6 +595,22 @@ namespace JC.Core.Web.Controllers.Prove
             {
                 return Json(new { success = false, message = result });
             }
+        }
+
+        /// <summary>
+        /// 核销回款续费证明数据
+        /// </summary>
+        /// <param name="ids">主键id数组</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-校验续费证明数据")]
+        public async Task<IActionResult> WriteOffGpsRenewalProveData(string[] ids)
+        {
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = await _gpsRenewalProveService.WriteOffGpsRenewalProveDataAsync(ids, userName).ConfigureAwait(false);
+
+            return Json(result);
         }
 
         /// <summary>
