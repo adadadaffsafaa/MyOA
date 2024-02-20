@@ -140,14 +140,6 @@ namespace JC.Core.Services.AppServices
                 {
                     str += " 【" + DateTime.Now + "|" + dto.Updater + "|原车载号：" + entity.TerminalID + "|新车载号：" + dto.TerminalID + "】" + "\n";
                 }
-                if (entity.BelongingBusiness != dto.BelongingBusiness)
-                {
-                    str += " 【" + DateTime.Now + "|" + dto.Updater + "|原所属业务员：" + entity.BelongingBusiness + "|新所属业务员：" + dto.BelongingBusiness + "】" + "\n";
-                }
-                if (dto.NextTimePayDate != null && entity.NextTimePayDate != dto.NextTimePayDate)
-                {
-                    str += " 【" + DateTime.Now + "|" + dto.Updater + "|原下次缴费时间：" + entity.NextTimePayDate + "|新下次缴费时间：" + dto.NextTimePayDate + "】" + "\n";
-                }
                 if (entity.CostomerUnit != dtoCostomerUnit)
                 {
                     str += " 【" + DateTime.Now + "|" + dto.Updater + "|原客户名称：" + entity.CostomerUnit + "|新客户名称：" + dtoCostomerUnit + "】" + "\n";
@@ -155,10 +147,6 @@ namespace JC.Core.Services.AppServices
                 if (entity.InstallationMode != dto.InstallationMode)
                 {
                     str += " 【" + DateTime.Now + "|" + dto.Updater + "|原安装模式：" + entity.InstallationMode + "|新安装模式：" + dto.InstallationMode + "】" + "\n";
-                }
-                if (entity.MotorCade != dto.MotorCade)
-                {
-                    str += " 【" + DateTime.Now + "|" + dto.Updater + "|原车队：" + entity.MotorCade + "|新车队：" + dto.MotorCade + "】" + "\n";
                 }
                 str += entity.ModifiedContents;
 
@@ -181,6 +169,14 @@ namespace JC.Core.Services.AppServices
 
                 if (!dto.IsPlatFormHillock)//不是平台岗账号才对一下数据进行更新
                 {
+                    if (entity.BelongingBusiness != dto.BelongingBusiness)
+                    {
+                        str += " 【" + DateTime.Now + "|" + dto.Updater + "|原所属业务员：" + entity.BelongingBusiness + "|新所属业务员：" + dto.BelongingBusiness + "】" + "\n";
+                    }
+                    if (dto.NextTimePayDate != null && entity.NextTimePayDate != dto.NextTimePayDate)
+                    {
+                        str += " 【" + DateTime.Now + "|" + dto.Updater + "|原下次缴费时间：" + entity.NextTimePayDate + "|新下次缴费时间：" + dto.NextTimePayDate + "】" + "\n";
+                    }
                     entity.InstallId = dto.InstallId;
                     entity.CKSIMInfoId = dto.CKSIMInfoId;
                     entity.SecondCarNum = dto.SecondCarNum;
@@ -211,7 +207,6 @@ namespace JC.Core.Services.AppServices
                     entity.MarketFee = dto.MarketFee;
                     entity.IsOnAccount = dto.IsOnAccount;
                     entity.IsRead = dto.IsRead;
-                    entity.ModifiedContents = str;
                     entity.CheckStatus = dto.CheckStatus;
                     entity.CreateDateTime = dto.CreateDateTime;
                     entity.Creator = dto.Creator;
@@ -219,6 +214,7 @@ namespace JC.Core.Services.AppServices
                     entity.UpdateTime = dto.UpdateTime;
                     entity.IsDeleted = dto.IsDeleted;
                 }
+                entity.ModifiedContents = str;
 
                 //安装模式为移装时将新装账单的数据删除掉，不为移装时修改新装挂账数据，如果新装挂账数据不存在则新增一条
                 if (entity.InstallationMode != "移装")
