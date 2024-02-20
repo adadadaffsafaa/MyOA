@@ -151,7 +151,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/GpsRenewalProve/GpsRenewalProveHandleFreightDataList',
-        colNames: ['操作', '货运处理状态', '证明编号', '车牌号', '服务有效期开始时间', '服务有效期结束时间', '车载号', '业主/车主', '所属业务员', '下单业务员'],
+        colNames: ['操作', '货运处理状态', '证明编号', '车牌号', '服务有效期开始时间', '服务有效期结束时间', '车载号', '业主/车主', '所属业务员', '下单业务员', '下单时间'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 100, frozen: false, sortable: false },
             { name: 'freightHandleState', index: 'freightHandleState', width: 120, hidden: common.fieldVisible('FreightHandleState') },
@@ -176,6 +176,7 @@ $(document).ready(function () {
             { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },
             { name: 'carOwner', index: 'carOwner', width: 200, hidden: common.fieldVisible('CarOwner') },{ name: 'belongingBusiness', index: 'belongingBusiness', width: 100, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'creator', index: 'creator', width: 100, hidden: common.fieldVisible('Creator') },
+            { name: 'createDateTime', index: 'createDateTime', width: 150, hidden: common.fieldVisible('CreateDateTime') },
         ],
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');

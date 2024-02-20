@@ -117,17 +117,10 @@ $(document).ready(function () {
             { name: 'generatedState', index: 'generatedState', width: 150, hidden: common.fieldVisible('GeneratedState') },
             { name: 'carOwner', index: 'carOwner', width: 220, hidden: common.fieldVisible('CarOwner') },
             { name: 'carNum', index: 'carNum', width: 250, hidden: common.fieldVisible('CarNum') },
-            { name: 'carSum', index: 'carSum', width: 100, hidden: common.fieldVisible('CarSum') },
-            { name: 'belongingBusiness', index: 'belongingBusiness', width: 150, hidden: common.fieldVisible('BelongingBusiness') },
-            { name: 'creator', index: 'creator', width: 150, hidden: common.fieldVisible('Creator') },
-            {
-                name: 'createDateTime',
-                index: 'createDateTime',
-                width: 120,
-                formatter: "date",
-                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
-                hidden: common.fieldVisible('CreateDateTime')
-            },
+            { name: 'carSum', index: 'carSum', width: 80, hidden: common.fieldVisible('CarSum') },
+            { name: 'belongingBusiness', index: 'belongingBusiness', width: 140, hidden: common.fieldVisible('BelongingBusiness') },
+            { name: 'creator', index: 'creator', width: 140, hidden: common.fieldVisible('Creator') },
+            { name: 'createDateTime', index: 'createDateTime', width: 150, hidden: common.fieldVisible('CreateDateTime') },
             { name: 'batchPlaceAnOrderId', index: 'batchPlaceAnOrderId', width: 350, hidden: common.fieldVisible('BatchPlaceAnOrderId'), hidden: true },
         ],
         gridComplete: function () {

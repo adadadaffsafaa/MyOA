@@ -441,6 +441,7 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 dto.Id = query.Id;
                 dto.Creator = query.Creator;
+                dto.CreateDateTime = query.CreateDateTime;
                 dto.IsInvalidatedStr = query.IsInvalidated ? "是" : "否";
                 dto.InvalidatedState = query.InvalidatedState;
                 dto.CurrentInvalidatedAuditName = query.CurrentInvalidatedAuditName;
@@ -1426,6 +1427,7 @@ namespace JC.Core.Services.AppServices.Prove
                                        Money = g.Money,
                                        BelongingBusiness = g.BelongingBusiness,
                                        Creator = g.Creator,
+                                       CreateDateTime = g.CreateDateTime,
                                    }).OrderByDescending(x => x.ProveNumber).Skip(skip).Take(filters.rows).ToListAsync();
 
             var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();

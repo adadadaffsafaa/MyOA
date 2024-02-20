@@ -36,6 +36,18 @@
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.Creator, new { @class = "form-control text-background-color", disabled = "disabled" })
                         </div>
+                        <label class="col-sm-2 control-label">下单时间 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CreateDateTime, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">回款状态 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.PaymentState, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
                         <label class="col-sm-2 control-label">所属人 :</label>
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.BelongingBusiness, new { @class = "form-control text-background-color", disabled = "disabled" })
@@ -136,14 +148,6 @@
                         <label class="col-sm-2 control-label">证明编号 :</label>
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.ProveNumber, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">回款状态 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.PaymentState, new { @class = "form-control text-background-color", disabled = "disabled" })
                         </div>
                     </div>
                 </div>
