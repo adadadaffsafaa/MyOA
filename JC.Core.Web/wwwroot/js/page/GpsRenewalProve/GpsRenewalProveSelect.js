@@ -1,5 +1,6 @@
 ﻿var entryRight = $("#EntryRight").val();
 var writeOffRight = $("#WriteOffRight").val();
+var exportRight = $("#ExportRight").val();
 
 $("#Select").click(function (e) {
     if ($("#SelectDiv").attr("style") == "display: none;") {
@@ -179,6 +180,80 @@ $("#writeOff").click(function () {
         } else {
             parent.layer.alert("请选择要核销的数据");
         }
+    }
+});
+
+//导出操作方法
+$("#export").click(function (e) {
+    if (exportRight == "'True'") {
+        $('#loading').show();
+        layer.msg("正在导出...")
+        creatorId = $("#CreatorId").val();
+        belongingBusinessId = $("#BelongingBusinessId").val();
+        carOwner = $("#CarOwner").val();
+        carNum = $("#CarNum").val();
+        terminalID = $("#TerminalID").val();
+        proveNumber = $("#ProveNumber").val();
+        freightHandleState = $("#FreightHandleState").val();
+        printedHandleState = $("#PrintedHandleState").val();
+        generatedState = $("#GeneratedState").val();
+        paymentState = $("#PaymentState").val();
+        isInvalidatedStr = $("#IsInvalidatedStr").val();
+        batchQueryId = $("#BatchQueryId").val();
+        field = $("#Field").val();
+        separator = $("#Separator").val();
+        content = $("#Content").val();
+
+        $.ajax({
+            type: 'POST',
+            traditional: true,
+            url: '/GpsRenewalProve/Export',	//这是后端接口的url
+            data: {
+                creatorId: creatorId, belongingBusinessId: belongingBusinessId,
+                carOwner: carOwner, carNum: carNum,
+                terminalID: terminalID, proveNumber: proveNumber,
+                freightHandleState: freightHandleState, printedHandleState: printedHandleState,
+                generatedState: generatedState,
+                paymentState: paymentState,
+                isInvalidatedStr: isInvalidatedStr,
+                batchQueryId: batchQueryId,
+                field: field,
+                separator: separator,
+                content: content,
+            },
+            success: function (result) {
+                $('#loading').hide();
+                if (result.success) {
+                    // 新文件名
+                    const newFileName = '续费证明';
+
+                    // 发起fetch请求获取文件
+                    fetch(result.url)
+                        .then(response => response.blob())
+                        .then(blob => {
+                            // 创建一个下载链接
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = newFileName;
+
+                            // 模拟点击下载链接
+                            a.click();
+
+                            // 释放URL对象
+                            window.URL.revokeObjectURL(url);
+                        })
+                        .catch(error => {
+                            console.error('下载文件时出错:', error);
+                        });
+                } else {
+                    layer.msg(result.message);
+                }
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    } else {
+        layer.msg("没有权限");
     }
 });
 

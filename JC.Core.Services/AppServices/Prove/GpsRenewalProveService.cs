@@ -27,6 +27,7 @@ using System.Threading.Tasks;
 using static iText.Kernel.Font.PdfFontFactory;
 using Aspose.Pdf.Devices;
 using JC.Core.Models.Enum;
+using System.Data;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -1241,7 +1242,7 @@ namespace JC.Core.Services.AppServices.Prove
         {
             var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && x.IsFreight && x.FreightHandleState != "无需处理");
 
-            query =await QueryGpsRenewalProve(query, filters);
+            query =await QueryGpsRenewalProve(query, filters, true);
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
@@ -1319,7 +1320,7 @@ namespace JC.Core.Services.AppServices.Prove
         {
             var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.IsInvalidated && x.RevertFreightHandleState != null  && x.IsFreight && x.FreightHandleState == "已处理");
 
-            query = await QueryGpsRenewalProve(query, filters);
+            query = await QueryGpsRenewalProve(query, filters, true);
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
@@ -1404,7 +1405,7 @@ namespace JC.Core.Services.AppServices.Prove
                 
             var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted);
 
-            query = await QueryGpsRenewalProve(query, filters);
+            query = await QueryGpsRenewalProve(query, filters, true);
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
@@ -1620,12 +1621,101 @@ namespace JC.Core.Services.AppServices.Prove
         }
 
         /// <summary>
+        /// 导出
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<StatusDto> ExportAsync(GpsRenewalProveFiters filters)
+        {
+            StatusDto dto = new();
+            //没有查询条件返回空值
+            if (filters == null || (filters.CarOwner.IsBlank() && filters.CarNumArray == null && filters.TerminalIDArray == null && (filters.FreightHandleState.IsBlank() || filters.FreightHandleState == "全部") && (filters.PrintedHandleState.IsBlank() || filters.PrintedHandleState == "全部") && (filters.GeneratedState.IsBlank() || filters.GeneratedState == "全部") && (filters.PaymentState.IsBlank() || filters.PaymentState == "全部") && filters.CreatorId.IsBlank() && filters.BelongingBusinessId.IsBlank() && filters.CarNum.IsBlank() && filters.TerminalID.IsBlank() && filters.ProveNumber.IsBlank() && (filters.IsInvalidatedStr.IsBlank() || filters.IsInvalidatedStr == "全部")))
+            {
+                dto.Success = false;
+                dto.Message = "查询条件为空，请输入查询条件再进行导出";
+
+                return dto;
+            }
+
+            var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted);
+
+            query = await QueryGpsRenewalProve(query, filters, false);
+
+            var queryList = await query.OrderBy(x=>x.CarNum).ThenByDescending(x=>x.ServeValidStartDate).ToListAsync();
+
+            if (queryList.Count > 0)
+            {
+                DataTable dt = new();
+                dt.Columns.Add("回款状态", typeof(string));
+                dt.Columns.Add("证明编号", typeof(string));
+                dt.Columns.Add("车牌号", typeof(string));
+                dt.Columns.Add("车载号", typeof(string));
+                dt.Columns.Add("服务有限开始时间", typeof(string));
+                dt.Columns.Add("服务有限期结束时间", typeof(string));
+                dt.Columns.Add("所属业务员", typeof(string));
+                dt.Columns.Add("下单业务员", typeof(string));
+                dt.Columns.Add("下单时间", typeof(string));
+
+                foreach (var item in queryList)
+                {
+                    DataRow row = dt.NewRow();
+                    row["回款状态"] = item.PaymentState;
+                    row["证明编号"] = item.ProveNumber;
+                    row["车牌号"] = item.CarNum;
+                    row["车载号"] = item.TerminalID;
+                    row["服务有限开始时间"] = item.ServeValidStartDate?.ToString("yyyy-MM-dd");
+                    row["服务有限期结束时间"] = item.ServeValidLastDate?.ToString("yyyy-MM-dd");
+                    row["所属业务员"] = item.BelongingBusiness;
+                    row["下单业务员"] = item.Creator;
+                    row["下单时间"] = item.CreateDateTime.ToString("yyyy-MM-dd");
+                    dt.Rows.Add(row);
+                }
+
+                var fileName = "续费证明";
+
+                var guid = Guid.NewGuid().ToString("N");
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                var getpath = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+                var sheetName = fileName;
+
+                FileInfo file = new(path);
+                if (file.Exists)
+                {
+                    file.Delete();
+                    file = new FileInfo(path);
+                }
+
+                var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+
+                if (flag)
+                {
+                    dto.Success = true;
+                    dto.Url = getpath;
+                }
+                else
+                {
+                    dto.Success = false;
+                    dto.Message = "导出失败";
+                }
+            }
+            else
+            {
+                dto.Success = false;
+                dto.Message = "要导的数据为空";
+            }
+
+            return dto;
+        }
+
+        /// <summary>
         /// 续费证明查询过滤
         /// </summary>
         /// <param name="query">需要过滤的数据</param>
         /// <param name="filters">过滤类</param>
+        /// <param name="isCache">是否查询不存在的车牌</param>
         /// <returns></returns>
-        private async Task<IQueryable<GpsRenewalProveEntity>> QueryGpsRenewalProve(IQueryable<GpsRenewalProveEntity> query, GpsRenewalProveFiters filters)
+        private async Task<IQueryable<GpsRenewalProveEntity>> QueryGpsRenewalProve(IQueryable<GpsRenewalProveEntity> query, GpsRenewalProveFiters filters, bool isCache)
         {
             if (filters.UserName.IsNotBlank() && !filters.IsSuperAdminFlag)
             {
@@ -1685,7 +1775,8 @@ namespace JC.Core.Services.AppServices.Prove
             if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 query = query.Where(x => filters.CarNumArray.Contains(x.CarNum));
-                await CacheNoExistCarNum(filters, query);
+                if (isCache)
+                    await CacheNoExistCarNum(filters, query);
             }
             if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
             {

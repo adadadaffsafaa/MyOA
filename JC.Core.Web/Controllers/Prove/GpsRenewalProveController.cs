@@ -537,8 +537,10 @@ namespace JC.Core.Web.Controllers.Prove
             var userid = User.Identity.GetLoginUserId();
             var entryRight = _userService.HasRightAsync(userid, "/GpsRenewalProveSelect/Entry").Result;
             var writeOffRight = _userService.HasRightAsync(userid, "/GpsRenewalProveSelect/WriteOff").Result;
+            var exportRight = _userService.HasRightAsync(userid, "/GpsRenewalProveSelect/Export").Result;
             @ViewBag.EntryRight = entryRight;
             @ViewBag.WriteOffRight = writeOffRight;
+            @ViewBag.ExportRight = exportRight;
             return View();
         }
 
@@ -609,6 +611,22 @@ namespace JC.Core.Web.Controllers.Prove
             var userName = User.Identity.GetLoginUserName();
 
             var result = await _gpsRenewalProveService.WriteOffGpsRenewalProveDataAsync(ids, userName).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 导出
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-导出")]
+        public async Task<IActionResult> Export(GpsRenewalProveFiters filters)
+        {
+            InitFilters(filters);
+
+            var result = await _gpsRenewalProveService.ExportAsync(filters).ConfigureAwait(false);
 
             return Json(result);
         }

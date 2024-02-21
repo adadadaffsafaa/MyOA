@@ -187,5 +187,12 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="userName">操作人</param>
         /// <returns></returns>
         Task<bool> WriteOffGpsRenewalProveDataAsync(string[] ids, string userName);
+
+        /// <summary>
+        /// 导出
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<StatusDto> ExportAsync(GpsRenewalProveFiters filters);
     }
 }
