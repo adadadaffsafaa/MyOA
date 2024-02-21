@@ -208,8 +208,8 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                 entity.IsWrittenOff = true; //默认需要销账
 
                 //存在服务期内的证明，重新开的证明不需要挂账
-                var queryGpsRenewalProveList = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && dto.Id == x.BasicInformationId).ToList();
-                var gpsRenewalProve = queryGpsRenewalProveList.FirstOrDefault(x => x.ServeValidStartDate?.AddDays(-3) <= dto.ServeValidStartDate && x.ServeValidLastDate?.AddDays(3) >= dto.ServeValidLastDate);
+                var queryGpsRenewalProveList = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && dto.Id == x.BasicInformationId).ToList();
+                var gpsRenewalProve = queryGpsRenewalProveList.FirstOrDefault(x => x.CreateDateTime.Date != entity.CreateDateTime.Date && x.ServeValidStartDate?.AddDays(-3) <= dto.ServeValidStartDate && x.ServeValidLastDate?.AddDays(3) >= dto.ServeValidLastDate);
                 if (gpsRenewalProve != null)
                 {
                     entity.PaymentState = "已回款";

@@ -371,7 +371,7 @@ namespace JC.Core.Services.AppServices.Prove
         public async Task<bool> GpsRenewalProvePlaceAnOrderAsync(List<GpsRenewalProveDto> gpsRenewalProveAddDataList, string userName, string userId)
         {
             var basicInformationIdArray = gpsRenewalProveAddDataList.Select(x => x.Id).ToArray();
-            var queryGpsRenewalProveList = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && basicInformationIdArray.Contains(x.BasicInformationId)).ToList();
+            var queryGpsRenewalProveList = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && basicInformationIdArray.Contains(x.BasicInformationId)).ToList();
             
             List<GpsRenewalProveEntity> entityList = new();
 
@@ -410,9 +410,9 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.DataSource = DataSourceType.PC;
                 entity.IsWrittenOff = true; //默认需要销账
 
-                //存在服务期内的证明，重新开的证明不需要挂账
+                //存在服务期内并且不是当天开的的证明，重新开的证明不需要挂账
                 var gpsRenewalProve = queryGpsRenewalProveList
-                                         .FirstOrDefault(x => x.BasicInformationId == item.Id && x.ServeValidStartDate?.AddDays(-3) <= item.ServeValidStartDate && x.ServeValidLastDate?.AddDays(3) >= item.ServeValidLastDate);
+                                         .FirstOrDefault(x => x.BasicInformationId == item.Id && x.CreateDateTime.Date != entity.CreateDateTime.Date && x.ServeValidStartDate?.AddDays(-3) <= item.ServeValidStartDate && x.ServeValidLastDate?.AddDays(3) >= item.ServeValidLastDate);
                 if(gpsRenewalProve != null)
                 {
                     entity.PaymentState = "已回款";
