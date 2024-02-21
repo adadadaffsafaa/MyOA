@@ -146,19 +146,25 @@ $("#writeOff").click(function () {
                 dataType: 'json',
                 success: function (res) {
                     if (res.success) {
-                        //弹窗提示信息框
-                        parent.layer.confirm("是否对车牌号为" + res.data + "的车辆进行核销回款", {
-                            title: ['核销操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+                        layer.prompt({
+                            formType: 2,
+                            value: "",
+                            title: "是否对车牌号为" + res.data + "的车辆进行核销回款",
                             area: ['400px', '200px'],
-                            btn: ['确认', '取消']
-                        }, function (index) {
-                            parent.layer.close(index);
+                            btn: ['确定', '取消'],
+                            btnAlign: 'c',
+                            success: function (layero) {
+                                // 设置占位符文本颜色
+                                layero.find(".layui-layer-input").attr("placeholder", "请输入备注(必填)");
+                            }
+                        }, function (value, index) {
+                            layer.close(index);
                             $('#loading').show();
                             layer.msg("正在处理中...");
                             $.ajax({
                                 type: 'POST',
                                 url: '/GpsRenewalProve/WriteOffGpsRenewalProveData',	//这是后端接口的url
-                                data: { ids: idsArray },
+                                data: { ids: idsArray, invalidatedRemarks: value },
                                 dataType: 'json',
                                 success: function (res) {
                                     $('#loading').hide();

@@ -185,8 +185,9 @@ namespace JC.Core.Interfaces.Prove
         /// </summary>
         /// <param name="ids">id数组</param>
         /// <param name="userName">操作人</param>
+        /// <param name="invalidatedRemarks">核销理由</param>
         /// <returns></returns>
-        Task<bool> WriteOffGpsRenewalProveDataAsync(string[] ids, string userName);
+        Task<bool> WriteOffGpsRenewalProveDataAsync(string[] ids, string invalidatedRemarks, string userName);
 
         /// <summary>
         /// 导出

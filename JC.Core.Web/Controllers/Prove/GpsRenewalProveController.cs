@@ -603,14 +603,15 @@ namespace JC.Core.Web.Controllers.Prove
         /// 核销回款续费证明数据
         /// </summary>
         /// <param name="ids">主键id数组</param>
+        /// <param name="invalidatedRemarks">核销理由</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("GPS续费证明-校验续费证明数据")]
-        public async Task<IActionResult> WriteOffGpsRenewalProveData(string[] ids)
+        public async Task<IActionResult> WriteOffGpsRenewalProveData(string[] ids, string invalidatedRemarks)
         {
             var userName = User.Identity.GetLoginUserName();
 
-            var result = await _gpsRenewalProveService.WriteOffGpsRenewalProveDataAsync(ids, userName).ConfigureAwait(false);
+            var result = await _gpsRenewalProveService.WriteOffGpsRenewalProveDataAsync(ids, invalidatedRemarks, userName).ConfigureAwait(false);
 
             return Json(result);
         }

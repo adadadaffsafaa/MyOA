@@ -1605,8 +1605,9 @@ namespace JC.Core.Services.AppServices.Prove
         /// </summary>
         /// <param name="ids">id数组</param>
         /// <param name="userName">操作人</param>
+        /// <param name="invalidatedRemarks">核销理由</param>
         /// <returns></returns>
-        public async Task<bool> WriteOffGpsRenewalProveDataAsync(string[] ids, string userName)
+        public async Task<bool> WriteOffGpsRenewalProveDataAsync(string[] ids, string invalidatedRemarks, string userName)
         {
             var queryList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
 
@@ -1614,6 +1615,7 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 item.Updater = userName;
                 item.UpdateTime = DateTime.Now;
+                item.Remarks = userName + "在" + DateTime.Now + "进行核销回款，原因：" + invalidatedRemarks + "\n" + item.Remarks;
                 item.PaymentState = "已回款";
             }
 
