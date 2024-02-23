@@ -1929,7 +1929,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         public async Task<List<TypeDto>> GetTypeListWithTypeCode(string typeGroupName)
         {
 
-            var queryTypeGroupCodeList = _context.BasicInformation.Where(x => !x.IsDeleted);
+            var queryTypeGroupCodeList = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网");
 
             if (typeGroupName.IsNotBlank())
             {

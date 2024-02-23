@@ -644,6 +644,22 @@ $("#CarType").bsSuggest({
 
 });
 
+$("#CostomerUnit").bsSuggest({
+    allowNoKeyword: true,
+    multiWord: true,
+    showHeader: true,
+    effectiveFieldsAlias: { typeName: "客户名称" },
+    effectiveFields: ["typeName"],
+    getDataMethod: "url",
+    url: "/ExitWebTask/GetTypeListWithTypeCode?typeGroupName=",
+    idField: "typeCode",
+    keyField: "typeName"
+}).on('onSetSelectValue', function (e, data) {
+
+}).on('onUnsetSelectValue', function () {
+
+});
+
 $(document).ready(function () {
     $("#btnSaveCheck").hide();
     getPlatformTypeList();
