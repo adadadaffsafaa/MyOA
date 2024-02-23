@@ -22,6 +22,22 @@ $('#NextTimePayDate').datetimepicker({
     forceParse: 0
 });
 
+$("#CostomerUnit").bsSuggest({
+    allowNoKeyword: true,
+    multiWord: true,
+    showHeader: true,
+    effectiveFieldsAlias: { typeName: "客户名称" },
+    effectiveFields: ["typeName"],
+    getDataMethod: "url",
+    url: "/ExitWebTask/GetTypeListWithTypeCode?typeGroupName=",
+    idField: "typeCode",
+    keyField: "typeName"
+}).on('onSetSelectValue', function (e, data) {
+
+}).on('onUnsetSelectValue', function () {
+
+});
+
 $("#PaymentMode").bsSuggest({
     allowNoKeyword: true,
     multiWord: true,
