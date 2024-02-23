@@ -1392,7 +1392,7 @@ namespace JC.Core.Services.AppServices.Prove
         public async Task<PagedResult<GpsRenewalProveDto>> GpsRenewalProveSelectDataListAsync(GpsRenewalProveFiters filters)
         {
             //没有查询条件返回空值
-            if (filters == null || (filters.CarOwner.IsBlank() && filters.CarNumArray == null && filters.TerminalIDArray == null && (filters.FreightHandleState.IsBlank() || filters.FreightHandleState == "全部") && (filters.PrintedHandleState.IsBlank() || filters.PrintedHandleState == "全部") && (filters.GeneratedState.IsBlank() || filters.GeneratedState == "全部") && (filters.PaymentState.IsBlank() || filters.PaymentState == "全部") && filters.CreatorId.IsBlank() && filters.BelongingBusinessId.IsBlank() && filters.CarNum.IsBlank() && filters.TerminalID.IsBlank() && filters.ProveNumber.IsBlank() && (filters.IsInvalidatedStr.IsBlank() || filters.IsInvalidatedStr == "全部")))
+            if (filters == null || (filters.CarOwner.IsBlank() && filters.CarNumArray == null && filters.TerminalIDArray == null && (filters.FreightHandleState.IsBlank() || filters.FreightHandleState == "全部") && (filters.PrintedHandleState.IsBlank() || filters.PrintedHandleState == "全部") && (filters.GeneratedState.IsBlank() || filters.GeneratedState == "全部") && (filters.PaymentState.IsBlank() || filters.PaymentState == "全部") && filters.CreatorId.IsBlank() && filters.BelongingBusinessId.IsBlank() && filters.CarNum.IsBlank() && filters.TerminalID.IsBlank() && filters.ProveNumber.IsBlank() && (filters.IsInvalidatedStr.IsBlank() || filters.IsInvalidatedStr == "全部") && filters.Remarks.IsBlank()))
             {
                 return new PagedResult<GpsRenewalProveDto>
                 {
@@ -1429,6 +1429,7 @@ namespace JC.Core.Services.AppServices.Prove
                                        BelongingBusiness = g.BelongingBusiness,
                                        Creator = g.Creator,
                                        CreateDateTime = g.CreateDateTime,
+                                       Remarks = g.Remarks,
                                    }).OrderByDescending(x => x.ProveNumber).Skip(skip).Take(filters.rows).ToListAsync();
 
             var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
@@ -1631,7 +1632,7 @@ namespace JC.Core.Services.AppServices.Prove
         {
             StatusDto dto = new();
             //没有查询条件返回空值
-            if (filters == null || (filters.CarOwner.IsBlank() && filters.CarNumArray == null && filters.TerminalIDArray == null && (filters.FreightHandleState.IsBlank() || filters.FreightHandleState == "全部") && (filters.PrintedHandleState.IsBlank() || filters.PrintedHandleState == "全部") && (filters.GeneratedState.IsBlank() || filters.GeneratedState == "全部") && (filters.PaymentState.IsBlank() || filters.PaymentState == "全部") && filters.CreatorId.IsBlank() && filters.BelongingBusinessId.IsBlank() && filters.CarNum.IsBlank() && filters.TerminalID.IsBlank() && filters.ProveNumber.IsBlank() && (filters.IsInvalidatedStr.IsBlank() || filters.IsInvalidatedStr == "全部")))
+            if (filters == null || (filters.CarOwner.IsBlank() && filters.CarNumArray == null && filters.TerminalIDArray == null && (filters.FreightHandleState.IsBlank() || filters.FreightHandleState == "全部") && (filters.PrintedHandleState.IsBlank() || filters.PrintedHandleState == "全部") && (filters.GeneratedState.IsBlank() || filters.GeneratedState == "全部") && (filters.PaymentState.IsBlank() || filters.PaymentState == "全部") && filters.CreatorId.IsBlank() && filters.BelongingBusinessId.IsBlank() && filters.CarNum.IsBlank() && filters.TerminalID.IsBlank() && filters.ProveNumber.IsBlank() && (filters.IsInvalidatedStr.IsBlank() || filters.IsInvalidatedStr == "全部") && filters.Remarks.IsBlank()))
             {
                 dto.Success = false;
                 dto.Message = "查询条件为空，请输入查询条件再进行导出";
@@ -1773,6 +1774,10 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 var isInvalidated = filters.IsInvalidatedStr == "是";
                 query = query.Where(x => x.IsInvalidated == isInvalidated);
+            }
+            if (filters.Remarks.IsNotBlank())
+            {
+                query = query.Where(x => x.Remarks.Contains(filters.Remarks));
             }
             if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
             {

@@ -66,6 +66,7 @@ function searchData() {
         GeneratedState: $("#GeneratedState").val(),
         PaymentState: $("#PaymentState").val(),
         IsInvalidatedStr: $("#IsInvalidatedStr").val(),
+        Remarks: $("#Remarks").val(),
         BatchQueryId: "",
         Field: "",
         Separator: "",
@@ -209,6 +210,7 @@ $("#export").click(function (e) {
         field = $("#Field").val();
         separator = $("#Separator").val();
         content = $("#Content").val();
+        remarks = $("#Remarks").val();
 
         $.ajax({
             type: 'POST',
@@ -226,6 +228,7 @@ $("#export").click(function (e) {
                 field: field,
                 separator: separator,
                 content: content,
+                remarks: remarks,
             },
             success: function (result) {
                 $('#loading').hide();
@@ -271,18 +274,16 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/GpsRenewalProve/GpsRenewalProveSelectDataList',
-        colNames: ['操作', '是否作废', '入账状态', '回款状态', '打印处理状态', '货运处理状态', '电子档生成状态', '证明编号', '车牌号', '车载号', '业主/车主', '服务有效期开始时间', '服务有效期结束时间', '所属业务员', '下单业务员', '下单时间'],
+        colNames: ['操作', '是否作废', '入账状态', '回款状态', '证明编号', '车牌号', '车载号', '金额', '业主/车主', '服务有效期开始时间', '服务有效期结束时间', '所属业务员', '下单业务员', '下单时间', '打印处理状态', '货运处理状态', '电子档生成状态', '备注'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 80, frozen: false, sortable: false },
             { name: 'isInvalidatedStr', index: 'isInvalidatedStr', width: 80, hidden: common.fieldVisible('IsInvalidatedStr') },
-            { name: 'entryState', index: 'entryState', width: 120, hidden: common.fieldVisible('EntryState') },
-            { name: 'paymentState', index: 'paymentState', width: 120, hidden: common.fieldVisible('PaymentState') },
-            { name: 'printedHandleState', index: 'printedHandleState', width: 120, hidden: common.fieldVisible('PrintedHandleState') },
-            { name: 'freightHandleState', index: 'freightHandleState', width: 120, hidden: common.fieldVisible('FreightHandleState') },
-            { name: 'generatedState', index: 'generatedState', width: 120, hidden: common.fieldVisible('GeneratedState') },
+            { name: 'entryState', index: 'entryState', width: 100, hidden: common.fieldVisible('EntryState') },
+            { name: 'paymentState', index: 'paymentState', width: 100, hidden: common.fieldVisible('PaymentState') },
             { name: 'proveNumber', index: 'proveNumber', width: 100, hidden: common.fieldVisible('ProveNumber') },
             { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },
+            { name: 'money', index: 'money', width: 80, hidden: common.fieldVisible('Money') },
             { name: 'carOwner', index: 'carOwner', width: 250, hidden: common.fieldVisible('CarOwner') },
             {
                 name: 'serveValidStartDate',
@@ -303,6 +304,10 @@ $(document).ready(function () {
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 100, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'creator', index: 'creator', width: 100, hidden: common.fieldVisible('Creator') },
             { name: 'createDateTime', index: 'createDateTime', width: 150, hidden: common.fieldVisible('CreateDateTime') },
+            { name: 'printedHandleState', index: 'printedHandleState', width: 120, hidden: common.fieldVisible('PrintedHandleState') },
+            { name: 'freightHandleState', index: 'freightHandleState', width: 120, hidden: common.fieldVisible('FreightHandleState') },
+            { name: 'generatedState', index: 'generatedState', width: 120, hidden: common.fieldVisible('GeneratedState') },
+            { name: 'remarks', index: 'remarks', width: 250, hidden: common.fieldVisible('Remarks') },
         ],
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
