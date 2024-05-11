@@ -835,7 +835,7 @@ namespace JC.Core.Services.AppServices
                     var basicInformationIdArray = entities.Select(x => x.BasicInformationId).ToArray();
 
                     //查找续费证明集合
-                    var gpsRenewalProveList = _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.IsWrittenOff && x.PaymentState == "未回款" && basicInformationIdArray.Contains(x.BasicInformationId)).ToList();
+                    var gpsRenewalProveList = _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.IsWrittenOff && x.PaymentState == "已回款" && basicInformationIdArray.Contains(x.BasicInformationId)).ToList();
 
                     var basicInformationList = await _context.BasicInformation.Where(item => !item.IsDeleted && basicInformationIdArray.Contains(item.Id)).ToListAsync();
                     var carNumArrays = basicInformationList.Select(x => x.CarNum);
