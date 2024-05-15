@@ -247,6 +247,10 @@ namespace JC.CoreServices.AppServices
 
                 query = query.Where(x => DateTime.Parse(x.XJDate) >= filters.xJDate);
             }
+            if (filters.carNum != null)
+            {
+                query = query.Where(x => x.CarNum.Contains(filters.carNum));
+            }
             if (filters.xJDate_end != null)
             {
                 DateTime aa = new DateTime();
