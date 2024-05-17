@@ -394,7 +394,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             List<CKSIMInfoEntity> queryCKSIMInfoList = new();
             if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).Select(x => x.RealName).ToListAsync();
+                var queryUsers = await _context.Users.Where(x => !x.IsDeleted && x.RealName != null && belongingBusinessIdArray.Contains(x.Id)).Select(x => x.RealName).ToListAsync();
 
                 queryInstallList = await _context.Install.Where(x => !x.IsDeleted && queryUsers.Contains(x.Bussiness) && x.InstallationMode != "移装").ToListAsync();
                 if (startDateStr != "" && endDateStr != "")
@@ -1453,7 +1453,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         {
             List<MaintainDataDto> maintainDataDtoList = new();
 
-            var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted).Select(x => new { x.CarNum, x.CostomerUnit }).ToListAsync();
+            var basicInformationList = await _context.BasicInformation.Where(x =>x.CarNum != null && x.CostomerUnit != null && !x.IsDeleted).Select(x => new { x.CarNum, x.CostomerUnit }).ToListAsync();
 
             if (carNumStr.IsNotBlank())
             {
@@ -1491,21 +1491,21 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             List<string> xJUserIdList = new();
             List<MaintainDataDto> maintainDataDtoList = new();
 
-            var carAbnormalList = await _context.CarAbnormal.Where(x => !x.IsDeleted).Select(x => new { x.MotorCadeInfoId }).ToListAsync();
+            var carAbnormalList = await _context.CarAbnormal.Where(x => x.MotorCadeInfoId != null && !x.IsDeleted).Select(x => new { x.MotorCadeInfoId }).ToListAsync();
 
             foreach (var item in carAbnormalList)
             {
                 motorCadeInfoIdList.Add(item.MotorCadeInfoId);
             }
 
-            var motorCadeInfoList = await _context.MotorCadeInfo.Where(x => !x.IsDeleted && motorCadeInfoIdList.Contains(x.Id)).Select(x => new { x.Id, x.XJUserId }).ToListAsync();
+            var motorCadeInfoList = await _context.MotorCadeInfo.Where(x => !x.IsDeleted && x.XJUserId != null && motorCadeInfoIdList.Contains(x.Id)).Select(x => new { x.Id, x.XJUserId }).ToListAsync();
 
             foreach (var item in motorCadeInfoList)
             {
                 xJUserIdList.Add(item.XJUserId);
             }
 
-            var xJUserList = await _context.XJUser.Where(x => !x.IsDeleted && xJUserIdList.Contains(x.Id)).Select(x => new { x.Id, x.CostomerName }).ToListAsync();
+            var xJUserList = await _context.XJUser.Where(x => !x.IsDeleted && x.CostomerName != null && xJUserIdList.Contains(x.Id)).Select(x => new { x.Id, x.CostomerName }).ToListAsync();
 
             foreach (var item in carAbnormalList)
             {
