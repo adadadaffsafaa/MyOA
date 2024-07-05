@@ -1,6 +1,7 @@
 ﻿var entryRight = $("#EntryRight").val();
 var writeOffRight = $("#WriteOffRight").val();
 var exportRight = $("#ExportRight").val();
+var uploadRight = $("#UploadRight").val();
 
 $("#Select").click(function (e) {
     if ($("#SelectDiv").attr("style") == "display: none;") {
@@ -65,7 +66,10 @@ function searchData() {
         PrintedHandleState: $("#PrintedHandleState").val(),
         GeneratedState: $("#GeneratedState").val(),
         PaymentState: $("#PaymentState").val(),
+        EntryState: $("#EntryState").val(),
         IsInvalidatedStr: $("#IsInvalidatedStr").val(),
+        StartCreateDateTime: $("#StartCreateDateTime").val(),
+        EndCreateDateTime: $("#EndCreateDateTime").val(),
         Remarks: $("#Remarks").val(),
         BatchQueryId: "",
         Field: "",
@@ -190,6 +194,52 @@ $("#writeOff").click(function () {
     }
 });
 
+//导入
+function Upload() {
+    if (uploadRight != "'True'") {
+        parent.layer.alert("没有操作权限");
+    }
+    else {
+        $("#btnUpload1").show();
+        $("#btnUpload").hide();
+        var height = $(window).height();
+        var width = $(window).width();
+        var htmlValue = '<div class="loading_masker" style="height:' + height + 'px;width:' + width + 'px;position:fixed;top:0px;left:0px;text-align:center;verticle-align:middle;"><img style="margin-top:400px;" src="https://hf.egongli.net/js/plugins/layer/skin/default/loading-0.gif"><div>';
+        $("#aaa").append(htmlValue);
+
+        var fileUpload = $("#input-b9").get(0);
+        var files = fileUpload.files;
+        var data = new FormData();
+        for (var i = 0; i < files.length; i++) {
+            data.append(files[i].name, files[i]);
+        }
+
+        $.ajax({
+            type: "POST",
+            url: "/GpsRenewalProve/UploadFiles",
+            contentType: false,
+            processData: false,
+            data: data,
+            success: function (result) {
+                //debugger
+                $("#btnUpload").show();
+                $("#btnUpload1").hide();
+                if (result.success) {
+                    alert("导入成功");
+                } else {
+                    alert(result.message);
+                }
+            },
+            error: function () {
+                //debugger
+                $("#btnUpload").show();
+                $("#btnUpload1").hide();
+                alert("文件上传错误");
+            }
+        });
+    }
+}
+
 //导出操作方法
 $("#export").click(function (e) {
     if (exportRight == "'True'") {
@@ -205,7 +255,10 @@ $("#export").click(function (e) {
         printedHandleState = $("#PrintedHandleState").val();
         generatedState = $("#GeneratedState").val();
         paymentState = $("#PaymentState").val();
+        entryState = $("#EntryState").val();
         isInvalidatedStr = $("#IsInvalidatedStr").val();
+        startCreateDateTime = $("#StartCreateDateTime").val();
+        endCreateDateTime = $("#EndCreateDateTime").val();
         batchQueryId = $("#BatchQueryId").val();
         field = $("#Field").val();
         separator = $("#Separator").val();
@@ -223,7 +276,10 @@ $("#export").click(function (e) {
                 freightHandleState: freightHandleState, printedHandleState: printedHandleState,
                 generatedState: generatedState,
                 paymentState: paymentState,
+                entryState: entryState,
                 isInvalidatedStr: isInvalidatedStr,
+                startCreateDateTime: startCreateDateTime,
+                endCreateDateTime: endCreateDateTime,
                 batchQueryId: batchQueryId,
                 field: field,
                 separator: separator,
@@ -274,7 +330,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/GpsRenewalProve/GpsRenewalProveSelectDataList',
-        colNames: ['操作', '是否作废', '入账状态', '回款状态', '证明编号', '车牌号', '车载号', '金额', '业主/车主', '服务有效期开始时间', '服务有效期结束时间', '所属业务员', '下单业务员', '下单时间', '打印处理状态', '货运处理状态', '电子档生成状态', '备注'],
+        colNames: ['操作', '是否作废', '入账状态', '回款状态', '证明编号', '车牌号', '车载号', '金额', '业主/车主', '下次缴费时间', '服务有效期开始时间', '服务有效期结束时间', '所属业务员', '下单业务员', '下单时间', '打印处理状态', '货运处理状态', '电子档生成状态', '备注', '已回款金额', '未回款金额', '已作废证明数量', '证明数量'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 80, frozen: false, sortable: false },
             { name: 'isInvalidatedStr', index: 'isInvalidatedStr', width: 80, hidden: common.fieldVisible('IsInvalidatedStr') },
@@ -285,6 +341,14 @@ $(document).ready(function () {
             { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },
             { name: 'money', index: 'money', width: 80, hidden: common.fieldVisible('Money') },
             { name: 'carOwner', index: 'carOwner', width: 250, hidden: common.fieldVisible('CarOwner') },
+            {
+                name: 'nextTimePayDate',
+                index: 'nextTimePayDate',
+                width: 150,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('NextTimePayDate')
+            },
             {
                 name: 'serveValidStartDate',
                 index: 'serveValidStartDate',
@@ -308,11 +372,31 @@ $(document).ready(function () {
             { name: 'freightHandleState', index: 'freightHandleState', width: 120, hidden: common.fieldVisible('FreightHandleState') },
             { name: 'generatedState', index: 'generatedState', width: 120, hidden: common.fieldVisible('GeneratedState') },
             { name: 'remarks', index: 'remarks', width: 250, hidden: common.fieldVisible('Remarks') },
+            { name: 'alreadyPaymentMoney', index: 'alreadyPaymentMoney', width: 250, hidden: true },
+            { name: 'notPaymentMoney', index: 'notPaymentMoney', width: 250, hidden: true },
+            { name: 'invalidatedProveCount', index: 'invalidatedProveCount', width: 250, hidden: true },
+            { name: 'proveCount', index: 'proveCount', width: 250, hidden: true },
         ],
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
+            if (dataIDs.length > 0) {
+                var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
+                var alreadyPaymentMoney = allRowsInGrid[0].alreadyPaymentMoney;
+                var notPaymentMoney = allRowsInGrid[0].notPaymentMoney;
+                var invalidatedProveCount = allRowsInGrid[0].invalidatedProveCount;
+                var proveCount = allRowsInGrid[0].proveCount;
+                $("#AlreadyPaymentMoney").text(alreadyPaymentMoney);
+                $("#NotPaymentMoney").text(notPaymentMoney);
+                $("#InvalidatedProveCount").text(invalidatedProveCount);
+                $("#ProveCount").text(proveCount);
+            } else {
+                $("#AlreadyPaymentMoney").text(0);
+                $("#NotPaymentMoney").text(0);
+                $("#InvalidatedProveCount").text(0);
+                $("#ProveCount").text(0);
+            }
             for (var i = 0; i < dataIDs.length; i++) {
-
+               
                 var auditAction = "";
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；

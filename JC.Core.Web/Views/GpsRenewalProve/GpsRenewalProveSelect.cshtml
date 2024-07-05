@@ -33,6 +33,12 @@
     .ui-jqgrid tr.jqgrow {
         text-align: center;
     }
+
+    .a {
+        text-decoration: none;
+        font-size: 20px;
+    }
+
     #loading {
         position: fixed;
         top: 0;
@@ -53,15 +59,45 @@
             margin-left: -50px;
         }
 </style>
+<!--导入数据操作层-->
+<div id="import" class="modal fade bs-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
+                <h4 class="modal-title">文件导入</h4>
+            </div>
+            <div class="modal-body">
+                <a href="~/UploadFile/统付表基础资料导入模板.xls" download="统付表基础资料导入模板.xls" style="color: #ff0000; text-decoration: none;"><u>Excel模板下载</u></a>
+                <input style="margin-top:10px" id="input-b9" name="input-b9[]" multiple type="file" />
+                <div id="kartik-file-errors"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnUpload" class="btn btn-info" style="width:100px" onclick="Upload()">上 传</button>
+                <button type="button" id="btnUpload1" class="btn btn-info" style="display:none; width:100px;">上 传 中...</button>
+                <button type="button" class="btn btn-info" style="width:100px" data-dismiss="modal">关 闭</button>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content">
+            <span align="right">
+                <span class="a" id="aSearch">
+                    &nbsp;已回款金额&nbsp;:&nbsp; <font id="AlreadyPaymentMoney" color="red" size="5" face="宋体"> 0 </font> 元；
+                    &nbsp;未回款金额&nbsp;:&nbsp; <font id="NotPaymentMoney" color="red" size="5" face="宋体"> 0 </font> 元；
+                    &nbsp;证明数量&nbsp;:&nbsp; <font id="ProveCount" color="red" size="5" face="宋体"> 0 </font> 张；
+                    &nbsp;已作废证明数量&nbsp;:&nbsp; <font id="InvalidatedProveCount" color="red" size="5" face="宋体"> 0 </font> 张
+                </span>
+            </span>
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
                 <button id="batchSelect" type="button" class="btn btn-info" onclick="common.batchIndustryCustomerMessageQuery()"><img src="~/images/icon_cakan.png">&nbsp;批量查询</button>
                 <button id="batchEntry" type="button" class="btn btn-info"><img src="/images/tianjia.png">&nbsp;批量入账</button>
                 <button id="writeOff" type="button" class="btn btn-info"><img src="/images/tianjia.png">&nbsp;核销回款</button>
                 <button id="export" type="button" class="btn btn-info"><img src="~/images/tianjia.png">&nbsp;导出</button>
+                 @*<button id="btnUp" type="button" class="btn btn-info" data-toggle="modal" data-target="#import"><i class="fa fa-download"></i>批量导入</button>*@
             </div>
             <div id="SelectDiv" style="display: none;">
                 <table>
@@ -159,6 +195,30 @@
                             <select id="BelongingBusinessId" style="width:200px" name="BelongingBusinessId" class="form-control" placeholder=""></select>
                         </td>
                         <td align="right">
+                            入账状态
+                        </td>
+                        <td>
+                            <select style="width: 200px;" id="EntryState" name="EntryState" class="form-control">
+                                <option value="全部">全部</option>
+                                <option value="未入账">未入账</option>
+                                <option value="已入账">已入账</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            下单日期
+                        </td>
+                        <td>
+                            <input id="StartCreateDateTime" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndCreateDateTime" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td align="right">
                             备注
                         </td>
                         <td>
@@ -176,6 +236,7 @@
                 <input id="EntryRight" name="EntryRight" hidden="hidden" value="'@ViewBag.EntryRight'" />
                 <input id="WriteOffRight" name="WriteOffRight" hidden="hidden" value="'@ViewBag.WriteOffRight'" />
                 <input id="ExportRight" name="ExportRight" hidden="hidden" value="'@ViewBag.ExportRight'" />
+                <input id="UploadRight" name="UploadRight" hidden="hidden" value="'@ViewBag.UploadRight'" />
             </div>
             <div class="mb15"></div>
             <div class="jqGrid_wrapper">

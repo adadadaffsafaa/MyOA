@@ -28,6 +28,9 @@ using static iText.Kernel.Font.PdfFontFactory;
 using Aspose.Pdf.Devices;
 using JC.Core.Models.Enum;
 using System.Data;
+using JctsSafe.Core.Infrastructure.Utilities;
+using Microsoft.AspNetCore.Http;
+using Jcts.Core.Infrastructure.Utilities;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -1392,7 +1395,7 @@ namespace JC.Core.Services.AppServices.Prove
         public async Task<PagedResult<GpsRenewalProveDto>> GpsRenewalProveSelectDataListAsync(GpsRenewalProveFiters filters)
         {
             //没有查询条件返回空值
-            if (filters == null || (filters.CarOwner.IsBlank() && filters.CarNumArray == null && filters.TerminalIDArray == null && (filters.FreightHandleState.IsBlank() || filters.FreightHandleState == "全部") && (filters.PrintedHandleState.IsBlank() || filters.PrintedHandleState == "全部") && (filters.GeneratedState.IsBlank() || filters.GeneratedState == "全部") && (filters.PaymentState.IsBlank() || filters.PaymentState == "全部") && filters.CreatorId.IsBlank() && filters.BelongingBusinessId.IsBlank() && filters.CarNum.IsBlank() && filters.TerminalID.IsBlank() && filters.ProveNumber.IsBlank() && (filters.IsInvalidatedStr.IsBlank() || filters.IsInvalidatedStr == "全部") && filters.Remarks.IsBlank()))
+            if (filters == null || IsFiltersEmpty(filters, true))
             {
                 return new PagedResult<GpsRenewalProveDto>
                 {
@@ -1409,48 +1412,130 @@ namespace JC.Core.Services.AppServices.Prove
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
-            var queryList = await (from g in query
-                                   select new GpsRenewalProveDto
-                                   {
-                                       Id = g.Id,
-                                       BasicInformationId = g.BasicInformationId,
-                                       IsInvalidatedStr = g.IsInvalidated ? "是" : "否",
-                                       FreightHandleState = g.FreightHandleState,
-                                       PrintedHandleState = g.PrintedHandleState,
-                                       GeneratedState = g.GeneratedState,
-                                       ProveNumber = g.ProveNumber,
-                                       PaymentState = g.PaymentState,
-                                       CarNum = g.CarNum,
-                                       TerminalID = g.TerminalID,
-                                       CarOwner = g.CarOwner,
-                                       ServeValidStartDate = g.ServeValidStartDate,
-                                       ServeValidLastDate = g.ServeValidLastDate,
-                                       Money = g.Money,
-                                       BelongingBusiness = g.BelongingBusiness,
-                                       Creator = g.Creator,
-                                       CreateDateTime = g.CreateDateTime,
-                                       Remarks = g.Remarks,
-                                   }).OrderByDescending(x => x.ProveNumber).Skip(skip).Take(filters.rows).ToListAsync();
+            var querySelect = from g in query
+                              select new GpsRenewalProveDto
+                              {
+                                  Id = g.Id,
+                                  BasicInformationId = g.BasicInformationId,
+                                  IsInvalidatedStr = g.IsInvalidated ? "是" : "否",
+                                  FreightHandleState = g.FreightHandleState,
+                                  PrintedHandleState = g.PrintedHandleState,
+                                  GeneratedState = g.GeneratedState,
+                                  ProveNumber = g.ProveNumber,
+                                  PaymentState = g.PaymentState,
+                                  CarNum = g.CarNum,
+                                  TerminalID = g.TerminalID,
+                                  CarOwner = g.CarOwner,
+                                  ServeValidStartDate = g.ServeValidStartDate,
+                                  ServeValidLastDate = g.ServeValidLastDate,
+                                  Money = g.Money,
+                                  BelongingBusiness = g.BelongingBusiness,
+                                  Creator = g.Creator,
+                                  CreateDateTime = g.CreateDateTime,
+                                  Remarks = g.Remarks,
+                              };
+            List<GpsRenewalProveDto> querySelectList = new(); //返回的集合
+            int records = new(); //数据总数
 
-            var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
-            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.FeeType == "服务费" && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
+            //查询入账状态时，查询出所有数据并赋值入账状态进行筛选
+            if (filters.EntryState.IsNotBlank() && filters.EntryState != "全部") {
+                var queryList = await querySelect.OrderByDescending(x => x.ProveNumber).ToListAsync();
 
-            foreach (var item in queryList)
+                var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
+                var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.FeeType == "服务费" && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
+
+                foreach (var item in queryList)
+                {
+                    //查找该辆车是否已经有入过帐了
+                    //条件为服务有效期开始，结束时间跟金额都必须相等，跟销账一致
+                    var queryIndustryCustomerMessage = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
+
+                    item.EntryState = queryIndustryCustomerMessage != null ? "已入账" : "未入账";
+                    
+                }
+
+                queryList = queryList.Where(x => x.EntryState == filters.EntryState).ToList();
+                querySelectList = queryList.Skip(skip).Take(filters.rows).ToList();
+                records = queryList.Count;
+
+                var alreadyPaymentMoney = queryList.Where(x => x.PaymentState == "已回款").Sum(x => x.Money);//已回款金额
+                var notPaymentMoney = queryList.Where(x => x.PaymentState == "未回款").Sum(x => x.Money);//未回款金额
+                var invalidatedProveCount = queryList.Where(x => x.IsInvalidatedStr == "是").Count();//已作废证明数量
+                var proveCount = queryList.Where(x => x.IsInvalidatedStr == "否").Count();//证明数量
+
+                var selectBasicInformationIdArray = querySelectList.Select(x => x.BasicInformationId).ToArray();
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && selectBasicInformationIdArray.Contains(x.Id)).ToListAsync();
+                foreach (var item in querySelectList)
+                {
+                    var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
+                    item.NextTimePayDate = queryBasicInformation.NextTimePayDate;
+                    item.AlreadyPaymentMoney = alreadyPaymentMoney;
+                    item.NotPaymentMoney = notPaymentMoney;
+                    item.InvalidatedProveCount = invalidatedProveCount;
+                    item.ProveCount = proveCount;
+                }
+
+            }
+            //不需要查询入账状态时，查询出分页数据后再赋值入账状态进行筛选
+            else
             {
-                //查找该辆车是否已经有入过帐了
-                //条件为服务有效期开始，结束时间跟金额都必须相等，跟销账一致
-                var queryIndustryCustomerMessage = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
+                var queryList = await querySelect.OrderByDescending(x => x.ProveNumber).Skip(skip).Take(filters.rows).ToListAsync();
+                var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
+                var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.FeeType == "服务费" && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.Id)).ToListAsync();
+                var alreadyPaymentMoney = query.Where(x => x.PaymentState == "已回款").Sum(x => x.Money);//已回款金额
+                var notPaymentMoney = query.Where(x => x.PaymentState == "未回款").Sum(x => x.Money);//未回款金额
+                var invalidatedProveCount = query.Where(x => x.IsInvalidated).Count();//已作废证明数量
+                var proveCount = query.Where(x => !x.IsInvalidated).Count();//证明数量
 
-                item.EntryState = queryIndustryCustomerMessage != null ? "已入账" : "未入账";
+                foreach (var item in queryList)
+                {
+                    //查找该辆车是否已经有入过帐了
+                    //条件为服务有效期开始，结束时间跟金额都必须相等，跟销账一致
+                    var queryIndustryCustomerMessage = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
+                    item.EntryState = queryIndustryCustomerMessage != null ? "已入账" : "未入账";
+
+                    var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
+                    item.NextTimePayDate = queryBasicInformation.NextTimePayDate;
+
+                    item.AlreadyPaymentMoney = alreadyPaymentMoney;
+                    item.NotPaymentMoney = notPaymentMoney;
+                    item.InvalidatedProveCount = invalidatedProveCount;
+                    item.ProveCount = proveCount;
+                }
+
+                querySelectList = queryList;
+                records = query.Count();
             }
 
             return new PagedResult<GpsRenewalProveDto>
             {
-                rows = queryList.ToList(),
-                records = query.Count(),
+                rows = querySelectList,
+                records = records,
                 page = filters.page,
                 pagesize = filters.rows,
             };
+
+        }
+
+        /// <summary>
+        /// 判断查询条件是否为空
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="isSelectEntry"> 是否查询入账状态</param>
+        /// <returns></returns>
+        private bool IsFiltersEmpty(GpsRenewalProveFiters filters, Boolean isSelectEntry)
+        {
+            return filters.CarOwner.IsBlank() && filters.CarNumArray == null && filters.TerminalIDArray == null &&
+                   (filters.FreightHandleState.IsBlank() || filters.FreightHandleState == "全部") &&
+                   (filters.PrintedHandleState.IsBlank() || filters.PrintedHandleState == "全部") &&
+                   (filters.GeneratedState.IsBlank() || filters.GeneratedState == "全部") &&
+                   (filters.PaymentState.IsBlank() || filters.PaymentState == "全部") &&
+                   (filters.EntryState.IsBlank() || filters.EntryState == "全部" || !isSelectEntry) &&
+                   filters.CreatorId.IsBlank() && filters.BelongingBusinessId.IsBlank() && filters.CarNum.IsBlank() &&
+                   filters.TerminalID.IsBlank() && filters.ProveNumber.IsBlank() &&
+                   (filters.IsInvalidatedStr.IsBlank() || filters.IsInvalidatedStr == "全部") &&
+                   filters.Remarks.IsBlank() && filters.StartCreateDateTime == null && filters.EndCreateDateTime == null;
         }
 
         /// <summary>
@@ -1632,7 +1717,7 @@ namespace JC.Core.Services.AppServices.Prove
         {
             StatusDto dto = new();
             //没有查询条件返回空值
-            if (filters == null || (filters.CarOwner.IsBlank() && filters.CarNumArray == null && filters.TerminalIDArray == null && (filters.FreightHandleState.IsBlank() || filters.FreightHandleState == "全部") && (filters.PrintedHandleState.IsBlank() || filters.PrintedHandleState == "全部") && (filters.GeneratedState.IsBlank() || filters.GeneratedState == "全部") && (filters.PaymentState.IsBlank() || filters.PaymentState == "全部") && filters.CreatorId.IsBlank() && filters.BelongingBusinessId.IsBlank() && filters.CarNum.IsBlank() && filters.TerminalID.IsBlank() && filters.ProveNumber.IsBlank() && (filters.IsInvalidatedStr.IsBlank() || filters.IsInvalidatedStr == "全部") && filters.Remarks.IsBlank()))
+            if (filters == null || IsFiltersEmpty(filters, false))
             {
                 dto.Success = false;
                 dto.Message = "查询条件为空，请输入查询条件再进行导出";
@@ -1775,6 +1860,14 @@ namespace JC.Core.Services.AppServices.Prove
                 var isInvalidated = filters.IsInvalidatedStr == "是";
                 query = query.Where(x => x.IsInvalidated == isInvalidated);
             }
+            if (filters.StartCreateDateTime != null)
+            {
+                query = query.Where(x => x.CreateDateTime >= filters.StartCreateDateTime);
+            }
+            if (filters.EndCreateDateTime != null)
+            {
+                query = query.Where(x => x.CreateDateTime <= filters.EndCreateDateTime);
+            }
             if (filters.Remarks.IsNotBlank())
             {
                 query = query.Where(x => x.Remarks.Contains(filters.Remarks));
@@ -1810,6 +1903,229 @@ namespace JC.Core.Services.AppServices.Prove
                 AbsoluteExpiration = DateTime.Now.AddSeconds(120)
             };
             _dataCacheService.AddDataCache(filters.BatchQueryId, differenceCarNumArrayString, options);
+        }
+
+        /// <summary>
+        /// 导入excel
+        /// </summary>
+        /// <param name="files"></param>
+        /// <returns></returns>
+        public async Task<StatusDto> UploadFiles(IFormFile files)
+        {
+            //导入数据总数
+            int sum = 0;
+            DataRow dr;
+            long size = files.Length;
+            //验证车辆信息表列表字段  间隔符用英文，
+            string column = "证明编号,车牌号,名称,开出时间,经办人,到期时间";
+            StatusDto dto = new();
+            try
+            {
+                var formFile = files;
+                if (formFile.Length > 0)
+                {
+
+                    List<GpsRenewalProveEntity> list = new();
+
+                    DataTable data = ExcelHelper.ExcelToDataTable(formFile.FileName, "续费证明", true, formFile.OpenReadStream());
+                    //  验证列表字段
+                    bool flag = ExcelHelper.ContainAllColumns(data, column);
+                    //列表字段不符合直接返回
+                    if (!flag)
+                    {
+                        dto.Success = false;
+                        dto.Message = "列表字段不符合，请核对续费证明列表字段";
+                    }
+
+                    //获取安装模式的字典数据
+                    var basicInformation = await _context.BasicInformation.Where(x => !x.IsDeleted).ToListAsync();
+                    var user = await _context.Users.Where(x => !x.IsDeleted).ToListAsync();
+
+                    try
+                    {
+                        foreach (DataRow rows in data.Rows)
+                        {
+                            if (sum == 0)
+                            {
+                                sum++;
+                                continue;
+                            }
+                            dr = rows;
+
+                            GpsRenewalProveEntity spt = new();
+                            spt.Init();
+                            spt.BatchPlaceAnOrderId = Guid.NewGuid().ToString("N");
+                            spt.PaymentState = "已回款";
+                            spt.IsWrittenOff = false;
+                            spt.IsInvalidated = false;
+                            spt.PrintedHandleState = "无需处理";
+                            spt.GeneratedState = "已生成";
+                            spt.FreightHandleState = "无需处理";
+                            spt.DataSource = DataSourceType.Import;
+                            spt.ProveNumber = rows["证明编号"].ToString();
+
+                            /* if (rows["证明编号"].ToString() == null || rows["证明编号"].ToString() == "")
+                             {
+                                 dto.Success = false;
+                                 dto.Message = "第" + sum + "条数据 -" + "证明编号必填";
+                                 return dto;
+                             }
+                             else
+                             {
+                                 spt.ProveNumber = rows["证明编号"].ToString();
+                             }*/
+                            if (rows["车牌号"].ToString() == null || rows["车牌号"].ToString() == "")
+                            {
+
+                                dto.Success = false;
+                                dto.Message = "第" + sum + "条数据 -" + "车牌号必填";
+                                return dto;
+                            }
+                            else
+                            {
+                                spt.CarNum = rows["车牌号"].ToString();
+                                spt.CarNum = spt.CarNum.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
+                                var bas = basicInformation.FirstOrDefault(x => x.CarNum == spt.CarNum);
+                                if (bas != null)
+                                {
+                                    spt.BasicInformationId = bas.Id;
+                                    spt.TerminalID = bas.TerminalID;
+                                }
+                            }
+                            spt.CarOwner = rows["名称"].ToString();
+                            if (rows["开出时间"].ToString() != null && rows["开出时间"].ToString() != "")
+                            {
+                                if (rows["开出时间"].ToString() == "0001-01-01" || rows["开出时间"].ToString() == "0001/01/01" || rows["开出时间"].ToString() == "0001/1/01")
+                                {
+                                    dto.Success = false;
+                                    dto.Message = "第" + sum + "条数据 -" + "开出时间为0001/1/01" + "\r\n" + "正确时间格式:2021/01/01";
+                                    return dto;
+                                }
+                                {
+                                    //验证日期
+                                    if (DateTime.TryParse(rows["开出时间"].ToString(), out DateTime dt))
+                                    {
+                                        spt.CreateDateTime = dt;
+                                    }
+                                    else
+                                    {
+
+                                        dto.Success = false;
+                                        dto.Message = "第" + sum + "条数据 "+ rows["开出时间"].ToString() + "-开出时间格式不正确" + "\r\n" + "正确时间格式:2021/01/01";
+                                        return dto;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                dto.Success = false;
+                                dto.Message = "第" + sum + "条数据 -" + "开出时间必填";
+                                return dto;
+                            }
+                            if (rows["经办人"].ToString() != null && rows["经办人"].ToString() != "")
+                            {
+                                string creator = rows["经办人"].ToString().Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
+                                var queryUser = user.FirstOrDefault(x => x.RealName == creator);
+                                if (queryUser == null)
+                                {
+                                    dto.Success = false;
+                                    dto.Message = "系统不存在" + "第" + sum + "条数据 -" + "经办人--" + creator + "\r\n" + "请和系统管理员了解相关信息";
+                                    return dto;
+                                }
+                                else
+                                {
+                                    spt.Creator = rows["经办人"].ToString();
+                                    spt.BelongingBusiness = creator;
+                                    spt.BelongingBusinessId = queryUser.Id;
+                                }
+                            }
+                            else
+                            {
+                                dto.Success = false;
+                                dto.Message = "第" + sum + "条数据 -" + "经办人必填";
+                                return dto;
+                            }
+                            if (rows["到期时间"].ToString() != null && rows["到期时间"].ToString() != "")
+                            {
+                                if (rows["到期时间"].ToString() == "0001-01-01" || rows["到期时间"].ToString() == "0001/01/01" || rows["到期时间"].ToString() == "0001/1/01")
+                                {
+                                    dto.Success = false;
+                                    dto.Message = "第" + sum + "条数据 -" + "到期时间为0001/1/01" + "\r\n" + "正确时间格式:2021/01/01";
+                                    return dto;
+                                }
+                                {
+                                    //验证日期
+                                    if (DateTime.TryParse(rows["到期时间"].ToString(), out DateTime dt))
+                                    {
+                                        spt.ServeValidLastDate = dt;
+                                        spt.ServeValidStartDate = dt.AddYears(-1);
+                                    }
+                                    else
+                                    {
+
+                                        dto.Success = false;
+                                        dto.Message = "第" + sum + "条数据 " + rows["到期时间"].ToString() + "-到期时间格式不正确" + "\r\n" + "正确时间格式:2021/01/01";
+                                        return dto;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                dto.Success = false;
+                                dto.Message = "第" + sum + "条数据 -" + "到期时间必填";
+                                return dto;
+                            }
+                           /* if (rows["价格"].ToString() == null || rows["价格"].ToString() == "")
+                            {
+                                dto.Success = false;
+                                dto.Message = "第" + sum + "条数据 -" + "价格必填";
+                                return dto;
+                            }
+                            else
+                            {
+                                spt.Money = decimal.Parse(rows["价格"].ToString());
+                            }*/
+
+                            list.Add(spt);
+                            sum++;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine(ex.ToString());
+                        dto.Success = false;
+                        dto.Message = "第" + sum + "条数据 -" + ex.Message + "报错";
+                        return dto;
+                    }
+
+
+                    await _context.GpsRenewalProve.AddRangeAsync(list);
+
+                    if (await _context.SaveChangesAsync() > 0)
+                    {
+                        dto.Success = true;
+                        return dto;
+                    }
+                    else
+                    {
+                        dto.Success = false;
+                        dto.Message = "存储失败";
+                        return dto;
+                    }
+                }
+                else
+                {
+                    dto.Success = false;
+                    dto.Message = "文件为空，请选择文件";
+                    return dto;
+                }
+            }
+            catch (Exception ex)
+            {
+                dto.Success = false;
+                dto.Message = ex.Message;
+                return dto;
+            }
         }
     }
 }

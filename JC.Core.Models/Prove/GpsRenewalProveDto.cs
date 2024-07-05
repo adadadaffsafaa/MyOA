@@ -76,6 +76,30 @@ namespace JC.Core.Models.Prove
         public String EntryState { get; set; }
 
         /// <summary>
+        /// 未回款金额
+        /// </summary>
+        [Display(Name = "未回款金额")]
+        public decimal? NotPaymentMoney { get; set; }
+
+        /// <summary>
+        /// 已回款金额
+        /// </summary>
+        [Display(Name = "已回款金额")]
+        public decimal? AlreadyPaymentMoney { get; set; }
+
+        /// <summary>
+        /// 已作废证明数量
+        /// </summary>
+        [Display(Name = "已作废证明数量")]
+        public int InvalidatedProveCount { get; set; }
+
+        /// <summary>
+        /// 证明数量
+        /// </summary>
+        [Display(Name = "证明数量")]
+        public int ProveCount { get; set; }
+
+        /// <summary>
         /// 车主
         /// </summary>
         [Display(Name = "车主")]

@@ -25,5 +25,10 @@ namespace JC.Core.Infrastructure.Enums
         /// 钉钉微应用
         /// </summary>
         DingTalk = 2,
+
+        /// <summary>
+        /// 导入
+        /// </summary>
+        Import = 3,
     }
 }

@@ -68,6 +68,11 @@ namespace JC.Core.Models.Filters.Prove
         public string PaymentState { get; set; }
 
         /// <summary>
+        /// 入账状态
+        /// </summary>
+        public string EntryState { get; set; }
+
+        /// <summary>
         /// 下单人
         /// </summary>
         public string CreatorId { get; set; }

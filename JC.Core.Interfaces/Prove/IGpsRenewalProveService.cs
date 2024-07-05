@@ -3,6 +3,7 @@ using JC.Core.Models;
 using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.Prove;
 using JC.Core.Models.Prove;
+using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -195,5 +196,12 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         Task<StatusDto> ExportAsync(GpsRenewalProveFiters filters);
+
+        /// <summary>
+        /// 导入excel
+        /// </summary>
+        /// <param name="files"></param>
+        /// <returns></returns>
+        Task<StatusDto> UploadFiles(IFormFile files);
     }
 }

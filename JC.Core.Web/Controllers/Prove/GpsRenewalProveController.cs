@@ -6,6 +6,7 @@ using JC.Core.Models.Prove;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using System;
@@ -538,9 +539,11 @@ namespace JC.Core.Web.Controllers.Prove
             var entryRight = _userService.HasRightAsync(userid, "/GpsRenewalProveSelect/Entry").Result;
             var writeOffRight = _userService.HasRightAsync(userid, "/GpsRenewalProveSelect/WriteOff").Result;
             var exportRight = _userService.HasRightAsync(userid, "/GpsRenewalProveSelect/Export").Result;
+            var uploadRight = _userService.HasRightAsync(userid, "/GpsRenewalProveSelect/Upload").Result;
             @ViewBag.EntryRight = entryRight;
             @ViewBag.WriteOffRight = writeOffRight;
             @ViewBag.ExportRight = exportRight;
+            @ViewBag.UploadRight = uploadRight;
             return View();
         }
 
@@ -630,6 +633,23 @@ namespace JC.Core.Web.Controllers.Prove
             var result = await _gpsRenewalProveService.ExportAsync(filters).ConfigureAwait(false);
 
             return Json(result);
+        }
+
+        /// <summary>
+        /// 导入excel
+        /// </summary>
+        /// <param name="files"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public async Task<IActionResult> UploadFiles(List<IFormFile> files)
+        {
+            var file = Request.Form.Files;
+            foreach (var f in file)
+            {
+                var flg = await _gpsRenewalProveService.UploadFiles(f);
+                return Json(flg);
+            }
+            return Json("导入失败");
         }
 
         /// <summary>
