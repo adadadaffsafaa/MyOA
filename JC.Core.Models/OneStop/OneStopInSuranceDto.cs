@@ -130,6 +130,18 @@ namespace JC.Core.Models.OneStop
         public String Remarks { get; set; }
 
         /// <summary>
+        /// 财务支出备注
+        /// </summary>
+        [Display(Name = "财务支出备注")]
+        public String FinanceSpendingRemarks { get; set; }
+
+        /// <summary>
+        /// 历史财务支出备注
+        /// </summary>
+        [Display(Name = "历史财务支出备注")]
+        public String HistoryFinanceSpendingRemarks { get; set; }
+
+        /// <summary>
         /// 入账状态
         /// </summary>
         [Display(Name = "入账状态")]

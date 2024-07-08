@@ -67,6 +67,8 @@ namespace JC.Core.Services.AppServices.InSurance
                 RecordedState = x.RecordedState,
                 IsNeedRemind = x.IsNeedRemind,
                 RemindDeadline = x.RemindDeadline,
+                Remarks = x.Remarks,
+                FinanceSpendingRemarks = x.FinanceSpendingRemarks,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 EntryPerson = x.Creator,
                 RealityCollectionPeople = x.RealityCollectionPeople,
@@ -103,12 +105,16 @@ namespace JC.Core.Services.AppServices.InSurance
             foreach (var item in querySkipList)
             {
                 item.TotalMoney = oneStopinSurancePurchaseTypesList.Sum(x => x.CommissionOneMoney);
+                item.TotalSpendingMoney = oneStopinSurancePurchaseTypesList.Sum(x => x.CommissionTwoMoney);
+                item.TotalProfit = item.TotalMoney - item.TotalSpendingMoney;
                 item.AbnormalEntryCount = abnormalEntryCount;
 
                 var oneStopinSurancePurchaseTypes = oneStopinSurancePurchaseTypesList.Where(x => x.OneStopinSuranceId == item.Id).ToList();
                 var oneStopinSurancePurchaseTypesGroupBy = oneStopinSurancePurchaseTypes.GroupBy(x => new { x.CarNum, x.TerminalID }).Select(x => x.FirstOrDefault()).ToList();
                 item.CarNum = oneStopinSurancePurchaseTypesGroupBy.Select(x => x.CarNum).ToArray().Join(",");
                 item.EntryMoney = oneStopinSurancePurchaseTypes.Sum(x => x.CommissionOneMoney);
+                item.SpendingMoney = oneStopinSurancePurchaseTypes.Sum(x => x.CommissionTwoMoney);
+                item.Profit = item.EntryMoney - item.SpendingMoney;
                 item.Money = oneStopinSurancePurchaseTypes.Sum(x => x.InSuranceFees);
                 item.EntryCarSum = oneStopinSurancePurchaseTypesGroupBy.Count;
             }
@@ -141,6 +147,24 @@ namespace JC.Core.Services.AppServices.InSurance
 
             return queryList.Count;
 
+        }
+
+        /// <summary>
+        /// 添加财务支出备注操作说明
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="financeSpendingRemarks">财务支出备注</param>
+        /// <param name="updater">修改人</param>
+        /// <returns></returns>
+        public async Task<bool> AddFinanceSpendingRemarksExplainAsync(string id, string financeSpendingRemarks, string updater)
+        {
+            var updateTime = DateTime.Now;
+            var oneStopInSurance = await _context.OneStopInSurance.FirstOrDefaultAsync(x => !x.IsDeleted && id.Equals(x.Id));
+            oneStopInSurance.UpdateTime = DateTime.Now;
+            oneStopInSurance.Updater = updater;
+            oneStopInSurance.FinanceSpendingRemarks += "\n" + financeSpendingRemarks;
+
+            return await _context.SaveChangesAsync() > 0;
         }
 
         /// <summary>
@@ -536,6 +560,8 @@ namespace JC.Core.Services.AppServices.InSurance
                 oneStopInSuranceDto.IsNeedRemindStr = queryOneStopInSurance.IsNeedRemind ? "是" : "否";
                 oneStopInSuranceDto.RemindDeadline = queryOneStopInSurance.RemindDeadline;
                 oneStopInSuranceDto.Remarks = queryOneStopInSurance.Remarks;
+                oneStopInSuranceDto.HistoryFinanceSpendingRemarks = queryOneStopInSurance.FinanceSpendingRemarks;
+                oneStopInSuranceDto.FinanceSpendingRemarks = queryOneStopInSurance.FinanceSpendingRemarks;
             }
 
             return oneStopInSuranceDto;
@@ -575,8 +601,10 @@ namespace JC.Core.Services.AppServices.InSurance
                 var oneStopinSurancePurchaseTypesList = queryOneStopinSurancePurchaseTypesList.Where(x => x.CarNum == item.CarNum && x.TerminalID == item.TerminalID).ToList();
 
                 item.PurchaseSuranceNum = oneStopinSurancePurchaseTypesList.Count;
-                item.EntryMoney = oneStopinSurancePurchaseTypesList.Sum(x => x.CommissionOneMoney);
                 item.InSuranceTotalFees = oneStopinSurancePurchaseTypesList.Sum(x => x.InSuranceFees);
+                item.CommissionOneMoney = oneStopinSurancePurchaseTypesList.Sum(x => x.CommissionOneMoney);
+                item.CommissionTwoMoney = oneStopinSurancePurchaseTypesList.Sum(x => x.CommissionTwoMoney);
+                item.Profit = item.CommissionOneMoney - item.CommissionTwoMoney;
 
             }
 
@@ -615,6 +643,7 @@ namespace JC.Core.Services.AppServices.InSurance
                 CommissionOneMoney = x.CommissionOneMoney,
                 CommissionTwoRatio = x.CommissionTwoRatio,
                 CommissionTwoMoney = x.CommissionTwoMoney,
+                Profit = x.CommissionOneMoney - x.CommissionTwoMoney,
                 Id = x.Id,
 
             }).Skip(skip).Take(filters.rows).ToList();

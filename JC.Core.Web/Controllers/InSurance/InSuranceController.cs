@@ -47,10 +47,12 @@ namespace JC.Core.Web.Controllers
             var editRight = _userService.HasRightAsync(userid, "/InSurance/Edit").Result;
             var deleteRight = _userService.HasRightAsync(userid, "/InSurance/Delete").Result;
             var entryRight = _userService.HasRightAsync(userid, "/InSurance/Entry").Result;
+            var addFinanceSpendingRemarksRight = _userService.HasRightAsync(userid, "/InSurance/AddFinanceSpendingRemarks").Result;
             @ViewBag.EntryRight = entryRight;
             @ViewBag.SelectRight = selectRight;
             @ViewBag.EditRight = editRight;
             @ViewBag.DeleteRight = deleteRight;
+            @ViewBag.AddFinanceSpendingRemarksRight = addFinanceSpendingRemarksRight;
             return View();
         }
 
@@ -86,6 +88,35 @@ namespace JC.Core.Web.Controllers
 
             return Json(result);
         }
+
+        /// <summary>
+        /// 添加财务支出备注页面
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        [Description("保险-添加财务支出备注页面")]
+        public async Task<IActionResult> AddFinanceSpendingRemarks(string id)
+        {
+            var result = await _inSuranceService.SelectOneStopInSuranceEntryDetail(id).ConfigureAwait(false);
+            result.FinanceSpendingRemarks = "";
+            return View(result);
+        }
+
+        /// <summary>
+        /// 添加财务支出备注操作说明
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="financeSpendingRemarks">财务支出备注</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("保险-添加财务支出备注操作说明")]
+        public async Task<IActionResult> AddFinanceSpendingRemarksExplain(string id, string financeSpendingRemarks)
+        {
+            var updater = User.Identity.GetLoginUserName();
+            var result = await _inSuranceService.AddFinanceSpendingRemarksExplainAsync(id, financeSpendingRemarks, updater).ConfigureAwait(false);
+            return Json(result);
+        }
+
 
         /// <summary>
         /// 一站式服务保险入账页面

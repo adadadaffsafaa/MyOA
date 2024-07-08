@@ -62,7 +62,9 @@
                 <button id="btnWillExpire" type="button" class="btn btn-info">&nbsp;即将到期&nbsp;（<font id="willExpireSum" style="color:#ffffff;"></font>）</button>
                 <button id="btnAbnormalEntry" type="button" class="btn btn-info">&nbsp;入账单被退回&nbsp;（<font id="AbnormalEntryCount" style="color: #ffffff; "></font>）</button>
                 <span align="right">
-                    <span class="a" id="aSearch">&nbsp;总入账金额&nbsp;:&nbsp; <font id="TotalMoney" color="red" size="5" face="宋体"> 0 </font> 元 </span>
+                    <span class="a" id="aSearch">&nbsp;总入账金额&nbsp;:&nbsp; <font id="TotalMoney" color="red" size="5" face="宋体"> 0 </font> 元， </span>
+                    <span class="a" id="aSearch">&nbsp;总支出金额&nbsp;:&nbsp; <font id="TotalSpendingMoney" color="red" size="5" face="宋体"> 0 </font> 元， </span>
+                    <span class="a" id="aSearch">&nbsp;总利润&nbsp;:&nbsp; <font id="TotalProfit" color="red" size="5" face="宋体"> 0 </font> 元 </span>
                 </span>
             </div>
             <div id="SelectDiv" style="display: none;">
@@ -145,6 +147,7 @@
                             <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
                             <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
                             <input id="EntryRight" name="EntryRight" hidden="hidden" value="'@ViewBag.EntryRight'" />
+                            <input id="AddFinanceSpendingRemarksRight" name="AddFinanceSpendingRemarksRight" hidden="hidden" value="'@ViewBag.AddFinanceSpendingRemarksRight'" />
                             <input id="IsOnAbnormalEntryCount" name="IsOnAbnormalEntryCount" hidden="hidden" value="" />
                             <input id="WillExpire" name="WillExpire" hidden="hidden" value="" />
                         </td>

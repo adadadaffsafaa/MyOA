@@ -1,0 +1,117 @@
+﻿@model JC.Core.Models.OneStop.OneStopInSuranceDto
+@{
+    ViewBag.Title = "添加财务支出备注";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+        .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .input-group1 {
+        width: 18px;
+        height: 18px;
+    }
+
+    .input-group2 {
+        width: 18px;
+        height: 18px;
+    }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            @using (Html.BeginForm("AddFinanceSpendingRemarksExplain", "InSurance", FormMethod.Post, new { @class = "form-horizontal", id = "FromAddFinanceSpendingRemarks" }))
+            {
+                @Html.HiddenFor(m => m.Id)
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.HistoryFinanceSpendingRemarks):</label>
+                        <div class="col-sm-8">
+                            @Html.TextAreaFor(m => m.HistoryFinanceSpendingRemarks, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "", rows = "5" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FinanceSpendingRemarks)<span class="red">*</span>:</label>
+                        <div class="col-sm-8">
+                            @Html.TextAreaFor(m => m.FinanceSpendingRemarks, new { @class = "form-control", placeholder = "", rows = "2" })
+                            @Html.ValidationMessageFor(m => m.FinanceSpendingRemarks)
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top:30px;margin-left:180px">
+                    <button class="btn btn-info" type="button" id="btnPreview" onclick="btnSure()">确 定</button>
+                    <button class="btn btn-info" type="button" id="btnBack" style="margin-left:30px" onclick="btnCancel()">取 消</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/InSurance/AddFinanceSpendingRemarks.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/InSurance/AddFinanceSpendingRemarks.min.js" asp-append-version="true"></script>
+    </environment>
+}

@@ -567,6 +567,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/InSurance/AddFinanceSpendingRemarks.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/InSurance/AddFinanceSpendingRemarks.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/OneStop/OneStopQualificationEntry.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",

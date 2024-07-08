@@ -27,6 +27,15 @@ namespace JC.Core.Interfaces.InSurance
         Task<int> GetWillExpireSum(OneStopFilters filters);
 
         /// <summary>
+        /// 添加财务支出备注操作说明
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="financeSpendingRemarks">财务支出备注</param>
+        /// <param name="updater">修改人</param>
+        /// <returns></returns>
+        Task<bool> AddFinanceSpendingRemarksExplainAsync(string id, string financeSpendingRemarks, string updater);
+
+        /// <summary>
         /// 一站式保险导入excel校验格式
         /// </summary>
         /// <param name="files"></param>

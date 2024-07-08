@@ -104,5 +104,11 @@ namespace JC.Core.Models.OneStop
         [Display(Name = "总保费")]
         public decimal InSuranceTotalFees { get; set; }
 
+        /// <summary>
+        /// 利润
+        /// </summary>
+        [Display(Name = "利润")]
+        public decimal Profit { get; set; }
+
     }
 }

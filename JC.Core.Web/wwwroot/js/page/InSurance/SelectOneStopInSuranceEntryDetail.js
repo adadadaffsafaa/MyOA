@@ -23,13 +23,15 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/InSurance/GteOneStopinSuranceCarData?Id=' + id,
-        colNames: ['车牌号', '车载号', '购买保险种类数', "入账总金额", '总保费'],
+        colNames: ['车牌号', '车载号', '购买保险种类数', '总保费', "返点总金额", "支出总金额", "总利润"],
         colModel: [
-            { name: 'carNum', index: 'carNum', width: 220, hidden: common.fieldVisible('CarNum') },
-            { name: 'terminalID', index: 'terminalID', width: 220, hidden: common.fieldVisible('TerminalID') },
-            { name: 'purchaseSuranceNum', index: 'purchaseSuranceNum', width: 220, hidden: common.fieldVisible('PurchaseSuranceNum') },
-            { name: 'entryMoney', index: 'entryMoney', width: 220, hidden: common.fieldVisible('EntryMoney') },
-            { name: 'inSuranceTotalFees', index: 'inSuranceTotalFees', width: 220, hidden: common.fieldVisible('InSuranceTotalFees') },
+            { name: 'carNum', index: 'carNum', width: 150, hidden: common.fieldVisible('CarNum') },
+            { name: 'terminalID', index: 'terminalID', width: 150, hidden: common.fieldVisible('TerminalID') },
+            { name: 'purchaseSuranceNum', index: 'purchaseSuranceNum', width: 200, hidden: common.fieldVisible('PurchaseSuranceNum') },
+            { name: 'inSuranceTotalFees', index: 'inSuranceTotalFees', width: 150, hidden: common.fieldVisible('InSuranceTotalFees') },
+            { name: 'commissionOneMoney', index: 'commissionOneMoney', width: 150, hidden: common.fieldVisible('CommissionOneMoney') },
+            { name: 'commissionTwoMoney', index: 'commissionTwoMoney', width: 150, hidden: common.fieldVisible('CommissionTwoMoney') },
+            { name: 'profit', index: 'profit', width: 150, hidden: common.fieldVisible('Profit') },
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             for (var i = 0; i < dataIDs.length; i++) {
@@ -56,7 +58,7 @@ $(document).ready(function () {
                 rownumWidth: 50,　　//序号列宽
                 url: "/InSurance/GteOneStopinSuranceTypeData?id=" + row_id ,  // (7)子表格数据对应的url，注意传入的contact.id参数
                 datatype: "json",
-                colNames: ['保险种类', '保单金额', '返点比例', '返点金额', '支出比例', '支出金额'],
+                colNames: ['保险种类', '保单金额', '返点比例', '返点金额', '支出比例', '支出金额', '利润'],
                 colModel: [
                     { name: 'inSuranceTypes', index: 'inSuranceTypes', width: 230, hidden: common.fieldVisible('InSuranceTypes') },
                     { name: 'inSuranceFees', index: 'inSuranceFees', width: 130, hidden: common.fieldVisible('InSuranceFees') },
@@ -64,6 +66,7 @@ $(document).ready(function () {
                     { name: 'commissionOneMoney', index: 'commissionOneMoney', width: 130, hidden: common.fieldVisible('CommissionOneMoney') },
                     { name: 'commissionTwoRatio', index: 'commissionTwoRatio', width: 130, hidden: common.fieldVisible('CommissionTwoRatio') },
                     { name: 'commissionTwoMoney', index: 'commissionTwoMoney', width: 130, hidden: common.fieldVisible('CommissionTwoMoney') },
+                    { name: 'profit', index: 'profit', width: 130, hidden: common.fieldVisible('Profit') },
                 ],
                 styleUI: 'Bootstrap',
                 prmNames: { search: "search" },

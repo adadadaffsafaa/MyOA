@@ -2,6 +2,7 @@
 var editRight = $("#EditRight").val();
 var deleteRight = $("#DeleteRight").val();
 var entryRight = $("#EntryRight").val();
+var addFinanceSpendingRemarksRight = $("#AddFinanceSpendingRemarksRight").val();
 
 if (entryRight == "'True'" ) {
     $("#btnRecorded").show();
@@ -198,6 +199,23 @@ function deleteModel(id, carNum) {
         });
     })
 }
+
+//添加支出备注操作
+function addFinanceSpendingRemarksModel(id) {
+    parent.layer.open({
+        title: "添加支出备注",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/InSurance/AddFinanceSpendingRemarks?id=' + id],
+        area: ['80%', '50%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        },
+    });
+}
+
 function followStates() {
 
     $.ajax({
@@ -223,15 +241,19 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/InSurance/GetListWithPager',
-        colNames: ['操作', '入账状态', "总金额", "客户名称", '车牌号/姓名', '金额', '入账金额', '入账车辆数', '所属人', '入账方式', '下单人', '实际收款人', '购买时间', '到期时间', '入账审核状态备注', "入账异常车辆数（退回）"],
+        colNames: ['操作', '入账状态', "总金额", "总支出金额", "总利润", "客户名称", '车牌号/姓名', '保单金额', '入账金额', '支出金额', '利润', '入账车辆数', '所属人', '入账方式', '下单人', '实际收款人', '购买时间', '到期时间', '备注', '财务支出备注', '入账审核状态备注', "入账异常车辆数（退回）"],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 180, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 300, frozen: false, sortable: false },
             { name: 'recordedState', index: 'recordedState', width: 140, hidden: common.fieldVisible('RecordedState') },
             { name: 'totalMoney', index: 'totalMoney', width: 180, hidden: common.fieldVisible('TotalMoney'), hidden: true },
+            { name: 'totalSpendingMoney', index: 'totalSpendingMoney', width: 180, hidden: common.fieldVisible('TotalSpendingMoney'), hidden: true },
+            { name: 'totalProfit', index: 'totalProfit', width: 180, hidden: common.fieldVisible('TotalProfit'), hidden: true },
             { name: 'customerUnit', index: 'customerUnit', width: 120, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
             { name: 'money', index: 'money', width: 70, hidden: common.fieldVisible('Money') },
             { name: 'entryMoney', index: 'entryMoney', width: 100, hidden: common.fieldVisible('EntryMoney') },
+            { name: 'spendingMoney', index: 'spendingMoney', width: 100, hidden: common.fieldVisible('SpendingMoney') },
+            { name: 'profit', index: 'profit', width: 100, hidden: common.fieldVisible('Profit') },
             { name: 'entryCarSum', index: 'entryCarSum', width: 100, hidden: common.fieldVisible('EntryCarSum') },
             { name: 'belongsPerson', index: 'belongsPerson', width: 100, hidden: common.fieldVisible('BelongsPerson') },
             { name: 'entryType', index: 'entryType', width: 120, hidden: common.fieldVisible('EntryType') },
@@ -253,18 +275,26 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('ExpireDate')
             },
+            { name: 'remarks', index: 'remarks', width: 350, hidden: common.fieldVisible('Remarks') },
+            { name: 'financeSpendingRemarks', index: 'financeSpendingRemarks', width: 350, hidden: common.fieldVisible('FinanceSpendingRemarks') },
             { name: 'entryAuditStateRemarks', index: 'entryAuditStateRemarks', width: 350, hidden: common.fieldVisible('EentryAuditStateRemarks') },
             { name: 'abnormalEntryCount', index: 'abnormalEntryCount', width: 350, hidden: common.fieldVisible('TotalCar'), hidden: true },
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
             var totalMoney = 0;
+            var totalSpendingMoney = 0;
+            var totalProfit = 0;
             var abnormalEntryCount = 0;
             if (dataIDs.length > 0) {
                 totalMoney = allRowsInGrid[0].totalMoney;
+                totalSpendingMoney = allRowsInGrid[0].totalSpendingMoney;
+                totalProfit = allRowsInGrid[0].totalProfit;
                 abnormalEntryCount = allRowsInGrid[0].abnormalEntryCount;
             }
             $("#TotalMoney").text(totalMoney);
+            $("#TotalSpendingMoney").text(totalSpendingMoney);
+            $("#TotalProfit").text(totalProfit);
             $("#AbnormalEntryCount").text(abnormalEntryCount);
 
             for (var i = 0; i < dataIDs.length; i++) {
@@ -283,6 +313,9 @@ $(document).ready(function () {
 
                 if (selectRight == "'True'") {
                     auditAction += "<a onclick=\"selectModel('" + id + "')\" style='color:#337ab7'>查看</a>";
+                }
+                if (addFinanceSpendingRemarksRight == "'True'") {
+                    auditAction += "<a onclick=\"addFinanceSpendingRemarksModel('" + id + "')\" style='color:#337ab7;margin-left:20px'>添加支出备注</a>";
                 }
                 if (editRight == "'True'" && recordedState != "已审核") {
                     auditAction += "<a onclick=\"editModel('" + id + "')\" style='color:#337ab7;margin-left:20px'>重新入账</a>";

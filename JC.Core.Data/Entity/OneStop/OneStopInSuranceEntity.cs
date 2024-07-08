@@ -120,6 +120,12 @@ namespace JC.Core.Data.Entity.OneStop
         public string Remarks { get; set; }
 
         /// <summary>
+        /// 财务支出备注
+        /// </summary>
+        [Description("财务支出备注")]
+        public string FinanceSpendingRemarks { get; set; }
+
+        /// <summary>
         /// 实际收款人
         /// </summary>
         [Description("实际收款人")]

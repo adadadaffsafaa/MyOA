@@ -81,11 +81,22 @@ namespace JC.Core.Models.OneStop
         public String RecordedState { get; set; }
 
         /// <summary>
+        /// 备注
+        /// </summary>
+        [Display(Name = "备注")]
+        public String Remarks { get; set; }
+
+        /// <summary>
+        /// 财务支出备注
+        /// </summary>
+        [Display(Name = "财务支出备注")]
+        public String FinanceSpendingRemarks { get; set; }
+
+        /// <summary>
         /// 入账审核状态备注
         /// </summary>
         [Display(Name = "入账审核状态备注")]
         public String EntryAuditStateRemarks { get; set; }
-
 
         /// <summary>
         /// 是否需要提醒
@@ -106,6 +117,18 @@ namespace JC.Core.Models.OneStop
         public decimal EntryMoney { get; set; }
 
         /// <summary>
+        /// 支出金额
+        /// </summary>
+        [Display(Name = "支出金额")]
+        public decimal SpendingMoney { get; set; }
+
+        /// <summary>
+        /// 利润
+        /// </summary>
+        [Display(Name = "利润")]
+        public decimal Profit { get; set; }
+
+        /// <summary>
         /// 入账车辆数
         /// </summary>
         [Display(Name = "入账车辆数")]
@@ -122,6 +145,18 @@ namespace JC.Core.Models.OneStop
         /// </summary>
         [Display(Name = "总金额")]
         public decimal TotalMoney { get; set; }
+
+        /// <summary>
+        /// 总支出金额
+        /// </summary>
+        [Display(Name = "总支出金额")]
+        public decimal TotalSpendingMoney { get; set; }
+
+        /// <summary>
+        /// 总利润
+        /// </summary>
+        [Display(Name = "总利润")]
+        public decimal TotalProfit { get; set; }
 
         /// <summary>
         /// 异常车辆数（退回）
