@@ -151,7 +151,7 @@ namespace JC.Core.Services.AppServices.InSurance
         public async Task<string> UploadFilesCheck(IFormFile files)
         {
             //验证车辆信息表列表字段  间隔符用英文，
-            string column = "车牌号(必填),车载号,保险种类(必填),保险费用(必填),提成1比列(只填数字),提成1金额(必填),提成2比列(只填数字),提成2金额(必填)";
+            string column = "车牌号(必填),车载号,保险种类(必填),保单金额(必填),返点比例(只填数字),返点金额(必填),支出比例(只填数字),支出金额(必填)";
 
             if (files.Length > 0)
             {
@@ -198,31 +198,31 @@ namespace JC.Core.Services.AppServices.InSurance
                             }
                             dto.InSuranceTypes = rows["保险种类(必填)"].ToString();
 
-                            isCheckString = GetCheckFieldResult(sum, "保险费用", rows["保险费用(必填)"].ToString(), null, true);
+                            isCheckString = GetCheckFieldResult(sum, "保单金额", rows["保单金额(必填)"].ToString(), null, true);
                             if (isCheckString != "校验成功")
                             {
                                 return isCheckString;
                             }
 
-                            isCheckString = GetCheckFieldResult(sum, "提成1比列", rows["提成1比列(只填数字)"].ToString(), null, true);
+                            isCheckString = GetCheckFieldResult(sum, "支出比例", rows["支出比例(只填数字)"].ToString(), null, true);
                             if (isCheckString != "校验成功")
                             {
                                 return isCheckString;
                             }
 
-                            isCheckString = GetCheckFieldResult(sum, "提成1金额", rows["提成1金额(必填)"].ToString(), null, true);
+                            isCheckString = GetCheckFieldResult(sum, "支出金额", rows["支出金额(必填)"].ToString(), null, true);
                             if (isCheckString != "校验成功")
                             {
                                 return isCheckString;
                             }
 
-                            isCheckString = GetCheckFieldResult(sum, "提成2比列", rows["提成2比列(只填数字)"].ToString(), null, true);
+                            isCheckString = GetCheckFieldResult(sum, "返点比例", rows["返点比例(只填数字)"].ToString(), null, true);
                             if (isCheckString != "校验成功")
                             {
                                 return isCheckString;
                             }
 
-                            isCheckString = GetCheckFieldResult(sum, "提成2金额", rows["提成2金额(必填)"].ToString(), null, true);
+                            isCheckString = GetCheckFieldResult(sum, "返点金额", rows["返点金额(必填)"].ToString(), null, true);
                             if (isCheckString != "校验成功")
                             {
                                 return isCheckString;
@@ -329,11 +329,11 @@ namespace JC.Core.Services.AppServices.InSurance
                     dto.CarNum = rows["车牌号(必填)"].ToString();
                     dto.TerminalID = rows["车载号"].ToString();
                     dto.InSuranceTypes = rows["保险种类(必填)"].ToString();
-                    dto.InSuranceFees = decimal.Parse(rows["保险费用(必填)"].ToString());
-                    dto.CommissionOneRatio = decimal.Parse(rows["提成1比列(只填数字)"].ToString());
-                    dto.CommissionOneMoney = decimal.Parse(rows["提成1金额(必填)"].ToString());
-                    dto.CommissionTwoRatio = decimal.Parse(rows["提成2比列(只填数字)"].ToString());
-                    dto.CommissionTwoMoney = decimal.Parse(rows["提成2金额(必填)"].ToString());
+                    dto.InSuranceFees = decimal.Parse(rows["保单金额(必填)"].ToString());
+                    dto.CommissionOneRatio = decimal.Parse(rows["返点比例(只填数字)"].ToString());
+                    dto.CommissionOneMoney = decimal.Parse(rows["返点金额(必填)"].ToString());
+                    dto.CommissionTwoRatio = decimal.Parse(rows["支出比例(只填数字)"].ToString());
+                    dto.CommissionTwoMoney = decimal.Parse(rows["支出金额(必填)"].ToString());
 
                     oneStopinSurancePurchaseTypesDtoList.Add(dto);
                 }
@@ -369,11 +369,11 @@ namespace JC.Core.Services.AppServices.InSurance
                     entity.CarNum = rows["车牌号(必填)"].ToString();
                     entity.TerminalID = rows["车载号"].ToString();
                     entity.InSuranceTypes = rows["保险种类(必填)"].ToString();
-                    entity.InSuranceFees = decimal.Parse(rows["保险费用(必填)"].ToString());
-                    entity.CommissionOneRatio = decimal.Parse(rows["提成1比列(只填数字)"].ToString());
-                    entity.CommissionOneMoney = decimal.Parse(rows["提成1金额(必填)"].ToString());
-                    entity.CommissionTwoRatio = decimal.Parse(rows["提成2比列(只填数字)"].ToString());
-                    entity.CommissionTwoMoney = decimal.Parse(rows["提成2金额(必填)"].ToString());
+                    entity.InSuranceFees = decimal.Parse(rows["保单金额(必填)"].ToString());
+                    entity.CommissionOneRatio = decimal.Parse(rows["返点比例(只填数字)"].ToString());
+                    entity.CommissionOneMoney = decimal.Parse(rows["返点金额(必填)"].ToString());
+                    entity.CommissionTwoRatio = decimal.Parse(rows["支出比例(只填数字)"].ToString());
+                    entity.CommissionTwoMoney = decimal.Parse(rows["支出金额(必填)"].ToString());
 
                     oneStopinSurancePurchaseTypesEntityList.Add(entity);
                 }

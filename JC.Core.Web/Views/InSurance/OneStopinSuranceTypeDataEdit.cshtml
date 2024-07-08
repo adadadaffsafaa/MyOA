@@ -49,36 +49,36 @@
 
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.InSuranceFees)</label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.InSuranceFees, new { @class = "form-control", placeholder = "保险费用" })
+                            @Html.TextBoxFor(m => m.InSuranceFees, new { @class = "form-control", placeholder = "保单金额" })
                             @Html.ValidationMessageFor(m => m.InSuranceFees)
                         </div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">提成1比例<span class="red">*</span></label>
+                        <label class="col-sm-2 control-label">提成1返点比例<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CommissionOneRatio, new { @class = "form-control", placeholder = "提成1比例" })
+                            @Html.TextBoxFor(m => m.CommissionOneRatio, new { @class = "form-control", placeholder = "返点比例" })
                             @Html.ValidationMessageFor(m => m.CommissionOneRatio)
                         </div>
 
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionOneMoney)<span class="red">*</span></label>
                         <div class="col-sm-4 input-group">
-                            @Html.TextBoxFor(m => m.CommissionOneMoney, new { @class = "form-control", placeholder = "提成1金额" })
+                            @Html.TextBoxFor(m => m.CommissionOneMoney, new { @class = "form-control", placeholder = "返点金额" })
                             @Html.ValidationMessageFor(m => m.CommissionOneMoney)
                         </div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">提成2比例<span class="red">*</span></label>
+                        <label class="col-sm-2 control-label">支出比例<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CommissionTwoRatio, new { @class = "form-control", placeholder = "提成2比例" })
+                            @Html.TextBoxFor(m => m.CommissionTwoRatio, new { @class = "form-control", placeholder = "支出比例" })
                             @Html.ValidationMessageFor(m => m.CommissionTwoRatio)
                         </div>
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CommissionTwoMoney)<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CommissionTwoMoney, new { @class = "form-control", placeholder = "提成2金额" })
+                            @Html.TextBoxFor(m => m.CommissionTwoMoney, new { @class = "form-control", placeholder = "支出金额" })
                             @Html.ValidationMessageFor(m => m.CommissionTwoMoney)
                         </div>
                     </div>

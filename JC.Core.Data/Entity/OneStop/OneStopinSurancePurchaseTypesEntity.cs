@@ -39,33 +39,33 @@ namespace JC.Core.Data.Entity.OneStop
         public string InSuranceTypes { get; set; }
 
         /// <summary>
-        /// 保险费用
+        /// 保单金额
         /// </summary>
-        [Description("保险费用")]
+        [Description("保单金额")]
         public decimal InSuranceFees { get; set; }
 
         /// <summary>
-        /// 保险一金额
+        /// 返点金额
         /// </summary>
-        [Description("保险一金额")]
+        [Description("返点金额")]
         public decimal CommissionOneMoney { get; set; }
 
         /// <summary>
-        /// 保险一比例
+        /// 返点比例
         /// </summary>
-        [Description("保险一比例")]
+        [Description("返点比例")]
         public decimal CommissionOneRatio { get; set; }
 
         /// <summary>
-        /// 保险二金额
+        /// 支出金额
         /// </summary>
-        [Description("保险二金额")]
+        [Description("支出金额")]
         public decimal CommissionTwoMoney { get; set; }
 
         /// <summary>
-        /// 保险二比例
+        /// 支出比例
         /// </summary>
-        [Description("保险二比例")]
+        [Description("支出比例")]
         public decimal CommissionTwoRatio { get; set; }
 
         /// <summary>

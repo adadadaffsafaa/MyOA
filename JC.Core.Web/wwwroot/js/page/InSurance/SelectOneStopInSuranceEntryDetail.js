@@ -56,7 +56,7 @@ $(document).ready(function () {
                 rownumWidth: 50,　　//序号列宽
                 url: "/InSurance/GteOneStopinSuranceTypeData?id=" + row_id ,  // (7)子表格数据对应的url，注意传入的contact.id参数
                 datatype: "json",
-                colNames: ['保险种类', '保险费用', '提成1比例', '提成1金额', '提成2比例', '提成2金额'],
+                colNames: ['保险种类', '保单金额', '返点比例', '返点金额', '支出比例', '支出金额'],
                 colModel: [
                     { name: 'inSuranceTypes', index: 'inSuranceTypes', width: 230, hidden: common.fieldVisible('InSuranceTypes') },
                     { name: 'inSuranceFees', index: 'inSuranceFees', width: 130, hidden: common.fieldVisible('InSuranceFees') },

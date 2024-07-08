@@ -182,37 +182,37 @@ namespace JC.Core.Models.Filters.OneStop
         public string InSuranceTypesName { get; set; }
 
         /// <summary>
-        /// 保险费用
+        /// 保单金额
         /// </summary>
         public decimal InSuranceFees { get; set; }
 
         /// <summary>
-        /// 提成1状态
+        /// 返点状态
         /// </summary>
         public string CommissionOneState { get; set; }
 
         /// <summary>
-        /// 提成1
+        /// 返点金额
         /// </summary>
         public decimal CommissionOneMoney { get; set; }
 
         /// <summary>
-        /// 提成1比例
+        /// 返点比例
         /// </summary>
         public decimal CommissionOneRatio { get; set; }
 
         /// <summary>
-        /// 提成2状态
+        /// 支出状态
         /// </summary>
         public string CommissionTwoState { get; set; }
 
         /// <summary>
-        /// 提成2
+        /// 支出金额
         /// </summary>
         public decimal CommissionTwoMoney { get; set; }
 
         /// <summary>
-        /// 提成2比例
+        /// 支出比例
         /// </summary>
         public decimal CommissionTwoRatio { get; set; }
 

@@ -44,46 +44,46 @@ namespace JC.Core.Models.OneStop
         public String InSuranceTypes { get; set; }
 
         /// <summary>
-        /// 保险费用
+        /// 保单金额
         /// </summary>
-        [Display(Name = "保险费用")]
+        [Display(Name = "保单金额")]
         public decimal InSuranceFees { get; set; }
 
         /// <summary>
-        /// 提成1状态
+        /// 返点状态
         /// </summary>
-        [Display(Name = "提成1状态")]
+        [Display(Name = "返点状态")]
         public String CommissionOneState { get; set; }
 
         /// <summary>
-        /// 提成1(金额)
+        /// 返点(金额)
         /// </summary>
-        [Display(Name = "提成1(金额)")]
+        [Display(Name = "返点(金额)")]
         public decimal CommissionOneMoney { get; set; }
 
         /// <summary>
-        /// 提成1比例(百分比)
+        /// 返点比例(百分比)
         /// </summary>
-        [Display(Name = "提成1比例(百分比)")]
+        [Display(Name = "返点比例(百分比)")]
         public decimal CommissionOneRatio { get; set; }
 
 
         /// <summary>
-        /// 提成2状态
+        /// 支出状态
         /// </summary>
-        [Display(Name = "提成2状态")]
+        [Display(Name = "支出状态")]
         public String CommissionTwoState { get; set; }
 
         /// <summary>
-        /// 提成2(金额)
+        /// 支出(金额)
         /// </summary>
-        [Display(Name = "提成2(金额)")]
+        [Display(Name = "支出(金额)")]
         public decimal CommissionTwoMoney { get; set; }
 
         /// <summary>
-        /// 提成2比例(百分比)
+        /// 支出比例(百分比)
         /// </summary>
-        [Display(Name = "提成2比例(百分比)")]
+        [Display(Name = "支出比例(百分比)")]
         public decimal CommissionTwoRatio { get; set; }
 
         /// <summary>

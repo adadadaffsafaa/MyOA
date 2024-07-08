@@ -136,15 +136,15 @@ namespace JC.Core.Models.OneStop
         public String RecordedState { get; set; }
 
         /// <summary>
-        /// 提成1状态
+        /// 返点状态
         /// </summary>
-        [Display(Name = "提成1状态")]
+        [Display(Name = "返点状态")]
         public String CommissionOneState { get; set; }
 
         /// <summary>
-        /// 提成2状态
+        /// 支出状态
         /// </summary>
-        [Display(Name = "提成2状态")]
+        [Display(Name = "支出状态")]
         public String CommissionTwoState { get; set; }
 
         /// <summary>

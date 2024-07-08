@@ -35,39 +35,39 @@ $("#btnAddSave").click(function (e) {
         layer.msg("请输入数字");
         return false;
     } else if (inSuranceFees == 0) {
-        layer.msg("保险费用不能为0");
+        layer.msg("保单金额不能为0");
         return false;
     } else if (inSuranceFees < 0) {
-        layer.msg("保险费用不能小于0");
+        layer.msg("保单金额不能小于0");
         return false;
-    } else if ((inSuranceFees.toString()).indexOf(".") != -1 && inSuranceFees.toString().split('.')[1].length > 2) { //判断保险费用里是否有小数部分，如果有就判断小数部分是否超过三位
-        layer.msg("保险费用不能超过两位小数");
+    } else if ((inSuranceFees.toString()).indexOf(".") != -1 && inSuranceFees.toString().split('.')[1].length > 2) { //判断保单金额里是否有小数部分，如果有就判断小数部分是否超过三位
+        layer.msg("保单金额不能超过两位小数");
         return false;
     }
 
     var commissionOneMoney = $("#CommissionOneMoney").val();
-    var checkFieldResult = GetCheckFieldResult(commissionOneMoney, "提成1金额");
+    var checkFieldResult = GetCheckFieldResult(commissionOneMoney, "返点金额");
     if (checkFieldResult != "验证成功") {
         layer.msg(checkFieldResult);
         return false;
     }
 
     var commissionOneRatio = $("#CommissionOneRatio").val();
-    var checkFieldResult = GetCheckFieldResult(commissionOneRatio, "提成1比例");
+    var checkFieldResult = GetCheckFieldResult(commissionOneRatio, "返点比例");
     if (checkFieldResult != "验证成功") {
         layer.msg(checkFieldResult);
         return false;
     }
 
     var commissionTwoMoney = $("#CommissionTwoMoney").val();
-    var checkFieldResult = GetCheckFieldResult(commissionTwoMoney, "提成2金额");
+    var checkFieldResult = GetCheckFieldResult(commissionTwoMoney, "支出金额");
     if (checkFieldResult != "验证成功") {
         layer.msg(checkFieldResult);
         return false;
     }
 
     var commissionTwoRatio = $("#CommissionTwoRatio").val();
-    var checkFieldResult = GetCheckFieldResult(commissionTwoRatio, "提成2比例");
+    var checkFieldResult = GetCheckFieldResult(commissionTwoRatio, "支出比例");
     if (checkFieldResult != "验证成功") {
         layer.msg(checkFieldResult);
         return false;
