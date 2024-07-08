@@ -98,7 +98,7 @@ namespace JC.Core.Web.Controllers
             OneStopInSuranceDto oneStopInSuranceDto = new();
 
             oneStopInSuranceDto.PurchaseDateStr = DateTime.Now.ToString("yyyy-MM-dd");
-            oneStopInSuranceDto.InSuranceExpireDateStr = DateTime.Now.AddMonths(3).ToString("yyyy-MM-dd");
+            oneStopInSuranceDto.InSuranceExpireDateStr = DateTime.Now.AddYears(1).ToString("yyyy-MM-dd");
             oneStopInSuranceDto.RemindDeadline = 45;
             return View(oneStopInSuranceDto);
         }
