@@ -48,11 +48,13 @@ namespace JC.Core.Web.Controllers
             var deleteRight = _userService.HasRightAsync(userid, "/InSurance/Delete").Result;
             var entryRight = _userService.HasRightAsync(userid, "/InSurance/Entry").Result;
             var addFinanceSpendingRemarksRight = _userService.HasRightAsync(userid, "/InSurance/AddFinanceSpendingRemarks").Result;
+            var exportRight = _userService.HasRightAsync(userid, "/InSurance/Export").Result;
             @ViewBag.EntryRight = entryRight;
             @ViewBag.SelectRight = selectRight;
             @ViewBag.EditRight = editRight;
             @ViewBag.DeleteRight = deleteRight;
             @ViewBag.AddFinanceSpendingRemarksRight = addFinanceSpendingRemarksRight;
+            @ViewBag.exportRight = exportRight;
             return View();
         }
 
@@ -70,6 +72,28 @@ namespace JC.Core.Web.Controllers
             var result = await _inSuranceService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
+        }
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<IActionResult> ExportExcel(OneStopFilters filters)
+        {
+            await InitFilters(filters).ConfigureAwait(false);
+
+            var result = await _inSuranceService.ExportExcel(filters);
+
+            if (result.Contains("导出成功"))
+            {
+                var usl = result.Replace("导出成功", "");
+                return Json(new { success = true, fileUrl = usl });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
         }
 
         /// <summary>

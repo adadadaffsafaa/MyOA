@@ -20,6 +20,13 @@ namespace JC.Core.Interfaces.InSurance
         Task<PagedResult<OneStopDto>> SearchAsync(OneStopFilters filters);
 
         /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<string> ExportExcel(OneStopFilters filters);
+
+        /// <summary>
         /// 查询即将到期的数量
         /// </summary>
         /// <param name="filters">查询参数</param>

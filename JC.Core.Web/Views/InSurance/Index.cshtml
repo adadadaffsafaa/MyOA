@@ -59,6 +59,7 @@
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info">查询</button>
                 <button id="btnRecorded" style="display: none;" type="button" class="btn btn-info">入账</button>
+                <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
                 <button id="btnWillExpire" type="button" class="btn btn-info">&nbsp;即将到期&nbsp;（<font id="willExpireSum" style="color:#ffffff;"></font>）</button>
                 <button id="btnAbnormalEntry" type="button" class="btn btn-info">&nbsp;入账单被退回&nbsp;（<font id="AbnormalEntryCount" style="color: #ffffff; "></font>）</button>
                 <span align="right">
@@ -147,6 +148,7 @@
                             <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
                             <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
                             <input id="EntryRight" name="EntryRight" hidden="hidden" value="'@ViewBag.EntryRight'" />
+                            <input id="ExportRight" name="ExportRight" hidden="hidden" value="'@ViewBag.ExportRight'" />
                             <input id="AddFinanceSpendingRemarksRight" name="AddFinanceSpendingRemarksRight" hidden="hidden" value="'@ViewBag.AddFinanceSpendingRemarksRight'" />
                             <input id="IsOnAbnormalEntryCount" name="IsOnAbnormalEntryCount" hidden="hidden" value="" />
                             <input id="WillExpire" name="WillExpire" hidden="hidden" value="" />

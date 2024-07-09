@@ -4,6 +4,7 @@ using JC.Core.Data.Entity.OneStop;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.InSurance;
 using JC.Core.Models.Filters.OneStop;
 using JC.Core.Models.OneStop;
@@ -13,6 +14,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -55,7 +57,7 @@ namespace JC.Core.Services.AppServices.InSurance
 
             var queryOneStopInSuranceList = QueryFilterData(filters);
 
-            var oneStopInSuranceList = queryOneStopInSuranceList.Select(x => new OneStopDto
+            var oneStopInSurance = queryOneStopInSuranceList.Select(x => new OneStopDto
             {
                 Id = x.Id,
                 EntryType = x.EntryType,
@@ -80,26 +82,24 @@ namespace JC.Core.Services.AppServices.InSurance
                 var queryOneStopinSurancePurchaseTypesList = await _context.OneStopinSurancePurchaseTypes.Where(x => !x.IsDeleted && x.CarNum.Contains(filters.CarNum)).ToListAsync();
                 var ids = queryOneStopinSurancePurchaseTypesList.Select(x => x.OneStopinSuranceId).ToArray();
 
-                oneStopInSuranceList = oneStopInSuranceList.Where(x => ids.Contains(x.Id));
+                oneStopInSurance = oneStopInSurance.Where(x => ids.Contains(x.Id));
             }
 
-            if (oneStopInSuranceList.Any())
+            if (oneStopInSurance.Count() > 0)
             {
-                abnormalEntryCount = oneStopInSuranceList.Where(x => x.RecordedState == "退回").ToList().Count;
+                abnormalEntryCount = oneStopInSurance.Where(x => x.RecordedState == "退回").Count();
             }
 
             if (filters.IsOnAbnormalEntryCount == "true")
             {
-                oneStopInSuranceList = oneStopInSuranceList.Where(x => x.RecordedState == "退回");
+                oneStopInSurance = oneStopInSurance.Where(x => x.RecordedState == "退回");
             }
-
-            var queryList = await oneStopInSuranceList.ToListAsync();
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
-            var querySkipList = queryList.OrderByDescending(x=>x.PurchaseDate).Skip(skip).Take(filters.rows).ToList();
+            var querySkipList = oneStopInSurance.OrderByDescending(x=>x.PurchaseDate).Skip(skip).Take(filters.rows).ToList();
 
-            var queryIdArray = queryList.Select(x => x.Id).ToArray();
+            var queryIdArray = oneStopInSurance.Select(x => x.Id).ToArray();
             var oneStopinSurancePurchaseTypesList = await _context.OneStopinSurancePurchaseTypes.Where(x => !x.IsDeleted && queryIdArray.Contains(x.OneStopinSuranceId)).ToListAsync();
 
             foreach (var item in querySkipList)
@@ -122,10 +122,161 @@ namespace JC.Core.Services.AppServices.InSurance
             return new PagedResult<OneStopDto>
             {
                 rows = querySkipList.ToList(),
-                records = queryList.Count,
+                records = oneStopInSurance.Count(),
                 page = filters.page,
                 pagesize = filters.rows,
             };
+        }
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> ExportExcel(OneStopFilters filters)
+        {
+            if (filters.EntryPersonId.IsNotBlank())
+            {
+                var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.EntryPersonId);
+                if (user != null)
+                {
+                    filters.UserName = user.RealName;
+                }
+            }
+
+            var queryOneStopInSurance = QueryFilterData(filters);
+
+            var oneStopInSurance = queryOneStopInSurance.Select(x => new OneStopDto
+            {
+                Id = x.Id,
+                EntryType = x.EntryType,
+                CustomerUnit = x.CustomerUnit,
+                PurchaseDate = x.PurchaseDate,
+                ExpireDate = x.InSuranceExpireDate,
+                BelongsPersonId = x.BelongsPersonId,
+                BelongsPerson = x.BelongsPerson,
+                RecordedState = x.RecordedState,
+                IsNeedRemind = x.IsNeedRemind,
+                RemindDeadline = x.RemindDeadline,
+                Remarks = x.Remarks,
+                FinanceSpendingRemarks = x.FinanceSpendingRemarks,
+                EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                EntryPerson = x.Creator,
+                RealityCollectionPeople = x.RealityCollectionPeople,
+                RealityCollectionPeopleId = x.RealityCollectionPeopleId
+            });
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                var queryOneStopinSurancePurchaseTypesList = await _context.OneStopinSurancePurchaseTypes
+                    .Where(x => !x.IsDeleted && x.CarNum.Contains(filters.CarNum)).ToListAsync();
+                var ids = queryOneStopinSurancePurchaseTypesList.Select(x => x.OneStopinSuranceId).ToArray();
+
+                oneStopInSurance = oneStopInSurance.Where(x => ids.Contains(x.Id));
+            }
+
+            var queryList = await oneStopInSurance.OrderBy(x=>x.PurchaseDate).ToListAsync();
+
+            var queryIdArray = queryList.Select(x => x.Id).ToArray();
+            var oneStopinSurancePurchaseTypesList = await _context.OneStopinSurancePurchaseTypes
+                .Where(x => !x.IsDeleted && queryIdArray.Contains(x.OneStopinSuranceId)).ToListAsync();
+
+            foreach (var item in queryList)
+            {
+                var purchaseTypesForItem = oneStopinSurancePurchaseTypesList.Where(x => x.OneStopinSuranceId == item.Id).ToList();
+                var groupedPurchaseTypes = purchaseTypesForItem
+                    .GroupBy(x => new { x.CarNum, x.TerminalID })
+                    .Select(x => x.FirstOrDefault())
+                    .ToList();
+
+                item.CarNum = string.Join(",", groupedPurchaseTypes.Select(x => x.CarNum).Take(2));
+                item.EntryMoney = purchaseTypesForItem.Sum(x => x.CommissionOneMoney);
+                item.SpendingMoney = purchaseTypesForItem.Sum(x => x.CommissionTwoMoney);
+                item.Profit = item.EntryMoney - item.SpendingMoney;
+                item.Money = purchaseTypesForItem.Sum(x => x.InSuranceFees);
+                item.EntryCarSum = groupedPurchaseTypes.Count;
+            }
+            try
+            {
+                if (queryList.Count > 0)
+                {
+
+                    DataTable dt = new();
+                    dt.Columns.Add("入账状态", typeof(string));
+                    dt.Columns.Add("客户全称", typeof(string));
+                    dt.Columns.Add("车牌号", typeof(string));
+                    dt.Columns.Add("保单金额", typeof(decimal));
+                    dt.Columns.Add("入账金额", typeof(decimal));
+                    dt.Columns.Add("支出金额", typeof(decimal));
+                    dt.Columns.Add("利润", typeof(decimal));
+                    dt.Columns.Add("入账车辆数", typeof(decimal));
+                    dt.Columns.Add("所属人", typeof(string));
+                    dt.Columns.Add("入账方式", typeof(string));
+                    dt.Columns.Add("下单人", typeof(string));
+                    dt.Columns.Add("实际收款人", typeof(string));
+                    dt.Columns.Add("购买时间", typeof(string));
+                    dt.Columns.Add("到期时间", typeof(string));
+                    dt.Columns.Add("备注", typeof(string));
+                    dt.Columns.Add("财务支出备注", typeof(string));
+
+                    foreach (OneStopDto ve in queryList)
+                    {
+                        DataRow row = dt.NewRow();
+                        row["入账状态"] = ve.RecordedState;
+                        row["客户全称"] = ve.CustomerUnit;
+                        row["车牌号"] = ve.CarNum;
+                        row["保单金额"] = ve.Money;
+                        row["入账金额"] = ve.EntryMoney;
+                        row["支出金额"] = ve.SpendingMoney;
+                        row["利润"] = ve.Profit;
+                        row["入账车辆数"] = ve.EntryCarSum;
+                        row["所属人"] = ve.BelongsPerson;
+                        row["入账方式"] = ve.EntryType;
+                        row["下单人"] = ve.EntryPerson;
+                        row["实际收款人"] = ve.RealityCollectionPeople;
+                        row["购买时间"] = Convert.ToDateTime(ve.PurchaseDate).ToString("yyyy-MM-dd");
+                        row["到期时间"] = ve.ExpireDate == null ? "" : Convert.ToDateTime(ve.ExpireDate).ToString("yyyy-MM-dd");
+                        row["备注"] = ve.Remarks;
+                        row["财务支出备注"] = ve.FinanceSpendingRemarks;
+                        dt.Rows.Add(row);
+                    }
+                    var fileName = "保险服务";
+
+                    var guid = Guid.NewGuid().ToString("N");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                    var getpath = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+                    var sheetName = fileName;
+
+                    FileInfo file = new(path);
+                    if (file.Exists)
+                    {
+                        file.Delete();
+                        file = new FileInfo(path);
+                    }
+
+                    var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+
+                    if (flag)
+                    {
+                        return "导出成功" + getpath;
+                    }
+                    else
+                    {
+                        return "导出失败";
+                    }
+
+                }
+                else
+                {
+                    return "要导的数据为空";
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("UploadFiles Exception: " + ex.Message);
+                return "导出失败" + ex.ToString();
+            }
         }
 
         /// <summary>

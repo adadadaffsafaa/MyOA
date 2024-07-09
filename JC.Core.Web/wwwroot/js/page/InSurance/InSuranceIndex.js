@@ -216,6 +216,60 @@ function addFinanceSpendingRemarksModel(id) {
     });
 }
 
+
+//导出
+function Exprot() {
+    var exportRight = $("#ExportRight").val();
+    var json = filterJson();
+
+    if (exportRight == "'True'") {
+        var o = jQuery("#table_list");
+        var rowNum = o.jqGrid('getRowData'); //获取列表行数量
+        if (rowNum.length > 0) {
+            $('#loading').show();
+            layer.msg("正在导出...");
+            $.ajax({
+                url: '/InSurance/ExportExcel',
+                data: json,
+                success: function (result) {
+                    $('#loading').hide();
+                    if (result.success) {
+                        // 新文件名
+                        const newFileName = '保险服务';
+
+                        // 发起fetch请求获取文件
+                        fetch(result.fileUrl)
+                            .then(response => response.blob())
+                            .then(blob => {
+                                // 创建一个下载链接
+                                const url = window.URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = newFileName;
+
+                                // 模拟点击下载链接
+                                a.click();
+
+                                // 释放URL对象
+                                window.URL.revokeObjectURL(url);
+                            })
+                            .catch(error => {
+                                console.error('下载文件时出错:', error);
+                            });
+                    } else {
+                        layer.msg(result.message);
+                    }
+                    $("#table_list").trigger("reloadGrid");
+                }
+            });
+        } else {
+            alert("无数据，无法导出！");
+        }
+    } else {
+        layer.msg("没有导出权限，请联系管理员...");
+    }
+}
+
 function followStates() {
 
     $.ajax({
@@ -250,7 +304,7 @@ $(document).ready(function () {
             { name: 'totalProfit', index: 'totalProfit', width: 180, hidden: common.fieldVisible('TotalProfit'), hidden: true },
             { name: 'customerUnit', index: 'customerUnit', width: 120, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'carNum', index: 'carNum', width: 120, hidden: common.fieldVisible('CarNum') },
-            { name: 'money', index: 'money', width: 70, hidden: common.fieldVisible('Money') },
+            { name: 'money', index: 'money', width: 100, hidden: common.fieldVisible('Money') },
             { name: 'entryMoney', index: 'entryMoney', width: 100, hidden: common.fieldVisible('EntryMoney') },
             { name: 'spendingMoney', index: 'spendingMoney', width: 100, hidden: common.fieldVisible('SpendingMoney') },
             { name: 'profit', index: 'profit', width: 100, hidden: common.fieldVisible('Profit') },
