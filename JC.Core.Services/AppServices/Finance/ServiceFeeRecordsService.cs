@@ -511,7 +511,7 @@ namespace JC.Core.Services.AppServices
                             basicInformation.FirstSigningTime = entity.FirstSigningTime;
                             //basicInformationEntity.NextTimePayDate = item.NextTimePayDate;
                             var str = basicInformation.ModifiedContents;
-                            if (basicInformation.CarNum != entity.CarNum)
+                            /*if (basicInformation.CarNum != entity.CarNum)
                                 str += " 【" + DateTime.Now + "|原车牌：" + basicInformation.CarNum + "|" + entity.Updater + "】";
                             if ((!basicInformation.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && basicInformation.MotorCade != entity.MotorCade)
                                 str += " 【" + DateTime.Now + "|原车队：" + basicInformation.MotorCade + "|" + entity.Updater + "】";
@@ -520,7 +520,7 @@ namespace JC.Core.Services.AppServices
                             basicInformation.CarNum = entity.CarNum;
                             basicInformation.CarNum_query = entity.CarNum_query;
                             basicInformation.TerminalID = entity.TerminalID;
-                            basicInformation.MotorCade = entity.MotorCade;
+                            basicInformation.MotorCade = entity.MotorCade;*/
 
                             basicInformation.OldContent = "ThisTimePayDate：" + basicInformation.ThisTimePayDate + "|NextTimePayDate：" + basicInformation.NextTimePayDate + "|LastPayDate：" + basicInformation.LastPayDate
                                                + "|MarketFee：" + basicInformation.MarketFee + "|EntryBusinessId：" + basicInformation.EntryBusinessId + "|EntryBusiness：" + basicInformation.EntryBusiness + "|ServiceFee：" + basicInformation.ServiceFee;
@@ -553,8 +553,10 @@ namespace JC.Core.Services.AppServices
 
                                 if (entity.NextTimePayDate > query.NextTimePayDate)
                                 {
+                                    var modifiedContents = "【" + DateTime.Now + "财务审核，同一笔安装单下其他设备入账同步更新缴费时间|原上次缴费时间：" + query.ThisTimePayDate + "|审核后变更" + entity.ThisTimePayDate + "|原下次缴费时间：" + query.NextTimePayDate + "|审核后变更" + entity.NextTimePayDate + "】";
                                     query.ThisTimePayDate = entity.ThisTimePayDate;
                                     query.NextTimePayDate = entity.NextTimePayDate;
+                                    query.ModifiedContents += modifiedContents;
                                 }
 
                                 query.LastPayDate = entity.EntryDate;
@@ -677,7 +679,7 @@ namespace JC.Core.Services.AppServices
                     basicInformation.FirstSigningTime = entity.FirstSigningTime;
                     //basicInformationEntity.NextTimePayDate = entity.NextTimePayDate;
                     var str = basicInformation.ModifiedContents;
-                    if (basicInformation.CarNum != entity.CarNum)
+                   /* if (basicInformation.CarNum != entity.CarNum)
                         str += " 【" + DateTime.Now + "|原车牌：" + basicInformation.CarNum + "|" + entity.Updater + "】";
                     if ((!basicInformation.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && basicInformation.MotorCade != entity.MotorCade)
                         str += " 【" + DateTime.Now + "|原车队：" + basicInformation.MotorCade + "|" + entity.Updater + "】";
@@ -686,7 +688,7 @@ namespace JC.Core.Services.AppServices
                     basicInformation.CarNum = entity.CarNum;
                     basicInformation.CarNum_query = entity.CarNum_query;
                     basicInformation.TerminalID = entity.TerminalID;
-                    basicInformation.MotorCade = entity.MotorCade;
+                    basicInformation.MotorCade = entity.MotorCade;*/
 
                     basicInformation.OldContent = "ThisTimePayDate：" + basicInformation.ThisTimePayDate + "|NextTimePayDate：" + basicInformation.NextTimePayDate + "|LastPayDate：" + basicInformation.LastPayDate
                                                + "|MarketFee：" + basicInformation.MarketFee + "|EntryBusinessId：" + basicInformation.EntryBusinessId + "|EntryBusiness：" + basicInformation.EntryBusiness + "|ServiceFee：" + basicInformation.ServiceFee;
@@ -703,7 +705,7 @@ namespace JC.Core.Services.AppServices
                     basicInformation.EntryBusiness = entity.EntryBusiness;
                     if (basicInformation.ServiceFee != entity.EntryAmount && basicInformation.ServiceFee != 0)
                     {
-                        str += " 【" + DateTime.Now + "|原服务费：" + basicInformation.ServiceFee + "|审核后变更" + entity.EntryAmount + "】";
+                        str += " 【" + DateTime.Now + "|原服务费：" + basicInformation.ServiceFee + "|审核后变更" + entity.EntryAmount + "|" + entity.Updater + "】";
                         basicInformation.ServiceFee = entity.EntryAmount;
                     }
 
@@ -719,8 +721,10 @@ namespace JC.Core.Services.AppServices
                         //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
                         if (entity.NextTimePayDate > query.NextTimePayDate)
                         {
+                            var modifiedContents = "【" + DateTime.Now + "财务审核，同一笔安装单下其他设备入账同步更新缴费时间|原上次缴费时间：" + query.ThisTimePayDate + "|审核后变更" + entity.ThisTimePayDate + "|原下次缴费时间：" + query.NextTimePayDate + "|审核后变更" + entity.NextTimePayDate + "】";
                             query.ThisTimePayDate = entity.ThisTimePayDate;
                             query.NextTimePayDate = entity.NextTimePayDate;
+                            query.ModifiedContents += modifiedContents;
                         }
                         query.LastPayDate = entity.EntryDate;
                         query.MarketFee = entity.MarketFee;

@@ -836,7 +836,7 @@ namespace JC.Core.Services.AppServices
                             basicInformation.MarketFee = entity.MarketFee;
                             var str = basicInformation.ModifiedContents;
 
-                            if (basicInformation.CarNum != entity.CarNum)
+                            /*if (basicInformation.CarNum != entity.CarNum)
                                 str += " 【" + DateTime.Now + "|原车牌：" + basicInformation.CarNum + "|" + entity.Updater + "】";
                             if ((!basicInformation.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && basicInformation.MotorCade != entity.MotorCade)
                                 str += " 【" + DateTime.Now + "|原车队：" + basicInformation.MotorCade + "|" + entity.Updater + "】";
@@ -845,7 +845,7 @@ namespace JC.Core.Services.AppServices
                             basicInformation.CarNum = entity.CarNum;
                             basicInformation.CarNum_query = entity.CarNum_query;
                             basicInformation.TerminalID = entity.TerminalID;
-                            basicInformation.MotorCade = entity.MotorCade;
+                            basicInformation.MotorCade = entity.MotorCade;*/
                             basicInformation.LastPayDate = entity.EntryDate;
                             basicInformation.ModifiedContents = str;
 
@@ -859,7 +859,9 @@ namespace JC.Core.Services.AppServices
                                 //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
                                 if (entity.NextTimePayDate > query.NextTimePayDate)
                                 {
+                                    var modifiedContents = "【" + DateTime.Now + "财务审核，同一笔安装单下其他设备入账同步更新缴费时间|原下次缴费时间：" + query.NextTimePayDate + "|审核后变更" + entity.NextTimePayDate + "】";
                                     query.NextTimePayDate = entity.NextTimePayDate;
+                                    query.ModifiedContents += modifiedContents;
                                 }
                                 query.EntryBusinessId = entity.EntryBusinessId;
                                 query.EntryBusiness = entity.EntryBusiness;
@@ -982,7 +984,7 @@ namespace JC.Core.Services.AppServices
                     }
                     basicInformationEntity.MarketFee = entity.MarketFee;
                     var str = basicInformationEntity.ModifiedContents;
-                    if (basicInformationEntity.CarNum != entity.CarNum)
+                    /*if (basicInformationEntity.CarNum != entity.CarNum)
                         str += " 【" + DateTime.Now + "|原车牌：" + basicInformationEntity.CarNum + "|" + entity.Updater + "】";
                     if ((!basicInformationEntity.MotorCade.IsBlank() && !entity.MotorCade.IsBlank()) && basicInformationEntity.MotorCade != entity.MotorCade)
                         str += " 【" + DateTime.Now + "|原车队：" + basicInformationEntity.MotorCade + "|" + entity.Updater + "】";
@@ -991,7 +993,7 @@ namespace JC.Core.Services.AppServices
                     basicInformationEntity.CarNum = entity.CarNum;
                     basicInformationEntity.CarNum_query = entity.CarNum_query;
                     basicInformationEntity.TerminalID = entity.TerminalID;
-                    basicInformationEntity.MotorCade = entity.MotorCade;
+                    basicInformationEntity.MotorCade = entity.MotorCade;*/
                     basicInformationEntity.LastPayDate = entity.EntryDate;
                     basicInformationEntity.ModifiedContents = str;
 
@@ -1006,7 +1008,9 @@ namespace JC.Core.Services.AppServices
                         //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
                         if (entity.NextTimePayDate > query.NextTimePayDate)
                         {
+                            var modifiedContents = "【" + DateTime.Now + "财务审核，同一笔安装单下其他设备入账同步更新缴费时间|原下次缴费时间：" + query.NextTimePayDate + "|审核后变更" + entity.NextTimePayDate + "】";
                             query.NextTimePayDate = entity.NextTimePayDate;
+                            query.ModifiedContents += modifiedContents;
                         }
                         query.EntryBusinessId = entity.EntryBusinessId;
                         query.EntryBusiness = entity.EntryBusiness;
