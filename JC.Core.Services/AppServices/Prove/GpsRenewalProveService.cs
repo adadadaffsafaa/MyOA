@@ -1496,12 +1496,14 @@ namespace JC.Core.Services.AppServices.Prove
                     item.EntryState = queryIndustryCustomerMessage != null ? "已入账" : "未入账";
 
                     var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
-                    item.NextTimePayDate = queryBasicInformation.NextTimePayDate;
-
+                    if (queryBasicInformation != null) { 
+                        item.NextTimePayDate = queryBasicInformation.NextTimePayDate;
+                    }
                     item.AlreadyPaymentMoney = alreadyPaymentMoney;
                     item.NotPaymentMoney = notPaymentMoney;
                     item.InvalidatedProveCount = invalidatedProveCount;
                     item.ProveCount = proveCount;
+                    
                 }
 
                 querySelectList = queryList;
@@ -1866,6 +1868,7 @@ namespace JC.Core.Services.AppServices.Prove
             }
             if (filters.EndCreateDateTime != null)
             {
+                filters.EndCreateDateTime = filters.EndCreateDateTime?.AddHours(23).AddMinutes(59).AddSeconds(59);
                 query = query.Where(x => x.CreateDateTime <= filters.EndCreateDateTime);
             }
             if (filters.Remarks.IsNotBlank())
