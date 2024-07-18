@@ -1628,6 +1628,44 @@ namespace JC.Core.Services.AppServices.Prove
         }
 
         /// <summary>
+        /// 批量编辑操作
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> BatchEditProveStorageAsync(GpsRenewalProveFiters filters)
+        {
+            var result = ""; //初始化返回值
+            var idArray = filters.IdArrayStr.Split(",");
+
+            var queryList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+
+            foreach (var item in queryList)
+            {
+                if (filters.BelongingBusiness.IsNotBlank())
+                {
+                    item.Remarks = filters.UserName + "在" + DateTime.Now + "将所属业务员由" + item.BelongingBusiness + "更改为：" + filters.BelongingBusiness + "\n" + item.Remarks;
+                    item.BelongingBusiness = filters.BelongingBusiness;
+                    item.BelongingBusinessId = filters.BelongingBusinessId;
+                }
+                if(filters.Money != null)
+                {
+                    item.Remarks = filters.UserName + "在" + DateTime.Now + "将金额由" + item.Money + "更改为：" + filters.Money + "\n" + item.Remarks;
+                    item.Money = filters.Money;
+                }
+                if(filters.Remarks != null)
+                {
+                    item.Remarks = filters.UserName + "在" + DateTime.Now + "备注:" + filters.Remarks + "\n" + item.Remarks;
+                }
+                item.Updater = filters.UserName;
+                item.UpdateTime = DateTime.Now;
+            }
+
+            result = (await _context.SaveChangesAsync() > 0) ? "成功" : "保存失败";
+
+            return result;
+        }
+
+        /// <summary>
         /// 返回行业入账信息表实体数据
         /// </summary>
         /// <param name="grp">续费证明数据</param>

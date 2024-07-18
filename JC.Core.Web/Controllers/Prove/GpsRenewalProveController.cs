@@ -540,10 +540,12 @@ namespace JC.Core.Web.Controllers.Prove
             var writeOffRight = _userService.HasRightAsync(userid, "/GpsRenewalProveSelect/WriteOff").Result;
             var exportRight = _userService.HasRightAsync(userid, "/GpsRenewalProveSelect/Export").Result;
             var uploadRight = _userService.HasRightAsync(userid, "/GpsRenewalProveSelect/Upload").Result;
+            var batchEditProveRight = _userService.HasRightAsync(userid, "/GpsRenewalProveSelect/BatchEditProve").Result;
             @ViewBag.EntryRight = entryRight;
             @ViewBag.WriteOffRight = writeOffRight;
             @ViewBag.ExportRight = exportRight;
             @ViewBag.UploadRight = uploadRight;
+            @ViewBag.BatchEditProveRight = batchEditProveRight;
             return View();
         }
 
@@ -582,6 +584,20 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// 批量修改证明页面
+        /// </summary>
+        /// <param name="idsArrayStr">id数组字符串</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-批量修改证明页面")]
+        public IActionResult BatchEditProve(string idsArrayStr)
+        {
+            GpsRenewalProveDto result = new();
+            result.IdArrayStr = idsArrayStr;
+            return View(result);
+        }
+
+        /// <summary>
         /// 入账操作
         /// </summary>
         /// <param name="filters">查询参数</param>
@@ -592,6 +608,27 @@ namespace JC.Core.Web.Controllers.Prove
         {
             filters.UserName = User.Identity.GetLoginUserName();
             var result = await _gpsRenewalProveService.CustomerEntryAsync(filters).ConfigureAwait(false);
+            if (result.Contains("成功"))
+            {
+                return Json(new { success = true, message = "" });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
+        }
+
+        /// <summary>
+        /// 批量编辑操作
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-批量编辑操纵")]
+        public async Task<IActionResult> BatchEditProveStorage(GpsRenewalProveFiters filters)
+        {
+            filters.UserName = User.Identity.GetLoginUserName();
+            var result = await _gpsRenewalProveService.BatchEditProveStorageAsync(filters).ConfigureAwait(false);
             if (result.Contains("成功"))
             {
                 return Json(new { success = true, message = "" });

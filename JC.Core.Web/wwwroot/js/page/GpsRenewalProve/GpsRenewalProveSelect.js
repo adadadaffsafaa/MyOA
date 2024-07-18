@@ -2,6 +2,7 @@
 var writeOffRight = $("#WriteOffRight").val();
 var exportRight = $("#ExportRight").val();
 var uploadRight = $("#UploadRight").val();
+var batchEditProveRight = $("#BatchEditProveRight").val();
 
 $("#Select").click(function (e) {
     if ($("#SelectDiv").attr("style") == "display: none;") {
@@ -131,6 +132,33 @@ $("#batchEntry").click(function () {
             });
         } else {
             parent.layer.alert("请选择要入账的数据");
+        }
+    }
+});
+
+//批量修改证明
+$("#batchEditProve").click(function () {
+    if (batchEditProveRight != "'True'") {
+        parent.layer.alert("没有操作权限");
+    }
+    else {
+        var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+        var idsArray = batchEditDatas.Data;
+        if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+            parent.layer.open({
+                title: "服务费入账",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/GpsRenewalProve/BatchEditProve?idsArrayStr=' + idsArray],
+                area: ['75%', '50%'],
+                closeBtn: 1,
+                end: function () {
+                    $("#table_list").trigger("reloadGrid");
+                },
+            });
+        } else {
+            parent.layer.alert("请选择要修改的数据");
         }
     }
 });

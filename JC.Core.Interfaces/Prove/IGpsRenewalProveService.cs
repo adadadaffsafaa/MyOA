@@ -182,6 +182,13 @@ namespace JC.Core.Interfaces.Prove
         Task<string> CustomerEntryAsync(GpsRenewalProveFiters filters);
 
         /// <summary>
+        /// 批量编辑操作
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<string> BatchEditProveStorageAsync(GpsRenewalProveFiters filters);
+
+        /// <summary>
         /// 核销回款操作
         /// </summary>
         /// <param name="ids">id数组</param>

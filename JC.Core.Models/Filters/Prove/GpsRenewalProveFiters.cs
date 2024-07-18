@@ -223,6 +223,11 @@ namespace JC.Core.Models.Filters.Prove
         public string Remarks { get; set; }
 
         /// <summary>
+        /// 金额
+        /// </summary>
+        public decimal? Money { get; set; }
+
+        /// <summary>
         /// 入账备注
         /// </summary>
         public string EntryRemarks { get; set; }
