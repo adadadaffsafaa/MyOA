@@ -31,6 +31,7 @@ using System.Data;
 using JctsSafe.Core.Infrastructure.Utilities;
 using Microsoft.AspNetCore.Http;
 using Jcts.Core.Infrastructure.Utilities;
+using OfficeOpenXml;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -1388,6 +1389,135 @@ namespace JC.Core.Services.AppServices.Prove
         }
 
         /// <summary>
+        /// 打印GPS续费证明页面
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<GpsRenewalProveDto>> PrintGpsRenewalProveDataListAsync(GpsRenewalProveFiters filters)
+        {
+            var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && x.IsPrinted && x.PrintedHandleState != "无需处理");
+
+            query = await QueryGpsRenewalProve(query, filters, true);
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList = await (from g in query
+                                   select new GpsRenewalProveDto
+                                   {
+                                       Id = g.Id,
+                                       IsPrintedStr = g.IsPrinted ? "是" : "否",
+                                       PrintedHandleState = g.PrintedHandleState,
+                                       ProveNumber = g.ProveNumber,
+                                       CarNum = g.CarNum,
+                                       TerminalID = g.TerminalID,
+                                       CarOwner = g.CarOwner,
+                                       ServeValidStartDate = g.ServeValidStartDate,
+                                       ServeValidLastDate = g.ServeValidLastDate,
+                                       BelongingBusiness = g.BelongingBusiness,
+                                       Creator = g.Creator,
+                                       CreateDateTime = g.CreateDateTime,
+                                   }).OrderByDescending(x => x.CreateDateTime).Skip(skip).Take(filters.rows).ToListAsync();
+
+            return new PagedResult<GpsRenewalProveDto>
+            {
+                rows = queryList.ToList(),
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 打印续费证明
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="printType">打印类型（0->续费证明,1->主动安全续费证明）</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<string> PrintGpsRenewalProve(string id, string printType, string userName)
+        {
+            var query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => x.Id == id);
+            if (query != null)
+            {
+                //没生成证明的数据需要生成电子档
+                if(query.GeneratedState == "待生成")
+                {
+                    GpsRenewalProveFiters fiters = new();
+                    fiters.Id = id;
+                    var result = await GeneratedGpsRenewalProveAsync(fiters);
+                    if(result != "成功")
+                    {
+                        return result;
+                    }
+
+                    query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => x.Id == id);
+                }
+                var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GpsRenewalProveTemplate.xlsx";
+                string guid = Guid.NewGuid().ToString("N");
+                var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GpsRenewalProvePrint" + Path.DirectorySeparatorChar + "GpsRenewalProve-" + query.CarNum + "-" + guid + ".xlsx";
+                var getPsiFileName = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GpsRenewalProvePrint" + Path.DirectorySeparatorChar + "GpsRenewalProve-" + query.CarNum + "-" + guid + ".xlsx";
+
+                // 检查文件是否存在
+                if (File.Exists(filePath))
+                {
+                    // 打开模板文件
+                    using var package = new ExcelPackage(new FileInfo(filePath));
+                    try
+                    {
+                        // 获取工作表
+                        var worksheet = package.Workbook.Worksheets[0];
+
+                        // 将数据填充到指定单元格中
+                        worksheet.Cells["E1"].Value = query.ProveNumber;
+                        worksheet.Cells["A2"].Value = query.CarOwner;
+                        worksheet.Cells["B4"].Value = "    " + query.CarNum;
+                        worksheet.Cells["B5"].Value = "    " + query.VehicleTerminalModel;
+                        worksheet.Cells["F5"].Value = " " + query.AnnouncementBatch;
+                        worksheet.Cells["B6"].Value = "   " + query.ProduceFactory;
+                        worksheet.Cells["B7"].Value = query.NetworkAccessDate?.Year + "  " + query.NetworkAccessDate?.Month + "  " + query.NetworkAccessDate?.Day;
+                        worksheet.Cells["F7"].Value = query.LastOnlineDate?.Year + "  " + query.LastOnlineDate?.Month + "  " + query.LastOnlineDate?.Day;
+                        worksheet.Cells["B8"].Value = "    " + query.ServeValidStartDate?.Year + "  " + query.ServeValidStartDate?.Month + "  " + query.ServeValidStartDate?.Day + "    " + query.ServeValidLastDate?.Year + "  " + query.ServeValidLastDate?.Month + "   " + query.ServeValidLastDate?.Day;
+                        worksheet.Cells["A12"].Value = "            " + query.BelongingBusiness + "                    " + DateTime.Now.Year + "  " + DateTime.Now.Month + "  " + DateTime.Now.Day;
+                        if(printType == "1")
+                        {
+                            worksheet.Cells["B9"].Value = "  主动安全系统视频设备   该车在线运行正常";
+                        }
+
+                        // 保存为新文件
+                        package.SaveAs(new FileInfo(psiFileName));
+
+                        query.PrintedTime = DateTime.Now;
+                        query.Printed = userName;
+                        query.PrintedHandleState = "已处理";
+                        var updataBool = await _context.SaveChangesAsync() > 0;
+
+                        if (updataBool)
+                        {
+                            return "存储成功" + getPsiFileName;
+                        }
+                        else
+                        {
+                            return "存储数据失败,请联系管理人员";
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Error("续费证明打印异常信息：" + ex.Message);
+                        return "打印模板错误（" + ex.Message + "）,请联系管理员";
+                    }
+                }
+                else
+                {
+                    return "不存在打印模板,请联系管理员";
+                }
+            }
+            else
+            {
+                return "不存在要打印的数据,请联系管理员";
+            }
+        }
+
+        /// <summary>
         /// GPS续费证明查询页面数据
         /// </summary>
         /// <param name="filters">查询过滤</param>
@@ -1439,7 +1569,7 @@ namespace JC.Core.Services.AppServices.Prove
 
             //查询入账状态时，查询出所有数据并赋值入账状态进行筛选
             if (filters.EntryState.IsNotBlank() && filters.EntryState != "全部") {
-                var queryList = await querySelect.OrderByDescending(x => x.ProveNumber).ToListAsync();
+                var queryList = await querySelect.OrderByDescending(x => x.CreateDateTime).ToListAsync();
 
                 var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
                 var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.FeeType == "服务费" && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
@@ -1451,7 +1581,6 @@ namespace JC.Core.Services.AppServices.Prove
                     var queryIndustryCustomerMessage = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
 
                     item.EntryState = queryIndustryCustomerMessage != null ? "已入账" : "未入账";
-                    
                 }
 
                 queryList = queryList.Where(x => x.EntryState == filters.EntryState).ToList();
@@ -1479,7 +1608,7 @@ namespace JC.Core.Services.AppServices.Prove
             //不需要查询入账状态时，查询出分页数据后再赋值入账状态进行筛选
             else
             {
-                var queryList = await querySelect.OrderByDescending(x => x.ProveNumber).Skip(skip).Take(filters.rows).ToListAsync();
+                var queryList = await querySelect.OrderByDescending(x => x.CreateDateTime).Skip(skip).Take(filters.rows).ToListAsync();
                 var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
                 var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.FeeType == "服务费" && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
                 var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.Id)).ToListAsync();
@@ -1856,6 +1985,10 @@ namespace JC.Core.Services.AppServices.Prove
             if (filters.FreightHandleState.IsNotBlank() && filters.FreightHandleState != "全部")
             {
                 query = query.Where(x => x.FreightHandleState == filters.FreightHandleState);
+            }
+            if (filters.PrintedHandleState.IsNotBlank() && filters.PrintedHandleState != "全部")
+            {
+                query = query.Where(x => x.PrintedHandleState == filters.PrintedHandleState);
             }
             if (filters.RevertFreightHandleState.IsNotBlank() && filters.RevertFreightHandleState != "全部")
             {

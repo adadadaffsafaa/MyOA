@@ -161,6 +161,22 @@ namespace JC.Core.Interfaces.Prove
         Task<bool> RenewalGpsRenewalProveFreightDataAsync(GpsRenewalProveFiters filters);
 
         /// <summary>
+        /// 打印GPS续费证明页面数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<PagedResult<GpsRenewalProveDto>> PrintGpsRenewalProveDataListAsync(GpsRenewalProveFiters filters);
+
+        /// <summary>
+        /// 打印续费证明
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="printType">打印类型（0->续费证明,1->主动安全续费证明）</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<string> PrintGpsRenewalProve(string id, string printType, string userName);
+
+        /// <summary>
         /// GPS续费证明查询页面数据
         /// </summary>
         /// <param name="filters">查询参数</param>

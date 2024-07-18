@@ -1083,6 +1083,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/GpsRenewalProve/PrintGpsRenewalProveFreight.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/GpsRenewalProve/PrintGpsRenewalProveFreight.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",

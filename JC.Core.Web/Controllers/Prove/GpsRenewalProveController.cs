@@ -529,6 +529,60 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// 打印GPS续费证明页面
+        /// </summary>
+        /// <returns></returns>
+        [Description("GPS续费证明-打印GPS续费证明页面")]
+        public IActionResult PrintGpsRenewalProveFreight()
+        {
+            var userid = User.Identity.GetLoginUserId();
+            var printRight = _userService.HasRightAsync(userid, "/PrintGpsRenewalProve/Print").Result;
+            @ViewBag.PrintRight = printRight;
+            return View();
+        }
+
+        /// <summary>
+        /// 打印GPS续费证明页面数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-打印GPS续费证明页面数据")]
+        public async Task<IActionResult> PrintGpsRenewalProveDataList(GpsRenewalProveFiters filters)
+        {
+            var result = await _gpsRenewalProveService.PrintGpsRenewalProveDataListAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 打印续费证明
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="printType">打印类型（0->续费证明,1->主动安全续费证明）</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-打印续费证明")]
+        public async Task<IActionResult> PrintGpsRenewalProve(string id, string printType)
+        {
+
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = await _gpsRenewalProveService.PrintGpsRenewalProve(id, printType, userName).ConfigureAwait(false);
+
+            if (result.Contains("存储成功"))
+            {
+                var usl = result.Replace("存储成功", "");
+                // 返回成功响应，包括打印文件的URL
+                return Json(new { success = true, fileUrl = usl });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
+        }
+
+        /// <summary>
         /// GPS续费证明查询页面
         /// </summary>
         /// <returns></returns>
