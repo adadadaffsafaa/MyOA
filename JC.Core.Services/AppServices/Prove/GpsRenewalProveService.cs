@@ -1468,7 +1468,7 @@ namespace JC.Core.Services.AppServices.Prove
                         var worksheet = package.Workbook.Worksheets[0];
 
                         // 将数据填充到指定单元格中
-                        worksheet.Cells["E1"].Value = query.ProveNumber;
+                        //worksheet.Cells["E1"].Value = query.ProveNumber;
                         worksheet.Cells["A2"].Value = query.CarOwner;
                         worksheet.Cells["B4"].Value = "    " + query.CarNum;
                         worksheet.Cells["B5"].Value = "    " + query.VehicleTerminalModel;
