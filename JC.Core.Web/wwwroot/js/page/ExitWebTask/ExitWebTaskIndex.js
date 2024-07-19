@@ -160,6 +160,7 @@ function searchData() {
 function filterJson() {
     return {
         CarNum: $("#CarNum").val(),
+        ChangeCarNum: $("#ChangeCarNum").val(),
         TerminalID: $("#TerminalID").val(),
         CostomerUnit: $("#CostomerUnit").val(),
         CostomerType: $("#CostomerTypeName").val(),

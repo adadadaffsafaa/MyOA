@@ -230,6 +230,7 @@ function filterJson() {
         TaskType: $("#TaskTypeName").val(),
         BelongingBusinessId: $("#BelongingBusinessId").val(),
         CreatorId: $("#CreatorId").val(),
+        ChangeCarNum: $("#ChangeCarNum").val(),
     };
 }
 

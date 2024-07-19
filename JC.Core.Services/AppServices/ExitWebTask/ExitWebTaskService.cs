@@ -57,6 +57,10 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 queryList = queryList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
             }
+            if (filters.ChangeCarNum.IsNotBlank())
+            {
+                queryList = queryList.Where(x => x.ChangeCarNum != null && x.ChangeCarNum.Contains(filters.ChangeCarNum)).ToList();
+            }
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
@@ -885,6 +889,10 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             if (filters.CarNum.IsNotBlank())
             {
                 queryExitWebTaskEntityList = queryExitWebTaskEntityList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+            }
+            if (filters.ChangeCarNum.IsNotBlank())
+            {
+                queryExitWebTaskEntityList = queryExitWebTaskEntityList.Where(x => x.ChangeCarNum != null && x.ChangeCarNum.Contains(filters.ChangeCarNum)).ToList();
             }
 
             if (filters.sidx.IsNotBlank() && filters.sidx != "carSum")

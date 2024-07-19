@@ -52,6 +52,11 @@ namespace JC.Core.Models.Filters.ExitWebTask
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 变更后车牌号
+        /// </summary>
+        public string ChangeCarNum { get; set; }
+
+        /// <summary>
         /// 车载号
         /// </summary>
         public string TerminalID { get; set; }
