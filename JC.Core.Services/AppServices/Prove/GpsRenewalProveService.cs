@@ -31,7 +31,6 @@ using System.Data;
 using Microsoft.AspNetCore.Http;
 using Jcts.Core.Infrastructure.Utilities;
 using OfficeOpenXml;
-using System.IO.Compression;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -1203,7 +1202,16 @@ namespace JC.Core.Services.AppServices.Prove
                 {
                     foreach (var fileUrl in proveUrlAddressArray)
                     {
-                        var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + fileUrl; // Remove leading '/'
+                        var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot";
+                        if (Environment.OSVersion.Platform == PlatformID.Unix)
+                        {
+                            filePath += fileUrl.Replace("\\", "/");
+                        }
+                        else // Windows
+                        {
+                            filePath += fileUrl.Replace("/", "\\");
+                        }
+
                         if (System.IO.File.Exists(filePath))
                         {
                             var zipEntryName = Path.GetFileName(filePath);
@@ -1215,10 +1223,16 @@ namespace JC.Core.Services.AppServices.Prove
                                 await fileStream.CopyToAsync(entryStream);
                             }
                         }
+                        else
+                        {
+                            statusDto.Message = $"找不到文件错误: " + filePath;
+                            statusDto.Success = false;
+                            return statusDto;
+                        }
                     }
                 }
 
-                statusDto.Url = $"/UploadFile/GPSRenewalProve/{zipFileName}";
+                statusDto.Url = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar +  zipFileName;
                 statusDto.Success = true;
             }
             catch(Exception e)
@@ -1229,7 +1243,7 @@ namespace JC.Core.Services.AppServices.Prove
 
             return statusDto;
         }
-
+        
         /// <summary>
         /// 返回证明电子档地址
         /// </summary>
@@ -1551,7 +1565,7 @@ namespace JC.Core.Services.AppServices.Prove
                         worksheet.Cells["A12"].Value = "            " + query.BelongingBusiness + "                    " + DateTime.Now.Year + "  " + DateTime.Now.Month + "  " + DateTime.Now.Day;
                         if(printType == "1")
                         {
-                            worksheet.Cells["B9"].Value = "  主动安全系统视频设备   该车在线运行正常";
+                            worksheet.Cells["B9"].Value = "    主动安全系统视频设备   该车在线运行正常";
                         }
 
                         // 保存为新文件

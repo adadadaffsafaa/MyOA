@@ -438,13 +438,33 @@ function batchDownloadModel(idsArray, type) {
                         url: '/GpsRenewalProve/BatchDownload',	//这是后端接口的url
                         data: { idArray: idsArray, type: type },
                         dataType: 'json',
-                        success: function (response) {
+                        success: function (res) {
                             $('#loading').hide();
+
                             if (res.success) {
-                                var link = document.createElement('a');
-                                link.href = response.url;
-                                link.download = '续费证明.zip'; // Optional: Set default filename for the download
-                                link.click();
+                                // 新文件名
+                                const newFileName = 'GPS续费证明';
+                                const url = res.url;
+
+                                // 发起fetch请求获取文件
+                                fetch(url)
+                                    .then(response => response.blob())
+                                    .then(blob => {
+                                        // 创建一个下载链接
+                                        const url = window.URL.createObjectURL(blob);
+                                        const a = document.createElement('a');
+                                        a.href = url;
+                                        a.download = newFileName;
+
+                                        // 模拟点击下载链接
+                                        a.click();
+
+                                        // 释放URL对象
+                                        window.URL.revokeObjectURL(url);
+                                    })
+                                    .catch(error => {
+                                        console.error('下载文件时出错:', error);
+                                    });
                             } else {
                                 layer.msg(res.message);
                                 return false;
