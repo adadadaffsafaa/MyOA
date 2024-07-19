@@ -1545,8 +1545,8 @@ namespace JC.Core.Services.AppServices.Prove
                         worksheet.Cells["B5"].Value = "    " + query.VehicleTerminalModel;
                         worksheet.Cells["F5"].Value = " " + query.AnnouncementBatch;
                         worksheet.Cells["B6"].Value = "   " + query.ProduceFactory;
-                        worksheet.Cells["B7"].Value = query.NetworkAccessDate?.Year + "  " + query.NetworkAccessDate?.Month + "  " + query.NetworkAccessDate?.Day;
-                        worksheet.Cells["F7"].Value = query.LastOnlineDate?.Year + "  " + query.LastOnlineDate?.Month + "  " + query.LastOnlineDate?.Day;
+                        worksheet.Cells["B7"].Value = query.NetworkAccessDate?.Year + "  " + query.NetworkAccessDate?.Month + "   " + query.NetworkAccessDate?.Day;
+                        worksheet.Cells["F7"].Value = query.LastOnlineDate?.Year + "   " + query.LastOnlineDate?.Month + "  " + query.LastOnlineDate?.Day;
                         worksheet.Cells["B8"].Value = "    " + query.ServeValidStartDate?.Year + "  " + query.ServeValidStartDate?.Month + "  " + query.ServeValidStartDate?.Day + "    " + query.ServeValidLastDate?.Year + "  " + query.ServeValidLastDate?.Month + "   " + query.ServeValidLastDate?.Day;
                         worksheet.Cells["A12"].Value = "            " + query.BelongingBusiness + "                    " + DateTime.Now.Year + "  " + DateTime.Now.Month + "  " + DateTime.Now.Day;
                         if(printType == "1")
