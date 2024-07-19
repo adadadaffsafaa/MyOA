@@ -413,6 +413,21 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// 批量下载电子档
+        /// </summary>
+        /// <param name="dto">查询过滤</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-批量下载电子档")]
+        public async Task<IActionResult> BatchDownload(GpsRenewalProveDto dto)
+        {
+            dto.UserName = User.Identity.GetLoginUserName();
+            var result = await _gpsRenewalProveService.BatchDownloadAsync(dto).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 返回证明电子档地址
         /// </summary>
         /// <param name="id">主键id</param>

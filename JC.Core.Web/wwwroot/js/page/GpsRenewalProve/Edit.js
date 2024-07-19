@@ -390,6 +390,79 @@ $("#BatchGenerated").click(function () {
     }
 });
 
+//批量下载证明电子档操作方法
+$("#BatchDownloadPdf").click(function () {
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    var idsArray = batchEditDatas.Data;
+    if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+        batchDownloadModel(idsArray, "pdf");
+    } else {
+        parent.layer.alert("请选择要生成的数据");
+    }
+    
+});
+
+//批量下载证明图片操作方法
+$("#BatchDownloadImage").click(function () {
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    var idsArray = batchEditDatas.Data;
+    if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+        batchDownloadModel(idsArray, "image");
+    } else {
+        parent.layer.alert("请选择要生成的数据");
+    }
+
+});
+
+//批量下载电子档操作
+function batchDownloadModel(idsArray, type) {
+
+    $.ajax({
+        type: 'POST',
+        url: '/GpsRenewalProve/IsVerifyGpsRenewalProve',	//这是后端接口的url
+        data: { ids: idsArray, operateType: "下载" },
+        dataType: 'json',
+        success: function (res) {
+            if (res.success) {
+                parent.layer.confirm("是否下载选中的" + idsArray.length + "条证明", {
+                    title: ['下载操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+                    area: ['400px', '200px'],
+                    btn: ['确认', '取消']
+                }, function (index) {
+                    parent.layer.close(index);
+
+                    $('#loading').show();
+                    layer.msg("正在下载中...");
+                    $.ajax({
+                        type: 'POST',
+                        url: '/GpsRenewalProve/BatchDownload',	//这是后端接口的url
+                        data: { idArray: idsArray, type: type },
+                        dataType: 'json',
+                        success: function (response) {
+                            $('#loading').hide();
+                            if (res.success) {
+                                var link = document.createElement('a');
+                                link.href = response.url;
+                                link.download = '续费证明.zip'; // Optional: Set default filename for the download
+                                link.click();
+                            } else {
+                                layer.msg(res.message);
+                                return false;
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            $('#loading').hide();
+                            console.error('Error:', error);
+                        }
+                    });
+                });
+            } else {
+                layer.msg(res.message);
+            }
+        }
+    });
+}
+
 //下载电子档操作
 function downloadModel(id, carNum, type) {
     $('#loading').show();
@@ -531,6 +604,7 @@ $(document).ready(function () {
         frozen: true,
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
+        rowList: [10, 15, 25, 50, 100, 500],
         url: '/GpsRenewalProve/GetGpsRenewalProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
         colNames: ['操作', '是否作废', '申请作废状态', '是否需要打印', '打印处理状态', '是否需要修改货运', '货运处理状态', '电子档生成状态', '回款状态', '证明编号', '金额', '车牌号', '车载号', '业主/车主', '车载终端型号', '交通运输部公告批次', '生产厂家', '入网时间', '最后上线时间', '服务有效期开始时间', '服务有效期结束时间', '备注（证明打印）', '备注（系统展示）'],
         colModel: [

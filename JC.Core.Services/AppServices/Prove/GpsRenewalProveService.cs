@@ -28,10 +28,10 @@ using static iText.Kernel.Font.PdfFontFactory;
 using Aspose.Pdf.Devices;
 using JC.Core.Models.Enum;
 using System.Data;
-using JctsSafe.Core.Infrastructure.Utilities;
 using Microsoft.AspNetCore.Http;
 using Jcts.Core.Infrastructure.Utilities;
 using OfficeOpenXml;
+using System.IO.Compression;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -579,6 +579,7 @@ namespace JC.Core.Services.AppServices.Prove
                     break;
 
                 case "作废":
+                case "下载":
                     //校验是否存在已作废的数据
                     result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
                     //未生成电子档的数据
@@ -1157,6 +1158,76 @@ namespace JC.Core.Services.AppServices.Prove
 
             // 关闭流
             imageStream.Close();
+        }
+
+        /// <summary>
+        /// 批量下载电子档
+        /// </summary>
+        /// <param name="dto">查询参数</param>
+        /// <returns></returns>
+        public async Task<StatusDto> BatchDownloadAsync(GpsRenewalProveDto dto)
+        {
+            StatusDto statusDto = new();
+
+            if (dto.IdArray == null || dto.IdArray.Length <= 0)
+            {
+                statusDto.Success = false;
+                statusDto.Message = "选中的数据为空";
+                return statusDto;
+            }
+
+            var queryList = await _context.GpsRenewalProve.Where(x => dto.IdArray.Contains(x.Id)).ToListAsync();
+            if (queryList.Count <= 0)
+            {
+                statusDto.Success = false;
+                statusDto.Message = "选中的数据为空";
+            }
+
+            var proveUrlAddressArray = dto.Type switch
+            {
+                "image" => queryList.Select(x => x.ImageUrlAddress).ToArray(),
+                "pdf" => queryList.Select(x => x.ProveUrlAddress).ToArray(),
+                _ => new string[0],
+            };
+
+            var baseDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "UploadFile", "GPSRenewalProve");
+
+            // 生成唯一的 ZIP 文件名
+            var zipFileName = $"{dto.UserName}续费证明{Guid.NewGuid():N}.zip";
+            var zipFilePath = Path.Combine(baseDirectory, zipFileName);
+
+            try
+            {
+                using (var zipStream = new FileStream(zipFilePath, FileMode.Create, FileAccess.Write))
+                using (var archive = new System.IO.Compression.ZipArchive(zipStream, System.IO.Compression.ZipArchiveMode.Create))
+                {
+                    foreach (var fileUrl in proveUrlAddressArray)
+                    {
+                        var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + fileUrl; // Remove leading '/'
+                        if (System.IO.File.Exists(filePath))
+                        {
+                            var zipEntryName = Path.GetFileName(filePath);
+                            var zipEntry = archive.CreateEntry(zipEntryName);
+
+                            using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                            using (var entryStream = zipEntry.Open())
+                            {
+                                await fileStream.CopyToAsync(entryStream);
+                            }
+                        }
+                    }
+                }
+
+                statusDto.Url = $"/UploadFile/GPSRenewalProve/{zipFileName}";
+                statusDto.Success = true;
+            }
+            catch(Exception e)
+            {
+                statusDto.Message = $"错误: {e.Message}";
+                statusDto.Success = false;
+            }
+
+            return statusDto;
         }
 
         /// <summary>

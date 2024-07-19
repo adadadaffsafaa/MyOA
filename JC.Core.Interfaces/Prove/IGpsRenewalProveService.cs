@@ -118,6 +118,13 @@ namespace JC.Core.Interfaces.Prove
         Task<string> GeneratedGpsRenewalProveAsync(GpsRenewalProveFiters filters);
 
         /// <summary>
+        /// 批量下载电子档
+        /// </summary>
+        /// <param name="dto">查询参数</param>
+        /// <returns></returns>
+        Task<StatusDto> BatchDownloadAsync(GpsRenewalProveDto dto);
+
+        /// <summary>
         /// 返回证明电子档地址
         /// </summary>
         /// <param name="id">主键id</param>

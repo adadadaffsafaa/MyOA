@@ -512,5 +512,11 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Display(Name = "字段")]
         public String Field { get; set; }
+
+        /// <summary>
+        /// 电子档类型 （image为图片，pdf为PDF文档）
+        /// </summary>
+        [Display(Name = "电子档类型 （image为图片，pdf为PDF文档）")]
+        public String Type { get; set; }
     }
 }
