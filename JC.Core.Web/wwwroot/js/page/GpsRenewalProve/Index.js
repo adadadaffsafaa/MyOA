@@ -82,6 +82,7 @@ function searchData() {
         ProveNumber: $("#ProveNumber").val(),
         StartCreateDateTime: $("#StartCreateDateTime").val(),
         EndCreateDateTime: $("#EndCreateDateTime").val(),
+        GeneratedState: $("#GeneratedState").val(),
     };
     XPage.Search(json);
     document.getElementById("Select").click();

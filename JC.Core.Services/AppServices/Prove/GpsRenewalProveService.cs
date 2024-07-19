@@ -88,6 +88,14 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 queryGpsRenewalProve = queryGpsRenewalProve.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
             }
+            if (filters.BelongingBusinessId.IsNotBlank())
+            {
+                queryGpsRenewalProve = queryGpsRenewalProve.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
+            }
+            if(filters.GeneratedState.IsNotBlank() && filters.GeneratedState != "全部")
+            {
+                queryGpsRenewalProve = queryGpsRenewalProve.Where(x => x.GeneratedState == filters.GeneratedState);
+            }
 
             var queryGpsRenewalProveList = await (from g in queryGpsRenewalProve
                                                   select new GpsRenewalProveDto
