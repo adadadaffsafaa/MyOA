@@ -122,7 +122,7 @@ namespace JC.Core.Interfaces.Prove
         /// </summary>
         /// <param name="dto">查询参数</param>
         /// <returns></returns>
-        Task<string> BatchDownloadAsync(GpsRenewalProveDto dto);
+        Task<StatusDto> BatchDownloadAsync(GpsRenewalProveDto dto);
 
         /// <summary>
         /// 返回证明电子档地址

@@ -440,30 +440,8 @@ function batchDownloadModel(idsArray, type) {
                         dataType: 'json',
                         success: function (res) {
                             $('#loading').hide();
-                            // 新文件名
-                            const newFileName = 'GPS续费证明';
 
-                            // 发起fetch请求获取文件
-                            fetch(res)
-                                .then(response => response.blob())
-                                .then(blob => {
-                                    // 创建一个下载链接
-                                    const url = window.URL.createObjectURL(blob);
-                                    const a = document.createElement('a');
-                                    a.href = url;
-                                    a.download = newFileName;
-
-                                    // 模拟点击下载链接
-                                    a.click();
-
-                                    // 释放URL对象
-                                    window.URL.revokeObjectURL(url);
-                                })
-                                .catch(error => {
-                                    console.error('下载文件时出错:', error);
-                                });
-
-                            /*if (res.success) {
+                            if (res.success) {
                                 // 新文件名
                                 const newFileName = 'GPS续费证明';
                                 const url = res.url;
@@ -490,7 +468,7 @@ function batchDownloadModel(idsArray, type) {
                             } else {
                                 layer.msg(res.message);
                                 return false;
-                            }*/
+                            }
                         },
                         error: function (xhr, status, error) {
                             $('#loading').hide();
