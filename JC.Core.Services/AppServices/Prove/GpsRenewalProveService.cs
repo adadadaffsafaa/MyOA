@@ -118,11 +118,11 @@ namespace JC.Core.Services.AppServices.Prove
 
             if (filters.CarNum.IsNotBlank())
             {
-                queryGroupByList = queryGroupByList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+                queryGroupByList = queryGroupByList.Where(x => x.CarNum.IsNotBlank() && x.CarNum.Contains(filters.CarNum)).ToList();
             }
             if (filters.TerminalID.IsNotBlank())
             {
-                queryGroupByList = queryGroupByList.Where(x => x.TerminalID.Contains(filters.TerminalID)).ToList();
+                queryGroupByList = queryGroupByList.Where(x =>x.TerminalID.IsNotBlank() &&  x.TerminalID.Contains(filters.TerminalID)).ToList();
             }
             if (filters.ProveNumber.IsNotBlank())
             {
