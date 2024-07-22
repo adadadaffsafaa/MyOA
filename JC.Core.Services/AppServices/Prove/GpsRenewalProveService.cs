@@ -1172,7 +1172,7 @@ namespace JC.Core.Services.AppServices.Prove
         /// </summary>
         /// <param name="dto">查询参数</param>
         /// <returns></returns>
-        public async Task<StatusDto> BatchDownloadAsync(GpsRenewalProveDto dto)
+        public async Task<string> BatchDownloadAsync(GpsRenewalProveDto dto)
         {
             StatusDto statusDto = new();
 
@@ -1180,7 +1180,7 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 statusDto.Success = false;
                 statusDto.Message = "选中的数据为空";
-                return statusDto;
+                return "";
             }
 
             var queryList = await _context.GpsRenewalProve.Where(x => dto.IdArray.Contains(x.Id)).ToListAsync();
@@ -1235,21 +1235,21 @@ namespace JC.Core.Services.AppServices.Prove
                         {
                             statusDto.Message = $"找不到文件错误: " + filePath;
                             statusDto.Success = false;
-                            return statusDto;
+                            return "";
                         }
                     }
                 }
 
                 statusDto.Url = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSRenewalProve" + Path.DirectorySeparatorChar +  zipFileName;
                 statusDto.Success = true;
+                return statusDto.Url;
             }
             catch(Exception e)
             {
                 statusDto.Message = $"错误: {e.Message}";
                 statusDto.Success = false;
+                return "";
             }
-
-            return statusDto;
         }
         
         /// <summary>
