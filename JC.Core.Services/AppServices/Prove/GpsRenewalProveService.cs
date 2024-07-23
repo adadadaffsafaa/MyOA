@@ -300,35 +300,34 @@ namespace JC.Core.Services.AppServices.Prove
         {
             var result = "";
 
-            if (true)//超级管理员不用校验
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => ids.Contains(x.Id)).ToListAsync();
+
+            var queryStateList = queryBasicInformationList.Where(x => x.UseState == "退网" || x.UseState == "暂停").ToList();
+            var queryCarTypeList = queryBasicInformationList.Where(x => x.UseState != "退网" && x.UseState != "暂停" && x.CarType == "行业车" && x.BelongingBusinessId != userId).ToList();
+
+            if (queryStateList.Count > 0)
             {
-                var queryBasicInformationList = await _context.BasicInformation.Where(x => ids.Contains(x.Id)).ToListAsync();
-
-                var queryStateList = queryBasicInformationList.Where(x => x.UseState == "退网" || x.UseState == "暂停").ToList();
-                var queryCarTypeList = queryBasicInformationList.Where(x => x.UseState != "退网" && x.UseState != "暂停" && x.CarType == "行业车" && x.BelongingBusinessId != userId).ToList();
-
-                if (queryStateList.Count > 0)
-                {
-                    var carNumArrayString = queryStateList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += carNumArrayString + "是退网或暂停车辆，请恢复使用后再来下续费证明单";
-                }
-
-                if (queryCarTypeList.Count > 0)
-                {
-                    var carNumArrayString = queryCarTypeList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += "\n" + carNumArrayString + "是行业车并且所属业务员不是你，请更改所属业务员为你再来下续费证明单";
-                }
-
-                var basicInformationIdArray = queryBasicInformationList.Select(x => x.Id).ToArray();
-                var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.RevertFreightHandleState == "待处理" && basicInformationIdArray.Contains(x.BasicInformationId)).ToListAsync();
-                if(queryGpsRenewalProveList.Count > 0 )
-                {
-                    var carNumArrayString = queryGpsRenewalProveList.Select(x => x.CarNum).ToArray().Join(",");
-                    result += "\n" + carNumArrayString + "上一张证明已作废，财务未还原货运时间，不能下续费证明单";
-                }
+                var carNumArrayString = queryStateList.Select(x => x.CarNum).ToArray().Join(",");
+                result += carNumArrayString + "是退网或暂停车辆，请恢复使用后再来下续费证明单";
             }
 
-            if(result == "")
+            //超级管理员不用校验
+            if (queryCarTypeList.Count > 0 && !isSuperAdminFlag)
+            {
+                var carNumArrayString = queryCarTypeList.Select(x => x.CarNum).ToArray().Join(",");
+                result += "\n" + carNumArrayString + "是行业车并且所属业务员不是你，请更改所属业务员为你再来下续费证明单";
+            }
+
+            var basicInformationIdArray = queryBasicInformationList.Select(x => x.Id).ToArray();
+            var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.RevertFreightHandleState == "待处理" && basicInformationIdArray.Contains(x.BasicInformationId)).ToListAsync();
+            if (queryGpsRenewalProveList.Count > 0)
+            {
+                var carNumArrayString = queryGpsRenewalProveList.Select(x => x.CarNum).ToArray().Join(",");
+                result += "\n" + carNumArrayString + "上一张证明已作废，财务未还原货运时间，不能下续费证明单";
+            }
+
+
+            if (result == "")
             {
                 result = "成功";
             }
