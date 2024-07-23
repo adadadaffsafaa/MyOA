@@ -626,10 +626,11 @@ $(document).ready(function () {
         rownumWidth: 60,　　//序号列宽
         rowList: [10, 15, 25, 50, 100, 500],
         url: '/GpsRenewalProve/GetGpsRenewalProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
-        colNames: ['操作', '是否作废', '申请作废状态', '是否需要打印', '打印处理状态', '是否需要修改货运', '货运处理状态', '电子档生成状态', '回款状态', '证明编号', '金额', '车牌号', '车载号', '业主/车主', '车载终端型号', '交通运输部公告批次', '生产厂家', '入网时间', '最后上线时间', '服务有效期开始时间', '服务有效期结束时间', '备注（证明打印）', '备注（系统展示）'],
+        colNames: ['操作', '是否作废', '回款状态', '申请作废状态', '是否需要打印', '打印处理状态', '是否需要修改货运', '货运处理状态', '电子档生成状态', '回款状态', '证明编号', '金额', '车牌号', '车载号', '业主/车主', '车载终端型号', '交通运输部公告批次', '生产厂家', '入网时间', '最后上线时间', '服务有效期开始时间', '服务有效期结束时间', '备注（证明打印）', '备注（系统展示）'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 300, frozen: false, sortable: false },
             { name: 'isInvalidatedStr', index: 'isInvalidatedStr', width: 80, hidden: common.fieldVisible('IsInvalidatedStr') },
+            { name: 'paymentState', index: 'paymentState', width: 80, hidden: common.fieldVisible('PaymentState') },
             { name: 'invalidatedState', index: 'invalidatedState', width: 110, hidden: common.fieldVisible('invalidatedState') },
             { name: 'isPrintedStr', index: 'isPrintedStr', width: 110, hidden: common.fieldVisible('IsPrintedStr') },
             { name: 'printedHandleState', index: 'printedHandleState', width: 110, hidden: common.fieldVisible('PrintedHandleState') },
@@ -685,6 +686,7 @@ $(document).ready(function () {
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
             for (var i = 0; i < dataIDs.length; i++) {
                 var printedHandleState = allRowsInGrid[i].printedHandleState;
+                var paymentState = allRowsInGrid[i].paymentState;
                 var freightHandleState = allRowsInGrid[i].freightHandleState;
                 var isInvalidatedStr = allRowsInGrid[i].isInvalidatedStr;
                 var invalidatedState = allRowsInGrid[i].invalidatedState;
@@ -714,7 +716,9 @@ $(document).ready(function () {
 
                         auditAction += "<a onclick=\"downloadModel('" + dataIDs[i] + "','" + carNum + "','" + 'image' + "')\" style='color:#337ab7; margin-left:15px''>下载图片</a>";
 
-                        auditAction += "<a onclick=\"invalidatedModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#ed5565; margin-left:15px''>申请作废</a>";
+                        if (paymentState == "未回款") {
+                            auditAction += "<a onclick=\"invalidatedModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#ed5565; margin-left:15px''>申请作废</a>";
+                        }
                     }
                 }
 
