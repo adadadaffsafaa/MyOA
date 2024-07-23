@@ -541,8 +541,9 @@ namespace JC.Core.Services.AppServices.Prove
         /// 生成=》不能对作废，已生成电子档的数据操作
         /// 处理=》不能对作废，财务已处理货运的数据操作
         /// 还原=》不能对财务已还原货运的数据操作
-        /// 编辑，删除=》不能对作废，财务已处理货运，财务已打印，已生成电子档的数据操作
-        /// 作废=》不能对作废，正在申请作废，未生成电子档的数据操作
+        /// 编辑，删除=》不能对作废，已回款，财务已处理货运，财务已打印，已生成电子档的数据操作
+        /// 作废=》不能对作废，正在申请作废，未生成电子档，已回款的数据操作
+        /// 下载=》不能对作废，正在申请作废，未生成电子档的数据操作
         /// </summary>
         /// <param name="ids">主键id数组</param>
         /// <param name="operateType">操作类型</param>
@@ -568,6 +569,8 @@ namespace JC.Core.Services.AppServices.Prove
 
                 case "编辑":
                 case "删除":
+                    //校验是否存在已回款的数据
+                    result = HasPaymentStateData(queryGpsRenewalProveList, operateType, result);
                     //校验是否存在已作废的数据
                     result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
                     //校验是否存在财务已处理货运的数据
@@ -586,6 +589,15 @@ namespace JC.Core.Services.AppServices.Prove
                     break;
 
                 case "作废":
+                    //校验是否存在已回款的数据
+                    result = HasPaymentStateData(queryGpsRenewalProveList, operateType, result);
+                    //校验是否存在已作废的数据
+                    result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
+                    //未生成电子档的数据
+                    result = HasNotGeneratedElectronicDocsData(queryGpsRenewalProveList, operateType, result);
+                    //校验是否存在正在申请作废的数据
+                    result = HasPendingInvalidationRequestsData(queryGpsRenewalProveList, operateType, result);
+                    break;
                 case "下载":
                     //校验是否存在已作废的数据
                     result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
@@ -597,6 +609,24 @@ namespace JC.Core.Services.AppServices.Prove
             }
 
             return result == "" ? "成功" : result;
+        }
+
+        /// <summary>
+        /// 校验是否存在已回款的数据
+        /// </summary>
+        /// <param name="queryGpsRenewalProveList">选中的续费证明数据</param>
+        /// <param name="operateType">操作的类型</param>
+        /// <param name="result">提示返回值</param>
+        private static string HasPaymentStateData(List<GpsRenewalProveEntity> queryGpsRenewalProveList, string operateType, string result)
+        {
+            var queryFreightList = queryGpsRenewalProveList.Where(x => x.PaymentState == "已回款").ToList();
+            if (queryFreightList.Count > 0)
+            {
+                var carNumArrayString = queryFreightList.Select(x => x.CarNum).ToArray().Join(",");
+                result += carNumArrayString + "已回款，不能再" + operateType + "\n";
+            }
+
+            return result;
         }
 
         /// <summary>
