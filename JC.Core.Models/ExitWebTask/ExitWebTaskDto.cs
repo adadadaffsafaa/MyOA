@@ -233,5 +233,23 @@ namespace JC.Core.Models.ExitWebTask
         /// </summary>
         [Display(Name = "车辆信息字符串")]
         public string CarMessageShowStr { get; set; }
+
+        /// <summary>
+        /// 已处理任务数量
+        /// </summary>
+        [Display(Name = "已处理任务数量")]
+        public int AllHandleStateCount { get; set; }
+
+        /// <summary>
+        /// 退回任务数量
+        /// </summary>
+        [Display(Name = "退回任务数量")]
+        public int AllHandleStateBouncedCount { get; set; }
+
+        /// <summary>
+        /// 待处理任务数量
+        /// </summary>
+        [Display(Name = "待处理任务数量")]
+        public int AllAwaitHandleStateCount { get; set; }
     }
 }

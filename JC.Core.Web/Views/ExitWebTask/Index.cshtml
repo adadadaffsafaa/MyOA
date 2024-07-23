@@ -59,6 +59,11 @@
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info">查询</button>
                 <button id="btnAdd" type="button" class="btn btn-info">下单</button>
+                <span align="right">
+                    <span class="a" id="aSearch">&nbsp;已处理任务&nbsp;:&nbsp; <font id="AllHandleStateCount" color="red" size="5" face="宋体"> 0 </font> ,</span>
+                    <span class="a" id="aSearch">&nbsp;待处理任务&nbsp;:&nbsp; <font id="AllAwaitHandleStateCount" color="red" size="5" face="宋体"> 0 </font> , </span>
+                    <span class="a" id="aSearch">&nbsp;退回任务&nbsp;:&nbsp; <font id="AllHandleStateBouncedCount" color="red" size="5" face="宋体"> 0 </font>  </span>
+                </span>
             </div>
             <div id="SelectDiv" style="display: none;">
                 <table>
@@ -94,6 +99,7 @@
                                 <option value="全部">全部</option>
                                 <option value="待处理">待处理</option>
                                 <option value="已处理">已处理</option>
+                                <option value="退回">退回</option>
                             </select>
                         </td>
                     </tr>

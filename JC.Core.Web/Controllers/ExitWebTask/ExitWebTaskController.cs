@@ -62,6 +62,20 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
+        /// 退网任务数量
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务下单-退网任务数量")]
+        public async Task<IActionResult> GetExitWebTaskCount(ExitWebTaskFiters filters)
+        {
+            var result = await _exitWebTaskService.SearchExitWebTaskCountAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 添加退网任务页面
         /// </summary>
         /// <returns></returns>
@@ -506,6 +520,7 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         [Description("退网任务处理-退网任务处理首页分页搜索")]
         public async Task<IActionResult> ExitWebTaskHandleGetListWithPager(ExitWebTaskFiters filters)
         {
+            filters.IsHandlePage = true;
             var result = await _exitWebTaskService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
@@ -531,6 +546,53 @@ namespace JC.Core.Web.Controllers.ExitWebTask
             {
                 return Json(new { success = false, message = result });
             }
+        }
+
+        /// <summary>
+        /// 校验退网任务
+        /// </summary>
+        /// <param name="batchPlaceOrderId">任务id</param>
+        /// <param name="taskType">任务类型</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-退回操作")]
+        public async Task<IActionResult> IsVerifyExitWebTask(string batchPlaceOrderId, string taskType)
+        {
+            var result = await _exitWebTaskService.IsVerifyExitWebTaskAsync(batchPlaceOrderId, taskType).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 退回操作
+        /// </summary>
+        /// <param name="batchPlaceOrderId">任务id</param>
+        /// <param name="taskType">任务类型</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-退回操作")]
+        public IActionResult Bounced(string batchPlaceOrderId, string taskType)
+        {
+            ExitWebTaskDto result = new();
+            result.BatchPlaceOrderId = batchPlaceOrderId;
+            result.TaskType = taskType;
+            return View(result);
+        }
+
+        /// <summary>
+        /// 退回操作说明
+        /// </summary>
+        /// <param name="batchPlaceOrderId">任务批量id</param>
+        /// <param name="taskType">任务类型</param>
+        /// <param name="handleRemarks">退回说明</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务处理-退回操作说明")]
+        public async Task<IActionResult> BouncedExplain(string batchPlaceOrderId, string taskType, string handleRemarks)
+        {
+            var updater = User.Identity.GetLoginUserName();
+            var updaterId = User.Identity.GetLoginUserId();
+            var result = await _exitWebTaskService.BouncedExplainAsync(batchPlaceOrderId, taskType, handleRemarks, updater, updaterId).ConfigureAwait(false);
+            return Json(result);
         }
 
         /// <summary>

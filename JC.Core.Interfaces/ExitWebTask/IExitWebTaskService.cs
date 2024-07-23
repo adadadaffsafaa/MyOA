@@ -1,5 +1,6 @@
 ﻿using JC.Core.Infrastructure;
 using JC.Core.Models;
+using JC.Core.Models.Enum;
 using JC.Core.Models.ExitWebTask;
 using JC.Core.Models.Filters.ExitWebTask;
 using System.Collections.Generic;
@@ -19,6 +20,13 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         Task<PagedResult<ExitWebTaskDto>> SearchAsync(ExitWebTaskFiters filters);
+
+        /// <summary>
+        /// 退网任务分页搜索
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<ExitWebTaskDto> SearchExitWebTaskCountAsync(ExitWebTaskFiters filters);
 
         /// <summary>
         /// 退网任务添加页面数据
@@ -144,6 +152,25 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// <param name="filter">查询条件</param>
         /// <returns></returns>
         Task<string> ImportExcelAsync(ExitWebTaskFiters filter);
+
+        /// <summary>
+        /// 校验续费证明数据
+        /// </summary>
+        /// <param name="batchPlaceOrderId">任务批量id</param>
+        /// <param name="taskType">任务类型</param>
+        /// <returns></returns>
+        Task<StatusDto> IsVerifyExitWebTaskAsync(string batchPlaceOrderId, string taskType);
+
+        /// <summary>
+        /// 退回操作说明
+        /// </summary>
+        /// <param name="batchPlaceOrderId">任务批量id</param>
+        /// <param name="taskType">任务类型</param>
+        /// <param name="handleRemarks">退回说明</param>
+        /// <param name="updater">操作人</param>
+        /// <param name="updaterId">操作人id</param>
+        /// <returns></returns>
+        Task<bool> BouncedExplainAsync(string batchPlaceOrderId, string taskType, string handleRemarks, string updater, string updaterId);
 
         /// <summary>
         /// 任务处理操作页面数据

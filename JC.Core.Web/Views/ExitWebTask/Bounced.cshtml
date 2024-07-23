@@ -1,0 +1,58 @@
+﻿@model JC.Core.Models.ExitWebTask.ExitWebTaskDto
+@{
+    ViewBag.Title = "退回说明";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            <div class="row" style="margin-top: 10px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-1 control-label">退回说明<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        <textarea id="HandleRemarks" style="width:400px;height:160px;" value="@Model.HandleRemarks">@Model.HandleRemarks</textarea>
+                    </div>
+                </div>
+            </div>
+            <div style="display: none;">
+                <input style="width:200px;" id="BatchPlaceOrderId" name=@Html.TextBoxFor(m => m.BatchPlaceOrderId) />
+                <input style="width:200px;" id="TaskType" name=@Html.TextBoxFor(m => m.TaskType) />
+            </div>
+            <div class="form-group" style="margin-top:30px;margin-left:180px">
+                <button class="btn btn-info" type="button" id="btnPreview" onclick="btnSure()">确 定</button>
+                <button class="btn btn-info" type="button" id="btnBack" style="margin-left:30px" onclick="btnCancel()">取 消</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/ExitWebTask/Bounced.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/ExitWebTask/Bounced.min.js" asp-append-version="true"></script>
+    </environment>
+}

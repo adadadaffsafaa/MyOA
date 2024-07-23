@@ -903,6 +903,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/ExitWebTask/Bounced.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/ExitWebTask/Bounced.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/NetworkAccessProveEquipmentMessage/Index.min.js",
     "inputFiles": [
       "wwwroot/js/page/NetworkAccessProveEquipmentMessage/Index.js"

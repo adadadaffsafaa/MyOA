@@ -185,6 +185,33 @@ function Exprot() { //导出
     }
 }
 
+function bouncedModel(batchPlaceOrderId, taskType) {
+
+    $.ajax({
+        type: 'POST',
+        traditional: true,
+        url: '/ExitWebTask/IsVerifyExitWebTask',	//这是后端接口的url
+        data: { batchPlaceOrderId: batchPlaceOrderId, taskType: taskType },
+        success: function (data) {
+            if (data.success) {
+                parent.layer.open({
+                    title: taskType + "退回",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/ExitWebTask/Bounced?batchPlaceOrderId=' + batchPlaceOrderId + "&taskType=" + taskType],
+                    area: ['35%', '50%'],
+                    closeBtn: 1,
+                    end: function () {
+                        $("#table_list").trigger("reloadGrid");
+                    },
+                });
+            } else {
+                parent.layer.alert(data.message);
+            }
+        }
+    });
+}
 
 function selectModel(batchPlaceOrderId, taskType) {
     var url = "";
@@ -272,6 +299,7 @@ $(document).ready(function () {
             for (var i = 0; i < dataIDs.length; i++) {
                 var batchPlaceOrderId = allRowsInGrid[i].batchPlaceOrderId;
                 var taskType = allRowsInGrid[i].taskType;
+                var handleState = allRowsInGrid[i].handleState;
 
                 var auditAction = "";
                 //更新行的值，rowid为行id。
@@ -285,8 +313,9 @@ $(document).ready(function () {
                     auditAction += "<a onclick=\"selectModel('" + batchPlaceOrderId + "','" + taskType + "')\" style='color:#337ab7'>查看</a>";
                 }
 
-                if (handleRight == "'True'") {
+                if (handleRight == "'True'" && handleState == "待处理") {
                     auditAction += "<a onclick=\"handleModel('" + batchPlaceOrderId + "','" + taskType + "')\" style='color:#337ab7;margin-left:25px'>处理</a>";
+                    auditAction += "<a onclick=\"bouncedModel('" + batchPlaceOrderId + "','" + taskType + "')\" style='color:#ed5565;margin-left:25px'>退回</a>";
                 }
 
                 auditAction += "</div>";

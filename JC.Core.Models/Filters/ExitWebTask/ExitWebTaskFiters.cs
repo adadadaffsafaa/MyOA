@@ -155,5 +155,10 @@ namespace JC.Core.Models.Filters.ExitWebTask
         /// 使用状态
         /// </summary>
         public string UseState { get; set; }
+
+        /// <summary>
+        /// 是否处理页面
+        /// </summary>
+        public Boolean IsHandlePage { get; set; }
     }
 }

@@ -8,6 +8,7 @@ using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.ExitWebTask;
 using JC.Core.Models;
+using JC.Core.Models.Enum;
 using JC.Core.Models.ExitWebTask;
 using JC.Core.Models.Filters.ExitWebTask;
 using JctsSafe.Core.Infrastructure.Utilities;
@@ -108,9 +109,21 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 var list = exitWebTaskList.Where(x => x.BatchPlaceOrderId == item.BatchPlaceOrderId).ToList();
                 var handleStateCount = list.Where(x => x.HandleState == "已处理").ToList().Count;
+                var handleStateBouncedCount = list.Where(x => x.HandleState == "退回").ToList().Count;
+                var awaitHandleStateCount = list.Where(x => x.HandleState == "待处理").ToList().Count;
 
                 item.CarSum = list.Count;
-                item.HandleState = handleStateCount == item.CarSum ? "已处理" : "待处理";
+                if(handleStateBouncedCount > 0)
+                {
+                    item.HandleState = "退回";
+                }else if(awaitHandleStateCount > 0)
+                {
+                    item.HandleState = "待处理";
+                }
+                else
+                {
+                    item.HandleState = "已处理";
+                }
             }
 
             return new PagedResult<ExitWebTaskDto>
@@ -120,6 +133,37 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 page = filters.page,
                 pagesize = filters.rows,
             };
+        }
+
+        /// <summary>
+        /// 退网任务数量搜索
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<ExitWebTaskDto> SearchExitWebTaskCountAsync(ExitWebTaskFiters filters)
+        {
+            var queryExitWebTaskList = await QueryFilterData(filters);
+
+            var queryList = queryExitWebTaskList.ToList();
+
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                queryList = queryList.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit)).ToList();
+            }
+            if (filters.CarNum.IsNotBlank())
+            {
+                queryList = queryList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+            }
+            if (filters.ChangeCarNum.IsNotBlank())
+            {
+                queryList = queryList.Where(x => x.ChangeCarNum != null && x.ChangeCarNum.Contains(filters.ChangeCarNum)).ToList();
+            }
+            ExitWebTaskDto dto = new();
+            dto.AllHandleStateCount = queryExitWebTaskList.Where(x => x.HandleState == "已处理").GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList().Count;
+            dto.AllHandleStateBouncedCount = queryExitWebTaskList.Where(x => x.HandleState == "退回").GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList().Count;
+            dto.AllAwaitHandleStateCount = queryExitWebTaskList.Where(x => x.HandleState == "待处理").GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList().Count;
+
+            return dto;
         }
 
         /// <summary>
@@ -344,6 +388,11 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         {
             var query = _context.ExitWebTask.Where(x => !x.IsDeleted);
 
+            if (filters.IsHandlePage)
+            {
+                //处理页面过滤掉退回数据
+                query = query.Where(x => x.HandleState != "退回");
+            }
             if (filters.CostomerType.IsNotBlank())
             {
                 query = query.Where(x => x.CostomerType.Contains(filters.CostomerType));
@@ -871,6 +920,56 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 Console.WriteLine("UploadFiles Exception: " + ex.Message);
                 return "导出失败" + ex.ToString();
             }
+        }
+
+        /// <summary>
+        /// 校验续费证明数据
+        /// </summary>
+        /// <param name="batchPlaceOrderId">任务批量id</param>
+        /// <param name="taskType">任务类型</param>
+        /// <returns></returns>
+        public async Task<StatusDto> IsVerifyExitWebTaskAsync(string batchPlaceOrderId, string taskType)
+        {
+            StatusDto dto = new();
+            var queryList = await _context.ExitWebTask.Where(x =>!x.IsDeleted && x.HandleState == "已处理" && x.TaskType == taskType && x.BatchPlaceOrderId == batchPlaceOrderId).ToListAsync();
+
+            if(queryList.Count > 0)
+            {
+                var carNumStr = queryList.Select(x => x.CarNum).ToArray().Join(",");
+                dto.Success = false;
+                dto.Message = carNumStr + "已处理，不能再退回任务";
+            }
+            else
+            {
+                dto.Success = true;
+            }
+
+            return dto;
+        }
+
+        /// <summary>
+        /// 退回操作说明
+        /// </summary>
+        /// <param name="batchPlaceOrderId">任务批量id</param>
+        /// <param name="taskType">任务类型</param>
+        /// <param name="handleRemarks">退回说明</param>
+        /// <param name="updater">操作人</param>
+        /// <param name="updaterId">操作人id</param>
+        /// <returns></returns>
+        public async Task<bool> BouncedExplainAsync(string batchPlaceOrderId, string taskType, string handleRemarks, string updater, string updaterId)
+        {
+            var queryList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.BatchPlaceOrderId == batchPlaceOrderId && x.TaskType == taskType).ToListAsync();
+
+            foreach(var item in queryList)
+            {
+                item.HandleName = updater;
+                item.HandleNameId = updaterId;
+                item.HandleTime = DateTime.Now;
+                item.HandleState = "退回";
+                item.HandleRemarks = updater + DateTime.Now + "操作退回\n退回原因:" + handleRemarks;
+            }
+
+            return await _context.SaveChangesAsync() > 0;
         }
 
         /// <summary>
