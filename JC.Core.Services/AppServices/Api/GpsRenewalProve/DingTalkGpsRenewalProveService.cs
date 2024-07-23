@@ -852,11 +852,11 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                 item.IsInvalidated = true;
                 item.InvalidatedState = "已处理";
 
-               /* //原本证明需要处理货运，并且财务已处理货运，需要还原货运时间
+                //原本证明需要处理货运，并且财务已处理货运，需要还原货运时间
                 if (item.IsFreight && item.FreightHandleState == "已处理")
                 {
                     item.RevertFreightHandleState = "待处理";
-                }*/
+                }
             }
         }
 
