@@ -1289,7 +1289,8 @@ namespace JC.Core.Services.AppServices.Prove
                 var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated);
 
                 //获取小组组长，审核员为小组组长
-                var tGroupDto = (from u in _context.Users
+                //2024-07-23 取消审批的功能
+                /*var tGroupDto = (from u in _context.Users
                                  join r in _context.UsersGroupRelation on u.Id equals r.UsersId
                                  join t in _context.TGroup on r.GroupId equals t.Id
                                  where !u.IsDeleted && !r.IsDeleted && !t.IsDeleted && u.Id == dto.UserId
@@ -1297,7 +1298,7 @@ namespace JC.Core.Services.AppServices.Prove
                                  {
                                      TeamLeader = t.TeamLeader,
                                      TeamLeaderId = t.TeamLeaderId,
-                                 }).FirstOrDefault();
+                                 }).FirstOrDefault();*/
 
                 if (dto.Id.IsNotBlank())
                 {
@@ -1312,13 +1313,19 @@ namespace JC.Core.Services.AppServices.Prove
 
                 foreach (var item in query)
                 {
-                    item.InvalidatedState = "待处理";
+                    item.IsInvalidated = true;
                     item.BatchInvalidatedId = batchInvalidatedId;
                     item.InvalidatedRemarks = dto.UserName + "在" + DateTime.Now + "申请作废\n原因：" + dto.InvalidatedRemarks;
-                    if (tGroupDto != null)
+                    /*if (tGroupDto != null)
                     {
                         item.CurrentInvalidatedAuditName = tGroupDto.TeamLeader;
                         item.CurrentInvalidatedAuditId = tGroupDto.TeamLeaderId;
+                    }*/
+
+                    //原本证明需要处理货运，并且财务已处理货运，需要还原货运时间
+                    if (item.IsFreight && item.FreightHandleState == "已处理")
+                    {
+                        item.RevertFreightHandleState = "待处理";
                     }
                 }
 
