@@ -240,6 +240,7 @@ function selectModel(batchPlaceOrderId, taskType) {
 }
 
 function searchData() {
+    setExitWebTaskCount();
     var json = filterJson();
     XPage.Search(json);
     document.getElementById("Select").click();
@@ -261,8 +262,39 @@ function filterJson() {
     };
 }
 
-$(document).ready(function () {
+function setExitWebTaskCount() {
+    var carNum = $("#CarNum").val();
+    var changeCarNum = $("#ChangeCarNum").val();
+    var terminalID = $("#TerminalID").val();
+    var costomerUnit = $("#CostomerUnit").val();
+    var costomerType = $("#CostomerTypeName").val();
+    var endCreateDateTime = $("#EndCreateDateTime").val();
+    var startCreateDateTime = $("#StartCreateDateTime").val();
+    var handleState = $("#HandleState").val();
+    var taskType = $("#TaskTypeName").val();
+    var belongingBusinessId = $("#BelongingBusinessId").val();
+    var creatorId = $("#CreatorId").val();
 
+    $.ajax({
+        type: 'POST',
+        traditional: true,
+        url: '/ExitWebTask/GetExitWebTaskCount',	//这是后端接口的url
+        data: {
+            carNum: carNum, changeCarNum: changeCarNum, terminalID: terminalID,
+            costomerUnit: costomerUnit, costomerType: costomerType, endCreateDateTime: endCreateDateTime,
+            startCreateDateTime: startCreateDateTime, handleState: handleState, taskType: taskType,
+            belongingBusinessId: belongingBusinessId, creatorId: creatorId
+        },
+        success: function (data) {
+            $("#AllHandleStateCount").text(data.allHandleStateCount);
+            $("#AllAwaitHandleStateCount").text(data.allAwaitHandleStateCount);
+        },
+    });
+}
+
+
+$(document).ready(function () {
+    setExitWebTaskCount();
     var config = {
         title: '列表',
         shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
