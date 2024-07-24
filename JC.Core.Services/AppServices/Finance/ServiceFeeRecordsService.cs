@@ -543,26 +543,29 @@ namespace JC.Core.Services.AppServices
 
                             basicInformation.ModifiedContents = str;
 
-                            //查询该辆车同一笔安装单下的其他设备并同步更新他的下次缴费时间跟最后入账时间
-                            var queryList = queryBasicInformationList.Where(x => x.Id != basicInformation.Id && x.CarNum == basicInformation.CarNum && x.InstallId == basicInformation.InstallId).ToList();
-
-                            foreach (var query in queryList)
+                            //查询该辆车(必须是安装单流转进来的数据)同一笔安装单下的其他设备并同步更新他的下次缴费时间跟最后入账时间
+                            if (basicInformation.InstallId.IsNotBlank())
                             {
-                                query.OldContent = "ThisTimePayDate：" + query.ThisTimePayDate + "|NextTimePayDate：" + query.NextTimePayDate + "|LastPayDate：" + query.LastPayDate
-                                              + "|MarketFee：" + query.MarketFee + "|EntryBusinessId：" + query.EntryBusinessId + "|EntryBusiness：" + query.EntryBusiness;
+                                var queryList = queryBasicInformationList.Where(x => x.Id != basicInformation.Id && x.CarNum == basicInformation.CarNum && x.InstallId == basicInformation.InstallId).ToList();
 
-                                if (entity.NextTimePayDate > query.NextTimePayDate)
+                                foreach (var query in queryList)
                                 {
-                                    var modifiedContents = "【" + DateTime.Now + "财务审核，同一笔安装单下其他设备入账同步更新缴费时间|原上次缴费时间：" + query.ThisTimePayDate + "|审核后变更" + entity.ThisTimePayDate + "|原下次缴费时间：" + query.NextTimePayDate + "|审核后变更" + entity.NextTimePayDate + "】";
-                                    query.ThisTimePayDate = entity.ThisTimePayDate;
-                                    query.NextTimePayDate = entity.NextTimePayDate;
-                                    query.ModifiedContents += modifiedContents;
-                                }
+                                    query.OldContent = "ThisTimePayDate：" + query.ThisTimePayDate + "|NextTimePayDate：" + query.NextTimePayDate + "|LastPayDate：" + query.LastPayDate
+                                                  + "|MarketFee：" + query.MarketFee + "|EntryBusinessId：" + query.EntryBusinessId + "|EntryBusiness：" + query.EntryBusiness;
 
-                                query.LastPayDate = entity.EntryDate;
-                                query.MarketFee = entity.MarketFee;
-                                query.EntryBusinessId = entity.EntryBusinessId;
-                                query.EntryBusiness = entity.EntryBusiness;
+                                    if (entity.NextTimePayDate > query.NextTimePayDate)
+                                    {
+                                        var modifiedContents = "【" + DateTime.Now + "财务审核，同一笔安装单下其他设备入账同步更新缴费时间|原上次缴费时间：" + query.ThisTimePayDate + "|审核后变更" + entity.ThisTimePayDate + "|原下次缴费时间：" + query.NextTimePayDate + "|审核后变更" + entity.NextTimePayDate + "】";
+                                        query.ThisTimePayDate = entity.ThisTimePayDate;
+                                        query.NextTimePayDate = entity.NextTimePayDate;
+                                        query.ModifiedContents += modifiedContents;
+                                    }
+
+                                    query.LastPayDate = entity.EntryDate;
+                                    query.MarketFee = entity.MarketFee;
+                                    query.EntryBusinessId = entity.EntryBusinessId;
+                                    query.EntryBusiness = entity.EntryBusiness;
+                                }
                             }
                         }
 
@@ -711,25 +714,28 @@ namespace JC.Core.Services.AppServices
 
                     basicInformation.ModifiedContents = str;
 
-                    //查询该辆车同一笔安装单下的其他设备并同步更新他的下次缴费时间跟最后入账时间
-                    var queryList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.Id != basicInformation.Id && x.CarNum == basicInformation.CarNum && x.InstallId == basicInformation.InstallId).ToListAsync();
-                    foreach (var query in queryList)
+                    //查询该辆车(必须是安装单流转进来的数据)同一笔安装单下的其他设备并同步更新他的下次缴费时间跟最后入账时间
+                    if (basicInformation.InstallId.IsNotBlank())
                     {
-                        query.OldContent = "ThisTimePayDate：" + query.ThisTimePayDate + "|NextTimePayDate：" + query.NextTimePayDate + "|LastPayDate：" + query.LastPayDate
-                                               + "|MarketFee：" + query.MarketFee + "|EntryBusinessId：" + query.EntryBusinessId + "|EntryBusiness：" + query.EntryBusiness;
-
-                        //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
-                        if (entity.NextTimePayDate > query.NextTimePayDate)
+                        var queryList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.Id != basicInformation.Id && x.CarNum == basicInformation.CarNum && x.InstallId == basicInformation.InstallId).ToListAsync();
+                        foreach (var query in queryList)
                         {
-                            var modifiedContents = "【" + DateTime.Now + "财务审核，同一笔安装单下其他设备入账同步更新缴费时间|原上次缴费时间：" + query.ThisTimePayDate + "|审核后变更" + entity.ThisTimePayDate + "|原下次缴费时间：" + query.NextTimePayDate + "|审核后变更" + entity.NextTimePayDate + "】";
-                            query.ThisTimePayDate = entity.ThisTimePayDate;
-                            query.NextTimePayDate = entity.NextTimePayDate;
-                            query.ModifiedContents += modifiedContents;
+                            query.OldContent = "ThisTimePayDate：" + query.ThisTimePayDate + "|NextTimePayDate：" + query.NextTimePayDate + "|LastPayDate：" + query.LastPayDate
+                                                   + "|MarketFee：" + query.MarketFee + "|EntryBusinessId：" + query.EntryBusinessId + "|EntryBusiness：" + query.EntryBusiness;
+
+                            //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
+                            if (entity.NextTimePayDate > query.NextTimePayDate)
+                            {
+                                var modifiedContents = "【" + DateTime.Now + "财务审核，同一笔安装单下其他设备入账同步更新缴费时间|原上次缴费时间：" + query.ThisTimePayDate + "|审核后变更" + entity.ThisTimePayDate + "|原下次缴费时间：" + query.NextTimePayDate + "|审核后变更" + entity.NextTimePayDate + "】";
+                                query.ThisTimePayDate = entity.ThisTimePayDate;
+                                query.NextTimePayDate = entity.NextTimePayDate;
+                                query.ModifiedContents += modifiedContents;
+                            }
+                            query.LastPayDate = entity.EntryDate;
+                            query.MarketFee = entity.MarketFee;
+                            query.EntryBusinessId = entity.EntryBusinessId;
+                            query.EntryBusiness = entity.EntryBusiness;
                         }
-                        query.LastPayDate = entity.EntryDate;
-                        query.MarketFee = entity.MarketFee;
-                        query.EntryBusinessId = entity.EntryBusinessId;
-                        query.EntryBusiness = entity.EntryBusiness;
                     }
                 }
 
