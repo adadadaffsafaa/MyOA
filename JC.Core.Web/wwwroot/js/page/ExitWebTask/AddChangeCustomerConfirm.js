@@ -1,4 +1,13 @@
-﻿$('#ChangeBelongingBusiness').select2({
+﻿var isExistIndustry = $("#IsExistIndustry").val();
+if (isExistIndustry == "True") {
+    $('#ChangePrivatetruckCostomerUnitDiv').hide();
+} else {
+    $('#ChangeIndustryCostomerUnitDiv').hide();
+}
+$('#ChangeBelongingBusinessDiv').hide();
+$('#ChangeCarTypeDiv').hide();
+
+$('#ChangeBelongingBusiness').select2({
     placeholder: "请选择所属业务员",
     allowClear: true,
     ajax: {
@@ -61,40 +70,73 @@ $("#ChangeIndustryCostomerUnit").on("change", function (e) {
 
 // 获取下拉框元素
 var isChangeBelongingBusiness = document.getElementById("IsChangeBelongingBusiness");
-
-// 监听change事件
-isChangeBelongingBusiness.addEventListener("change", function () {
-    // 获取选中的值
-    var selectedValue = isChangeBelongingBusiness.value;
-
-    if (selectedValue == "true") {
-        $('#ChangeBelongingBusinessDiv').show();
-
-    } else {
-        //是否变更所属业务员选否时，要将变更后的业务员以及id初始化
-        $("#ChangeBelongingBusinessDiv").hide();
-        $("#ChangeBelongingBusinessId").val("");
-        $("#ChangeBelongingBusinessExt").val("");
-    }
-});
-
-// 获取下拉框元素
 var isChangeCarType = document.getElementById("IsChangeCarType");
+var changeCarType = document.getElementById("ChangeCarType");
+
+// 显示或隐藏元素的通用函数
+function toggleElementVisibility(elementId, show) {
+    if (show) {
+        $(elementId).show();
+    } else {
+        $(elementId).hide();
+    }
+}
+
+// 初始化变更后的业务员及ID
+function resetBusinessFields() {
+    $("#ChangeBelongingBusinessId").val("");
+    $("#ChangeBelongingBusinessExt").val("");
+}
+
+// 初始化变更后的客户单位及ID
+function resetCustomerUnitFields() {
+    $("#ChangeCostomerUnit").val("");
+    $("#ChangeCostomerunitExt").val("");
+}
+
+// 监听事件处理函数
+function handleBelongingBusinessChange() {
+    var selectedValue = isChangeBelongingBusiness.value;
+    if (selectedValue == "true") {
+        toggleElementVisibility('#ChangeBelongingBusinessDiv', true);
+    } else {
+        toggleElementVisibility('#ChangeBelongingBusinessDiv', false);
+        resetBusinessFields();
+    }
+}
+
+function handleCarTypeChange() {
+    var selectedValue = isChangeCarType.value;
+    toggleElementVisibility('#ChangeCarTypeDiv', selectedValue == "true");
+
+    if (selectedValue != "true") {
+        $("#ChangeCarType").val("");
+
+        //变更车类型选择不变更时，获取初始时判断的，选中变更车牌的数据有没有行业车
+        var isExistIndustry = $("#IsExistIndustry").val();
+        //有行业车,就显示行业客户选项框
+        toggleElementVisibility('#ChangeIndustryCostomerUnitDiv', isExistIndustry == "True");
+        //没有行业车,就显示个人客户选项填写框
+        toggleElementVisibility('#ChangePrivatetruckCostomerUnitDiv', isExistIndustry != "True");
+        resetCustomerUnitFields();
+    }
+}
+
+function handleChangeCarTypeSelection() {
+    var selectedValue = changeCarType.value;
+    //变更车类型发生变化
+    var isIndustryCar = selectedValue == "行业车";
+    //变更后的车类型为行业车,就显示行业客户选项框
+    toggleElementVisibility('#ChangeIndustryCostomerUnitDiv', isIndustryCar);
+    //变更后的车类型为个人车,就显示个人客户选项填写框
+    toggleElementVisibility('#ChangePrivatetruckCostomerUnitDiv', !isIndustryCar);
+    resetCustomerUnitFields();
+}
 
 // 监听change事件
-isChangeCarType.addEventListener("change", function () {
-    // 获取选中的值
-    var selectedValue = isChangeCarType.value;
-
-    if (selectedValue == "true") {
-        $('#ChangeCarTypeDiv').show();
-
-    } else {
-        //是否变更车类型选否时，要将变更后的车类型初始化
-        $("#ChangeCarTypeDiv").hide();
-        $("#ChangeCarType").val("");
-    }
-});
+isChangeBelongingBusiness.addEventListener("change", handleBelongingBusinessChange);
+isChangeCarType.addEventListener("change", handleCarTypeChange);
+changeCarType.addEventListener("change", handleChangeCarTypeSelection);
 
 //关闭当前页面
 function btnCancel() {
@@ -113,10 +155,9 @@ function btnSure() {
     var isChangeCarType = $('#IsChangeCarType').val();
     var changeCarType = $('#ChangeCarType').val();
 
-    var isExistIndustry = $('#IsExistIndustry').val();
-    if (isExistIndustry == "True") {
+    if (!common.isEmpty($('#ChangeCostomerunitExt').val())) {
         changeCostomerUnit = $('#ChangeCostomerunitExt').val();
-    } else {
+    } else if (!common.isEmpty($('#ChangeCostomerUnit').val())) {
         changeCostomerUnit = $('#ChangeCostomerUnit').val();
     }
 
