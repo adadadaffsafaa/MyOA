@@ -1709,15 +1709,16 @@ namespace JC.Core.Services.AppServices.Prove
                 var queryList = await querySelect.OrderByDescending(x => x.CreateDateTime).ToListAsync();
 
                 var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
-                var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.FeeType == "服务费" && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
+                var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
 
                 foreach (var item in queryList)
                 {
                     //查找该辆车是否已经有入过帐了
-                    //条件为服务有效期开始，结束时间跟金额都必须相等，跟销账一致
-                    var queryIndustryCustomerMessage = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
-
-                    item.EntryState = queryIndustryCustomerMessage != null ? "已入账" : "未入账";
+                    //条件为服务有效期开始，结束时间跟金额都必须相等，跟销账一致（服务费）
+                    //条件为结束时间跟金额都必须相等，跟销账一致（安装费）
+                    var querySeviceFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "服务费" && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
+                    var queryInstallFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "安装费" && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.InstallFee == item.Money);
+                    item.EntryState = (querySeviceFee != null || queryInstallFee != null) ? "已入账" : "未入账";
                 }
 
                 queryList = queryList.Where(x => x.EntryState == filters.EntryState).ToList();
@@ -1747,7 +1748,7 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 var queryList = await querySelect.OrderByDescending(x => x.CreateDateTime).Skip(skip).Take(filters.rows).ToListAsync();
                 var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
-                var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.FeeType == "服务费" && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
+                var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
                 var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.Id)).ToListAsync();
                 var alreadyPaymentMoney = query.Where(x => x.PaymentState == "已回款").Sum(x => x.Money);//已回款金额
                 var notPaymentMoney = query.Where(x => x.PaymentState == "未回款").Sum(x => x.Money);//未回款金额
@@ -1757,9 +1758,11 @@ namespace JC.Core.Services.AppServices.Prove
                 foreach (var item in queryList)
                 {
                     //查找该辆车是否已经有入过帐了
-                    //条件为服务有效期开始，结束时间跟金额都必须相等，跟销账一致
-                    var queryIndustryCustomerMessage = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
-                    item.EntryState = queryIndustryCustomerMessage != null ? "已入账" : "未入账";
+                    //条件为服务有效期开始，结束时间跟金额都必须相等，跟销账一致（服务费）
+                    //条件为结束时间跟金额都必须相等，跟销账一致（安装费）
+                    var querySeviceFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "服务费" && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
+                    var queryInstallFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "安装费" && x.ServiceEndTime == item.ServeValidLastDate && x.InstallFee == item.Money);
+                    item.EntryState = (querySeviceFee != null || queryInstallFee!= null) ? "已入账" : "未入账";
 
                     var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
                     if (queryBasicInformation != null) { 
