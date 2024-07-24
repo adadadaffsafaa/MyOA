@@ -849,24 +849,27 @@ namespace JC.Core.Services.AppServices
                             basicInformation.LastPayDate = entity.EntryDate;
                             basicInformation.ModifiedContents = str;
 
-                            //查询该辆车同一笔安装单下的其他设备并同步更新他的下次缴费时间跟最后入账时间
-                            var queryList = queryBasicInformationList.Where(x =>x.Id != basicInformation.Id && x.InstallId == basicInformation.InstallId && x.CarNum == basicInformation.CarNum).ToList();
-                            foreach (var query in queryList)
+                            //查询该辆车(必须是安装单流转进来的数据)同一笔安装单下的其他设备并同步更新他的下次缴费时间跟最后入账时间
+                            if (basicInformation.InstallId.IsNotBlank())
                             {
-                                JObject queryoObj = FillJObject(query);
-                                query.InstallPayOldContent = queryoObj.ToString();
-
-                                //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
-                                if (entity.NextTimePayDate > query.NextTimePayDate)
+                                var queryList = queryBasicInformationList.Where(x => x.Id != basicInformation.Id && x.InstallId == basicInformation.InstallId && x.CarNum == basicInformation.CarNum).ToList();
+                                foreach (var query in queryList)
                                 {
-                                    var modifiedContents = "【" + DateTime.Now + "财务审核，同一笔安装单下其他设备入账同步更新缴费时间|原下次缴费时间：" + query.NextTimePayDate + "|审核后变更" + entity.NextTimePayDate + "】";
-                                    query.NextTimePayDate = entity.NextTimePayDate;
-                                    query.ModifiedContents += modifiedContents;
+                                    JObject queryoObj = FillJObject(query);
+                                    query.InstallPayOldContent = queryoObj.ToString();
+
+                                    //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
+                                    if (entity.NextTimePayDate > query.NextTimePayDate)
+                                    {
+                                        var modifiedContents = "【" + DateTime.Now + "财务审核，同一笔安装单下其他设备入账同步更新缴费时间|原下次缴费时间：" + query.NextTimePayDate + "|审核后变更" + entity.NextTimePayDate + "】";
+                                        query.NextTimePayDate = entity.NextTimePayDate;
+                                        query.ModifiedContents += modifiedContents;
+                                    }
+                                    query.EntryBusinessId = entity.EntryBusinessId;
+                                    query.EntryBusiness = entity.EntryBusiness;
+                                    query.LastPayDate = entity.EntryDate;
+                                    query.MarketFee = entity.MarketFee;
                                 }
-                                query.EntryBusinessId = entity.EntryBusinessId;
-                                query.EntryBusiness = entity.EntryBusiness;
-                                query.LastPayDate = entity.EntryDate;
-                                query.MarketFee = entity.MarketFee;
                             }
                         }
 
@@ -997,25 +1000,28 @@ namespace JC.Core.Services.AppServices
                     basicInformationEntity.LastPayDate = entity.EntryDate;
                     basicInformationEntity.ModifiedContents = str;
 
-                    //审核时将同一笔安装单下同一车牌号的下次缴费时间同步更新
-                    var queryList =await _context.BasicInformation.Where(x => !x.IsDeleted && x.Id != basicInformationEntity.Id && basicInformationEntity.CarNum == x.CarNum && basicInformationEntity.InstallId == x.InstallId).ToListAsync();
-
-                    foreach (var query in queryList)
+                    //查询该辆车(必须是安装单流转进来的数据)同一笔安装单下的其他设备并同步更新他的下次缴费时间跟最后入账时间
+                    if (basicInformationEntity.InstallId.IsNotBlank())
                     {
-                        JObject queryoObj = FillJObject(query);
-                        query.InstallPayOldContent = queryoObj.ToString();
+                        var queryList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.Id != basicInformationEntity.Id && basicInformationEntity.CarNum == x.CarNum && basicInformationEntity.InstallId == x.InstallId).ToListAsync();
 
-                        //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
-                        if (entity.NextTimePayDate > query.NextTimePayDate)
+                        foreach (var query in queryList)
                         {
-                            var modifiedContents = "【" + DateTime.Now + "财务审核，同一笔安装单下其他设备入账同步更新缴费时间|原下次缴费时间：" + query.NextTimePayDate + "|审核后变更" + entity.NextTimePayDate + "】";
-                            query.NextTimePayDate = entity.NextTimePayDate;
-                            query.ModifiedContents += modifiedContents;
+                            JObject queryoObj = FillJObject(query);
+                            query.InstallPayOldContent = queryoObj.ToString();
+
+                            //入账的下次缴费时间大于基础资料的下次缴费时间时才会更新基础资料的下次缴费时间
+                            if (entity.NextTimePayDate > query.NextTimePayDate)
+                            {
+                                var modifiedContents = "【" + DateTime.Now + "财务审核，同一笔安装单下其他设备入账同步更新缴费时间|原下次缴费时间：" + query.NextTimePayDate + "|审核后变更" + entity.NextTimePayDate + "】";
+                                query.NextTimePayDate = entity.NextTimePayDate;
+                                query.ModifiedContents += modifiedContents;
+                            }
+                            query.EntryBusinessId = entity.EntryBusinessId;
+                            query.EntryBusiness = entity.EntryBusiness;
+                            query.LastPayDate = entity.EntryDate;
+                            query.MarketFee = entity.MarketFee;
                         }
-                        query.EntryBusinessId = entity.EntryBusinessId;
-                        query.EntryBusiness = entity.EntryBusiness;
-                        query.LastPayDate = entity.EntryDate;
-                        query.MarketFee = entity.MarketFee;
                     }
                 }
 
