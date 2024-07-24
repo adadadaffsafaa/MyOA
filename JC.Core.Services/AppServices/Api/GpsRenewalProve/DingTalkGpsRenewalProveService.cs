@@ -643,7 +643,8 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 
             var gpsRenewalProve = _context.GpsRenewalProve.FirstOrDefault(x => !x.IsDeleted && !x.IsInvalidated && x.Id == apiFilters.Id);
 
-            //获取小组组长，审核员为小组组长
+            /*//获取小组组长，审核员为小组组长
+              //2024-07-24 取消审批的功能
             var tGroupDto = (from u in _context.Users
                              join r in _context.UsersGroupRelation on u.Id equals r.UsersId
                              join t in _context.TGroup on r.GroupId equals t.Id
@@ -653,24 +654,39 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                  u.RealName,
                                  t.TeamLeader,
                                  t.TeamLeaderId,
-                             }).FirstOrDefault();
-           
-            if (tGroupDto != null)
-            {
-                gpsRenewalProve.InvalidatedState = "待处理";
-                gpsRenewalProve.BatchInvalidatedId = batchInvalidatedId;
-                gpsRenewalProve.InvalidatedRemarks = tGroupDto.RealName + "在" + DateTime.Now + "申请作废\n原因：" + apiFilters.InvalidatedRemarks;
-                gpsRenewalProve.CurrentInvalidatedAuditName = tGroupDto.TeamLeader;
-                gpsRenewalProve.CurrentInvalidatedAuditId = tGroupDto.TeamLeaderId;
+                             }).FirstOrDefault();*/
 
-                dto.Success = await _context.SaveChangesAsync() > 0;
-                dto.Message = dto.Success ? "存储成功" : "申请失败";
-            }
-            else
+            /* if (tGroupDto != null)
+             {
+                 gpsRenewalProve.InvalidatedState = "待处理";
+                 gpsRenewalProve.BatchInvalidatedId = batchInvalidatedId;
+                 gpsRenewalProve.InvalidatedRemarks = tGroupDto.RealName + "在" + DateTime.Now + "申请作废\n原因：" + apiFilters.InvalidatedRemarks;
+                 gpsRenewalProve.CurrentInvalidatedAuditName = tGroupDto.TeamLeader;
+                 gpsRenewalProve.CurrentInvalidatedAuditId = tGroupDto.TeamLeaderId;
+
+                 dto.Success = await _context.SaveChangesAsync() > 0;
+                 dto.Message = dto.Success ? "存储成功" : "申请失败";
+             }
+             else
+             {
+                 dto.Success = false;
+                 dto.Message = "不存在小组或者组长";
+             }*/
+
+            var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == apiFilters.UserId);
+            var userName = user != null ? user.RealName : "";
+            gpsRenewalProve.IsInvalidated = true;
+            gpsRenewalProve.BatchInvalidatedId = batchInvalidatedId;
+            gpsRenewalProve.InvalidatedRemarks = userName + "在" + DateTime.Now + "申请作废\n原因：" + apiFilters.InvalidatedRemarks;
+
+            //原本证明需要处理货运，并且财务已处理货运，需要还原货运时间
+            if (gpsRenewalProve.IsFreight && gpsRenewalProve.FreightHandleState == "已处理")
             {
-                dto.Success = false;
-                dto.Message = "不存在小组或者组长";
+                gpsRenewalProve.RevertFreightHandleState = "待处理";
             }
+
+            dto.Success = await _context.SaveChangesAsync() > 0;
+            dto.Message = dto.Success ? "存储成功" : "申请失败";
 
             return dto;
         }
