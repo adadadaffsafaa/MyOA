@@ -801,6 +801,9 @@ namespace JC.Core.Services.AppServices
                     var industryCustomerAccountIds = entities.Select(x => x.IndustryCustomerAccountId);
                     var basicInformationList = _context.BasicInformation.Where(u => !u.IsDeleted && basicInformationIds.Contains(u.Id)).ToList();
 
+                    //查找续费证明集合
+                    var gpsRenewalProveList = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.IsWrittenOff && x.PaymentState == "未回款" && basicInformationIds.Contains(x.BasicInformationId)).ToList();
+
                     var carNumArrays = basicInformationList.Select(x => x.CarNum);
                     var installIdArrays = basicInformationList.Select(x => x.InstallId);
                     var queryBasicInformationList = await _context.BasicInformation.Where(u => !u.IsDeleted && carNumArrays.Contains(u.CarNum) && installIdArrays.Contains(u.InstallId)).ToListAsync();
@@ -873,6 +876,13 @@ namespace JC.Core.Services.AppServices
                             }
                         }
 
+                        //查找该辆车的续费证明并标记为已回款
+                        //条件为服务有效期开始，结束时间跟金额都必须相等
+                        var gpsRenewalProve = gpsRenewalProveList.FirstOrDefault(x => !x.IsDeleted && x.BasicInformationId == entity.BasicInformationId && x.ServeValidLastDate == entity.NextTimePayDate && x.Money == entity.EntryAmount);
+                        if (gpsRenewalProve != null)
+                        {
+                            gpsRenewalProve.PaymentState = "已回款";
+                        }
                         #region 使用回款表后，需要删掉的
                         await _commissionService.AddCommissionOnInstallPayment(entity);
                         #endregion
@@ -1025,6 +1035,14 @@ namespace JC.Core.Services.AppServices
                     }
                 }
 
+                //查找该辆车的续费证明并标记为已回款
+                //条件为服务有效期开始，结束时间跟金额都必须相等
+                var gpsRenewalProve = _context.GpsRenewalProve.FirstOrDefault(x => !x.IsDeleted && !x.IsInvalidated && x.IsWrittenOff && x.PaymentState == "未回款" && x.BasicInformationId == entity.BasicInformationId && x.ServeValidLastDate == entity.NextTimePayDate && x.Money == entity.EntryAmount);
+                if (gpsRenewalProve != null)
+                {
+                    gpsRenewalProve.PaymentState = "已回款";
+                }
+
                 if (!string.IsNullOrWhiteSpace(entity.IndustryCustomerAccountId))
                 {
                     #region 使用回款表后，需要删掉的
@@ -1139,6 +1157,9 @@ namespace JC.Core.Services.AppServices
                     var basicInformationIdArray = entities.Select(x => x.BasicInformationId).ToArray();
                     var basicInformationList = await _context.BasicInformation.Where(item => !item.IsDeleted && basicInformationIdArray.Contains(item.Id)).ToListAsync();
 
+                    //查找续费证明集合
+                    var gpsRenewalProveList = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.IsWrittenOff && x.PaymentState == "已回款" && basicInformationIdArray.Contains(x.BasicInformationId)).ToList();
+
                     var carNumArrays = basicInformationList.Select(x => x.CarNum);
                     var installIdArrays = basicInformationList.Select(x => x.InstallId);
                     var queryBasicInformationList = await _context.BasicInformation.Where(u => !u.IsDeleted && carNumArrays.Contains(u.CarNum) && installIdArrays.Contains(u.InstallId)).ToListAsync();
@@ -1168,6 +1189,14 @@ namespace JC.Core.Services.AppServices
                         entity.Updater = updater;
                         entity.UpdateTime = DateTime.Now;
                         entity.Remarks = entity.Remarks + " 【在" + entity.UpdateTime + "时刻，" + entity.Updater + "操作了取消审核】";
+
+                        //查找该辆车的续费证明并标记为未回款
+                        //条件为服务有效期开始，结束时间跟金额都必须相等
+                        var gpsRenewalProve = gpsRenewalProveList.FirstOrDefault(x => !x.IsDeleted && x.BasicInformationId == entity.BasicInformationId && x.ServeValidLastDate == entity.NextTimePayDate && x.Money == entity.EntryAmount);
+                        if (gpsRenewalProve != null)
+                        {
+                            gpsRenewalProve.PaymentState = "未回款";
+                        }
 
                         await _commissionService.DelCommissionOnInstallPayment(entity);
                     }
@@ -1755,6 +1784,13 @@ namespace JC.Core.Services.AppServices
                                 item.DetailAuditState = "部分未审核";
                             }
                         }
+                    }
+                    //查找该辆车的续费证明并标记为未回款
+                    //条件为服务有效期开始，结束时间跟金额都必须相等
+                    var gpsRenewalProve = _context.GpsRenewalProve.FirstOrDefault(x => !x.IsDeleted && !x.IsInvalidated && x.IsWrittenOff && x.PaymentState == "已回款" && x.BasicInformationId == entity.BasicInformationId && x.ServeValidLastDate == entity.NextTimePayDate && x.Money == entity.EntryAmount);
+                    if (gpsRenewalProve != null)
+                    {
+                        gpsRenewalProve.PaymentState = "未回款";
                     }
 
                     #region 使用回款表后，需要删掉的
