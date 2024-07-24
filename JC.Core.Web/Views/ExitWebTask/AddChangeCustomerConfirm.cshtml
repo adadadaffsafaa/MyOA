@@ -44,7 +44,7 @@
                         @Html.HiddenFor(m => m.IsExistIndustry)
                         
                         <div id="ChangePrivatetruckCostomerUnitDiv">
-                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ChangeCostomerUnit)<span class="red">*</span></label>
+                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ChangeCostomerUnit)：<span class="red">*</span></label>
                             <div class="col-sm-4 input-group">
                                 @Html.TextBoxFor(m => m.ChangeCostomerUnit, new { @class = "form-control", placeholder = "变更后的客户名称" })
                                 <div class="input-group-btn">

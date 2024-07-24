@@ -6,6 +6,7 @@ if (isExistIndustry == "True") {
 }
 $('#ChangeBelongingBusinessDiv').hide();
 $('#ChangeCarTypeDiv').hide();
+$("#ChangeCarType").val("");
 
 $('#ChangeBelongingBusiness').select2({
     placeholder: "请选择所属业务员",
@@ -45,7 +46,7 @@ $("#ChangeCostomerUnit").bsSuggest({
 });
 
 $('#ChangeIndustryCostomerUnit').select2({
-    placeholder: "请选择客户单位",
+    placeholder: "变更后的客户名称",
     allowClear: true,
     ajax: {
         url: '/TypeGroup/GetTypes_Customer',
