@@ -1564,7 +1564,9 @@ namespace JC.CoreServices.AppServices
                 MaintainDate = maintainDate,//维护日期
 
                 //结单时，【历史维护中心--处理情况】保存内容为：录单日期 ｜ 处理情况 ｜ 录单人
-                ProcessMess = maintainDataEntity.RecorderTime + "|" + processmess + "|" + maintainDataEntity.Recorder + "\r\n",//处理情况
+                //ProcessMess = maintainDataEntity.RecorderTime + "|" + processmess + "|" + maintainDataEntity.Recorder + "\r\n",//处理情况
+                //2023-7.25 改为结单时，【历史维护中心--处理情况】保存内容为：跟维护单处理情况一致
+                ProcessMess = maintainDataEntity.ProcessMess + "\r\n",//处理情况
 
                 maintainMess = maintainDataEntity.maintainMess,//维护跟进情况
                 DutyMan = maintainDataEntity.DutyMan,//责任人
