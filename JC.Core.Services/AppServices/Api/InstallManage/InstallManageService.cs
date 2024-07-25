@@ -1625,6 +1625,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 maintainDataEntity.AbnormalType = apiInstallFormFilters.AbnormalType;
                 maintainDataEntity.Remarks = apiInstallFormFilters.Remarks;
                 maintainDataEntity.RecorderTime = DateTime.Now.ToString();
+                maintainDataEntity.IsMaintain = "未安排";
                 await _context.MaintainData.AddAsync(maintainDataEntity);
             }
 
