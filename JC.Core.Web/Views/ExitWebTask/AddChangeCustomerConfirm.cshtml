@@ -41,33 +41,6 @@
             {
                 <div class="row">
                     <div class="form-group">
-                        @Html.HiddenFor(m => m.IsExistIndustry)
-                        
-                        <div id="ChangePrivatetruckCostomerUnitDiv">
-                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ChangeCostomerUnit)：<span class="red">*</span></label>
-                            <div class="col-sm-4 input-group">
-                                @Html.TextBoxFor(m => m.ChangeCostomerUnit, new { @class = "form-control", placeholder = "变更后的客户名称" })
-                                <div class="input-group-btn">
-                                    <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                        <span class="caret"></span>
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-right"></ul>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div id="ChangeIndustryCostomerUnitDiv">
-                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ChangeCostomerUnit)：<span class="red">*</span></label>
-                            <div class="col-sm-4">
-                                <select id="ChangeIndustryCostomerUnit" name="ChangeIndustryCostomerUnit" class="form-control">
-                                </select>
-                            </div>
-                            @Html.HiddenFor(m => m.ChangeCostomerunitExt)
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
                         <label class="col-sm-2 control-label">是否变更所属业务员：<span class="red">*</span></label>
                         <div class="col-sm-4">
                             <select id="IsChangeBelongingBusiness" name="IsChangeBelongingBusiness" class="form-control">
@@ -103,6 +76,33 @@
                                     <option value="个人车辆">个人车辆</option>
                                 </select>
                             </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        @Html.HiddenFor(m => m.IsExistIndustry)
+                        
+                        <div id="ChangePrivatetruckCostomerUnitDiv">
+                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ChangeCostomerUnit)：<span class="red">*</span></label>
+                            <div class="col-sm-4 input-group">
+                                @Html.TextBoxFor(m => m.ChangeCostomerUnit, new { @class = "form-control", placeholder = "变更后的客户名称" })
+                                <div class="input-group-btn">
+                                    <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                        <span class="caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-right"></ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="ChangeIndustryCostomerUnitDiv">
+                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ChangeCostomerUnit)：<span class="red">*</span></label>
+                            <div class="col-sm-4">
+                                <select id="ChangeIndustryCostomerUnit" name="ChangeIndustryCostomerUnit" class="form-control">
+                                </select>
+                            </div>
+                            @Html.HiddenFor(m => m.ChangeCostomerunitExt)
                         </div>
                     </div>
                 </div>
