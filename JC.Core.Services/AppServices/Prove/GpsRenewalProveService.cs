@@ -835,12 +835,6 @@ namespace JC.Core.Services.AppServices.Prove
                 .Where(x => !x.IsDeleted && ids.Contains(x.Id))
                 .ToListAsync();
 
-            var basicInformationIdArray = gpsRenewalProveList.Select(x => x.BasicInformationId).ToArray();
-
-            var industryCustomerMessageList = await _context.IndustryCustomerMessage
-                .Where(x => !x.IsDeleted && x.FeeType == "服务费" && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核"))
-                .ToListAsync();
-
             //续费证明车辆数据
             var gpsRenewalProveCarNum = string.Join(",", gpsRenewalProveList.Select(x => x.CarNum));
 
@@ -849,11 +843,6 @@ namespace JC.Core.Services.AppServices.Prove
 
             //已作废的车辆数据
             var invalidatedCarNum = string.Join(",", gpsRenewalProveList.Where(x => x.IsInvalidated).Select(x => x.CarNum));
-
-            //已入账的车辆数据
-            var entryCarNum = string.Join(",", gpsRenewalProveList
-                .Where(item => industryCustomerMessageList.Any(x => x.BasicinformationId == item.BasicInformationId && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money))
-                .Select(x => x.CarNum));
 
             StatusDto dto = new();
             dto.Success = true;
@@ -867,11 +856,6 @@ namespace JC.Core.Services.AppServices.Prove
             if (!string.IsNullOrEmpty(invalidatedCarNum))
             {
                 dto.Message += $"{invalidatedCarNum}已作废，不能核销";
-                dto.Success = false;
-            }
-            if (!string.IsNullOrEmpty(entryCarNum))
-            {
-                dto.Message += $"{entryCarNum}已入账，不能核销";
                 dto.Success = false;
             }
 

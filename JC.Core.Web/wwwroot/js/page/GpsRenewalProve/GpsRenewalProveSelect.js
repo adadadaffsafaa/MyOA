@@ -4,6 +4,19 @@ var exportRight = $("#ExportRight").val();
 var uploadRight = $("#UploadRight").val();
 var batchEditProveRight = $("#BatchEditProveRight").val();
 
+if (batchEditProveRight == "'False'") {
+    $("#batchEditProve").hide();
+}
+if (exportRight == "'False'") {
+    $("#export").hide();
+}
+if (writeOffRight == "'False'") {
+    $("#writeOff").hide();
+}
+if (entryRight == "'False'") {
+    $("#batchEntry").hide();
+}
+
 $("#Select").click(function (e) {
     if ($("#SelectDiv").attr("style") == "display: none;") {
         $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
