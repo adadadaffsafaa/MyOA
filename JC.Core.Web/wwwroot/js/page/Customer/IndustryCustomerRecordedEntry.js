@@ -128,13 +128,13 @@ function btnEntry() {
                 data: { CostomerUnit: costomerUnit, EntryBusiness: entryBusiness, EntryBusinessId: entryBusinessId, EntryType: entryType, EntryTime: entryTime, EntryMoney: entryMoney, IndustryCustomerAccountId: industryCustomerAccountId, ReceivedMoney: receivedMoney, ReceivablesMoney: receivablesMoney, NotReceivedMoney: notReceivedMoney, EntryRemarks: entryRemarks, RealityCollectionPeople: realityCollectionPeople, RealityCollectionPeopleId: realityCollectionPeopleId,},
                 success: function (data) {
                     $('#loading').hide();
-                    if (data) {
+                    if (data.success) {
                         layer.msg("入账完毕");
                         //入账完成后关闭当前页面
                         var index = parent.layer.getFrameIndex(window.name);
                         parent.layer.close(index);
                     } else {
-                        layer.msg("入账失败");
+                        layer.msg(data.message);
                     }
                 }
             });

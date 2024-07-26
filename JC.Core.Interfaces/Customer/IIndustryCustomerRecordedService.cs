@@ -1,6 +1,7 @@
 ﻿using JC.Core.Data.Entity.Customer;
 using JC.Core.Infrastructure;
 using JC.Core.Models.Customer;
+using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.Customer;
 using System;
 using System.Collections.Generic;
@@ -108,7 +109,7 @@ namespace JC.Core.Interfaces.Customer
         /// </summary>
         /// <param name="filters">查询过滤</param>
         /// <returns></returns>
-        Task<bool> StorageCustomerEntryMessage(IndustryCustomerRecordedFilters filters);
+        Task<StatusDto> StorageCustomerEntryMessage(IndustryCustomerRecordedFilters filters);
 
         /// <summary>
         /// 查询行业客户入账明细集合

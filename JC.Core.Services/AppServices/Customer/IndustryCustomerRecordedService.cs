@@ -8,6 +8,7 @@ using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Customer;
 using JC.Core.Models;
 using JC.Core.Models.Customer;
+using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.Customer;
 using JctsSafe.Core.Infrastructure.Utilities;
 using log4net;
@@ -808,8 +809,9 @@ namespace JC.Core.Services.AppServices.Customer
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        public async Task<bool> StorageCustomerEntryMessage(IndustryCustomerRecordedFilters filters)
+        public async Task<StatusDto> StorageCustomerEntryMessage(IndustryCustomerRecordedFilters filters)
         {
+            StatusDto dto = new();
             using (var transaction = _context.Database.BeginTransaction())
             {
                 var currentTime = DateTime.Now;
@@ -830,6 +832,23 @@ namespace JC.Core.Services.AppServices.Customer
                 if (isBool)
                 {
                     var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.PC && x.IndustryCustomerAccountId.Equals(filters.IndustryCustomerAccountId) ).ToList();
+
+                    //检查有没有费用为空的数据
+                    var installFeeCarNumArray = queryIndustryCustomerMessage.Where(x => x.FeeType == "安装费" && x.InstallFee == null).Select(x => x.CarNum).ToList();
+                    var serviceFeeCarNumArray = queryIndustryCustomerMessage.Where(x => x.FeeType == "服务费" && x.ServiceFee == null).Select(x => x.CarNum).ToList();
+                    if (installFeeCarNumArray.Any())
+                    {
+                        dto.Success = false;
+                        dto.Message = installFeeCarNumArray.Join(",") + "入账安装费为空，请检查数据";
+                        return dto;
+                    }
+                    if (serviceFeeCarNumArray.Any())
+                    {
+                        dto.Success = false;
+                        dto.Message = serviceFeeCarNumArray.Join(",") + "入账服务费为空，请检查数据";
+                        return dto;
+                    }
+
                     foreach (var ent in queryIndustryCustomerMessage)
                     {
                         ent.CostomerUnit = filters.CostomerUnit;
@@ -852,7 +871,8 @@ namespace JC.Core.Services.AppServices.Customer
                 transaction.Commit();
             }
 
-            return await _context.SaveChangesAsync() > 0;
+            dto.Success = await _context.SaveChangesAsync() > 0;
+            return dto;
         }
 
         /// <summary>
