@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using JC.Core.Infrastructure;
 using JC.Core.Models;
+using JC.Core.Models.Enum;
 using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.XJData;
 using JC.Core.Models.logging;
@@ -41,6 +42,20 @@ namespace JC.CoreInterfaces
         /// <param name="dto">添加维护数据模型</param>
         /// <returns></returns>
         Task<string> AddAsync(MaintainDataAddDto dto);
+
+        /// <summary>
+        /// 根据车牌查看维护跟进表是否存在此车维护单
+        /// </summary>
+        /// <param name="carNum">根据车牌查看维护跟进表是否存在此车维护单</param>
+        /// <returns></returns>
+        Task<StatusDto> BusinessAddGetcarInNoaAsync(string carNum);
+
+        /// <summary>
+        /// 业务添加维护数据
+        /// </summary>
+        /// <param name="dto">添加维护数据模型</param>
+        /// <returns></returns>
+        Task<StatusDto> BusinessAddAsync(MaintainDataAddDto dto);
 
         /// <summary>
         /// 根据id查询模型处理

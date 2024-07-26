@@ -299,5 +299,38 @@ namespace JC.Core.Infrastructure.Extentions
             //假设txtString为"我的未来不是梦",charNumber为2
             //那么返回的是["我的"，"未来","不是"，"梦"]
         }
+
+        /// <summary>
+        /// 将字符串转为数组
+        /// 根据每个中文进行分割，除了指定中文外
+        /// </summary>
+        /// <param name="txtString">字符串</param>
+        /// <param name="exclude">排除的中文</param>
+        /// <returns></returns>
+        public static string[] GetArraySubString(string txtString, string exclude)
+        {
+            if (txtString.IsBlank())
+            {
+                return null;
+            }
+
+            // 定义要去除的字符
+            string pattern = @"[\s\.,\/#!$%\^&\*;:{}=\-_`~\[\]\\\|！@￥+?><""'|【】；’、。，《》？——！@=·~``……：”‘]";
+            txtString = Regex.Replace(txtString, pattern, "");
+
+            // 将前端传过来的车牌号字符串处理，在每个中文前面加一个逗号
+            string resultStr = txtString;
+            int j = 0; // 用于在给车牌号字符串添加逗号时将坐标往后移动一位
+            for (int i = 1; i < txtString.Length; i++)
+            {
+                string str = txtString.Substring(i, 1);
+                if (Regex.IsMatch(str, @"[\u4e00-\u9fbb]") && str != exclude)
+                {
+                    resultStr = resultStr.Insert(i + j, ",");
+                    j++;
+                }
+            }
+            return resultStr.Split(',');
+        }
     }
 }

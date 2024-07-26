@@ -22,6 +22,7 @@ using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using JC.Core.Data.Entity.XJData;
 using JC.Core.Models.logging;
+using JC.Core.Models.Enum;
 //using Senparc.Weixin.MP.Sample.CommonService;
 
 namespace JC.Core.Web.Controllers
@@ -91,6 +92,16 @@ namespace JC.Core.Web.Controllers
             var del = _userService.HasRightAsync(userid, recordurl6).Result;
             @ViewBag.DelRight = del;
 
+            //添加按钮
+            var recordurl7 = string.Format("/{0}/{1}", "MaintainData", "Add");
+            var Add = _userService.HasRightAsync(userid, recordurl7).Result;
+            @ViewBag.AddRight = Add;
+
+            //业务添加按钮
+            var recordurl8 = string.Format("/{0}/{1}", "MaintainData", "BusinessAdd");
+            var BusinessAdd = _userService.HasRightAsync(userid, recordurl8).Result;
+            @ViewBag.BusinessAddRight = BusinessAdd;
+
             return View();
         }
 
@@ -105,6 +116,15 @@ namespace JC.Core.Web.Controllers
             return View(new MaintainDataAddDto());
         }
 
+        /// <summary>
+        /// 业务添加
+        /// </summary>
+        /// <returns></returns>
+        [Description("维护跟进-业务添加页面")]
+        public IActionResult BusinessAdd()
+        {
+            return View(new MaintainDataAddDto());
+        }
 
         /// <summary>
         /// 查看
@@ -273,6 +293,22 @@ namespace JC.Core.Web.Controllers
 
             }
             return View(dto);
+        }
+
+        /// <summary>
+        /// 业务添加
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Description("维护跟进-业务添加操作")]
+        public async Task<IActionResult> BusinessAdd(MaintainDataAddDto dto)
+        {
+
+            dto.UserID = User.Identity.GetLoginUserId();
+            dto.UserName = User.Identity.GetLoginUserName();
+            var result = await _maintaindataService.BusinessAddAsync(dto);
+            return Json(result);
         }
 
         /// <summary>
@@ -679,6 +715,15 @@ namespace JC.Core.Web.Controllers
             return Json(YN);
         }
 
+        //根据车牌查看维护跟进表是否存在此车维护单
+        [Description("根据车牌查看维护跟进表是否存在此车维护单")]
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public async Task<IActionResult> BusinessAddGetcarInNo(string carNum)
+        {
+            var result = await _maintaindataService.BusinessAddGetcarInNoaAsync(carNum).ConfigureAwait(false);
+
+            return Json(result);
+        }
 
         /// <summary>
         /// 查看功能：计算异常时长

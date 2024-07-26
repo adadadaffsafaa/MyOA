@@ -65,6 +65,7 @@
         <div class="tool-div">
             <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
             <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="~/images/tianjia.png">添加</button>
+            <button id="btnBusinessAdd" type="button" class="btn btn-info" onclick="businessAddModel()"><img src="~/images/tianjia.png">添加</button>
             <button id="btnBatchSendOrders" type="button" class="btn btn-info" onclick="batchSendOrders()"><img src="~/images/tianjia.png">批量派单</button>
             <button id="btnBatchStatement" type="button" class="btn btn-info" onclick="batchStatement()"><img src="~/images/tianjia.png">批量结单</button>
             <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
@@ -188,8 +189,6 @@
             });
         });
 
-
-
         //添加
         function addModel() {
             parent.layer.open({
@@ -198,6 +197,25 @@
                 skin: 'demo-class',
                 type: 2,
                 content: ['/MaintainData/Add'],
+                shadeClose: true,
+                area: ['90%', '95%'],
+                //是否显示右上角关闭图标，默认为1，显示
+                closeBtn: 1,
+                end: function () {
+                    //layer.msg("关闭窗口触发！");
+                    $("#table_list").trigger("reloadGrid");
+                },
+                });
+        }
+
+         //业务添加
+        function businessAddModel() {
+            parent.layer.open({
+                title: "添加维护数据",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/MaintainData/BusinessAdd'],
                 shadeClose: true,
                 area: ['90%', '95%'],
                 //是否显示右上角关闭图标，默认为1，显示
@@ -785,6 +803,11 @@
              var add = '@ViewBag.AddRight'
             if (add == "False") {
                 $("#btnAdd").hide();
+            }
+
+            var businessAdd = '@ViewBag.BusinessAddRight'
+            if (businessAdd == "False") {
+                $("#btnBusinessAdd").hide();
             }
 
             var del = '@ViewBag.DelRight'

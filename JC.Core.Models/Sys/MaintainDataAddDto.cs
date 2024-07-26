@@ -139,6 +139,12 @@ namespace JC.Core.Models
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 批量车牌号字符串
+        /// </summary>
+        [Display(Name = "批量车牌号字符串")]
+        public string BatchCarNumStr { get; set; }
+
+        /// <summary>
         /// 自编号
         /// </summary>
         [Display(Name = "自编号")]
@@ -262,6 +268,11 @@ namespace JC.Core.Models
         /// UserID
         /// </summary>
         public string UserID { get; set; }
+
+        /// <summary>
+        /// UserName
+        /// </summary>
+        public string UserName { get; set; }
 
         /// <summary>
         /// 维护日期

@@ -25,6 +25,7 @@ using JC.Core.Models.logging;
 using System.Data;
 using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
+using System.Text.RegularExpressions;
 
 namespace JC.CoreServices.AppServices
 {
@@ -1042,6 +1043,93 @@ namespace JC.CoreServices.AppServices
             _context.MaintainData.Add(entity);
 
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
+        }
+
+        /// <summary>
+        /// 根据车牌查看维护跟进表是否存在此车维护单
+        /// </summary>
+        /// <param name="carNum">根据车牌查看维护跟进表是否存在此车维护单</param>
+        /// <returns></returns>
+        public async Task<StatusDto> BusinessAddGetcarInNoaAsync(string carNum)
+        {
+            StatusDto dto = new() { Success = true };
+
+            if (carNum.IsBlank())
+            {
+                return new StatusDto { Success = false, Message = "车牌号为空" };
+            }
+
+            var carNumArray = StringExtension.GetArraySubString(carNum, "挂");
+
+            // 判断是否存在重复车牌号数据
+            var duplicateCarNums = carNumArray.GroupBy(i => i)
+                                              .Where(g => g.Count() > 1)
+                                              .Select(g => g.Key)
+                                              .ToList();
+            if (duplicateCarNums.Any())
+            {
+                dto.Success = false;
+                dto.Message = string.Join("，", duplicateCarNums) + "车牌号存在多个，请检查好车牌号再重新下单";
+                return dto;
+            }
+
+            //校验是否已存在维护单
+            var maintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum)).ToListAsync();
+            if (maintainDataList.Any())
+            {
+                dto.Success = false;
+                dto.Message = maintainDataList.Select(x => x.CarNum).Join(",") + "车辆已经存在维护单";
+                return dto;
+            }
+
+            return dto;
+        }
+
+        /// <summary>
+        /// 业务添加维护数据
+        /// </summary>
+        /// <param name="dto">添加维护数据模型</param>
+        /// <returns></returns>
+        public async Task<StatusDto> BusinessAddAsync(MaintainDataAddDto dto)
+        {
+            StatusDto statusDto = new();
+            try
+            {
+                string dtoCarNum = dto.CarNum.IsNotBlank() ? dto.CarNum : dto.BatchCarNumStr.IsNotBlank() ? dto.BatchCarNumStr : string.Empty;
+                var carNumArray = StringExtension.GetArraySubString(dtoCarNum, "挂");
+
+                List<MaintainDataEntity> list = new();
+                foreach (var item in carNumArray)
+                {
+                    MaintainDataEntity maintainDataEntity = new()
+                    {
+                        Creator = dto.UserName,
+                        Recorder = dto.UserName,
+                        Area = dto.Area,
+                        CarNum = item,
+                        CostomerName = dto.CostomerName,
+                        thisDriverTel = dto.thisDriverTel,
+                        ThisContact = dto.ThisContact,
+                        ThisContactName = dto.ThisContactName,
+                        AbnormalType = dto.AbnormalType,
+                        Remarks = dto.Remarks,
+                        RecorderTime = DateTime.Now.ToString(),
+                        IsMaintain = "未安排"
+                    };
+                    maintainDataEntity.Init();
+
+                    list.Add(maintainDataEntity);
+                }
+
+                await _context.MaintainData.AddRangeAsync(list);
+                statusDto.Success = await _context.SaveChangesAsync() > 0;
+            }
+            catch(Exception e)
+            {
+                statusDto.Success = false;
+                statusDto.Message = e.Message;
+            }
+            return statusDto;
         }
 
         /// 根据主键查询模型
