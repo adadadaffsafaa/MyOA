@@ -1065,7 +1065,7 @@ namespace JC.CoreServices.AppServices
             var duplicateCarNums = carNumArray.GroupBy(i => i)
                                               .Where(g => g.Count() > 1)
                                               .Select(g => g.Key)
-                                              .ToList();
+                                              .ToArray();
             if (duplicateCarNums.Any())
             {
                 dto.Success = false;
@@ -1074,11 +1074,26 @@ namespace JC.CoreServices.AppServices
             }
 
             //校验是否已存在维护单
-            var maintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum)).ToListAsync();
+            var maintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum)).Select(x => x.CarNum).ToArrayAsync();
             if (maintainDataList.Any())
             {
                 dto.Success = false;
-                dto.Message = maintainDataList.Select(x => x.CarNum).Join(",") + "车辆已经存在维护单";
+                dto.Message = maintainDataList.Join(",") + "车辆已经存在维护单";
+                return dto;
+            }
+
+            // 获取存在基础资料表中的车牌号
+            var existingCarNums = await _context.BasicInformation
+                                                .Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum))
+                                                .Select(x => x.CarNum)
+                                                .ToArrayAsync();
+
+            // 找出carNumArray中不存在于基础资料表中的车牌号
+            var nonExistingCarNums = carNumArray.Except(existingCarNums).ToArray();
+            if (nonExistingCarNums.Any())
+            {
+                dto.Success = false;
+                dto.Message = string.Join(",", nonExistingCarNums) + " 不存在基础资料，请检查车牌号是否正确";
                 return dto;
             }
 
