@@ -3,6 +3,7 @@ using JC.Core.Data.Entity.Install;
 using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.AppDto;
+using JC.Core.Models.Enum;
 using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Api;
 using System.Collections.Generic;
@@ -221,14 +222,14 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// </summary>
         /// <param name="carNumStr">车牌号字符串</param>
         /// <returns></returns>
-        Task<bool> CarNumIsExistMainTainFormParams(string carNumStr);
+        Task<StatusDto> CarNumIsExistMainTainFormParams(string carNumStr);
 
         /// <summary>
         /// 添加维护单
         /// </summary>
         /// <param name="apiInstallFormFilters">api参数集</param>
         /// <returns></returns>
-        Task<bool> AddMainTainForm(ApiInstallFormFilters apiInstallFormFilters);
+        Task<StatusDto> AddMainTainForm(ApiInstallFormFilters apiInstallFormFilters);
 
         /// <summary>
         /// 添加维护单

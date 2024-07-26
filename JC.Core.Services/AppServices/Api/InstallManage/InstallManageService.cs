@@ -12,6 +12,7 @@ using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Api.InstallManage;
 using JC.Core.Models;
 using JC.Core.Models.AppDto;
+using JC.Core.Models.Enum;
 using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Api;
 using log4net;
@@ -1582,18 +1583,54 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// </summary>
         /// <param name="carNumStr">车牌号字符串</param>
         /// <returns></returns>
-        public async Task<bool> CarNumIsExistMainTainFormParams(string carNumStr)
+        public async Task<StatusDto> CarNumIsExistMainTainFormParams(string carNumStr)
         {
-            bool isCarNum = false;
+            StatusDto dto = new() { Success = true };
 
-            var queryMaintainData = await _context.MaintainData.Where(x => !x.IsDeleted && x.CarNum == carNumStr).FirstOrDefaultAsync();
-
-            if (queryMaintainData != null)
+            if (carNumStr.IsBlank())
             {
-                isCarNum = true;
+                return new StatusDto { Success = false, Message = "车牌号为空" };
             }
 
-            return isCarNum;
+            var carNumArray = StringExtension.GetArraySubString(carNumStr, "挂");
+
+            // 判断是否存在重复车牌号数据
+            var duplicateCarNums = carNumArray.GroupBy(i => i)
+                                              .Where(g => g.Count() > 1)
+                                              .Select(g => g.Key)
+                                              .ToArray();
+            if (duplicateCarNums.Any())
+            {
+                dto.Success = false;
+                dto.Message = string.Join("，", duplicateCarNums) + "车牌号存在多个，请检查好车牌号再重新下单";
+                return dto;
+            }
+
+            //校验是否已存在维护单
+            var maintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum)).Select(x => x.CarNum).ToArrayAsync();
+            if (maintainDataList.Any())
+            {
+                dto.Success = false;
+                dto.Message = maintainDataList.Join(",") + "车辆已经存在维护单";
+                return dto;
+            }
+
+            // 获取存在基础资料表中的车牌号
+            var existingCarNums = await _context.BasicInformation
+                                                .Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum))
+                                                .Select(x => x.CarNum)
+                                                .ToArrayAsync();
+
+            // 找出carNumArray中不存在于基础资料表中的车牌号
+            var nonExistingCarNums = carNumArray.Except(existingCarNums).ToArray();
+            if (nonExistingCarNums.Any())
+            {
+                dto.Success = false;
+                dto.Message = string.Join(",", nonExistingCarNums) + " 不存在基础资料，请检查车牌号是否正确";
+                return dto;
+            }
+
+            return dto;
         }
 
         /// <summary>
@@ -1601,35 +1638,51 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// </summary>
         /// <param name="apiInstallFormFilters">API参数集</param>
         /// <returns></returns>
-        public async Task<bool> AddMainTainForm(ApiInstallFormFilters apiInstallFormFilters)
+        public async Task<StatusDto> AddMainTainForm(ApiInstallFormFilters apiInstallFormFilters)
         {
-            var queryMaintainData = await _context.MaintainData.Where(x => !x.IsDeleted && x.Id == apiInstallFormFilters.Id).FirstOrDefaultAsync();
-
-            if (queryMaintainData == null) //防止重复点击多次导致添加多个单
+            StatusDto statusDto = new();
+            try
             {
+                var carNumArray = StringExtension.GetArraySubString(apiInstallFormFilters.CarNumStr, "挂");
                 var queryUsers = await _context.Users.Where(x => !x.IsDeleted && x.Id == apiInstallFormFilters.UserId).FirstOrDefaultAsync();
-                MaintainDataEntity maintainDataEntity = new();
-                maintainDataEntity.Init();
-                maintainDataEntity.Id = apiInstallFormFilters.Id;
-                if (queryUsers != null)
+             
+                List<MaintainDataEntity> list = new();
+                foreach (var item in carNumArray)
                 {
-                    maintainDataEntity.Creator = queryUsers.RealName;
-                    maintainDataEntity.Recorder = queryUsers.RealName;
+                    MaintainDataEntity maintainDataEntity = new()
+                    {
+                        Area = apiInstallFormFilters.Area,
+                        CarNum = item,
+                        CostomerName = apiInstallFormFilters.CustomerUnit,
+                        thisDriverTel = apiInstallFormFilters.ThisDriverTel,
+                        ThisContact = apiInstallFormFilters.ThisContact,
+                        ThisContactName = apiInstallFormFilters.ThisContactName,
+                        AbnormalType = apiInstallFormFilters.AbnormalType,
+                        Remarks = apiInstallFormFilters.Remarks,
+                        RecorderTime = DateTime.Now.ToString(),
+                        IsMaintain = "未安排"
+                    };
+                    maintainDataEntity.Init();
+
+                    if (queryUsers != null)
+                    {
+                        maintainDataEntity.Creator = queryUsers.RealName;
+                        maintainDataEntity.Recorder = queryUsers.RealName;
+                    }
+
+                    list.Add(maintainDataEntity);
                 }
-                maintainDataEntity.Area = apiInstallFormFilters.Area;
-                maintainDataEntity.CarNum = apiInstallFormFilters.CarNumStr;
-                maintainDataEntity.CostomerName = apiInstallFormFilters.CustomerUnit;
-                maintainDataEntity.thisDriverTel = apiInstallFormFilters.ThisDriverTel;
-                maintainDataEntity.ThisContact = apiInstallFormFilters.ThisContact;
-                maintainDataEntity.ThisContactName = apiInstallFormFilters.ThisContactName;
-                maintainDataEntity.AbnormalType = apiInstallFormFilters.AbnormalType;
-                maintainDataEntity.Remarks = apiInstallFormFilters.Remarks;
-                maintainDataEntity.RecorderTime = DateTime.Now.ToString();
-                maintainDataEntity.IsMaintain = "未安排";
-                await _context.MaintainData.AddAsync(maintainDataEntity);
+
+                await _context.MaintainData.AddRangeAsync(list);
+                statusDto.Success = await _context.SaveChangesAsync() > 0;
+            }
+            catch (Exception e)
+            {
+                statusDto.Success = false;
+                statusDto.Message = e.Message;
             }
 
-            return await _context.SaveChangesAsync() > 0;
+            return statusDto;
         }
 
         /// <summary>
