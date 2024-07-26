@@ -258,13 +258,11 @@ function filterJson() {
         TaskType: $("#TaskTypeName").val(),
         BelongingBusinessId: $("#BelongingBusinessId").val(),
         CreatorId: $("#CreatorId").val(),
-        ChangeCarNum: $("#ChangeCarNum").val(),
     };
 }
 
 function setExitWebTaskCount() {
     var carNum = $("#CarNum").val();
-    var changeCarNum = $("#ChangeCarNum").val();
     var terminalID = $("#TerminalID").val();
     var costomerUnit = $("#CostomerUnit").val();
     var costomerType = $("#CostomerTypeName").val();
@@ -280,7 +278,7 @@ function setExitWebTaskCount() {
         traditional: true,
         url: '/ExitWebTask/GetExitWebTaskCount',	//这是后端接口的url
         data: {
-            carNum: carNum, changeCarNum: changeCarNum, terminalID: terminalID,
+            carNum: carNum, terminalID: terminalID,
             costomerUnit: costomerUnit, costomerType: costomerType, endCreateDateTime: endCreateDateTime,
             startCreateDateTime: startCreateDateTime, handleState: handleState, taskType: taskType,
             belongingBusinessId: belongingBusinessId, creatorId: creatorId

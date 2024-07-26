@@ -56,11 +56,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             }
             if (filters.CarNum.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
-            }
-            if (filters.ChangeCarNum.IsNotBlank())
-            {
-                queryList = queryList.Where(x => x.ChangeCarNum != null && x.ChangeCarNum.Contains(filters.ChangeCarNum)).ToList();
+                queryList = queryList.Where(x => x.CarNum.Contains(filters.CarNum) || (x.ChangeCarNum != null && x.ChangeCarNum.Contains(filters.CarNum))).ToList();
             }
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
@@ -152,16 +148,13 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             }
             if (filters.CarNum.IsNotBlank())
             {
-                queryList = queryList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
+                queryList = queryList.Where(x => x.CarNum.Contains(filters.CarNum) || (x.ChangeCarNum != null && x.ChangeCarNum.Contains(filters.CarNum))).ToList();
             }
-            if (filters.ChangeCarNum.IsNotBlank())
-            {
-                queryList = queryList.Where(x => x.ChangeCarNum != null && x.ChangeCarNum.Contains(filters.ChangeCarNum)).ToList();
-            }
+
             ExitWebTaskDto dto = new();
-            dto.AllHandleStateCount = queryExitWebTaskList.Where(x => x.HandleState == "已处理").GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList().Count;
-            dto.AllHandleStateBouncedCount = queryExitWebTaskList.Where(x => x.HandleState == "退回").GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList().Count;
-            dto.AllAwaitHandleStateCount = queryExitWebTaskList.Where(x => x.HandleState == "待处理").GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList().Count;
+            dto.AllHandleStateCount = queryList.Where(x => x.HandleState == "已处理").GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList().Count;
+            dto.AllHandleStateBouncedCount = queryList.Where(x => x.HandleState == "退回").GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList().Count;
+            dto.AllAwaitHandleStateCount = queryList.Where(x => x.HandleState == "待处理").GroupBy(x => x.BatchPlaceOrderId).Select(x => x.First()).ToList().Count;
 
             return dto;
         }
@@ -987,11 +980,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             }
             if (filters.CarNum.IsNotBlank())
             {
-                queryExitWebTaskEntityList = queryExitWebTaskEntityList.Where(x => x.CarNum.Contains(filters.CarNum)).ToList();
-            }
-            if (filters.ChangeCarNum.IsNotBlank())
-            {
-                queryExitWebTaskEntityList = queryExitWebTaskEntityList.Where(x => x.ChangeCarNum != null && x.ChangeCarNum.Contains(filters.ChangeCarNum)).ToList();
+                queryExitWebTaskEntityList = queryExitWebTaskEntityList.Where(x => x.CarNum.Contains(filters.CarNum) || (x.ChangeCarNum != null && x.ChangeCarNum.Contains(filters.CarNum))).ToList();
             }
 
             if (filters.sidx.IsNotBlank() && filters.sidx != "carSum")
