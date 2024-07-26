@@ -31,6 +31,7 @@ using System.Data;
 using Microsoft.AspNetCore.Http;
 using Jcts.Core.Infrastructure.Utilities;
 using OfficeOpenXml;
+using JctsSafe.Core.Infrastructure.Utilities;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -1706,7 +1707,7 @@ namespace JC.Core.Services.AppServices.Prove
 
             //查询入账状态时，查询出所有数据并赋值入账状态进行筛选
             if (filters.EntryState.IsNotBlank() && filters.EntryState != "全部") {
-                var queryList = await querySelect.OrderByDescending(x => x.CreateDateTime).ToListAsync();
+                var queryList = await querySelect.ToListAsync();
 
                 var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
                 var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
@@ -1722,6 +1723,21 @@ namespace JC.Core.Services.AppServices.Prove
                 }
 
                 queryList = queryList.Where(x => x.EntryState == filters.EntryState).ToList();
+                if (String.IsNullOrEmpty(filters.sidx))
+                {
+                    queryList = queryList.OrderByDescending(x => x.CreateDateTime).ToList();
+                }
+                else
+                {
+                    if (filters.sord.Equals("asc"))
+                    {
+                        queryList = queryList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..])).ToList();
+                    }
+                    else
+                    {
+                        queryList = queryList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..])).ToList();
+                    }
+                }
                 querySelectList = queryList.Skip(skip).Take(filters.rows).ToList();
                 records = queryList.Count;
 
@@ -1735,7 +1751,10 @@ namespace JC.Core.Services.AppServices.Prove
                 foreach (var item in querySelectList)
                 {
                     var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
-                    item.NextTimePayDate = queryBasicInformation.NextTimePayDate;
+                    if (queryBasicInformation != null)
+                    {
+                        item.NextTimePayDate = queryBasicInformation.NextTimePayDate;
+                    }
                     item.AlreadyPaymentMoney = alreadyPaymentMoney;
                     item.NotPaymentMoney = notPaymentMoney;
                     item.InvalidatedProveCount = invalidatedProveCount;
@@ -1746,7 +1765,22 @@ namespace JC.Core.Services.AppServices.Prove
             //不需要查询入账状态时，查询出分页数据后再赋值入账状态进行筛选
             else
             {
-                var queryList = await querySelect.OrderByDescending(x => x.CreateDateTime).Skip(skip).Take(filters.rows).ToListAsync();
+                if (String.IsNullOrEmpty(filters.sidx))
+                {
+                    querySelect = querySelect.OrderByDescending(x => x.CreateDateTime);
+                }
+                else
+                {
+                    if (filters.sord.Equals("asc"))
+                    {
+                        querySelect = QueryableExtensions.ApplySorting(querySelect, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], false);
+                    }
+                    else
+                    {
+                        querySelect = QueryableExtensions.ApplySorting(querySelect, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], true);
+                    }
+                }
+                var queryList = await querySelect.Skip(skip).Take(filters.rows).ToListAsync();
                 var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
                 var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
                 var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.Id)).ToListAsync();
