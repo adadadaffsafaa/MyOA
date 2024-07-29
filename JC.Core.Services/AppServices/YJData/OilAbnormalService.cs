@@ -218,7 +218,7 @@ namespace JC.Core.Services.AppServices.YJData
             {
                 //根据id查出相应的数据
                 var entity = await _context.OilAbnormal.FirstOrDefaultAsync(u => u.Id == dto.Id);
-                var yjcarentity = await _context.YjCar.FirstOrDefaultAsync(u => u.SimId == entity.SimId);
+                var yjcarentity = await _context.YjCar.FirstOrDefaultAsync(u => !u.IsDeleted && u.SimId == entity.SimId);
                 if (yjcarentity.TerminalId != null)
                 {
                     string rs_ZDXX = await _sysService.GetDataFrom(yjcarentity.TerminalId);  //0304     ID=578不返回数据
