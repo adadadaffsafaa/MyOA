@@ -777,7 +777,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
                 var customerUnitList = customerListPagedResult.rows.Select(x => x.CustomerUnit).ToArray();
 
-                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && customerUnitList.Contains(x.CostomerUnit)).ToListAsync();
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && customerUnitList.Contains(x.CostomerUnit) && x.UseState != "退网").ToListAsync();
 
                 foreach (var item in customerListPagedResult.rows)
                 {
@@ -1199,7 +1199,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             if (customerUnit != null)
             {
-                basicInformationEntityList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == customerUnit && x.CarType == "行业车").ToListAsync();
+                basicInformationEntityList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CostomerUnit == customerUnit && x.CarType == "行业车" && x.UseState != "退网").ToListAsync();
             }
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
