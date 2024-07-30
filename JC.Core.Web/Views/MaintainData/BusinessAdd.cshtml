@@ -82,7 +82,7 @@
                     <div id="BatchCarSumDiv">
                         <label class="col-sm-2 control-label">批量车牌号：<span class="red">*</span></label>
                         <div class="col-sm-8">
-                            @Html.TextAreaFor(m => m.BatchCarNumStr, new { @class = "form-control", placeholder = "", rows = "2" })
+                            @Html.TextAreaFor(m => m.BatchCarNumStr, new { @class = "form-control", placeholder = "", rows = "10" })
                             @Html.ValidationMessageFor(m => m.BatchCarNumStr)
                         </div>
                     </div>
