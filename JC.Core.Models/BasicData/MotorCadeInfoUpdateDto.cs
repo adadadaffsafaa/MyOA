@@ -137,5 +137,9 @@ namespace JC.Core.Models.BasicData
 
         public string IsXJ { get; set; }
 
+        public string UserName { get; set; }
+
+        public string OperateMethodName { get; set; }
+
     }
 }

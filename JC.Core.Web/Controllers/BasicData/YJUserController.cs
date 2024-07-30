@@ -312,6 +312,8 @@ namespace JC.Core.Web.Controllers
                             motorCade.CarNum = carSum;
                             var updatedto = _mapper.Map<MotorCadeInfoEntity, MotorCadeInfoUpdateDto>(motorCade);
                             motorCadeInfoAdd.isneedle = "是";
+                            updatedto.UserName = User.Identity.GetLoginUserName();
+                            updatedto.OperateMethodName = "油检用户-获取最新车队信息";
                             await _motorCadeInfoService.UpdateAsync(updatedto);
 
                             var yjclnum = await _context.YjCar.Where(x => !x.IsDeleted && x.CBL_MotorcadeId == motorCade.CBLId && x.IsNeedle && x.UserId == xjUserId).ToListAsync();

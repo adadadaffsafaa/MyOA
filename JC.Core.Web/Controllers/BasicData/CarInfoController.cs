@@ -185,6 +185,8 @@ namespace JC.Core.Web.Controllers
                     };
                     dto.MotorCadeId = motorCadeInfo.Id;
                     dto.MotorCadeInfoId = motorCadeInfo.Id;
+                    motorCadeInfoUpdate.UserName = User.Identity.GetLoginUserName();
+                    motorCadeInfoUpdate.OperateMethodName = "车队资料-添加操作";
                     await _motorcadeinfoService.UpdateAsync(motorCadeInfoUpdate);
                 }
 
@@ -230,6 +232,8 @@ namespace JC.Core.Web.Controllers
                     MotorCadeName=dto.MotorCadeInfoName,
                     Id = motorCade.Id
                 };
+                motorCadeInfoUpdate.UserName = User.Identity.GetLoginUserName();
+                motorCadeInfoUpdate.OperateMethodName = "车辆资料-编辑操作";
                 await _motorcadeinfoService.UpdateAsync(motorCadeInfoUpdate);
 
                 var result = await _carinfoService.UpdateAsync(dto);

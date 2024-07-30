@@ -266,6 +266,8 @@ namespace JC.Core.Web.Controllers
                     motorCade.MotorCadeName = cblMotorCadeJson["data"][0]["MOTORCADE_NAME"].ToString();
                     motorCade.CarNum = carSum;
                     var updatedto = _mapper.Map<MotorCadeInfoDto, MotorCadeInfoUpdateDto>(motorCade);
+                    updatedto.UserName = User.Identity.GetLoginUserName();
+                    updatedto.OperateMethodName = "巡检用户-获取最新车队信息";
                     //更新变动车队
                     var ddr = await _motorCadeInfoService.UpdateAsync(updatedto);
 
@@ -812,7 +814,8 @@ namespace JC.Core.Web.Controllers
                 List<MotorCadeInfoUpdateDto> motorCadeInfos = JsonHelper.DeserializeJsonToList<MotorCadeInfoUpdateDto>(postData);
                 for (int i = 0; i < motorCadeInfos.Count; i++)
                 {
-
+                    motorCadeInfos[i].UserName = User.Identity.GetLoginUserName();
+                    motorCadeInfos[i].OperateMethodName = "巡检用户-编辑操作";
                     var mResult = await _motorCadeInfoService.UpdateAsync(motorCadeInfos[i]);
 
                     var XJData_Data = await _context.XJData.FirstOrDefaultAsync(item => !item.IsDeleted && item.MotorCadeid == motorCadeInfos[i].Id);

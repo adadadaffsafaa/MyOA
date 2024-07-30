@@ -68,6 +68,10 @@ namespace JC.CoreServices.AppServices
             entity.MotorCadeArea = dto.MotorCadeArea;
             entity.CarNum = dto.CarNum;
             entity.Remarks = dto.Remarks;
+            if (entity.IsXJ.IsBlank() && entity.IsXJ != dto.IsXJ)
+            {
+                entity.Remarks += "\n" + DateTime.Now + dto.UserName + "->" + dto.OperateMethodName + "是否巡检为空";
+            }
             entity.IsXJ = dto.IsXJ;
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
         }

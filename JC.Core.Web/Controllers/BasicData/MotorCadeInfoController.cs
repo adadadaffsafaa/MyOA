@@ -218,6 +218,8 @@ namespace JC.Core.Web.Controllers
                 await _xJUserService.UpdateAsync(xJUserUpdate);
                 dto.XJUserId = xJUser.Id;
 
+                dto.UserName = User.Identity.GetLoginUserName();
+                dto.OperateMethodName = "车队资料-编辑操作";
                 var result = await _motorcadeinfoService.UpdateAsync(dto);
                 //if (result.IsNotBlank())
                     return RedirectToAction("Index");
