@@ -865,7 +865,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
             //获取分页的客户名称集合
             var customerUnitList = querySkipList.Select(x=>x.CustomerUnit).ToArray();
 
-            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && customerUnitList.Contains(x.CostomerUnit)).ToListAsync();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && customerUnitList.Contains(x.CostomerUnit) && x.UseState != "退网").ToListAsync();
 
             foreach (var item in querySkipList)
             {
@@ -942,7 +942,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             //获取分页的客户名称集合
             var customerUnitList = queryList.Select(x => x.CustomerUnit).ToArray();
-            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && customerUnitList.Contains(x.CostomerUnit)).ToListAsync();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && customerUnitList.Contains(x.CostomerUnit) && x.UseState != "退网").ToListAsync();
 
             foreach (var item in queryList)
             {
