@@ -463,28 +463,39 @@
             if (ID != null) {
                 $('#loading').show();
                 layer.msg("数据正在获取中...");
-                
-                //获得车队下所有车辆
+                //执行列表前先更新车队下的车辆为最新数据
                 $.ajax({
-                    url: "/XJData/GetMotorCadeName?id=" + ID,    //请求的url地址
+                    url: "/XJData/Update_Motorcader_Car?id=" + ID,    //请求的url地址
                     dataType: "json",   //返回格式为json
-                    async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                    async: true,//请求是否异步，默认为异步，这也是ajax重要特性  改成false 加载慢，但数据会是最新的
                     //data: { "id": "value" },    //参数值
-                    type: "GET",   //请求方式
+                    type: "Post",   //请求方式
                     success: function (req) {
-                        $('#loading').hide();
                         //请求成功时处理
-                        console.log("返回的数据：" + req);
-                        parent.layer.open({
-                            title: req + "【所有车辆】数据",
-                            offset: 'auto',
-                            skin: 'demo-class',
-                            type: 2,
-                            content: ['/CarAbnormal/Index?id=' + ID],
-                            area: ['90%', '95%'],
-                            end: function () {
-                                jQuery("#table_list").trigger("reloadGrid");
-                            }
+                        console.log("是否成功：" + req);
+                        $('#loading').hide();
+                        //获得车队下所有车辆
+                        $.ajax({
+                            url: "/XJData/GetMotorCadeName?id=" + ID,    //请求的url地址
+                            dataType: "json",   //返回格式为json
+                            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                            //data: { "id": "value" },    //参数值
+                            type: "GET",   //请求方式
+                            success: function (req) {
+                                //请求成功时处理
+                                console.log("返回的数据：" + req);
+                                parent.layer.open({
+                                    title: req + "【所有车辆】数据",
+                                    offset: 'auto',
+                                    skin: 'demo-class',
+                                    type: 2,
+                                    content: ['/CarAbnormal/Index?id=' + ID],
+                                    area: ['90%', '95%'],
+                                    end: function () {
+                                        jQuery("#table_list").trigger("reloadGrid");
+                                    }
+                                });
+                            },
                         });
                     },
                 });
@@ -498,30 +509,45 @@
             if (ID != null) {
                 $('#loading').show();
                 layer.msg("数据正在获取中...");
-                //获得账号下所有车俩
+                //执行列表前先更新巡检用户下的所有车辆为最新数据
                 $.ajax({
-                    url: "/XJData/GetCostomerName_GroupBy?id=" + ID,    //请求的url地址
+                    url: "/XJData/Update_XJUser_Car?id=" + ID,    //请求的url地址
                     dataType: "json",   //返回格式为json
-                    async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                    async: true,//请求是否异步，默认为异步，这也是ajax重要特性  改成false 加载慢，但数据会是最新的
                     //data: { "id": "value" },    //参数值
-                    type: "GET",   //请求方式
+                    type: "Post",   //请求方式
                     success: function (req) {
                         //请求成功时处理
-                        console.log("返回的数据：" + req);
+                        console.log("是否成功：" + req);
                         $('#loading').hide();
-                        parent.layer.open({
-                            title: req + "【所有车辆】",
-                            offset: 'auto',
-                            skin: 'demo-class',
-                            type: 2,
-                            content: ['/XJData/Index_XJDataGroupBy?id=' + ID],
-                            area: ['90%', '95%'],
-                            end: function () {
-                                jQuery("#table_list").trigger("reloadGrid");
-                            }
+
+                        //获得账号下所有车俩
+                        $.ajax({
+                            url: "/XJData/GetCostomerName_GroupBy?id=" + ID,    //请求的url地址
+                            dataType: "json",   //返回格式为json
+                            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                            //data: { "id": "value" },    //参数值
+                            type: "GET",   //请求方式
+                            success: function (req) {
+                                //请求成功时处理
+                                console.log("返回的数据：" + req);
+
+                                parent.layer.open({
+                                    title: req + "【所有车辆】",
+                                    offset: 'auto',
+                                    skin: 'demo-class',
+                                    type: 2,
+                                    content: ['/XJData/Index_XJDataGroupBy?id=' + ID],
+                                    area: ['90%', '95%'],
+                                    end: function () {
+                                        jQuery("#table_list").trigger("reloadGrid");
+                                    }
+                                });
+                            },
                         });
                     },
                 });
+                
             } else {
                 alert("请选择查看的数据！");
             }
