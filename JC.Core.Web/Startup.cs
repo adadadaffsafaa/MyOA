@@ -531,7 +531,7 @@ namespace JC.Core.Web
             //RecurringJob.AddOrUpdate<IMessageService>(a => a.SendMessage("Hello"), Cron.Minutely);
             //RecurringJob.AddOrUpdate<IReceiptService>(a => a.CheckReceipt(), "0 5/1 * * * ? ");
             //RecurringJob.AddOrUpdate<IXJDataService>(a => a.UpdateAsync_XJData(), Cron.Hourly);//, "0 0 1 * * ?", TimeZoneInfo.Local
-            RecurringJob.AddOrUpdate<IXJDataService>(a => a.UpdateAsync_XJData(), "0 0 8,13 * * ?", TimeZoneInfo.Local);//每天的8,13点执行更新所有巡检数据及车队，车辆
+            RecurringJob.AddOrUpdate<IXJDataService>(a => a.UpdateAsync_XJData(), "0 0 0 * * ?", TimeZoneInfo.Local);//每天的0点执行更新所有巡检数据及车队，车辆
             RecurringJob.AddOrUpdate<IRecordEntryService>(a => a.InitRecordEntryIndustryData(), "0 0 1,10,11,13,16,17,20 * * ?", TimeZoneInfo.Local); //每天的1、10、11、13、16、17、20点都执行一次
             RecurringJob.AddOrUpdate<IRecordEntryService>(a => a.InitRecordEntryFoundationData(), "0 10 1,10,11,13,16,17,20 * * ?", TimeZoneInfo.Local); //每天的1、10、11、13、16、17、20点零10分都执行一次
             RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageQuantifyDataAnalyseAsync(), "0 50 1 * * ?", TimeZoneInfo.Local); //每天的1点50都执行一次(定时存储量化数据)
