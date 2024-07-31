@@ -97,7 +97,7 @@ namespace JC.Core.Services.AppServices
                         ServiceFee = entity.ServiceFee,
                         ReceivableAmount = entity.InstallFee,
                         NotReceivedAmount = entity.InstallFee,
-                        Remarks = entity.Creator + "在录入基础资料时，也挂账了； " + entity.Remarks,
+                        Remarks = entity.Creator + "在添加基础资料时，不存在挂账单，系统自动挂账； " + entity.Remarks,
                     };
                     var installAccount = _mapper.Map<InstallAccountAddDto, InstallAccountEntity>(installAccountAddDto);
                     //数据来源：PC端
@@ -289,7 +289,7 @@ namespace JC.Core.Services.AppServices
                             ServiceFee = entity.ServiceFee,
                             ReceivableAmount = entity.InstallFee,
                             NotReceivedAmount = entity.InstallFee,
-                            Remarks = entity.Creator + "在录入基础资料时，也挂账了； " + entity.Remarks,
+                            Remarks = entity.Creator + "在更新基础资料时，不存在挂账单，系统自动挂账； " + entity.Remarks,
                         };
                         var installAccount = _mapper.Map<InstallAccountAddDto, InstallAccountEntity>(installAccountAddDto);
                         //数据来源：PC端
