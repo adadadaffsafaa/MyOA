@@ -297,6 +297,7 @@ namespace JC.Core.Services.AppServices
                     x.InstallDate,
                     x.FirstSigningTime,
                     x.FirstSigner,
+                    x.BelongingBusiness,
                     x.Business,
                     x.EquipmentName,
                     x.TerminalID,
@@ -316,6 +317,7 @@ namespace JC.Core.Services.AppServices
             dt.Columns.Add("自编号", typeof(string));
             dt.Columns.Add("车载号", typeof(string));
             dt.Columns.Add("设备名称", typeof(string));
+            dt.Columns.Add("所属业务员", typeof(string));
             dt.Columns.Add("业务员", typeof(string));
             dt.Columns.Add("第一签约人", typeof(string));
             dt.Columns.Add("第一签约时间", typeof(string));
@@ -339,6 +341,7 @@ namespace JC.Core.Services.AppServices
                 row["自编号"] = ve.SelfMadeNumber;
                 row["车载号"] = ve.TerminalID;
                 row["设备名称"] = ve.EquipmentName;
+                row["所属业务员"] = ve.BelongingBusiness;
                 row["业务员"] = ve.Business;
                 row["第一签约人"] = ve.FirstSigner;
                 row["第一签约时间"] = ve.FirstSigningTime == null ? "" : Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd");
