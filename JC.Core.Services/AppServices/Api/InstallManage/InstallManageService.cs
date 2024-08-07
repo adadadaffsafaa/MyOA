@@ -485,7 +485,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             {
                 var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).Select(x => x.RealName).ToListAsync();
 
-                queryMaintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && queryUsers.Contains(x.Bussiness) && x.IsOver == "未完成").ToListAsync();
+                queryMaintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && (queryUsers.Contains(x.Bussiness) || queryUsers.Contains(x.Recorder)) && (x.IsOver == "未完成" || x.IsOver == null)).ToListAsync();
                 if (startDateStr != "" && endDateStr != "")
                 {
                     var startDate = DateTime.Parse(startDateStr);
@@ -564,7 +564,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             {
                 var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).Select(x => x.RealName).ToListAsync();
 
-                queryMaintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && queryUsers.Contains(x.Bussiness) && x.IsOver == "未完成" && x.AbnormalTime.Value.AddDays(15) < DateTime.Now).ToListAsync();
+                queryMaintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && (queryUsers.Contains(x.Bussiness) || queryUsers.Contains(x.Recorder)) && (x.IsOver == "未完成" || x.IsOver == null) && x.AbnormalTime.Value.AddDays(15) < DateTime.Now).ToListAsync();
             }
 
 
@@ -1653,6 +1653,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     {
                         Area = apiInstallFormFilters.Area,
                         CarNum = item,
+                        Bussiness = apiInstallFormFilters.Bussiness,
                         CostomerName = apiInstallFormFilters.CustomerUnit,
                         thisDriverTel = apiInstallFormFilters.ThisDriverTel,
                         ThisContact = apiInstallFormFilters.ThisContact,
@@ -1660,6 +1661,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                         AbnormalType = apiInstallFormFilters.AbnormalType,
                         Remarks = apiInstallFormFilters.Remarks,
                         RecorderTime = DateTime.Now.ToString(),
+                        AbnormalTime = DateTime.Now,
                         IsMaintain = "未安排"
                     };
                     maintainDataEntity.Init();

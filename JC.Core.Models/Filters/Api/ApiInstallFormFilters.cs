@@ -474,6 +474,9 @@ namespace JC.Core.Models.Filters.Api
         /// </summary>
         public string IsAddBasicInformationStr { get; set; }
 
-
+        /// <summary>
+        /// 业务负责人
+        /// </summary>
+        public string Bussiness { get; set; }
     }
 }
