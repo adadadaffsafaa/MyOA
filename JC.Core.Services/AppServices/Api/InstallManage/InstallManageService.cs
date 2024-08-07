@@ -513,6 +513,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             {
                 Id = item.Id,
                 Bussiness = item.Bussiness,
+                CarNum = item.CarNum,
                 CostomerName = item.CostomerName,
                 AbnormaltimeString = item.AbnormalTime?.ToString("yyyy-MM-dd"),
                 ThisDriverTel = item.thisDriverTel,
@@ -579,6 +580,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             {
                 Id = item.Id,
                 Bussiness = item.Bussiness,
+                CarNum = item.CarNum,
                 CostomerName = item.CostomerName,
                 AbnormaltimeString = item.AbnormalTime?.ToString("yyyy-MM-dd"),
                 ThisDriverTel = item.thisDriverTel,
