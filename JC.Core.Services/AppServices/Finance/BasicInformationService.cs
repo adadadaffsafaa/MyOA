@@ -904,15 +904,34 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<string> CalculateSumByFilters(BasicInformationFilters filters)
         {
-            var resultStr = "";
             IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters);
-            var queryList = await query.Where(x => x.NextTimePayDate < DateTime.Now && x.UseState != "退网").Select(x => new { x.ServiceFee }).ToListAsync();
+            var queryList = await query.Where(x => x.NextTimePayDate < DateTime.Now && x.UseState != "退网").Select(x => new { x.ServiceFee,x.Id }).ToListAsync();
+            // 获取基础信息的ID数组
+            var queryBasicInformationIdArray = queryList.Select(x => x.Id).ToArray();
 
-            if (null != queryList && queryList.Count > 0)
+            // 获取不挂账且未回款的安装账户列表
+            var queryInstallAccountList = await _context.InstallAccount
+                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                .ToListAsync();
+
+            // 使用字典来加快查找速度
+            var installAccountDict = queryInstallAccountList
+                .GroupBy(x => x.BasicInformationId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            // 初始化服务费
+            decimal serviceFee = 0;
+
+            // 计算服务费
+            foreach (var item in queryList)
             {
-                resultStr += "  服务费欠款合计：" + String.Format("{0:N2}", queryList.Select(x => x.ServiceFee).Sum()) + "元；";
+                if (!installAccountDict.ContainsKey(item.Id))
+                {
+                    serviceFee += item.ServiceFee ?? 0m;
+                }
             }
-            return resultStr;
+
+            return "  服务费欠款(不包含安装费挂账)合计：" + String.Format("{0:N2}", serviceFee) + "元；";
         }
 
         /// <summary>
