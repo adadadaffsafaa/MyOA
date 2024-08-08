@@ -113,8 +113,8 @@ namespace JC.Core.Services.AppServices.Finance
                     var basicInformation = queryBasicInformation.FirstOrDefault(x => x.Id == collection.BasicInformationId);
                     if (collection.CostType == "服务费")
                     {
-                        var serviceFeeRecords = queryServiceFeeRecordsList.Where(x => x.CarNum == collection.CarNum || x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
-                        var installPayment = queryInstallPaymentList.Where(x => x.CarNum == collection.CarNum || x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
+                        var serviceFeeRecords = queryServiceFeeRecordsList.Where(x => x.CarNum == collection.CarNum && x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
+                        var installPayment = queryInstallPaymentList.Where(x => x.CarNum == collection.CarNum && x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
                         #region 使用回款表，经测试使用无Bug问题后，再删除
                         AddServiceFeeRecords(collection, serviceFeeRecords, installPayment);
                         #endregion
@@ -604,8 +604,8 @@ namespace JC.Core.Services.AppServices.Finance
                     var basicInformation = queryBasicInformation.FirstOrDefault(x => x.Id == collection.BasicInformationId);
                     if (collection.CostType == "服务费")
                     {
-                        var serviceFeeRecords = queryServiceFeeRecordsList.Where(x => x.CarNum == collection.CarNum || x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
-                        var installPayment = queryInstallPaymentList.Where(x => x.CarNum == collection.CarNum || x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
+                        var serviceFeeRecords = queryServiceFeeRecordsList.Where(x => x.CarNum == collection.CarNum && x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
+                        var installPayment = queryInstallPaymentList.Where(x => x.CarNum == collection.CarNum && x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
                         AddServiceFeeRecords(collection, serviceFeeRecords, installPayment);
                     }
                     else if (collection.CostType == "安装费")
