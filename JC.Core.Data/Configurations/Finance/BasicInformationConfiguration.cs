@@ -62,6 +62,7 @@ namespace JC.Core.Data.Configurations.Finance
 			builder.Property(e => e.EndFollowTime);
 			builder.Property(e => e.NextFollowTime);
 			builder.Property(e => e.EndCertifyTime);
+			builder.Property(e => e.IsManualCancelAccount);
 			builder.Property(e => e.DataSource);
 			builder.ToTable("BasicInformation");
 	}

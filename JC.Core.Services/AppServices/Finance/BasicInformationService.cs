@@ -221,9 +221,11 @@ namespace JC.Core.Services.AppServices
                 //安装模式为移装时将新装账单的数据删除掉，不为移装时修改新装挂账数据，如果新装挂账数据不存在则新增一条
                 if (entity.InstallationMode != "移装")
                 {
+                   
                     //更新内容同步到新装入账
                     if (null != installAccountEntity)
                     {
+                        entity.IsOnAccount = true;
                         installAccountEntity.SelfMadeNumber = entity.SelfMadeNumber;
                         installAccountEntity.CostomerUnit = entity.CostomerUnit;
                         installAccountEntity.TerminalID = entity.TerminalID;
@@ -260,8 +262,9 @@ namespace JC.Core.Services.AppServices
                             installAccountEntity.ReceivableAmount = entity.InstallFee;
                         }
                     }
-                    else
+                    else if(!entity.IsManualCancelAccount) //没有手动取消挂账，才添加挂账数据
                     {
+                        entity.IsOnAccount = true;
                         InstallAccountAddDto installAccountAddDto = new()
                         {
                             Creator = entity.Creator,

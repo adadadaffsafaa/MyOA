@@ -376,6 +376,12 @@ namespace JC.Core.Data.Entity
         public string MoveCompany { get; set; }
 
         /// <summary>
+        /// 是否手动取消挂账
+        /// </summary>
+        [Description("是否手动取消挂账")]
+        public bool IsManualCancelAccount { get; set; }
+
+        /// <summary>
         /// 数据来源
         /// </summary>
         [Description("数据来源")]

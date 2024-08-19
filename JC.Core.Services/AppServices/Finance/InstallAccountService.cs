@@ -519,6 +519,7 @@ namespace JC.Core.Services.AppServices
                     item.Updater = userName;
                     item.UpdateTime = DateTime.Now;
                     item.IsOnAccount = false;
+                    item.IsManualCancelAccount = true;
                     item.Remarks += "\n" + userName + "在" + DateTime.Now + "操作了取消挂账";
                     if (remarks.IsNotBlank())
                     {
