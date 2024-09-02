@@ -99,8 +99,8 @@ namespace JC.Core.Services.AppServices.Finance
             var terminalIDList = queryList.Select(x => x.TerminalID).ToList();
             var installAccountIdList = queryList.Select(x => x.InstallAccountId).ToList();
 
-            var queryServiceFeeRecordsList = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToList();
-            var queryInstallPaymentList = _context.InstallPayment.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToList();
+            var queryServiceFeeRecordsList = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && basicinformationIds.Contains(x.BasicInformationId)).ToList();
+            var queryInstallPaymentList = _context.InstallPayment.Where(x => !x.IsDeleted && basicinformationIds.Contains(x.BasicInformationId)).ToList();
             var queryInstallAccountList = _context.InstallAccount.Where(x => !x.IsDeleted && installAccountIdList.Contains(x.Id)).ToList();
 
             using (var transaction = _context.Database.BeginTransaction())
@@ -113,8 +113,8 @@ namespace JC.Core.Services.AppServices.Finance
                     var basicInformation = queryBasicInformation.FirstOrDefault(x => x.Id == collection.BasicInformationId);
                     if (collection.CostType == "服务费")
                     {
-                        var serviceFeeRecords = queryServiceFeeRecordsList.Where(x => x.CarNum == collection.CarNum && x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
-                        var installPayment = queryInstallPaymentList.Where(x => x.CarNum == collection.CarNum && x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
+                        var serviceFeeRecords = queryServiceFeeRecordsList.Where(x => collection.BasicInformationId == x.BasicInformationId).OrderByDescending(x => x.EntryDate).FirstOrDefault();
+                        var installPayment = queryInstallPaymentList.Where(x => collection.BasicInformationId == x.BasicInformationId).OrderByDescending(x => x.EntryDate).FirstOrDefault();
                         #region 使用回款表，经测试使用无Bug问题后，再删除
                         AddServiceFeeRecords(collection, serviceFeeRecords, installPayment);
                         #endregion
@@ -204,20 +204,30 @@ namespace JC.Core.Services.AppServices.Finance
             serviceFeeRecordsEntity.PreferentialAmount=collection.PreferentialAmount;
             serviceFeeRecordsEntity.PreferentialMonths = collection.PreferentialMonths;
             serviceFeeRecordsEntity.Remarks = collection.Remarks;
-            if (serviceFeeRecords != null)
+            var serviceNextTimePayDate = serviceFeeRecords?.NextTimePayDate;
+            var installNextTimePayDate = installPayment?.NextTimePayDate;
+            if (serviceFeeRecords != null && installPayment != null)
             {
-                serviceFeeRecordsEntity.LastEntryAmount = serviceFeeRecords.EntryAmount; //记录距离最近的入账单里入账金额是多少
-                serviceFeeRecordsEntity.LastRecordedNextTimePayDate = serviceFeeRecords.NextTimePayDate;//记录距离最近的入账单里下次缴费时间是多少
-            }
-
-            //如果为零说明不存在服务回款数据，需要取安装回款数据
-            if ((serviceFeeRecordsEntity.LastEntryAmount == null || serviceFeeRecordsEntity.LastEntryAmount == 0) && installPayment != null )
-            {
-                serviceFeeRecordsEntity.LastEntryAmount = installPayment.EntryAmount;
-            }
-            if (serviceFeeRecordsEntity.LastRecordedNextTimePayDate == null && installPayment != null)
-            {
-                serviceFeeRecordsEntity.LastRecordedNextTimePayDate = installPayment.NextTimePayDate;
+                if (serviceNextTimePayDate > installNextTimePayDate)
+                {
+                    serviceFeeRecordsEntity.LastEntryAmount = serviceFeeRecords.EntryAmount; //记录距离最近的入账单里入账金额是多少
+                    serviceFeeRecordsEntity.LastRecordedNextTimePayDate = serviceFeeRecords.NextTimePayDate;//记录距离最近的入账单里下次缴费时间是多少
+                }
+                else
+                {
+                    serviceFeeRecordsEntity.LastEntryAmount = installPayment.EntryAmount;
+                    serviceFeeRecordsEntity.LastRecordedNextTimePayDate = installPayment.NextTimePayDate;
+                }
+            } else {
+                if (serviceFeeRecords != null)
+                {
+                    serviceFeeRecordsEntity.LastEntryAmount = serviceFeeRecords.EntryAmount; //记录距离最近的入账单里入账金额是多少
+                    serviceFeeRecordsEntity.LastRecordedNextTimePayDate = serviceFeeRecords.NextTimePayDate;//记录距离最近的入账单里下次缴费时间是多少
+                } else if (installPayment != null)
+                {
+                    serviceFeeRecordsEntity.LastEntryAmount = installPayment.EntryAmount;
+                    serviceFeeRecordsEntity.LastRecordedNextTimePayDate = installPayment.NextTimePayDate;
+                }
             }
 
             _context.ServiceFeeRecords.Add(serviceFeeRecordsEntity);
@@ -590,8 +600,8 @@ namespace JC.Core.Services.AppServices.Finance
             var terminalIDList = queryList.Select(x => x.TerminalID).ToList();
             var installAccountIdList = queryList.Select(x => x.InstallAccountId).ToList();
 
-            var queryServiceFeeRecordsList = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToList();
-            var queryInstallPaymentList = _context.InstallPayment.Where(x => !x.IsDeleted && (costomerUnitList.Contains(x.CostomerUnit) || carNumList.Contains(x.CarNum) || terminalIDList.Contains(x.TerminalID))).ToList();
+            var queryServiceFeeRecordsList = _context.ServiceFeeRecords.Where(x => !x.IsDeleted && basicinformationIds.Contains(x.BasicInformationId)).ToList();
+            var queryInstallPaymentList = _context.InstallPayment.Where(x => !x.IsDeleted && basicinformationIds.Contains(x.BasicInformationId)).ToList();
             var queryInstallAccountList = _context.InstallAccount.Where(x => !x.IsDeleted && installAccountIdList.Contains(x.Id)).ToList();
 
             using (var transaction = _context.Database.BeginTransaction())
@@ -604,8 +614,8 @@ namespace JC.Core.Services.AppServices.Finance
                     var basicInformation = queryBasicInformation.FirstOrDefault(x => x.Id == collection.BasicInformationId);
                     if (collection.CostType == "服务费")
                     {
-                        var serviceFeeRecords = queryServiceFeeRecordsList.Where(x => x.CarNum == collection.CarNum && x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
-                        var installPayment = queryInstallPaymentList.Where(x => x.CarNum == collection.CarNum && x.TerminalID == collection.TerminalID).OrderByDescending(x => x.EntryDate).FirstOrDefault();
+                        var serviceFeeRecords = queryServiceFeeRecordsList.Where(x => collection.BasicInformationId == x.BasicInformationId).OrderByDescending(x => x.EntryDate).FirstOrDefault();
+                        var installPayment = queryInstallPaymentList.Where(x => collection.BasicInformationId == x.BasicInformationId).OrderByDescending(x => x.EntryDate).FirstOrDefault();
                         AddServiceFeeRecords(collection, serviceFeeRecords, installPayment);
                     }
                     else if (collection.CostType == "安装费")
