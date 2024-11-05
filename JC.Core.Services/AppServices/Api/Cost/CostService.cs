@@ -160,8 +160,25 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             basicInformationList = await GetThisMonthBasicInformationListAsync(dateStr, belongingBusinessIdArray, basicInformationList);
 
-            if (basicInformationList.Count > 0)
-                count = basicInformationList.GroupBy(x => x.CostomerUnit).Count();
+            // 获取基础信息的ID数组
+            var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
+
+            // 获取不挂账且未回款的安装账户列表
+            var queryInstallAccountList = await _context.InstallAccount
+                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                .ToListAsync();
+
+            // 使用字典来加快查找速度
+            var installAccountDict = queryInstallAccountList
+                .GroupBy(x => x.BasicInformationId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            if (basicInformationList.Count > 0) {
+                count = basicInformationList
+                        .Where(item => !installAccountDict.ContainsKey(item.Id))
+                        .GroupBy(x => x.CostomerUnit)
+                        .Count();
+            }
 
             return count;
         }
@@ -180,8 +197,25 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             basicInformationList = await GetThisMonthBasicInformationListAsync(dateStr, belongingBusinessIdArray, basicInformationList);
 
+            // 获取基础信息的ID数组
+            var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
+
+            // 获取不挂账且未回款的安装账户列表
+            var queryInstallAccountList = await _context.InstallAccount
+                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                .ToListAsync();
+
+            // 使用字典来加快查找速度
+            var installAccountDict = queryInstallAccountList
+                .GroupBy(x => x.BasicInformationId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
             if (basicInformationList.Count > 0)
-                amount = basicInformationList.Sum(x => x.ServiceFee);
+            {
+                amount = basicInformationList
+                        .Where(item => !installAccountDict.ContainsKey(item.Id))
+                        .Sum(x=>x.ServiceFee);
+            }
 
             return amount == null ? 0 : (decimal)amount;
         }
@@ -221,8 +255,26 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             basicInformationList = await GetLastThreeMonthsBasicInformationListAsync(dateStr, belongingBusinessIdArray, basicInformationList);
 
+            // 获取基础信息的ID数组
+            var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
+
+            // 获取不挂账且未回款的安装账户列表
+            var queryInstallAccountList = await _context.InstallAccount
+                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                .ToListAsync();
+
+            // 使用字典来加快查找速度
+            var installAccountDict = queryInstallAccountList
+                .GroupBy(x => x.BasicInformationId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
             if (basicInformationList.Count > 0)
-                count = basicInformationList.GroupBy(x => x.CostomerUnit).Count();
+            {
+                count = basicInformationList
+                        .Where(item => !installAccountDict.ContainsKey(item.Id))
+                        .GroupBy(x => x.CostomerUnit)
+                        .Count();
+            }
 
             return count;
         }
@@ -241,8 +293,25 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             basicInformationList = await GetLastThreeMonthsBasicInformationListAsync(dateStr, belongingBusinessIdArray, basicInformationList);
 
+            // 获取基础信息的ID数组
+            var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
+
+            // 获取不挂账且未回款的安装账户列表
+            var queryInstallAccountList = await _context.InstallAccount
+                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                .ToListAsync();
+
+            // 使用字典来加快查找速度
+            var installAccountDict = queryInstallAccountList
+                .GroupBy(x => x.BasicInformationId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
             if (basicInformationList.Count > 0)
-                amount = basicInformationList.Sum(x => x.ServiceFee);
+            {
+                amount = basicInformationList
+                        .Where(item => !installAccountDict.ContainsKey(item.Id))
+                        .Sum(x => x.ServiceFee);
+            }
 
             return amount == null ? 0 : (decimal)amount;
         }
@@ -281,8 +350,26 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             basicInformationList = await GetExpireBasicInformationListAsync(belongingBusinessIdArray, basicInformationList);
 
+            // 获取基础信息的ID数组
+            var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
+
+            // 获取不挂账且未回款的安装账户列表
+            var queryInstallAccountList = await _context.InstallAccount
+                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                .ToListAsync();
+
+            // 使用字典来加快查找速度
+            var installAccountDict = queryInstallAccountList
+                .GroupBy(x => x.BasicInformationId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
             if (basicInformationList.Count > 0)
-                count = basicInformationList.GroupBy(x => x.CostomerUnit).Count();
+            {
+                count = basicInformationList
+                        .Where(item => !installAccountDict.ContainsKey(item.Id))
+                        .GroupBy(x => x.CostomerUnit)
+                        .Count();
+            }
 
             return count;
         }
@@ -300,8 +387,25 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             basicInformationList = await GetExpireBasicInformationListAsync(belongingBusinessIdArray, basicInformationList);
 
+            // 获取基础信息的ID数组
+            var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
+
+            // 获取不挂账且未回款的安装账户列表
+            var queryInstallAccountList = await _context.InstallAccount
+                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                .ToListAsync();
+
+            // 使用字典来加快查找速度
+            var installAccountDict = queryInstallAccountList
+                .GroupBy(x => x.BasicInformationId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
             if (basicInformationList.Count > 0)
-                amount = basicInformationList.Sum(x => x.ServiceFee);
+            {
+                amount = basicInformationList
+                        .Where(item => !installAccountDict.ContainsKey(item.Id))
+                        .Sum(x => x.ServiceFee);
+            }
 
             return amount == null ? 0 : (decimal)amount;
         }
@@ -869,6 +973,26 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate < currentDate).ToListAsync();
 
+            // 获取基础信息的ID数组
+            var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
+
+            // 获取不挂账且未回款的安装账户列表
+            var queryInstallAccountList = await _context.InstallAccount
+                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                .ToListAsync();
+
+            // 使用字典来加快查找速度
+            var installAccountDict = queryInstallAccountList
+                .GroupBy(x => x.BasicInformationId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            if (basicInformationList.Count > 0)
+            {
+                basicInformationList = basicInformationList
+                        .Where(item => !installAccountDict.ContainsKey(item.Id))
+                        .ToList();
+            }
+
             var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.InstallDate < currentDate).ToListAsync();
 
             var usersList = await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
@@ -996,14 +1120,45 @@ namespace JC.Core.Services.AppServices.Api.Cost
                     queryBasicInformation = queryBasicInformation.Where(x => x.CarNum.Contains(searchValue) || x.CostomerUnit.Contains(searchValue));
                 }
 
-                appCarCostInformationSelect = await queryBasicInformation.Select(x => new AppCarCostInformationDto
+                var basicInformationList = await queryBasicInformation.ToListAsync();
+
+                // 获取基础信息的ID数组
+                var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
+
+                // 获取不挂账且未回款的安装账户列表
+                var queryInstallAccountList = await _context.InstallAccount
+                    .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                    .ToListAsync();
+
+                // 使用字典来加快查找速度
+                var installAccountDict = queryInstallAccountList
+                    .GroupBy(x => x.BasicInformationId)
+                    .ToDictionary(g => g.Key, g => g.ToList());
+
+                if (basicInformationList.Count > 0)
+                {
+                    basicInformationList = basicInformationList
+                            .Where(item => !installAccountDict.ContainsKey(item.Id))
+                            .ToList();
+                }
+
+                var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+                var filteredBasicInformationList = basicInformationList.Select(x => new AppCarCostInformationDto
                 {
                     Id = x.Id,
                     CarNum = x.CarNum,
                     CostomerUnit = x.CostomerUnit,
                     CostType = "服务费",
                     NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
-                }).PagingAsync(pageIndex, pageSize);
+                }).Skip(skip).Take(pageSize).ToList();
+
+                appCarCostInformationSelect= new PagedResult<AppCarCostInformationDto>
+                {
+                    rows = filteredBasicInformationList,
+                    records = filteredBasicInformationList.Count,
+                    page = pageIndex,
+                    pagesize = pageSize
+                };
             }
             else if (costType == "安装费")
             {
@@ -1241,6 +1396,26 @@ namespace JC.Core.Services.AppServices.Api.Cost
             }
 
             var basicInformationList = await queryBasicInformation.ToListAsync();
+            
+            // 获取基础信息的ID数组
+            var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
+
+            // 获取不挂账且未回款的安装账户列表
+            var queryInstallAccountList = await _context.InstallAccount
+                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                .ToListAsync();
+
+            // 使用字典来加快查找速度
+            var installAccountDict = queryInstallAccountList
+                .GroupBy(x => x.BasicInformationId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            if (basicInformationList.Count > 0)
+            {
+                basicInformationList = basicInformationList
+                        .Where(item => !installAccountDict.ContainsKey(item.Id))
+                        .ToList();
+            }
 
             var basicInformation = basicInformationList.OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
 
@@ -1322,25 +1497,49 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate < currentDate);
             }
 
-            count = queryBasicInformation.Count();
+            var basicInformationList = await queryBasicInformation.ToListAsync();
 
-            queryBasicInformation = queryBasicInformation.OrderBy(x => x.NextTimePayDate);
+            // 获取基础信息的ID数组
+            var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
 
-            appCarCostInformationSelect = await queryBasicInformation.Select(x => new AppCarCostInformationDto
+            // 获取不挂账且未回款的安装账户列表
+            var queryInstallAccountList = await _context.InstallAccount
+                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                .ToListAsync();
+
+            // 使用字典来加快查找速度
+            var installAccountDict = queryInstallAccountList
+                .GroupBy(x => x.BasicInformationId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            if (basicInformationList.Count > 0)
+            {
+                basicInformationList = basicInformationList
+                        .Where(item => !installAccountDict.ContainsKey(item.Id))
+                        .ToList();
+            }
+
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+            basicInformationList = basicInformationList.OrderBy(x => x.NextTimePayDate).ToList();
+
+            var filteredBasicInformationList = basicInformationList.Select(x => new AppCarCostInformationDto
             {
                 Id = x.Id,
                 CarNum = x.CarNum,
                 ServiceFee = x.ServiceFee.ToString(),
                 NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
-            }).PagingAsync(pageIndex, pageSize);
+            }).Skip(skip).Take(pageSize).ToList();
 
-            return new PagedResult<AppCarCostInformationDto>
+            appCarCostInformationSelect = new PagedResult<AppCarCostInformationDto>
             {
-                rows = appCarCostInformationSelect.rows,
-                records = count,
+                rows = filteredBasicInformationList,
+                records = filteredBasicInformationList.Count,
                 page = pageIndex,
-                pagesize = pageSize,
+                pagesize = pageSize
             };
+
+            return appCarCostInformationSelect;
         }
 
         /// <summary>

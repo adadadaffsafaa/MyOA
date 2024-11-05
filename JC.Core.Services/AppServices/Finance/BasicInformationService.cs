@@ -908,7 +908,9 @@ namespace JC.Core.Services.AppServices
         public async Task<string> CalculateSumByFilters(BasicInformationFilters filters)
         {
             IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters);
-            var queryList = await query.Where(x => x.NextTimePayDate < DateTime.Now && x.UseState != "退网").Select(x => new { x.ServiceFee,x.Id }).ToListAsync();
+            var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
+
+            var queryList = await query.Where(x => x.NextTimePayDate < currentDate && x.UseState != "退网").Select(x => new { x.ServiceFee,x.Id }).ToListAsync();
             // 获取基础信息的ID数组
             var queryBasicInformationIdArray = queryList.Select(x => x.Id).ToArray();
 
