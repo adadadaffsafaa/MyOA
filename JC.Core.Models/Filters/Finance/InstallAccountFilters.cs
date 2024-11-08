@@ -10,6 +10,11 @@ namespace JC.Core.Models.Filters
         public string Ids { get; set; }
 
         /// <summary>
+        /// 使用状态（在网、退网、暂停、已报废）
+        /// </summary>
+        public string UseState { get; set; }
+
+        /// <summary>
         /// 客户单位
         /// </summary>
         public string CostomerUnit { get; set; }

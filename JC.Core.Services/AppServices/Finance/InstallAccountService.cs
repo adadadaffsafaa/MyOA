@@ -181,7 +181,7 @@ namespace JC.Core.Services.AppServices
         public async Task<string> CalculateSumByFilters(InstallAccountFilters filters)
         {
             var resultStr = "";
-            IQueryable<InstallAccountEntity> queryData = QueryFilterData(filters);
+            IQueryable<InstallAccountDto> queryData = QueryFilterData(filters);
             var queryList = await queryData.Select(x => new { x.ReceivableAmount, x.ReceivedAmount, x.NotReceivedAmount }).ToListAsync();
 
             if (null != queryList && queryList.Count > 0)
@@ -203,69 +203,28 @@ namespace JC.Core.Services.AppServices
             if (filters == null)
                 return new PagedResult<InstallAccountDto>(1, 0);
 
-            IQueryable<InstallAccountEntity> queryData = QueryFilterData(filters);
-
-            var querySelect = queryData.Select(x => new InstallAccountDto
-            {
-                BasicInformationId = x.BasicInformationId,
-                InstallId = x.InstallId,
-                BatchId = x.BatchId,
-                CostomerUnit = x.CostomerUnit,
-                MotorCade = x.MotorCade,
-                CarNum = x.CarNum,
-                SelfMadeNumber = x.SelfMadeNumber,
-                TerminalID = x.TerminalID,
-                EquipmentName = x.EquipmentName,
-                DepartmentId = x.DepartmentId,
-                DepartmentName = x.DepartmentName,
-                BusinessId = x.BusinessId,
-                Business = x.Business,
-                BelongingBusiness = x.BelongingBusiness,
-                BelongingBusinessId = x.BelongingBusinessId,
-                EntryBusinessId = x.EntryBusinessId,
-                EntryBusiness = x.EntryBusiness,
-                FirstSignerId = x.FirstSignerId,
-                FirstSigner = x.FirstSigner,
-                FirstSigningTime = x.FirstSigningTime,
-                InstallDate = x.InstallDate,
-                PaymentMode = x.PaymentMode,
-                InstallFee = x.InstallFee,
-                ServiceFee = x.ServiceFee,
-                ReceivableAmount = x.ReceivableAmount,
-                ReceivedAmount = x.ReceivedAmount,
-                NotReceivedAmount = x.NotReceivedAmount,
-                PaymentState = x.PaymentState,
-                PaymentStateText = x.PaymentState,
-                Remarks = x.Remarks,
-                MarketFee = x.MarketFee,
-                Id = x.Id,
-                CreateDateTime = x.CreateDateTime,
-                Creator = x.Creator,
-                Updater = x.Updater,
-                UpdateTime = x.UpdateTime,
-                IsDeleted = x.IsDeleted,
-            });
+            IQueryable<InstallAccountDto> queryData = QueryFilterData(filters);
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
             if (String.IsNullOrEmpty(filters.sidx))
             {
-                querySelect = querySelect.OrderByDescending(x => x.CreateDateTime);
+                queryData = queryData.OrderByDescending(x => x.CreateDateTime);
             }
             else
             {
                 if (filters.sord.Equals("asc"))
                 {
-                    querySelect = QueryableExtensions.ApplySorting(querySelect, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], false);
+                    queryData = QueryableExtensions.ApplySorting(queryData, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], false);
                 }
                 else
                 {
-                    querySelect = QueryableExtensions.ApplySorting(querySelect, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], true);
+                    queryData = QueryableExtensions.ApplySorting(queryData, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], true);
                 }
             }
 
             var sum =await queryData.Select(x => x.Id).ToListAsync();
 
-            querySelect = querySelect.Skip(skip).Take(filters.rows);
+            var querySelect = queryData.Skip(skip).Take(filters.rows);
 
             return new PagedResult<InstallAccountDto>
             {
@@ -282,7 +241,7 @@ namespace JC.Core.Services.AppServices
         /// <param name="filter">查询条件</param>
         public async Task<string> ImportExcel(InstallAccountFilters filters)
         {
-            IQueryable<InstallAccountEntity> query = QueryFilterData(filters);
+            IQueryable<InstallAccountDto> query = QueryFilterData(filters);
 
             var queryData = await query.OrderByDescending(x => x.CreateDateTime)
                 .Select(x => new
@@ -306,11 +265,13 @@ namespace JC.Core.Services.AppServices
                     x.MotorCade,
                     x.CostomerUnit,
                     x.PaymentState,
+                    x.UseState
                 }).ToListAsync();
 
             //添加Excel列头
             DataTable dt = new();
             dt.Columns.Add("回款状态", typeof(string));
+            dt.Columns.Add("使用状态", typeof(string));
             dt.Columns.Add("单位名称", typeof(string));
             dt.Columns.Add("隶属车队", typeof(string));
             dt.Columns.Add("车牌号", typeof(string));
@@ -335,6 +296,7 @@ namespace JC.Core.Services.AppServices
                 //添加Excel值
                 DataRow row = dt.NewRow();
                 row["回款状态"] = ve.PaymentState;
+                row["使用状态"] = ve.UseState;
                 row["单位名称"] = ve.CostomerUnit;
                 row["隶属车队"] = ve.MotorCade;
                 row["车牌号"] = ve.CarNum;
@@ -389,15 +351,19 @@ namespace JC.Core.Services.AppServices
         /// </summary>
         /// <param name="filters">过滤条件</param>
         /// <returns></returns>
-        private IQueryable<InstallAccountEntity> QueryFilterData(InstallAccountFilters filters)
+        private IQueryable<InstallAccountDto> QueryFilterData(InstallAccountFilters filters)
         {
 
             var query = from i in _context.InstallAccount
                         join b in _context.BasicInformation
                         on i.BasicInformationId equals b.Id
                         where !i.IsDeleted && !b.IsDeleted
-                        select new {i,b.CarType };
+                        select new {i,b.CarType,b.UseState };
 
+            if (filters.UseState.IsNotBlank())
+            {
+                query = query.Where(x => x.UseState != null && x.UseState.Contains(filters.UseState));
+            }
             if (filters.CostomerUnit.IsNotBlank())
             {
                 query = query.Where(x => x.i.CostomerUnit != null && x.i.CostomerUnit.Contains(filters.CostomerUnit));
@@ -480,7 +446,49 @@ namespace JC.Core.Services.AppServices
                 query = query.Where(x =>(filters.IsPrivateCarFlag && x.CarType == "个人车辆") || (x.i.BelongingBusinessId != null && filters.BusinessIdArray.Contains(x.i.BelongingBusinessId)));
             }
 
-            return query.Select(x=>x.i);
+            var querySelect = query.Select(x => new InstallAccountDto
+            {
+                BasicInformationId = x.i.BasicInformationId,
+                InstallId = x.i.InstallId,
+                BatchId = x.i.BatchId,
+                CostomerUnit = x.i.CostomerUnit,
+                MotorCade = x.i.MotorCade,
+                CarNum = x.i.CarNum,
+                SelfMadeNumber = x.i.SelfMadeNumber,
+                TerminalID = x.i.TerminalID,
+                EquipmentName = x.i.EquipmentName,
+                DepartmentId = x.i.DepartmentId,
+                DepartmentName = x.i.DepartmentName,
+                BusinessId = x.i.BusinessId,
+                Business = x.i.Business,
+                BelongingBusiness = x.i.BelongingBusiness,
+                BelongingBusinessId = x.i.BelongingBusinessId,
+                EntryBusinessId = x.i.EntryBusinessId,
+                EntryBusiness = x.i.EntryBusiness,
+                FirstSignerId = x.i.FirstSignerId,
+                FirstSigner = x.i.FirstSigner,
+                FirstSigningTime = x.i.FirstSigningTime,
+                InstallDate = x.i.InstallDate,
+                PaymentMode = x.i.PaymentMode,
+                InstallFee = x.i.InstallFee,
+                ServiceFee = x.i.ServiceFee,
+                ReceivableAmount = x.i.ReceivableAmount,
+                ReceivedAmount = x.i.ReceivedAmount,
+                NotReceivedAmount = x.i.NotReceivedAmount,
+                PaymentState = x.i.PaymentState,
+                PaymentStateText = x.i.PaymentState,
+                Remarks = x.i.Remarks,
+                MarketFee = x.i.MarketFee,
+                Id = x.i.Id,
+                CreateDateTime = x.i.CreateDateTime,
+                Creator = x.i.Creator,
+                Updater = x.i.Updater,
+                UpdateTime = x.i.UpdateTime,
+                IsDeleted = x.i.IsDeleted,
+                UseState = x.UseState
+            });
+
+            return querySelect;
         }
 
         /// <summary>

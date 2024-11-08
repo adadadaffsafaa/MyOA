@@ -227,5 +227,11 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "是否删除")]
         public Boolean IsDeleted { get; set; }
+
+        /// <summary>
+        /// 使用状态（在网、退网、暂停、已报废）
+        /// </summary>
+        [Display(Name = "使用状态")]
+        public string UseState { get; set; }
     }
 }
