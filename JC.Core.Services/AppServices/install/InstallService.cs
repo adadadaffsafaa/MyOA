@@ -3547,6 +3547,11 @@ namespace JC.Core.Services.AppServices.Install
         /// <returns></returns>
         public async Task<bool> CheckBasicInformation(string carNum, string equipmentID)
         {
+            if(equipmentID != null && equipmentID.Length < 12)
+            {
+                return true;
+            }
+
             var entity = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && x.CarNum.Equals(carNum) && x.TerminalID.Equals(equipmentID));
             if (null != entity)
             {
