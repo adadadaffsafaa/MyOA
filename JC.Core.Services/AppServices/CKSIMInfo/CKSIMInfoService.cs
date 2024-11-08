@@ -181,60 +181,48 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
         /// <returns></returns>
         public async Task<bool> DeleteAsync(IEnumerable<string> ids)
         {
-            var entities = _context.CKSIMInfo.Where(item => ids.Contains(item.Id));
-            entities.ForEach(item => item.IsDeleted = true);
-            var count = await _context.SaveChangesAsync();
-            if (count > 0)
+            var count = 0;
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                var parts_entity = _context.parts.Where(u => !u.IsDeleted && u.InstallID == entities.FirstOrDefault().InstallID && u.PartsType == "设备");
-                var cksimnfoentity = _context.CKSIMInfo.Where(u => !u.IsDeleted && u.InstallID == entities.FirstOrDefault().InstallID);
-                var installentity = _context.Install.FirstOrDefault(u => !u.IsDeleted && u.Id == entities.FirstOrDefault().InstallID);
-                int parts_partsnum = 0;
-                if (parts_entity.Count() > 0)
+                var entities = _context.CKSIMInfo.Where(item => ids.Contains(item.Id));
+                entities.ForEach(item => item.IsDeleted = true);
+
+                if (entities.Count() > 0)
                 {
-                    foreach (var entity in parts_entity)
+                    var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.InstallId == entities.FirstOrDefault().InstallID && ids.Contains(x.CKSIMInfoId)).ToListAsync();
+                    basicInformationList.ForEach(item => item.IsDeleted = true);
+                    if (basicInformationList.Count > 0)
                     {
-                        parts_partsnum += Convert.ToInt32(entity.PartsNum);
+                        var basicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
+                        var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.BasicInformationId)).ToListAsync();
+                        installAccountList.ForEach(item => item.IsDeleted = true);
                     }
-                    if (parts_partsnum > 0 && parts_partsnum > cksimnfoentity.Count())
+
+                    var parts_entity = _context.parts.Where(u => !u.IsDeleted && u.InstallID == entities.FirstOrDefault().InstallID && u.PartsType == "设备");
+                    var cksimnfoentity = _context.CKSIMInfo.Where(u => !u.IsDeleted && u.InstallID == entities.FirstOrDefault().InstallID);
+                    var installentity = _context.Install.FirstOrDefault(u => !u.IsDeleted && u.Id == entities.FirstOrDefault().InstallID);
+                    int parts_partsnum = 0;
+                    if (parts_entity.Count() > 0)
                     {
-                        installentity.IsStock = "未备齐";
-                        _context.SaveChangesAsync();
-                    }
-                    else if (parts_partsnum < cksimnfoentity.Count() || parts_partsnum == cksimnfoentity.Count())
-                    {
-                        installentity.IsStock = "已备齐";
-                        _context.SaveChangesAsync();
+                        foreach (var entity in parts_entity)
+                        {
+                            parts_partsnum += Convert.ToInt32(entity.PartsNum);
+                        }
+                        if (parts_partsnum > 0 && parts_partsnum > cksimnfoentity.Count())
+                        {
+                            installentity.IsStock = "未备齐";
+                        }
+                        else if (parts_partsnum < cksimnfoentity.Count() || parts_partsnum == cksimnfoentity.Count())
+                        {
+                            installentity.IsStock = "已备齐";
+                        }
+
                     }
 
                 }
-
+                count = await _context.SaveChangesAsync();
+                transaction.Commit();
             }
-
-
-
-            //if (count > 0)
-            //{
-            //    var installentity = _context.Install.FirstOrDefault(u => !u.IsDeleted && u.Id == entities.FirstOrDefault().InstallID);
-            //    var cksimnfoentity = _context.CKSIMInfo.Where(u => !u.IsDeleted && u.InstallID == entities.FirstOrDefault().InstallID);
-
-            //    if (installentity != null)
-            //    {
-            //        if (installentity.PlanInstalledQuantity > 0 && installentity.PlanInstalledQuantity > cksimnfoentity.Count())
-            //        {
-            //            installentity.IsStock = "未备齐";
-            //            _context.SaveChangesAsync();
-            //        }
-            //        else if (installentity.PlanInstalledQuantity < cksimnfoentity.Count() || installentity.PlanInstalledQuantity == cksimnfoentity.Count())
-            //        {
-            //            installentity.IsStock = "已备齐";
-            //            _context.SaveChangesAsync();
-            //        }
-            //    }
-            //}
-
-
-
             return count > 0;
         }
 
