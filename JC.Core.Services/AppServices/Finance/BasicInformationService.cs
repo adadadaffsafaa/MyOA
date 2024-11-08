@@ -1406,6 +1406,7 @@ namespace JC.Core.Services.AppServices
                     dt.Columns.Add("车主联系方式", typeof(string));
                     dt.Columns.Add("市场费", typeof(string));
                     dt.Columns.Add("变更内容", typeof(string));
+                    dt.Columns.Add("备注", typeof(string));
 
                     foreach (BasicInformationEntity ve in queryData)
                     {
@@ -1443,6 +1444,7 @@ namespace JC.Core.Services.AppServices
                         row["车主联系方式"] = ve.ContactMode;
                         row["市场费"] = ve.MarketFee;
                         row["变更内容"] = ve.ModifiedContents;
+                        row["备注"] = ve.Remarks;
 
                         dt.Rows.Add(row);
                     }
