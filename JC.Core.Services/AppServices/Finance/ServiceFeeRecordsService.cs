@@ -535,11 +535,6 @@ namespace JC.Core.Services.AppServices
                             basicInformation.MarketFee = entity.MarketFee;
                             basicInformation.EntryBusinessId = entity.EntryBusinessId;
                             basicInformation.EntryBusiness = entity.EntryBusiness;
-                            if (basicInformation.ServiceFee != entity.EntryAmount && basicInformation.ServiceFee != 0)
-                            {
-                                str += " 【" + DateTime.Now + "|原服务费：" + basicInformation.ServiceFee + "|审核后变更" + entity.EntryAmount + "】";
-                                basicInformation.ServiceFee = entity.EntryAmount;
-                            }
 
                             basicInformation.ModifiedContents = str;
 
@@ -706,11 +701,6 @@ namespace JC.Core.Services.AppServices
                     basicInformation.MarketFee = entity.MarketFee;
                     basicInformation.EntryBusinessId = entity.EntryBusinessId;
                     basicInformation.EntryBusiness = entity.EntryBusiness;
-                    if (basicInformation.ServiceFee != entity.EntryAmount && basicInformation.ServiceFee != 0)
-                    {
-                        str += " 【" + DateTime.Now + "|原服务费：" + basicInformation.ServiceFee + "|审核后变更" + entity.EntryAmount + "|" + entity.Updater + "】";
-                        basicInformation.ServiceFee = entity.EntryAmount;
-                    }
 
                     basicInformation.ModifiedContents = str;
 
@@ -965,18 +955,6 @@ namespace JC.Core.Services.AppServices
                                         {
                                             if (!string.IsNullOrEmpty(item[1]))
                                                 query.EntryBusiness = item[1];
-                                        }
-                                        else if (item[0] == "ServiceFee")
-                                        {
-                                            if (!string.IsNullOrEmpty(item[1]))
-                                            {
-                                                // 尝试将字符串转换为 decimal
-                                                if (decimal.TryParse(item[1], out decimal result))
-                                                {
-                                                    // 转换成功，输出结果
-                                                    query.ServiceFee = result;
-                                                }
-                                            }
                                         }
                                     }
                                 }
@@ -1522,6 +1500,7 @@ namespace JC.Core.Services.AppServices
                     if (basicInformation != null)
                     {
                         item.IsCanCancelEntry = !string.IsNullOrEmpty(basicInformation.OldContent);
+                        item.BasicInformationServiceFee = basicInformation.ServiceFee;
                     }
                 }
             }
@@ -2062,7 +2041,6 @@ namespace JC.Core.Services.AppServices
                             query.MarketFee = dto.OldMarketFee;
                             query.EntryBusiness = dto.OldEntryBusiness;
                             query.EntryBusinessId = dto.OldEntryBusinessId;
-                            query.ServiceFee = dto.OldServiceFee;
                         }
                     }
 
