@@ -145,6 +145,13 @@ namespace JC.Core.Models
         [Display(Name = "上次入账金额")]
         public decimal? LastEntryAmount { get; set; }
 
+
+        /// <summary>
+        /// 基础资料服务费
+        /// </summary>
+        [Display(Name = "基础资料服务费")]
+        public decimal? BasicInformationServiceFee { get; set; }
+
         /// <summary>
         /// 入账时间
         /// </summary>
