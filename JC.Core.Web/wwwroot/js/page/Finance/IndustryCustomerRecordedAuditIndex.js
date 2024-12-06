@@ -330,7 +330,7 @@ function selectModel(id) {
                     skin: 'demo-class',
                     type: 2,
                     content: ['/IndustryCustomerRecordedAudit/InstallPaymentPage?Id=' + industryCustomerAccountId + '&carSum=' + carCount + '&costomerUnit=' + costomerUnit],
-                    area: ['90%', '95%'],
+                    area: ['99%', '95%'],
                     closeBtn: 1,
                     end: function () {
                         $("#table_list").trigger("reloadGrid");
@@ -347,7 +347,7 @@ function selectModel(id) {
                     skin: 'demo-class',
                     type: 2,
                     content: ['/IndustryCustomerRecordedAudit/ServiceFeeRecordsPage?Id=' + industryCustomerAccountId + '&carSum=' + carCount + '&costomerUnit=' + costomerUnit],
-                    area: ['90%', '95%'],
+                    area: ['99%', '95%'],
                     closeBtn: 1,
                     end: function () {
                         $("#table_list").trigger("reloadGrid");

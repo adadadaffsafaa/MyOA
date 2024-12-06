@@ -85,6 +85,18 @@ namespace JC.Core.Models
         public DateTime? FirstSigningTime { get; set; }
 
         /// <summary>
+        /// 合同开始时间
+        /// </summary>
+        [Display(Name = "合同开始时间")]
+        public DateTime? ContractStartDate { get; set; }
+
+        /// <summary>
+        /// 合同结束时间
+        /// </summary>
+        [Display(Name = "合同结束时间")]
+        public DateTime? ContractExpireDate { get; set; }
+
+        /// <summary>
         /// 是否删除
         /// </summary>
         [Display(Name = "是否删除")]

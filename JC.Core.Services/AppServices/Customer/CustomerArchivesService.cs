@@ -62,6 +62,8 @@ namespace JC.Core.Services.AppServices
                 PrincipalPhone = x.PrincipalPhone,
                 FirstSigner = x.FirstSigner,
                 FirstSigningTime = x.FirstSigningTime,
+                ContractStartDate = x.ContractStartDate,
+                ContractExpireDate = x.ContractExpireDate,
                 Address = x.Address,
                 BelongingBusiness = x.BelongingBusiness,
                 Id = x.Id,
@@ -110,6 +112,8 @@ namespace JC.Core.Services.AppServices
                 PrincipalPhone = x.PrincipalPhone,
                 FirstSigner = x.FirstSigner,
                 FirstSigningTime = x.FirstSigningTime,
+                ContractStartDate = x.ContractStartDate,
+                ContractExpireDate = x.ContractExpireDate,
                 BelongingBusiness = x.BelongingBusiness,
                 Id = x.Id,
             });
@@ -138,6 +142,8 @@ namespace JC.Core.Services.AppServices
                 dt.Columns.Add("负责人职务", typeof(string));
                 dt.Columns.Add("第一签约人", typeof(string));
                 dt.Columns.Add("第一签约时间", typeof(string));
+                dt.Columns.Add("合同开始时间", typeof(string));
+                dt.Columns.Add("合同结束时间", typeof(string));
                 dt.Columns.Add("所属业务员", typeof(string));
                 dt.Columns.Add("地址", typeof(string));
 
@@ -154,6 +160,8 @@ namespace JC.Core.Services.AppServices
                     row["负责人职务"] = item.PrincipalDuty;
                     row["第一签约人"] = item.FirstSigner;
                     row["第一签约时间"] = item.FirstSigningTime?.ToString("yyyy-MM-dd");
+                    row["合同开始时间"] = item.ContractStartDate?.ToString("yyyy-MM-dd");
+                    row["合同结束时间"] = item.ContractExpireDate?.ToString("yyyy-MM-dd");
                     row["所属业务员"] = item.BelongingBusiness;
                     row["地址"] = item.Address;
                     dt.Rows.Add(row);
@@ -307,6 +315,8 @@ namespace JC.Core.Services.AppServices
                 ent.FirstSignerId = dto.FirstSignerId;
                 ent.FirstSigner = dto.FirstSignerExt;
                 ent.FirstSigningTime = dto.FirstSigningTime;
+                ent.ContractStartDate = dto.ContractStartDate;
+                ent.ContractExpireDate = dto.ContractExpireDate;
                 ent.BelongingBusinessId = dto.BelongingBusinessId;
                 ent.BelongingBusiness = dto.BelongingBusiness;
                 ent.NextFollowRemindTerm = dto.NextFollowRemindTerm;
@@ -361,6 +371,16 @@ namespace JC.Core.Services.AppServices
                     modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“客户地址” " + " ，由 “" + ent.Address + "” 变更为 “" + dto.Address + "”" + Environment.NewLine;
                     customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(ent.Id, dto.Updater, modifiedContent));
                 }
+                if (dto.ContractStartDate != ent.ContractStartDate)
+                {
+                    modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“合同开始时间” " + " ，由 “" + ent.ContractStartDate + "” 变更为 “" + dto.ContractStartDate + "”" + Environment.NewLine;
+                    customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(ent.Id, dto.Updater, modifiedContent));
+                }
+                if (dto.ContractExpireDate != ent.ContractExpireDate)
+                {
+                    modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“合同结束时间” " + " ，由 “" + ent.ContractExpireDate + "” 变更为 “" + dto.ContractExpireDate + "”" + Environment.NewLine;
+                    customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(ent.Id, dto.Updater, modifiedContent));
+                }
 
                 if (customerArchivesChangeContentEntities.Count > 0)
                 {
@@ -371,6 +391,8 @@ namespace JC.Core.Services.AppServices
                 ent.PrincipalPhone = dto.PrincipalPhone;
                 ent.PrincipalDuty = dto.PrincipalDuty;
                 ent.NextFollowRemindTerm = dto.NextFollowRemindTerm;
+                ent.ContractStartDate = dto.ContractStartDate;
+                ent.ContractExpireDate = dto.ContractExpireDate;
                 ent.Address = dto.Address;
                 ent.Updater = dto.Updater;
                 ent.UpdateTime = dto.UpdateTime;
@@ -441,6 +463,14 @@ namespace JC.Core.Services.AppServices
             if (filters.EndFirstSigningTime != null)
             {
                 query = query.Where(x => x.FirstSigningTime.Value <= DateTime.Parse(filters.EndFirstSigningTime.ToString()).AddHours(23).AddMinutes(59).AddSeconds(59));
+            }
+            if (filters.ContractStartDate != null)
+            {
+                query = query.Where(x => x.ContractStartDate.Value >= filters.ContractStartDate);
+            }
+            if (filters.ContractExpireDate != null)
+            {
+                query = query.Where(x => x.ContractExpireDate.Value <= DateTime.Parse(filters.ContractExpireDate.ToString()).AddHours(23).AddMinutes(59).AddSeconds(59));
             }
             return query;
         }
@@ -539,6 +569,28 @@ namespace JC.Core.Services.AppServices
                 if (dtoFirstSigningTime != entityFirstSigningTime)
                 {
                     modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“第一签约时间” " + " ，由 “" + Convert.ToDateTime(entity.FirstSigningTime).ToString("yyyy-MM-dd") + "” 变更为 “" + Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd") + "”" + Environment.NewLine;
+                    customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
+                }
+            }
+
+            if (dto.ContractStartDate != entity.ContractStartDate)
+            {
+                var dtoContractStartDate = dto.ContractStartDate == null ? null : Convert.ToDateTime(dto.ContractStartDate).ToString("yyyy-MM-dd");
+                var entityContractStartDate = entity.ContractStartDate == null ? null : Convert.ToDateTime(entity.ContractStartDate).ToString("yyyy-MM-dd");
+                if (dtoContractStartDate != entityContractStartDate)
+                {
+                    modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“合同开始时间” " + " ，由 “" + Convert.ToDateTime(entity.ContractStartDate).ToString("yyyy-MM-dd") + "” 变更为 “" + Convert.ToDateTime(dto.ContractStartDate).ToString("yyyy-MM-dd") + "”" + Environment.NewLine;
+                    customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
+                }
+            }
+
+            if (dto.ContractExpireDate != entity.ContractExpireDate)
+            {
+                var dtoContractExpireDate = dto.ContractExpireDate == null ? null : Convert.ToDateTime(dto.ContractExpireDate).ToString("yyyy-MM-dd");
+                var entityContractExpireDate = entity.ContractExpireDate == null ? null : Convert.ToDateTime(entity.ContractExpireDate).ToString("yyyy-MM-dd");
+                if (dtoContractExpireDate != entityContractExpireDate)
+                {
+                    modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“合同结束时间” " + " ，由 “" + Convert.ToDateTime(entity.ContractExpireDate).ToString("yyyy-MM-dd") + "” 变更为 “" + Convert.ToDateTime(dto.ContractExpireDate).ToString("yyyy-MM-dd") + "”" + Environment.NewLine;
                     customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(entity.Id, dto.Updater, modifiedContent));
                 }
             }
@@ -654,6 +706,18 @@ namespace JC.Core.Services.AppServices
                         modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“第一签约时间” " + " ，由 “" + Convert.ToDateTime(item.FirstSigningTime).ToString("yyyy-MM-dd") + "” 变更为 “" + Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd") + "”" + Environment.NewLine;
                         customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(item.Id, dto.Updater, modifiedContent));
                         item.FirstSigningTime = dto.FirstSigningTime;
+                    }
+                    if (dto.ContractStartDate != null)
+                    {
+                        modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“合同开始时间” " + " ，由 “" + Convert.ToDateTime(item.ContractStartDate).ToString("yyyy-MM-dd") + "” 变更为 “" + Convert.ToDateTime(dto.ContractStartDate).ToString("yyyy-MM-dd") + "”" + Environment.NewLine;
+                        customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(item.Id, dto.Updater, modifiedContent));
+                        item.ContractStartDate = dto.ContractStartDate;
+                    }
+                    if (dto.ContractExpireDate != null)
+                    {
+                        modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " 变更“合同到期时间” " + " ，由 “" + Convert.ToDateTime(item.ContractExpireDate).ToString("yyyy-MM-dd") + "” 变更为 “" + Convert.ToDateTime(dto.ContractExpireDate).ToString("yyyy-MM-dd") + "”" + Environment.NewLine;
+                        customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(item.Id, dto.Updater, modifiedContent));
+                        item.ContractExpireDate = dto.ContractExpireDate;
                     }
                 }
 

@@ -547,7 +547,7 @@ $(document).ready(function () {
         colNames: ['查看', '审核', '审核状态', '时间异常车辆数', '金额异常车辆数', '客户名称', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '上次入账金额', '基础资料服务费', '入账时间', '入账方式', '本次应缴费时间', '下次缴费时间', '下次缴费时间(上次入账)', '优惠金额', '优惠月数', '备注', '主键', '基础资料表Id', '是否可以取消入账', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '隶属车队', '市场费', '自编号'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, sortable: false },
-            { name: 'Check', index: 'Check', width: 80, sortable: false },
+            { name: 'Check', index: 'Check', width: 50, sortable: false },
             { name: 'checkStatus', index: 'checkStatus', width: 80, sortable: false },
             { name: 'abnormalCarSum', index: 'abnormalCarSum', width: 120, hidden: true },
             { name: 'amountAbnormalCarSum', index: 'amountAbnormalCarSum', width: 120, hidden: true },

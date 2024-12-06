@@ -80,6 +80,18 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContractStartDate)</label>
+                        <div class="col-sm-3">
+                            <input id="ContractStartDate" name="ContractStartDate" class="form-control" value="@Model.ContractStartDateStr" />
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContractExpireDate)</label>
+                        <div class="col-sm-3">
+                            <input id="ContractExpireDate" name="ContractExpireDate" class="form-control" value="@Model.ContractExpireDateStr" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)</label>
                         <div class="col-sm-3">
                             @Html.TextBoxFor(m => m.BelongingBusiness, new { @class = "form-control", placeholder = "" })

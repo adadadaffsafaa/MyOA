@@ -143,6 +143,8 @@ namespace JC.Core.Web.Controllers.Customer
             if (null != dto)
             {
                 dto.FirstSigningTimeStr = dto.FirstSigningTime == null ? "" : Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd");
+                dto.ContractStartDateStr = dto.ContractStartDate == null ? "" : Convert.ToDateTime(dto.ContractStartDate).ToString("yyyy-MM-dd");
+                dto.ContractExpireDateStr = dto.ContractExpireDate == null ? "" : Convert.ToDateTime(dto.ContractExpireDate).ToString("yyyy-MM-dd");
             }
             return View(dto);
         }
@@ -195,6 +197,8 @@ namespace JC.Core.Web.Controllers.Customer
             dto.FirstSignerExt = dto.FirstSigner;
             dto.BelongingBusinessExt = dto.BelongingBusiness;
             dto.FirstSigningTimeStr = dto.FirstSigningTime == null ? "" : Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd");
+            dto.ContractStartDateStr = dto.ContractStartDate == null ? "" : Convert.ToDateTime(dto.ContractStartDate).ToString("yyyy-MM-dd");
+            dto.ContractExpireDateStr = dto.ContractExpireDate == null ? "" : Convert.ToDateTime(dto.ContractExpireDate).ToString("yyyy-MM-dd");
             return View(dto);
         }
 
@@ -211,6 +215,8 @@ namespace JC.Core.Web.Controllers.Customer
             dto.FirstSignerExt = dto.FirstSigner;
             dto.BelongingBusinessExt = dto.BelongingBusiness;
             dto.FirstSigningTimeStr = dto.FirstSigningTime == null ? "" : Convert.ToDateTime(dto.FirstSigningTime).ToString("yyyy-MM-dd");
+            dto.ContractStartDateStr = dto.ContractStartDate == null ? "" : Convert.ToDateTime(dto.ContractStartDate).ToString("yyyy-MM-dd");
+            dto.ContractExpireDateStr = dto.ContractExpireDate == null ? "" : Convert.ToDateTime(dto.ContractExpireDate).ToString("yyyy-MM-dd");
             return View(dto);
         }
 

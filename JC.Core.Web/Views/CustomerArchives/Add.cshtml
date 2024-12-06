@@ -116,6 +116,20 @@
                         </div>
                     </div>
                 </div>
+            <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContractStartDate)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.ContractStartDate, new { @class = "form-control", placeholder = "合同开始时间" })
+                            @Html.ValidationMessageFor(m => m.ContractStartDate)
+                        </div>
+                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContractExpireDate)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.ContractExpireDate, new { @class = "form-control", placeholder = "合同结束时间" })
+                            @Html.ValidationMessageFor(m => m.ContractExpireDate)
+                        </div>
+                    </div>
+                </div>
                 <div class="row">
                     <div class="form-group">
                         @Html.HiddenFor(m => m.BelongingBusinessId)

@@ -115,6 +115,18 @@ namespace JC.Core.Data.Entity
         public int CustomerLevel { get; set; }
 
         /// <summary>
+        /// 合同开始时间
+        /// </summary>
+        [Description("合同开始时间")]
+        public DateTime? ContractStartDate { get; set; }
+
+        /// <summary>
+        /// 合同到期时间
+        /// </summary>
+        [Description("合同到期时间")]
+        public DateTime? ContractExpireDate { get; set; }
+
+        /// <summary>
         /// 下次跟进提醒期限
         /// </summary>
         [Description("下次跟进提醒期限")]

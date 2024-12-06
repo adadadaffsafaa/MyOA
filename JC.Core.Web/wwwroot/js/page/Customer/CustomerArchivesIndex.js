@@ -38,6 +38,30 @@ $('#EndFirstSigningTime').datetimepicker({
     forceParse: 0
 });
 
+$('#ContractStartDate').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#ContractExpireDate').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
 $('#CustomerType').select2({
     placeholder: "",
     allowClear: true,
@@ -160,12 +184,14 @@ function batchEditModel() {
                 belongingBusiness = res["BelongingBusiness"];
                 belongingBusinessId = res["BelongingBusinessId"];
                 firstSigningTime = res["FirstSigningTime"];
+                contractStartDate = res["ContractStartDate"];
+                contractExpireDate = res["ContractExpireDate"];
                 firstSigner = res["FirstSigner"];
                 firstSignerId = res["FirstSignerId"];
                 customerLevelStr = res["CustomerLevelStr"];
                 isIntentionStr = res["IsIntentionStr"];
 
-                if (res["CustomerType"] == "" && res["BelongingBusiness"] == "" && res["FirstSigningTime"] == "" && res["FirstSigner"] == "" && res["CustomerLevelStr"] == "" && res["IsIntentionStr"] == "" ) {
+                if (res["CustomerType"] == "" && res["BelongingBusiness"] == "" && res["FirstSigningTime"] == "" && res["ContractStartDate"] == "" && res["ContractExpireDate"] == "" && res["FirstSigner"] == "" && res["CustomerLevelStr"] == "" && res["IsIntentionStr"] == "" ) {
                     layer.msg("不能全都为空");
                     return false;
                 } else {
@@ -176,6 +202,7 @@ function batchEditModel() {
                             idArrayStr: JSON.stringify(batchEditDatas.Data), customerType: customerType,
                             belongingBusiness: belongingBusiness, belongingBusinessId: belongingBusinessId,
                             firstSigningTime: firstSigningTime, firstSigner: firstSigner,
+                            contractStartDate: contractStartDate, contractExpireDate: contractExpireDate,
                             firstSignerId: firstSignerId, customerLevelStr: customerLevelStr,
                             isIntentionStr: isIntentionStr
                         },
@@ -259,6 +286,8 @@ function exportModel() {
     filters.FirstSignerId = $("#FirstSignerId").val();
     filters.StartFirstSigningTime = $("#StartFirstSigningTime").val();
     filters.EndFirstSigningTime = $("#EndFirstSigningTime").val();
+    filters.ContractStartDate = $("#ContractStartDate").val();
+    filters.ContractExpireDate = $("#ContractExpireDate").val();
     filters.IsIntention = $("#IsIntention").val();
     filters.CustomerLevel = $("#CustomerLevel").val();
 
@@ -343,6 +372,8 @@ function searchData() {
         FirstSignerId: $("#FirstSignerId").val(),
         StartFirstSigningTime: $("#StartFirstSigningTime").val(),
         EndFirstSigningTime: $("#EndFirstSigningTime").val(),
+        ContractStartDate: $("#ContractStartDate").val(),
+        ContractExpireDate: $("#ContractExpireDate").val(),
         IsIntention: $("#IsIntention").val(),
         CustomerLevel: $("#CustomerLevel").val(),
         Content: ""
@@ -359,7 +390,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/CustomerArchives/GetListWithPager',
-        colNames: ['操作', '客户单位', '车辆数', '客户分类', '客户级别', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '所属业务员', '地址'],
+        colNames: ['操作', '客户单位', '车辆数', '客户分类', '客户级别', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '合同开始时间', '合同结束时间', '所属业务员', '地址'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 150, frozen: false, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
@@ -378,6 +409,22 @@ $(document).ready(function () {
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('FirstSigningTime')
+            },
+            {
+                name: 'contractStartDate',
+                index: 'contractStartDate',
+                width: 100,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('contractStartDate')
+            },
+            {
+                name: 'contractExpireDate',
+                index: 'contractExpireDate',
+                width: 100,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('contractExpireDate')
             },
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 120, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'address', index: 'address', width: 200, hidden: common.fieldVisible('Address') },

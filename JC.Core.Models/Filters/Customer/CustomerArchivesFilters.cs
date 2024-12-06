@@ -65,6 +65,16 @@ namespace JC.Core.Models.Filters
         public DateTime? EndFirstSigningTime { get; set; }
 
         /// <summary>
+        /// 合同时间开始
+        /// </summary>
+        public DateTime? ContractStartDate { get; set; }
+
+        /// <summary>
+        /// 合同时间截至
+        /// </summary>
+        public DateTime? ContractExpireDate { get; set; }
+
+        /// <summary>
         /// 所属业务员Id数组
         /// </summary>
         public string[] BelongingBusinessIdArray { get; set; }

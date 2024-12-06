@@ -57,6 +57,22 @@
                     @Html.HiddenFor(m => m.FirstSignerId)
                 </div>
             </div>
+             <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">合同开始时间:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.ContractStartDate, new { @class = "form-control", placeholder = "合同开始时间" })
+                        @Html.ValidationMessageFor(m => m.ContractStartDate)
+                    </div>
+                </div>
+                 <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">合同到期时间:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.ContractExpireDate, new { @class = "form-control", placeholder = "合同到期时间" })
+                        @Html.ValidationMessageFor(m => m.ContractExpireDate)
+                    </div>
+                </div>
+            </div>
             <div class="row" style="margin-top: 20px">
                 <div class="form-group" style="margin-left: 50px">
                     <label class="col-sm-2 control-label">客户类型 :</label>
@@ -98,6 +114,30 @@
     <script src="~/js/plugins/select2/js/select2.js"></script>
     <script>
         $('#FirstSigningTime').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+         $('#ContractStartDate').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+         $('#ContractExpireDate').datetimepicker({
             format: 'yyyy-mm-dd',
             language: 'zh-CN',
             weekStart: 1,
@@ -177,6 +217,8 @@
                 FirstSignerId: $('#FirstSignerId').val(),
                 FirstSigner: $('#FirstSignerExt').val(),
                 FirstSigningTime: $('#FirstSigningTime').val(),
+                ContractStartDate: $('#ContractStartDate').val(),
+                ContractExpireDate: $('#ContractExpireDate').val(),
                 CustomerLevelStr: $('#CustomerLevelStr').val(),
                 IsIntentionStr: $('#IsIntentionStr').val(),
             };

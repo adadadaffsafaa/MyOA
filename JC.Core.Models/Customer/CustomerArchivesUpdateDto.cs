@@ -117,6 +117,30 @@ namespace JC.Core.Models
         public String FirstSigningTimeStr { get; set; }
 
         /// <summary>
+        /// 合同开始时间
+        /// </summary>
+        [Display(Name = "合同开始时间")]
+        public DateTime? ContractStartDate { get; set; }
+
+        /// <summary>
+        /// 合同开始时间字符串格式 yyyy-MM-dd
+        /// </summary>
+        [Display(Name = "合同开始时间字符串")]
+        public String ContractStartDateStr { get; set; }
+
+        /// <summary>
+        /// 合同结束时间
+        /// </summary>
+        [Display(Name = "合同结束时间")]
+        public DateTime? ContractExpireDate { get; set; }
+
+        /// <summary>
+        /// 合同结束时间字符串格式 yyyy-MM-dd
+        /// </summary>
+        [Display(Name = "合同结束时间字符串")]
+        public String ContractExpireDateStr { get; set; }
+
+        /// <summary>
         /// 是否删除
         /// </summary>
         [Display(Name = "是否删除")]

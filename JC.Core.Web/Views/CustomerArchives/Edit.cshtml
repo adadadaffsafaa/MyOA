@@ -114,6 +114,20 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
+                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContractStartDate)</label>
+                        <div class="col-sm-4">
+                            <input id="ContractStartDate" name="ContractStartDate" class="form-control" value="@Model.ContractStartDateStr" />
+                        </div>
+                        @Html.HiddenFor(m => m.ContractStartDateStr)
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContractExpireDate)</label>
+                        <div class="col-sm-4">
+                            <input id="ContractExpireDate" name="ContractExpireDate" class="form-control" value="@Model.ContractExpireDateStr" />
+                        </div>
+                        @Html.HiddenFor(m => m.ContractExpireDateStr)
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
                         @Html.HiddenFor(m => m.BelongingBusinessId)
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)<span class="red">*</span></label>
                         <div class="col-sm-4">
