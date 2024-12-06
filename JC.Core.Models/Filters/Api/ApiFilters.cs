@@ -264,6 +264,15 @@ namespace JC.Core.Models.Filters.Api
         /// </summary>
         public string FirstSigningTime { get; set; }
 
+        /// <summary>
+        /// 合同开始时间
+        /// </summary>
+        public string ContractStartDate { get; set; }
+
+        /// <summary>
+        /// 合同结束时间
+        /// </summary>
+        public string ContractExpireDate { get; set; }
 
         /// <summary>
         /// 所属集团

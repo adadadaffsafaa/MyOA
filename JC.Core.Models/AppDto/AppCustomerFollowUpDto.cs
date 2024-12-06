@@ -51,6 +51,18 @@ namespace JC.Core.Models.AppDto
         public string LastFollowUpDateStr { get; set; }
 
         /// <summary>
+        ///  合同开始时间字符串
+        /// </summary>
+        [Display(Name = "合同开始时间字符串"), Required]
+        public string ContractStartDateStr { get; set; }
+
+        /// <summary>
+        ///  合同结束时间字符串
+        /// </summary>
+        [Display(Name = "合同结束时间字符串"), Required]
+        public string ContractExpireDateStr { get; set; }
+
+        /// <summary>
         ///  下次跟进时间
         /// </summary>
         [Display(Name = "下次跟进时间"), Required]

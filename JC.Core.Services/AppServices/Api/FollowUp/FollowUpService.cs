@@ -74,6 +74,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
+                ContractStartDateStr = x.ContractStartDate == null ? "" : x.ContractStartDate.Value.ToString("yyyy-MM-dd"),
+                ContractExpireDateStr = x.ContractExpireDate == null ? "" : x.ContractExpireDate.Value.ToString("yyyy-MM-dd"),
                 IsIntentionStr = x.IsIntention == true ? "意向客户" : "已合作客户",
             }).Skip(skip).Take(pageSize);
 
@@ -129,6 +131,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 BelongingBusinessName = x.BelongingBusiness,
                 CustomerArchivesId = x.Id,
                 CustomerUnit = x.CustomerUnit,
+                ContractStartDateStr = x.ContractStartDate == null ? "" : x.ContractStartDate.Value.ToString("yyyy-MM-dd"),
+                ContractExpireDateStr = x.ContractExpireDate == null ? "" : x.ContractExpireDate.Value.ToString("yyyy-MM-dd"),
                 IsIntentionStr = x.IsIntention == true ? "意向客户" : "已合作客户",
             }).Skip(skip).Take(pageSize);
 
@@ -187,6 +191,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                                  CustomerArchivesId = c.Id,
                                                                  CustomerUnit = c.CustomerUnit,
                                                                  IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
+                                                                 ContractStartDateStr = c.ContractStartDate == null ? "" : c.ContractStartDate.Value.ToString("yyyy-MM-dd"),
+                                                                 ContractExpireDateStr = c.ContractExpireDate == null ? "" : c.ContractExpireDate.Value.ToString("yyyy-MM-dd"),
                                                                  LastFollowUpDate = dept.LastFollowUpDate,
                                                                  LastFollowUpDateStr = dept.LastFollowUpDate == null ? "" : dept.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                                  NextFollowUpDateStr = dept.NextFollowUpDate == null ? "" : dept.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -256,6 +262,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                                  CustomerArchivesId = c.Id,
                                                                  CustomerUnit = c.CustomerUnit,
                                                                  IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
+                                                                 ContractStartDateStr = c.ContractStartDate == null ? "" : c.ContractStartDate.Value.ToString("yyyy-MM-dd"),
+                                                                 ContractExpireDateStr = c.ContractExpireDate == null ? "" : c.ContractExpireDate.Value.ToString("yyyy-MM-dd"),
                                                                  LastFollowUpDate = dept.LastFollowUpDate,
                                                                  LastFollowUpDateStr = dept.LastFollowUpDate == null ? "" : dept.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                                  NextFollowUpDateStr = dept.NextFollowUpDate == null ? "" : dept.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -323,6 +331,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                                  CustomerArchivesId = c.Id,
                                                                  CustomerUnit = c.CustomerUnit,
                                                                  IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
+                                                                 ContractStartDateStr = c.ContractStartDate == null ? "" : c.ContractStartDate.Value.ToString("yyyy-MM-dd"),
+                                                                 ContractExpireDateStr = c.ContractExpireDate == null ? "" : c.ContractExpireDate.Value.ToString("yyyy-MM-dd"),
                                                                  LastFollowUpDate = f.LastFollowUpDate,
                                                                  LastFollowUpDateStr = f.LastFollowUpDate == null ? "" : f.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                                  NextFollowUpDateStr = f.NextFollowUpDate == null ? "" : f.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -390,6 +400,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                                  CustomerArchivesId = c.Id,
                                                                  CustomerUnit = c.CustomerUnit,
                                                                  IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
+                                                                 ContractStartDateStr = c.ContractStartDate == null ? "" : c.ContractStartDate.Value.ToString("yyyy-MM-dd"),
+                                                                 ContractExpireDateStr = c.ContractExpireDate == null ? "" : c.ContractExpireDate.Value.ToString("yyyy-MM-dd"),
                                                                  LastFollowUpDate = f.LastFollowUpDate,
                                                                  LastFollowUpDateStr = f.LastFollowUpDate == null ? "" : f.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                                  NextFollowUpDateStr = f.NextFollowUpDate == null ? "" : f.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -458,6 +470,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                                  CustomerArchivesId = c.Id,
                                                                  CustomerUnit = c.CustomerUnit,
                                                                  IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
+                                                                 ContractStartDateStr = c.ContractStartDate == null ? "" : c.ContractStartDate.Value.ToString("yyyy-MM-dd"),
+                                                                 ContractExpireDateStr = c.ContractExpireDate == null ? "" : c.ContractExpireDate.Value.ToString("yyyy-MM-dd"),
                                                                  LastFollowUpDate = f.LastFollowUpDate,
                                                                  LastFollowUpDateStr = f.LastFollowUpDate == null ? "" : f.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                                  NextFollowUpDateStr = f.NextFollowUpDate == null ? "" : f.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -526,6 +540,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                                  CustomerArchivesId = c.Id,
                                                                  CustomerUnit = c.CustomerUnit,
                                                                  IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
+                                                                 ContractStartDateStr = c.ContractStartDate == null ? "" : c.ContractStartDate.Value.ToString("yyyy-MM-dd"),
+                                                                 ContractExpireDateStr = c.ContractExpireDate == null ? "" : c.ContractExpireDate.Value.ToString("yyyy-MM-dd"),
                                                                  LastFollowUpDate = f.LastFollowUpDate,
                                                                  LastFollowUpDateStr = f.LastFollowUpDate == null ? "" : f.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                                  NextFollowUpDateStr = f.NextFollowUpDate == null ? "" : f.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -844,6 +860,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                              CustomerArchivesId = c.Id,
                                                              CustomerUnit = c.CustomerUnit,
                                                              IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
+                                                             ContractStartDateStr = c.ContractStartDate == null ? "" : c.ContractStartDate.Value.ToString("yyyy-MM-dd"),
+                                                             ContractExpireDateStr = c.ContractExpireDate == null ? "" : c.ContractExpireDate.Value.ToString("yyyy-MM-dd"),
                                                              LastFollowUpDate = dept.LastFollowUpDate,
                                                              LastFollowUpDateStr = dept.LastFollowUpDate == null ? "" : dept.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                              NextFollowUpDateStr = dept.NextFollowUpDate == null ? "" : dept.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -926,6 +944,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                              CustomerArchivesId = c.Id,
                                                              CustomerUnit = c.CustomerUnit,
                                                              IsIntentionStr = c.IsIntention == true ? "意向客户" : "已合作客户",
+                                                             ContractStartDateStr = c.ContractStartDate == null ? "" : c.ContractStartDate.Value.ToString("yyyy-MM-dd"),
+                                                             ContractExpireDateStr = c.ContractExpireDate == null ? "" : c.ContractExpireDate.Value.ToString("yyyy-MM-dd"),
                                                              LastFollowUpDate = f.LastFollowUpDate,
                                                              LastFollowUpDateStr = f.LastFollowUpDate == null ? "" : f.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
                                                              NextFollowUpDateStr = f.NextFollowUpDate == null ? "" : f.NextFollowUpDate.Value.ToString("yyyy-MM-dd"),
@@ -1323,6 +1343,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 customerArchivesEntity.BelongingBusiness = apiFilters.BelongingBusiness;
                 customerArchivesEntity.Address = apiFilters.Address;
                 customerArchivesEntity.FirstSigningTime = apiFilters.FirstSigningTime.IsNotBlank() ? Convert.ToDateTime(apiFilters.FirstSigningTime) : null;
+                customerArchivesEntity.ContractStartDate = apiFilters.ContractStartDate.IsNotBlank() ? Convert.ToDateTime(apiFilters.ContractStartDate) : null;
+                customerArchivesEntity.ContractExpireDate = apiFilters.ContractExpireDate.IsNotBlank() ? Convert.ToDateTime(apiFilters.ContractExpireDate) : null;
                 customerArchivesEntity.IsIntention = apiFilters.IsIntention == "意向客户";
                 customerArchivesEntity.CustomerLevel = apiFilters.CustomerLevel == "普通客户" ? 0 : 1;
                 customerArchivesEntity.NextFollowRemindTerm = apiFilters.NextFollowRemindTerm.IsNotBlank() ? Convert.ToInt32(apiFilters.NextFollowRemindTerm) : 5;
