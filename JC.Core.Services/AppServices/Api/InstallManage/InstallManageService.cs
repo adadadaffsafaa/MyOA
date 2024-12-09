@@ -1594,7 +1594,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 return new StatusDto { Success = false, Message = "车牌号为空" };
             }
 
-            var carNumArray = StringExtension.GetArraySubString(carNumStr, "挂");
+            String[] notString = new String[] { "挂", "中", "曼", "巴", "架" };
+            var carNumArray = StringExtension.GetArraySubString(carNumStr, notString);
 
             // 判断是否存在重复车牌号数据
             var duplicateCarNums = carNumArray.GroupBy(i => i)
@@ -1645,7 +1646,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             StatusDto statusDto = new();
             try
             {
-                var carNumArray = StringExtension.GetArraySubString(apiInstallFormFilters.CarNumStr, "挂");
+                String[] notString = new String[] { "挂", "中", "曼", "巴", "架" };
+                var carNumArray = StringExtension.GetArraySubString(apiInstallFormFilters.CarNumStr, notString);
                 var queryUsers = await _context.Users.Where(x => !x.IsDeleted && x.Id == apiInstallFormFilters.UserId).FirstOrDefaultAsync();
              
                 List<MaintainDataEntity> list = new();

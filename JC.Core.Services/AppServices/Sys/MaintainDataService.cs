@@ -1059,7 +1059,8 @@ namespace JC.CoreServices.AppServices
                 return new StatusDto { Success = false, Message = "车牌号为空" };
             }
 
-            var carNumArray = StringExtension.GetArraySubString(carNum, "挂");
+            String[] notString = new String[] { "挂", "中", "曼", "巴", "架" };
+            var carNumArray = StringExtension.GetArraySubString(carNum, notString);
 
             // 判断是否存在重复车牌号数据
             var duplicateCarNums = carNumArray.GroupBy(i => i)
@@ -1110,8 +1111,9 @@ namespace JC.CoreServices.AppServices
             StatusDto statusDto = new();
             try
             {
+                String[] notString = new String[] { "挂", "中", "曼", "巴", "架" };
                 string dtoCarNum = dto.CarNum.IsNotBlank() ? dto.CarNum : dto.BatchCarNumStr.IsNotBlank() ? dto.BatchCarNumStr : string.Empty;
-                var carNumArray = StringExtension.GetArraySubString(dtoCarNum, "挂");
+                var carNumArray = StringExtension.GetArraySubString(dtoCarNum, notString);
 
                 List<MaintainDataEntity> list = new();
                 foreach (var item in carNumArray)

@@ -305,9 +305,9 @@ namespace JC.Core.Infrastructure.Extentions
         /// 根据每个中文进行分割，除了指定中文外
         /// </summary>
         /// <param name="txtString">字符串</param>
-        /// <param name="exclude">排除的中文</param>
+        /// <param name="exclude">排除的中文数组</param>
         /// <returns></returns>
-        public static string[] GetArraySubString(string txtString, string exclude)
+        public static string[] GetArraySubString(string txtString, string[] excludes)
         {
             if (txtString.IsBlank())
             {
@@ -324,7 +324,7 @@ namespace JC.Core.Infrastructure.Extentions
             for (int i = 1; i < txtString.Length; i++)
             {
                 string str = txtString.Substring(i, 1);
-                if (Regex.IsMatch(str, @"[\u4e00-\u9fbb]") && str != exclude)
+                if (Regex.IsMatch(str, @"[\u4e00-\u9fbb]") &&  !excludes.Contains(str))
                 {
                     resultStr = resultStr.Insert(i + j, ",");
                     j++;
