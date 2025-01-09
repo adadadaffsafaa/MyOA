@@ -1495,15 +1495,15 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             var exitWebTaskList = queryExitWebTaskList.Where(x => ids.Contains(x.Id)).ToList();
 
             var carNumArray = exitWebTaskList.Select(x => x.CarNum).ToArray();
-            var queryBasicInformationList = _context.BasicInformation.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum)).ToList();//查询该客户在基础资料是否还存在未退网的车
+            var queryBasicInformationList = _context.BasicInformation.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum) ).ToList();//查询该客户在基础资料是否还存在未退网的车
 
             foreach (var exitWebTask in exitWebTaskList)
             {
                 var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == exitWebTask.BasicInformationId);
 
-                var queryNotExitWebBasicInformationList = queryBasicInformationList.Where(x => x.CarNum == exitWebTask.CarNum && x.UseState != "退网").ToList();
+                var queryNotExitWebBasicInformationList = queryBasicInformationList.Where(x => x.CarNum == exitWebTask.CarNum && x.UseState != "退网" && (x.InstallFee == 0 || x.ServiceFee == 0)).ToList();
 
-                //如果基础资料还存在该车牌的其他设备数据，并且该退网车辆的服务费不为零
+                //如果基础资料还存在该车牌的其他设备数据，其他设备的金额为零，并且该退网车辆的服务费不为零
                 //需要将更改金额状态变更为待处理，需要人工更改其他数据的金额
                 if (queryNotExitWebBasicInformationList.Count != 0 && queryBasicInformation != null && queryBasicInformation.ServiceFee != 0)
                 {
@@ -1848,7 +1848,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                 var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == exitWebTask.BasicInformationId);
 
-                var queryNotExitWebBasicInformationList = queryBasicInformationList.Where(x => x.UseState != "退网").ToList();
+                var queryNotExitWebBasicInformationList = queryBasicInformationList.Where(x => x.UseState != "退网" && (x.InstallFee == 0 || x.ServiceFee == 0)).ToList();
 
                 //如果基础资料还存在该车牌的其他设备数据，并且该退网车辆的服务费不为零
                 //需要将更改金额状态变更为待处理，需要人工更改其他数据的金额
