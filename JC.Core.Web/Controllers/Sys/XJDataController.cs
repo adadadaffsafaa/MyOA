@@ -29,6 +29,11 @@ using System.Net;
 using System.IO;
 using System.Text;
 using Nancy.Json;
+using System.Diagnostics;
+using JC.Core.Services.AppServices.Sys;
+using log4net;
+using JC.Core.Infrastructure.Utilities;
+using JC.Core.Infrastructure.CBLApiModels;
 
 namespace JC.Core.Web.Controllers
 {
@@ -49,6 +54,7 @@ namespace JC.Core.Web.Controllers
         private readonly ICarAbnormalService _CarAbnormal;
         private readonly IHistoryContactsService _HistoryContactsService;
         private readonly IUserService _userService;
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, typeof(XJDataController).Name);
         public XJDataController(ITypeService _TypeSvc, ICarAbnormalService CarAbnormalService, IXJDataService xjdataService, IMapper mapper, ISysService SysService, MySQLContext context, ICarAbnormalService CarAbnormal, IHistoryContactsService HistoryContactsService, IUserService userService)
         {
             _TypeService = _TypeSvc;
@@ -1890,6 +1896,10 @@ namespace JC.Core.Web.Controllers
                 var GetDataByTerminalsForMotor = await _SysService.GetDataByTerminalsForMotor(XJUser_CBLID, item_MotorCode.CBLId);
                 //JArray json4 = (JArray)JsonConvert.DeserializeObject(GetDataByTerminalsForMotor);
                 JObject json4 = (JObject)JsonConvert.DeserializeObject(GetDataByTerminalsForMotor);
+                if (json4.Count == 0)
+                {
+                    continue;
+                }
                 var CarList = json4["response"]["data"].ToList();
 
                 var NormalNum_Count = 0;//正常车辆数
@@ -1904,81 +1914,85 @@ namespace JC.Core.Web.Controllers
                 var CarAbnormal_List = _context.CarAbnormal.Where(u => !u.IsDeleted && u.XJDataID == query_XJData.Id).ToList();
                 var ISNONULL_CarAbnormal_List = CarList.ToList();
 
-                //创建一个字典，作为容器
-                Dictionary<string, string> dic = new Dictionary<string, string>();
-                //循环往容器内加东西
+                ////创建一个字典，作为容器
+                //Dictionary<string, string> dic = new Dictionary<string, string>();
+                ////循环往容器内加东西
+                //foreach (var itemCBL in ISNONULL_CarAbnormal_List)
+                //{
+                //    dic.Add(itemCBL["TERMINALS_ID"].ToString(), itemCBL["TERMINALS_ID"].ToString());
+                //}
+                //foreach (var itemOA in CarAbnormal_List)
+                //{
+                //    //对比key后删除
+                //    if (!dic.ContainsKey(itemOA.TerminalID))
+                //    {
+                //        //删除
+                //        var entities = _context.CarAbnormal.Attach(itemOA);
+                //        //Remove()起到了标记当前对象为删除状态，可以删除
+                //        _context.CarAbnormal.Remove(itemOA);
+                //    }
+                //}
+
+                // 创建一个HashSet来存储唯一的终端ID
+                HashSet<string> terminalIds = new HashSet<string>();
+
+                // 循环往容器内加东西
                 foreach (var itemCBL in ISNONULL_CarAbnormal_List)
                 {
-                    dic.Add(itemCBL["TERMINALS_ID"].ToString(), itemCBL["TERMINALS_ID"].ToString());
+                    terminalIds.Add(itemCBL["TERMINALS_ID"].ToString());
                 }
+
+                // 对比key后删除
                 foreach (var itemOA in CarAbnormal_List)
                 {
-                    //对比key后删除
-                    if (!dic.ContainsKey(itemOA.TerminalID))
+                    if (!terminalIds.Contains(itemOA.TerminalID))
                     {
-                        //删除
+                        // 删除
                         var entities = _context.CarAbnormal.Attach(itemOA);
-                        //Remove()起到了标记当前对象为删除状态，可以删除
                         _context.CarAbnormal.Remove(itemOA);
                     }
                 }
                 #endregion
 
+                Stopwatch getLocation = new Stopwatch();
+                getLocation.Start();
+                string motorCarJson= await _SysService.GetTerminalsInfo(string.Join(",", terminalIds));  //一次性获取一个车队的终端最后定位数据
+                JObject motorCarJsonObj = (JObject)JsonConvert.DeserializeObject(motorCarJson);
+                var motorCarLocationList= motorCarJsonObj["response"]["data"].ToList();
 
-
-                //终端巡检车辆
-                foreach (var item in CarList)
+                foreach(var carItem in motorCarLocationList)
                 {
-                    //创建List集合，用于存放车辆终端的TERMINALS_ID
-                    List<String> list = new List<string>();  //0304
-                    string TerminalID = Convert.ToString(item["TERMINALS_ID"]);
-                    list.Add(TerminalID);
-
-                    string json = JsonConvert.SerializeObject(TerminalID);//转为Json格式
-
-                    //根据TERMINALS_ID获取最后终端数据
-                    string rs_ZD = await _SysService.GetTerminalsInfo(TerminalID);  //0304     ID=578不返回数据
-                                                                              //        string rs_ZD = await _SysService.GetTerminalsInfo(TerminalID);
-                    JObject json5 = (JObject)JsonConvert.DeserializeObject(rs_ZD);
-                    var rs_ZDList = json5["response"]["data"].ToList();
-
+                    string TerminalID = Convert.ToString(carItem["TERMINALS_ID"]);
                     //根据TerminaID与巡检ID去查询
                     var entity_CarAbnormal = await _context.CarAbnormal.FirstOrDefaultAsync(u => u.TerminalID == TerminalID && u.XJDataID == query_XJData.Id);
-
-                    if (rs_ZDList.Count == 0)
+                    if (!terminalIds.Contains(TerminalID))
                     {
                         AbnormalNum_Count += 1;
                         if (entity_CarAbnormal == null)
                         {
                             ProcessNum_Count += 1;
-                            string rs_ZDXX = await _SysService.GetDataFrom(TerminalID);  //0304     ID=578不返回数据
-                            JObject json6 = (JObject)JsonConvert.DeserializeObject(rs_ZDXX);
-                            var rs_ZDXXList = json6["data"].ToList();
 
-                            //循环终端
-                            foreach (var item1 in rs_ZDXXList)
+                            CarAbnormalAddDto CarAbnormal = new CarAbnormalAddDto()
                             {
-                                CarAbnormalAddDto CarAbnormal = new CarAbnormalAddDto()
-                                {
-                                    TerminalID = item1["TERMINALS_ID"].ToString(),//终端ID
-                                    SimID = item1["SIM_ID"].ToString(),//Sim卡号
-                                    CarNum = item1["DISPLAY_NAME"].ToString(),//车牌号
-                                    CarNumber = item1["SELF_MADE_NUMBER"].ToString(),//自编号
-                                    MotorCadeInfoId = item_MotorCode.Id, //所属车队ID
-                                    CBLId = "",//车百路平台车辆ID                                     
-                                    YNAbnormal = "是",//是否异常
-                                    AbnormalType = "离线",//异常类型
-                                    AbnormalDate = Convert.ToDateTime("1900-01-01 00:00:00"),//异常时间
-                                    AbnormalDuration = 0,//异常时长
-                                    TimeUnit = DW,
-                                    FollowUp = "",//本次跟进情况
-                                    QThreemaintain = "",//前三次维护情况                           
-                                    XJDataID = query_XJData.Id,//巡检数据ID
-                                    Remarks = ""//备注
+                                TerminalID = carItem["TERMINALS_ID"].ToString(),//终端ID
+                                SimID = carItem["SIM_ID"].ToString(),//Sim卡号
+                                CarNum = carItem["DISPLAY_NAME"].ToString(),//车牌号
+                                CarNumber = carItem["SELF_MADE_NUMBER"].ToString(),//自编号
+                                MotorCadeInfoId = item_MotorCode.Id, //所属车队ID
+                                CBLId = "",//车百路平台车辆ID                                     
+                                YNAbnormal = "是",//是否异常
+                                AbnormalType = "离线",//异常类型
+                                AbnormalDate = Convert.ToDateTime("1900-01-01 00:00:00"),//异常时间
+                                AbnormalDuration = 0,//异常时长
+                                TimeUnit = DW,
+                                FollowUp = "",//本次跟进情况
+                                QThreemaintain = "",//前三次维护情况                           
+                                XJDataID = query_XJData.Id,//巡检数据ID
+                                Remarks = ""//备注
 
-                                };
-                                var CarAbnormalResult = await _CarAbnormalService.AddAsync(CarAbnormal);
-                            }
+                            };
+                            var CarAbnormalResult = await _CarAbnormalService.AddAsync(CarAbnormal);
+
                         }
                         else
                         {
@@ -1994,208 +2008,483 @@ namespace JC.Core.Web.Controllers
                     }
                     else
                     {
-                        //循环终端
-                        foreach (var item1 in rs_ZDList)
+                        var DISPLAY_NAME = carItem["DISPLAY_NAME"];//车牌号
+                        var LOCATION_TIME = carItem["LOCATION_TIME"];//位置
+                        var IO_STATE = carItem["IO_STATE"];//正反转，if ((item.IO_STATE & 0x800) == 0x800) {sZhengFanZhuan = "反转";} else if ((item.IO_STATE & 0x1000) == 0x1000) {sZhengFanZhuan = "正转";}
+
+                        var SPEED_SATELLITE = carItem["SPEED_SATELLITE"];//卫星速度
+                        var SPEED_SENSOR = carItem["SPEED_SENSOR"];//传感器速度
+
+                        var ACC_CHANGE_TIME = carItem["ACC_CHANGE_TIME"];//ACC开时，点火续时：当前时间
+                        var ACCON_STATIC_FLAG = carItem["ACCON_STATIC_FLAG"];
+                        var ACCON_STATIC_TIME = carItem["ACCON_STATIC_TIME"];//静止续时：当前时间
+                        var VOLTAGE = carItem["VOLTAGE"];//电压
+
+                        var STATE = carItem["STATE"];//不定位：STATE & 0x02 != 0x02 ，离线： STATE & 0x01 != 0x01
+
+                        var LONGITUDE = carItem["LONGITUDE"];//经度
+                        var LATITUDE = carItem["LATITUDE"];//纬度                        
+
+                        //车百路终端最后一次传回的位置时间
+                        var ssss = carItem["LOCATION_TIME"].ToString();//位置
+                        var CBLLasTime = Convert.ToDateTime(ssss);
+                        //当前时间
+                        DateTime GetNowTime = DateTime.Now;
+                        //目前已经离线的时长
+                        System.TimeSpan T3 = GetNowTime - CBLLasTime;
+
+                        //用车百路的TERMINALS_ID去查询OA,车队中有没有此车
+                        //var entity_CarAbnormal = await _context.CarAbnormal.FirstOrDefaultAsync(u => u.TerminalID == item1["TERMINALS_ID"].ToString());
+                        string AbnormalType = "";  //异常类型
+                        string YNAbnormal = "";    //是否异常
+                        DateTime? AbnormalDate = null;//异常时间
+                        double getMinute = 0;
+                        if (DW == "分钟")
                         {
-                            var DISPLAY_NAME = item1["DISPLAY_NAME"];//车牌号
-                            var LOCATION_TIME = item1["LOCATION_TIME"];//位置
-                            var IO_STATE = item1["IO_STATE"];//正反转，if ((item.IO_STATE & 0x800) == 0x800) {sZhengFanZhuan = "反转";} else if ((item.IO_STATE & 0x1000) == 0x1000) {sZhengFanZhuan = "正转";}
+                            getMinute = T3.TotalMinutes; //将这个天数转换成分钟, 返回值是double类型的
+                            getMinute = Convert.ToInt32(getMinute);
 
-                            var SPEED_SATELLITE = item1["SPEED_SATELLITE"];//卫星速度
-                            var SPEED_SENSOR = item1["SPEED_SENSOR"];//传感器速度
-
-                            var ACC_CHANGE_TIME = item1["ACC_CHANGE_TIME"];//ACC开时，点火续时：当前时间
-                            var ACCON_STATIC_FLAG = item1["ACCON_STATIC_FLAG"];
-                            var ACCON_STATIC_TIME = item1["ACCON_STATIC_TIME"];//静止续时：当前时间
-                            var VOLTAGE = item1["VOLTAGE"];//电压
-
-                            var STATE = item1["STATE"];//不定位：STATE & 0x02 != 0x02 ，离线： STATE & 0x01 != 0x01
-
-                            var LONGITUDE = item1["LONGITUDE"];//经度
-                            var LATITUDE = item1["LATITUDE"];//纬度                        
-
-                            //车百路终端最后一次传回的位置时间
-                            var ssss = item1["LOCATION_TIME"].ToString();//位置
-                            var CBLLasTime = Convert.ToDateTime(ssss);
-                            //当前时间
-                            DateTime GetNowTime = DateTime.Now;
-                            //目前已经离线的时长
-                            System.TimeSpan T3 = GetNowTime - CBLLasTime;
-
-                            //用车百路的TERMINALS_ID去查询OA,车队中有没有此车
-                            //var entity_CarAbnormal = await _context.CarAbnormal.FirstOrDefaultAsync(u => u.TerminalID == item1["TERMINALS_ID"].ToString());
-                            string AbnormalType = "";  //异常类型
-                            string YNAbnormal = "";    //是否异常
-                            DateTime? AbnormalDate = null;//异常时间
-                            double getMinute = 0;
-                            if (DW == "分钟")
+                            //判断终端离线时间是否大于设置的异常间隔时间
+                            if (getMinute > Convert.ToInt32(JGSJ))
                             {
-                                getMinute = T3.TotalMinutes; //将这个天数转换成分钟, 返回值是double类型的
-                                getMinute = Convert.ToInt32(getMinute);
-
-                                //判断终端离线时间是否大于设置的异常间隔时间
-                                if (getMinute > Convert.ToInt32(JGSJ))
-                                {
-                                    //当为异常时，将异常车辆加入车辆异常表
-                                    AbnormalNum_Count += 1;
-                                    AbnormalType = "离线";//当间隔大于设定时间时，为离线
-                                    YNAbnormal = "是";
-                                    AbnormalDate = CBLLasTime;
-                                }
-                                else
-                                {
-                                    //在不离线的基础之上，判断是否不定位                          
-                                    if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
-                                    {
-                                        AbnormalNum_Count += 1;
-                                        AbnormalType = "不定位";
-                                        YNAbnormal = "是";
-                                        AbnormalDate = CBLLasTime;
-                                    }
-                                    else    //车辆正常时
-                                    {
-                                        NormalNum_Count += 1;
-                                        AbnormalType = "";//当为大于设定时间时，为离线
-                                        YNAbnormal = "否";
-                                        AbnormalDate = null;
-                                        getMinute = 0;
-                                    }
-                                }
-                            }
-                            else if (DW == "小时")
-                            {
-                                getMinute = T3.TotalHours; //将这个天数转换成小时, 返回值是double类型的
-                                getMinute = Convert.ToInt32(getMinute);
-
-                                //判断终端离线时间是否大于设置的异常间隔时间
-                                if (getMinute > Convert.ToInt32(JGSJ))
-                                {
-                                    //当为异常时，将异常车辆加入车辆异常表
-                                    AbnormalNum_Count += 1;
-                                    YNAbnormal = "是";
-                                    AbnormalDate = CBLLasTime;
-                                    AbnormalType = "离线";//当间隔大于设定时间时，为离线                                
-                                }
-                                else
-                                {
-                                    if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
-                                    {
-                                        AbnormalNum_Count += 1;
-                                        AbnormalType = "不定位";
-                                        YNAbnormal = "是";
-                                        AbnormalDate = CBLLasTime;
-                                    }
-                                    else    //车辆正常时
-                                    {
-                                        NormalNum_Count += 1;
-                                        AbnormalType = "";//当为大于设定时间时，为离线
-                                        YNAbnormal = "否";
-                                        AbnormalDate = null;
-                                        getMinute = 0;
-                                    }
-                                }
-                            }
-                            else if (DW == "天")
-                            {
-                                getMinute = T3.TotalDays; //将这个天数转换成天数, 返回值是double类型的（其实不必转换，因为t3默认就是天数） 得到：
-                                getMinute = Convert.ToInt32(getMinute);
-
-                                //判断终端离线时间是否大于设置的异常间隔时间
-                                if (getMinute > Convert.ToInt32(JGSJ))
-                                {
-                                    //当为异常时，将异常车辆加入车辆异常表
-                                    AbnormalNum_Count += 1;
-                                    AbnormalType = "离线";//当间隔大于设定时间时，为离线
-                                    YNAbnormal = "是";
-                                    AbnormalDate = CBLLasTime;
-                                }
-                                else
-                                {
-                                    //在不离线的基础之上，判断是否不定位                            
-                                    if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
-                                    {
-                                        AbnormalNum_Count += 1;
-                                        AbnormalType = "不定位";
-                                        YNAbnormal = "是";
-                                        AbnormalDate = CBLLasTime;
-                                    }
-                                    else  //车辆正常时
-                                    {
-                                        NormalNum_Count += 1;
-                                        AbnormalType = "";//当为大于设定时间时，为离线
-                                        YNAbnormal = "否";
-                                        AbnormalDate = null;
-                                        getMinute = 0;
-                                    }
-                                }
-                            }
-
-                            //更新数据【异常车辆】
-                            //先查询车百路中此车队下是否存在此车
-                            if (entity_CarAbnormal != null)
-                            {
-                                if (YNAbnormal == "是")
-                                {
-                                    if (entity_CarAbnormal.IsFollow == null)
-                                        ProcessNum_Count += 1;
-                                    else if (entity_CarAbnormal.IsFollow == "是")
-                                    {
-                                        NeedMaintainNum_Count += 1;
-                                        if (entity_CarAbnormal.IsMaintain != "已安排")
-                                            NomaintainNum_Count += 1;
-                                    }
-                                }
-                                //如果此车存在则更新为车百路最新数据
-                                entity_CarAbnormal.TerminalID = item1["TERMINALS_ID"].ToString();//终端ID
-                                entity_CarAbnormal.SimID = item1["SIM_ID"].ToString();//Sim卡号
-                                entity_CarAbnormal.CarNum = item1["DISPLAY_NAME"].ToString();//车牌号
-                                entity_CarAbnormal.CarNumber = item1["SELF_MADE_NUMBER"].ToString();//自编号
-                                entity_CarAbnormal.MotorCadeInfoId = item_MotorCode.Id;//所属车队ID
-
-                                entity_CarAbnormal.CBLId = "";//车百路平台车辆ID
-
-                                //entity_CarAbnormal.DriverTel = "";//司机联系电话
-                                entity_CarAbnormal.YNAbnormal = YNAbnormal;//是否异常
-                                entity_CarAbnormal.AbnormalType = AbnormalType;//异常类型
-
-                                entity_CarAbnormal.AbnormalDate = CBLLasTime;//异常时间
-                                entity_CarAbnormal.AbnormalDuration = Convert.ToInt32(getMinute);//异常时长
-                                entity_CarAbnormal.TimeUnit = DW;
-
-                                //entity_CarAbnormal.FollowUp = "";//本次跟进情况
-                                entity_CarAbnormal.QThreemaintain = "";//前三次维护情况
-                                entity_CarAbnormal.XJDataID = query_XJData.Id;//巡检数据ID
-                                                                              //entity_CarAbnormal.Remarks = "";//备注
-                                entity_CarAbnormal.UpdateTime = DateTime.Now;
-
+                                //当为异常时，将异常车辆加入车辆异常表
+                                AbnormalNum_Count += 1;
+                                AbnormalType = "离线";//当间隔大于设定时间时，为离线
+                                YNAbnormal = "是";
+                                AbnormalDate = CBLLasTime;
                             }
                             else
                             {
-                                if (YNAbnormal == "是")
+                                //在不离线的基础之上，判断是否不定位                          
+                                if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
                                 {
-                                    ProcessNum_Count += 1;
+                                    AbnormalNum_Count += 1;
+                                    AbnormalType = "不定位";
+                                    YNAbnormal = "是";
+                                    AbnormalDate = CBLLasTime;
                                 }
-                                //车百路中无此终端，则添加此车
-                                CarAbnormalAddDto CarAbnormal = new CarAbnormalAddDto()
+                                else    //车辆正常时
                                 {
-                                    TerminalID = item1["TERMINALS_ID"].ToString(),//终端ID
-                                    SimID = item1["SIM_ID"].ToString(),//Sim卡号
-                                    CarNum = item1["DISPLAY_NAME"].ToString(),//车牌号
-                                    CarNumber = item1["SELF_MADE_NUMBER"].ToString(),//自编号
-                                    MotorCadeInfoId = query_XJData.MotorCadeid, //所属车队ID
-                                    CBLId = "",//车百路平台车辆ID                                     
-                                    YNAbnormal = YNAbnormal,//是否异常
-                                    AbnormalType = AbnormalType,//异常类型
-                                    AbnormalDate = CBLLasTime,//异常时间
-                                    AbnormalDuration = Convert.ToInt32(getMinute),//异常时长
-                                    TimeUnit = DW,
-                                    XJDataID = query_XJData.Id,//巡检数据ID
-                                };
-                                var CarAbnormalResult = await _CarAbnormalService.AddAsync(CarAbnormal);
+                                    NormalNum_Count += 1;
+                                    AbnormalType = "";//当为大于设定时间时，为离线
+                                    YNAbnormal = "否";
+                                    AbnormalDate = null;
+                                    getMinute = 0;
+                                }
                             }
+                        }
+                        else if (DW == "小时")
+                        {
+                            getMinute = T3.TotalHours; //将这个天数转换成小时, 返回值是double类型的
+                            getMinute = Convert.ToInt32(getMinute);
+
+                            //判断终端离线时间是否大于设置的异常间隔时间
+                            if (getMinute > Convert.ToInt32(JGSJ))
+                            {
+                                //当为异常时，将异常车辆加入车辆异常表
+                                AbnormalNum_Count += 1;
+                                YNAbnormal = "是";
+                                AbnormalDate = CBLLasTime;
+                                AbnormalType = "离线";//当间隔大于设定时间时，为离线                                
+                            }
+                            else
+                            {
+                                if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
+                                {
+                                    AbnormalNum_Count += 1;
+                                    AbnormalType = "不定位";
+                                    YNAbnormal = "是";
+                                    AbnormalDate = CBLLasTime;
+                                }
+                                else    //车辆正常时
+                                {
+                                    NormalNum_Count += 1;
+                                    AbnormalType = "";//当为大于设定时间时，为离线
+                                    YNAbnormal = "否";
+                                    AbnormalDate = null;
+                                    getMinute = 0;
+                                }
+                            }
+                        }
+                        else if (DW == "天")
+                        {
+                            getMinute = T3.TotalDays; //将这个天数转换成天数, 返回值是double类型的（其实不必转换，因为t3默认就是天数） 得到：
+                            getMinute = Convert.ToInt32(getMinute);
+
+                            //判断终端离线时间是否大于设置的异常间隔时间
+                            if (getMinute > Convert.ToInt32(JGSJ))
+                            {
+                                //当为异常时，将异常车辆加入车辆异常表
+                                AbnormalNum_Count += 1;
+                                AbnormalType = "离线";//当间隔大于设定时间时，为离线
+                                YNAbnormal = "是";
+                                AbnormalDate = CBLLasTime;
+                            }
+                            else
+                            {
+                                //在不离线的基础之上，判断是否不定位                            
+                                if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
+                                {
+                                    AbnormalNum_Count += 1;
+                                    AbnormalType = "不定位";
+                                    YNAbnormal = "是";
+                                    AbnormalDate = CBLLasTime;
+                                }
+                                else  //车辆正常时
+                                {
+                                    NormalNum_Count += 1;
+                                    AbnormalType = "";//当为大于设定时间时，为离线
+                                    YNAbnormal = "否";
+                                    AbnormalDate = null;
+                                    getMinute = 0;
+                                }
+                            }
+                        }
+
+                        //更新数据【异常车辆】
+                        //先查询车百路中此车队下是否存在此车
+                        if (entity_CarAbnormal != null)
+                        {
+                            if (YNAbnormal == "是")
+                            {
+                                if (entity_CarAbnormal.IsFollow == null)
+                                    ProcessNum_Count += 1;
+                                else if (entity_CarAbnormal.IsFollow == "是")
+                                {
+                                    NeedMaintainNum_Count += 1;
+                                    if (entity_CarAbnormal.IsMaintain != "已安排")
+                                        NomaintainNum_Count += 1;
+                                }
+                            }
+                            //如果此车存在则更新为车百路最新数据
+                            entity_CarAbnormal.TerminalID = carItem["TERMINALS_ID"].ToString();//终端ID
+                            entity_CarAbnormal.SimID = carItem["SIM_ID"].ToString();//Sim卡号
+                            entity_CarAbnormal.CarNum = carItem["DISPLAY_NAME"].ToString();//车牌号
+                            entity_CarAbnormal.CarNumber = carItem["SELF_MADE_NUMBER"].ToString();//自编号
+                            entity_CarAbnormal.MotorCadeInfoId = item_MotorCode.Id;//所属车队ID
+
+                            entity_CarAbnormal.CBLId = "";//车百路平台车辆ID
+
+                            //entity_CarAbnormal.DriverTel = "";//司机联系电话
+                            entity_CarAbnormal.YNAbnormal = YNAbnormal;//是否异常
+                            entity_CarAbnormal.AbnormalType = AbnormalType;//异常类型
+
+                            entity_CarAbnormal.AbnormalDate = CBLLasTime;//异常时间
+                            entity_CarAbnormal.AbnormalDuration = Convert.ToInt32(getMinute);//异常时长
+                            entity_CarAbnormal.TimeUnit = DW;
+
+                            //entity_CarAbnormal.FollowUp = "";//本次跟进情况
+                            entity_CarAbnormal.QThreemaintain = "";//前三次维护情况
+                            entity_CarAbnormal.XJDataID = query_XJData.Id;//巡检数据ID
+                                                                          //entity_CarAbnormal.Remarks = "";//备注
+                            entity_CarAbnormal.UpdateTime = DateTime.Now;
+
+                        }
+                        else
+                        {
+                            if (YNAbnormal == "是")
+                            {
+                                ProcessNum_Count += 1;
+                            }
+                            //车百路中无此终端，则添加此车
+                            CarAbnormalAddDto CarAbnormal = new CarAbnormalAddDto()
+                            {
+                                TerminalID = carItem["TERMINALS_ID"].ToString(),//终端ID
+                                SimID = carItem["SIM_ID"].ToString(),//Sim卡号
+                                CarNum = carItem["DISPLAY_NAME"].ToString(),//车牌号
+                                CarNumber = carItem["SELF_MADE_NUMBER"].ToString(),//自编号
+                                MotorCadeInfoId = query_XJData.MotorCadeid, //所属车队ID
+                                CBLId = "",//车百路平台车辆ID                                     
+                                YNAbnormal = YNAbnormal,//是否异常
+                                AbnormalType = AbnormalType,//异常类型
+                                AbnormalDate = CBLLasTime,//异常时间
+                                AbnormalDuration = Convert.ToInt32(getMinute),//异常时长
+                                TimeUnit = DW,
+                                XJDataID = query_XJData.Id,//巡检数据ID
+                            };
+                            var CarAbnormalResult = await _CarAbnormalService.AddAsync(CarAbnormal);
                         }
                     }
                 }
+
+
+                //优化后一次取所有终端数据
+
+
+                
+                //终端巡检车辆
+                //foreach (var item in CarList)
+                //{
+                //    //创建List集合，用于存放车辆终端的TERMINALS_ID
+                //    //List<String> list = new List<string>();  //0304
+                //    string TerminalID = Convert.ToString(item["TERMINALS_ID"]);
+                //    //list.Add(TerminalID);
+
+                //    string json = JsonConvert.SerializeObject(TerminalID);//转为Json格式
+
+                //    //根据TERMINALS_ID获取最后终端数据
+                //    string rs_ZD = await _SysService.GetTerminalsInfo(TerminalID);  //0304     ID=578不返回数据
+                //                                                              //        string rs_ZD = await _SysService.GetTerminalsInfo(TerminalID);
+                //    JObject json5 = (JObject)JsonConvert.DeserializeObject(rs_ZD);
+                //    var rs_ZDList = json5["response"]["data"].ToList();
+
+                //    //根据TerminaID与巡检ID去查询
+                //    var entity_CarAbnormal = await _context.CarAbnormal.FirstOrDefaultAsync(u => u.TerminalID == TerminalID && u.XJDataID == query_XJData.Id);
+
+                //    if (rs_ZDList.Count == 0)
+                //    {
+                //        AbnormalNum_Count += 1;
+                //        if (entity_CarAbnormal == null)
+                //        {
+                //            ProcessNum_Count += 1;
+                //            string rs_ZDXX = await _SysService.GetDataFrom(TerminalID);  //0304     ID=578不返回数据
+                //            JObject json6 = (JObject)JsonConvert.DeserializeObject(rs_ZDXX);
+                //            var rs_ZDXXList = json6["data"].ToList();
+
+                //            //循环终端
+                //            foreach (var item1 in rs_ZDXXList)
+                //            {
+                //                CarAbnormalAddDto CarAbnormal = new CarAbnormalAddDto()
+                //                {
+                //                    TerminalID = item1["TERMINALS_ID"].ToString(),//终端ID
+                //                    SimID = item1["SIM_ID"].ToString(),//Sim卡号
+                //                    CarNum = item1["DISPLAY_NAME"].ToString(),//车牌号
+                //                    CarNumber = item1["SELF_MADE_NUMBER"].ToString(),//自编号
+                //                    MotorCadeInfoId = item_MotorCode.Id, //所属车队ID
+                //                    CBLId = "",//车百路平台车辆ID                                     
+                //                    YNAbnormal = "是",//是否异常
+                //                    AbnormalType = "离线",//异常类型
+                //                    AbnormalDate = Convert.ToDateTime("1900-01-01 00:00:00"),//异常时间
+                //                    AbnormalDuration = 0,//异常时长
+                //                    TimeUnit = DW,
+                //                    FollowUp = "",//本次跟进情况
+                //                    QThreemaintain = "",//前三次维护情况                           
+                //                    XJDataID = query_XJData.Id,//巡检数据ID
+                //                    Remarks = ""//备注
+
+                //                };
+                //                var CarAbnormalResult = await _CarAbnormalService.AddAsync(CarAbnormal);
+                //            }
+                //        }
+                //        else
+                //        {
+                //            if (entity_CarAbnormal.IsFollow == null)
+                //                ProcessNum_Count += 1;
+                //            else if (entity_CarAbnormal.IsFollow == "是")
+                //            {
+                //                NeedMaintainNum_Count += 1;
+                //                if (entity_CarAbnormal.IsMaintain != "已安排")
+                //                    NomaintainNum_Count += 1;
+                //            }
+                //        }
+                //    }
+                //    else
+                //    {
+                //        //循环终端
+                //        foreach (var item1 in rs_ZDList)
+                //        {
+                //            var DISPLAY_NAME = item1["DISPLAY_NAME"];//车牌号
+                //            var LOCATION_TIME = item1["LOCATION_TIME"];//位置
+                //            var IO_STATE = item1["IO_STATE"];//正反转，if ((item.IO_STATE & 0x800) == 0x800) {sZhengFanZhuan = "反转";} else if ((item.IO_STATE & 0x1000) == 0x1000) {sZhengFanZhuan = "正转";}
+
+                //            var SPEED_SATELLITE = item1["SPEED_SATELLITE"];//卫星速度
+                //            var SPEED_SENSOR = item1["SPEED_SENSOR"];//传感器速度
+
+                //            var ACC_CHANGE_TIME = item1["ACC_CHANGE_TIME"];//ACC开时，点火续时：当前时间
+                //            var ACCON_STATIC_FLAG = item1["ACCON_STATIC_FLAG"];
+                //            var ACCON_STATIC_TIME = item1["ACCON_STATIC_TIME"];//静止续时：当前时间
+                //            var VOLTAGE = item1["VOLTAGE"];//电压
+
+                //            var STATE = item1["STATE"];//不定位：STATE & 0x02 != 0x02 ，离线： STATE & 0x01 != 0x01
+
+                //            var LONGITUDE = item1["LONGITUDE"];//经度
+                //            var LATITUDE = item1["LATITUDE"];//纬度                        
+
+                //            //车百路终端最后一次传回的位置时间
+                //            var ssss = item1["LOCATION_TIME"].ToString();//位置
+                //            var CBLLasTime = Convert.ToDateTime(ssss);
+                //            //当前时间
+                //            DateTime GetNowTime = DateTime.Now;
+                //            //目前已经离线的时长
+                //            System.TimeSpan T3 = GetNowTime - CBLLasTime;
+
+                //            //用车百路的TERMINALS_ID去查询OA,车队中有没有此车
+                //            //var entity_CarAbnormal = await _context.CarAbnormal.FirstOrDefaultAsync(u => u.TerminalID == item1["TERMINALS_ID"].ToString());
+                //            string AbnormalType = "";  //异常类型
+                //            string YNAbnormal = "";    //是否异常
+                //            DateTime? AbnormalDate = null;//异常时间
+                //            double getMinute = 0;
+                //            if (DW == "分钟")
+                //            {
+                //                getMinute = T3.TotalMinutes; //将这个天数转换成分钟, 返回值是double类型的
+                //                getMinute = Convert.ToInt32(getMinute);
+
+                //                //判断终端离线时间是否大于设置的异常间隔时间
+                //                if (getMinute > Convert.ToInt32(JGSJ))
+                //                {
+                //                    //当为异常时，将异常车辆加入车辆异常表
+                //                    AbnormalNum_Count += 1;
+                //                    AbnormalType = "离线";//当间隔大于设定时间时，为离线
+                //                    YNAbnormal = "是";
+                //                    AbnormalDate = CBLLasTime;
+                //                }
+                //                else
+                //                {
+                //                    //在不离线的基础之上，判断是否不定位                          
+                //                    if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
+                //                    {
+                //                        AbnormalNum_Count += 1;
+                //                        AbnormalType = "不定位";
+                //                        YNAbnormal = "是";
+                //                        AbnormalDate = CBLLasTime;
+                //                    }
+                //                    else    //车辆正常时
+                //                    {
+                //                        NormalNum_Count += 1;
+                //                        AbnormalType = "";//当为大于设定时间时，为离线
+                //                        YNAbnormal = "否";
+                //                        AbnormalDate = null;
+                //                        getMinute = 0;
+                //                    }
+                //                }
+                //            }
+                //            else if (DW == "小时")
+                //            {
+                //                getMinute = T3.TotalHours; //将这个天数转换成小时, 返回值是double类型的
+                //                getMinute = Convert.ToInt32(getMinute);
+
+                //                //判断终端离线时间是否大于设置的异常间隔时间
+                //                if (getMinute > Convert.ToInt32(JGSJ))
+                //                {
+                //                    //当为异常时，将异常车辆加入车辆异常表
+                //                    AbnormalNum_Count += 1;
+                //                    YNAbnormal = "是";
+                //                    AbnormalDate = CBLLasTime;
+                //                    AbnormalType = "离线";//当间隔大于设定时间时，为离线                                
+                //                }
+                //                else
+                //                {
+                //                    if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
+                //                    {
+                //                        AbnormalNum_Count += 1;
+                //                        AbnormalType = "不定位";
+                //                        YNAbnormal = "是";
+                //                        AbnormalDate = CBLLasTime;
+                //                    }
+                //                    else    //车辆正常时
+                //                    {
+                //                        NormalNum_Count += 1;
+                //                        AbnormalType = "";//当为大于设定时间时，为离线
+                //                        YNAbnormal = "否";
+                //                        AbnormalDate = null;
+                //                        getMinute = 0;
+                //                    }
+                //                }
+                //            }
+                //            else if (DW == "天")
+                //            {
+                //                getMinute = T3.TotalDays; //将这个天数转换成天数, 返回值是double类型的（其实不必转换，因为t3默认就是天数） 得到：
+                //                getMinute = Convert.ToInt32(getMinute);
+
+                //                //判断终端离线时间是否大于设置的异常间隔时间
+                //                if (getMinute > Convert.ToInt32(JGSJ))
+                //                {
+                //                    //当为异常时，将异常车辆加入车辆异常表
+                //                    AbnormalNum_Count += 1;
+                //                    AbnormalType = "离线";//当间隔大于设定时间时，为离线
+                //                    YNAbnormal = "是";
+                //                    AbnormalDate = CBLLasTime;
+                //                }
+                //                else
+                //                {
+                //                    //在不离线的基础之上，判断是否不定位                            
+                //                    if ((Convert.ToInt64(STATE) & 0x02) != 0x02)
+                //                    {
+                //                        AbnormalNum_Count += 1;
+                //                        AbnormalType = "不定位";
+                //                        YNAbnormal = "是";
+                //                        AbnormalDate = CBLLasTime;
+                //                    }
+                //                    else  //车辆正常时
+                //                    {
+                //                        NormalNum_Count += 1;
+                //                        AbnormalType = "";//当为大于设定时间时，为离线
+                //                        YNAbnormal = "否";
+                //                        AbnormalDate = null;
+                //                        getMinute = 0;
+                //                    }
+                //                }
+                //            }
+
+                //            //更新数据【异常车辆】
+                //            //先查询车百路中此车队下是否存在此车
+                //            if (entity_CarAbnormal != null)
+                //            {
+                //                if (YNAbnormal == "是")
+                //                {
+                //                    if (entity_CarAbnormal.IsFollow == null)
+                //                        ProcessNum_Count += 1;
+                //                    else if (entity_CarAbnormal.IsFollow == "是")
+                //                    {
+                //                        NeedMaintainNum_Count += 1;
+                //                        if (entity_CarAbnormal.IsMaintain != "已安排")
+                //                            NomaintainNum_Count += 1;
+                //                    }
+                //                }
+                //                //如果此车存在则更新为车百路最新数据
+                //                entity_CarAbnormal.TerminalID = item1["TERMINALS_ID"].ToString();//终端ID
+                //                entity_CarAbnormal.SimID = item1["SIM_ID"].ToString();//Sim卡号
+                //                entity_CarAbnormal.CarNum = item1["DISPLAY_NAME"].ToString();//车牌号
+                //                entity_CarAbnormal.CarNumber = item1["SELF_MADE_NUMBER"].ToString();//自编号
+                //                entity_CarAbnormal.MotorCadeInfoId = item_MotorCode.Id;//所属车队ID
+
+                //                entity_CarAbnormal.CBLId = "";//车百路平台车辆ID
+
+                //                //entity_CarAbnormal.DriverTel = "";//司机联系电话
+                //                entity_CarAbnormal.YNAbnormal = YNAbnormal;//是否异常
+                //                entity_CarAbnormal.AbnormalType = AbnormalType;//异常类型
+
+                //                entity_CarAbnormal.AbnormalDate = CBLLasTime;//异常时间
+                //                entity_CarAbnormal.AbnormalDuration = Convert.ToInt32(getMinute);//异常时长
+                //                entity_CarAbnormal.TimeUnit = DW;
+
+                //                //entity_CarAbnormal.FollowUp = "";//本次跟进情况
+                //                entity_CarAbnormal.QThreemaintain = "";//前三次维护情况
+                //                entity_CarAbnormal.XJDataID = query_XJData.Id;//巡检数据ID
+                //                                                              //entity_CarAbnormal.Remarks = "";//备注
+                //                entity_CarAbnormal.UpdateTime = DateTime.Now;
+
+                //            }
+                //            else
+                //            {
+                //                if (YNAbnormal == "是")
+                //                {
+                //                    ProcessNum_Count += 1;
+                //                }
+                //                //车百路中无此终端，则添加此车
+                //                CarAbnormalAddDto CarAbnormal = new CarAbnormalAddDto()
+                //                {
+                //                    TerminalID = item1["TERMINALS_ID"].ToString(),//终端ID
+                //                    SimID = item1["SIM_ID"].ToString(),//Sim卡号
+                //                    CarNum = item1["DISPLAY_NAME"].ToString(),//车牌号
+                //                    CarNumber = item1["SELF_MADE_NUMBER"].ToString(),//自编号
+                //                    MotorCadeInfoId = query_XJData.MotorCadeid, //所属车队ID
+                //                    CBLId = "",//车百路平台车辆ID                                     
+                //                    YNAbnormal = YNAbnormal,//是否异常
+                //                    AbnormalType = AbnormalType,//异常类型
+                //                    AbnormalDate = CBLLasTime,//异常时间
+                //                    AbnormalDuration = Convert.ToInt32(getMinute),//异常时长
+                //                    TimeUnit = DW,
+                //                    XJDataID = query_XJData.Id,//巡检数据ID
+                //                };
+                //                var CarAbnormalResult = await _CarAbnormalService.AddAsync(CarAbnormal);
+                //            }
+                //        }
+                //    }
+                //}
+                getLocation.Stop();
+                Double spantimeGetLocation = getLocation.ElapsedMilliseconds / 1000.00;
+                log.Info("获取定位耗时===========》》》:" + spantimeGetLocation.ToString());
 
                 //更新车队表【更新时间，车队车辆数】
                 item_MotorCode.UpdateTime = DateTime.Now;
@@ -2211,8 +2500,13 @@ namespace JC.Core.Web.Controllers
                 query_XJData.CarNum = NeedMaintainNum_Count; //需要维护车辆数
                 query_XJData.NomaintainNum = NomaintainNum_Count.ToString();//未安排维护车辆数
             }
-
+            Stopwatch sw = new Stopwatch();
+            sw.Start();
             int x = await _context.SaveChangesAsync();
+            sw.Stop();
+            Double spantime1 = sw.ElapsedMilliseconds / 1000.00;
+            log.Info("保存耗时===========》》》:" + spantime1.ToString());
+
             return Json(x);
         }
 
