@@ -2228,15 +2228,43 @@ namespace JC.Core.Web.Controllers
 
                 Stopwatch getLocation = new Stopwatch();
                 getLocation.Start();
-                string motorCarJson= await _SysService.GetTerminalsInfo(string.Join(",", terminalIds));  //一次性获取一个车队的终端最后定位数据
-                JObject motorCarJsonObj = (JObject)JsonConvert.DeserializeObject(motorCarJson);
-                var motorCarLocationList= motorCarJsonObj["response"]["data"].ToList();
 
-                foreach(var carItem in motorCarLocationList)
+                List<string> terminalIdBatches = terminalIds
+                                                .Select((id, index) => new { id, index })
+                                                .GroupBy(x => x.index / 1000)
+                                                .Select(g => string.Join(",", g.Select(x => x.id)))
+                                                .ToList();
+
+                List<JToken> motorCarLocationList = new List<JToken>();
+
+                foreach (var batch in terminalIdBatches)
+                {
+                    string motorCarJson = await _SysService.GetTerminalsInfo(batch); // 按批次获取终端信息
+                    JObject motorCarJsonObj = (JObject)JsonConvert.DeserializeObject(motorCarJson);
+
+                    var responseData = motorCarJsonObj["response"]?["data"];
+                    if (responseData != null)
+                    {
+                        motorCarLocationList.AddRange(responseData.ToList());
+                    }
+                }
+
+                var TerminalIDs = motorCarLocationList
+                .Select(carItem => Convert.ToString(carItem["TERMINALS_ID"]))
+                .ToList();
+
+                // 一次性查询满足条件的所有数据
+                var carAbnormalEntities = await _context.CarAbnormal
+                    .Where(u => TerminalIDs.Contains(u.TerminalID) && u.XJDataID == query_XJData.Id)
+                    .ToListAsync();
+
+                List<CarAbnormalAddDto> carAbnormalAddDtoList = new();
+
+                foreach (var carItem in motorCarLocationList)
                 {
                     string TerminalID = Convert.ToString(carItem["TERMINALS_ID"]);
                     //根据TerminaID与巡检ID去查询
-                    var entity_CarAbnormal = await _context.CarAbnormal.FirstOrDefaultAsync(u => u.TerminalID == TerminalID && u.XJDataID == query_XJData.Id);
+                    var entity_CarAbnormal = carAbnormalEntities.FirstOrDefault(u => u.TerminalID == TerminalID);
                     if (!terminalIds.Contains(TerminalID))
                     {
                         AbnormalNum_Count += 1;
@@ -2263,8 +2291,7 @@ namespace JC.Core.Web.Controllers
                                 Remarks = ""//备注
 
                             };
-                            var CarAbnormalResult = await _CarAbnormalService.AddAsync(CarAbnormal);
-
+                            carAbnormalAddDtoList.Add(CarAbnormal);
                         }
                         else
                         {
@@ -2474,16 +2501,17 @@ namespace JC.Core.Web.Controllers
                                 TimeUnit = DW,
                                 XJDataID = query_XJData.Id,//巡检数据ID
                             };
-                            var CarAbnormalResult = await _CarAbnormalService.AddAsync(CarAbnormal);
+                            carAbnormalAddDtoList.Add(CarAbnormal);
                         }
                     }
                 }
 
+                await _CarAbnormalService.BatchAddAsync(carAbnormalAddDtoList);
 
                 //优化后一次取所有终端数据
 
 
-                
+
                 //终端巡检车辆
                 //foreach (var item in CarList)
                 //{
