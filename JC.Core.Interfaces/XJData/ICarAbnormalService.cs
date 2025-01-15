@@ -35,6 +35,13 @@ namespace JC.Core.Interfaces.XJData
         Task<string> AddAsync(CarAbnormalAddDto dto);
 
         /// <summary>
+        /// 批量添加账号下车队的异常车辆
+        /// </summary>
+        /// <param name="dto">添加账号下车队的异常车辆模型</param>
+        /// <returns></returns>
+        Task<bool> BatchAddAsync(List<CarAbnormalAddDto> dtoList);
+
+        /// <summary>
         /// 更新信息
         /// </summary>
         /// <param name="dto">模型</param>
