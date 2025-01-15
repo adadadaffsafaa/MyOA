@@ -860,7 +860,7 @@ namespace JC.Core.Services.AppServices.Sys
             UserSubmit userSubmit = new UserSubmit
             {
                 page = 1,
-                pageSize = 1000,
+                pageSize = 5000,
                 filterRules = JsonConvert.SerializeObject(filterRules1)
             };
             string apiUrl = await GetApiUrlAsync().ConfigureAwait(true) + "api/Terminals/GetDataByTerminalsForMotor?UserID=" + userId + "&MOTORCADE_ID=" + motorCadeId;
