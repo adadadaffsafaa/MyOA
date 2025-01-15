@@ -308,25 +308,6 @@ namespace JC.Core.Services.AppServices.XJData
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
         }
 
-        /// <summary>
-        /// 批量添加
-        /// </summary>
-        /// <param name="dto">添加账号下车队的异常车辆模型</param>
-        /// <returns></returns>
-        public async Task<bool> BatchAddAsync(List<CarAbnormalAddDto> dtoList)
-        {
-            List<CarAbnormalEntity> carAbnormalEntityList = new();
-            foreach (var item in dtoList)
-            {
-                var entity = _mapper.Map<CarAbnormalAddDto, CarAbnormalEntity>(item);
-                entity.Init();
-                carAbnormalEntityList.Add(entity);
-            }
-            //DbSet:添加到实体
-            await _context.CarAbnormal.AddRangeAsync(carAbnormalEntityList);
-            return await _context.SaveChangesAsync() > 0;
-        }
-
         /// 根据主键查询模型
         /// </summary>
         /// <param name="id">主键</param>
