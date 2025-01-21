@@ -425,6 +425,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             dto.Bussiness = installentity.Bussiness;
             dto.CostomerName = installentity.CostomerName;
             dto.ContactTel = installentity.ContactTel;
+            dto.VehicleOwnerTel = installentity.VehicleOwnerTel;
             dto.Costomerunit = installentity.Costomerunit;
             dto.InstallArea = installentity.InstallArea;
             dto.InstallAddress = installentity.InstallAddress;
