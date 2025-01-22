@@ -262,43 +262,6 @@ namespace JC.Core.Services.AppServices
                             installAccountEntity.ReceivableAmount = entity.InstallFee;
                         }
                     }
-                    else if(!entity.IsManualCancelAccount) //没有手动取消挂账，才添加挂账数据
-                    {
-                        entity.IsOnAccount = true;
-                        InstallAccountAddDto installAccountAddDto = new()
-                        {
-                            Creator = entity.Creator,
-                            BasicInformationId = entity.Id,
-                            InstallId = entity.InstallId,
-                            CostomerUnit = entity.CostomerUnit,
-                            MotorCade = entity.MotorCade,
-                            CarNum = entity.CarNum,
-                            CarNum_query = entity.CarNum_query,
-                            SelfMadeNumber = entity.SelfMadeNumber,
-                            TerminalID = entity.TerminalID,
-                            EquipmentName = entity.EquipmentName,
-                            DepartmentId = entity.DepartmentId,
-                            DepartmentName = entity.DepartmentName,
-                            BusinessId = entity.BusinessId,
-                            Business = entity.Business,
-                            BelongingBusiness =entity.BelongingBusiness,
-                            BelongingBusinessId = entity.BelongingBusinessId,
-                            FirstSignerId = entity.FirstSignerId,
-                            FirstSigner = entity.FirstSigner,
-                            FirstSigningTime = entity.FirstSigningTime,
-                            InstallDate = entity.InstallDate,
-                            PaymentMode = entity.PaymentMode,
-                            InstallFee = entity.InstallFee,
-                            ServiceFee = entity.ServiceFee,
-                            ReceivableAmount = entity.InstallFee,
-                            NotReceivedAmount = entity.InstallFee,
-                            Remarks = entity.Creator + "在更新基础资料时，不存在挂账单，系统自动挂账； " + entity.Remarks,
-                        };
-                        var installAccount = _mapper.Map<InstallAccountAddDto, InstallAccountEntity>(installAccountAddDto);
-                        //数据来源：PC端
-                        installAccount.DataSource = DataSourceType.PC;
-                        _context.InstallAccount.Add(installAccount);
-                    }
                 } 
                 else
                 {
