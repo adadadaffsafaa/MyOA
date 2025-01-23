@@ -158,6 +158,29 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
             return Json(result);
         }
 
+
+        /// <summary>
+        /// 校验基础资料数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> IsVerifyBasicInformation([FromBody] ApiFilters apiFilters)
+        {
+            var userId = User.Identity.GetLoginUserId();
+            bool isSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(userId, "超级管理员").ConfigureAwait(false);
+
+            var result = await _dingTalkGpsRenewalProveService.IsVerifyBasicInformationAsync(apiFilters.Id, isSuperAdminFlag, userId).ConfigureAwait(false);
+            if (result.Contains("成功"))
+            {
+                return Json(new { success = true, message = "" });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
+        }
+
         /// <summary>
         /// 返回设备型号，生产厂家，批次的字典
         /// </summary>

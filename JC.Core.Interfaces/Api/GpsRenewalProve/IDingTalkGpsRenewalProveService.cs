@@ -80,6 +80,15 @@ namespace JC.Core.Interfaces.Api.GpsRenewalProve
         Task<List<GpsRenewalProveDto>> GetBasicInformationCarDataListAsync(ApiFilters apiFilters);
 
         /// <summary>
+        /// 校验基础资料
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <param name="isSuperAdminFlag">是否拥有超级管理员角色</param>
+        /// <param name="userId">当前登录人</param>
+        /// <returns></returns>
+        Task<string> IsVerifyBasicInformationAsync(string id, bool isSuperAdminFlag, string userId);
+
+        /// <summary>
         /// 返回设备型号，生产厂家，批次的字典
         /// </summary>
         /// <param name="apiFilters">查询参数</param>

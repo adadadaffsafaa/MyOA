@@ -106,6 +106,36 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
             return queryList;
         }
 
+        public async Task<string> IsVerifyBasicInformationAsync(string id, bool isSuperAdminFlag, string userId)
+        {
+            var result = "成功";
+
+            var data= await _context.BasicInformation.FirstOrDefaultAsync(x => id == x.Id);
+
+
+            if (data.UseState == "退网" || data.UseState == "暂停")
+            {
+                result = data.CarNum + "是" + data.UseState + "车辆，请恢复使用后再来下续费证明单";
+                return result;
+            }
+
+            //超级管理员不用校验
+            if (data.CarType == "行业车" && data.BelongingBusinessId != userId && !isSuperAdminFlag)
+            {
+                result = data.CarNum + "是行业车并且所属业务员不是你，请更改所属业务员为你再来下续费证明单";
+                return result;
+            }
+
+            var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.RevertFreightHandleState == "待处理" && id == x.BasicInformationId).ToListAsync();
+            if (queryGpsRenewalProveList.Count > 0)
+            {
+                var carNumArrayString = queryGpsRenewalProveList.Select(x => x.CarNum).ToArray().Join(",");
+                result = data.CarNum + "上一张证明已作废，财务未还原货运时间，不能下续费证明单";
+                return result;
+            }
+            return result;
+        }
+
         /// <summary>
         /// 返回设备型号，生产厂家，批次的字典
         /// </summary>
