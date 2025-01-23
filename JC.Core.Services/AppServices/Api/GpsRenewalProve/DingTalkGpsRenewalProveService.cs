@@ -534,6 +534,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                        IsInvalidatedStr = q.IsInvalidated ? "是" : "否",
                                        InvalidatedState = q.InvalidatedState,
                                        ProveUrlAddress = q.ProveUrlAddress,
+                                       ImageUrlAddress=q.ImageUrlAddress,
                                        ServeValidDateStr = (q.ServeValidStartDate != null ? q.ServeValidStartDate.Value.ToString("yyyy-MM-dd") : "") + "至" + (q.ServeValidLastDate != null ? q.ServeValidLastDate.Value.ToString("yyyy-MM-dd") : ""),
                                    }).OrderByDescending(x => x.ServeValidLastDate)
                                    .ToListAsync();
