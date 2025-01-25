@@ -150,5 +150,11 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "车辆数字符串"), Required]
         public string CarSum { get; set; }
+
+        /// <summary>
+        /// 使用状态（在网、退网、暂停、已报废）
+        /// </summary>
+        [Display(Name = " 使用状态（在网、退网、暂停、已报废）"), Required]
+        public string UseState { get; set; }
     }
 }

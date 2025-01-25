@@ -76,6 +76,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
                 AddRecordedDto addRecordedDto = new();
                 addRecordedDto.CarNum = item.CarNum;
                 addRecordedDto.TerminalID = item.TerminalID;
+                addRecordedDto.UseState = item.UseState;
                 addRecordedDtoList.Add(addRecordedDto);
             }
 
