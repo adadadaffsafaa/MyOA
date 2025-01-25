@@ -220,11 +220,12 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/IndustryCustomerRecorded/GetListWithPager',
-        colNames: ['操作', '审核状态', '入账来源', '客户全称', '车辆数', '应收金额（元）', '入账业务员/创建人', '实际收款人', '入账时间', '所属集团', "车辆类型", '客户类型', "费用类型", '第一签约人', '第一签约时间', '所属人', "审核状态备注", "入账总金额", "入账总车辆数", "入账异常车辆数（退回）", "行业入账id"],
+        colNames: ['操作', '审核状态', '入账来源', '入账方式', '客户全称', '车辆数', '应收金额（元）', '入账业务员/创建人', '实际收款人', '入账时间', '所属集团', "车辆类型", '客户类型', "费用类型", '第一签约人', '第一签约时间', '所属人', "审核状态备注", "入账总金额", "入账总车辆数", "入账异常车辆数（退回）", "行业入账id"],
         colModel: [
             { name: 'All', index: 'All', width: 250, frozen: false, sortable: false },
             { name: 'entryAuditState', index: 'entryAuditState', width: 130, hidden: common.fieldVisible('AuditState') },
             { name: 'dataSourceStr', index: 'dataSourceStr', width: 80, hidden: common.fieldVisible('DataSourceStr') },
+            { name: 'entryType', index: 'entryType', width: 80, hidden: common.fieldVisible('EntryType') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 300, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'carCount', index: 'carCount', width: 90, hidden: common.fieldVisible('CarCount') },
             { name: 'receivablesMoney', index: 'receivablesMoney', width: 120, hidden: common.fieldVisible('ReceivablesMoney') },

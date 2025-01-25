@@ -149,6 +149,7 @@ namespace JC.Core.Services.AppServices.Customer
                 IndustryCustomerAccountId = x.IndustryCustomerAccountId,
                 CostomerUnit = x.CostomerUnit,
                 FeeType = x.FeeType,
+                EntryType = x.EntryType,
                 EntryBusiness = x.EntryBusiness.IsNotBlank() ? x.EntryBusiness : x.Creator,
                 RealityCollectionPeople = x.RealityCollectionPeople,
                 CarType = x.CarType,
