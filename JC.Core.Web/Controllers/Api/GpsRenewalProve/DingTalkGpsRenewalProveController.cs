@@ -167,7 +167,7 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
         [IgnoreRightFilter]
         public async Task<IActionResult> IsVerifyBasicInformation([FromBody] ApiFilters apiFilters)
         {
-            var userId = User.Identity.GetLoginUserId();
+            var userId = apiFilters.UserId;
             bool isSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(userId, "超级管理员").ConfigureAwait(false);
 
             var result = await _dingTalkGpsRenewalProveService.IsVerifyBasicInformationAsync(apiFilters.Id, isSuperAdminFlag, userId).ConfigureAwait(false);
