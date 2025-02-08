@@ -50,12 +50,37 @@ namespace JC.Core.Services.AppServices
         public async Task<PagedResult<BasicInformationDto>> SearchAsync(PrivateTruckFilters filters, bool power)
         {
             IQueryable<BasicInformationEntity> query = QueryCustomerArchives(filters, power);
-
-            var privateTruckChangeContent = await _context.PrivateTruckChangeContent.ToListAsync();
-
             var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
 
-            var queryList = query.ToList();
+            var queryBasicInformationList = await query.ToListAsync();
+            var idArray = queryBasicInformationList.Select(x => x.Id).ToArray();
+            var gpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && x.GeneratedState == "已生成" && idArray.Contains(x.BasicInformationId)).ToListAsync();
+            var gpsRenewalProveGroupByList = gpsRenewalProveList.OrderByDescending(x => x.ServeValidLastDate).GroupBy(x => x.BasicInformationId).Select(g => g.First()).ToList();
+
+            var queryList = (from b in queryBasicInformationList
+                             join a in gpsRenewalProveGroupByList on b.Id equals a.BasicInformationId into gj
+                             from x in gj.DefaultIfEmpty()
+                             select new BasicInformationDto()
+                             {
+                                 Id = b.Id,
+                                 UseState = b.UseState,
+                                 LastPayDate = b.LastPayDate,
+                                 NextTimePayDate = b.NextTimePayDate,
+                                 CostomerType = b.CostomerType,
+                                 CostomerUnit = b.CostomerUnit,
+                                 CarNum = b.CarNum,
+                                 TerminalID = b.TerminalID,
+                                 ContactMode = b.ContactMode,
+                                 FollowState = b.UseState == "在网" ? ((b.NextFollowTime < DateTime.Parse(currentTime) || b.NextFollowTime == null) ? "超期" : "未超期") : b.UseState,
+                                 EndCertifyTime = b.EndCertifyTime,
+                                 EndFollowTime = b.EndFollowTime,
+                                 NextFollowTime = b.NextFollowTime,
+                                 LicenseExpirationTime = b.LicenseExpirationTime,
+                                 BelongingBusiness = b.BelongingBusiness,
+                                 ServeValidLastDate = x?.ServeValidLastDate
+                             }).ToList();
+
+            var privateTruckChangeContent = await _context.PrivateTruckChangeContent.ToListAsync();
 
             //对跟进情况进行过滤
             if (filters.FollowRecord.IsNotBlank())
@@ -84,24 +109,7 @@ namespace JC.Core.Services.AppServices
                 queryList = queryList.OrderByDescending(x => x.CreateDateTime).ToList();
             }
 
-            var data = queryList.Select(x => new BasicInformationDto
-            {
-                Id = x.Id,
-                UseState = x.UseState,
-                LastPayDate = x.LastPayDate,
-                NextTimePayDate = x.NextTimePayDate,
-                CostomerType = x.CostomerType,
-                CostomerUnit = x.CostomerUnit,
-                CarNum = x.CarNum,
-                TerminalID = x.TerminalID,
-                ContactMode = x.ContactMode,
-                FollowState = x.UseState == "在网" ? ((x.NextFollowTime < DateTime.Parse(currentTime) || x.NextFollowTime == null) ? "超期" : "未超期") : x.UseState,
-                EndCertifyTime = x.EndCertifyTime,
-                EndFollowTime = x.EndFollowTime,
-                NextFollowTime = x.NextFollowTime,
-                LicenseExpirationTime = x.LicenseExpirationTime,
-                BelongingBusiness = x.BelongingBusiness,
-            }).Skip((filters.page - 1) * filters.rows).Take(filters.rows).ToList();
+            var data = queryList.Skip((filters.page - 1) * filters.rows).Take(filters.rows).ToList();
 
             var carNumArray = data.Select(x => x.CarNum).ToArray();
 
@@ -111,10 +119,6 @@ namespace JC.Core.Services.AppServices
             var oneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
             var oneStopinSurancePurchaseTypesList = await _context.OneStopinSurancePurchaseTypes.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum)).ToListAsync();
             var oneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
-
-            var idArray = data.Select(x => x.Id).ToArray();
-            //查询续费证明表数据（用于查询该辆车服务结束时间）
-            var gpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && x.GeneratedState == "已生成" && idArray.Contains(x.BasicInformationId)).ToListAsync();
 
             foreach (var basicInformation in data)
             {
@@ -150,12 +154,6 @@ namespace JC.Core.Services.AppServices
                 if (basicInformation.BuyOneStopRecord != null)
                 {
                     basicInformation.BuyOneStopRecord = basicInformation.BuyOneStopRecord.Substring(0, basicInformation.BuyOneStopRecord.LastIndexOf(","));
-                }
-
-                var gpsRenewalProve = gpsRenewalProveList.OrderByDescending(x => x.ServeValidLastDate).FirstOrDefault(x => x.BasicInformationId == basicInformation.Id);
-                if (gpsRenewalProve != null)
-                {
-                    basicInformation.ServeValidLastDate = gpsRenewalProve.ServeValidLastDate;
                 }
             }
 

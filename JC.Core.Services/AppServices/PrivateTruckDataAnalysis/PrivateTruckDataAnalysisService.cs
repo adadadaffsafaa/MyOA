@@ -529,11 +529,39 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
         public async Task<PagedResult<BasicInformationDto>> GetAwaitFollowUpDetailsDateAsync(PrivateTruckDataAnalysisFilters filters)
         {
             IQueryable<BasicInformationEntity> query = QueryCustomerArchives(filters);
+            var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
+
+            var queryBasicInformationList = await query.ToListAsync();
+            var idArray = queryBasicInformationList.Select(x => x.Id).ToArray();
+            var gpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && x.GeneratedState == "已生成" && idArray.Contains(x.BasicInformationId)).ToListAsync();
+            var gpsRenewalProveGroupByList = gpsRenewalProveList.OrderByDescending(x => x.ServeValidLastDate).GroupBy(x => x.BasicInformationId).Select(g => g.First()).ToList();
+
+            var queryList = (from b in queryBasicInformationList
+                             join a in gpsRenewalProveGroupByList on b.Id equals a.BasicInformationId into gj
+                             from x in gj.DefaultIfEmpty()
+                             select new BasicInformationDto()
+                             {
+                                 Id = b.Id,
+                                 UseState = b.UseState,
+                                 LastPayDate = b.LastPayDate,
+                                 NextTimePayDate = b.NextTimePayDate,
+                                 CostomerType = b.CostomerType,
+                                 CostomerUnit = b.CostomerUnit,
+                                 CarNum = b.CarNum,
+                                 TerminalID = b.TerminalID,
+                                 ContactMode = b.ContactMode,
+                                 FollowState = b.UseState == "在网" ? ((b.NextFollowTime < DateTime.Parse(currentTime) || b.NextFollowTime == null) ? "超期" : "未超期") : b.UseState,
+                                 EndCertifyTime = b.EndCertifyTime,
+                                 EndFollowTime = b.EndFollowTime,
+                                 NextFollowTime = b.NextFollowTime,
+                                 LicenseExpirationTime = b.LicenseExpirationTime,
+                                 BelongingBusiness = b.BelongingBusiness,
+                                 ServeValidLastDate = x?.ServeValidLastDate
+                             }).ToList();
 
             var privateTruckChangeContent = await _context.PrivateTruckChangeContent.ToListAsync();
 
             var carNumArray = query.Select(x => x.CarNum).ToArray();
-            var idArray = query.Select(x => x.Id).ToArray();
 
             //查询一站式表数据（用于查询该辆车历史是否有购买过一站式服务）
             var oneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x=>!x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
@@ -541,13 +569,6 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             var oneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
             var oneStopinSurancePurchaseTypesList = await _context.OneStopinSurancePurchaseTypes.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum)).ToListAsync();
             var oneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && carNumArray.Contains(x.CarNum) && x.RecordedState == "已审核").ToListAsync();
-
-            //查询续费证明表数据（用于查询该辆车服务结束时间）
-            var gpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && x.GeneratedState == "已生成" && idArray.Contains(x.BasicInformationId)).ToListAsync();
-
-            var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
-
-            var queryList = query.ToList();
 
             if (filters.sidx.IsNotBlank())
             {
@@ -565,24 +586,6 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 queryList = queryList.OrderByDescending(x => x.CreateDateTime).ToList();
             }
 
-            var queryBasicInformationDtoList = queryList.Select(x => new BasicInformationDto
-            {
-                Id = x.Id,
-                UseState = x.UseState,
-                LastPayDate = x.LastPayDate,
-                NextTimePayDate = x.NextTimePayDate,
-                CostomerType = x.CostomerType,
-                CostomerUnit = x.CostomerUnit,
-                CarNum = x.CarNum,
-                TerminalID = x.TerminalID,
-                ContactMode = x.ContactMode,
-                CarState = x.UseState == "在网" ? ((x.NextFollowTime < DateTime.Parse(currentTime) || x.NextFollowTime == null) ? "超期" : "未超期") : x.UseState,
-                EndCertifyTime = x.EndCertifyTime,
-                EndFollowTime = x.EndFollowTime,
-                NextFollowTime = x.NextFollowTime,
-                LicenseExpirationTime = x.LicenseExpirationTime,
-            }).ToList();
-
             //获取当前年份
             var dateTimeYear = DateTime.Now.Year.ToString();
             //获取当前月份
@@ -593,15 +596,15 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             if (filters.FollowState.IsNotBlank() && filters.FollowState != "全部")
             {
                 if (filters.FollowState == "已跟进") {
-                    queryBasicInformationDtoList = queryBasicInformationDtoList.Where(x => x.EndFollowTime >= dateTimeFirstDate).ToList();
+                    queryList = queryList.Where(x => x.EndFollowTime >= dateTimeFirstDate).ToList();
                 }
                 else
                 {
-                    queryBasicInformationDtoList = queryBasicInformationDtoList.Where(x => x.EndFollowTime == null || x.EndFollowTime < dateTimeFirstDate).ToList();
+                    queryList = queryList.Where(x => x.EndFollowTime == null || x.EndFollowTime < dateTimeFirstDate).ToList();
                 }
             }
 
-            var data = queryBasicInformationDtoList.Skip((filters.page - 1) * filters.rows).Take(filters.rows).ToList();
+            var data = queryList.Skip((filters.page - 1) * filters.rows).Take(filters.rows).ToList();
 
             foreach (var basicInformation in data)
             {
@@ -647,18 +650,12 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 {
                     basicInformation.BuyOneStopRecord = basicInformation.BuyOneStopRecord.Substring(0, basicInformation.BuyOneStopRecord.LastIndexOf(","));
                 }
-
-                var gpsRenewalProve = gpsRenewalProveList.OrderByDescending(x=>x.ServeValidLastDate).FirstOrDefault(x => x.BasicInformationId == basicInformation.Id);
-                if (gpsRenewalProve != null)
-                {
-                    basicInformation.ServeValidLastDate = gpsRenewalProve.ServeValidLastDate;
-                }
             }
 
             return new PagedResult<BasicInformationDto>
             {
                 rows = data,
-                records = queryBasicInformationDtoList.Count,
+                records = queryList.Count,
                 page = filters.page,
                 pagesize = filters.rows
             };
