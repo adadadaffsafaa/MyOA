@@ -2117,13 +2117,13 @@ namespace JC.Core.Services.AppServices.Install
         public async Task<bool> UpdateCustomerArchives(InstallCKSIMInfoDto dto, string username)
         {
             List<CustomerArchivesChangeContentEntity> list = new();
-            var data = _context.CKSIMInfo.FirstOrDefault(x => !x.IsDeleted && x.Id == dto.Id);
+            var data =await _context.CKSIMInfo.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.Id);
             if (data != null)
             {
-                var installdata = _context.Install.FirstOrDefault(x => !x.IsDeleted && x.Id == data.InstallID);
+                var installdata =await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == data.InstallID);
                 if (installdata != null && installdata.CarType == "行业车" && installdata.CostomerType != "渠道客户" && installdata.CostomerType != "代办客户")
                 {
-                    var queryCustomerArchives = _context.CustomerArchives.FirstOrDefault(x => !x.IsDeleted && x.CustomerUnit == installdata.Costomerunit && installdata.CostomerType != "渠道客户" && installdata.CostomerType != "代办客户");
+                    var queryCustomerArchives = await _context.CustomerArchives.FirstOrDefaultAsync(x => !x.IsDeleted && x.CustomerUnit == installdata.Costomerunit && installdata.CostomerType != "渠道客户" && installdata.CostomerType != "代办客户");
 
                     if (queryCustomerArchives != null && queryCustomerArchives.IsIntention)
                     {
@@ -2163,6 +2163,11 @@ namespace JC.Core.Services.AppServices.Install
                             list.Add(customerArchivesChangeContent);
 
                             queryCustomerArchives.FirstSigner = installdata.Bussiness;
+                            if (installdata.BusinessId.IsBlank())
+                            {
+                                var user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.RealName == installdata.Bussiness);
+                                installdata.BusinessId = user != null ? user.Id :"";
+                            }
                             queryCustomerArchives.FirstSignerId = installdata.BusinessId;
                             queryCustomerArchives.FirstSigningTime = firstSigningTime;
                         }
