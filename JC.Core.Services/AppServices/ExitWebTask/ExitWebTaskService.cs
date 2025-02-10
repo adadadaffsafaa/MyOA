@@ -655,16 +655,24 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             var batchPlaceOrderId = Guid.NewGuid().ToString("N");
 
-            foreach (var item in query)
+            var boolFlag = false;
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, null, null, null, null, null, userName, selectTaskType);
 
-                exitWebTaskEntityList.Add(exitWebTaskEntity);
+                foreach (var item in query)
+                {
+                    var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, null, null, null, null, null, userName, selectTaskType);
+
+                    exitWebTaskEntityList.Add(exitWebTaskEntity);
+                }
+
+                await _context.ExitWebTask.AddRangeAsync(exitWebTaskEntityList);
+
+                boolFlag = await _context.SaveChangesAsync() > 0;
+                transaction.Commit();
             }
 
-            await _context.ExitWebTask.AddRangeAsync(exitWebTaskEntityList);
-
-            return await _context.SaveChangesAsync() > 0;
+            return boolFlag;
         }
 
         /// <summary>

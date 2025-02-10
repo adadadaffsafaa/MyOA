@@ -65,6 +65,13 @@ namespace JC.Core.Interfaces.Api.ChangeTask
         Task<bool> AddExitWebTaskAsync(ApiFilters apiFilters);
 
         /// <summary>
+        /// 存储转卖任务
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<bool> AddCarNumSoldTaskAsync(ApiFilters apiFilters);
+
+        /// <summary>
         /// 存储报停任务
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
@@ -119,6 +126,13 @@ namespace JC.Core.Interfaces.Api.ChangeTask
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         Task<ExitWebTaskDto> GetTimeOutTaskDetailedAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 获取转卖任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<ExitWebTaskDto> GetCarNumSoldTaskDetailed(ApiFilters apiFilters);
 
         /// <summary>
         /// 获取恢复使用任务详情

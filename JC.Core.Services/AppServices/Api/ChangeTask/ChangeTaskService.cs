@@ -231,6 +231,32 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         }
 
         /// <summary>
+        /// 存储转卖任务
+        /// </summary>
+        /// <param name="apiFilters">存储参数</param>
+        /// <returns></returns>
+        public async Task<bool> AddCarNumSoldTaskAsync(ApiFilters apiFilters)
+        {
+            var boolFlag = false;
+            if (apiFilters != null && apiFilters.CarMessageList.Count > 0)
+            {
+                using (var transaction = _context.Database.BeginTransaction())
+                {
+                    var addList = GetExitWebTaskEntityList(apiFilters);
+
+                    if (addList.Count > 0)
+                    {
+                        await _context.ExitWebTask.AddRangeAsync(addList);
+                    }
+                    boolFlag = await _context.SaveChangesAsync() > 0;
+                    transaction.Commit();
+                }
+            }
+
+            return boolFlag;
+        }
+
+        /// <summary>
         /// 存储报停任务
         /// </summary>
         /// <param name="apiFilters">存储参数</param>
@@ -453,6 +479,35 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         }
 
         /// <summary>
+        /// 获取转卖任务详情
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<ExitWebTaskDto> GetCarNumSoldTaskDetailed(ApiFilters apiFilters)
+        {
+            var queryList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.TaskType == apiFilters.TaskType && x.BatchPlaceOrderId == apiFilters.BatchPlaceOrderId).ToListAsync();
+
+            var exitWebTask = queryList.GroupBy(x => x.BatchPlaceOrderId).Select(x => x.FirstOrDefault()).ToList();
+
+            var query = (from e in exitWebTask
+                         select new ExitWebTaskDto
+                         {
+                             Id = e.Id,
+                             Remarks = e.Remarks
+                         }).FirstOrDefault();
+
+            var carMessageShowStr = string.Join("\n", queryList.Select((item, index) =>
+            {
+                var carMessage = $"序号:{index + 1}\n车牌号:{item.CarNum}\n车载号:{item.TerminalID}\n客户名称:{item.CostomerUnit}";
+                return $"{carMessage}\n";
+            }));
+
+            query.CarMessageShowStr = carMessageShowStr;
+
+            return query;
+        }
+
+        /// <summary>
         /// 获取恢复使用任务详情
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
@@ -470,7 +525,9 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                              ChangeBelongingBusiness = e.ChangeBelongingBusiness,
                              ChangeCostomerUnit = e.ChangeCostomerUnit,
                              ChangeCarType = e.ChangeCarType,
-                             Remarks = e.Remarks
+                             Remarks = e.Remarks,
+                             Owners = e.Owners,
+                             OwnersContact = e.OwnersContact
                          }).FirstOrDefault();
 
             var carMessageShowStr = string.Join("\n", queryList.Select((item, index) =>
@@ -504,13 +561,26 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
 
             List<ExitWebTaskEntity> list = new();
             var batchPlaceOrderId = Guid.NewGuid().ToString("N");
+            var updateTime = DateTime.Now;
+            var batchId = Guid.NewGuid().ToString("N");
 
             foreach (var item in apiFilters.CarMessageList)
             {
                 var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.Id);
                 if (queryBasicInformation != null)
                 {
-                    var entity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, apiFilters.Remarks, apiFilters.ChangeBelongingBusiness, apiFilters.ChangeBelongingBusinessId, apiFilters.ChangeCustomerUnit, item.ChangeCarNum, apiFilters.ChangeCarType, userName, apiFilters.TaskType);
+                    var entity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, apiFilters.Remarks, apiFilters.ChangeBelongingBusiness, apiFilters.ChangeBelongingBusinessId, apiFilters.ChangeCustomerUnit, item.ChangeCarNum, apiFilters.ChangeCarType, item.Owners, item.OwnersContact, userName, apiFilters.TaskType);
+                   
+                    if (apiFilters.TaskType == "转卖")
+                    {
+                        queryBasicInformation.Updater = userName;
+                        queryBasicInformation.UpdateTime = updateTime;
+                        queryBasicInformation.Remarks = "【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + userName + "下单了" + apiFilters.TaskType + "任务，系统自动更新了数据，将使用状态由" + item.UseState + "更改为" + apiFilters.TaskType + "】" + "\n" + item.Remarks;
+                        queryBasicInformation.UseState = apiFilters.TaskType;
+
+                        //转卖车辆任务不需要客服处理
+                        entity.HandleState = "已处理";
+                    }
                     list.Add(entity);
                 }
             }
@@ -529,10 +599,12 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
         /// <param name="changeCarNum">变更后的车牌号</param>
         /// <param name="changeCarType">变更后的车类型</param>
+        /// <param name="owners">车主</param>
+        /// <param name="ownersContact">车主联系方式</param>
         /// <param name="userName">操作人</param>
         /// <param name="taskType">任务类型</param>
         /// <returns></returns>
-        private static ExitWebTaskEntity GetExitWebTaskEntity(BasicInformationEntity item, string batchPlaceOrderId, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarNum, string changeCarType, string userName, string taskType)
+        private static ExitWebTaskEntity GetExitWebTaskEntity(BasicInformationEntity item, string batchPlaceOrderId, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarNum, string changeCarType, string owners, string ownersContact, string userName, string taskType)
         {
             ExitWebTaskEntity exitWebTaskEntity = new();
             exitWebTaskEntity.Init();
@@ -553,6 +625,8 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
             exitWebTaskEntity.Remarks = remarks;
             exitWebTaskEntity.BatchPlaceOrderId = batchPlaceOrderId;
             exitWebTaskEntity.TaskType = taskType;
+            exitWebTaskEntity.Owners = owners;
+            exitWebTaskEntity.OwnersContact = ownersContact;
             exitWebTaskEntity.HandleState = "待处理";
             exitWebTaskEntity.ExitWebUpdateMoneyState = "无需处理";
             exitWebTaskEntity.DataSource = DataSourceType.DingTalk;
@@ -611,11 +685,15 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                 }
                 else if(apiFilters.TaskType == "恢复使用")
                 {
-                    query = query.Where(x => x.UseState == "退网" || x.UseState == "暂停");
+                    query = query.Where(x => x.UseState == "退网" || x.UseState == "暂停" || x.UseState == "转卖");
                 }
                 else if (apiFilters.TaskType == "报停")
                 {
                     query = query.Where(x => x.UseState != "退网" && x.UseState != "暂停");
+                }
+                else if (apiFilters.TaskType == "转卖")
+                {
+                    query = query.Where(x => x.UseState != "退网" && x.UseState != "转卖");
                 }
             }
             if (apiFilters.SearchValue.IsNotBlank())
@@ -632,6 +710,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                                        CarNum = q.CarNum + "(" + q.TerminalID + q.UseState + ")", //拼接车载号跟状态是为了方便业务员识别入账的车辆
                                        TerminalID = q.TerminalID,
                                        CostomerUnit = q.CostomerUnit,
+                                       UseState = q.UseState,
                                    }).Skip(skip).Take(15).ToListAsync();
 
             return queryList;
