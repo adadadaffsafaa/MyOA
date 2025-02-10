@@ -2016,13 +2016,13 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                             {
                                 if (queryCustomerArchives.FirstSigner != queryInstallAccount.FirstSigner)
                                 {
-                                    queryInstallAccount.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将第一签约人由" + queryBasicInformation.FirstSigner + "更改为" + queryCustomerArchives.FirstSigner + "】" + "\n" + queryBasicInformation.Remarks;
+                                    queryInstallAccount.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将第一签约人由" + queryInstallAccount.FirstSigner + "更改为" + queryCustomerArchives.FirstSigner + "】" + "\n" + queryInstallAccount.Remarks;
                                     queryInstallAccount.FirstSigner = queryCustomerArchives.FirstSigner;
                                     queryInstallAccount.FirstSignerId = queryCustomerArchives.FirstSignerId;
                                 }
                                 if (queryCustomerArchives.FirstSigningTime != queryInstallAccount.FirstSigningTime)
                                 {
-                                    queryInstallAccount.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将第一签约时间由" + queryBasicInformation.FirstSigningTime + "更改为" + queryCustomerArchives.FirstSigningTime + "】" + "\n" + queryBasicInformation.Remarks;
+                                    queryInstallAccount.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将第一签约时间由" + queryInstallAccount.FirstSigningTime + "更改为" + queryCustomerArchives.FirstSigningTime + "】" + "\n" + queryInstallAccount.Remarks;
                                     queryInstallAccount.FirstSigningTime = queryCustomerArchives.FirstSigningTime;
                                 }
                             }
