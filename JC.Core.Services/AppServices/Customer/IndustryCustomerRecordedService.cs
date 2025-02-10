@@ -49,7 +49,7 @@ namespace JC.Core.Services.AppServices.Customer
                 return new PagedResult<IndustryCustomerMessageDto>(1, 0);
 
             //查询行业客户信息数据
-            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => !item.IsDeleted && item.DetailAuditState != "已审核");
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => !item.IsDeleted);
 
             //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
             if (filters.BelongingBusinessIdArray != null && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
@@ -68,16 +68,23 @@ namespace JC.Core.Services.AppServices.Customer
             {
                 queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(filters.PersonalCostomerUnit));
             }
+            //对行业客户信息数据进行过滤
+            if (filters.EntryType.IsNotBlank())
+            {
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryType == filters.EntryType);
+            }
             if (filters.EntryAuditState.IsNotBlank() && filters.EntryAuditState != "全部")
             {
-                if (filters.EntryAuditState == "明细未审核")
+                queryIndustryCustomerMessage = filters.EntryAuditState switch
                 {
-                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "已审核");
-                }
-                else
-                {
-                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryAuditState.Equals(filters.EntryAuditState));
-                }
+                    "明细未审核" => queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "已审核"),
+                    "已审核" => queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "已审核" && x.DetailAuditState == "已审核"),
+                    _ => queryIndustryCustomerMessage.Where(x => x.EntryAuditState == filters.EntryAuditState)
+                };
+            }
+            else if(filters.EntryAuditState != "全部")
+            {
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "未入账");
             }
             if (filters.EntryBusinessId.IsNotBlank())
             {
@@ -159,7 +166,7 @@ namespace JC.Core.Services.AppServices.Customer
                 FirstSigningTime = x.FirstSigningTime,
                 FirstSigner = x.FirstSigner,
                 BelongingBusiness = x.BelongingBusiness,
-                EntryAuditState = x.EntryAuditState == "已审核" ? "明细未审核" : x.EntryAuditState,
+                EntryAuditState = x.EntryAuditState == "已审核" ? (x.DetailAuditState == "已审核" ? "已审核" : "明细未审核" ): x.EntryAuditState,
                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
                 DataSourceStr = x.DataSource == DataSourceType.PC ? "PC" : "钉钉",
             }).Skip(skip).Take(filters.rows).ToList();

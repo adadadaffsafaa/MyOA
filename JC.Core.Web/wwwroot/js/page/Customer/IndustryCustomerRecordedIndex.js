@@ -63,6 +63,25 @@ $('#EntryBusinessId').select2({
     }
 });
 
+$('#EntryType').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes?q=入账方式',
+        dataType: 'json'
+    }
+});
+
+$("#EntryType").on("change", function (e) {
+    var entryType = $(this).val();
+    if (entryType != "" && entryType != null) {
+        $("#EntryTypeName").val($("#EntryType").select2("data")[0].text);
+    }
+    else {
+        $("#EntryTypeName").val("");
+    }
+});
+
 $("#btnAbnormalEntry").click(function () {
     $("#IsOnAbnormalEntryCount").val("true");
     var json = filterJson();
@@ -85,6 +104,7 @@ function filterJson() {
         StartEntryTime: $("#StartEntryTime").val(),
         EndEntryTime: $("#EndEntryTime").val(),
         DataSourceStr: $("#DataSourceStr").val(),
+        EntryType: $("#EntryTypeName").val(),
         IsOnAbnormalEntryCount: $("#IsOnAbnormalEntryCount").val(),
     };
 }
@@ -297,7 +317,7 @@ $(document).ready(function () {
                     all += "<a onclick=\"cancelEntryModel('" + industryCustomerAccountId + "','" + costomerUnit +  "')\" style='color:#ed5565; margin-left:25px'>取消入账</a>";
 
                 }
-                else if (entryAuditState != "明细未审核" && dataSourceStr == "PC") {
+                else if (entryAuditState == "未入账" && dataSourceStr == "PC") {
                    
                     all += "<a onclick=\"entryModel('" + id + "','" + feeType + "')\" style='color:#337ab7;margin-left:15px'>入账</a>";
                     

@@ -85,11 +85,12 @@
                         </td>
                         <td>
                             <select id="EntryAuditState" style="width: 180px" name="EntryAuditState" class="form-control">
-                                <option value="全部">全部</option>
                                 <option value="未入账">未入账</option>
+                                <option value="全部">全部</option>
                                 <option value="已入账,未审核">已入账,未审核</option>
                                 <option value="退回">退回</option>
                                 <option value="明细未审核">明细未审核</option>
+                                <option value="已审核">已审核</option>
                             </select>
                         </td>
                         <td align="right">
@@ -127,6 +128,15 @@
                         </td>
                         <td>
                             <input style="width: 180px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right">
+                            入账方式
+                        </td>
+                        <td>
+                            <select id="EntryType" style="width: 200px" name="EntryType" class="form-control" placeholder=""></select>
+                            <input id="EntryTypeName" name="EntryTypeName" type="hidden" value="">
                         </td>
                         <td>
                             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
