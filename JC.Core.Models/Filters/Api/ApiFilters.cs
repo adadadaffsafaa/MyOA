@@ -422,6 +422,11 @@ namespace JC.Core.Models.Filters.Api
         public string InvalidatedState { get; set; }
 
         /// <summary>
+        /// 查询类型
+        /// </summary>
+        public string SelectType { get; set; }
+
+        /// <summary>
         /// 车辆信息
         /// </summary>
         public List<ExitWebTaskDto> CarMessageList { get; set; }
