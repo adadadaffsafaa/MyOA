@@ -1339,6 +1339,7 @@ namespace JC.Core.Services.AppServices
                     DataTable dt = new();
                     dt.Columns.Add("数据来源", typeof(string));
                     dt.Columns.Add("是否挂账", typeof(string));
+                    dt.Columns.Add("车类型", typeof(string));
                     dt.Columns.Add("车牌号", typeof(string));
                     dt.Columns.Add("第二车牌号", typeof(string));
                     dt.Columns.Add("自编号", typeof(string));
@@ -1377,6 +1378,7 @@ namespace JC.Core.Services.AppServices
                         DataRow row = dt.NewRow();
                         row["数据来源"] = ve.InstallId.IsBlank() == true ? "手动录入" : "新装结单";
                         row["是否挂账"] = ve.IsOnAccount == true ? "已挂账" : "未挂账";
+                        row["车类型"] = ve.CarType;
                         row["车牌号"] = ve.CarNum;
                         row["第二车牌号"] = ve.SecondCarNum;
                         row["自编号"] = ve.SelfMadeNumber;
