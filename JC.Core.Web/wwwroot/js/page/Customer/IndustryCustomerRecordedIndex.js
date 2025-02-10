@@ -317,7 +317,7 @@ $(document).ready(function () {
                     all += "<a onclick=\"cancelEntryModel('" + industryCustomerAccountId + "','" + costomerUnit +  "')\" style='color:#ed5565; margin-left:25px'>取消入账</a>";
 
                 }
-                else if (entryAuditState == "未入账" && dataSourceStr == "PC") {
+                else if ((entryAuditState == "未入账" || entryAuditState == "退回" )&& dataSourceStr == "PC") {
                    
                     all += "<a onclick=\"entryModel('" + id + "','" + feeType + "')\" style='color:#337ab7;margin-left:15px'>入账</a>";
                     
