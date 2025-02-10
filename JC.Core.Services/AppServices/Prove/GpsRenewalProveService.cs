@@ -303,13 +303,13 @@ namespace JC.Core.Services.AppServices.Prove
 
             var queryBasicInformationList = await _context.BasicInformation.Where(x => ids.Contains(x.Id)).ToListAsync();
 
-            var queryStateList = queryBasicInformationList.Where(x => x.UseState == "退网" || x.UseState == "暂停").ToList();
+            var queryStateList = queryBasicInformationList.Where(x => x.UseState == "退网" || x.UseState == "暂停" || x.UseState == "转卖").ToList();
             var queryCarTypeList = queryBasicInformationList.Where(x => x.UseState != "退网" && x.UseState != "暂停" && x.CarType == "行业车" && x.BelongingBusinessId != userId).ToList();
 
             if (queryStateList.Count > 0)
             {
                 var carNumArrayString = queryStateList.Select(x => x.CarNum).ToArray().Join(",");
-                result += carNumArrayString + "是退网或暂停车辆，请恢复使用后再来下续费证明单";
+                result += carNumArrayString + "是退网或暂停车辆或转卖车辆，请恢复使用后再来下续费证明单";
             }
 
             //超级管理员不用校验

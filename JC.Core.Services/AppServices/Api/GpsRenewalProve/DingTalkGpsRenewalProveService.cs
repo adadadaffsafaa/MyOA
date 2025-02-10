@@ -113,7 +113,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
             var data= await _context.BasicInformation.FirstOrDefaultAsync(x => id == x.Id);
 
 
-            if (data.UseState == "退网" || data.UseState == "暂停")
+            if (data.UseState == "退网" || data.UseState == "暂停" || data.UseState == "转卖")
             {
                 result = data.CarNum + "是" + data.UseState + "车辆，请恢复使用后再来下续费证明单";
                 return result;
