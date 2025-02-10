@@ -269,6 +269,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 HandleState = x.HandleState,
                 TaskType = x.TaskType,
                 BasicInformationId = x.BasicInformationId,
+                OwnersContact = x.OwnersContact,
+                Owners = x.Owners,
             }).Skip(skip).Take(filters.rows).ToListAsync();
 
             //查询出分页后的数据id，这样查询退网任务数据就会跟分页数量一致，在查询所需数据时只需要在少量数据中寻找，达到提升加载速度的作用
@@ -397,6 +399,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             if (filters.HandleState.IsNotBlank() && filters.HandleState != "全部")
             {
                 query = query.Where(x => x.HandleState.Contains(filters.HandleState));
+            }else if (filters.HandleState != "全部"){
+                query = query.Where(x => x.HandleState == "待处理");
             }
             if (filters.StartCreateDateTime != null)
             {
@@ -493,7 +497,12 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                     break;
 
                 case "恢复使用":
-                    errorList.AddRange(CheckCondition(selectTaskType, "不是退网或者暂停", x => x.UseState != "退网" && x.UseState != "暂停", basicInformationList));
+                    errorList.AddRange(CheckConditionIsCarNumSold(selectTaskType, basicInformationList));
+                    errorList.AddRange(CheckCondition(selectTaskType, "不是退网或者暂停或者转卖", x => x.UseState != "退网" && x.UseState != "暂停" && x.UseState != "转卖", basicInformationList));
+                    break;
+
+                case "转卖":
+                    errorList.AddRange(CheckCondition(selectTaskType, "是退网或者转卖", x => x.UseState == "退网" || x.UseState == "转卖", basicInformationList));
                     break;
 
                 case "报停":
@@ -523,6 +532,25 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             if (list.Count > 0)
             {
                 errorList.Add(($"错误{list.Select(x => x.CarNum).ToArray().Join(",")}{state}车辆，不能下“{taskType}”任务单，请重新检查", ""));
+            }
+
+            return errorList;
+        }
+
+        /// <summary>
+        /// 返回任务中如果多辆车是否存在转卖车
+        /// </summary>
+        /// <param name="taskType">任务类型</param>
+        /// <param name="basicInformationList">基础资料</param>
+        /// <returns></returns>
+        private static List<(string CarNum, string ErrorMessage)> CheckConditionIsCarNumSold(string taskType, List<BasicInformationEntity> basicInformationList)
+        {
+            var errorList = new List<(string CarNum, string ErrorMessage)>();
+            var list = basicInformationList.Where(x=>x.UseState == "转卖").ToList();
+
+            if (list.Count > 0 && basicInformationList.Count > 1)
+            {
+                errorList.Add(($"错误{list.Select(x => x.CarNum).ToArray().Join(",")}是转网车辆，不能批量下“{taskType}”任务单，请重新选择单台转网车进行下单", ""));
             }
 
             return errorList;
@@ -562,7 +590,20 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         }
 
         /// <summary>
-        /// 存储退网，报停任务数据
+        /// 校验基础资料是否存在转网车
+        /// </summary>
+        /// <param name="idArrayString">主键id数组字符串</param>
+        /// <returns></returns>
+        public async Task<bool> IsVerifyExistIsSoldAsync(string idArrayString)
+        {
+            var idArray = idArrayString.Split(",");
+            var qeuryList = await _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id) && x.UseState == "转卖").ToListAsync();
+
+            return qeuryList.Any();
+        }
+
+        /// <summary>
+        /// 存储退网，报停，转卖任务数据
         /// </summary>
         /// <param name="ids">id数组</param>
         /// <param name="remarks">备注</param>
@@ -570,6 +611,43 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <param name="userName">操作人</param>
         /// <returns></returns>
         public async Task<bool> AddExitTaskAsync(string[] ids, string remarks, string selectTaskType, string userName)
+        {
+            var query = await _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+
+            List<ExitWebTaskEntity> exitWebTaskEntityList = new();
+
+            var batchPlaceOrderId = Guid.NewGuid().ToString("N");
+            var updateTime = DateTime.Now;
+            var batchId = Guid.NewGuid().ToString("N");
+
+            foreach (var item in query)
+            {
+                if(selectTaskType == "转卖")
+                {
+                    item.Updater = userName;
+                    item.UpdateTime = updateTime;
+                    item.Remarks = "【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + userName + "下单了" + selectTaskType + "任务，系统自动更新了数据，将使用状态由" + item.UseState + "更改为" + selectTaskType + "】" + "\n" + item.Remarks;
+                    item.UseState = selectTaskType;
+                }
+                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, null, null, null, null, null, userName, selectTaskType);
+
+                exitWebTaskEntityList.Add(exitWebTaskEntity);
+            }
+
+            await _context.ExitWebTask.AddRangeAsync(exitWebTaskEntityList);
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 存储转卖任务数据
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="selectTaskType">任务类型</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> AddCarNumSoldTaskAsync(string[] ids, string remarks, string selectTaskType, string userName)
         {
             var query = await _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
 
@@ -598,9 +676,11 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
         /// <param name="changeCarType">变更后的车类型</param>
+        /// <param name="owners">车主</param>
+        /// <param name="ownersContact">车主联系方式</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<bool> AddRecoverUseConfirmAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string userName)
+        public async Task<bool> AddRecoverUseConfirmAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string owners, string ownersContact, string userName)
         {
             var query = await _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
 
@@ -611,7 +691,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             foreach (var item in query)
             {
                 var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, null, changeCarType, userName, "恢复使用");
-
+                exitWebTaskEntity.Owners = owners;
+                exitWebTaskEntity.OwnersContact = ownersContact;
                 exitWebTaskEntityList.Add(exitWebTaskEntity);
             }
 
@@ -790,6 +871,12 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             exitWebTaskEntity.HandleState = "待处理";
             exitWebTaskEntity.ExitWebUpdateMoneyState = "无需处理";
             exitWebTaskEntity.DataSource = DataSourceType.PC;
+
+            //转卖车辆任务不需要客服处理
+            if(taskType == "转卖")
+            {
+                exitWebTaskEntity.HandleState = "已处理";
+            }
 
             return exitWebTaskEntity;
         }
@@ -1019,6 +1106,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 ChangeBelongingBusinessId = x.ChangeBelongingBusinessId,
                 ChangeCarNum = x.ChangeCarNum,
                 ChangeCostomerUnit = x.ChangeCostomerUnit,
+                OwnersContact = x.OwnersContact,
+                Owners = x.Owners,
             }).Skip(skip).Take(filters.rows).ToList();
 
             //查询出分页后的数据id，这样查询退网任务数据就会跟分页数量一致，在查询所需数据时只需要在少量数据中寻找，达到提升加载速度的作用
@@ -1956,6 +2045,13 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                     {
                         queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将车类型由" + queryBasicInformation.CarType + "更改为" + queryExitWebTask.ChangeCarType + "】" + "\n" + queryBasicInformation.Remarks;
                         queryBasicInformation.CarType = queryExitWebTask.ChangeCarType;
+                    }
+
+                    if (queryExitWebTask.Owners.IsNotBlank() && queryExitWebTask.OwnersContact.IsNotBlank())
+                    {
+                        String contactMode = queryExitWebTask.Owners + " " + queryExitWebTask.OwnersContact;
+                        queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将车主联系方式由" + queryBasicInformation.ContactMode + "更改为" + contactMode + "】" + "\n" + queryBasicInformation.Remarks;
+                        queryBasicInformation.ContactMode = contactMode;
                     }
                 }
 

@@ -12,6 +12,10 @@ $("#RecoverUse").click(function () {
     selectTaskType = $("#RecoverUse").val();
 });
 
+$("#CarNumSold").click(function () {
+    selectTaskType = $("#CarNumSold").val();
+})
+
 $("#ChangeCarNum").click(function () {
     selectTaskType = $("#ChangeCarNum").val();
 });
@@ -42,6 +46,9 @@ $("#btnSearch").click(function (e) {
     } else if (selectTaskType == "恢复使用") {
         url = '/ExitWebTask/AddRecoverUseConfirm';
         titleName = "恢复使用下单";
+    } else if (selectTaskType == "转卖") {
+        url = '/ExitWebTask/AddExitTaskConfirm';
+        titleName = "转卖下单";
     } else if (selectTaskType == "变更车牌") {
         url = '/ExitWebTask/AddChangeCarNumConfirm';
         titleName = "变更车牌下单";

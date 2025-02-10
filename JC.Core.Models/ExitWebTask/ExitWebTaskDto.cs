@@ -31,6 +31,12 @@ namespace JC.Core.Models.ExitWebTask
         public bool IsExistIndustry { get; set; }
 
         /// <summary>
+        /// 是否存在转网车
+        /// </summary>
+        [Display(Name = "是否存在转网车")]
+        public bool IsExistSold { get; set; }
+
+        /// <summary>
         /// 车牌信息字符串
         /// </summary>
         [Display(Name = "车牌信息字符串")]
@@ -233,6 +239,18 @@ namespace JC.Core.Models.ExitWebTask
         /// </summary>
         [Display(Name = "车辆信息字符串")]
         public string CarMessageShowStr { get; set; }
+
+        /// <summary>
+        /// 联系人
+        /// </summary>
+        [Display(Name = "联系人")]
+        public string Owners { get; set; }
+
+        /// <summary>
+        /// 联系电话
+        /// </summary>
+        [Display(Name = "联系电话")]
+        public string OwnersContact { get; set; }
 
         /// <summary>
         /// 已处理任务数量

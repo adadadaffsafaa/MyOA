@@ -1,6 +1,6 @@
 ﻿@model JC.Core.Models.ExitWebTask.ExitWebTaskDto
 @{
-    ViewBag.Title = "退网，报停确认下单说明";
+    ViewBag.Title = "退网，报停，转卖确认下单说明";
     Layout = "~/Views/Shared/_Layout_Content.cshtml";
 }
 
@@ -37,7 +37,7 @@
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content" style="width:98%">
-            @using (Html.BeginForm("AddExitTaskTask", "ExitWebTask", FormMethod.Post, new { @class = "form-horizontal", id = "FromAddExitTaskTask" }))
+            @using (Html.BeginForm("AddCarNumSoldTask", "ExitWebTask", FormMethod.Post, new { @class = "form-horizontal", id = "FromAddCarNumSoldTask" }))
             {
                 <div class="row">
                     <div class="form-group">

@@ -75,6 +75,18 @@ namespace JC.Core.Data.Entity.OtherTasks
         public string ChangeCarType { get; set; }
 
         /// <summary>
+        /// 车主
+        /// </summary>
+        [Description("车主")]
+        public string Owners { get; set; }
+
+        /// <summary>
+        /// 车主联系方式
+        /// </summary>
+        [Description("车主联系方式")]
+        public string OwnersContact { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         [Description("车牌号")]

@@ -100,6 +100,7 @@ function btnCancel() {
 function btnSure() {
     var idArrayString = $("#IdArrayString").val();
     var remarks = $("#Remarks").val();
+    var isExistSold = $('#IsExistSold').val();
     var isChangeBelongingBusiness = $('#IsChangeBelongingBusiness').val();
     var changeBelongingBusiness = $('#ChangeBelongingBusinessExt').val();
     var changeBelongingBusinessId = $('#ChangeBelongingBusinessId').val();
@@ -107,9 +108,19 @@ function btnSure() {
     var changeCostomerUnit = $('#ChangeCostomerUnit').val();
     var isChangeCarType = $('#IsChangeCarType').val();
     var changeCarType = $('#ChangeCarType').val();
+    var owners = $('#Owners').val();
+    var ownersContact = $('#OwnersContact').val();
 
     if (isChangeBelongingBusiness == "true" && common.isEmpty(changeBelongingBusiness)) {
         layer.msg("变更后的所属业务员不能为空");
+        return false;
+    }
+    if (isExistSold == "True" && common.isEmpty(owners)) {
+        layer.msg("车主不能为空");
+        return false;
+    }
+    if (isExistSold == "True" && common.isEmpty(ownersContact)) {
+        layer.msg("车主联系方式不能为空");
         return false;
     }
     if (isChangeCostomerUnit == "true" && common.isEmpty(changeCostomerUnit)) {
@@ -128,7 +139,7 @@ function btnSure() {
         type: 'POST',
         traditional: true,
         url: '/ExitWebTask/AddRecoverUseTask',	//这是后端接口的url
-        data: { idArrayString: idArrayString, remarks: remarks, changeBelongingBusiness: changeBelongingBusiness, changeBelongingBusinessId: changeBelongingBusinessId, changeCostomerUnit: changeCostomerUnit, changeCarType: changeCarType },
+        data: { idArrayString: idArrayString, remarks: remarks, changeBelongingBusiness: changeBelongingBusiness, changeBelongingBusinessId: changeBelongingBusinessId, changeCostomerUnit: changeCostomerUnit, changeCarType: changeCarType, owners: owners, ownersContact: ownersContact },
         success: function (data) {
             $('#loading').hide();
             if (data) {

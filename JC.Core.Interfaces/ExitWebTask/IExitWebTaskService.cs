@@ -65,7 +65,14 @@ namespace JC.Core.Interfaces.ExitWebTask
         Task<bool> IsVerifyExistIndustryAsync(string idArrayString);
 
         /// <summary>
-        /// 存储退网，报停任务数据
+        /// 校验基础资料是否存在转网车
+        /// </summary>
+        /// <param name="idArrayString">主键id数组字符串</param>
+        /// <returns></returns>
+        Task<bool> IsVerifyExistIsSoldAsync(string idArrayString);
+
+        /// <summary>
+        /// 存储退网，报停，转卖任务数据
         /// </summary>
         /// <param name="ids">id数组</param>
         /// <param name="remarks">备注</param>
@@ -73,6 +80,16 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// <param name="userName">操作人</param>
         /// <returns></returns>
         Task<bool> AddExitTaskAsync(string[] ids, string remarks, string selectTaskType, string userName);
+
+        /// <summary>
+        /// 存储转卖任务数据
+        /// </summary>
+        /// <param name="ids">id数组</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="selectTaskType">任务类型</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> AddCarNumSoldTaskAsync(string[] ids, string remarks, string selectTaskType, string userName);
 
         /// <summary>
         /// 存储恢复使用任务数据
@@ -84,9 +101,11 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
         /// <param name="changeCarType">变更后的车类型</param>
+        /// <param name="owners">车主</param>
+        /// <param name="ownersContact">车主联系方式</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        Task<bool> AddRecoverUseConfirmAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string userName);
+        Task<bool> AddRecoverUseConfirmAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string owners, string ownersContact, string userName);
 
         /// <summary>
         /// 存储变更车牌任务数据

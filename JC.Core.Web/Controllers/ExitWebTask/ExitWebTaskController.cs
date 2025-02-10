@@ -240,12 +240,13 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("退网任务下单-确认是否恢复使用页面")]
-        public IActionResult AddRecoverUseConfirm(string idArrayString, string carNumString)
+        public async Task<IActionResult> AddRecoverUseConfirm(string idArrayString, string carNumString)
         {
             ExitWebTaskDto exitWebTaskDto = new();
             exitWebTaskDto.IdArrayString = idArrayString;
             exitWebTaskDto.CarNumString = carNumString;
-
+            var result = await _exitWebTaskService.IsVerifyExistIsSoldAsync(idArrayString).ConfigureAwait(false);
+            exitWebTaskDto.IsExistSold = result;
             return View(exitWebTaskDto);
         }
 
@@ -325,14 +326,14 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         }
 
         /// <summary>
-        /// 存储退网，报停任务数据
+        /// 存储退网，报停，转卖任务数据
         /// </summary>
         /// <param name="idArrayString">id数组字符串</param>
         /// <param name="remarks">备注</param>
         /// <param name="selectTaskType">任务类型</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("退网任务下单-存储退网，报停任务数据")]
+        [Description("退网任务下单-存储退网，报停，转卖任务数据")]
         public async Task<IActionResult> AddExitTask(string idArrayString, string remarks, string selectTaskType)
         {
             var userName = User.Identity.GetLoginUserName();
@@ -340,6 +341,26 @@ namespace JC.Core.Web.Controllers.ExitWebTask
             var ids = idArrayString.Split(",");
 
             var result = await _exitWebTaskService.AddExitTaskAsync(ids, remarks, selectTaskType, userName).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 存储转卖任务数据
+        /// </summary>
+        /// <param name="idArrayString">id数组字符串</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="selectTaskType">任务类型</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务下单-存储转卖任务数据")]
+        public async Task<IActionResult> AddCarNumSoldTask(string idArrayString, string remarks, string selectTaskType)
+        {
+            var userName = User.Identity.GetLoginUserName();
+
+            var ids = idArrayString.Split(",");
+
+            var result = await _exitWebTaskService.AddCarNumSoldTaskAsync(ids, remarks, selectTaskType, userName).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -353,16 +374,18 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
         /// <param name="changeCarType">变更后的车辆类型</param>
+        /// <param name="owners">车主</param>
+        /// <param name="ownersContact">车主联系方式</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("退网任务下单-存储恢复使用任务数据")]
-        public async Task<IActionResult> AddRecoverUseTask(string idArrayString, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType)
+        public async Task<IActionResult> AddRecoverUseTask(string idArrayString, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string owners, string ownersContact)
         {
             var userName = User.Identity.GetLoginUserName();
 
             var ids = idArrayString.Split(",");
 
-            var result = await _exitWebTaskService.AddRecoverUseConfirmAsync(ids, remarks, changeBelongingBusiness,changeBelongingBusinessId, changeCostomerUnit, changeCarType, userName).ConfigureAwait(false);
+            var result = await _exitWebTaskService.AddRecoverUseConfirmAsync(ids, remarks, changeBelongingBusiness,changeBelongingBusinessId, changeCostomerUnit, changeCarType, owners, ownersContact, userName).ConfigureAwait(false);
 
             return Json(result);
         }
