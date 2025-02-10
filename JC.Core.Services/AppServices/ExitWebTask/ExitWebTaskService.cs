@@ -1930,14 +1930,24 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                         queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将客户名称由" + queryBasicInformation.CostomerUnit + "更改为" + queryExitWebTask.ChangeCostomerUnit + "】" + "\n" + queryBasicInformation.Remarks;
                         queryBasicInformation.CostomerUnit = queryExitWebTask.ChangeCostomerUnit;
 
-                        if (queryCustomerArchives != null && (queryExitWebTask.CarType == "行业车" || queryExitWebTask.ChangeCarType == "行业车") && queryCustomerArchives.FirstSigner != queryBasicInformation.FirstSigner)
+                        if (queryCustomerArchives != null && (queryExitWebTask.CarType == "行业车" || queryExitWebTask.ChangeCarType == "行业车"))
                         {
-                            queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将第一签约人由" + queryBasicInformation.FirstSigner + "更改为" + queryCustomerArchives.FirstSigner + "】" + "\n" + queryBasicInformation.Remarks;
-                            queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将第一签约时间由" + queryBasicInformation.FirstSigningTime + "更改为" + queryCustomerArchives.FirstSigningTime + "】" + "\n" + queryBasicInformation.Remarks;
-
-                            queryBasicInformation.FirstSigner = queryCustomerArchives.FirstSigner;
-                            queryBasicInformation.FirstSignerId = queryCustomerArchives.FirstSignerId;
-                            queryBasicInformation.FirstSigningTime = queryCustomerArchives.FirstSigningTime;
+                            if(queryCustomerArchives.FirstSigner != queryBasicInformation.FirstSigner)
+                            {
+                                queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将第一签约人由" + queryBasicInformation.FirstSigner + "更改为" + queryCustomerArchives.FirstSigner + "】" + "\n" + queryBasicInformation.Remarks;
+                                queryBasicInformation.FirstSigner = queryCustomerArchives.FirstSigner;
+                                queryBasicInformation.FirstSignerId = queryCustomerArchives.FirstSignerId;
+                            }
+                            if (queryCustomerArchives.FirstSigningTime != queryBasicInformation.FirstSigningTime)
+                            {
+                                queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将第一签约时间由" + queryBasicInformation.FirstSigningTime + "更改为" + queryCustomerArchives.FirstSigningTime + "】" + "\n" + queryBasicInformation.Remarks;
+                                queryBasicInformation.FirstSigningTime = queryCustomerArchives.FirstSigningTime;
+                            }
+                            if (queryCustomerArchives.CustomerType != queryBasicInformation.CostomerType)
+                            {
+                                queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将客户类型由" + queryBasicInformation.CostomerType + "更改为" + queryCustomerArchives.CustomerType + "】" + "\n" + queryBasicInformation.Remarks;
+                                queryBasicInformation.CostomerType = queryCustomerArchives.CustomerType;
+                            }
                         }
                     }
 
@@ -2000,14 +2010,22 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                         queryInstallAccount.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将客户名称由" + queryInstallAccount.CostomerUnit + "更改为" + queryExitWebTask.ChangeCostomerUnit + "】" + "\n" + queryInstallAccount.Remarks;
                         queryInstallAccount.CostomerUnit = queryExitWebTask.ChangeCostomerUnit;
 
-                        if (queryCustomerArchives != null && (queryExitWebTask.CarType == "行业车" || queryExitWebTask.ChangeCarType == "行业车") && queryCustomerArchives.FirstSigner != queryInstallAccount.FirstSigner)
+                        if (queryCustomerArchives != null && (queryExitWebTask.CarType == "行业车" || queryExitWebTask.ChangeCarType == "行业车"))
                         {
-                            queryInstallAccount.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将第一签约人由" + queryInstallAccount.FirstSigner + "更改为" + queryCustomerArchives.FirstSigner + "】" + "\n" + queryInstallAccount.Remarks;
-                            queryInstallAccount.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将第一签约时间由" + queryInstallAccount.FirstSigningTime + "更改为" + queryCustomerArchives.FirstSigningTime + "】" + "\n" + queryInstallAccount.Remarks;
-
-                            queryInstallAccount.FirstSigner = queryCustomerArchives.FirstSigner;
-                            queryInstallAccount.FirstSignerId = queryCustomerArchives.FirstSignerId;
-                            queryInstallAccount.FirstSigningTime = queryCustomerArchives.FirstSigningTime;
+                            if (queryCustomerArchives != null && (queryExitWebTask.CarType == "行业车" || queryExitWebTask.ChangeCarType == "行业车"))
+                            {
+                                if (queryCustomerArchives.FirstSigner != queryInstallAccount.FirstSigner)
+                                {
+                                    queryInstallAccount.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将第一签约人由" + queryBasicInformation.FirstSigner + "更改为" + queryCustomerArchives.FirstSigner + "】" + "\n" + queryBasicInformation.Remarks;
+                                    queryInstallAccount.FirstSigner = queryCustomerArchives.FirstSigner;
+                                    queryInstallAccount.FirstSignerId = queryCustomerArchives.FirstSignerId;
+                                }
+                                if (queryCustomerArchives.FirstSigningTime != queryInstallAccount.FirstSigningTime)
+                                {
+                                    queryInstallAccount.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将第一签约时间由" + queryBasicInformation.FirstSigningTime + "更改为" + queryCustomerArchives.FirstSigningTime + "】" + "\n" + queryBasicInformation.Remarks;
+                                    queryInstallAccount.FirstSigningTime = queryCustomerArchives.FirstSigningTime;
+                                }
+                            }
                         }
                     }
                 }
