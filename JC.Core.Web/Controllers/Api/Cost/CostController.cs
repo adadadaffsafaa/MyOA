@@ -69,6 +69,19 @@ namespace JC.Core.Web.Controllers.Api.Cost
         }
 
         /// <summary>
+        /// 获取安装未回款超三月未跟进的客户数
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetMoreThanThreeMonthsNoFollowInstallUnCollectedCount([FromBody] ApiFilters apiFilters)
+        {
+            var count = await _costService.GetMoreThanThreeMonthsNoFollowInstallUnCollectedCountAsync(apiFilters.BelongingBusinessIdArray);
+
+            return Json(count);
+        }
+
+        /// <summary>
         /// 获取选定月份服务费到期客户数
         /// </summary>
         /// <param name="ddApiFilters">API参数集</param>

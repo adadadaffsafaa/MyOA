@@ -147,6 +147,55 @@ namespace JC.Core.Services.AppServices.Api.Cost
         }
 
         /// <summary>
+        /// 获取安装未回款超三月未跟进的客户数
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        public async Task<decimal> GetMoreThanThreeMonthsNoFollowInstallUnCollectedCountAsync(string[] belongingBusinessIdArray)
+        {
+            int count = 0;
+
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                var costomerUnitList = installAccountList.Select(x => x.CostomerUnit).ToList();
+                var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
+                var customerFollowRecordGroupByList = customerFollowRecordList.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerName).Select(g => g.First()).ToList();
+
+                var queryList = (from i in installAccountList
+                                 join a in customerFollowRecordGroupByList on i.CostomerUnit equals a.CustomerName into gj
+                                 from x in gj.DefaultIfEmpty()
+                                 select new AppCarCostInformationDto()
+                                 {
+                                     Id = i.Id,
+                                     LastFollowUpDate = x?.LastFollowUpDate
+                                 }).ToList();
+
+                var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")).AddMonths(-3);
+
+                count = queryList.Where(x => x.LastFollowUpDate == null || x.LastFollowUpDate < dateTime).Count();
+
+            }
+
+            return count;
+        }
+
+        /// <returns></returns>
+        public async Task<int> GetMoreThanThreeMonthsNoFollowInstallUnCollectedCountAsync(string dateStr, string[] belongingBusinessIdArray)
+        {
+            int count = 0; //超三月未回安转费的车辆数
+
+            List<InstallAccountEntity> installAccountList = new();
+
+            installAccountList = await GetMoreThanThreeMonthsInstallAccountListAsync(dateStr, belongingBusinessIdArray, installAccountList);
+
+            if (installAccountList.Count > 0)
+                count = installAccountList.Count;
+
+            return count;
+        }
+
+        /// <summary>
         /// 获取选定月份服务费到期客户数
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
@@ -1443,7 +1492,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 CostomerUnit = x.CostomerUnit,
                 BelongingBusinessId = x.BelongingBusinessId ?? basicInformationDict.GetValueOrDefault(x.CostomerUnit)?.BelongingBusinessId,
                 BelongingBusiness = x.BelongingBusiness ?? basicInformationDict.GetValueOrDefault(x.CostomerUnit)?.BelongingBusiness,
-                LastFollowUpDate = customerFollowRecordDict.GetValueOrDefault(x.CostomerUnit, ""),
+                LastFollowUpDateStr = customerFollowRecordDict.GetValueOrDefault(x.CostomerUnit, ""),
                 CustomerArchivesId = customerArchivesDict.GetValueOrDefault(x.CostomerUnit, ""),
                 NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
                 CarCount = basicInformationList.Count(a => a.CostomerUnit == x.CostomerUnit).ToString(),
@@ -1665,7 +1714,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 BelongingBusinessId = x.BelongingBusinessId ?? installAccountDict.GetValueOrDefault(x.CostomerUnit)?.BelongingBusinessId,
                 BelongingBusiness = x.BelongingBusiness ?? installAccountDict.GetValueOrDefault(x.CostomerUnit)?.BelongingBusiness,
                 InstallDate = x.InstallDate?.ToString("yyyy-MM-dd") ?? installAccountDict.GetValueOrDefault(x.CostomerUnit)?.InstallDate,
-                LastFollowUpDate = customerFollowRecordDict.GetValueOrDefault(x.CostomerUnit, ""),
+                LastFollowUpDateStr = customerFollowRecordDict.GetValueOrDefault(x.CostomerUnit, ""),
                 CustomerArchivesId = customerArchivesDict.GetValueOrDefault(x.CostomerUnit, ""),
                 CarCount = installAccountList.Count(a => a.CostomerUnit == x.CostomerUnit).ToString(),
             }).Skip(skip).Take(pageSize).ToList();

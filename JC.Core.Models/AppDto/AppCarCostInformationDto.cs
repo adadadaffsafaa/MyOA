@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace JC.Core.Models
 {
@@ -185,7 +186,13 @@ namespace JC.Core.Models
 		/// 最后跟进时间
 		/// </summary>
 		[Display(Name = "最后跟进时间")]
-		public string LastFollowUpDate { get; set; }
+		public DateTime? LastFollowUpDate { get; set; }
+
+		/// <summary>
+		/// 最后跟进时间
+		/// </summary>
+		[Display(Name = "最后跟进时间")]
+		public string LastFollowUpDateStr { get; set; }
 
 		/// <summary>
 		/// 客户档案id
