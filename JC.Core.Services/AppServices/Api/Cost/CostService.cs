@@ -1352,10 +1352,6 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <returns></returns>
         public async Task<PagedResult<AppCarCostInformationDto>> GetServiceFeeBasicInformationByCustomerUnitAsync(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string searchValue, int pageIndex, int pageSize)
         {
-            var count = 0;
-
-            IEnumerable<AppCarCostInformationDto> appCarCostInformationSelect = null;
-
             var startDate = DateTime.Parse(dateStr);
 
             var endDate = startDate.AddMonths(1);
@@ -1417,34 +1413,48 @@ namespace JC.Core.Services.AppServices.Api.Cost
                         .ToList();
             }
 
-            var basicInformation = basicInformationList.OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First());
+            var basicInformation = basicInformationList.OrderBy(x => x.NextTimePayDate).GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
-            foreach (var item in basicInformation)
-            {
-                if (item.BelongingBusiness == null)
-                {
-                    item.BelongingBusiness = basicInformationList.Where(x => x.CostomerUnit == item.CostomerUnit && x.BelongingBusiness != null).Select(x=>x.BelongingBusiness).FirstOrDefault();
-                }
-            }
+            var basicInformationDict = basicInformationList
+                                    .Where(x => x.BelongingBusinessId != null || x.BelongingBusiness != null)
+                                    .GroupBy(x => x.CostomerUnit)
+                                    .ToDictionary(
+                                        g => g.Key,
+                                        g => new
+                                        {
+                                            BelongingBusinessId = g.FirstOrDefault(a => a.BelongingBusinessId != null)?.BelongingBusinessId,
+                                            BelongingBusiness = g.FirstOrDefault(a => a.BelongingBusiness != null)?.BelongingBusiness
+                                        }
+                                    );
 
-            count = basicInformation.Count();
+            var costomerUnitList = basicInformation.Select(x => x.CostomerUnit).ToList();
+            var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
+            var customerFollowRecordDict = customerFollowRecordList
+                                           .GroupBy(x => x.CustomerName)
+                                           .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.LastFollowUpDate).First().LastFollowUpDate?.ToString("yyyy-MM-dd") ?? "");
 
-            appCarCostInformationSelect = basicInformation.Select(x => new AppCarCostInformationDto
+            var customerArchivesDict = await _context.CustomerArchives
+                                        .Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerUnit))
+                                        .ToDictionaryAsync(x => x.CustomerUnit, x => x.Id);
+
+            var appCarCostInformationSelect = basicInformation.Select(x => new AppCarCostInformationDto
             {
                 Id = x.Id,
                 CostomerUnit = x.CostomerUnit,
-                BelongingBusinessId = x.BelongingBusinessId,
-                BelongingBusiness = x.BelongingBusiness,
+                BelongingBusinessId = x.BelongingBusinessId ?? basicInformationDict.GetValueOrDefault(x.CostomerUnit)?.BelongingBusinessId,
+                BelongingBusiness = x.BelongingBusiness ?? basicInformationDict.GetValueOrDefault(x.CostomerUnit)?.BelongingBusiness,
+                LastFollowUpDate = customerFollowRecordDict.GetValueOrDefault(x.CostomerUnit, ""),
+                CustomerArchivesId = customerArchivesDict.GetValueOrDefault(x.CostomerUnit, ""),
                 NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
-                CarCount = basicInformationList.Where(a => a.CostomerUnit == x.CostomerUnit).Count().ToString(),
-            }).Skip(skip).Take(pageSize);
+                CarCount = basicInformationList.Count(a => a.CostomerUnit == x.CostomerUnit).ToString(),
+            }).Skip(skip).Take(pageSize).ToList();
 
             return new PagedResult<AppCarCostInformationDto>
             {
-                rows = appCarCostInformationSelect.ToList(),
-                records = count,
+                rows = appCarCostInformationSelect,
+                records = basicInformation.Count(),
                 page = pageIndex,
                 pagesize = pageSize,
             };
@@ -1534,7 +1544,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             appCarCostInformationSelect = new PagedResult<AppCarCostInformationDto>
             {
                 rows = filteredBasicInformationList,
-                records = filteredBasicInformationList.Count,
+                records = basicInformationList.Count,
                 page = pageIndex,
                 pagesize = pageSize
             };
