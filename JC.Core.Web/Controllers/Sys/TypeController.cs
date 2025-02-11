@@ -169,7 +169,7 @@ namespace JC.Core.Web.Controllers
         public async Task<IActionResult> GetTypeListWithTypeCode(TypeFilters filters, string typeGroupCode, string typeGroupName)
         {
             filters.page = 1;
-            filters.rows = 50;
+            filters.rows = 100;
             filters.TypeGroupCode = typeGroupCode;
             filters.TypeGroupName = typeGroupName;
             if (filters.TypeGroupCode == "EntryType")
