@@ -180,5 +180,17 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "新装未回款金额")]
         public string InstallFeeExpireAmount { get; set; }
-    }
+
+		/// <summary>
+		/// 最后跟进时间
+		/// </summary>
+		[Display(Name = "最后跟进时间")]
+		public string LastFollowUpDate { get; set; }
+
+		/// <summary>
+		/// 客户档案id
+		/// </summary>
+		[Display(Name = "客户档案id")]
+		public string CustomerArchivesId { get; set; }
+	}
 }
