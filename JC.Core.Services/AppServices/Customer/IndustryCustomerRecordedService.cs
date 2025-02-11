@@ -51,6 +51,8 @@ namespace JC.Core.Services.AppServices.Customer
             //查询行业客户信息数据
             var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => !item.IsDeleted);
 
+            var abnormalEntryCount = (queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "退回").ToList()).GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First()).Count();
+
             //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
             if (filters.BelongingBusinessIdArray != null && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
@@ -58,60 +60,67 @@ namespace JC.Core.Services.AppServices.Customer
                 queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(item => (filters.IsPrivateCarFlag && item.CarType == "个人车辆") || (filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) || filters.BelongingBusinessIdArray.Contains(item.EntryBusinessId)));
             }
 
-            //对行业客户信息数据进行过滤
-            if (filters.CostomerUnit.IsNotBlank())
+            if (filters.IsOnAbnormalEntryCount == "true")
             {
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "退回");
             }
-            //对个人客户信息数据进行过滤
-            if (filters.PersonalCostomerUnit.IsNotBlank())
+            else
             {
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(filters.PersonalCostomerUnit));
-            }
-            //对行业客户信息数据进行过滤
-            if (filters.EntryType.IsNotBlank())
-            {
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryType == filters.EntryType);
-            }
-            if (filters.EntryAuditState.IsNotBlank() && filters.EntryAuditState != "全部")
-            {
-                queryIndustryCustomerMessage = filters.EntryAuditState switch
+                //对行业客户信息数据进行过滤
+                if (filters.CostomerUnit.IsNotBlank())
                 {
-                    "明细未审核" => queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "已审核"),
-                    "已审核" => queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "已审核" && x.DetailAuditState == "已审核"),
-                    _ => queryIndustryCustomerMessage.Where(x => x.EntryAuditState == filters.EntryAuditState)
-                };
-            }
-            else if(filters.EntryAuditState != "全部")
-            {
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "未入账");
-            }
-            if (filters.EntryBusinessId.IsNotBlank())
-            {
-                var users = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.EntryBusinessId);
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryBusiness == users.RealName || x.Creator == users.RealName);
-            }
-            if (filters.StartEntryTime != null)
-            {
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryTime.Value >= filters.StartEntryTime);
-            }
-            if (filters.EndEntryTime != null)
-            {
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryTime.Value <= filters.EndEntryTime);
-            }
-            //对数据来源进行过滤
-            if (filters.DataSourceStr.IsNotBlank() && filters.DataSourceStr != "全部")
-            {
-                DataSourceType dataSource;
-                if(filters.DataSourceStr == "PC")
-                {
-                    dataSource = DataSourceType.PC;
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
                 }
-                else
+                //对个人客户信息数据进行过滤
+                if (filters.PersonalCostomerUnit.IsNotBlank())
                 {
-                    dataSource = DataSourceType.DingTalk;
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(filters.PersonalCostomerUnit));
                 }
-                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.DataSource == dataSource);
+                //对入账方式进行过滤
+                if (filters.EntryType.IsNotBlank())
+                {
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryType == filters.EntryType);
+                }
+                if (filters.EntryAuditState.IsNotBlank() && filters.EntryAuditState != "全部")
+                {
+                    queryIndustryCustomerMessage = filters.EntryAuditState switch
+                    {
+                        "明细未审核" => queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "已审核"),
+                        "已审核" => queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "已审核" && x.DetailAuditState == "已审核"),
+                        _ => queryIndustryCustomerMessage.Where(x => x.EntryAuditState == filters.EntryAuditState)
+                    };
+                }
+                else if (filters.EntryAuditState != "全部")
+                {
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "未入账");
+                }
+                if (filters.EntryBusinessId.IsNotBlank())
+                {
+                    var users = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.EntryBusinessId);
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryBusiness == users.RealName || x.Creator == users.RealName);
+                }
+                if (filters.StartEntryTime != null)
+                {
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryTime.Value >= filters.StartEntryTime);
+                }
+                if (filters.EndEntryTime != null)
+                {
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryTime.Value <= filters.EndEntryTime);
+                }
+                //对数据来源进行过滤
+                if (filters.DataSourceStr.IsNotBlank() && filters.DataSourceStr != "全部")
+                {
+                    DataSourceType dataSource;
+                    if (filters.DataSourceStr == "PC")
+                    {
+                        dataSource = DataSourceType.PC;
+                    }
+                    else
+                    {
+                        dataSource = DataSourceType.DingTalk;
+                    }
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.DataSource == dataSource);
+                }
             }
 
             var queryIndustryCustomerMessageList = await queryIndustryCustomerMessage.ToListAsync();
@@ -125,12 +134,6 @@ namespace JC.Core.Services.AppServices.Customer
 
             //按照入账id分组只取第一条达到去重的效果
             var queryGroup = industryCustomerMessageEntityList.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.First()).ToList();
-
-            if (filters.IsOnAbnormalEntryCount == "true")
-            {
-                queryGroup = queryGroup.Where(x => x.EntryAuditState == "退回").ToList();
-            }
-            
 
             if (filters.sidx.IsNotBlank())
             {
@@ -175,7 +178,6 @@ namespace JC.Core.Services.AppServices.Customer
 
             var totalMoney = queryIndustryCustomerMessageList.Where(x=>industryCustomerAccountIdArray.Contains(x.IndustryCustomerAccountId)).Sum(x => x.Money);
             var totalCar= queryIndustryCustomerMessageList.Where(x => industryCustomerAccountIdArray.Contains(x.IndustryCustomerAccountId)).ToList().Count;
-            var abnormalEntryCount = queryGroup.Where(x =>x.EntryAuditState == "退回").ToList().Count;
 
             foreach (var item in queryList)
             {
