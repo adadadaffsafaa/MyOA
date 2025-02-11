@@ -158,11 +158,12 @@ namespace JC.Core.Services.AppServices.Api.Cost
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
-                var costomerUnitList = installAccountList.Select(x => x.CostomerUnit).ToList();
+                var installAccountGroupByList = installAccountList.GroupBy(x=>x.CostomerUnit).Select(x=>x.First()).ToList();
+                var costomerUnitList = installAccountGroupByList.Select(x => x.CostomerUnit).ToList();
                 var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
                 var customerFollowRecordGroupByList = customerFollowRecordList.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerName).Select(g => g.First()).ToList();
 
-                var queryList = (from i in installAccountList
+                var queryList = (from i in installAccountGroupByList
                                  join a in customerFollowRecordGroupByList on i.CostomerUnit equals a.CustomerName into gj
                                  from x in gj.DefaultIfEmpty()
                                  select new AppCarCostInformationDto()
@@ -1674,10 +1675,6 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 var dateTime = DateTime.Parse(dateStr).AddMonths(-3);
                 queryInstallAccount = queryInstallAccount.Where(x => x.InstallDate < dateTime);
             }
-            else
-            {
-                queryInstallAccount = queryInstallAccount.Where(x => x.InstallDate < currentDate);
-            }
 
             var installAccountList = await queryInstallAccount.ToListAsync();
 
@@ -1699,30 +1696,36 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var costomerUnitList = installAccount.Select(x => x.CostomerUnit).ToList();
             var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
-            var customerFollowRecordDict = customerFollowRecordList
-                                           .GroupBy(x => x.CustomerName)
-                                           .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.LastFollowUpDate).First().LastFollowUpDate?.ToString("yyyy-MM-dd") ?? "");
-
+            var customerFollowRecordGroupByList = customerFollowRecordList.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerName).Select(g => g.First()).ToList();
             var customerArchivesDict = await _context.CustomerArchives
-                                        .Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerUnit))
-                                        .ToDictionaryAsync(x => x.CustomerUnit, x => x.Id);
+                            .Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerUnit))
+                            .ToDictionaryAsync(x => x.CustomerUnit, x => x.Id);
 
-            var appCarCostInformationSelect = installAccount.Select(x => new AppCarCostInformationDto
-            {
-                Id = x.Id,
-                CostomerUnit = x.CostomerUnit,
-                BelongingBusinessId = x.BelongingBusinessId ?? installAccountDict.GetValueOrDefault(x.CostomerUnit)?.BelongingBusinessId,
-                BelongingBusiness = x.BelongingBusiness ?? installAccountDict.GetValueOrDefault(x.CostomerUnit)?.BelongingBusiness,
-                InstallDate = x.InstallDate?.ToString("yyyy-MM-dd") ?? installAccountDict.GetValueOrDefault(x.CostomerUnit)?.InstallDate,
-                LastFollowUpDateStr = customerFollowRecordDict.GetValueOrDefault(x.CostomerUnit, ""),
-                CustomerArchivesId = customerArchivesDict.GetValueOrDefault(x.CostomerUnit, ""),
-                CarCount = installAccountList.Count(a => a.CostomerUnit == x.CostomerUnit).ToString(),
-            }).Skip(skip).Take(pageSize).ToList();
+
+            var threeMonthsDateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")).AddMonths(-3);
+
+            var appCarCostInformationList = (from i in installAccount
+                                             join a in customerFollowRecordGroupByList on i.CostomerUnit equals a.CustomerName into gj
+                                               from x in gj.DefaultIfEmpty()
+                                               select new AppCarCostInformationDto()
+                                               {
+                                                   Id = i.Id,
+                                                   CostomerUnit = i.CostomerUnit,
+                                                   BelongingBusinessId = i.BelongingBusinessId ?? installAccountDict.GetValueOrDefault(i.CostomerUnit)?.BelongingBusinessId,
+                                                   BelongingBusiness = i.BelongingBusiness ?? installAccountDict.GetValueOrDefault(i.CostomerUnit)?.BelongingBusiness,
+                                                   InstallDate = i.InstallDate?.ToString("yyyy-MM-dd") ?? installAccountDict.GetValueOrDefault(i.CostomerUnit)?.InstallDate,
+                                                   LastFollowUpDateStr = x?.LastFollowUpDate?.ToString("yyyy-MM-dd"),
+                                                   LastFollowUpDate = x?.LastFollowUpDate,
+                                                   CustomerArchivesId = customerArchivesDict.GetValueOrDefault(i.CostomerUnit, ""),
+                                                   CarCount = installAccountList.Count(a => a.CostomerUnit == i.CostomerUnit).ToString(),
+                                               }).Where(x => dateType != "超三月未跟进" || (x.LastFollowUpDate == null || x.LastFollowUpDate < threeMonthsDateTime)).ToList();
+
+            var appCarCostInformationSelect = appCarCostInformationList.Skip(skip).Take(pageSize).ToList();
 
             return new PagedResult<AppCarCostInformationDto>
             {
                 rows = appCarCostInformationSelect,
-                records = installAccount.Count(),
+                records = appCarCostInformationList.Count,
                 page = pageIndex,
                 pagesize = pageSize,
             };
