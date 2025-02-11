@@ -993,7 +993,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                         .ToList();
             }
 
-            var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.InstallDate < currentDate).ToListAsync();
+            var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
 
             var usersList = await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
 
@@ -1061,9 +1061,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
         {
             PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
 
-            var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
-
-            var installAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && belongingBusinessId.Equals(x.BelongingBusinessId) && x.InstallDate < currentDate);
+            var installAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && belongingBusinessId.Equals(x.BelongingBusinessId));
 
             appCarCostInformationSelect = await installAccount.Select(x => new AppCarCostInformationDto
             {
@@ -1714,11 +1712,6 @@ namespace JC.Core.Services.AppServices.Api.Cost
             {
                 var dateTime = DateTime.Parse(dateStr).AddMonths(-3);
                 queryInstallAccount = queryInstallAccount.Where(x => x.InstallDate < dateTime);
-            }
-            else
-            {
-                var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
-                queryInstallAccount = queryInstallAccount.Where(x => x.InstallDate < currentDate);
             }
 
             count = queryInstallAccount.Count();
