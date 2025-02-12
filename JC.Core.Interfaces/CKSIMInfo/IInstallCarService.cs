@@ -65,7 +65,7 @@ namespace JC.Core.Interfaces.CKSIMInfo
         /// </summary>
         /// <param name="filter">查询条件</param>
         /// <returns></returns>
-        Task<bool> ImportExcelcar(CKSIMInfoFilters filter);
+        Task<string> ImportExcelcar(CKSIMInfoFilters filter);
 
 
     }

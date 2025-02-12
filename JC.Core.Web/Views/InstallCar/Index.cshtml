@@ -189,6 +189,7 @@
             var filters = new Object();
             filters.bussiness = $("#bussiness").val();
             filters.costomerunit = $("#costomerunit").val();
+            filters.costomerName= $("#costomerName").val();
             filters.equipment = $("#equipment").find("option:selected").text();
             filters.equipmentID = $("#equipmentID").val();
             filters.frameNumber = $("#frameNumber").val();
@@ -200,6 +201,7 @@
             filters.jfCompleteTime_end = $("#jfCompleteTime_end").val();
             filters.ordertime = $("#ordertime").val();
             filters.ordertime_end = $("#ordertime_end").val();
+            filters.installArea = $("#installArea").val();
             var o = jQuery("#table_list");
             var rowNum = o.jqGrid('getRowData'); //获取显示配置记录数量
             if (rowNum.length > 0) {
@@ -208,11 +210,35 @@
                 $.ajax({
                     url: "@Url.Action("ImportExcel", "InstallCar")",
                     data: filters,
-                    success: function (data) {
-                        if (data) {
-                            window.location.href = "/UploadFile/历史安装车辆资料.xls";//数据的文件路径
-                            $('#loading').hide();
+                    success: function (result) {
+                         $('#loading').hide();
+                        if (result.success) {
+                            // 新文件名
+                            const newFileName = '历史安装车辆资料';
+
+                            // 发起fetch请求获取文件
+                            fetch(result.fileUrl)
+                                .then(response => response.blob())
+                                .then(blob => {
+                                    // 创建一个下载链接
+                                    const url = window.URL.createObjectURL(blob);
+                                    const a = document.createElement('a');
+                                    a.href = url;
+                                    a.download = newFileName;
+
+                                    // 模拟点击下载链接
+                                    a.click();
+
+                                    // 释放URL对象
+                                    window.URL.revokeObjectURL(url);
+                                })
+                                .catch(error => {
+                                    console.error('下载文件时出错:', error);
+                                });
+                        } else {
+                            layer.msg(result.message);
                         }
+                        $("#table_list").trigger("reloadGrid");
                     }
                 });
             } else {

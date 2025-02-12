@@ -18,6 +18,8 @@ using JC.Core.Models;
 using JC.Core.Models.Filters.Install;
 using System.IO;
 using JC.Core.Interfaces.Install;
+using JC.Core.Infrastructure.Utilities;
+using log4net;
 
 namespace JC.Core.Services.AppServices.CKSIMInfo
 {
@@ -26,6 +28,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
         private readonly IInstallService _install;
+        private readonly ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         /// <summary>
         /// ctor
@@ -618,181 +621,192 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
         /// 导出excel历史车辆
         /// </summary>
         /// <param name="filter">查询条件</param>
-        public async Task<bool> ImportExcelcar(CKSIMInfoFilters filters)
+        public async Task<string> ImportExcelcar(CKSIMInfoFilters filters)
         {
-            var query = from i in _context.Install
-                        join c in _context.CKSIMInfo on i.Id equals c.InstallID
-                        where !i.IsDeleted && !c.IsDeleted && c.XTYNExamine == "已审核"
-                        select new InstallCKSIMInfoDto
-                        {
-                            Id = c.Id,
-                            CreateDateTime = i.CreateDateTime,
-                            Ordertime = i.Ordertime,
-                            OaOperator = i.OaOperator,
-                            CarNum = c.CarNum,
-                            SimNumber = c.SimNumber,
-                            EquipmentID = c.EquipmentID,
-                            FrameNumber = c.FrameNumber,
-                            Bussiness = i.Bussiness,
-                            Costomerunit = i.Costomerunit,
-                            CKEquipment = c.CKSimEquipment,
-                            CKEquipmentNumber = c.CKSimEquipmentNumber,
-                            CKRegularAccessories = c.RegularAccessories,
-                            CKCameraAccessories = c.CameraAccessories,
-                            CKStorageAccessories = c.StorageAccessories,
-                            CKRegularAccessoriesNumber = c.RegularAccessoriesNumber,
-                            CKCameraAccessoriesNumber = c.CameraAccessoriesNumber,
-                            CKStorageAccessoriesNumber = c.StorageAccessoriesNumber,
-                            InstallersPeople = c.InstallersPeople,
-                            XMPerson = c.XMPerson,
-                            TechnicalService = c.TechnicalService,
-                            InstallID = c.InstallID,
-                            UpperPlatform = c.UpperPlatform,
-                            JFCompleteTime = c.JFCompleteTime,
-                            JFCompleteTimestring = c.JFCompleteTime != null ? Convert.ToDateTime(c.JFCompleteTime).ToString("yyyy-MM-dd") : ""
-                        };
+            try
+            {
+                var query = from i in _context.Install
+                            join c in _context.CKSIMInfo on i.Id equals c.InstallID
+                            where !i.IsDeleted && !c.IsDeleted && c.XTYNExamine == "已审核"
+                            select new InstallCKSIMInfoDto
+                            {
+                                Id = c.Id,
+                                CreateDateTime = i.CreateDateTime,
+                                Ordertime = i.Ordertime,
+                                OaOperator = i.OaOperator,
+                                CarNum = c.CarNum,
+                                SimNumber = c.SimNumber,
+                                EquipmentID = c.EquipmentID,
+                                FrameNumber = c.FrameNumber,
+                                Bussiness = i.Bussiness,
+                                Costomerunit = i.Costomerunit,
+                                CostomerName = i.CostomerName,
+                                CKEquipment = c.CKSimEquipment,
+                                CKEquipmentNumber = c.CKSimEquipmentNumber,
+                                CKRegularAccessories = c.RegularAccessories,
+                                CKCameraAccessories = c.CameraAccessories,
+                                CKStorageAccessories = c.StorageAccessories,
+                                CKRegularAccessoriesNumber = c.RegularAccessoriesNumber,
+                                CKCameraAccessoriesNumber = c.CameraAccessoriesNumber,
+                                CKStorageAccessoriesNumber = c.StorageAccessoriesNumber,
+                                InstallersPeople = c.InstallersPeople,
+                                XMPerson = c.XMPerson,
+                                TechnicalService = c.TechnicalService,
+                                InstallID = c.InstallID,
+                                UpperPlatform = c.UpperPlatform,
+                                InstallArea = i.InstallArea,
+                                JFCompleteTime = c.JFCompleteTime,
+                                JFCompleteTimestring = c.JFCompleteTime != null ? Convert.ToDateTime(c.JFCompleteTime).ToString("yyyy-MM-dd") : ""
+                            };
 
-            if (filters.equipment.IsNotBlank())
-            {
-                query = query.Where(x => x.CKEquipment.Contains(filters.equipment));
-            }
-            if (filters.equipmentID.IsNotBlank())
-            {
-                query = query.Where(x => x.EquipmentID.Contains(filters.equipmentID));
-            }
-            if (filters.frameNumber.IsNotBlank())
-            {
-                query = query.Where(x => x.FrameNumber.Contains(filters.frameNumber));
-            }
-            if (filters.bussiness.IsNotBlank())
-            {
-                query = query.Where(x => x.Bussiness.Contains(filters.bussiness));
-            }
-            if (filters.costomerunit.IsNotBlank())
-            {
-                query = query.Where(x => x.Costomerunit.Contains(filters.costomerunit));
-            }
-            if (filters.ordertime != null)
-            {
-                query = query.Where(x => x.Ordertime >= filters.ordertime);
-            }
-            if (filters.ordertime_end != null)
-            {
-                DateTime end = Convert.ToDateTime(Convert.ToDateTime(filters.ordertime_end).AddDays(1).ToString("D").ToString()).AddSeconds(-1);
-                query = query.Where(x => x.Ordertime <= end);
-            }
-            if (filters.carNum.IsNotBlank())
-            {
-                query = query.Where(x => x.CarNum.Contains(filters.carNum));
-            }
-            if (filters.workMan.IsNotBlank())
-            {
-                query = query.Where(x => x.InstallersPeople.Contains(filters.workMan));
-            }
-            if (filters.upperPlatform != null)
-            {
-                query = query.Where(x => x.UpperPlatform >= filters.upperPlatform);
-            }
-            if (filters.upperPlatform_end != null)
-            {
-                DateTime end = Convert.ToDateTime(Convert.ToDateTime(filters.upperPlatform_end).AddDays(1).ToString("D").ToString()).AddSeconds(-1);
-                query = query.Where(x => x.UpperPlatform <= end);
-            }
-            if (filters.jfCompleteTime != null)
-            {
-                query = query.Where(x => x.JFCompleteTime >= filters.jfCompleteTime);
-            }
-            if (filters.jfCompleteTime_end != null)
-            {
-                DateTime end = Convert.ToDateTime(Convert.ToDateTime(filters.jfCompleteTime_end).AddDays(1).ToString("D").ToString()).AddSeconds(-1);
-                query = query.Where(x => x.JFCompleteTime <= end);
-            }
+                if (filters.equipment.IsNotBlank())
+                {
+                    query = query.Where(x => x.CKEquipment.Contains(filters.equipment));
+                }
+                if (filters.equipmentID.IsNotBlank())
+                {
+                    query = query.Where(x => x.EquipmentID.Contains(filters.equipmentID));
+                }
+                if (filters.frameNumber.IsNotBlank())
+                {
+                    query = query.Where(x => x.FrameNumber.Contains(filters.frameNumber));
+                }
+                if (filters.bussiness.IsNotBlank())
+                {
+                    query = query.Where(x => x.Bussiness.Contains(filters.bussiness));
+                }
+                if (filters.costomerunit.IsNotBlank())
+                {
+                    query = query.Where(x => x.Costomerunit.Contains(filters.costomerunit));
+                }
+                if (filters.costomerName.IsNotBlank())
+                {
+                    query = query.Where(x => x.CostomerName.Contains(filters.costomerName));
+                }
+                if (filters.ordertime != null)
+                {
+                    query = query.Where(x => x.Ordertime >= filters.ordertime);
+                }
+                if (filters.ordertime_end != null)
+                {
+                    DateTime end = Convert.ToDateTime(Convert.ToDateTime(filters.ordertime_end).AddDays(1).ToString("yyyy-MM-dd").ToString()).AddSeconds(-1);
+                    query = query.Where(x => x.Ordertime <= end);
+                }
+                if (filters.carNum.IsNotBlank())
+                {
+                    query = query.Where(x => x.CarNum.Contains(filters.carNum));
+                }
+                if (filters.workMan.IsNotBlank())
+                {
+                    query = query.Where(x => x.InstallersPeople.Contains(filters.workMan));
+                }
+                if (filters.upperPlatform != null)
+                {
+                    query = query.Where(x => x.UpperPlatform >= filters.upperPlatform);
+                }
+                if (filters.upperPlatform_end != null)
+                {
+                    DateTime end = Convert.ToDateTime(Convert.ToDateTime(filters.upperPlatform_end).AddDays(1).ToString("yyyy-MM-dd").ToString()).AddSeconds(-1);
+                    query = query.Where(x => x.UpperPlatform <= end);
+                }
+                if (filters.jfCompleteTime != null)
+                {
+                    query = query.Where(x => x.JFCompleteTime >= filters.jfCompleteTime);
+                }
+                if (filters.jfCompleteTime_end != null)
+                {
+                    DateTime end = Convert.ToDateTime(Convert.ToDateTime(filters.jfCompleteTime_end).AddDays(1).ToString("yyyy-MM-dd").ToString()).AddSeconds(-1);
+                    query = query.Where(x => x.JFCompleteTime <= end);
+                }
+                if (filters.installArea.IsNotBlank() && filters.installArea != "全部")
+                {
+                    var type_areaName = await _context.DistributionArea.FirstOrDefaultAsync(m => m.Id == filters.installArea);
+                    query = query.Where(x => x.InstallArea.Contains(type_areaName.AreaName));
+                }
 
-            //添加Excel列头
-            DataTable dt = new DataTable();
-            dt.Columns.Add("佳创号/车牌", typeof(string));
-            dt.Columns.Add("ID", typeof(string));
-            dt.Columns.Add("SIM", typeof(string));
-            dt.Columns.Add("车架号", typeof(string));
-            dt.Columns.Add("下单业务员", typeof(string));
-            dt.Columns.Add("客户单位", typeof(string));
-            dt.Columns.Add("设备", typeof(string));
-            dt.Columns.Add("数量", typeof(string));
-            dt.Columns.Add("常规配件", typeof(string));
-            dt.Columns.Add("常规配件数量", typeof(string));
-            dt.Columns.Add("摄像头", typeof(string));
-            dt.Columns.Add("摄像头数量", typeof(string));
-            dt.Columns.Add("存储设备", typeof(string));
-            dt.Columns.Add("存储设备数量", typeof(string));
-            dt.Columns.Add("项目负责人", typeof(string));
-            dt.Columns.Add("项目组员", typeof(string));
-            dt.Columns.Add("安装人", typeof(string));
-            dt.Columns.Add("项目负责人结单时间", typeof(string));
-            dt.Columns.Add("下单人", typeof(string));
-            dt.Columns.Add("下单时间", typeof(string));
+                var queryList = query.ToList();
 
-            //获取随机数
-            Random rd = new Random();
-            var random = rd.Next(1, 100);
+                //添加Excel列头
+                DataTable dt = new();
+                dt.Columns.Add("安装区域", typeof(string));
+                dt.Columns.Add("佳创号/车牌", typeof(string));
+                dt.Columns.Add("ID", typeof(string));
+                dt.Columns.Add("SIM", typeof(string));
+                dt.Columns.Add("车架号", typeof(string));
+                dt.Columns.Add("下单业务员", typeof(string));
+                dt.Columns.Add("客户单位", typeof(string));
+                dt.Columns.Add("设备", typeof(string));
+                dt.Columns.Add("数量", typeof(string));
+                dt.Columns.Add("常规配件", typeof(string));
+                dt.Columns.Add("常规配件数量", typeof(string));
+                dt.Columns.Add("摄像头", typeof(string));
+                dt.Columns.Add("摄像头数量", typeof(string));
+                dt.Columns.Add("存储设备", typeof(string));
+                dt.Columns.Add("存储设备数量", typeof(string));
+                dt.Columns.Add("项目负责人", typeof(string));
+                dt.Columns.Add("项目组员", typeof(string));
+                dt.Columns.Add("安装人", typeof(string));
+                dt.Columns.Add("项目负责人结单时间", typeof(string));
+                dt.Columns.Add("下单人", typeof(string));
+                dt.Columns.Add("下单时间", typeof(string));
 
-            //IO文件流
-            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "历史安装车辆资料.xls";
-            var temp = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFileTemp" + Path.DirectorySeparatorChar + "历史安装车辆资料"+ random + ".xls";
-            var tempFile = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFileTemp";
-            DirectoryInfo dir = new DirectoryInfo(tempFile);
-            
-            if (!dir.Exists)
-            {
-                Directory.CreateDirectory(tempFile);
+                foreach (InstallCKSIMInfoDto ve in queryList)
+                {
+                    //添加Excel值
+                    DataRow row = dt.NewRow();
+                    row["安装区域"] = ve.InstallArea;
+                    row["佳创号/车牌"] = ve.CarNum;
+                    row["ID"] = ve.EquipmentID;
+                    row["SIM"] = ve.SimNumber;
+                    row["车架号"] = ve.FrameNumber;
+                    row["下单业务员"] = ve.Bussiness;
+                    row["客户单位"] = ve.Costomerunit;
+                    row["设备"] = ve.CKEquipment;
+                    row["数量"] = ve.CKEquipmentNumber;
+                    row["常规配件"] = ve.CKRegularAccessories;
+                    row["常规配件数量"] = ve.CKRegularAccessoriesNumber;
+                    row["摄像头"] = ve.CKCameraAccessories;
+                    row["摄像头数量"] = ve.CKCameraAccessoriesNumber;
+                    row["存储设备"] = ve.CKStorageAccessories;
+                    row["存储设备数量"] = ve.CKStorageAccessoriesNumber;
+                    row["项目负责人"] = ve.XMPerson;
+                    row["项目组员"] = ve.TechnicalService;
+                    row["安装人"] = ve.InstallersPeople;
+                    row["项目负责人结单时间"] = ve.JFCompleteTimestring;
+                    row["下单人"] = ve.OaOperator;
+                    row["下单时间"] = ve.Ordertime.Value.ToString("yyyy-MM-dd");
+                    dt.Rows.Add(row);
+                }
+
+                var fileName = "历史安装车辆资料";
+
+                var guid = Guid.NewGuid().ToString("N");
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                var getpath = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+                var sheetName = fileName;
+
+                FileInfo file = new(path);
+                if (file.Exists)
+                {
+                    file.Delete();
+                    file = new FileInfo(path);
+                }
+
+                var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+                if (flag)
+                {
+                    return "导出成功" + getpath;
+                }
+                else
+                {
+                    return "导出失败";
+                }
             }
-
-            //引用样式
-            ExcelHelper eh = new ExcelHelper(temp);
-            var sheetname = "历史安装车辆资料";//title
-            //var columnnum = "A2: AI2"; | ｜ | | | |
-            foreach (InstallCKSIMInfoDto ve in query)
+            catch(Exception ex)
             {
-
-                //添加Excel值
-                DataRow row = dt.NewRow();
-                row["佳创号/车牌"] = ve.CarNum;
-                row["ID"] = ve.EquipmentID;
-                row["SIM"] = ve.SimNumber;
-                row["车架号"] = ve.FrameNumber;
-                row["下单业务员"] = ve.Bussiness;
-                row["客户单位"] = ve.Costomerunit;
-                row["设备"] = ve.CKEquipment;
-                row["数量"] = ve.CKEquipmentNumber;
-                row["常规配件"] = ve.CKRegularAccessories;
-                row["常规配件数量"] = ve.CKRegularAccessoriesNumber;
-                row["摄像头"] = ve.CKCameraAccessories;
-                row["摄像头数量"] = ve.CKCameraAccessoriesNumber;
-                row["存储设备"] = ve.CKStorageAccessories;
-                row["存储设备数量"] = ve.CKStorageAccessoriesNumber;
-                row["项目负责人"] = ve.XMPerson;
-                row["项目组员"] = ve.TechnicalService;
-                row["安装人"] = ve.InstallersPeople;
-                row["项目负责人结单时间"] = ve.JFCompleteTimestring;
-                row["下单人"] = ve.OaOperator;
-                row["下单时间"] = ve.Ordertime.Value.ToString("yyyy-MM-dd");
-
-
-                dt.Rows.Add(row);
-            }
-            int count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
-            
-            if (count == 0 || count == -1)
-            {
-                return false;
-            }
-            else
-            {
-                //将临时文件copy到导出文件夹
-                File.Copy(temp, path, true);
-                //删除临时文件
-                File.Delete(temp);
-
-                return true;
+                log.Error("【历史安装车辆资料】" + ex.ToString());
+                return "导出失败" + ex.ToString();
             }
         }
     }
