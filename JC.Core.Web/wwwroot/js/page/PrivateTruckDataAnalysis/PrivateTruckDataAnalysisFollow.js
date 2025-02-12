@@ -37,39 +37,23 @@ $("#alreadyPaid").bind("click", function () {
 $("#beOutPlatform").bind("click", function () {
     $('#FollowCondition').val("此车不在我们货运平台")
 });
-
-$("#UseState").bsSuggest({
-    allowNoKeyword: true,
-    multiWord: true,
-    showHeader: true,
-    effectiveFieldsAlias: { typeName: "使用状态" },
-    effectiveFields: ["typeName"],
-    getDataMethod: "url",
-    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=PrivateUseState&typeGroupName=",
-    idField: "typeCode",
-    keyField: "typeName"
-}).on('onSetSelectValue', function (e, data) {
-    moveCompanyShowOrHide();
-}).on('onUnsetSelectValue', function () {
-
+$("#exitWebTaskPlaceAnOrder").bind("click", function () {
+    var id = document.getElementById("Id").value;
+    parent.layer.open({
+        title: "选择任务类型",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/PrivateTruck/SelectTaskType?idArrayString=' + id],
+        area: ['35%', '38%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
 });
 
-function moveCompanyShowOrHide() {
-    var useState = $('#UseState').val();
-    if (useState == "退网") {
-        $("#divMoveCompany").show();
-    } else {
-        $("#divMoveCompany").hide();
-    }
-}
-
 $("#btnSave").click(function () {
-
-    var nextFollowTime = $("#UseState").val();
-    if (common.isEmpty(nextFollowTime)) {
-        layer.msg("跟进状态不能为空");
-        return false;
-    }
 
     var nextFollowTime = $("#FollowCondition").val();
     if (common.isEmpty(nextFollowTime)) {

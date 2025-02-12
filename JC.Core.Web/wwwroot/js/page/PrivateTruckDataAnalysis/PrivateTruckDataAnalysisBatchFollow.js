@@ -15,30 +15,21 @@ $("#btnBack").bind("click", function () {
     parent.layer.close(index);
 });
 
-$("#UseState").bsSuggest({
-    allowNoKeyword: true,
-    multiWord: true,
-    showHeader: true,
-    effectiveFieldsAlias: { typeName: "使用状态" },
-    effectiveFields: ["typeName"],
-    getDataMethod: "url",
-    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=PrivateUseState&typeGroupName=",
-    idField: "typeCode",
-    keyField: "typeName"
-}).on('onSetSelectValue', function (e, data) {
-    moveCompanyShowOrHide();
-}).on('onUnsetSelectValue', function () {
-
+$("#exitWebTaskPlaceAnOrder").bind("click", function () {
+    var batchFollowIdArrays = $("#BatchFollowIdArrays").val();
+    parent.layer.open({
+        title: "选择任务类型",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/PrivateTruck/SelectTaskType?idArrayString=' + batchFollowIdArrays],
+        area: ['35%', '38%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
 });
-
-function moveCompanyShowOrHide() {
-    var useState = $('#UseState').val();
-    if (useState == "退网") {
-        $("#divMoveCompany").show();
-    } else {
-        $("#divMoveCompany").hide();
-    }
-}
 
 $("#btnSave").click(function () {
     var batchFollowIdArrays = $("#BatchFollowIdArrays").val();
@@ -46,12 +37,6 @@ $("#btnSave").click(function () {
     var moveCompany = $("#MoveCompany").val();
     var nextFollowTime = $("#NextFollowTime").val();
     var contactMode = $("#ContactMode").val();
-
-    var useState = $("#UseState").val();
-    if (common.isEmpty(useState)) {
-        layer.msg("跟进状态不能为空");
-        return false;
-    }
 
     var followCondition = $("#FollowCondition").val();
     if (common.isEmpty(followCondition)) {
@@ -63,7 +48,7 @@ $("#btnSave").click(function () {
         type: 'POST',
         url: '/PrivateTruckDataAnalysis/StorageBatchFollowData',	//这是后端接口的url
         traditional: true,
-        data: { BatchFollowIdArrays: batchFollowIdArrays, NextFollowTime: nextFollowTime, UseState: useState, FollowCondition: followCondition, MoveCompany: moveCompany, ContactMode: contactMode },
+        data: { BatchFollowIdArrays: batchFollowIdArrays, NextFollowTime: nextFollowTime, FollowCondition: followCondition, MoveCompany: moveCompany, ContactMode: contactMode },
         dataType: 'json',
         success: function (res) {
             if (res) {

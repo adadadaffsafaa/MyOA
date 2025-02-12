@@ -839,19 +839,16 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => x.Id == dto.Id);
                 if (basicInformation != null)
                 {
-                    if (basicInformation.UseState != dto.UseState)
+                    if (dto.ContactMode.IsNotBlank() && basicInformation.ContactMode != dto.ContactMode)
                     {
-                        basicInformation.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原使用状态：" + basicInformation.UseState + "|新使用状态：" + dto.UseState + "】" + "\n" + basicInformation.ModifiedContents;
-                        basicInformation.UseStateUpdateDate = DateTime.Now;
+                        basicInformation.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原联系方式：" + basicInformation.ContactMode + "|新联系方式：" + dto.ContactMode + "】" + "\n" + basicInformation.ModifiedContents;
+                        basicInformation.ContactMode = dto.ContactMode;
                     }
-                    basicInformation.ContactMode = dto.ContactMode;
                     basicInformation.NextFollowTime = dto.NextFollowTime;
                     basicInformation.LicenseExpirationTime = dto.LicenseExpirationTime;
-                    basicInformation.UseState = dto.UseState;
                     basicInformation.Updater = dto.Updater;
                     basicInformation.UpdateTime = dto.UpdateTime;
                     basicInformation.EndFollowTime = dto.UpdateTime;
-                    basicInformation.MoveCompany = dto.MoveCompany;
 
                 }
 
@@ -869,21 +866,24 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
         /// <returns></returns>
         public async Task<PrivateTruckFollowDto> FindBatchFollowAsync(string[] batchFollowIdArrays)
         {
-            string batchFollowTerminalID = "", batchFollowCarNum = "";
+            string batchFollowCarNum = "";
 
-            var entity = await _context.BasicInformation.Where(u => batchFollowIdArrays.Contains(u.Id)).ToListAsync();
+            var entity = await _context.BasicInformation
+                .Where(u => batchFollowIdArrays.Contains(u.Id))
+                .ToListAsync();
+
+            var carNums = new List<string>();
 
             foreach (var item in entity)
             {
-                batchFollowCarNum = item.CarNum + "," + batchFollowCarNum;
-                batchFollowTerminalID = item.TerminalID + "," + batchFollowTerminalID;
+                carNums.Add($"{item.CarNum}({item.TerminalID}{item.UseState})");
             }
+
+            batchFollowCarNum = string.Join(",", carNums);
 
             var ptfd = new PrivateTruckFollowDto()
             {
-                UseState = "在网",
-                BatchFollowCarNum = batchFollowCarNum.Remove(batchFollowCarNum.LastIndexOf(","), 1),
-                BatchFollowTerminalID = batchFollowTerminalID.Remove(batchFollowTerminalID.LastIndexOf(","), 1),
+                BatchFollowCarNum = batchFollowCarNum,
                 BatchFollowIdArrays = batchFollowIdArrays,
             };
 
@@ -926,18 +926,15 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 {
                     foreach (var item in queryBasicInformationList)
                     {
-                        if (item.UseState != dto.UseState)
-                        {
-                            item.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原使用状态：" + item.UseState + "|新使用状态：" + dto.UseState + "】" + "\n" + item.ModifiedContents;
-                            item.UseStateUpdateDate = DateTime.Now;
-                        }
                         item.NextFollowTime = dto.NextFollowTime;
-                        item.UseState = dto.UseState;
                         item.Updater = dto.Updater;
                         item.UpdateTime = dto.UpdateTime;
                         item.EndFollowTime = dto.UpdateTime;
-                        item.MoveCompany = dto.MoveCompany;
-                        item.ContactMode = dto.ContactMode;
+                        if (dto.ContactMode.IsNotBlank() && item.ContactMode != dto.ContactMode)
+                        {
+                            item.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原联系方式：" + item.ContactMode + "|新联系方式：" + dto.ContactMode + "】" + "\n" + item.ModifiedContents;
+                            item.ContactMode = dto.ContactMode;
+                        }
                     }
                 }
 
