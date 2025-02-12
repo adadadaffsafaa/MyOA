@@ -39,6 +39,22 @@ function moveCompanyShowOrHide() {
     }
 }
 
+$("#exitWebTaskPlaceAnOrder").bind("click", function () {
+    var batchFollowIdArrays = $("#BatchFollowIdArrays").val();
+    parent.layer.open({
+        title: "选择任务类型",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/PrivateTruck/SelectTaskType?idArrayString=' + batchFollowIdArrays],
+        area: ['35%', '38%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+});
+
 $("#btnSave").click(function () {
     var batchFollowIdArrays = $("#BatchFollowIdArrays").val();
     batchFollowIdArrays = batchFollowIdArrays.split(",")

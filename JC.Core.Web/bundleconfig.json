@@ -289,6 +289,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/SelectTaskType.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/SelectTaskType.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Customer/PrivateTruckBatchFollow.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",

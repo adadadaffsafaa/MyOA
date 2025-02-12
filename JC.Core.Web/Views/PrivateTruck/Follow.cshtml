@@ -85,27 +85,9 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextFollowTime)</label>
+                        <label class="col-sm-2 control-label">使用状态</label>
                         <div class="col-sm-4">
-                            <input id="NextFollowTime" name="NextFollowTime" class="form-control" value="@Model.NextFollowTimeStr" />
-                        </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.LicenseExpirationTime)</label>
-                        <div class="col-sm-4">
-                            <input id="LicenseExpirationTime" name="LicenseExpirationTime" class="form-control" value="@Model.LicenseExpirationTimeStr" />
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">使用状态<span class="red">*</span></label>
-                        <div class="col-sm-4 input-group">
-                            @Html.TextBoxFor(m => m.UseState, new { @class = "form-control", placeholder = "使用状态" })
-                            <div class="input-group-btn">
-                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right"></ul>
-                            </div>
+                            @Html.TextBoxFor(m => m.UseState, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "使用状态" })
                         </div>
                         <div id="divMoveCompany" style="display: none;">
                             <label class="col-sm-2 control-label">转入公司:</label>
@@ -118,10 +100,24 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextFollowTime)</label>
+                        <div class="col-sm-4">
+                            <input id="NextFollowTime" name="NextFollowTime" class="form-control" value="@Model.NextFollowTimeStr" />
+                        </div>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.LicenseExpirationTime)</label>
+                        <div class="col-sm-4">
+                            <input id="LicenseExpirationTime" name="LicenseExpirationTime" class="form-control" value="@Model.LicenseExpirationTimeStr" />
+                        </div>
+                    </div>
+                </div>
+               
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">跟进情况状态</label>
                         <div class="col-sm-4">
                             <button class="btn btn-info" type="button" id="alreadyPaid">已缴费</button>
                             <button class="btn btn-info" type="button" id="beOutPlatform">不在平台</button>
+                            <button class="btn btn-info" type="button" id="exitWebTaskPlaceAnOrder">下变更任务单</button>
                         </div>
                     </div>
                 </div>

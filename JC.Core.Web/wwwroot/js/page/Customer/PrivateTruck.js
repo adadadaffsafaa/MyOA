@@ -61,7 +61,21 @@ $("#alreadyPaid").bind("click", function () {
 $("#beOutPlatform").bind("click", function () {
     $('#FollowCondition').val("此车不在我们货运平台")
 });
-
+$("#exitWebTaskPlaceAnOrder").bind("click", function () {
+    var id = document.getElementById("Id").value;
+    parent.layer.open({
+        title: "选择任务类型",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/PrivateTruck/SelectTaskType?idArrayString=' + id],
+        area: ['35%', '38%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+});
 $("#btnSave").click(function () {
 
     var nextFollowTime = $("#UseState").val();

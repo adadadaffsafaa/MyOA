@@ -1,12 +1,15 @@
 ﻿using AutoMapper;
+using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces;
 using JC.Core.Models;
+using JC.Core.Models.ExitWebTask;
 using JC.Core.Models.Filters;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Customer
@@ -188,6 +191,20 @@ namespace JC.Core.Web.Controllers.Customer
         {
             var carNum = await _privateTruckService.TruckCategoryCount(costomerType);
             return Json(carNum);
+        }
+
+        /// <summary>
+        /// 选择任务类型
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网任务下单-选择任务类型")]
+        public IActionResult SelectTaskType(string idArrayString)
+        {
+            ExitWebTaskDto exitWebTaskDto = new();
+            exitWebTaskDto.IdArrayString = idArrayString;
+
+            return View(exitWebTaskDto);
         }
     }
 }

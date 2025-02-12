@@ -276,21 +276,24 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<PrivateTruckFollowDto> FindBatchFollowAsync(string[] batchFollowIdArrays)
         {
-            string batchFollowTerminalID = "", batchFollowCarNum = "";
+            string batchFollowCarNum = "";
 
-            var entity = await _context.BasicInformation.Where(u => batchFollowIdArrays.Contains(u.Id)).ToListAsync();
+            var entity = await _context.BasicInformation
+                .Where(u => batchFollowIdArrays.Contains(u.Id))
+                .ToListAsync();
+
+            var carNums = new List<string>();
 
             foreach (var item in entity)
             {
-                batchFollowCarNum = item.CarNum + ","+ batchFollowCarNum;
-                batchFollowTerminalID = item.TerminalID + "," + batchFollowTerminalID;
+                carNums.Add($"{item.CarNum}({item.TerminalID}{item.UseState})");
             }
+
+            batchFollowCarNum = string.Join(",", carNums);
 
             var ptfd = new PrivateTruckFollowDto()
             {
-                UseState="在网",
-                BatchFollowCarNum = batchFollowCarNum.Remove(batchFollowCarNum.LastIndexOf(","), 1),
-                BatchFollowTerminalID = batchFollowTerminalID.Remove(batchFollowTerminalID.LastIndexOf(","), 1),
+                BatchFollowCarNum = batchFollowCarNum,
                 BatchFollowIdArrays = batchFollowIdArrays,
             };
 
