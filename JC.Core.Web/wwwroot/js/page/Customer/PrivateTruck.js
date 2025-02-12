@@ -30,31 +30,6 @@ $("#btnBack").bind("click", function () {
     parent.layer.closeAll();
 });
 
-$("#UseState").bsSuggest({
-    allowNoKeyword: true,
-    multiWord: true,
-    showHeader: true,
-    effectiveFieldsAlias: { typeName: "使用状态" },
-    effectiveFields: ["typeName"],
-    getDataMethod: "url",
-    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=UseState&typeGroupName=",
-    idField: "typeCode",
-    keyField: "typeName"
-}).on('onSetSelectValue', function (e, data) {
-    moveCompanyShowOrHide();
-}).on('onUnsetSelectValue', function () {
-
-});
-
-function moveCompanyShowOrHide() {
-    var useState = $('#UseState').val();
-    if (useState == "退网") {
-        $("#divMoveCompany").show();
-    } else {
-        $("#divMoveCompany").hide();
-    }
-}
-
 $("#alreadyPaid").bind("click", function () {
     $('#FollowCondition').val("此车今年已缴费")
 });
@@ -77,12 +52,6 @@ $("#exitWebTaskPlaceAnOrder").bind("click", function () {
     });
 });
 $("#btnSave").click(function () {
-
-    var nextFollowTime = $("#UseState").val();
-    if (common.isEmpty(nextFollowTime)) {
-        layer.msg("跟进状态不能为空");
-        return false;
-    }
 
     var nextFollowTime = $("#FollowCondition").val();
     if (common.isEmpty(nextFollowTime)) {

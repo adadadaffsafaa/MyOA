@@ -14,31 +14,6 @@ $("#btnBack").bind("click", function () {
     parent.layer.closeAll();
 });
 
-$("#UseState").bsSuggest({
-    allowNoKeyword: true,
-    multiWord: true,
-    showHeader: true,
-    effectiveFieldsAlias: { typeName: "使用状态" },
-    effectiveFields: ["typeName"],
-    getDataMethod: "url",
-    url: "/Type/GetTypeListWithTypeCode?typeGroupCode=UseState&typeGroupName=",
-    idField: "typeCode",
-    keyField: "typeName"
-}).on('onSetSelectValue', function (e, data) {
-    moveCompanyShowOrHide();
-}).on('onUnsetSelectValue', function () {
-
-});
-
-function moveCompanyShowOrHide() {
-    var useState = $('#UseState').val();
-    if (useState == "退网") {
-        $("#divMoveCompany").show();
-    } else {
-        $("#divMoveCompany").hide();
-    }
-}
-
 $("#exitWebTaskPlaceAnOrder").bind("click", function () {
     var batchFollowIdArrays = $("#BatchFollowIdArrays").val();
     parent.layer.open({
@@ -62,12 +37,6 @@ $("#btnSave").click(function () {
     var nextFollowTime = $("#NextFollowTime").val();
     var contactMode = $("#ContactMode").val();
 
-    var useState = $("#UseState").val();
-    if (common.isEmpty(useState)) {
-        layer.msg("跟进状态不能为空");
-        return false;
-    }
-
     var followCondition = $("#FollowCondition").val();
     if (common.isEmpty(followCondition)) {
         layer.msg("跟进内容不能为空");
@@ -78,7 +47,7 @@ $("#btnSave").click(function () {
         type: 'POST',
         url: '/PrivateTruck/StorageBatchFollowData',	//这是后端接口的url
         traditional: true,
-        data: { BatchFollowIdArrays: batchFollowIdArrays, NextFollowTime: nextFollowTime, UseState: useState, FollowCondition: followCondition, MoveCompany: moveCompany, ContactMode: contactMode},
+        data: { BatchFollowIdArrays: batchFollowIdArrays, NextFollowTime: nextFollowTime, FollowCondition: followCondition, MoveCompany: moveCompany, ContactMode: contactMode},
         dataType: 'json',
         success: function (res) {
             if (res) {

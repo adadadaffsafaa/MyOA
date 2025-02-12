@@ -464,19 +464,16 @@ namespace JC.Core.Services.AppServices
                 var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => x.Id == dto.Id);
                 if (basicInformation != null)
                 {
-                    if(basicInformation.UseState != dto.UseState)
+                    if (dto.ContactMode.IsNotBlank() && basicInformation.ContactMode != dto.ContactMode)
                     {
-                        basicInformation.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原使用状态：" + basicInformation.UseState + "|新使用状态：" + dto.UseState + "】" + "\n" + basicInformation.ModifiedContents;
-                        basicInformation.UseStateUpdateDate = DateTime.Now;
+                        basicInformation.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原联系方式：" + basicInformation.ContactMode + "|新联系方式：" + dto.ContactMode + "】" + "\n" + basicInformation.ModifiedContents;
+                        basicInformation.ContactMode = dto.ContactMode;
                     }
-                    basicInformation.ContactMode = dto.ContactMode;
                     basicInformation.NextFollowTime = dto.NextFollowTime;
                     basicInformation.LicenseExpirationTime = dto.LicenseExpirationTime;
-                    basicInformation.UseState = dto.UseState;
                     basicInformation.Updater = dto.Updater;
                     basicInformation.UpdateTime = DateTime.Now;
                     basicInformation.EndFollowTime = DateTime.Now;
-                    basicInformation.MoveCompany = dto.MoveCompany;
 
                     _context.BasicInformation.Update(basicInformation);
                 }
@@ -525,18 +522,15 @@ namespace JC.Core.Services.AppServices
                 {
                     foreach (var item in queryBasicInformationList)
                     {
-                        if (item.UseState != dto.UseState)
-                        {
-                            item.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原使用状态：" + item.UseState + "|新使用状态：" + dto.UseState + "】" + "\n" + item.ModifiedContents;
-                            item.UseStateUpdateDate = DateTime.Now;
-                        }
                         item.NextFollowTime = dto.NextFollowTime;
-                        item.UseState = dto.UseState;
                         item.Updater = dto.Updater;
                         item.UpdateTime = currentTime;
                         item.EndFollowTime = currentTime;
-                        item.MoveCompany = dto.MoveCompany;
-                        item.ContactMode = dto.ContactMode;
+                        if (dto.ContactMode.IsNotBlank() && item.ContactMode != dto.ContactMode)
+                        {
+                            item.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原联系方式：" + item.ContactMode + "|新联系方式：" + dto.ContactMode + "】" + "\n" + item.ModifiedContents;
+                            item.ContactMode = dto.ContactMode;
+                        }
                     }
                     _context.BasicInformation.UpdateRange(queryBasicInformationList);
                 }
