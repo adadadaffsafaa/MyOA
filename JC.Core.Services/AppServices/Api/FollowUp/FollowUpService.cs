@@ -1143,16 +1143,23 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// 获取跟进记录列表
         /// </summary>
         /// <param name="customerArchivesId">客户档案id</param>
+        /// <param name="followUpMode">跟进模式</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCustomerFollowUpDto>> GetFollowupList(string customerArchivesId, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCustomerFollowUpDto>> GetFollowupList(string customerArchivesId, string followUpMode, int pageIndex, int pageSize)
         {
             List<AppCustomerFollowUpDto> appCustomerFollowUpDtoList = new();
 
             if (customerArchivesId != null)
             {
-                var queryCustomerFollowRecord = _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.CustomerArchivesId == customerArchivesId).OrderByDescending(x => x.LastFollowUpDate);
+                var queryCustomerFollowRecord = _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.CustomerArchivesId == customerArchivesId);
+                if (followUpMode.IsNotBlank())
+                {
+                    queryCustomerFollowRecord = queryCustomerFollowRecord.Where(x => x.FollowUpMode == followUpMode);
+                }
+                queryCustomerFollowRecord = queryCustomerFollowRecord.OrderByDescending(x => x.LastFollowUpDate);
+
                 var queryCustomerContact = _context.CustomerContact.Where(x => !x.IsDeleted && x.CustomerArchivesId == customerArchivesId);
 
                 appCustomerFollowUpDtoList = await (from c in queryCustomerFollowRecord

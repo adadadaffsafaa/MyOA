@@ -168,10 +168,11 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// 获取跟进记录列表
         /// </summary>
         /// <param name="customerArchivesId">客户档案id</param>
+        /// <param name="followUpMode">跟进模式</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<AppCustomerFollowUpDto>> GetFollowupList(string customerArchivesId, int pageIndex, int pageSize);
+        Task<PagedResult<AppCustomerFollowUpDto>> GetFollowupList(string customerArchivesId, string followUpMode, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取客户档案数据

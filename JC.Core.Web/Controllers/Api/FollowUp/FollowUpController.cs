@@ -286,7 +286,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         public async Task<IActionResult> GetFollowupList([FromBody] ApiFilters apiFilters)
         {
 
-            var result = await _followUpService.GetFollowupList(apiFilters.CustomerArchivesId, apiFilters.page, apiFilters.rows);
+            var result = await _followUpService.GetFollowupList(apiFilters.CustomerArchivesId, apiFilters.FollowUpMode, apiFilters.page, apiFilters.rows);
 
             return Json(result);
         }
