@@ -9,6 +9,11 @@ namespace JC.Core.Models.Filters.Api
     public class ApiFilters : BaseFilter
     {
         /// <summary>
+        /// 跟进模式（客户跟进、费用跟进）
+        /// </summary>
+        public string FollowUpMode { get; set; }
+
+        /// <summary>
         /// 所属业务员Id
         /// </summary>
         public string BelongingBusinessId { get; set; }

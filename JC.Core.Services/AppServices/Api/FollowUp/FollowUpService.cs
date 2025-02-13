@@ -1116,6 +1116,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 customerFollowRecordEntity.Init();
                 customerFollowRecordEntity.Id = apiFilters.Id;
                 customerFollowRecordEntity.Creator = usersName;
+                customerFollowRecordEntity.FollowUpMode = apiFilters.FollowUpMode;
                 customerFollowRecordEntity.CustomerArchivesId = apiFilters.CustomerArchivesId;
                 customerFollowRecordEntity.CustomerContactId = customerContactId;
                 customerFollowRecordEntity.FollowUpPerson = usersName;
@@ -1162,6 +1163,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
                                                     select new AppCustomerFollowUpDto
                                                     {
                                                         LastFollowUpDateStr = c.LastFollowUpDate == null ? "" : c.LastFollowUpDate.Value.ToString("yyyy-MM-dd"),
+                                                        FollowUpMode = c.FollowUpMode,
                                                         FollowUpType = c.FollowUpType,
                                                         FollowUpDescription = c.FollowUpDescription,
                                                         FollowUpPerson = c.FollowUpPerson,

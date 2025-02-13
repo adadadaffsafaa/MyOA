@@ -11,6 +11,12 @@ namespace JC.Core.Data.Entity.Customer
     public class CustomerFollowRecordEntity : BaseEntity
     {
         /// <summary>
+        /// 跟进模式（客户跟进、费用跟进）
+        /// </summary>
+        [Description("跟进模式（客户跟进、费用跟进）")]
+        public string FollowUpMode { get; set; }
+
+        /// <summary>
         /// 客户档案Id
         /// </summary>
         [Description("客户档案Id")]
@@ -27,7 +33,6 @@ namespace JC.Core.Data.Entity.Customer
         /// </summary>
         [Description("跟进人id")]
         public string FollowUpPersonId { get; set; }
-
 
         /// <summary>
         /// 客户名称

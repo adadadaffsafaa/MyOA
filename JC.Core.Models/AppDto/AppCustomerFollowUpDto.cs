@@ -15,6 +15,12 @@ namespace JC.Core.Models.AppDto
 		public string Id { get; set; }
 
         /// <summary>
+        /// 跟进模式（客户跟进、费用跟进）
+        /// </summary>
+        [Display(Name = "跟进模式（客户跟进、费用跟进）"), Required]
+        public string FollowUpMode { get; set; }
+
+        /// <summary>
         /// 客户名称
         /// </summary>
         [Display(Name = "客户名称"), Required]
