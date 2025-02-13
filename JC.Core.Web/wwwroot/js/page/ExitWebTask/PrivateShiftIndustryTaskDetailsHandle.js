@@ -67,8 +67,16 @@ $("#onBatchHandle").click(function () {
                             data: { ids: idsArray },
                             success: function (data) {
                                 if (data) {
-                                    parent.layer.alert("处理完成");
-                                    $("#table_list").trigger("reloadGrid");
+                                    $.ajax({
+                                        type: 'POST',
+                                        traditional: true,
+                                        url: '/ExitWebTask/BatchCustomerTransferIntention',	//这是后端接口的url
+                                        data: { ids: idsArray, taskType: "个人车转行业车" },
+                                        success: function (data) {
+                                            parent.layer.alert("处理完成");
+                                            $("#table_list").trigger("reloadGrid");
+                                        },
+                                    });
                                 } else {
                                     parent.layer.alert("处理失败");
                                 }
@@ -99,8 +107,15 @@ function handleModel(id, carNum) {
             url: '/ExitWebTask/HandlePrivateShiftIndustryTaskOperate?id=' + id,	//这是后端接口的url
             success: function (data) {
                 if (data) {
-                    parent.layer.alert("处理完成");
-                    $("#table_list").trigger("reloadGrid");
+                    $.ajax({
+                        type: 'Get',
+                        traditional: true,
+                        url: '/ExitWebTask/CustomerTransferIntention?id=' + id + "&taskType=" + "个人车转行业车",	//这是后端接口的url
+                        success: function (data) {
+                            parent.layer.alert("处理完成");
+                            $("#table_list").trigger("reloadGrid");
+                        },
+                    });
                 } else {
                     parent.layer.alert("处理失败");
                 }

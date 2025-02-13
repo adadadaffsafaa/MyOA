@@ -54,8 +54,8 @@ $("#onBatchHandle").click(function () {
             data: { ids: idsArray },
             success: function (data) {
                 if (data) {
-                    parent.layer.confirm("是否将选中的车辆进行个人车转行业车操作", {
-                        title: ['个人车转行业车操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+                    parent.layer.confirm("是否将选中的车辆进行行业车转个人车操作", {
+                        title: ['行业车转个人车操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
                         area: ['400px', '200px'],
                         btn: ['确认', '取消']
                     }, function (index) {
@@ -71,7 +71,7 @@ $("#onBatchHandle").click(function () {
                                         type: 'POST',
                                         traditional: true,
                                         url: '/ExitWebTask/BatchCustomerTransferIntention',	//这是后端接口的url
-                                        data: { ids: idsArray, taskType: "个人车转行业车" },
+                                        data: { ids: idsArray, taskType: "行业车转个人车" },
                                         success: function (data) {
                                             parent.layer.alert("处理完成");
                                             $("#table_list").trigger("reloadGrid");
@@ -95,8 +95,8 @@ $("#onBatchHandle").click(function () {
 });
 
 function handleModel(id, carNum) {
-    parent.layer.confirm("是否将" + carNum + "进行个人车转行业车操作", {
-        title: ['个人车转行业车操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+    parent.layer.confirm("是否将" + carNum + "进行行业车转个人车操作", {
+        title: ['行业车转个人车操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
         area: ['400px', '200px'],
         btn: ['确认', '取消']
     }, function (index) {
@@ -110,7 +110,7 @@ function handleModel(id, carNum) {
                     $.ajax({
                         type: 'Get',
                         traditional: true,
-                        url: '/ExitWebTask/CustomerTransferIntention?id=' + id + "&taskType=" + "个人车转行业车",	//这是后端接口的url
+                        url: '/ExitWebTask/CustomerTransferIntention?id=' + id + "&taskType=" + "行业车转个人车",	//这是后端接口的url
                         success: function (data) {
                             parent.layer.alert("处理完成");
                             $("#table_list").trigger("reloadGrid");
