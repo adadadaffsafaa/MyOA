@@ -160,7 +160,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
                 var installAccountGroupByList = installAccountList.GroupBy(x=>x.CostomerUnit).Select(x=>x.First()).ToList();
                 var costomerUnitList = installAccountGroupByList.Select(x => x.CostomerUnit).ToList();
-                var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
+                var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
                 var customerFollowRecordGroupByList = customerFollowRecordList.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerName).Select(g => g.First()).ToList();
 
                 var queryList = (from i in installAccountGroupByList
@@ -216,7 +216,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 var basicInformationGroupByList = basicInformationList.GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
 
                 var costomerUnitList = basicInformationGroupByList.Select(x => x.CostomerUnit).ToList();
-                var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
+                var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
                 var customerFollowRecordGroupByList = customerFollowRecordList.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerName).Select(g => g.First()).ToList();
 
                 var queryList = (from i in basicInformationGroupByList
@@ -1533,7 +1533,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                                     );
 
             var costomerUnitList = basicInformation.Select(x => x.CostomerUnit).ToList();
-            var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
+            var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
             var customerFollowRecordGroupByList = customerFollowRecordList.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerName).Select(g => g.First()).ToList();
             var customerArchivesDict = await _context.CustomerArchives
                             .Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerUnit))
@@ -1756,7 +1756,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
             var costomerUnitList = installAccount.Select(x => x.CostomerUnit).ToList();
-            var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
+            var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
             var customerFollowRecordGroupByList = customerFollowRecordList.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerName).Select(g => g.First()).ToList();
             var customerArchivesDict = await _context.CustomerArchives
                             .Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerUnit))
