@@ -136,7 +136,7 @@ $(document).ready(function () {
         frozen: true,
         rowList: [10, 15, 20, 25, 30, 40, 50, 500],
         url: '/BasicInformation/GetPersonalCarDataList',
-        colNames: ['安装模式', '客户单位名称', '客户类型', '数据来源', '车牌号', '车载号', '安装业务员', '所属业务员', '下次缴费时间','使用状态'],
+        colNames: ['安装模式', '客户单位名称', '客户类型', '数据来源', '车牌号', '车载号', '安装费', '服务费', '安装业务员', '所属业务员', '下次缴费时间','使用状态'],
         colModel: [
             { name: 'installationMode', index: 'installationMode', width: 80, hidden: common.fieldVisible('InstallationMode') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 200, hidden: common.fieldVisible('CostomerUnit') },
@@ -155,7 +155,9 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('InstallId')
             },
             { name: 'carNum', index: 'carNum', width: 150, hidden: common.fieldVisible('CarNum') },
-            { name: 'terminalID', index: 'terminalID', width: 150, hidden: common.fieldVisible('TerminalID')},
+            { name: 'terminalID', index: 'terminalID', width: 150, hidden: common.fieldVisible('TerminalID') },
+            { name: 'installFee', index: 'installFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('InstallFee') },
+            { name: 'serviceFee', index: 'serviceFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('ServiceFee') },
             { name: 'business', index: 'business', width: 100, hidden: common.fieldVisible('Business') },
             { name: 'belongingBusiness', index: 'belongingBusiness', width: 100, hidden: common.fieldVisible('BelongingBusiness') },
             {

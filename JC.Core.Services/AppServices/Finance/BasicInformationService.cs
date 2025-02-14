@@ -946,6 +946,8 @@ namespace JC.Core.Services.AppServices
                 CostomerUnit = x.CostomerUnit,
                 CostomerType = x.CostomerType,
                 TerminalID = x.TerminalID,
+                ServiceFee = x.ServiceFee,
+                InstallFee = x.InstallFee,
                 Business = x.Business,
                 NextTimePayDate = x.NextTimePayDate,
                 UseState = x.UseState,
