@@ -1143,11 +1143,12 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// 获取跟进记录列表
         /// </summary>
         /// <param name="customerArchivesId">客户档案id</param>
+        /// <param name="belongingBusinessId">所属业务员id</param>
         /// <param name="followUpMode">跟进模式</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCustomerFollowUpDto>> GetFollowupList(string customerArchivesId, string followUpMode, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCustomerFollowUpDto>> GetFollowupList(string customerArchivesId, string belongingBusinessId, string followUpMode, int pageIndex, int pageSize)
         {
             List<AppCustomerFollowUpDto> appCustomerFollowUpDtoList = new();
 
@@ -1157,6 +1158,10 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 if (followUpMode.IsNotBlank())
                 {
                     queryCustomerFollowRecord = queryCustomerFollowRecord.Where(x => x.FollowUpMode == followUpMode);
+                }
+                if (belongingBusinessId.IsNotBlank())
+                {
+                    queryCustomerFollowRecord = queryCustomerFollowRecord.Where(x => x.FollowUpPersonId == belongingBusinessId);
                 }
                 queryCustomerFollowRecord = queryCustomerFollowRecord.OrderByDescending(x => x.LastFollowUpDate);
 

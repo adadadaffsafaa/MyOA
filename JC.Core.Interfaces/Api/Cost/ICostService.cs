@@ -181,9 +181,10 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <summary>
         /// 获取登录用户所属小组，各业务员名下的服务费到期客户数和安装未回款车辆数
         /// </summary>
+        /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<List<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string[] belongingBusinessIdArray);
+        Task<List<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 获取该业务员所有的服务费超期数据
@@ -270,10 +271,11 @@ namespace JC.Core.Interfaces.Api.Cost
         /// 获取该客户名下所有车辆明细
         /// </summary>
         /// <param name="costomerUnit">客户单位</param>
+        /// <param name="belongingBusinessId">所属业务员id</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<AppCarCostInformationDto>> GetCarInformationByCustomerUnitAsync(string costomerUnit, int pageIndex, int pageSize);
+        Task<PagedResult<AppCarCostInformationDto>> GetCarInformationByCustomerUnitAsync(string costomerUnit, string belongingBusinessId, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取该业务员小组的安装费车辆挂账信息，按客户分类显示
@@ -287,6 +289,17 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
         Task<PagedResult<AppCarCostInformationDto>> GetInstallFeeInstallAccountByCustomerUnitAsync(string dateStr,string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string costomerUnit, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 获取该业务员费用已跟进的客户列表
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="costomerUnit">客户单位</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<AppCarCostInformationDto>> GetFeeFollowListByCustomerUnitAsync(string dateStr, string belongingBusinessId, string costomerUnit, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取该客户名下未回款挂账明细

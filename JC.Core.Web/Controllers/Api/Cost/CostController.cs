@@ -272,7 +272,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetTotalExpireCurrentMonth([FromBody] ApiFilters apiFilters)
         {
-            var totalExpireCurrentMonth = await _costService.GetTotalExpireQuantityCurrentMonthAsync(apiFilters.BelongingBusinessIdArray);
+            var totalExpireCurrentMonth = await _costService.GetTotalExpireQuantityCurrentMonthAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
 
             return Json(totalExpireCurrentMonth);
         }
@@ -390,7 +390,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetCarInformationByCustomerUnit([FromBody] ApiFilters apiFilters)
         {
-            var carInformationWithinThisCustomerUnit = await _costService.GetCarInformationByCustomerUnitAsync(apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
+            var carInformationWithinThisCustomerUnit = await _costService.GetCarInformationByCustomerUnitAsync(apiFilters.CostomerUnit, apiFilters.BelongingBusinessId, apiFilters.page, apiFilters.rows);
 
             return Json(carInformationWithinThisCustomerUnit);
         }
@@ -406,6 +406,19 @@ namespace JC.Core.Web.Controllers.Api.Cost
             var carInformationWithinThisMonthByCustomerUnit = await _costService.GetInstallFeeInstallAccountByCustomerUnitAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId, apiFilters.BelongingBusinessIdArray, apiFilters.DateType, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
 
             return Json(carInformationWithinThisMonthByCustomerUnit);
+        }
+
+        /// <summary>
+        /// 获取该业务员费用已跟进的客户列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetFeeFollowListByCustomerUnit([FromBody] ApiFilters apiFilters)
+        {
+            var feeFollowListByCustomerUnit = await _costService.GetFeeFollowListByCustomerUnitAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
+
+            return Json(feeFollowListByCustomerUnit);
         }
 
         /// <summary>

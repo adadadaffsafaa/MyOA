@@ -159,6 +159,18 @@ namespace JC.Core.Models
 		public string CarCount { get; set; }
 
 		/// <summary>
+		/// 安装到期数量
+		/// </summary>
+		[Display(Name = "安装到期数量")]
+		public string InstallFeeCarCount { get; set; }
+
+		/// <summary>
+		/// 服务到期数量
+		/// </summary>
+		[Display(Name = "服务到期数量")]
+		public string ServiceFeeCarCount { get; set; }
+
+		/// <summary>
 		/// 服务费超期客户数
 		/// </summary>
 		[Display(Name = "服务费超期客户数")]
@@ -170,10 +182,16 @@ namespace JC.Core.Models
 		[Display(Name = "新装未回款车辆数")]
 		public string InstallFeeExpireCarCount { get; set; }
 
-        /// <summary>
-        /// 服务费超期金额
-        /// </summary>
-        [Display(Name = "服务费超期金额")]
+		/// <summary>
+		/// 跟进客户数量
+		/// </summary>
+		[Display(Name = "跟进客户数量")]
+		public string FollowCount { get; set; }
+
+		/// <summary>
+		/// 服务费超期金额
+		/// </summary>
+		[Display(Name = "服务费超期金额")]
         public string ServiceFeeExpireAmount { get; set; }
 
         /// <summary>

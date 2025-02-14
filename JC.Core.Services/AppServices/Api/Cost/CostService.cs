@@ -1067,12 +1067,14 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 pagesize = pageSize
             };
         }
+
         /// <summary>
         /// 获取登录用户所属小组，各业务员名下的服务费到期客户数和安装未回款车辆数
         /// </summary>
+        /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<List<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string[] belongingBusinessIdArray)
+        public async Task<List<AppCarCostInformationDto>> GetTotalExpireQuantityCurrentMonthAsync(string dateStr, string[] belongingBusinessIdArray)
         {
             var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
@@ -1102,6 +1104,10 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var usersList = await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
 
+            var startDate = DateTime.Parse(dateStr);
+            var endDate = startDate.AddMonths(1);
+            var queryCustomerFollowRecordList =await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && belongingBusinessIdArray.Contains(x.FollowUpPersonId) && x.LastFollowUpDate >= startDate && x.LastFollowUpDate < endDate).ToListAsync();
+
             List<AppCarCostInformationDto> appCarCostInformationList = new();
 
             foreach (var belongingBusinessId in belongingBusinessIdArray)
@@ -1112,12 +1118,15 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 var installFeeAmount = installAccountList.Where(x => x.BelongingBusinessId == belongingBusinessId).Sum(x => x.NotReceivedAmount).ToString();
                 var belongingBusiness = usersList.FirstOrDefault(x => x.Id == belongingBusinessId)?.RealName;
 
+                var followCount = queryCustomerFollowRecordList.Where(x => x.FollowUpPersonId == belongingBusinessId).GroupBy(x => x.CustomerName).Select(x => x.First()).Count();
+
                 AppCarCostInformationDto appCarCostInformationDto = new()
                 {
                     ServiceFeeExpireCostomerUnitCount = costomerUnitCount,
                     InstallFeeExpireCarCount = installCount,
                     ServiceFeeExpireAmount = serviceFeeAmount,
                     InstallFeeExpireAmount = installFeeAmount,
+                    FollowCount = followCount.ToString(),
                     BelongingBusiness = belongingBusiness,
                     BelongingBusinessId = belongingBusinessId,
                 };
@@ -1533,26 +1542,33 @@ namespace JC.Core.Services.AppServices.Api.Cost
                                     );
 
             var costomerUnitList = basicInformation.Select(x => x.CostomerUnit).ToList();
-            var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
-            var customerFollowRecordGroupByList = customerFollowRecordList.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerName).Select(g => g.First()).ToList();
+            var queryCustomerFollowRecord = _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && costomerUnitList.Contains(x.CustomerName));
+            if (!string.IsNullOrEmpty(belongingBusinessId))
+            {
+                queryCustomerFollowRecord = queryCustomerFollowRecord.Where(x => x.FollowUpPersonId == belongingBusinessId);
+            }
+            var customerFollowRecordList = await queryCustomerFollowRecord.OrderByDescending(x => x.LastFollowUpDate).ToListAsync();
             var customerArchivesDict = await _context.CustomerArchives
                             .Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerUnit))
                             .ToDictionaryAsync(x => x.CustomerUnit, x => x.Id);
 
-
             var threeMonthsDateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")).AddMonths(-3);
 
             var appCarCostInformationList = (from b in basicInformation
-                                             join a in customerFollowRecordGroupByList on b.CostomerUnit equals a.CustomerName into gj
-                                             from x in gj.DefaultIfEmpty()
                                              select new AppCarCostInformationDto()
                                              {
                                                  Id = b.Id,
                                                  CostomerUnit = b.CostomerUnit,
                                                  BelongingBusinessId = b.BelongingBusinessId ?? basicInformationDict.GetValueOrDefault(b.CostomerUnit)?.BelongingBusinessId,
                                                  BelongingBusiness = b.BelongingBusiness ?? basicInformationDict.GetValueOrDefault(b.CostomerUnit)?.BelongingBusiness,
-                                                 LastFollowUpDateStr = x?.LastFollowUpDate?.ToString("yyyy-MM-dd"),
-                                                 LastFollowUpDate = x?.LastFollowUpDate,
+                                                 LastFollowUpDate = customerFollowRecordList
+                                                                    .Where(x => x.FollowUpPersonId == b.BelongingBusinessId && x.CustomerName == b.CostomerUnit)
+                                                                    .Select(x => x.LastFollowUpDate)
+                                                                    .FirstOrDefault(),
+                                                 LastFollowUpDateStr = (customerFollowRecordList
+                                                                    .Where(x => x.FollowUpPersonId == b.BelongingBusinessId && x.CustomerName == b.CostomerUnit)
+                                                                    .Select(x => x.LastFollowUpDate)
+                                                                    .FirstOrDefault())?.ToString("yyyy-MM-dd"),
                                                  CustomerArchivesId = customerArchivesDict.GetValueOrDefault(b.CostomerUnit, ""),
                                                  NextTimePayDate = Convert.ToDateTime(b.NextTimePayDate).ToString("yyyy-MM-dd"),
                                                  CarCount = basicInformationList.Count(a => a.CostomerUnit == b.CostomerUnit).ToString(),
@@ -1665,20 +1681,25 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// 获取该客户名下所有车辆明细
         /// </summary>
         /// <param name="costomerUnit">单位名称</param>
+        /// <param name="belongingBusinessId">所属业务员id</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCarCostInformationDto>> GetCarInformationByCustomerUnitAsync(string costomerUnit, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetCarInformationByCustomerUnitAsync(string costomerUnit, string belongingBusinessId, int pageIndex, int pageSize)
         {
             var count = 0;
 
             PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
 
-            var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.CarType == "行业车" && x.CostomerUnit == costomerUnit).OrderBy(x=>x.NextTimePayDate);
+            var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.CostomerUnit == costomerUnit);
+            if (belongingBusinessId.IsNotBlank())
+            {
+                basicInformation = basicInformation.Where(x => x.BelongingBusinessId == belongingBusinessId);
+            }
 
             count = basicInformation.Count();
 
-            appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
+            appCarCostInformationSelect = await basicInformation.OrderBy(x => x.NextTimePayDate).Select(x => new AppCarCostInformationDto
             {
                 Id = x.Id,
                 CarNum = x.CarNum,
@@ -1739,47 +1760,126 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var installAccountList = await queryInstallAccount.ToListAsync();
 
-            var installAccount = installAccountList.OrderBy(x => x.InstallDate).GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
-            var installAccountDict = installAccountList
-                                    .Where(x => x.BelongingBusinessId != null || x.BelongingBusiness != null || x.InstallDate != null)
-                                    .GroupBy(x => x.CostomerUnit)
-                                    .ToDictionary(
-                                        g => g.Key,
-                                        g => new
-                                        {
-                                            BelongingBusinessId = g.FirstOrDefault(a => a.BelongingBusinessId != null)?.BelongingBusinessId,
-                                            BelongingBusiness = g.FirstOrDefault(a => a.BelongingBusiness != null)?.BelongingBusiness,
-                                            InstallDate = g.FirstOrDefault(a => a.InstallDate != null)?.InstallDate?.ToString("yyyy-MM-dd")
-                                        }
-                                    );
+            var installAccount = installAccountList.OrderBy(x => x.InstallDate).GroupBy(x => new{ x.CostomerUnit, x.BelongingBusinessId}).Select(x => x.First()).ToList();
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
             var costomerUnitList = installAccount.Select(x => x.CostomerUnit).ToList();
-            var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
-            var customerFollowRecordGroupByList = customerFollowRecordList.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerName).Select(g => g.First()).ToList();
+            var queryCustomerFollowRecord =  _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && costomerUnitList.Contains(x.CustomerName));
+            if (!string.IsNullOrEmpty(belongingBusinessId))
+            {
+                queryCustomerFollowRecord = queryCustomerFollowRecord.Where(x => x.FollowUpPersonId == belongingBusinessId);
+            }
+            var customerFollowRecordList = await queryCustomerFollowRecord.ToListAsync();
+
             var customerArchivesDict = await _context.CustomerArchives
                             .Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerUnit))
                             .ToDictionaryAsync(x => x.CustomerUnit, x => x.Id);
 
-
             var threeMonthsDateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")).AddMonths(-3);
 
             var appCarCostInformationList = (from i in installAccount
-                                             join a in customerFollowRecordGroupByList on i.CostomerUnit equals a.CustomerName into gj
-                                               from x in gj.DefaultIfEmpty()
-                                               select new AppCarCostInformationDto()
-                                               {
-                                                   Id = i.Id,
-                                                   CostomerUnit = i.CostomerUnit,
-                                                   BelongingBusinessId = i.BelongingBusinessId ?? installAccountDict.GetValueOrDefault(i.CostomerUnit)?.BelongingBusinessId,
-                                                   BelongingBusiness = i.BelongingBusiness ?? installAccountDict.GetValueOrDefault(i.CostomerUnit)?.BelongingBusiness,
-                                                   InstallDate = i.InstallDate?.ToString("yyyy-MM-dd") ?? installAccountDict.GetValueOrDefault(i.CostomerUnit)?.InstallDate,
-                                                   LastFollowUpDateStr = x?.LastFollowUpDate?.ToString("yyyy-MM-dd"),
-                                                   LastFollowUpDate = x?.LastFollowUpDate,
-                                                   CustomerArchivesId = customerArchivesDict.GetValueOrDefault(i.CostomerUnit, ""),
-                                                   CarCount = installAccountList.Count(a => a.CostomerUnit == i.CostomerUnit).ToString(),
-                                               }).Where(x => dateType != "超三月未跟进" || (x.LastFollowUpDate == null || x.LastFollowUpDate < threeMonthsDateTime)).ToList();
+                                             select new AppCarCostInformationDto()
+                                             {
+                                                 Id = i.Id,
+                                                 CostomerUnit = i.CostomerUnit,
+                                                 BelongingBusinessId = i.BelongingBusinessId ,
+                                                 BelongingBusiness = i.BelongingBusiness,
+                                                 InstallDate = i.InstallDate?.ToString("yyyy-MM-dd"),
+                                                 CustomerArchivesId = customerArchivesDict.GetValueOrDefault(i.CostomerUnit, ""),
+                                                 CarCount = installAccountList.Count(a => a.CostomerUnit == i.CostomerUnit && a.BelongingBusinessId == i.BelongingBusinessId).ToString(),
+                                                 LastFollowUpDate = customerFollowRecordList
+                                                                    .Where(x => x.FollowUpPersonId == i.BelongingBusinessId && x.CustomerName == i.CostomerUnit)
+                                                                    .Select(x => x.LastFollowUpDate)
+                                                                    .FirstOrDefault(),
+                                                 LastFollowUpDateStr = (customerFollowRecordList
+                                                                    .Where(x => x.FollowUpPersonId == i.BelongingBusinessId && x.CustomerName == i.CostomerUnit)
+                                                                    .Select(x => x.LastFollowUpDate)
+                                                                    .FirstOrDefault())?.ToString("yyyy-MM-dd"),
+                                             }).Where(x => dateType != "超三月未跟进" || (x.LastFollowUpDate == null || x.LastFollowUpDate < threeMonthsDateTime)).ToList();
+
+            var appCarCostInformationSelect = appCarCostInformationList.Skip(skip).Take(pageSize).ToList();
+
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect,
+                records = appCarCostInformationList.Count,
+                page = pageIndex,
+                pagesize = pageSize,
+            };
+        }
+
+        /// <summary>
+        /// 获取该业务员费用已跟进的客户列表
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="costomerUnit">单位名称</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<AppCarCostInformationDto>> GetFeeFollowListByCustomerUnitAsync(string dateStr, string belongingBusinessId, string costomerUnit, int pageIndex, int pageSize)
+        {
+            var startDate = DateTime.Parse(dateStr);
+            var endDate = startDate.AddMonths(1);
+            var belongingBusinessName = (await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == belongingBusinessId))?.RealName;
+
+            var queryCustomerFollowRecord = _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && belongingBusinessId == x.FollowUpPersonId && x.LastFollowUpDate >= startDate && x.LastFollowUpDate < endDate);
+            if (costomerUnit.IsNotBlank())
+            {
+                queryCustomerFollowRecord = queryCustomerFollowRecord.Where(x => x.CustomerName.Contains(costomerUnit));
+            }
+            var queryCustomerFollowRecordList = await queryCustomerFollowRecord.ToListAsync();
+            var queryCustomerFollowRecordGroupByList = queryCustomerFollowRecordList.OrderByDescending(x=>x.LastFollowUpDate).GroupBy(x => x.CustomerName).Select(x => x.First()).ToList();
+            var queryCustomerNameList = queryCustomerFollowRecordGroupByList.Select(x => x.CustomerName).ToList();
+
+            //获取新装未回款数据
+            var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && belongingBusinessId == x.BelongingBusinessId && queryCustomerNameList.Contains(x.CostomerUnit)).ToListAsync();
+
+            //获取服务已到期未回款数据（不含已挂账数据）
+            var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && belongingBusinessId == x.BelongingBusinessId && x.CarType == "行业车" && queryCustomerNameList.Contains(x.CostomerUnit) && x.NextTimePayDate < currentDate).ToListAsync();
+            var queryBasicInformationIdArray = queryBasicInformationList.Select(x => x.Id).ToArray();
+            var installAccountList = await _context.InstallAccount
+                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                .ToListAsync();
+            var installAccountDict = queryInstallAccountList
+                .GroupBy(x => x.BasicInformationId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+            if (queryBasicInformationList.Count > 0)
+            {
+                queryBasicInformationList = queryBasicInformationList
+                        .Where(item => !installAccountDict.ContainsKey(item.Id))
+                        .ToList();
+            }
+
+            var customerArchivesDict = await _context.CustomerArchives
+                            .Where(x => !x.IsDeleted && queryCustomerNameList.Contains(x.CustomerUnit))
+                            .ToDictionaryAsync(x => x.CustomerUnit, x => x.Id);
+
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+            List<AppCarCostInformationDto> appCarCostInformationList = new();
+            foreach (var item in queryCustomerNameList)
+            {
+                var installAccountCount = queryInstallAccountList.Count(x => x.CostomerUnit == item);
+                var basicInformationCount = queryBasicInformationList.Count(x => x.CostomerUnit == item);
+                var customerFollowRecord = queryCustomerFollowRecordGroupByList.FirstOrDefault(x => x.CustomerName == item);
+
+                AppCarCostInformationDto appCarCostInformationDto = new()
+                {
+                    CostomerUnit = item,
+                    BelongingBusinessId = belongingBusinessId,
+                    BelongingBusiness = belongingBusinessName,
+                    LastFollowUpDateStr = customerFollowRecord?.LastFollowUpDate?.ToString("yyyy-MM-dd"),
+                    LastFollowUpDate = customerFollowRecord?.LastFollowUpDate,
+                    CustomerArchivesId = customerArchivesDict.GetValueOrDefault(item, ""),
+                    InstallFeeCarCount = installAccountCount.ToString(),
+                    ServiceFeeCarCount = basicInformationCount.ToString(),
+                };
+
+                appCarCostInformationList.Add(appCarCostInformationDto);
+            }
 
             var appCarCostInformationSelect = appCarCostInformationList.Skip(skip).Take(pageSize).ToList();
 
