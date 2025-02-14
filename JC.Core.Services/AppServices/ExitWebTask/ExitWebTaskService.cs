@@ -1572,7 +1572,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                             customerArchives.UpdateTime = DateTime.Now;
 
                             var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，该客户下已无车辆，所以系统自动将该客户由已合作客户转为意向" + Environment.NewLine;
-                            customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(customerArchives, userName, modifiedContent));
+                            customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(customerArchives, userName, modifiedContent, true, false));
                         }
                     }
                     else
@@ -1586,13 +1586,14 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                             var createDateTime = queryExitWebTask.CreateDateTime;
                             var creator = queryExitWebTask.Creator;
 
+                            var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，该客户下有车辆恢复使用或者转入，所以系统自动将该客户由意向转为已合作客户" + Environment.NewLine;
+
                             //客户档案变更记录的行业转意向为空，说明该客户是新建档案并且为意向客户，需要将第一签约人跟第一签约时间填充为变更任务单的创建人跟创建时间
                             //客户档案变更记录的行业转意向不为空并且转移的时间大于六个月，说明该客户是重新签约回来，需要重新归属第一签约人跟第一签约时间
                             if (queryCustomerArchivesChangeContent == null || (queryCustomerArchivesChangeContent != null && queryCustomerArchivesChangeContent.IndustryTransferIntentionTime?.AddMonths(6) < createDateTime))
                             {
-                                var modifiedContent1 = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，所以系统自动将该客户的第一签约人由" + customerArchives.FirstSigner + "更改为" + creator + Environment.NewLine;
-                                modifiedContent1 = modifiedContent1 + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，所以系统自动将该客户的第一签约时间由" + customerArchives.FirstSigningTime + "更改为" + createDateTime + Environment.NewLine;
-                                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(customerArchives, userName, modifiedContent1));
+                                modifiedContent = modifiedContent + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，所以系统自动将该客户的第一签约人由" + customerArchives.FirstSigner + "更改为" + creator + Environment.NewLine;
+                                modifiedContent = modifiedContent + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，所以系统自动将该客户的第一签约时间由" + customerArchives.FirstSigningTime + "更改为" + createDateTime + Environment.NewLine;
 
                                 customerArchives.FirstSigner = creator;
                                 if (creator.IsNotBlank())
@@ -1607,8 +1608,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                             customerArchives.Updater = userName;
                             customerArchives.UpdateTime = DateTime.Now;
 
-                            var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，该客户下有车辆恢复使用或者转入，所以系统自动将该客户由意向转为已合作客户" + Environment.NewLine;
-                            customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(customerArchives, userName, modifiedContent));
+                            customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(customerArchives, userName, modifiedContent, false, true));
                         }
                     }
                 }
@@ -1668,8 +1668,10 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <param name="customerArchives"></param>
         /// <param name="creator"></param>
         /// <param name="modifiedContent"></param>
+        /// <param name="industryTransferIntention"></param>
+        /// <param name="intentionTransferIndustry"></param>
         /// <returns></returns>
-        private static CustomerArchivesChangeContentEntity CreateCustomerArchivesChangeContentEntity(CustomerArchivesEntity customerArchives, string creator, string modifiedContent)
+        private static CustomerArchivesChangeContentEntity CreateCustomerArchivesChangeContentEntity(CustomerArchivesEntity customerArchives, string creator, string modifiedContent, bool industryTransferIntention, bool intentionTransferIndustry)
         {
             CustomerArchivesChangeContentEntity customerArchivesChangeContentEntity = new()
             {
@@ -1680,8 +1682,17 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 BelongingBusiness = customerArchives.BelongingBusiness,
                 BelongingBusinessId = customerArchives.BelongingBusinessId,
                 ModifiedContent = modifiedContent,
-                IndustryTransferIntentionTime = DateTime.Now,
             };
+
+            if (industryTransferIntention)
+            {
+                customerArchivesChangeContentEntity.IndustryTransferIntentionTime = DateTime.Now;
+            }
+
+            if (intentionTransferIndustry)
+            {
+                customerArchivesChangeContentEntity.IntentionTransferIndustryTime = DateTime.Now;
+            }
 
             return customerArchivesChangeContentEntity;
         }
@@ -1977,7 +1988,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 customerArchives.UpdateTime = DateTime.Now;
 
                                 var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，该客户下已无车辆，所以系统自动将该客户由已合作客户转为意向" + Environment.NewLine;
-                                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(customerArchives, userName, modifiedContent));
+                                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(customerArchives, userName, modifiedContent, true, false));
                             }
                         }
                         else
@@ -1990,13 +2001,14 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 var createDateTime = exitWebTask.CreateDateTime;
                                 var creator = exitWebTask.Creator;
 
+                                var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，该客户下有车辆恢复使用或者转入，所以系统自动将该客户由意向转为已合作客户" + Environment.NewLine;
+                               
                                 //客户档案变更记录的行业转意向为空，说明该客户是新建档案并且为意向客户，需要将第一签约人跟第一签约时间填充为变更任务单的创建人跟创建时间
                                 //客户档案变更记录的行业转意向不为空并且转移的时间大于六个月，说明该客户是重新签约回来，需要重新归属第一签约人跟第一签约时间
                                 if (queryCustomerArchivesChangeContent == null || (queryCustomerArchivesChangeContent != null && queryCustomerArchivesChangeContent.IndustryTransferIntentionTime?.AddMonths(6) < createDateTime))
                                 {
-                                    var modifiedContent1 = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，所以系统自动将该客户的第一签约人由" + customerArchives.FirstSigner + "更改为" + creator + Environment.NewLine;
-                                    modifiedContent1 = modifiedContent1 + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，所以系统自动将该客户的第一签约时间由" + customerArchives.FirstSigningTime + "更改为" + createDateTime + Environment.NewLine;
-                                    customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(customerArchives, userName, modifiedContent1));
+                                    modifiedContent = modifiedContent + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，所以系统自动将该客户的第一签约人由" + customerArchives.FirstSigner + "更改为" + creator + Environment.NewLine;
+                                    modifiedContent = modifiedContent + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，所以系统自动将该客户的第一签约时间由" + customerArchives.FirstSigningTime + "更改为" + createDateTime + Environment.NewLine;
 
                                     customerArchives.FirstSigner = creator;
                                     if (creator.IsNotBlank())
@@ -2011,8 +2023,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 customerArchives.Updater = userName;
                                 customerArchives.UpdateTime = DateTime.Now;
 
-                                var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 处理" + taskType + "任务，该客户下有车辆恢复使用或者转入，所以系统自动将该客户由意向转为已合作客户" + Environment.NewLine;
-                                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(customerArchives, userName, modifiedContent));
+                                customerArchivesChangeContentEntities.Add(CreateCustomerArchivesChangeContentEntity(customerArchives, userName, modifiedContent, false, true));
                             }
                         }
                     }
