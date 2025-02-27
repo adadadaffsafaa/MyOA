@@ -2056,8 +2056,46 @@ namespace JC.Core.Services.AppServices.Prove
 
             query = await QueryGpsRenewalProve(query, filters, false);
 
-            var queryList = await query.OrderBy(x=>x.CarNum).ThenByDescending(x=>x.ServeValidStartDate).ToListAsync();
+            var querySelect = from g in query
+                              select new GpsRenewalProveDto
+                              {
+                                  Id = g.Id,
+                                  BasicInformationId = g.BasicInformationId,
+                                  IsInvalidatedStr = g.IsInvalidated ? "是" : "否",
+                                  FreightHandleState = g.FreightHandleState,
+                                  PrintedHandleState = g.PrintedHandleState,
+                                  GeneratedState = g.GeneratedState,
+                                  ProveNumber = g.ProveNumber,
+                                  PaymentState = g.PaymentState,
+                                  CarNum = g.CarNum,
+                                  TerminalID = g.TerminalID,
+                                  CarOwner = g.CarOwner,
+                                  ServeValidStartDate = g.ServeValidStartDate,
+                                  ServeValidLastDate = g.ServeValidLastDate,
+                                  Money = g.Money,
+                                  BelongingBusiness = g.BelongingBusiness,
+                                  Creator = g.Creator,
+                                  CreateDateTime = g.CreateDateTime,
+                                  Remarks = g.Remarks,
+                              };
 
+            var queryList = await querySelect.OrderBy(x=>x.CarNum).ThenByDescending(x=>x.ServeValidStartDate).ToListAsync();
+
+            var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
+            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
+
+            foreach (var item in queryList)
+            {
+                //查找该辆车是否已经有入过帐了
+                //条件为服务有效期开始，结束时间跟金额都必须相等，跟销账一致（服务费）
+                //条件为结束时间跟金额都必须相等，跟销账一致（安装费）
+                var querySeviceFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "服务费" && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
+                var queryInstallFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "安装费" && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.InstallFee == item.Money);
+                item.EntryState = (querySeviceFee != null || queryInstallFee != null) ? "已入账" : "未入账";
+            }
+
+            queryList = queryList.Where(x => x.EntryState == filters.EntryState).ToList();
+          
             if (queryList.Count > 0)
             {
                 DataTable dt = new();
@@ -2067,9 +2105,11 @@ namespace JC.Core.Services.AppServices.Prove
                 dt.Columns.Add("车载号", typeof(string));
                 dt.Columns.Add("服务有限开始时间", typeof(string));
                 dt.Columns.Add("服务有限期结束时间", typeof(string));
+                dt.Columns.Add("金额", typeof(string));
                 dt.Columns.Add("所属业务员", typeof(string));
                 dt.Columns.Add("下单业务员", typeof(string));
                 dt.Columns.Add("下单时间", typeof(string));
+                dt.Columns.Add("备注", typeof(string));
 
                 foreach (var item in queryList)
                 {
@@ -2080,9 +2120,11 @@ namespace JC.Core.Services.AppServices.Prove
                     row["车载号"] = item.TerminalID;
                     row["服务有限开始时间"] = item.ServeValidStartDate?.ToString("yyyy-MM-dd");
                     row["服务有限期结束时间"] = item.ServeValidLastDate?.ToString("yyyy-MM-dd");
+                    row["金额"] = item.Money;
                     row["所属业务员"] = item.BelongingBusiness;
                     row["下单业务员"] = item.Creator;
                     row["下单时间"] = item.CreateDateTime.ToString("yyyy-MM-dd");
+                    row["备注"] = item.Remarks;
                     dt.Rows.Add(row);
                 }
 
