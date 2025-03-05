@@ -1,5 +1,4 @@
-﻿using JC.Core.Data.Entity;
-using JC.Core.Infrastructure;
+﻿using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.AppDto;
 using JC.Core.Models.Customer;
@@ -140,8 +139,12 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// 获取客户名称列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员数组</param>
+        /// <param name="searchValue">前端查询值</param>
+        /// <param name="isIntentionStr">是否意向</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<List<AppCustomerFollowUpDto>> GetCustomerUnitList(string[] belongingBusinessIdArray);
+        Task<List<AppCustomerFollowUpDto>> GetCustomerUnitList(string[] belongingBusinessIdArray, string searchValue, string isIntentionStr, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取客户联系人列表

@@ -189,7 +189,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         [HttpPost]
         public async Task<IActionResult> GetCustomerUnitList([FromBody] ApiFilters apiFilters)
         {
-            var proFessionalTitlesList = await _followUpService.GetCustomerUnitList(apiFilters.BelongingBusinessIdArray);
+            var proFessionalTitlesList = await _followUpService.GetCustomerUnitList(apiFilters.BelongingBusinessIdArray, apiFilters.SearchValue, apiFilters.IsIntentionStr, apiFilters.page, apiFilters.rows);
 
             return Json(proFessionalTitlesList);
         }

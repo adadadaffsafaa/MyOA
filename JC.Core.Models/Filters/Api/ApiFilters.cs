@@ -307,6 +307,11 @@ namespace JC.Core.Models.Filters.Api
         public string IsIntention { get; set; }
 
         /// <summary>
+        /// 客户分类字符串
+        /// </summary>
+        public string IsIntentionStr { get; set; }
+
+        /// <summary>
         /// 优惠金额
         /// </summary>
         public string PreferentialAmount { get; set; }

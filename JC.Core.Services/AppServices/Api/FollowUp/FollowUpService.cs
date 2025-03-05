@@ -988,22 +988,40 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// 获取客户名称列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员数组</param>
+        /// <param name="searchValue">前端查询值</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<List<AppCustomerFollowUpDto>> GetCustomerUnitList(string[] belongingBusinessIdArray)
+        public async Task<List<AppCustomerFollowUpDto>> GetCustomerUnitList(string[] belongingBusinessIdArray, string searchValue, string isIntentionStr, int pageIndex, int pageSize)
         {
             List<AppCustomerFollowUpDto> customerUnitList = new();
 
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
+                var queryCustomerUnit = _context.CustomerArchives.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
 
-                customerUnitList = await (from c in _context.CustomerArchives
-                                          where !c.IsDeleted && belongingBusinessIdArray.Contains(c.BelongingBusinessId)
+                if (searchValue.IsNotBlank())
+                {
+                    queryCustomerUnit = queryCustomerUnit.Where(x => x.CustomerUnit.Contains(searchValue));
+                }
+                if (isIntentionStr.IsNotBlank())
+                {
+                    var isIntention = isIntentionStr == "意向";
+                    queryCustomerUnit = queryCustomerUnit.Where(x => x.IsIntention == isIntention);
+                }
+
+                if(pageIndex > 0  && pageSize > 0)
+                {
+                    var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+                    queryCustomerUnit = queryCustomerUnit.Select(x => x).Skip(skip).Take(pageSize);
+                }
+
+                customerUnitList = await (from c in queryCustomerUnit
                                           select new AppCustomerFollowUpDto
                                           {
                                               CustomerUnit = c.CustomerUnit,
                                               CustomerArchivesId = c.Id,
                                           }).ToListAsync();
-
             }
 
             return customerUnitList;
