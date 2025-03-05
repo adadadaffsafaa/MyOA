@@ -93,6 +93,8 @@ using JC.Core.Interfaces.Api.ChangeTask;
 using JC.Core.Services.AppServices.Api.ChangeTask;
 using JC.Core.Interfaces.Api.GpsRenewalProve;
 using JC.Core.Services.AppServices.Api.GpsRenewalProve;
+using JC.Core.Interfaces.Api.CustomerArchives;
+using JC.Core.Services.AppServices.Api.CustomerArchives;
 
 namespace JC.Core.Web
 {
@@ -376,7 +378,7 @@ namespace JC.Core.Web
             services.AddScoped<IFinancialVehicleManagementService, FinancialVehicleManagementService>();
 
             //客户档案
-            services.AddScoped<ICustomerArchivesService, CustomerArchivesService>();
+            services.AddScoped<Interfaces.ICustomerArchivesService, CustomerArchivesService>();
 
             //个人货车
             services.AddScoped<IPrivateTruckService, PrivateTruckService>();
@@ -483,6 +485,8 @@ namespace JC.Core.Web
             services.AddScoped<IChangeTaskService, ChangeTaskService>();
 
             services.AddScoped<IDingTalkGpsRenewalProveService, DingTalkGpsRenewalProveService>();
+
+            services.AddScoped<IDingCustomerArchivesService, DingCustomerArchivesService>();
 
             //代码生成器
             services.AddScoped<ICodeGenertor, CodeGenerator>();
