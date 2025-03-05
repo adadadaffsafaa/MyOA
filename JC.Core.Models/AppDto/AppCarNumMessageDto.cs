@@ -158,6 +158,12 @@ namespace JC.Core.Models.AppDto
         public string PaymentType { get; set; }
 
         /// <summary>
+        /// 服务费欠款金额
+        /// </summary>
+        [Display(Name = "服务费欠款金额")]
+        public string ServiceExpirationAmount { get; set; }
+
+        /// <summary>
         /// 安装费未收金额
         /// </summary>
         [Display(Name = "安装费未收金额")]

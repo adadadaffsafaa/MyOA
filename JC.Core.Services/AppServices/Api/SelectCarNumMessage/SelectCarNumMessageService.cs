@@ -57,6 +57,8 @@ namespace JC.Core.Services.AppServices.Api.SelectCarNumMessage
 
             var queryInstallAccount = await _context.InstallAccount.FirstOrDefaultAsync(x => !x.IsDeleted && x.PaymentState != "已回款" && x.NotReceivedAmount > 0 && x.BasicInformationId == basicinformationId);
 
+            var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
+
             return new AppCarNumMessageDto
             {
                 Id = queryBasicInformation.Id,
@@ -76,6 +78,7 @@ namespace JC.Core.Services.AppServices.Api.SelectCarNumMessage
                 UseState = queryBasicInformation.UseState,
                 ContactMode = queryBasicInformation.ContactMode,
                 InstallNotReceivedAmount = queryInstallAccount != null ? queryInstallAccount.NotReceivedAmount.ToString() : "0",
+                ServiceExpirationAmount = queryBasicInformation.NextTimePayDate < dateTime ? queryBasicInformation.ServiceFee.ToString() : "0",
             };
         }
 
