@@ -73,9 +73,8 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                             .Where(item => !installAccountDict.ContainsKey(item.Id))
                             .ToList();
                 }
-                var basicInformationGroupByList = basicInformationList.GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
-                dto.ServiceExpirationCarNumBer = basicInformationGroupByList.Count().ToString();
-                var serviceExpirationFee = basicInformationGroupByList.Sum(x => x.ServiceFee);
+                dto.ServiceExpirationCarNumBer = basicInformationList.Count().ToString();
+                var serviceExpirationFee = basicInformationList.Sum(x => x.ServiceFee);
                 dto.ServiceExpirationFee = serviceExpirationFee.ToString();
 
                 dto.AllExpiratFee = (installExpirationFee + serviceExpirationFee).ToString();
@@ -118,8 +117,9 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                 appCustomerArchivesDtoList = queryResult.Select(b => new AppCustomerArchivesDto
                 {
                     CarNum = b.CarNum,
-                    NextTimePayDateStr = b.NextTimePayDate?.ToString("yyyy-MM-dd"), 
-                    Money = b.ServiceFee.ToString(),
+                    NextTimePayDateStr = b.NextTimePayDate?.ToString("yyyy-MM-dd"),
+                    ServiceFee = b.ServiceFee.ToString(),
+                    InstallFee = b.InstallFee.ToString(),
                     UseState = b.UseState,
                 }).ToList();
             }
@@ -217,13 +217,12 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                             .Where(item => !installAccountDict.ContainsKey(item.Id))
                             .ToList();
                 }
-                var basicInformationGroupByList = basicInformationList.GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
 
                 var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
-                records = basicInformationGroupByList.Count();
+                records = basicInformationList.Count();
 
-                var queryResult = basicInformationGroupByList
+                var queryResult = basicInformationList
                     .OrderBy(x => x.InstallDate)
                                         .Skip(skip)
                                         .Take(pageSize)

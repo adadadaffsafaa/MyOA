@@ -185,6 +185,18 @@ namespace JC.Core.Models.AppDto
         public string Money { get; set; }
 
         /// <summary>
+        /// 服务费
+        /// </summary>
+        [Display(Name = "服务费")]
+        public string ServiceFee { get; set; }
+
+        /// <summary>
+        /// 安装费
+        /// </summary>
+        [Display(Name = "安装费")]
+        public string InstallFee { get; set; }
+
+        /// <summary>
         /// 使用状态
         /// </summary>
         [Display(Name = "使用状态")]
