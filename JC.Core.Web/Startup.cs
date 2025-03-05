@@ -95,6 +95,8 @@ using JC.Core.Interfaces.Api.GpsRenewalProve;
 using JC.Core.Services.AppServices.Api.GpsRenewalProve;
 using JC.Core.Interfaces.Api.CustomerArchives;
 using JC.Core.Services.AppServices.Api.CustomerArchives;
+using JC.Core.Services.AppServices.Api.SelectCarNumMessage;
+using JC.Core.Interfaces.Api.SelectCarNumMessage;
 
 namespace JC.Core.Web
 {
@@ -487,6 +489,8 @@ namespace JC.Core.Web
             services.AddScoped<IDingTalkGpsRenewalProveService, DingTalkGpsRenewalProveService>();
 
             services.AddScoped<IDingCustomerArchivesService, DingCustomerArchivesService>();
+
+            services.AddScoped<ISelectCarNumMessageService, SelectCarNumMessageService>();
 
             //´úÂëÉú³ÉÆ÷
             services.AddScoped<ICodeGenertor, CodeGenerator>();

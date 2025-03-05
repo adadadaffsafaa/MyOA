@@ -1,11 +1,9 @@
-﻿using JC.Core.Interfaces.Sys;
+﻿using JC.Core.Interfaces.Api.SelectCarNumMessage;
+using JC.Core.Interfaces.Sys;
 using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.Api;
 using JC.Core.Web.Filters;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Api.SelectCarNumMessage
@@ -14,10 +12,12 @@ namespace JC.Core.Web.Controllers.Api.SelectCarNumMessage
     public class SelectCarNumMessageController : Controller
     {
         private readonly ISysService _sysService;
+        private readonly ISelectCarNumMessageService _selectCarNumMessageService;
 
-        public SelectCarNumMessageController(ISysService sysService)
+        public SelectCarNumMessageController(ISysService sysService, ISelectCarNumMessageService selectCarNumMessage)
         {
             _sysService = sysService;
+            _selectCarNumMessageService = selectCarNumMessage;
         }
 
         /// <summary>
@@ -45,6 +45,58 @@ namespace JC.Core.Web.Controllers.Api.SelectCarNumMessage
             var result = await _sysService.GetCarInfo(filters);
 
             return Json(result);
+        }
+
+        /// <summary>
+        /// 获取车辆列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarNumList([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _selectCarNumMessageService.GetCarNumListAsync(apiFilters.CarType, apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
+
+            return Json(proFessionalTitlesList);
+        }
+
+        /// <summary>
+        /// 获取车辆信息
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarNumMessage([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _selectCarNumMessageService.GetCarNumMessageAsync(apiFilters.BasicinformationId);
+
+            return Json(proFessionalTitlesList);
+        }
+
+        /// <summary>
+        /// 获取车辆跟进记录列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetFollowupList([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _selectCarNumMessageService.GetFollowupListAsync(apiFilters.BasicinformationId, apiFilters.page, apiFilters.rows);
+
+            return Json(proFessionalTitlesList);
+        }
+
+        /// <summary>
+        /// 获取车辆回款记录列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCarNumPaymentList([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _selectCarNumMessageService.GetCarNumPaymentListAsync(apiFilters.BasicinformationId, apiFilters.page, apiFilters.rows);
+
+            return Json(proFessionalTitlesList);
         }
     }
 }

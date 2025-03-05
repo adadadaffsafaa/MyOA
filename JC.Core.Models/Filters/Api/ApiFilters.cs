@@ -440,5 +440,15 @@ namespace JC.Core.Models.Filters.Api
         /// 车辆信息
         /// </summary>
         public List<ExitWebTaskDto> CarMessageList { get; set; }
+
+        /// <summary>
+        /// 车类型
+        /// </summary>
+        public string CarType { get; set; }
+
+        /// <summary>
+        /// 基础资料id
+        /// </summary>
+        public string BasicinformationId { get; set; }
     }
 }
