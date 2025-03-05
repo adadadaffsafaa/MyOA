@@ -378,7 +378,7 @@ namespace JC.Core.Web
             services.AddScoped<IFinancialVehicleManagementService, FinancialVehicleManagementService>();
 
             //客户档案
-            services.AddScoped<Interfaces.ICustomerArchivesService, CustomerArchivesService>();
+            services.AddScoped<ICustomerArchivesService, CustomerArchivesService>();
 
             //个人货车
             services.AddScoped<IPrivateTruckService, PrivateTruckService>();
