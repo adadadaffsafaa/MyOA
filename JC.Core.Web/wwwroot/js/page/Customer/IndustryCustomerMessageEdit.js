@@ -411,6 +411,33 @@ var com = {
                 obj.PreferentialMonths = res["PreferentialMonths"];
                 obj.Remarks = res["Remarks"];
 
+                const serviceFee = Number.parseFloat(obj.ServiceFee);
+                const installFee = Number.parseFloat(obj.InstallFee);
+                const money = Number.parseFloat(obj.Money);
+
+                if (Number.isNaN(serviceFee) || Number.isNaN(installFee) || Number.isNaN(money)) {
+                    layer.msg("费用请输入有效的数字");
+                    return false;
+                }
+
+                if (serviceFee <= 0 && installFee <= 0) {
+                    layer.msg("安装费跟服务费不能都小于等于0");
+                    return false;
+                }
+
+                if (money <= 0) {
+                    layer.msg("金额不能小于等于0");
+                    return false;
+                }
+
+                const fee = +(serviceFee + installFee).toFixed(2);
+                const checkedMoney = +money.toFixed(2);
+
+                if (fee !== checkedMoney) {
+                    layer.msg("安装费+服务费 要等于金额");
+                    return false;
+                }
+
                 //最后关闭弹出层
                 layer.close(index);
 
@@ -530,10 +557,10 @@ var com = {
                                     if (obj.Month != "" && obj.Month != 0) {
                                         item.Month = obj.Month;
                                     }
-                                    if (obj.ServiceFee != "") {
+                                    if (obj.ServiceFee != 0 && obj.ServiceFee != "") {
                                         item.ServiceFee = obj.ServiceFee;
                                     }
-                                    if (obj.InstallFee != "") {
+                                    if (obj.InstallFee != 0 && obj.InstallFee != "") {
                                         item.InstallFee = obj.InstallFee;
                                     }
                                     if (obj.PreferentialAmount != 0 && obj.PreferentialAmount != "") {
