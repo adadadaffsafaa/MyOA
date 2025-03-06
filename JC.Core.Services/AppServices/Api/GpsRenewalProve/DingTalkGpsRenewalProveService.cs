@@ -47,7 +47,14 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 
             if (!apiFilters.IsSuperAdminFlag)
             {
-                query = query.Where(x => x.BelongingBusinessId == apiFilters.UserId);
+                if (apiFilters.UserId.IsNotBlank())
+                {
+                    query = query.Where(x => x.BelongingBusinessId == apiFilters.UserId);
+                }
+                if(apiFilters.BelongingBusinessIdArray != null && apiFilters.BelongingBusinessIdArray.Length > 0)
+                {
+                    query = query.Where(x => apiFilters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
+                }
             }
             if (apiFilters.TaskType.IsNotBlank())
             {
@@ -451,7 +458,14 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 
             if (!apiFilters.IsSuperAdminFlag)
             {
-                query = query.Where(x => x.BelongingBusinessId == apiFilters.UserId);
+                if (apiFilters.UserId.IsNotBlank())
+                {
+                    query = query.Where(x => x.BelongingBusinessId == apiFilters.UserId);
+                }
+                if (apiFilters.BelongingBusinessIdArray != null && apiFilters.BelongingBusinessIdArray.Length > 0)
+                {
+                    query = query.Where(x => apiFilters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
+                }
             }
             if (apiFilters.TaskType.IsNotBlank())
             {
