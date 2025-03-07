@@ -267,9 +267,17 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                 entity.IsWrittenOff = true; //默认需要销账
 
                 //存在服务期内的证明，重新开的证明不需要挂账
-                var queryGpsRenewalProveList = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && dto.Id == x.BasicInformationId).ToList();
+                var queryGpsRenewalProveList =await _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && dto.Id == x.BasicInformationId).ToListAsync();
                 var gpsRenewalProve = queryGpsRenewalProveList.FirstOrDefault(x => x.CreateDateTime.Date != entity.CreateDateTime.Date && x.ServeValidStartDate?.AddDays(-3) <= dto.ServeValidStartDate && x.ServeValidLastDate?.AddDays(3) >= dto.ServeValidLastDate);
                 if (gpsRenewalProve != null)
+                {
+                    entity.PaymentState = "已回款";
+                    entity.IsWrittenOff = false;
+                }
+
+                //行业车并且不是代办跟渠道的车辆不需要挂账
+                var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => x.Id == entity.BasicInformationId);
+                if (queryBasicInformation != null && queryBasicInformation.CarType == "行业车" && queryBasicInformation.CostomerType != "代办客户" && queryBasicInformation.CostomerType != "渠道客户")
                 {
                     entity.PaymentState = "已回款";
                     entity.IsWrittenOff = false;
