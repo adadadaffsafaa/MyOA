@@ -4,6 +4,7 @@ using JC.Core.Models.Prove;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
@@ -257,6 +258,31 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
         public async Task<IActionResult> RefuseInvalidatedProve([FromBody] ApiFilters apiFilters)
         {
             var result = await _dingTalkGpsRenewalProveService.RefuseInvalidatedProveAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 返回入账数据
+        /// </summary>
+        /// <param name="idsArrayStr">id数组字符串</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetGpsRenewalProveEntryData([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkGpsRenewalProveService.GetGpsRenewalProveEntryDataAsync(apiFilters.Id, apiFilters.UserId).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 入账GPS续费证明数据
+        /// </summary>
+        /// <param name="dto">更新的数据</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> EntryProveData([FromBody] GpsRenewalProveDto dto)
+        {
+            var result = await _dingTalkGpsRenewalProveService.EntryProveDataAsync(dto);
 
             return Json(result);
         }

@@ -25,6 +25,7 @@ using static iText.Kernel.Font.PdfFontFactory;
 using Aspose.Pdf.Devices;
 using JC.Core.Models.Filters;
 using JC.Core.Interfaces.Sys;
+using JC.Core.Data.Entity.Customer;
 
 namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 {
@@ -522,6 +523,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                    select new GpsRenewalProveDto
                                    {
                                        Id = q.Id,
+                                       BasicInformationId = q.BasicInformationId,
                                        CreateDateTime = q.CreateDateTime,
                                        ProveNumber = q.ProveNumber ?? "未生成电子档",
                                        CarNum = q.CarNum,
@@ -537,11 +539,26 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                        InvalidatedState = q.InvalidatedState,
                                        ProveUrlAddress = q.ProveUrlAddress,
                                        ImageUrlAddress = q.ImageUrlAddress,
+                                       ServeValidStartDate = q.ServeValidStartDate,
+                                       ServeValidLastDate =q.ServeValidLastDate,
                                        ServeValidDateStr = (q.ServeValidStartDate != null ? q.ServeValidStartDate.Value.ToString("yyyy-MM-dd") : "") + "至" + (q.ServeValidLastDate != null ? q.ServeValidLastDate.Value.ToString("yyyy-MM-dd") : ""),
                                    }).OrderByDescending(x => x.CreateDateTime)
                                    .ThenByDescending(x => x.ProveNumber)
                                    .Skip(skip).Take(apiFilters.rows)
                                    .ToListAsync();
+
+            var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
+            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
+
+            foreach (var item in queryList)
+            {
+                //查找该辆车是否已经有入过帐了
+                //条件为服务有效期开始，结束时间跟金额都必须相等，跟销账一致（服务费）
+                //条件为结束时间跟金额都必须相等，跟销账一致（安装费）
+                var querySeviceFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "服务费" && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
+                var queryInstallFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "安装费" && x.ServiceEndTime == item.ServeValidLastDate && x.InstallFee == item.Money);
+                item.EntryState = (querySeviceFee != null || queryInstallFee != null) ? "已入账" : "未入账";
+            }
 
             return new PagedResult<GpsRenewalProveDto>
             {
@@ -968,5 +985,133 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 
             return await _context.SaveChangesAsync() > 0;
         }
+
+        public async Task<GpsRenewalProveDto> GetGpsRenewalProveEntryDataAsync(string id, string userId)
+        {
+            GpsRenewalProveDto dto = new();
+
+            var gpsRenewalProve = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+            dto.CarOwner = gpsRenewalProve.CarOwner;
+            dto.Money = gpsRenewalProve.Money;
+            dto.EntryMoney = gpsRenewalProve.Money;
+            dto.CarNum = gpsRenewalProve.CarNum;
+            dto.TerminalID = gpsRenewalProve.TerminalID;
+
+            var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userId);
+            dto.EntryTime = DateTime.Now.ToString("yyyy-MM-dd");
+            dto.EntryBusiness = user?.RealName;
+            dto.EntryBusinessId = userId;
+            dto.RealityCollectionPeople = user?.RealName;
+            dto.RealityCollectionPeopleId = userId;
+
+            var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && gpsRenewalProve.BasicInformationId == x.Id);
+            if(queryBasicInformation != null)
+            {
+                dto.CarOwner = queryBasicInformation.CostomerUnit;
+            }
+
+            return dto;
+        }
+
+        public async Task<StatusDto> EntryProveDataAsync(GpsRenewalProveDto dto)
+        {
+            StatusDto returnDto = new();
+
+            try
+            {
+                var queryGpsRenewalProve = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && dto.Id == x.Id);
+
+                var queryBasicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && queryGpsRenewalProve.BasicInformationId == x.Id);
+
+                var entity = GetIndustryCustomerMessageEntity(queryGpsRenewalProve, queryBasicInformation, dto);
+
+                var queryUser = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.UserId);
+                var userName = queryUser != null ? queryUser.RealName : "";
+                entity.Creator = userName;
+
+                await _context.IndustryCustomerMessage.AddAsync(entity);
+
+                returnDto.Data = entity.Id;
+                returnDto.Success = await _context.SaveChangesAsync() > 0;
+                if (!returnDto.Success)
+                {
+                    returnDto.Message = "入账失败";
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error("钉钉续费证明入账出现异常：" + ex.Message);
+                returnDto.Success = false;
+                returnDto.Message = "入账过程中出现错误（" + ex.Message + "）,请联系管理员";
+            }
+
+            return returnDto;
+        }
+
+        /// <summary>
+        /// 返回行业入账信息表实体数据
+        /// </summary>
+        /// <param name="grp">续费证明数据</param>
+        /// <param name="bif">基础资料数据</param>
+        /// <param name="dto">前端数据</param>
+        /// <returns></returns>
+        private static IndustryCustomerMessageEntity GetIndustryCustomerMessageEntity(GpsRenewalProveEntity grp, BasicInformationEntity bif, GpsRenewalProveDto dto)
+        {
+            IndustryCustomerMessageEntity entity = new();
+            entity.Init();
+
+            //从续费证明接口入账 默认值
+            entity.Month = "12";
+            entity.InstallFee = 0;
+            entity.PreferentialMonths = 0;
+            entity.PreferentialAmount = 0;
+            entity.InstallAccountId = "";
+            entity.MemberShipGroup = "";
+            entity.EntryAuditState = "已入账,未审核";
+            entity.DetailAuditState = "金额未审核";
+            entity.FeeType = "服务费";
+            entity.DataSource = DataSourceType.DingTalk;
+            entity.IndustryCustomerAccountId = Guid.NewGuid().ToString("N");
+
+            //开取续费证明时填写的数据
+            entity.CarNum = grp.CarNum;
+            entity.TerminalID = grp.TerminalID;
+            entity.ServiceBeginTime = grp.ServeValidStartDate;
+            entity.ServiceEndTime = grp.ServeValidLastDate;
+            entity.Money = grp.Money.Value;
+            entity.ServiceFee = grp.Money;
+            entity.ReceivablesMoney = grp.Money.Value;
+            entity.EntryMoney = grp.Money;
+            entity.BelongingBusiness = grp.BelongingBusiness;
+            entity.BelongingBusinessId = grp.BelongingBusinessId;
+            entity.BusinessContacts = grp.Creator;
+
+            //前端入账业务员填写的值
+            entity.EntryBusiness = dto.EntryBusiness;
+            entity.EntryBusinessId = dto.EntryBusinessId;
+            entity.EntryTime = DateTime.Parse(dto.EntryTime);
+            entity.EntryType = dto.EntryType;
+            entity.RealityCollectionPeople = dto.RealityCollectionPeople;
+            entity.RealityCollectionPeopleId = dto.RealityCollectionPeopleId;
+            entity.EntryRemarks = dto.EntryRemarks;
+            entity.PreferentialAmount = dto.PreferentialAmount;
+            entity.PreferentialMonths = dto.PreferentialMonths;
+
+            //其他基础数据从基础资料获取
+            entity.BasicinformationId = bif.Id;
+            entity.CostomerUnit = bif.CostomerUnit;
+            entity.State = (bif.NextTimePayDate < DateTime.Now || bif.NextTimePayDate == null) ? "已过期" : bif.NextTimePayDate > DateTime.Now.AddMonths(3) ? "未到期" : "近三月到期";
+            entity.MotorCade = bif.MotorCade;
+            entity.CostomerType = bif.CostomerType;
+            entity.FirstSigner = bif.FirstSigner;
+            entity.FirstSignerId = bif.FirstSignerId;
+            entity.FirstSigningTime = bif.FirstSigningTime;
+            entity.SelfMadeNumber = bif.SelfMadeNumber;
+            entity.UseState = bif.UseState;
+            entity.CarType = bif.CarType;
+
+            return entity;
+        }
+
     }
 }

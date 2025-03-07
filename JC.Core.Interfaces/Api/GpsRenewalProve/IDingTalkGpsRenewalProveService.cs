@@ -129,5 +129,20 @@ namespace JC.Core.Interfaces.Api.GpsRenewalProve
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         Task<bool> RefuseInvalidatedProveAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 返回GPS续费证明入账数据
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="userId">用户id</param>
+        /// <returns></returns>
+        Task<GpsRenewalProveDto> GetGpsRenewalProveEntryDataAsync(string id, string userId);
+
+        /// <summary>
+        /// 入账GPS续费证明数据
+        /// </summary>
+        /// <param name="dto">更新的数据</param>
+        /// <returns></returns>
+        Task<StatusDto> EntryProveDataAsync(GpsRenewalProveDto dto);
     }
 }
