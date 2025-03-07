@@ -74,6 +74,9 @@ function btnEntry() {
     var realityCollectionPeopleId = $("#RealityCollectionPeopleId").val();
     var idArrayStr = $("#IdArrayStr").val();
     var entryRemarks = $("#EntryRemarks").val();
+    var entryRemarks = $("#EntryRemarks").val();
+    var preferentialAmount = $("#PreferentialAmount").val();
+    var preferentialMonths = $("#PreferentialMonths").val();
 
     if (common.isEmpty(entryType)) {
         layer.msg("请选择入账方式");
@@ -98,7 +101,18 @@ function btnEntry() {
         type: 'POST',
         traditional: true,
         url: '/GpsRenewalProve/CustomerEntry',	//这是后端接口的url
-        data: { EntryBusiness: entryBusiness, EntryBusinessId: entryBusinessId, EntryType: entryType, EntryTime: entryTime, IdArrayStr: idArrayStr, EntryRemarks: entryRemarks, RealityCollectionPeople: realityCollectionPeople, RealityCollectionPeopleId: realityCollectionPeopleId, },
+        data: {
+            EntryBusiness: entryBusiness,
+            EntryBusinessId: entryBusinessId,
+            EntryType: entryType,
+            EntryTime: entryTime,
+            IdArrayStr: idArrayStr,
+            EntryRemarks: entryRemarks,
+            RealityCollectionPeople: realityCollectionPeople,
+            RealityCollectionPeopleId: realityCollectionPeopleId,
+            PreferentialAmount: preferentialAmount,
+            PreferentialMonths: preferentialMonths,
+        },
         success: function (data) {
             $('#loading').hide();
             if (data.success) {

@@ -236,5 +236,16 @@ namespace JC.Core.Models.Filters.Prove
         /// 是否作废
         /// </summary>
         public string IsInvalidatedStr { get; set; }
+
+        /// <summary>
+        /// 优惠金额
+        /// </summary>
+        public decimal? PreferentialAmount { get; set; }
+
+        /// <summary>
+        /// 优惠月数
+        /// </summary>
+        public int PreferentialMonths { get; set; }
+
     }
 }

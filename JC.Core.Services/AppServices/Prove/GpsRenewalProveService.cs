@@ -2036,6 +2036,8 @@ namespace JC.Core.Services.AppServices.Prove
             entity.RealityCollectionPeople = filters.RealityCollectionPeople;
             entity.RealityCollectionPeopleId = filters.RealityCollectionPeopleId;
             entity.EntryRemarks = filters.EntryRemarks;
+            entity.PreferentialAmount = filters.PreferentialAmount;
+            entity.PreferentialMonths = filters.PreferentialMonths;
 
             //其他基础数据从基础资料获取
             entity.BasicinformationId = bif.Id;
