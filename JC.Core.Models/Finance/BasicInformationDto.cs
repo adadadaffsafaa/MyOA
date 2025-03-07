@@ -392,5 +392,12 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "续费结束时间")]
         public DateTime? ServeValidLastDate { get; set; }
+
+
+        /// <summary>
+        /// 异常时间字符串
+        /// </summary>
+        [Display(Name = "异常时间字符串")]
+        public string AbnormalDateStr { get; set; }
     }
 }

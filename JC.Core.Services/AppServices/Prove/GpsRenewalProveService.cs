@@ -32,6 +32,9 @@ using Microsoft.AspNetCore.Http;
 using Jcts.Core.Infrastructure.Utilities;
 using OfficeOpenXml;
 using JctsSafe.Core.Infrastructure.Utilities;
+using JC.Core.Models.Filters;
+using JC.Core.Interfaces.Sys;
+using JC.Core.Models.XJData;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -41,6 +44,7 @@ namespace JC.Core.Services.AppServices.Prove
     public class GpsRenewalProveService : IGpsRenewalProveService
     {
         private readonly MySQLContext _context;
+        private readonly ISysService _sysService;
         private readonly IDataCacheService _dataCacheService;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
@@ -48,10 +52,11 @@ namespace JC.Core.Services.AppServices.Prove
         /// ctor
         /// </summary>
         /// <param name="context"></param>
-        public GpsRenewalProveService(MySQLContext context, IDataCacheService dataCacheService)
+        public GpsRenewalProveService(MySQLContext context, IDataCacheService dataCacheService, ISysService sysService)
         {
             _context = context;
             _dataCacheService = dataCacheService;
+            _sysService = sysService;
         }
 
         /// <summary>
@@ -197,8 +202,18 @@ namespace JC.Core.Services.AppServices.Prove
                                    }).OrderByDescending(x => x.CarNum).Skip(skip).Take(filters.rows).ToListAsync();
 
             var idArray = queryList.Select(x => x.Id).ToArray();
+            var carNumArray = queryList.Select(x => x.CarNum).ToArray();
 
             var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.GeneratedState == "待生成" && idArray.Contains(x.BasicInformationId)).ToListAsync();
+
+
+            CXCarFilter cXCarFilter = new();
+            cXCarFilter.CarNumArray = carNumArray;
+            cXCarFilter.page = 1;
+            cXCarFilter.rows = 50;
+            var result = await _sysService.GetCarInfo(cXCarFilter);
+
+            var carAbnormalDtoList = result.rows.Any() ? result.rows : null;
 
             foreach (var item in queryList)
             {
@@ -212,6 +227,12 @@ namespace JC.Core.Services.AppServices.Prove
                 }
 
                 item.WaitDisposeProve = waitDisposeProve;
+
+                if (carAbnormalDtoList != null)
+                {
+                    var carAbnormalDto = carAbnormalDtoList.FirstOrDefault(x => item.CarNum == x.CarNum && item.TerminalID == x.TerminalID);
+                    item.AbnormalDateStr = carAbnormalDto?.AbnormalDate?.ToString("yyyy-MM-dd HH:mm:ss");
+                }
             }
 
             return new PagedResult<BasicInformationDto>
