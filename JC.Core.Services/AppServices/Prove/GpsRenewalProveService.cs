@@ -411,7 +411,8 @@ namespace JC.Core.Services.AppServices.Prove
         public async Task<bool> GpsRenewalProvePlaceAnOrderAsync(List<GpsRenewalProveDto> gpsRenewalProveAddDataList, string userName, string userId)
         {
             var basicInformationIdArray = gpsRenewalProveAddDataList.Select(x => x.Id).ToArray();
-            var queryGpsRenewalProveList = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && basicInformationIdArray.Contains(x.BasicInformationId)).ToList();
+            var queryGpsRenewalProveList =await _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && basicInformationIdArray.Contains(x.BasicInformationId)).ToListAsync();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.Id)).ToListAsync();
             
             List<GpsRenewalProveEntity> entityList = new();
 
@@ -454,6 +455,14 @@ namespace JC.Core.Services.AppServices.Prove
                 var gpsRenewalProve = queryGpsRenewalProveList
                                          .FirstOrDefault(x => x.BasicInformationId == item.Id && x.CreateDateTime.Date != entity.CreateDateTime.Date && x.ServeValidStartDate?.AddDays(-3) <= item.ServeValidStartDate && x.ServeValidLastDate?.AddDays(3) >= item.ServeValidLastDate);
                 if(gpsRenewalProve != null)
+                {
+                    entity.PaymentState = "已回款";
+                    entity.IsWrittenOff = false;
+                }
+
+                //行业车并且不是代办跟渠道的车辆不需要挂账
+                var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == entity.BasicInformationId);
+                if (queryBasicInformation != null && queryBasicInformation.CarType == "行业车" && queryBasicInformation.CostomerType != "代办客户" && queryBasicInformation.CostomerType != "渠道客户")
                 {
                     entity.PaymentState = "已回款";
                     entity.IsWrittenOff = false;
@@ -597,9 +606,19 @@ namespace JC.Core.Services.AppServices.Prove
                     break;
 
                 case "编辑":
-                case "删除":
                     //校验是否存在已回款的数据
                     result = HasPaymentStateData(queryGpsRenewalProveList, operateType, result);
+                    //校验是否存在已作废的数据
+                    result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
+                    //校验是否存在财务已处理货运的数据
+                    result = HasHandledFreightData(queryGpsRenewalProveList, operateType, result);
+                    //校验是否存在财务已处理打印的数据
+                    result = HasHandledPrintedData(queryGpsRenewalProveList, operateType, result);
+                    //已生成电子档的数据
+                    result = HasGeneratedElectronicDocsData(queryGpsRenewalProveList, operateType, result);
+                    break;
+
+                case "删除":
                     //校验是否存在已作废的数据
                     result = HasInvalidatedData(queryGpsRenewalProveList, operateType, result);
                     //校验是否存在财务已处理货运的数据
