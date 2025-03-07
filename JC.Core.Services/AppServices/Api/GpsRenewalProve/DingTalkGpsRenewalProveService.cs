@@ -23,17 +23,21 @@ using System.Text;
 using System.Threading.Tasks;
 using static iText.Kernel.Font.PdfFontFactory;
 using Aspose.Pdf.Devices;
+using JC.Core.Models.Filters;
+using JC.Core.Interfaces.Sys;
 
 namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 {
     public class DingTalkGpsRenewalProveService : IDingTalkGpsRenewalProveService
     {
+        private readonly ISysService _sysService;
         private readonly MySQLContext _context;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
-        public DingTalkGpsRenewalProveService(MySQLContext context)
+        public DingTalkGpsRenewalProveService(MySQLContext context, ISysService sysService)
         {
             _context = context;
+            _sysService = sysService;
         }
 
         /// <summary>
@@ -109,6 +113,24 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                        ServeValidStartDateStr = i.NextTimePayDate != null ? i.NextTimePayDate.Value.ToString("yyyy-MM-dd") : "",
                                        ServeValidLastDateStr = i.NextTimePayDate != null ? i.NextTimePayDate.Value.AddYears(1).ToString("yyyy-MM-dd") : "",
                                    }).OrderBy(x => x.CarNum).Skip(skip).Take(30).ToListAsync();
+
+            var carNumArray = queryList.Select(x => x.CarNum).ToArray();
+            CXCarFilter cXCarFilter = new();
+            cXCarFilter.CarNumArray = carNumArray;
+            cXCarFilter.page = 1;
+            cXCarFilter.rows = 50;
+            var result = await _sysService.GetCarInfo(cXCarFilter);
+
+            var carAbnormalDtoList = result.rows.Any() ? result.rows : null;
+
+            foreach (var item in queryList)
+            {
+                if (carAbnormalDtoList != null)
+                {
+                    var carAbnormalDto = carAbnormalDtoList.FirstOrDefault(x => item.CarNum == x.CarNum && item.TerminalID == x.TerminalID);
+                    item.AbnormalDateStr = carAbnormalDto?.AbnormalDate?.ToString("yyyy-MM-dd HH:mm:ss");
+                }
+            }
 
             return queryList;
         }

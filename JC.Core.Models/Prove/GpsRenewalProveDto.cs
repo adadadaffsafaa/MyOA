@@ -518,5 +518,12 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Display(Name = "电子档类型 （image为图片，pdf为PDF文档）")]
         public String Type { get; set; }
+
+
+        /// <summary>
+        /// 异常时间字符串
+        /// </summary>
+        [Display(Name = "异常时间字符串")]
+        public string AbnormalDateStr { get; set; }
     }
 }
