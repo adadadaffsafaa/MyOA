@@ -20,6 +20,11 @@ namespace JC.Core.Models.Filters.Api
         public string UserId { get; set; }
 
         /// <summary>
+        /// 车牌类型（单条、批量）
+        /// </summary>
+        public string IsCarSum { get; set; }
+
+        /// <summary>
         /// 所属业务员Id
         /// </summary>
         public string BelongingBusinessId { get; set; }

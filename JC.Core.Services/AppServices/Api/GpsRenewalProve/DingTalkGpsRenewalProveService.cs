@@ -581,7 +581,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                    select new GpsRenewalProveDto
                                    {
                                        Id = q.Id,
-                                       ServeValidLastDate = q.ServeValidLastDate,
+                                       BasicInformationId = q.BasicInformationId,
                                        ProveNumber = q.ProveNumber ?? "未生成电子档",
                                        CarNum = q.CarNum,
                                        TerminalID = q.TerminalID,
@@ -596,6 +596,8 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                        InvalidatedState = q.InvalidatedState,
                                        ProveUrlAddress = q.ProveUrlAddress,
                                        ImageUrlAddress=q.ImageUrlAddress,
+                                       ServeValidStartDate = q.ServeValidStartDate,
+                                       ServeValidLastDate = q.ServeValidLastDate,
                                        ServeValidDateStr = (q.ServeValidStartDate != null ? q.ServeValidStartDate.Value.ToString("yyyy-MM-dd") : "") + "至" + (q.ServeValidLastDate != null ? q.ServeValidLastDate.Value.ToString("yyyy-MM-dd") : ""),
                                    }).OrderByDescending(x => x.ServeValidLastDate)
                                    .ToListAsync();

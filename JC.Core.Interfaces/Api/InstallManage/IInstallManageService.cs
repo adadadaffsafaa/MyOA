@@ -220,9 +220,10 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// <summary>
         /// 添加维护单-该车辆是否已经存在维护单了
         /// </summary>
+        /// <param name="isCarSum">车牌类型（单条、批量）</param>
         /// <param name="carNumStr">车牌号字符串</param>
         /// <returns></returns>
-        Task<StatusDto> CarNumIsExistMainTainFormParams(string carNumStr);
+        Task<StatusDto> CarNumIsExistMainTainFormParams(string isCarSum, string carNumStr);
 
         /// <summary>
         /// 添加维护单

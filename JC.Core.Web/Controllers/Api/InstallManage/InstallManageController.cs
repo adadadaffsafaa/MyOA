@@ -315,7 +315,7 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         [HttpPost]
         public async Task<IActionResult> CarNumIsExistMainTainFormParams([FromBody] ApiInstallFormFilters apiInstallFormFilters)
         {
-            var count = await _installManageService.CarNumIsExistMainTainFormParams(apiInstallFormFilters.CarNumStr);
+            var count = await _installManageService.CarNumIsExistMainTainFormParams(apiInstallFormFilters.IsCarSum, apiInstallFormFilters.CarNumStr);
 
             return Json(count);
         }

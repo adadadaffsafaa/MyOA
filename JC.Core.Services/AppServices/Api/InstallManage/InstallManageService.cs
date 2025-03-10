@@ -1583,9 +1583,10 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <summary>
         /// 添加维护单-该车辆是否已经存在维护单了
         /// </summary>
+        /// <param name="isCarSum">车牌类型（单条、批量）</param>
         /// <param name="carNumStr">车牌号字符串</param>
         /// <returns></returns>
-        public async Task<StatusDto> CarNumIsExistMainTainFormParams(string carNumStr)
+        public async Task<StatusDto> CarNumIsExistMainTainFormParams(string isCarSum, string carNumStr)
         {
             StatusDto dto = new() { Success = true };
 
@@ -1594,8 +1595,10 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 return new StatusDto { Success = false, Message = "车牌号为空" };
             }
 
-            String[] notString = new String[] { "挂", "中", "曼", "巴", "架" };
-            var carNumArray = StringExtension.GetArraySubString(carNumStr, notString);
+            String[] notString = { "挂", "中", "曼", "巴", "架", "号" };
+            var carNumArray = isCarSum == "单条"
+                                          ? new[] { carNumStr }
+                                          : StringExtension.GetArraySubString(carNumStr, notString);
 
             // 判断是否存在重复车牌号数据
             var duplicateCarNums = carNumArray.GroupBy(i => i)
@@ -1646,8 +1649,12 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             StatusDto statusDto = new();
             try
             {
-                String[] notString = new String[] { "挂", "中", "曼", "巴", "架" };
-                var carNumArray = StringExtension.GetArraySubString(apiInstallFormFilters.CarNumStr, notString);
+                String[] notString = new String[] { "挂", "中", "曼", "巴", "架", "号" };
+
+                var carNumArray = apiInstallFormFilters.IsCarSum == "单条"
+                                         ? new[] { apiInstallFormFilters.CarNumStr }
+                                         : StringExtension.GetArraySubString(apiInstallFormFilters.CarNumStr, notString);
+
                 var queryUsers = await _context.Users.Where(x => !x.IsDeleted && x.Id == apiInstallFormFilters.UserId).FirstOrDefaultAsync();
              
                 List<MaintainDataEntity> list = new();
