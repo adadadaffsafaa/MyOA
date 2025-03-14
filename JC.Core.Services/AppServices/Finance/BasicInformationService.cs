@@ -77,6 +77,8 @@ namespace JC.Core.Services.AppServices
                         InstallId = entity.InstallId,
                         CostomerUnit = entity.CostomerUnit,
                         MotorCade = entity.MotorCade,
+                        CarType = entity.CarType,
+                        UseState = entity.UseState,
                         CarNum = entity.CarNum,
                         CarNum_query = entity.CarNum_query,
                         SelfMadeNumber = entity.SelfMadeNumber,
@@ -230,6 +232,8 @@ namespace JC.Core.Services.AppServices
                         installAccountEntity.CostomerUnit = entity.CostomerUnit;
                         installAccountEntity.TerminalID = entity.TerminalID;
                         installAccountEntity.MotorCade = entity.MotorCade;
+                        installAccountEntity.CarType = entity.CarType;
+                        installAccountEntity.UseState = entity.UseState;
 
                         if (!dto.IsPlatFormHillock)//不是平台岗账号才对一下数据进行更新
                         {
@@ -675,12 +679,22 @@ namespace JC.Core.Services.AppServices
                     if (!string.IsNullOrEmpty(dto.UseStateName))
                     {
                         item.UseState = dto.UseStateName;
+                        if (installAccountEntity != null)
+                        {
+                            installAccountEntity.UseState = dto.UseStateName;
+                        }
+
                         remarks += "使用状态：由" + oldUseState + "变更为" + item.UseState + "；";
                     }
 
                     if (!string.IsNullOrEmpty(dto.CarType))
                     {
                         item.CarType = dto.CarType;
+                        if (installAccountEntity != null)
+                        {
+                            installAccountEntity.CarType = dto.CarType;
+                        }
+
                         remarks += "车类型：由" + oldCarType + "变更为" + item.CarType + "；";
                     }
                     if (!string.IsNullOrEmpty(dto.CostomerType))
