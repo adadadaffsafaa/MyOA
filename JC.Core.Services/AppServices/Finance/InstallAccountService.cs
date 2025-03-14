@@ -265,7 +265,8 @@ namespace JC.Core.Services.AppServices
                     x.MotorCade,
                     x.CostomerUnit,
                     x.PaymentState,
-                    x.UseState
+                    x.UseState,
+                    x.CarType
                 }).ToListAsync();
 
             //添加Excel列头
@@ -275,6 +276,7 @@ namespace JC.Core.Services.AppServices
             dt.Columns.Add("单位名称", typeof(string));
             dt.Columns.Add("隶属车队", typeof(string));
             dt.Columns.Add("车牌号", typeof(string));
+            dt.Columns.Add("车类型", typeof(string));
             dt.Columns.Add("自编号", typeof(string));
             dt.Columns.Add("车载号", typeof(string));
             dt.Columns.Add("设备名称", typeof(string));
@@ -300,6 +302,7 @@ namespace JC.Core.Services.AppServices
                 row["单位名称"] = ve.CostomerUnit;
                 row["隶属车队"] = ve.MotorCade;
                 row["车牌号"] = ve.CarNum;
+                row["车类型"] = ve.CarType;
                 row["自编号"] = ve.SelfMadeNumber;
                 row["车载号"] = ve.TerminalID;
                 row["设备名称"] = ve.EquipmentName;
@@ -354,11 +357,7 @@ namespace JC.Core.Services.AppServices
         private IQueryable<InstallAccountDto> QueryFilterData(InstallAccountFilters filters)
         {
 
-            var query = from i in _context.InstallAccount
-                        join b in _context.BasicInformation
-                        on i.BasicInformationId equals b.Id
-                        where !i.IsDeleted && !b.IsDeleted
-                        select new {i,b.CarType,b.UseState };
+            var query = _context.InstallAccount.Where(x => !x.IsDeleted);
 
             if (filters.UseState.IsNotBlank())
             {
@@ -366,126 +365,127 @@ namespace JC.Core.Services.AppServices
             }
             if (filters.CostomerUnit.IsNotBlank())
             {
-                query = query.Where(x => x.i.CostomerUnit != null && x.i.CostomerUnit.Contains(filters.CostomerUnit));
+                query = query.Where(x => x.CostomerUnit != null && x.CostomerUnit.Contains(filters.CostomerUnit));
             }
             if (filters.MotorCade.IsNotBlank())
             {
-                query = query.Where(x => x.i.MotorCade != null && x.i.MotorCade.Contains(filters.MotorCade));
+                query = query.Where(x => x.MotorCade != null && x.MotorCade.Contains(filters.MotorCade));
             }
             if (filters.CarNum.IsNotBlank())
             {
-                query = query.Where(x => x.i.CarNum != null && x.i.CarNum.Contains(filters.CarNum));
+                query = query.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum));
             }
             if (filters.SelfMadeNumber.IsNotBlank())
             {
-                query = query.Where(x => x.i.SelfMadeNumber != null && x.i.SelfMadeNumber.Contains(filters.SelfMadeNumber));
+                query = query.Where(x => x.SelfMadeNumber != null && x.SelfMadeNumber.Contains(filters.SelfMadeNumber));
             }
             if (filters.TerminalID.IsNotBlank())
             {
-                query = query.Where(x => x.i.TerminalID != null && x.i.TerminalID.Contains(filters.TerminalID));
+                query = query.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID));
             }
             if (null != filters.CarNumArray && !filters.CarNumArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                query = query.Where(x => filters.CarNumArray.Contains(x.i.CarNum_query) || (x.i.CarNum != null && filters.CarNumArray.Contains(x.i.CarNum)));
+                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum_query) || (x.CarNum != null && filters.CarNumArray.Contains(x.CarNum)));
             }
             if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                query = query.Where(x => x.i.TerminalID != null && filters.TerminalIDArray.Contains(x.i.TerminalID));
+                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
             }
             if (filters.EquipmentName.IsNotBlank())
             {
-                query = query.Where(x => x.i.EquipmentName != null && x.i.EquipmentName.Contains(filters.EquipmentName));
+                query = query.Where(x => x.EquipmentName != null && x.EquipmentName.Contains(filters.EquipmentName));
             }
             if (filters.BelongingBusinessId.IsNotBlank())
             {
-                query = query.Where(x => x.i.BelongingBusinessId == filters.BelongingBusinessId);
+                query = query.Where(x => x.BelongingBusinessId == filters.BelongingBusinessId);
             }
             if (filters.BusinessId.IsNotBlank())
             {
-                query = query.Where(x => x.i.BusinessId == filters.BusinessId);
+                query = query.Where(x => x.BusinessId == filters.BusinessId);
             }
             if (filters.EntryBusinessId.IsNotBlank())
             {
-                query = query.Where(x => x.i.EntryBusinessId == filters.EntryBusinessId);
+                query = query.Where(x => x.EntryBusinessId == filters.EntryBusinessId);
             }
             if (filters.FirstSignerId.IsNotBlank())
             {
-                query = query.Where(x => x.i.FirstSignerId == filters.FirstSignerId);
+                query = query.Where(x => x.FirstSignerId == filters.FirstSignerId);
             }
             if (filters.StartInstallDate != null)
             {
-                query = query.Where(x => x.i.InstallDate.Value >= filters.StartInstallDate);
+                query = query.Where(x => x.InstallDate.Value >= filters.StartInstallDate);
             }
             if (filters.EndInstallDate != null)
             {
-                query = query.Where(x => x.i.InstallDate.Value <= filters.EndInstallDate);
+                query = query.Where(x => x.InstallDate.Value <= filters.EndInstallDate);
             }
             if (filters.PaymentMode.IsNotBlank())
             {
-                query = query.Where(x => x.i.PaymentMode == filters.PaymentMode);
+                query = query.Where(x => x.PaymentMode == filters.PaymentMode);
             }
             if (filters.ReceivableAmount > 0)
             {
-                query = query.Where(x => x.i.ReceivableAmount == filters.ReceivableAmount);
+                query = query.Where(x => x.ReceivableAmount == filters.ReceivableAmount);
             }
             if (filters.ServiceFee > 0)
             {
-                query = query.Where(x => x.i.ServiceFee == filters.ServiceFee);
+                query = query.Where(x => x.ServiceFee == filters.ServiceFee);
             }
             if (filters.NotReceivedAmount > 0)
             {
-                query = query.Where(x => x.i.NotReceivedAmount == filters.NotReceivedAmount);
+                query = query.Where(x => x.NotReceivedAmount == filters.NotReceivedAmount);
             }
             if (filters.PaymentState.IsNotBlank())
             {
-                query = query.Where(x => x.i.PaymentState == filters.PaymentState);
+                query = query.Where(x => x.PaymentState == filters.PaymentState);
             }
             if (null != filters.BusinessIdArray && !filters.BusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 //拥有查看个人车辆所有的角色就放出所有个人车辆数据
-                query = query.Where(x =>(filters.IsPrivateCarFlag && x.CarType == "个人车辆") || (x.i.BelongingBusinessId != null && filters.BusinessIdArray.Contains(x.i.BelongingBusinessId)));
+                query = query.Where(x =>(filters.IsPrivateCarFlag && x.CarType == "个人车辆") || (x.BelongingBusinessId != null && filters.BusinessIdArray.Contains(x.BelongingBusinessId)));
             }
 
             var querySelect = query.Select(x => new InstallAccountDto
             {
-                BasicInformationId = x.i.BasicInformationId,
-                InstallId = x.i.InstallId,
-                BatchId = x.i.BatchId,
-                CostomerUnit = x.i.CostomerUnit,
-                MotorCade = x.i.MotorCade,
-                CarNum = x.i.CarNum,
-                SelfMadeNumber = x.i.SelfMadeNumber,
-                TerminalID = x.i.TerminalID,
-                EquipmentName = x.i.EquipmentName,
-                DepartmentId = x.i.DepartmentId,
-                DepartmentName = x.i.DepartmentName,
-                BusinessId = x.i.BusinessId,
-                Business = x.i.Business,
-                BelongingBusiness = x.i.BelongingBusiness,
-                BelongingBusinessId = x.i.BelongingBusinessId,
-                EntryBusinessId = x.i.EntryBusinessId,
-                EntryBusiness = x.i.EntryBusiness,
-                FirstSignerId = x.i.FirstSignerId,
-                FirstSigner = x.i.FirstSigner,
-                FirstSigningTime = x.i.FirstSigningTime,
-                InstallDate = x.i.InstallDate,
-                PaymentMode = x.i.PaymentMode,
-                InstallFee = x.i.InstallFee,
-                ServiceFee = x.i.ServiceFee,
-                ReceivableAmount = x.i.ReceivableAmount,
-                ReceivedAmount = x.i.ReceivedAmount,
-                NotReceivedAmount = x.i.NotReceivedAmount,
-                PaymentState = x.i.PaymentState,
-                PaymentStateText = x.i.PaymentState,
-                Remarks = x.i.Remarks,
-                MarketFee = x.i.MarketFee,
-                Id = x.i.Id,
-                CreateDateTime = x.i.CreateDateTime,
-                Creator = x.i.Creator,
-                Updater = x.i.Updater,
-                UpdateTime = x.i.UpdateTime,
-                IsDeleted = x.i.IsDeleted,
-                UseState = x.UseState
+                BasicInformationId = x.BasicInformationId,
+                InstallId = x.InstallId,
+                BatchId = x.BatchId,
+                CostomerUnit = x.CostomerUnit,
+                MotorCade = x.MotorCade,
+                CarNum = x.CarNum,
+                SelfMadeNumber = x.SelfMadeNumber,
+                TerminalID = x.TerminalID,
+                EquipmentName = x.EquipmentName,
+                DepartmentId = x.DepartmentId,
+                DepartmentName = x.DepartmentName,
+                BusinessId = x.BusinessId,
+                Business = x.Business,
+                BelongingBusiness = x.BelongingBusiness,
+                BelongingBusinessId = x.BelongingBusinessId,
+                EntryBusinessId = x.EntryBusinessId,
+                EntryBusiness = x.EntryBusiness,
+                FirstSignerId = x.FirstSignerId,
+                FirstSigner = x.FirstSigner,
+                FirstSigningTime = x.FirstSigningTime,
+                InstallDate = x.InstallDate,
+                PaymentMode = x.PaymentMode,
+                InstallFee = x.InstallFee,
+                ServiceFee = x.ServiceFee,
+                ReceivableAmount = x.ReceivableAmount,
+                ReceivedAmount = x.ReceivedAmount,
+                NotReceivedAmount = x.NotReceivedAmount,
+                PaymentState = x.PaymentState,
+                PaymentStateText = x.PaymentState,
+                Remarks = x.Remarks,
+                MarketFee = x.MarketFee,
+                Id = x.Id,
+                CreateDateTime = x.CreateDateTime,
+                Creator = x.Creator,
+                Updater = x.Updater,
+                UpdateTime = x.UpdateTime,
+                IsDeleted = x.IsDeleted,
+                UseState = x.UseState,
+                CarType = x.CarType,
             });
 
             return querySelect;

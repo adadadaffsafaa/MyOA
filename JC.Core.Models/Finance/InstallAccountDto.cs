@@ -233,5 +233,11 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "使用状态")]
         public string UseState { get; set; }
+
+        /// <summary>
+        /// 车类型
+        /// </summary>
+        [Display(Name = "车类型")]
+        public string CarType { get; set; }
     }
 }

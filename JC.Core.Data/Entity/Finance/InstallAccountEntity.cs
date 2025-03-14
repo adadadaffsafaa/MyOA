@@ -48,6 +48,20 @@ namespace JC.Core.Data.Entity
         public string MotorCade { get; set; }
 
         /// <summary>
+        /// 车类型
+        /// </summary>
+        [Description("车类型")]
+        [MaxLength(100)]
+        public string CarType { get; set; }
+
+        /// <summary>
+        /// 使用状态
+        /// </summary>
+        [Description("使用状态")]
+        [MaxLength(100)]
+        public string UseState { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         [Description("车牌号")]

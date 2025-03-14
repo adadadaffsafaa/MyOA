@@ -17,6 +17,8 @@ namespace JC.Core.Data.Configurations.Finance
 			builder.Property(e => e.BatchId);
 			builder.Property(e => e.CostomerUnit);
 			builder.Property(e => e.MotorCade);
+			builder.Property(e => e.CarType);
+			builder.Property(e => e.UseState);
 			builder.Property(e => e.CarNum);
 			builder.Property(e => e.SelfMadeNumber);
 			builder.Property(e => e.TerminalID);

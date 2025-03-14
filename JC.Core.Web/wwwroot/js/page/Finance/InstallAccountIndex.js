@@ -465,7 +465,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/InstallAccount/GetListWithPager',
-        colNames: ['查看', '编辑', '入账', '操作记录', '单位名称', '车牌号', '主键', '基础资料表Id', '新装表Id', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '是否删除', '添加时间', '回款状态值', '回款状态', '使用状态', '隶属车队', '自编号', '车载号', '设备名称', '所属业务员', '安装业务员', '第一签约人', '第一签约时间', '安装日期', '缴费方式', '市场费值', '市场费', '安装费', '服务费', '应收金额', '已收金额', '未收金额'],
+        colNames: ['查看', '编辑', '入账', '操作记录', '单位名称', '车牌号', '车类型', '主键', '基础资料表Id', '新装表Id', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '是否删除', '添加时间', '回款状态值', '回款状态', '使用状态', '隶属车队', '自编号', '车载号', '设备名称', '所属业务员', '安装业务员', '第一签约人', '第一签约时间', '安装日期', '缴费方式', '市场费值', '市场费', '安装费', '服务费', '应收金额', '已收金额', '未收金额'],
         colModel: [
             { name: 'Select', index: 'Select', width: 80, sortable: false, frozen: false },
             { name: 'Edit', index: 'Edit', width: 80, sortable: false, frozen: false },
@@ -473,6 +473,7 @@ $(document).ready(function () {
             { name: 'DataLog', index: 'DataLog', width: 100, sortable: false, frozen: false },
             { name: 'costomerUnit', index: 'costomerUnit', width: 60, width: 150, frozen: false, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'carNum', index: 'carNum', width: 120, frozen: false, hidden: common.fieldVisible('CarNum') },
+            { name: 'carType', index: 'carType', width: 120, frozen: false, hidden: false  },
             { name: 'id', index: 'id', width: 60, key: true, hidden: true },
             { name: 'basicInformationId', index: 'basicInformationId', width: 60, hidden: true },
             { name: 'installId', index: 'installId', width: 60, hidden: true },

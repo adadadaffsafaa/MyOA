@@ -36,6 +36,18 @@ namespace JC.Core.Models
         public String MotorCade { get; set; }
 
         /// <summary>
+        /// 车类型
+        /// </summary>
+        [Display(Name = "车类型")]
+        public string CarType { get; set; }
+
+        /// <summary>
+        /// 使用状态
+        /// </summary>
+        [Display(Name = "使用状态")]
+        public string UseState { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         [Display(Name = "车牌号")]
