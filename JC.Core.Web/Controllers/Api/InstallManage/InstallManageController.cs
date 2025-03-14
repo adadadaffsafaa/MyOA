@@ -257,6 +257,18 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         }
 
         /// <summary>
+        /// 添加安装单-获取客户信息
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCustomerUnitList([FromBody] ApiFilters apiFilters)
+        {
+            var count = await _installManageService.GetCustomerUnitList(apiFilters.SearchValue, apiFilters.page, apiFilters.rows);
+
+            return Json(count);
+        }
+
+        /// <summary>
         /// 添加安装单数据
         /// </summary>
         /// <param name="apiInstallFormFilters">API参数集</param>

@@ -191,6 +191,14 @@ namespace JC.Core.Interfaces.Api.InstallManage
         Task<List<BasicInformationDto>> GetPersonalCustomerUnitList();
 
         /// <summary>
+        /// 添加安装单,常规任务-获取客户信息
+        /// <param name="searchValue">前端查询值</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// </summary>
+        Task<List<BasicInformationDto>> GetCustomerUnitList(string searchValue, int pageIndex, int pageSize);
+
+        /// <summary>
         /// 添加安装单
         /// </summary>
         /// <param name="apiInstallFormFilters">API参数集</param>

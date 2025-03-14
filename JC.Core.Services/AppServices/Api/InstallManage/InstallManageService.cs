@@ -960,6 +960,38 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         }
 
         /// <summary>
+        /// 添加安装单,常规任务-获取客户信息
+        /// <param name="searchValue">前端查询值</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// </summary>
+        public async Task<List<BasicInformationDto>> GetCustomerUnitList(string searchValue, int pageIndex, int pageSize)
+        {
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+            List<BasicInformationDto> basicInformationDtoList = new();
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted);
+            if (searchValue.IsNotBlank())
+            {
+                queryBasicInformation = queryBasicInformation.Where(x => x.CostomerUnit.Contains(searchValue));
+            }
+
+            var queryUserList = (await queryBasicInformation.ToListAsync()).GroupBy(x => x.CostomerUnit).Select(x => x.First()).Skip(skip).Take(pageSize).ToList();
+
+            foreach (var item in queryUserList)
+            {
+                if (!string.IsNullOrEmpty(item.CostomerUnit))
+                {
+                    BasicInformationDto basicInformationDto = new();
+                    basicInformationDto.Id = item.Id;
+                    basicInformationDto.CostomerUnit = item.CostomerUnit;
+                    basicInformationDtoList.Add(basicInformationDto);
+                }
+            }
+
+            return basicInformationDtoList;
+        }
+
+        /// <summary>
         /// 添加安装单
         /// </summary>
         /// <param name="apiInstallFormFilters">API参数集</param>
