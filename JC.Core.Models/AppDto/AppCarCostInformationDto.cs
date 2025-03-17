@@ -15,6 +15,12 @@ namespace JC.Core.Models
 		public string Id { get; set; }
 
 		/// <summary>
+		/// 使用状态（在网、退网、暂停、已报废）
+		/// </summary>
+		[Display(Name = "使用状态")]
+		public string UseState { get; set; }
+
+		/// <summary>
 		/// 车牌号
 		/// </summary>
 		[Display(Name = "车辆名称")]

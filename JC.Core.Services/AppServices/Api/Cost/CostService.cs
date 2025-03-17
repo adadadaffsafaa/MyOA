@@ -80,8 +80,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 var endDate = DateTime.Parse(dateStr);
 
                 var startDate = endDate.AddMonths(-3);
-
-                installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.InstallDate >= startDate && x.InstallDate < endDate).ToListAsync();
+                installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.InstallDate >= startDate && x.InstallDate < endDate).ToListAsync();
             }
 
             return installAccountList;
@@ -140,7 +139,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             {
                 var dateTime = DateTime.Parse(dateStr).AddMonths(-3);
 
-                installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.InstallDate < dateTime).ToListAsync();
+                installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.InstallDate < dateTime).ToListAsync();
             }
 
             return installAccountList;
@@ -157,7 +156,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
-                var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+                var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
                 var installAccountGroupByList = installAccountList.GroupBy(x=>x.CostomerUnit).Select(x=>x.First()).ToList();
                 var costomerUnitList = installAccountGroupByList.Select(x => x.CostomerUnit).ToList();
                 var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
@@ -193,7 +192,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
-                var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && x.UseState != "退网" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate < dateTime).ToListAsync();
+                var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.CarType == "行业车" && x.UseState == "在网" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate < dateTime).ToListAsync();
                 // 获取基础信息的ID数组
                 var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
 
@@ -340,7 +339,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                 var endDate = startDate.AddMonths(1);
 
-                basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate).ToListAsync();
+                basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.UseState == "在网" && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate).ToListAsync();
             }
 
             return basicInformationList;
@@ -436,7 +435,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                 var endDate = startDate.AddMonths(3);
 
-                basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate).ToListAsync();
+                basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.UseState == "在网" && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate).ToListAsync();
             }
 
             return basicInformationList;
@@ -527,7 +526,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             {
                 var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
-                basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate < currentDate).ToListAsync();
+                basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.UseState == "在网" && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate < currentDate).ToListAsync();
             }
 
             return basicInformationList;
@@ -1078,7 +1077,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
         {
             var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
-            var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate < currentDate).ToListAsync();
+            var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.UseState == "在网" && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate < currentDate).ToListAsync();
 
             // 获取基础信息的ID数组
             var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
@@ -1100,7 +1099,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                         .ToList();
             }
 
-            var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+            var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
 
             var usersList = await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
 
@@ -1150,7 +1149,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
-            var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.CarType == "行业车" && belongingBusinessId.Equals(x.BelongingBusinessId) && x.NextTimePayDate < currentDate).OrderBy(x => x.CostomerUnit);
+            var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.UseState == "在网" && x.CarType == "行业车" && belongingBusinessId.Equals(x.BelongingBusinessId) && x.NextTimePayDate < currentDate).OrderBy(x => x.CostomerUnit);
 
             appCarCostInformationSelect = await basicInformation.Select(x => new AppCarCostInformationDto
             {
@@ -1210,7 +1209,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             if (costType == "服务费")
             {
-                var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+                var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState == "在网" && x.CarType == "行业车" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
 
                 if (dateType == "本月")
                 {
@@ -1468,7 +1467,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var endDate = startDate.AddMonths(1);
 
-            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.CarType == "行业车");
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.UseState == "在网" && x.CarType == "行业车");
             
             if (!string.IsNullOrEmpty(belongingBusinessId))
             {
@@ -1605,7 +1604,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
 
-            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.UseState == "在网" && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
             
             if (!string.IsNullOrEmpty(belongingBusinessId))
             {
@@ -1691,7 +1690,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
 
-            var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && x.CostomerUnit == costomerUnit);
+            var basicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && (x.UseState == "在网" || x.UseState == "暂停") && x.CostomerUnit == costomerUnit);
             if (belongingBusinessId.IsNotBlank())
             {
                 basicInformation = basicInformation.Where(x => x.BelongingBusinessId == belongingBusinessId);
@@ -1702,6 +1701,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             appCarCostInformationSelect = await basicInformation.OrderBy(x => x.NextTimePayDate).Select(x => new AppCarCostInformationDto
             {
                 Id = x.Id,
+                UseState = x.UseState,
                 CarNum = x.CarNum,
                 ServiceFee = x.ServiceFee.ToString(),
                 NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
@@ -1731,7 +1731,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
         {
             var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
-            var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款");
+            var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" || x.NotReceivedAmount > 0 );
 
             if (!string.IsNullOrEmpty(belongingBusinessId))
             {
@@ -1838,7 +1838,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             //获取服务已到期未回款数据（不含已挂账数据）
             var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
-            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState != "退网" && belongingBusinessId == x.BelongingBusinessId && x.CarType == "行业车" && queryCustomerNameList.Contains(x.CostomerUnit) && x.NextTimePayDate < currentDate).ToListAsync();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.UseState == "在网" && belongingBusinessId == x.BelongingBusinessId && x.CarType == "行业车" && queryCustomerNameList.Contains(x.CostomerUnit) && x.NextTimePayDate < currentDate).ToListAsync();
             var queryBasicInformationIdArray = queryBasicInformationList.Select(x => x.Id).ToArray();
             var installAccountList = await _context.InstallAccount
                 .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
@@ -1908,7 +1908,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
 
-            var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.CostomerUnit == costomerUnit);
+            var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && x.CostomerUnit == costomerUnit);
 
             if (!string.IsNullOrEmpty(belongingBusinessId))
             {
