@@ -1431,6 +1431,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 InstallId = basicInformation.InstallId,
                 CostomerUnit = basicInformation.CostomerUnit,
                 MotorCade = basicInformation.MotorCade,
+                CarType = basicInformation.CarType,
+                UseState = basicInformation.UseState,
                 CarNum = basicInformation.CarNum,
                 CarNum_query = basicInformation.CarNum_query,
                 SelfMadeNumber = basicInformation.SelfMadeNumber,
@@ -2716,6 +2718,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             installAccount.InstallId = basicInformation.InstallId;
             installAccount.CostomerUnit = basicInformation.CostomerUnit;
             installAccount.MotorCade = basicInformation.MotorCade;
+            installAccount.CarType = basicInformation.CarType;
+            installAccount.UseState = basicInformation.UseState;
             installAccount.CarNum = basicInformation.CarNum;
             installAccount.CarNum_query = basicInformation.CarNum_query;
             installAccount.SelfMadeNumber = basicInformation.SelfMadeNumber;
