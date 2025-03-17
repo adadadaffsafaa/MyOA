@@ -1731,7 +1731,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
         {
             var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
-            var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" || x.NotReceivedAmount > 0 );
+            var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.NotReceivedAmount > 0 && x.CarType == "行业车" );
 
             if (!string.IsNullOrEmpty(belongingBusinessId))
             {
@@ -1760,7 +1760,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var installAccountList = await queryInstallAccount.ToListAsync();
 
-            var installAccount = installAccountList.OrderBy(x => x.InstallDate).GroupBy(x => new{ x.CostomerUnit, x.BelongingBusinessId}).Select(x => x.First()).ToList();
+            var installAccount = installAccountList.OrderBy(x => x.InstallDate).GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
@@ -1787,7 +1787,8 @@ namespace JC.Core.Services.AppServices.Api.Cost
                                                  BelongingBusiness = i.BelongingBusiness,
                                                  InstallDate = i.InstallDate?.ToString("yyyy-MM-dd"),
                                                  CustomerArchivesId = customerArchivesDict.GetValueOrDefault(i.CostomerUnit, ""),
-                                                 CarCount = installAccountList.Count(a => a.CostomerUnit == i.CostomerUnit && a.BelongingBusinessId == i.BelongingBusinessId).ToString(),
+                                                 CarCount = installAccountList.Count(a => a.CostomerUnit == i.CostomerUnit).ToString(),
+                                                 InstallExpirationFee = installAccountList.Where(a => a.CostomerUnit == i.CostomerUnit).Sum(x=>x.NotReceivedAmount).ToString(),
                                                  LastFollowUpDate = customerFollowRecordList
                                                                     .Where(x => x.FollowUpPersonId == i.BelongingBusinessId && x.CustomerName == i.CostomerUnit)
                                                                     .Select(x => x.LastFollowUpDate)
@@ -1897,24 +1898,28 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="costomerUnit">单位名称</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id集合</param>
         /// <param name="belongingBusinessId">所属业务员Id</param>
         /// <param name="dateType">时间类型（近三月、超三月）</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInstallAccountByCustomerUnitAsync(string dateStr, string costomerUnit, string belongingBusinessId, string dateType, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInstallAccountByCustomerUnitAsync(string dateStr, string costomerUnit, string[] belongingBusinessIdArray, string belongingBusinessId, string dateType, int pageIndex, int pageSize)
         {
             var count = 0;
 
             PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
 
-            var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && x.CostomerUnit == costomerUnit);
+            var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && x.CostomerUnit == costomerUnit && x.CarType == "行业车");
 
-            if (!string.IsNullOrEmpty(belongingBusinessId))
+            if (belongingBusinessIdArray != null && belongingBusinessIdArray.Length > 0)
             {
-                queryInstallAccount = queryInstallAccount.Where(x => x.BelongingBusinessId == belongingBusinessId);
+                queryInstallAccount = queryInstallAccount.Where(x => belongingBusinessIdArray.Contains(x.BelongingBusinessId));
             }
-
+            if (belongingBusinessId.IsNotBlank())
+            {
+                queryInstallAccount = queryInstallAccount.Where(x =>x.BelongingBusinessId == belongingBusinessId);
+            }
             if (dateType == "近三月")
             {
                 var endDate = DateTime.Parse(dateStr);

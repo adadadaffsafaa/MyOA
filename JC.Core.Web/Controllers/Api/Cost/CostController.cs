@@ -429,7 +429,7 @@ namespace JC.Core.Web.Controllers.Api.Cost
         [HttpPost]
         public async Task<IActionResult> GetExpireCarInstallAccountByCustomerUnit([FromBody] ApiFilters apiFilters)
         {
-            var expireCarInformationWithinThisCustomer = await _costService.GetExpireCarInstallAccountByCustomerUnitAsync(apiFilters.DateStr, apiFilters.CostomerUnit, apiFilters.BelongingBusinessId, apiFilters.DateType, apiFilters.page, apiFilters.rows);
+            var expireCarInformationWithinThisCustomer = await _costService.GetExpireCarInstallAccountByCustomerUnitAsync(apiFilters.DateStr, apiFilters.CostomerUnit, apiFilters.BelongingBusinessIdArray, apiFilters.BelongingBusinessId, apiFilters.DateType, apiFilters.page, apiFilters.rows);
 
             return Json(expireCarInformationWithinThisCustomer);
         }

@@ -165,6 +165,12 @@ namespace JC.Core.Models
 		public string CarCount { get; set; }
 
 		/// <summary>
+		/// 安装费欠款
+		/// </summary>
+		[Display(Name = "安装费欠款")]
+		public string InstallExpirationFee { get; set; }
+
+		/// <summary>
 		/// 安装到期数量
 		/// </summary>
 		[Display(Name = "安装到期数量")]

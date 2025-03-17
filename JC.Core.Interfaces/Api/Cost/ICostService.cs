@@ -306,12 +306,13 @@ namespace JC.Core.Interfaces.Api.Cost
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="costomerUnit">客户单位</param> 
+        /// <param name="BelongingBusinessIdArray">所属业务员Id集合</param>
         /// <param name="belongingBusinessId">所属业务员Id</param>
         /// <param name="dateType">时间类型（近三月、超三月）</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInstallAccountByCustomerUnitAsync(string dateStr, string costomerUnit, string belongingBusinessId, string dateType, int pageIndex, int pageSize);
+        Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInstallAccountByCustomerUnitAsync(string dateStr, string costomerUnit, string[] BelongingBusinessIdArray, string belongingBusinessId, string dateType, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取车辆数据
