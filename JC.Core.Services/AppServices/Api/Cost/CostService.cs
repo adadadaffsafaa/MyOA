@@ -268,6 +268,59 @@ namespace JC.Core.Services.AppServices.Api.Cost
             return count;
         }
 
+        /// <summary>
+        /// 获取服务未回款超三月未跟进的个人车辆数
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        public async Task<decimal> GetMoreThanThreeMonthsNoFollowServiceUnPrivateCarCountAsync(string[] belongingBusinessIdArray)
+        {
+            int count = 0;
+
+            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
+                var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.CarType == "个人车辆" && x.UseState == "在网" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate < dateTime).ToListAsync();
+                // 获取基础信息的ID数组
+                var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
+
+                // 获取不挂账且未回款的安装账户列表
+                var queryInstallAccountList = await _context.InstallAccount
+                    .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                    .ToListAsync();
+
+                // 使用字典来加快查找速度
+                var installAccountDict = queryInstallAccountList
+                    .GroupBy(x => x.BasicInformationId)
+                    .ToDictionary(g => g.Key, g => g.ToList());
+
+                if (basicInformationList.Count > 0)
+                {
+                    basicInformationList = basicInformationList
+                            .Where(item => !installAccountDict.ContainsKey(item.Id))
+                            .ToList();
+                }
+
+                var basicInformationIdList = basicInformationList.Select(x => x.Id).ToList();
+                var privateTruckChangeContentList = await _context.PrivateTruckChangeContent.Where(x => basicInformationIdList.Contains(x.BasicInformationId)).ToListAsync();
+                var privateTruckChangeContentGroupByList = privateTruckChangeContentList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.BasicInformationId).Select(g => g.First()).ToList();
+
+                var queryList = (from b in basicInformationList
+                                 join a in privateTruckChangeContentGroupByList on b.Id equals a.BasicInformationId into gj
+                                 from x in gj.DefaultIfEmpty()
+                                 select new AppCarCostInformationDto()
+                                 {
+                                     Id = b.Id,
+                                     LastFollowUpDate = x?.CreateDateTime
+                                 }).ToList();
+
+                var threeMonthsDateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")).AddMonths(-3);
+                count = queryList.Where(x => x.LastFollowUpDate == null || x.LastFollowUpDate < threeMonthsDateTime).Count();
+            }
+
+            return count;
+        }
+
         /// <returns></returns>
         public async Task<int> GetMoreThanThreeMonthsNoFollowInstallUnCollectedCountAsync(string dateStr, string[] belongingBusinessIdArray)
         {
@@ -1466,7 +1519,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             if (costType == "服务费")
             {
-                var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState == "在网" && x.CarType == "个人车辆");
+                var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.UseState == "在网" && x.CarType == "个人车辆");
 
                 if (belongingBusinessId.IsNotBlank())
                 {
@@ -1488,12 +1541,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                     var endDate = startDate.AddMonths(3);
                     queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate);
                 }
-                else if (dateType == "已到期")
-                {
-                    var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
-                    queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate < currentDate);
-                }
-                else
+                else if (dateType == "已到期" || dateType == "服务费到期车辆" || dateType == "超三月未跟进")
                 {
                     var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
                     queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate < currentDate);
@@ -1526,23 +1574,35 @@ namespace JC.Core.Services.AppServices.Api.Cost
                             .ToList();
                 }
 
+                var basicInformationIdList = basicInformationList.Select(x => x.Id).ToList();
+                var privateTruckChangeContentList = await _context.PrivateTruckChangeContent.Where(x => basicInformationIdList.Contains(x.BasicInformationId)).ToListAsync();
+                var privateTruckChangeContentGroupByList = privateTruckChangeContentList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.BasicInformationId).Select(g => g.First()).ToList();
+
+                var threeMonthsDateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")).AddMonths(-3);
                 var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-                var filteredBasicInformationList = basicInformationList.OrderBy(x=>x.NextTimePayDate).Select(x => new AppCarCostInformationDto
-                {
-                    Id = x.Id,
-                    CarNum = x.CarNum,
-                    CostomerUnit = x.CostomerUnit,
-                    ServiceFee = x.ServiceFee.ToString(),
-                    TerminalID = x.TerminalID,
-                    BelongingBusiness = x.BelongingBusiness,
-                    CostType = "服务费",
-                    NextTimePayDate = Convert.ToDateTime(x.NextTimePayDate).ToString("yyyy-MM-dd"),
-                }).Skip(skip).Take(pageSize).ToList();
+
+                var queryPrivateList = (from b in basicInformationList
+                                        join a in privateTruckChangeContentGroupByList on b.Id equals a.BasicInformationId into gj
+                                        from x in gj.DefaultIfEmpty()
+                                        select new AppCarCostInformationDto()
+                                        {
+                                            Id = b.Id,
+                                            CarNum = b.CarNum,
+                                            CostomerUnit = b.CostomerUnit,
+                                            ServiceFee = b.ServiceFee.ToString(),
+                                            TerminalID = b.TerminalID,
+                                            BelongingBusiness = b.BelongingBusiness,
+                                            CostType = "服务费",
+                                            NextTimePayDate = Convert.ToDateTime(b.NextTimePayDate).ToString("yyyy-MM-dd"),
+                                            LastFollowUpDate = x?.CreateDateTime
+                                        }).Where(x => dateType != "超三月未跟进" || (x.LastFollowUpDate == null || x.LastFollowUpDate < threeMonthsDateTime)).ToList();
+
+                var filteredPrivateInstallAccountList = queryPrivateList.Skip(skip).Take(pageSize).ToList();
 
                 appCarCostInformationSelect = new PagedResult<AppCarCostInformationDto>
                 {
-                    rows = filteredBasicInformationList,
-                    records = basicInformationList.Count,
+                    rows = filteredPrivateInstallAccountList,
+                    records = queryPrivateList.Count,
                     page = pageIndex,
                     pagesize = pageSize
                 };
@@ -1801,12 +1861,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 var endDate = startDate.AddMonths(3);
                 queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate);
             }
-            else if (dateType == "已到期")
-            {
-                var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
-                queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate < currentDate);
-            }
-            else
+            else if (dateType == "已到期" || dateType == "服务费到期车辆" || dateType == "超三月未跟进")
             {
                 var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
                 queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate < currentDate);
@@ -1852,10 +1907,6 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var costomerUnitList = basicInformation.Select(x => x.CostomerUnit).ToList();
             var queryCustomerFollowRecord = _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && costomerUnitList.Contains(x.CustomerName));
-            if (!string.IsNullOrEmpty(belongingBusinessId))
-            {
-                queryCustomerFollowRecord = queryCustomerFollowRecord.Where(x => x.FollowUpPersonId == belongingBusinessId);
-            }
             var customerFollowRecordList = await queryCustomerFollowRecord.OrderByDescending(x => x.LastFollowUpDate).ToListAsync();
             var customerArchivesDict = await _context.CustomerArchives
                             .Where(x => !x.IsDeleted && costomerUnitList.Contains(x.CustomerUnit))
@@ -1871,11 +1922,11 @@ namespace JC.Core.Services.AppServices.Api.Cost
                                                  BelongingBusinessId = b.BelongingBusinessId ?? basicInformationDict.GetValueOrDefault(b.CostomerUnit)?.BelongingBusinessId,
                                                  BelongingBusiness = b.BelongingBusiness ?? basicInformationDict.GetValueOrDefault(b.CostomerUnit)?.BelongingBusiness,
                                                  LastFollowUpDate = customerFollowRecordList
-                                                                    .Where(x => x.FollowUpPersonId == b.BelongingBusinessId && x.CustomerName == b.CostomerUnit)
+                                                                    .Where(x =>x.CustomerName == b.CostomerUnit)
                                                                     .Select(x => x.LastFollowUpDate)
                                                                     .FirstOrDefault(),
                                                  LastFollowUpDateStr = (customerFollowRecordList
-                                                                    .Where(x => x.FollowUpPersonId == b.BelongingBusinessId && x.CustomerName == b.CostomerUnit)
+                                                                    .Where(x => x.CustomerName == b.CostomerUnit)
                                                                     .Select(x => x.LastFollowUpDate)
                                                                     .FirstOrDefault())?.ToString("yyyy-MM-dd"),
                                                  CustomerArchivesId = customerArchivesDict.GetValueOrDefault(b.CostomerUnit, ""),
@@ -2151,7 +2202,6 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 queryInstallAccount = queryInstallAccount.Where(x => x.InstallDate < dateTime);
             }
 
-
             AppCarCostInformationDto appCarCostInformationDto = new();
             if (dateType == "超三月未跟进")
             {
@@ -2216,8 +2266,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <returns></returns>
         public async Task<AppCarCostInformationDto> GetServiceFeeExpirationDataAsync(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType)
         {
-
-            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.UseState == "在网");
+            var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.UseState == "在网");
 
             if (!string.IsNullOrEmpty(belongingBusinessId))
             {
@@ -2240,12 +2289,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 var endDate = startDate.AddMonths(3);
                 queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate >= startDate && x.NextTimePayDate < endDate);
             }
-            else if (dateType == "已到期")
-            {
-                var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
-                queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate < currentDate);
-            }
-            else
+            else if (dateType == "已到期" || dateType == "服务费到期车辆" || dateType == "超三月未跟进")
             {
                 var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
                 queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate < currentDate);
@@ -2274,10 +2318,54 @@ namespace JC.Core.Services.AppServices.Api.Cost
             }
 
             AppCarCostInformationDto appCarCostInformationDto = new();
-            appCarCostInformationDto.IndustryServiceExpirationFee = basicInformationList.Where(x => x.CarType == "行业车").Sum(x => x.ServiceFee)?.ToString();
-            appCarCostInformationDto.PrivateServiceExpirationFee = basicInformationList.Where(x => x.CarType == "个人车辆").Sum(x => x.ServiceFee)?.ToString();
-            appCarCostInformationDto.IndustryServiceExpirationCarNumBer = basicInformationList.Where(x => x.CarType == "行业车").Count().ToString();
-            appCarCostInformationDto.PrivateServiceExpirationCarNumBer = basicInformationList.Where(x => x.CarType == "个人车辆").Count().ToString();
+            if (dateType == "超三月未跟进")
+            {
+                var queryBasicInformationList = basicInformationList.Where(x => x.CarType == "行业车").ToList();
+                var basicInformationGroupByList = queryBasicInformationList.GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
+                var costomerUnitList = basicInformationGroupByList.Select(x => x.CostomerUnit).ToList();
+                var queryCustomerFollowRecord = _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && costomerUnitList.Contains(x.CustomerName));
+                var customerFollowRecordList = await queryCustomerFollowRecord.ToListAsync();
+                var threeMonthsDateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")).AddMonths(-3);
+
+                var queryIndustryList = (from b in basicInformationGroupByList
+                                         join a in customerFollowRecordList on b.CostomerUnit equals a.CustomerName into gj
+                                         from x in gj.DefaultIfEmpty()
+                                         select new AppCarCostInformationDto()
+                                         {
+                                             Id = b.Id,
+                                             ServiceFeeDecimal = b.ServiceFee,
+                                             LastFollowUpDate = x?.LastFollowUpDate
+                                         }).Where(x => x.LastFollowUpDate == null || x.LastFollowUpDate < threeMonthsDateTime).ToList();
+
+                var queryPrivateBasicInformation = basicInformationList.Where(x => x.CarType == "个人车辆").ToList();
+                var basicInformationIdList = queryPrivateBasicInformation.Select(x => x.Id).ToList();
+                var privateTruckChangeContentList = await _context.PrivateTruckChangeContent.Where(x => basicInformationIdList.Contains(x.BasicInformationId)).ToListAsync();
+                var privateTruckChangeContentGroupByList = privateTruckChangeContentList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.BasicInformationId).Select(g => g.First()).ToList();
+
+                var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")).AddMonths(-3);
+
+                var queryPrivateList = (from b in queryPrivateBasicInformation
+                                        join a in privateTruckChangeContentGroupByList on b.Id equals a.BasicInformationId into gj
+                                        from x in gj.DefaultIfEmpty()
+                                        select new AppCarCostInformationDto()
+                                        {
+                                            Id = b.Id,
+                                            ServiceFeeDecimal = b.ServiceFee,
+                                            LastFollowUpDate = x?.CreateDateTime
+                                        }).Where(x => x.LastFollowUpDate == null || x.LastFollowUpDate < dateTime).ToList();
+
+                appCarCostInformationDto.IndustryServiceExpirationFee = queryIndustryList.Sum(x => x.ServiceFeeDecimal)?.ToString();
+                appCarCostInformationDto.PrivateServiceExpirationFee = queryPrivateList.Sum(x => x.ServiceFeeDecimal)?.ToString();
+                appCarCostInformationDto.IndustryServiceExpirationCarNumBer = queryIndustryList.Count().ToString();
+                appCarCostInformationDto.PrivateServiceExpirationCarNumBer = queryPrivateList.Count().ToString();
+            }
+            else
+            {
+                appCarCostInformationDto.IndustryServiceExpirationFee = basicInformationList.Where(x => x.CarType == "行业车").Sum(x => x.ServiceFee)?.ToString();
+                appCarCostInformationDto.PrivateServiceExpirationFee = basicInformationList.Where(x => x.CarType == "个人车辆").Sum(x => x.ServiceFee)?.ToString();
+                appCarCostInformationDto.IndustryServiceExpirationCarNumBer = basicInformationList.Where(x => x.CarType == "行业车").Count().ToString();
+                appCarCostInformationDto.PrivateServiceExpirationCarNumBer = basicInformationList.Where(x => x.CarType == "个人车辆").Count().ToString();
+            }
 
             return appCarCostInformationDto;
         }

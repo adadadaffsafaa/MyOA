@@ -129,6 +129,12 @@ namespace JC.Core.Models
 		public string ServiceFee { get; set; }
 
 		/// <summary>
+		/// 服务费
+		/// </summary>
+		[Display(Name = "服务费")]
+		public decimal? ServiceFeeDecimal { get; set; }
+
+		/// <summary>
 		/// 服务费单位
 		/// </summary>
 		[Display(Name = "服务费单位")]

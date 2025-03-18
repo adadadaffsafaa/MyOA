@@ -62,6 +62,13 @@ namespace JC.Core.Interfaces.Api.Cost
         Task<decimal> GetMoreThanThreeMonthsNoFollowServiceUnCollectedCountAsync(string[] belongingBusinessIdArray);
 
         /// <summary>
+        /// 获取服务未回款超三月未跟进的个人车辆数
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<decimal> GetMoreThanThreeMonthsNoFollowServiceUnPrivateCarCountAsync(string[] belongingBusinessIdArray);
+
+        /// <summary>
         /// 获取选定月份服务费到期客户数
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
