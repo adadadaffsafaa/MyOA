@@ -1543,7 +1543,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                     queryInstallAccount = queryInstallAccount.Where(x => x.CarNum.Contains(searchValue) || x.CostomerUnit.Contains(searchValue));
                 }
 
-                appCarCostInformationSelect = await queryInstallAccount.Select(x => new AppCarCostInformationDto
+                appCarCostInformationSelect = await queryInstallAccount.OrderBy(x => x.InstallDate).Select(x => new AppCarCostInformationDto
                 {
                     Id = x.Id,
                     BasicInformationId = x.BasicInformationId,
@@ -1554,7 +1554,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                     BelongingBusiness = x.BelongingBusiness,
                     CostType = "安装费",
                     InstallDate = Convert.ToDateTime(x.InstallDate).ToString("yyyy-MM-dd"),
-                }).OrderBy(x => x.InstallDate).PagingAsync(pageIndex, pageSize);
+                }).PagingAsync(pageIndex, pageSize);
             }
 
             return appCarCostInformationSelect;
