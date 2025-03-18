@@ -15,6 +15,12 @@ namespace JC.Core.Models
 		public string Id { get; set; }
 
 		/// <summary>
+		/// 基础资料id
+		/// </summary>z
+		[Display(Name = "基础资料id")]
+		public string BasicInformationId { get; set; }
+
+		/// <summary>
 		/// 使用状态（在网、退网、暂停、已报废）
 		/// </summary>
 		[Display(Name = "使用状态")]
@@ -165,6 +171,12 @@ namespace JC.Core.Models
 		public string CarCount { get; set; }
 
 		/// <summary>
+		/// 服务费欠款
+		/// </summary>
+		[Display(Name = "服务费欠款")]
+		public string ServiceExpirationFee { get; set; }
+
+		/// <summary>
 		/// 安装费欠款
 		/// </summary>
 		[Display(Name = "安装费欠款")]
@@ -229,5 +241,53 @@ namespace JC.Core.Models
 		/// </summary>
 		[Display(Name = "客户档案id")]
 		public string CustomerArchivesId { get; set; }
+
+		/// <summary>
+		/// 行业车安装费欠款
+		/// </summary>
+		[Display(Name = "行业车安装费欠款")]
+		public string IndustryInstallExpirationFee { get; set; }
+
+		/// <summary>
+		/// 个人车安装费欠款
+		/// </summary>
+		[Display(Name = "个人车安装费欠款")]
+		public string PrivateInstallExpirationFee { get; set; }
+
+		/// <summary>
+		/// 行业车安装费到期数量
+		/// </summary>
+		[Display(Name = "行业车安装费到期数量")]
+		public string IndustryInstallExpirationCarNumBer { get; set; }
+
+		/// <summary>
+		/// 个人车安装费到期数量
+		/// </summary>
+		[Display(Name = "个人车安装费到期数量")]
+		public string PrivateInstallExpirationCarNumBer { get; set; }
+
+		/// <summary>
+		/// 行业车服务费欠款
+		/// </summary>
+		[Display(Name = "行业车服务费欠款")]
+		public string IndustryServiceExpirationFee { get; set; }
+
+		/// <summary>
+		/// 个人车服务费欠款
+		/// </summary>
+		[Display(Name = "个人车服务费欠款")]
+		public string PrivateServiceExpirationFee { get; set; }
+
+		/// <summary>
+		/// 行业车服务费到期数量
+		/// </summary>
+		[Display(Name = "行业车服务费到期数量")]
+		public string IndustryServiceExpirationCarNumBer { get; set; }
+
+		/// <summary>
+		/// 个人车服务费到期数量
+		/// </summary>
+		[Display(Name = "个人车服务费到期数量")]
+		public string PrivateServiceExpirationCarNumBer { get; set; }
 	}
 }
