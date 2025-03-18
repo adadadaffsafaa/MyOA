@@ -153,6 +153,12 @@ namespace JC.Core.Models
 		public string NotReceivedAmount { get; set; }
 
 		/// <summary>
+		/// 未收金额
+		/// </summary>
+		[Display(Name = "未收金额")]
+		public decimal? NotReceivedAmountDecimal { get; set; }
+
+		/// <summary>
 		/// 下次缴费时间
 		/// </summary>
 		[Display(Name = "下次缴费时间")]

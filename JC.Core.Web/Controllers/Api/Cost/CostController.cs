@@ -82,6 +82,19 @@ namespace JC.Core.Web.Controllers.Api.Cost
         }
 
         /// <summary>
+        /// 获取安装未回款超三月未跟进的个人车辆数
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetMoreThanThreeMonthsNoFollowInstallUnPrivateCarCount([FromBody] ApiFilters apiFilters)
+        {
+            var count = await _costService.GetMoreThanThreeMonthsNoFollowInstallUnPrivateCarCountAsync(apiFilters.BelongingBusinessIdArray);
+
+            return Json(count);
+        }
+
+        /// <summary>
         /// 获取服务未回款超三月未跟进的客户数
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
