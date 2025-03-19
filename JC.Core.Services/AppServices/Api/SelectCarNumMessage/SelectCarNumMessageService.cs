@@ -89,7 +89,7 @@ namespace JC.Core.Services.AppServices.Api.SelectCarNumMessage
 
             if (basicinformationId != null)
             {
-                var queryPrivateTruckChangeContent = _context.PrivateTruckChangeContent.Where(x => x.BasicInformationId == basicinformationId).OrderBy(x => x.CreateDateTime);
+                var queryPrivateTruckChangeContent = _context.PrivateTruckChangeContent.Where(x => x.BasicInformationId == basicinformationId).OrderByDescending(x => x.CreateDateTime);
 
 
                 var skip = Math.Max((pageIndex - 1) * pageSize, 0);
