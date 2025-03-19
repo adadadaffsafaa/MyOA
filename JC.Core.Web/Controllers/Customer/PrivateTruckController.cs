@@ -156,6 +156,7 @@ namespace JC.Core.Web.Controllers.Customer
         public async Task<IActionResult> StorageBatchFollowData(PrivateTruckFollowDto dto)
         {
             dto.Updater = User.Identity.Name;
+            dto.UserName = User.Identity.GetLoginUserName();
             dto.UpdateTime = DateTime.Now;
             var result = await _privateTruckService.StorageBatchFollowData(dto).ConfigureAwait(false);
             return Json(result);
@@ -174,6 +175,7 @@ namespace JC.Core.Web.Controllers.Customer
             if (ModelState.IsValid)
             {
                 dto.Updater = User.Identity.Name;
+                dto.UserName = User.Identity.GetLoginUserName();
                 dto.UpdateTime = DateTime.Now;
                 var result = await _privateTruckService.UpdateAsync(dto).ConfigureAwait(false);
                 if (result)

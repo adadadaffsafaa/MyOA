@@ -163,5 +163,11 @@ namespace JC.Core.Models
         [MaxLength(20)]
         public string BelongingBusiness { get; set; }
 
+        /// <summary>
+        /// 用户名称
+        /// </summary>
+        [Display(Name = "用户名称")]
+        public String UserName { get; set; }
+
     }
 }

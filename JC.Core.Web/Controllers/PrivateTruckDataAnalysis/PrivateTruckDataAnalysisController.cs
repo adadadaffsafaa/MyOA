@@ -289,6 +289,7 @@ namespace JC.Core.Web.Controllers.PrivateTruckDataAnalysis
             if (ModelState.IsValid)
             {
                 dto.Updater = User.Identity.Name;
+                dto.UserName = User.Identity.GetLoginUserName();
                 dto.UpdateTime = DateTime.Now;
                 var result = await _privateTruckDataAnalysisService.FollowAsync(dto).ConfigureAwait(false);
                 if (result)
@@ -332,6 +333,7 @@ namespace JC.Core.Web.Controllers.PrivateTruckDataAnalysis
         public async Task<IActionResult> StorageBatchFollowData(PrivateTruckFollowDto dto)
         {
             dto.Updater = User.Identity.Name;
+            dto.UserName = User.Identity.GetLoginUserName();
             dto.UpdateTime = DateTime.Now;
             var result = await _privateTruckDataAnalysisService.StorageBatchFollowData(dto).ConfigureAwait(false);
             return Json(result);

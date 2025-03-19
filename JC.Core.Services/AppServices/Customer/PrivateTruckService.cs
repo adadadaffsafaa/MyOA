@@ -449,7 +449,7 @@ namespace JC.Core.Services.AppServices
             {
                 if (dto.FollowCondition != null)
                 {
-                    string modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " " + dto.FollowCondition + Environment.NewLine;
+                    string modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.UserName + " " + dto.FollowCondition + Environment.NewLine;
                     PrivateTruckChangeContentEntity privatetruckchangecontentEntity = new()
                     {
                         Id = Guid.NewGuid().ToString("N"),
@@ -500,7 +500,7 @@ namespace JC.Core.Services.AppServices
             {
                 if (dto.FollowCondition != null)
                 {
-                    string modifiedContent = currentTime.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.Updater + " " + dto.FollowCondition + Environment.NewLine;
+                    string modifiedContent = currentTime.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.UserName + " " + dto.FollowCondition + Environment.NewLine;
                    
                     foreach(var item in dto.BatchFollowIdArrays)
                     {
