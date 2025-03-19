@@ -773,5 +773,19 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
 
             return result;
         }
+
+        /// <summary>
+        /// 返回业务员变更任务异常单量
+        /// </summary>
+        /// <param name="userId">用户id</param>
+        /// <returns></returns>
+        public async Task<int> GetAbnormalExitwebtaskCountAsync(string userId)
+        {
+            var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.BelongingBusinessId == userId && x.HandleState == "退回").ToListAsync();
+
+            var query = queryExitWebTaskList.GroupBy(x => x.BatchPlaceOrderId).ToList();
+
+            return query.Count;
+        }
     }
 }

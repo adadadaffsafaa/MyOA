@@ -167,5 +167,12 @@ namespace JC.Core.Interfaces.Api.ChangeTask
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         Task<string> VerifyCarNumIsExistTaskAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 返回业务员变更任务异常单量
+        /// </summary>
+        /// <param name="userId">用户id</param>
+        /// <returns></returns>
+        Task<int> GetAbnormalExitwebtaskCountAsync(string userId);
     }
 }

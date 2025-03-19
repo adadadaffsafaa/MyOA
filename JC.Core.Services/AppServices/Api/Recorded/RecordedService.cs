@@ -747,7 +747,7 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         /// <returns></returns>
         public async Task<int> GetAbnormalEntryCountAsync(string userId)
         {
-            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.DataSource == DataSourceType.DingTalk && x.EntryBusinessId == userId && x.EntryAuditState == "退回").ToListAsync();
+            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.EntryBusinessId == userId && x.EntryAuditState == "退回").ToListAsync();
 
             var query = queryIndustryCustomerMessageList.GroupBy(x => x.IndustryCustomerAccountId).ToList();
 

@@ -334,5 +334,18 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
 
             return Json(result);
         }
+
+        /// <summary>
+        /// 返回业务员变更任务异常单量
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetAbnormalExitwebtaskCount([FromBody] ApiFilters apiFilters)
+        {
+            var proFessionalTitlesList = await _changeTaskService.GetAbnormalExitwebtaskCountAsync(apiFilters.UserId);
+
+            return Json(proFessionalTitlesList);
+        }
     }
 }
