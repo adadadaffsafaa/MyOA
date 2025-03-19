@@ -526,6 +526,19 @@ namespace JC.Core.Web.Controllers.Api.Cost
         }
 
         /// <summary>
+        /// 获取该业务员已跟进个人车辆列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetPrivateCarFollowList([FromBody] ApiFilters apiFilters)
+        {
+            var feeFollowListByCustomerUnit = await _costService.GetPrivateCarFollowListAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId, apiFilters.page, apiFilters.rows);
+
+            return Json(feeFollowListByCustomerUnit);
+        }
+
+        /// <summary>
         /// 获取该客户名下未回款挂账明细
         /// </summary>
         /// <param name="apiFilters">API参数集</param>

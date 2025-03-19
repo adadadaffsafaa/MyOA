@@ -373,6 +373,16 @@ namespace JC.Core.Interfaces.Api.Cost
         Task<PagedResult<AppCarCostInformationDto>> GetFeeFollowListByCustomerUnitAsync(string dateStr, string belongingBusinessId, string costomerUnit, int pageIndex, int pageSize);
 
         /// <summary>
+        /// 获取该业务员已跟进个人车辆列表
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<AppCarCostInformationDto>> GetPrivateCarFollowListAsync(string dateStr, string belongingBusinessId, int pageIndex, int pageSize);
+
+        /// <summary>
         /// 获取该客户名下未回款挂账明细
         /// </summary>
         /// <param name="dateStr">日期字符串</param>

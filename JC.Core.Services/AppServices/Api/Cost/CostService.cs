@@ -1303,6 +1303,10 @@ namespace JC.Core.Services.AppServices.Api.Cost
             var endDate = startDate.AddMonths(1);
             var queryCustomerFollowRecordList =await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && belongingBusinessIdArray.Contains(x.FollowUpPersonId) && x.LastFollowUpDate >= startDate && x.LastFollowUpDate < endDate).ToListAsync();
 
+            var queryUserList = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
+            var loginNameList = queryUserList.Select(x=>x.LoginName).ToList();
+            var queryPrivateTruckChangeContentList = await _context.PrivateTruckChangeContent.Where(x => loginNameList.Contains(x.Creator) && x.CreateDateTime >= startDate && x.CreateDateTime < endDate).ToListAsync();
+
             List<AppCarCostInformationDto> appCarCostInformationList = new();
 
             foreach (var belongingBusinessId in belongingBusinessIdArray)
@@ -1315,6 +1319,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                 var followCount = queryCustomerFollowRecordList.Where(x => x.FollowUpPersonId == belongingBusinessId).GroupBy(x => x.CustomerName).Select(x => x.First()).Count();
 
+                var loginName = queryUserList.FirstOrDefault(x => x.Id == belongingBusinessId)?.LoginName;
+                var privateCarFollowCount = queryPrivateTruckChangeContentList.Where(x => x.Creator == loginName).GroupBy(x => x.BasicInformationId).Select(x => x.First()).Count();
+
                 AppCarCostInformationDto appCarCostInformationDto = new()
                 {
                     ServiceFeeExpireCostomerUnitCount = costomerUnitCount,
@@ -1322,6 +1329,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                     ServiceFeeExpireAmount = serviceFeeAmount,
                     InstallFeeExpireAmount = installFeeAmount,
                     FollowCount = followCount.ToString(),
+                    PrivateCarFollowCount = privateCarFollowCount.ToString(),
                     BelongingBusiness = belongingBusiness,
                     BelongingBusinessId = belongingBusinessId,
                 };
@@ -2437,6 +2445,69 @@ namespace JC.Core.Services.AppServices.Api.Cost
                     CustomerArchivesId = customerArchivesDict.GetValueOrDefault(item, ""),
                     InstallFeeCarCount = installAccountCount.ToString(),
                     ServiceFeeCarCount = basicInformationCount.ToString(),
+                };
+
+                appCarCostInformationList.Add(appCarCostInformationDto);
+            }
+
+            var appCarCostInformationSelect = appCarCostInformationList.Skip(skip).Take(pageSize).ToList();
+
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect,
+                records = appCarCostInformationList.Count,
+                page = pageIndex,
+                pagesize = pageSize,
+            };
+        }
+
+        /// <summary>
+        /// 获取该业务员已跟进个人车辆列表
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<PagedResult<AppCarCostInformationDto>> GetPrivateCarFollowListAsync(string dateStr, string belongingBusinessId, int pageIndex, int pageSize)
+        {
+            var startDate = DateTime.Parse(dateStr);
+            var endDate = startDate.AddMonths(1);
+            var queryUser = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == belongingBusinessId);
+            var loginName = queryUser?.LoginName;
+            var realName = queryUser?.RealName;
+
+            var queryPrivateTruckChangeContentList = await _context.PrivateTruckChangeContent.Where(x => loginName == x.Creator && x.CreateDateTime >= startDate && x.CreateDateTime < endDate).ToListAsync();
+
+            var queryPrivateTruckChangeContentGroupByList = queryPrivateTruckChangeContentList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.BasicInformationId).Select(x => x.First()).ToList();
+            var queryBasicInformationIdList = queryPrivateTruckChangeContentGroupByList.Select(x => x.BasicInformationId).ToList();
+
+            var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && queryBasicInformationIdList.Contains(x.BasicInformationId)).ToListAsync();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && queryBasicInformationIdList.Contains(x.Id)).ToListAsync();
+
+            var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+            List<AppCarCostInformationDto> appCarCostInformationList = new();
+            foreach (var item in queryBasicInformationList)
+            {
+                var privateTruckChangeContent = queryPrivateTruckChangeContentGroupByList.FirstOrDefault(x => x.BasicInformationId == item.Id);
+                var installAccount = queryInstallAccountList.FirstOrDefault(x => x.BasicInformationId == item.Id);
+
+                AppCarCostInformationDto appCarCostInformationDto = new()
+                {
+                    Id = item.Id,
+                    CostomerUnit = item.CostomerUnit,
+                    CarNum = item.CarNum,
+                    TerminalID = item.TerminalID,
+                    BelongingBusinessId = belongingBusinessId,
+                    ServiceFee = item.ServiceFee.ToString(),
+                    BelongingBusiness = realName,
+                    NextTimePayDate = privateTruckChangeContent?.CreateDateTime.ToString("yyyy-MM-dd"),
+                    LastFollowUpDateStr = privateTruckChangeContent?.CreateDateTime.ToString("yyyy-MM-dd"),
+                    LastFollowUpDate = privateTruckChangeContent?.CreateDateTime,
+                    InstallExpirationFee = installAccount?.NotReceivedAmount.ToString(),
+                    ServiceExpirationFee = installAccount == null ? ((item.UseState == "在网" && item.NextTimePayDate < currentDate && item.ServiceFee > 0) ? item.ServiceFee.ToString() : "0" ) : "0",
                 };
 
                 appCarCostInformationList.Add(appCarCostInformationDto);

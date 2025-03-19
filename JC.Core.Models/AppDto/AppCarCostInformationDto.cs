@@ -225,6 +225,12 @@ namespace JC.Core.Models
 		public string FollowCount { get; set; }
 
 		/// <summary>
+		/// 个人车跟进数量
+		/// </summary>
+		[Display(Name = "个人车跟进数量")]
+		public string PrivateCarFollowCount { get; set; }
+
+		/// <summary>
 		/// 服务费超期金额
 		/// </summary>
 		[Display(Name = "服务费超期金额")]
