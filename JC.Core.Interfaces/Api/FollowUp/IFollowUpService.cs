@@ -168,6 +168,13 @@ namespace JC.Core.Interfaces.Api.FollowUp
         Task<bool> AddFollowUpRecord(ApiFilters apiFilters);
 
         /// <summary>
+        /// 添加个人车辆跟进记录
+        /// </summary>
+        /// <param name="apiFilters">api参数集</param>
+        /// <returns></returns>
+        Task<bool> AddPrivateFollowUpRecord(ApiFilters apiFilters);
+
+        /// <summary>
         /// 获取跟进记录列表
         /// </summary>
         /// <param name="customerArchivesId">客户档案id</param>
@@ -216,5 +223,12 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="customerUnit">客户名称</param>
         /// <returns></returns>
         Task<bool> GetIsAlreadyAlreadyCustomerUnit(string customerUnit);
+
+        /// <summary>
+        /// 根据id返回基础资料数据
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        Task<AppCustomerFollowUpDto> GetBasicInformationDataByIdAsync(string id);
     }
 }

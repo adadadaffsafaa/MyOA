@@ -206,5 +206,17 @@ namespace JC.Core.Models.AppDto
         [Display(Name = "下次提醒期限"), Required]
         public int NextFollowRemindTerm { get; set; }
 
+        /// <summary>
+        ///  车载号
+        /// </summary>
+        [Display(Name = "车载号"), Required]
+        public string TerminalID { get; set; }
+
+        /// <summary>
+        ///  车主联系方式
+        /// </summary>
+        [Display(Name = "车主联系方式"), Required]
+        public string ContactMode { get; set; }
+
     }
 }

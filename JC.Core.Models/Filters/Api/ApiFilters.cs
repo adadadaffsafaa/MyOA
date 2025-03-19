@@ -450,5 +450,10 @@ namespace JC.Core.Models.Filters.Api
         /// 基础资料id
         /// </summary>
         public string BasicinformationId { get; set; }
+
+        /// <summary>
+        /// 跟进内容
+        /// </summary>
+        public string ModifiedContent { get; set; }
     }
 }

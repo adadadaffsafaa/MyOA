@@ -1166,6 +1166,27 @@ namespace JC.Core.Interfaces.Api.FollowUp
         }
 
         /// <summary>
+        /// 添加个人车辆跟进记录
+        /// </summary>
+        /// <param name="apiFilters">api参数集</param>
+        /// <returns></returns>
+        public async Task<bool> AddPrivateFollowUpRecord(ApiFilters apiFilters)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == apiFilters.UserId);
+            var createDateTime = DateTime.Now;
+            PrivateTruckChangeContentEntity entity = new();
+            entity.Id = Guid.NewGuid().ToString("N");
+            entity.CreateDateTime = createDateTime;
+            entity.Creator = user.LoginName;
+            entity.BasicInformationId = apiFilters.BasicinformationId;
+            string modifiedContent = createDateTime.ToString("yyyy-MM-dd HH:mm:ss") + " " + user.RealName + " " + apiFilters.ModifiedContent + Environment.NewLine;
+            entity.ModifiedContent = modifiedContent;
+            await _context.PrivateTruckChangeContent.AddAsync(entity);
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
         /// 获取跟进记录列表
         /// </summary>
         /// <param name="customerArchivesId">客户档案id</param>
@@ -1416,6 +1437,18 @@ namespace JC.Core.Interfaces.Api.FollowUp
             }
 
             return isAlreadyAlreadyCustomerUnit;
+        }
+
+        public async Task<AppCustomerFollowUpDto> GetBasicInformationDataByIdAsync(string id)
+        {
+            AppCustomerFollowUpDto dto = new();
+
+            var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+            dto.CarNum = basicInformation.CarNum;
+            dto.TerminalID = basicInformation.TerminalID;
+            dto.ContactMode = basicInformation.ContactMode;
+
+            return dto;
         }
     }
 }

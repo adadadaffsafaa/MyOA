@@ -277,6 +277,21 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
             return Json(result);
         }
 
+
+        /// <summary>
+        /// 添加个人车辆跟进记录
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> AddPrivateFollowUpRecord([FromBody] ApiFilters apiFilters)
+        {
+
+            var result = await _followUpService.AddPrivateFollowUpRecord(apiFilters);
+
+            return Json(result);
+        }
+
         /// <summary>
         /// 根据客户档案id获取跟进记录列表
         /// </summary>
@@ -358,6 +373,18 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
 
             var result = await _followUpService.GetIsAlreadyAlreadyCustomerUnit(apiFilters.CustomerUnit);
 
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 根据id返回基础资料数据
+        /// </summary>
+        /// <param name="idsArrayStr">id数组字符串</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetBasicInformationDataById([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _followUpService.GetBasicInformationDataByIdAsync(apiFilters.Id).ConfigureAwait(false);
             return Json(result);
         }
 
