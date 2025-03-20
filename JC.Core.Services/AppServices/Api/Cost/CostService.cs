@@ -1959,12 +1959,13 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="costomerUnit">单位名称</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="belongingBusinessId">所属业务员Id</param>
         /// <param name="dateType">时间类型（本月、近三月、已到期）</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInformationByCustomerUnitAsync(string dateStr, string costomerUnit, string belongingBusinessId, string dateType, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInformationByCustomerUnitAsync(string dateStr, string costomerUnit, string[] belongingBusinessIdArray, string belongingBusinessId, string dateType, int pageIndex, int pageSize)
         {
             var startDate = DateTime.Parse(dateStr);
 
@@ -1975,7 +1976,11 @@ namespace JC.Core.Services.AppServices.Api.Cost
             PagedResult<AppCarCostInformationDto> appCarCostInformationSelect = null;
 
             var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.UseState == "在网" && x.CarType == "行业车" && x.CostomerUnit == costomerUnit);
-            
+
+            if (belongingBusinessIdArray != null && belongingBusinessIdArray.Length > 0)
+            {
+                queryBasicInformation = queryBasicInformation.Where(x => belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            }
             if (!string.IsNullOrEmpty(belongingBusinessId))
             {
                 queryBasicInformation = queryBasicInformation.Where(x => x.BelongingBusinessId == belongingBusinessId);
