@@ -1161,5 +1161,63 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
             return queryList;
         }
 
+        public async Task<PagedResult<GpsRenewalProveDto>> GetInvalidatedProveListAsync(string belongingBusinessId, int pageIndex, int pageSize)
+        {
+            PagedResult<GpsRenewalProveDto> appGpsRenewalProveSelect = null;
+
+            var queryGpsRenewalProve = _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.BelongingBusinessId == belongingBusinessId && x.IsInvalidated);
+
+
+            queryGpsRenewalProve = queryGpsRenewalProve.OrderByDescending(x => x.CreateDateTime);
+
+            appGpsRenewalProveSelect = await queryGpsRenewalProve.Select(x => new GpsRenewalProveDto
+            {
+                Id = x.Id,
+                ProveNumber = x.ProveNumber,
+                Money = x.Money,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                ServeValidStartDateStr = Convert.ToDateTime(x.ServeValidStartDate).ToString("yyyy-MM-dd"),
+                ServeValidLastDateStr = Convert.ToDateTime(x.ServeValidLastDate).ToString("yyyy-MM-dd"),
+                InvalidatedRemarks = x.InvalidatedRemarks,
+
+            }).PagingAsync(pageIndex, pageSize);
+
+            return new PagedResult<GpsRenewalProveDto>
+            {
+                rows = appGpsRenewalProveSelect.rows,
+                records = queryGpsRenewalProve.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
+        }
+
+        public async Task<PagedResult<GpsRenewalProveDto>> GetNotPaymentProveListAsync(string belongingBusinessId, int pageIndex, int pageSize)
+        {
+            PagedResult<GpsRenewalProveDto> appGpsRenewalProveSelect = null;
+
+            var queryGpsRenewalProve = _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.BelongingBusinessId == belongingBusinessId && x.PaymentState == "未回款" && !x.IsInvalidated);
+
+            queryGpsRenewalProve = queryGpsRenewalProve.OrderByDescending(x => x.CreateDateTime);
+
+            appGpsRenewalProveSelect = await queryGpsRenewalProve.Select(x => new GpsRenewalProveDto
+            {
+                Id = x.Id,
+                ProveNumber = x.ProveNumber,
+                Money = x.Money,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                ServeValidStartDateStr = Convert.ToDateTime(x.ServeValidStartDate).ToString("yyyy-MM-dd"),
+                ServeValidLastDateStr = Convert.ToDateTime(x.ServeValidLastDate).ToString("yyyy-MM-dd")
+            }).PagingAsync(pageIndex, pageSize);
+
+            return new PagedResult<GpsRenewalProveDto>
+            {
+                rows = appGpsRenewalProveSelect.rows,
+                records = queryGpsRenewalProve.Count(),
+                page = pageIndex,
+                pagesize = pageSize,
+            };
+        }
     }
 }

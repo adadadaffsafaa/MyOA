@@ -298,5 +298,32 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
 
             return Json(belongingBusinessRecordEntryList);
         }
+
+        /// <summary>
+        /// 获取该业务员已作废证明列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetInvalidatedProveList([FromBody] ApiFilters apiFilters)
+        {
+            var feeFollowListByCustomerUnit = await _dingTalkGpsRenewalProveService.GetInvalidatedProveListAsync(apiFilters.BelongingBusinessId, apiFilters.page, apiFilters.rows);
+
+            return Json(feeFollowListByCustomerUnit);
+        }
+
+        /// <summary>
+        /// 获取该业务员未回款证明列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetNotPaymentProveList([FromBody] ApiFilters apiFilters)
+        {
+            var feeFollowListByCustomerUnit = await _dingTalkGpsRenewalProveService.GetNotPaymentProveListAsync(apiFilters.BelongingBusinessId, apiFilters.page, apiFilters.rows);
+
+            return Json(feeFollowListByCustomerUnit);
+        }
+
     }
 }

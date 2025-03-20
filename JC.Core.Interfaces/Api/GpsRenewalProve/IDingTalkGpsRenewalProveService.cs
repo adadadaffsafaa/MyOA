@@ -152,5 +152,25 @@ namespace JC.Core.Interfaces.Api.GpsRenewalProve
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
         Task<List<GpsRenewalProveDto>> GetBelongingBusinessGpsRenewalProveListAsync(string[] belongingBusinessIdArray);
+
+        /// <summary>
+        /// 获取该业务员已作废证明列表
+        /// </summary>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<GpsRenewalProveDto>> GetInvalidatedProveListAsync(string belongingBusinessId, int pageIndex, int pageSize);
+
+
+        /// <summary>
+        /// 获取该业务员未回款证明列表
+        /// </summary>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<GpsRenewalProveDto>> GetNotPaymentProveListAsync(string belongingBusinessId, int pageIndex, int pageSize);
+
     }
 }
