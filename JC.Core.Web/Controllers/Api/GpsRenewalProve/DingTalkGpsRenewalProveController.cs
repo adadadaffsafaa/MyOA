@@ -4,7 +4,6 @@ using JC.Core.Models.Prove;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Mvc;
-using System;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
@@ -285,6 +284,19 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
             var result = await _dingTalkGpsRenewalProveService.EntryProveDataAsync(dto);
 
             return Json(result);
+        }
+
+        /// <summary>
+        /// 获取登录用户所属小组名下各业务员证明列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetBelongingBusinessGpsRenewalProveList([FromBody] ApiFilters apiFilters)
+        {
+            var belongingBusinessRecordEntryList = await _dingTalkGpsRenewalProveService.GetBelongingBusinessGpsRenewalProveListAsync(apiFilters.BelongingBusinessIdArray);
+
+            return Json(belongingBusinessRecordEntryList);
         }
     }
 }

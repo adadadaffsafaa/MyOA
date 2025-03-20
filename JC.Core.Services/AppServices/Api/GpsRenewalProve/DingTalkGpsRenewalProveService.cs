@@ -1128,5 +1128,38 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
             return entity;
         }
 
+        /// <summary>
+        /// 获取登录用户所属小组名下各业务员证明金额
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        public async Task<List<GpsRenewalProveDto>> GetBelongingBusinessGpsRenewalProveListAsync(string[] belongingBusinessIdArray)
+        {
+            List<GpsRenewalProveDto> queryList = new();
+
+            var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x =>!x.IsDeleted &&  belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
+            var queryUsersList = await _context.Users.Where(x => belongingBusinessIdArray.Contains(x.Id)).ToListAsync();
+
+            foreach (var item in belongingBusinessIdArray)
+            {
+                //未回款证明集合
+                var unpaidGpsRenewalProveList = queryGpsRenewalProveList.Where(x => x.BelongingBusinessId == item && !x.IsInvalidated && x.PaymentState == "未回款").ToList();
+                //作废证明集合
+                var invalidatedGpsRenewalProveList = queryGpsRenewalProveList.Where(x => x.BelongingBusinessId == item && x.IsInvalidated).ToList();
+
+                GpsRenewalProveDto recordEntryFoundationDto = new();
+                recordEntryFoundationDto.BelongingBusinessId = item;
+                recordEntryFoundationDto.BelongingBusinessName = queryUsersList.Where(x => x.Id == item).FirstOrDefault().RealName;
+                recordEntryFoundationDto.NotPaymentMoney = unpaidGpsRenewalProveList.Sum(x => x.Money);
+                recordEntryFoundationDto.NotPaymentSum = unpaidGpsRenewalProveList.Count();
+                recordEntryFoundationDto.InvalidatedProveCount = invalidatedGpsRenewalProveList.Count();
+
+                queryList.Add(recordEntryFoundationDto);
+
+            }
+
+            return queryList;
+        }
+
     }
 }

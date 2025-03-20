@@ -82,6 +82,12 @@ namespace JC.Core.Models.Prove
         public decimal? NotPaymentMoney { get; set; }
 
         /// <summary>
+        /// 未回款数量
+        /// </summary>
+        [Display(Name = "未回款数量")]
+        public int NotPaymentSum { get; set; }
+
+        /// <summary>
         /// 已回款金额
         /// </summary>
         [Display(Name = "已回款金额")]
@@ -212,6 +218,12 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Display(Name = "所属人id")]
         public String BelongingBusinessId { get; set; }
+
+        /// <summary>
+        /// 所属人名称
+        /// </summary>
+        [Display(Name = "所属人名称")]
+        public String BelongingBusinessName { get; set; }
 
         /// <summary>
         /// 金额

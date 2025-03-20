@@ -144,5 +144,13 @@ namespace JC.Core.Interfaces.Api.GpsRenewalProve
         /// <param name="dto">更新的数据</param>
         /// <returns></returns>
         Task<StatusDto> EntryProveDataAsync(GpsRenewalProveDto dto);
+
+
+        /// <summary>
+        /// 获取登录用户所属小组名下各业务证明列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<List<GpsRenewalProveDto>> GetBelongingBusinessGpsRenewalProveListAsync(string[] belongingBusinessIdArray);
     }
 }
