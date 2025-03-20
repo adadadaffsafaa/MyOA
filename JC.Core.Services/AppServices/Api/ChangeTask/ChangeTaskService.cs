@@ -781,11 +781,18 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         /// <returns></returns>
         public async Task<int> GetAbnormalExitwebtaskCountAsync(string userId)
         {
-            var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.BelongingBusinessId == userId && x.HandleState == "退回").ToListAsync();
+            var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userId);
+            var count = 0;
+            if (user != null)
+            {
+                var queryExitWebTaskList = await _context.ExitWebTask.Where(x => !x.IsDeleted && x.Creator == user.RealName && x.HandleState == "退回").ToListAsync();
 
-            var query = queryExitWebTaskList.GroupBy(x => x.BatchPlaceOrderId).ToList();
+                var query = queryExitWebTaskList.GroupBy(x => x.BatchPlaceOrderId).ToList();
 
-            return query.Count;
+                count = query.Count;
+            }
+
+            return count;
         }
     }
 }
