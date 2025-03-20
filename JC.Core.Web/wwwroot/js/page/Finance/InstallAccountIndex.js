@@ -473,7 +473,7 @@ $(document).ready(function () {
             { name: 'DataLog', index: 'DataLog', width: 100, sortable: false, frozen: false },
             { name: 'costomerUnit', index: 'costomerUnit', width: 60, width: 150, frozen: false, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'carNum', index: 'carNum', width: 120, frozen: false, hidden: common.fieldVisible('CarNum') },
-            { name: 'carType', index: 'carType', width: 120, frozen: false, hidden: false  },
+            { name: 'carType', index: 'carType', width: 120, hidden: common.fieldVisible('CarType')  },
             { name: 'id', index: 'id', width: 60, key: true, hidden: true },
             { name: 'basicInformationId', index: 'basicInformationId', width: 60, hidden: true },
             { name: 'installId', index: 'installId', width: 60, hidden: true },
