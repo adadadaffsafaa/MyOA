@@ -747,11 +747,73 @@ namespace JC.Core.Services.AppServices.Api.Rrcorded
         /// <returns></returns>
         public async Task<int> GetAbnormalEntryCountAsync(string userId)
         {
-            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.EntryBusinessId == userId && x.EntryAuditState == "退回").ToListAsync();
+            var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userId);
+            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.EntryBusiness == user.RealName && x.EntryAuditState == "退回").ToListAsync();
 
             var query = queryIndustryCustomerMessageList.GroupBy(x => x.IndustryCustomerAccountId).ToList();
 
             return query.Count;
+        }
+
+        /// <summary>
+        /// 获取退回的入帐单集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<IndustryCustomerMessageDto>> GetAbnormalEntryListAsync(ApiFilters apiFilters)
+        {
+            var query = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.EntryAuditState == "退回");
+            if (apiFilters.UserId.IsNotBlank())
+            {
+                var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == apiFilters.UserId);
+                query = query.Where(x => x.EntryBusiness == user.RealName);
+            }
+            var queryList = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
+            var groupList = queryList.GroupBy(x => x.IndustryCustomerAccountId).Select(x => x.FirstOrDefault()).ToList();
+            var carNumGroups = queryList
+                                .GroupBy(x => x.IndustryCustomerAccountId)
+                                .ToDictionary(
+                                    g => g.Key,
+                                    g => g.Select(x => x.CarNum).ToList()
+                                );
+
+            var skip = Math.Max((apiFilters.page - 1) * apiFilters.rows, 0);
+
+            var exitWebTaskDtoSelect = groupList
+                                         .Select(x =>
+                                         {
+                                           // 从缓存的分组中获取当前项的 CarNum 列表
+                                           var carNums = carNumGroups.TryGetValue(x.IndustryCustomerAccountId, out var list)
+                                                 ? list
+                                                 : new List<string>();
+
+                                             return new IndustryCustomerMessageDto
+                                             {
+                                                 Id = x.Id,
+                                                 BelongingBusiness = x.BelongingBusiness,
+                                                 CostomerUnit = x.CostomerUnit,
+                                                 EntryAuditState = x.EntryAuditState,
+                                                 FeeType = x.FeeType,
+                                                 EntryType = x.EntryType,
+                                                 EntryTimeStr = x.EntryTime?.ToString("yyyy-MM-dd"),
+                                                 EntryMoneyTotal = x.EntryMoney,
+                                                 RealityCollectionPeople = x.RealityCollectionPeople,
+                                                 EntryAuditStateRemarks = x.EntryAuditStateRemarks,
+                                                 TotalCar = carNums.Count,
+                                               CarNumString = string.Join(",", carNums)
+                                           };
+                                         })
+                                         .Skip(skip)
+                                         .Take(apiFilters.rows)
+                                         .ToList();
+
+            return new PagedResult<IndustryCustomerMessageDto>
+            {
+                rows = exitWebTaskDtoSelect,
+                records = groupList.Count,
+                page = apiFilters.page,
+                pagesize = apiFilters.rows,
+            };
         }
     }
 }

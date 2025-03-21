@@ -117,5 +117,12 @@ namespace JC.Core.Interfaces.Api.Rrcorded
         /// <param name="userId">用户id</param>
         /// <returns></returns>
         Task<int> GetAbnormalEntryCountAsync(string userId);
+
+        /// <summary>
+        /// 获取退回的入帐单集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<PagedResult<IndustryCustomerMessageDto>> GetAbnormalEntryListAsync(ApiFilters apiFilters);
     }
 }

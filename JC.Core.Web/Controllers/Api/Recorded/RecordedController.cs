@@ -199,5 +199,19 @@ namespace JC.Core.Web.Controllers.Api.Rrcorded
 
             return Json(proFessionalTitlesList);
         }
+
+        /// <summary>
+        /// 获取退回的入账单集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetAbnormalEntryList([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _recordedService.GetAbnormalEntryListAsync(apiFilters);
+
+            return Json(result);
+        }
+
     }
 }
