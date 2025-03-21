@@ -86,7 +86,7 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                 var privateServiceExpirationFee = basicInformationList.Where(x => x.CarType == "个人车辆").Sum(x => x.ServiceFee);
                 dto.PrivateServiceExpirationFee = privateServiceExpirationFee.ToString();
 
-                dto.AllExpiratFee = (installExpirationFee + serviceExpirationFee).ToString();
+                dto.AllExpiratFee = (installExpirationFee + serviceExpirationFee + privateInstallExpirationFee + privateServiceExpirationFee).ToString();
 
                 //总回款信息
                 var installPayment = await _context.InstallPayment.Where(x => !x.IsDeleted && x.CostomerUnit == queryCustomerArchives.CustomerUnit).SumAsync(x => x.EntryAmount);
