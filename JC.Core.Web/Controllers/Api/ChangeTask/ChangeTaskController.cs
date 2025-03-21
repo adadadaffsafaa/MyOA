@@ -59,6 +59,19 @@ namespace JC.Core.Web.Controllers.Api.ChangeTask
         }
 
         /// <summary>
+        /// 获取退回的变更任务集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetAbnormalExitwebtaskList([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _changeTaskService.GetAbnormalExitwebtaskListAsync(apiFilters);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 删除变更任务
         /// </summary>
         /// <param name="apiFilters">查询参数</param>

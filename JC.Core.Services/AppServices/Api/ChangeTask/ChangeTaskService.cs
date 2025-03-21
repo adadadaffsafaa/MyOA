@@ -63,8 +63,11 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         /// <returns></returns>
         public async Task<PagedResult<ExitWebTaskDto>> GetChangeTaskListAsync(ApiFilters apiFilters)
         {
-            var query = _context.ExitWebTask.Where(x => !x.IsDeleted && x.TaskType == apiFilters.TaskType);
-            
+            var query = _context.ExitWebTask.Where(x => !x.IsDeleted );
+            if (apiFilters.TaskType.IsNotBlank())
+            {
+                query = query.Where(x => x.TaskType == apiFilters.TaskType);
+            }
             var queryList = await query.OrderByDescending(x=>x.CreateDateTime).ToListAsync();
 
             var groupList = queryList.OrderByDescending(x=>x.HandleState).GroupBy(x => x.BatchPlaceOrderId).Select(x => x.FirstOrDefault()).ToList();
@@ -106,6 +109,52 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         }
 
         /// <summary>
+        /// 获取退回的变更任务集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<ExitWebTaskDto>> GetAbnormalExitwebtaskListAsync(ApiFilters apiFilters)
+        {
+            var query = _context.ExitWebTask.Where(x => !x.IsDeleted && x.HandleState == "退回");
+            if (apiFilters.UserId.IsNotBlank())
+            {
+                var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == apiFilters.UserId);
+                query = query.Where(x => x.Creator == user.RealName);
+            }
+            var queryList = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
+            var groupList = queryList.OrderByDescending(x => x.HandleState).GroupBy(x => x.BatchPlaceOrderId).Select(x => x.FirstOrDefault()).ToList();
+
+            var skip = Math.Max((apiFilters.page - 1) * apiFilters.rows, 0);
+
+            var exitWebTaskDtoSelect = groupList.Select(x => new ExitWebTaskDto
+            {
+                Id = x.Id,
+                BatchPlaceOrderId = x.BatchPlaceOrderId,
+                BelongingBusiness = x.BelongingBusiness,
+                CostomerUnit = x.CostomerUnit,
+                HandleState = x.HandleState,
+                TaskType = x.TaskType,
+                Creator = x.Creator,
+                HandleRemarks = x.HandleRemarks,
+            }).Skip(skip).Take(apiFilters.rows).ToList();
+
+            foreach (var item in exitWebTaskDtoSelect)
+            {
+                var list = queryList.Where(x => x.BatchPlaceOrderId == item.BatchPlaceOrderId).Select(x => x.CarNum).ToList();
+                item.CarSum = list.Count;
+                item.CarNumString = list.Join(",");
+            }
+
+            return new PagedResult<ExitWebTaskDto>
+            {
+                rows = exitWebTaskDtoSelect,
+                records = groupList.Count,
+                page = apiFilters.page,
+                pagesize = apiFilters.rows,
+            };
+        }
+
+        /// <summary>
         /// 删除变更任务
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
@@ -119,7 +168,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                 userName = user.RealName;
             }
 
-            var queryList = _context.ExitWebTask.Where(x => !x.IsDeleted && x.TaskType == apiFilters.TaskType && x.HandleState == "待处理" && x.BatchPlaceOrderId == apiFilters.BatchPlaceOrderId).ToList();
+            var queryList = _context.ExitWebTask.Where(x => !x.IsDeleted && x.TaskType == apiFilters.TaskType && x.HandleState != "已处理" && x.BatchPlaceOrderId == apiFilters.BatchPlaceOrderId).ToList();
             foreach(var item in queryList)
             {
                 item.IsDeleted = true;

@@ -23,6 +23,13 @@ namespace JC.Core.Interfaces.Api.ChangeTask
         Task<PagedResult<ExitWebTaskDto>> GetChangeTaskListAsync(ApiFilters apiFilters);
 
         /// <summary>
+        /// 获取退回的变更任务集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<PagedResult<ExitWebTaskDto>> GetAbnormalExitwebtaskListAsync(ApiFilters apiFilters);
+
+        /// <summary>
         /// 删除变更任务
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
