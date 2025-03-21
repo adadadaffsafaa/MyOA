@@ -29,6 +29,7 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                 var queryCustomerArchives = await _context.CustomerArchives.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == customerArchivesId);
                 dto.ContractDateStr = queryCustomerArchives?.ContractStartDate?.ToString("yyyy-MM-dd") + "-" + queryCustomerArchives?.ContractExpireDate?.ToString("yyyy-MM-dd");
                 dto.BelongingBusiness = queryCustomerArchives.BelongingBusiness;
+                dto.CustomerUnit = queryCustomerArchives.CustomerUnit;
                 dto.CustomerLevelStr = queryCustomerArchives.CustomerLevel == 0 ? "普通客户" : "VIP客户";
                 dto.IsIntentionStr = queryCustomerArchives.IsIntention ? "意向客户" : "已合作客户";
                 dto.CustomerType = queryCustomerArchives.CustomerType;
@@ -51,12 +52,17 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
 
                 //新装未回款信息
                 var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.CostomerUnit == queryCustomerArchives.CustomerUnit).ToListAsync();
-                dto.InstallExpirationCarNumBer = queryInstallAccountList.Count().ToString();
-                var installExpirationFee = queryInstallAccountList.Sum(x => x.NotReceivedAmount);
+                dto.InstallExpirationCarNumBer = queryInstallAccountList.Where(x => x.CarType == "行业车").Count().ToString();
+                dto.PrivateInstallExpirationCarNumBer = queryInstallAccountList.Where(x => x.CarType == "个人车辆").Count().ToString();
+                var installExpirationFee = queryInstallAccountList.Where(x => x.CarType == "行业车").Sum(x => x.NotReceivedAmount);
                 dto.InstallExpirationFee = installExpirationFee.ToString();
+                var privateInstallExpirationFee = queryInstallAccountList.Where(x => x.CarType == "个人车辆").Sum(x => x.NotReceivedAmount);
+                dto.PrivateInstallExpirationFee = privateInstallExpirationFee.ToString();
 
                 var querBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && (x.UseState == "在网" || x.UseState == "暂停") && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.CostomerUnit == queryCustomerArchives.CustomerUnit).ToListAsync();
                 dto.AllCarNumBer = querBasicInformationList.Count().ToString();
+                dto.IndustryCarNumBer = querBasicInformationList.Where(x=> x.CarType == "行业车").Count().ToString();
+                dto.PrivateCarNumBer = querBasicInformationList.Where(x => x.CarType == "个人车辆").Count().ToString();
 
                 //服务到期信息（不含已挂账）
                 var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
@@ -73,9 +79,12 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                             .Where(item => !installAccountDict.ContainsKey(item.Id))
                             .ToList();
                 }
-                dto.ServiceExpirationCarNumBer = basicInformationList.Count().ToString();
-                var serviceExpirationFee = basicInformationList.Sum(x => x.ServiceFee);
+                dto.ServiceExpirationCarNumBer = basicInformationList.Where(x => x.CarType == "行业车").Count().ToString();
+                dto.PrivateServiceExpirationCarNumBer = basicInformationList.Where(x => x.CarType == "个人车辆").Count().ToString();
+                var serviceExpirationFee = basicInformationList.Where(x => x.CarType == "行业车").Sum(x => x.ServiceFee);
                 dto.ServiceExpirationFee = serviceExpirationFee.ToString();
+                var privateServiceExpirationFee = basicInformationList.Where(x => x.CarType == "个人车辆").Sum(x => x.ServiceFee);
+                dto.PrivateServiceExpirationFee = privateServiceExpirationFee.ToString();
 
                 dto.AllExpiratFee = (installExpirationFee + serviceExpirationFee).ToString();
 
@@ -120,6 +129,7 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                     NextTimePayDateStr = b.NextTimePayDate?.ToString("yyyy-MM-dd"),
                     ServiceFee = b.ServiceFee.ToString(),
                     InstallFee = b.InstallFee.ToString(),
+                    CarType = b.CarType,
                     UseState = b.UseState,
                 }).ToList();
             }
@@ -133,7 +143,7 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
             };
         }
 
-        public async Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesInstallExpirationCarMessageListAsync(string customerUnit, string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesInstallExpirationCarMessageListAsync(string customerUnit, string carType, string[] belongingBusinessIdArray, int pageIndex, int pageSize)
         {
             List<AppCustomerArchivesDto> appCustomerArchivesDtoList = new();
             int records = 0;
@@ -145,6 +155,10 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                 if (belongingBusinessIdArray != null && belongingBusinessIdArray.Length > 0)
                 {
                     querInstallAccount = querInstallAccount.Where(x => belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+                }
+                if (carType.IsNotBlank())
+                {
+                    querInstallAccount = querInstallAccount.Where(x => x.CarType == carType);
                 }
 
                 querInstallAccount = querInstallAccount.OrderBy(x => x.InstallDate);
@@ -186,7 +200,7 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
             };
         }
 
-        public async Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesServiceExpirationCarMessageListAsync(string customerUnit, string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesServiceExpirationCarMessageListAsync(string customerUnit, string carType, string[] belongingBusinessIdArray, int pageIndex, int pageSize)
         {
             List<AppCustomerArchivesDto> appCustomerArchivesDtoList = new();
             int records = 0;
@@ -201,6 +215,10 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                 if (belongingBusinessIdArray != null && belongingBusinessIdArray.Length > 0)
                 {
                     querBasicInformation = querBasicInformation.Where(x => belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+                }
+                if (carType.IsNotBlank())
+                {
+                    querBasicInformation = querBasicInformation.Where(x => x.CarType == carType);
                 }
 
                 var basicInformationList =await querBasicInformation.ToListAsync();

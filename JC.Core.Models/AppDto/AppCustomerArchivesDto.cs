@@ -23,34 +23,70 @@ namespace JC.Core.Models.AppDto
         public string AllCarNumBer { get; set; }
 
         /// <summary>
+        /// 行业车辆数
+        /// </summary>
+        [Display(Name = "行业车辆数")]
+        public string IndustryCarNumBer { get; set; }
+
+        /// <summary>
+        /// 个人车辆数
+        /// </summary>
+        [Display(Name = "个人车辆数")]
+        public string PrivateCarNumBer { get; set; }
+
+        /// <summary>
         /// 总欠款
         /// </summary>
         [Display(Name = "总欠款")]
         public string AllExpiratFee { get; set; }
 
         /// <summary>
-        /// 服务到期车辆数
+        /// 行业服务到期车辆数
         /// </summary>
-        [Display(Name = "服务到期车辆数")]
+        [Display(Name = "行业服务到期车辆数")]
         public string ServiceExpirationCarNumBer { get; set; }
 
         /// <summary>
-        /// 服务欠款
+        /// 行业服务欠款
         /// </summary>
-        [Display(Name = "服务欠款")]
+        [Display(Name = "行业服务欠款")]
         public string ServiceExpirationFee { get; set; }
 
         /// <summary>
-        /// 安装到期车辆数
+        /// 行业安装到期车辆数
         /// </summary>
-        [Display(Name = "安装到期车辆数")]
+        [Display(Name = "行业安装到期车辆数")]
         public string InstallExpirationCarNumBer { get; set; }
 
         /// <summary>
-        /// 安装欠款
+        /// 行业安装欠款
         /// </summary>
-        [Display(Name = "安装欠款")]
+        [Display(Name = "行业安装欠款")]
         public string InstallExpirationFee { get; set; }
+
+        /// <summary>
+        /// 个人服务到期车辆数
+        /// </summary>
+        [Display(Name = "个人服务到期车辆数")]
+        public string PrivateServiceExpirationCarNumBer { get; set; }
+
+        /// <summary>
+        /// 个人服务欠款
+        /// </summary>
+        [Display(Name = "个人服务欠款")]
+        public string PrivateServiceExpirationFee { get; set; }
+
+        /// <summary>
+        /// 个人安装到期车辆数
+        /// </summary>
+        [Display(Name = "个人安装到期车辆数")]
+        public string PrivateInstallExpirationCarNumBer { get; set; }
+
+        /// <summary>
+        /// 个人安装欠款
+        /// </summary>
+        [Display(Name = "个人安装欠款")]
+        public string PrivateInstallExpirationFee { get; set; }
 
         /// <summary>
         /// 所属业务员
@@ -201,6 +237,12 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "使用状态")]
         public string UseState { get; set; }
+
+        /// <summary>
+        /// 车类型
+        /// </summary>
+        [Display(Name = "车类型")]
+        public string CarType { get; set; }
 
         /// <summary>
         /// 入账业务员

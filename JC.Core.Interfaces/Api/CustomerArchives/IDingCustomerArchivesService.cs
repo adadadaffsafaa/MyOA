@@ -28,21 +28,23 @@ namespace JC.Core.Interfaces.Api.CustomerArchives
         /// 获取客户新装欠款车辆信息
         /// </summary>
         /// <param name="customerUnit">客户名称</param>
+        /// <param name="carType">车类型</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesInstallExpirationCarMessageListAsync(string customerUnit, string[] belongingBusinessIdArray, int pageIndex, int pageSize);
+        Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesInstallExpirationCarMessageListAsync(string customerUnit, string carType, string[] belongingBusinessIdArray, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取客户服务欠款车辆信息
         /// </summary>
         /// <param name="customerUnit">客户名称</param>
+        /// <param name="carType">车类型</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesServiceExpirationCarMessageListAsync(string customerUnit, string[] belongingBusinessIdArray, int pageIndex, int pageSize);
+        Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesServiceExpirationCarMessageListAsync(string customerUnit, string carType, string[] belongingBusinessIdArray, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取客户回款信息
