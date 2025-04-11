@@ -62,8 +62,9 @@
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
                 @*<button id="btnAdd" type="button" class="btn btn-info " onclick="addModel()"><i class="fa fa-check"></i>&nbsp;添加</button>*@
                 <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+                <button id="export" type="button" class="btn btn-info"><img src="~/images/tianjia.png">&nbsp;导出</button>
                 @*<input id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />
-        <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>*@
+                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>*@
             </div>
             <div id="SelectDiv" style="display: none;">
                 <table>
@@ -238,6 +239,59 @@
             };
             XPage.Search(json);
         }
+
+        //导出操作方法
+        $("#export").click(function (e) {
+            $('#loading').show();
+            layer.msg("正在导出...")
+            carnum= $("#carNum").val();
+            motorcadename= $("#motorCadeName").val();
+            abnormaltype= $("#yclx").val();
+            handletype= $("#clzt").val();
+            areaName= $("#areaName").val();
+            ismaintain= $("#sfapwh").val();
+        
+            $.ajax({
+                type: 'POST',
+                traditional: true,
+                url: '/OilNeedleAbnormal/Export',	//这是后端接口的url
+                data: {
+                    carnum: carnum, motorcadename: motorcadename,
+                    abnormaltype: abnormaltype, handletype: handletype,
+                    areaName: areaName, ismaintain: ismaintain,
+                },
+                success: function (result) {
+                    $('#loading').hide();
+                    if (result.success) {
+                        // 新文件名
+                        const newFileName = '油针故障';
+        
+                        // 发起fetch请求获取文件
+                        fetch(result.url)
+                            .then(response => response.blob())
+                            .then(blob => {
+                                // 创建一个下载链接
+                                const url = window.URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = newFileName;
+        
+                                // 模拟点击下载链接
+                                a.click();
+        
+                                // 释放URL对象
+                                window.URL.revokeObjectURL(url);
+                            })
+                            .catch(error => {
+                                console.error('下载文件时出错:', error);
+                            });
+                    } else {
+                        layer.msg(result.message);
+                    }
+                    $("#table_list").trigger("reloadGrid");
+                }
+            });
+        });
 
         $(document).ready(function () {
             $.ajax({

@@ -1,19 +1,14 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
-using JC.Core.Interfaces.YjCar;
 using JC.Core.Models.YjCar;
 using JC.Core.Models.Filters.YjCar;
 using JC.Core.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using JC.Core.Infrastructure.Extentions;
 using Microsoft.AspNetCore.Authorization;
-using JC.Core.Models.Sys;
 using JC.Core.Web.Filters;
 using JC.Core.Interfaces.YJData;
-using JC.Core.Data.Entity.XJData;
 using JC.CoreInterfaces;
 
 namespace JC.Core.Web.YjCar.Controllers
@@ -238,6 +233,21 @@ namespace JC.Core.Web.YjCar.Controllers
         public async Task<IActionResult> GetListWithPager(YjCarFilters filters)
         {
             var result = await _oilabnService.SearchAsyncneedle(filters);
+            return Json(result);
+        }
+
+
+        /// <summary>
+        /// 导出
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> Export(YjCarFilters filters)
+        {
+
+            var result = await _oilabnService.ExportAsync(filters).ConfigureAwait(false);
+
             return Json(result);
         }
 

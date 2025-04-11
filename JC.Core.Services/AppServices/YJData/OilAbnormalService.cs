@@ -10,7 +10,6 @@ using JC.Core.Infrastructure.Extentions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using JC.Core.Interfaces.YJData;
 using JC.Core.Data.Entity.XJData;
@@ -22,6 +21,8 @@ using JC.Core.Interfaces.Sys;
 using JC.Core.Models;
 using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
+using JC.Core.Infrastructure.Utilities;
+using JC.Core.Models.Enum;
 
 namespace JC.Core.Services.AppServices.YJData
 {
@@ -1074,6 +1075,192 @@ namespace JC.Core.Services.AppServices.YJData
             });
 
             return SelectList(filters, querySelect, queryList);
+        }
+
+        /// <summary>
+        /// 导出
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<StatusDto> ExportAsync(YjCarFilters filters)
+        {
+            StatusDto dto = new();
+
+            if (filters == null)
+            {
+                dto.Success = false;
+                dto.Message = "查询条件为空，请输入查询条件再进行导出";
+
+                return dto;
+            }
+
+            var query = _context.OilAbnormal.Where(item => !item.IsDeleted && item.Type != "3" && item.Type != "4" && item.HandleType != 2 && item.HandleType != 3 && item.HandleType != 4);
+
+            if (filters.carnum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(filters.carnum));
+            }
+            if (filters.motorcadename.IsNotBlank())
+            {
+                query = query.Where(x => x.MotorCadeName.Contains(filters.motorcadename));
+            }
+
+            if (filters.abnormaltype.IsNotBlank())
+            {
+                if (filters.abnormaltype == "0Ω")
+                {
+                    query = query.Where(x => x.Type == "1");
+                }
+                if (filters.abnormaltype == "车跑直线")
+                {
+                    query = query.Where(x => x.Type == "2");
+                }
+                if (filters.abnormaltype == "曲线凌乱")
+                {
+                    query = query.Where(x => x.Type == "5");
+                }
+            }
+            if (filters.handletype.IsNotBlank())
+            {
+                if (filters.handletype == "未处理")
+                {
+                    query = query.Where(x => x.HandleType == 0);
+                }
+                if (filters.handletype == "正在维护")
+                {
+                    query = query.Where(x => x.HandleType == 1);
+                }
+            }
+            if (filters.ismaintain.IsNotBlank())
+            {
+                if (filters.ismaintain == "未安排")
+                {
+                    query = query.Where(x => x.IsMaintain != "已安排");
+                }
+                if (filters.ismaintain == "已安排")
+                {
+                    query = query.Where(x => x.IsMaintain == "已安排");
+                }
+            }
+            if (filters.areaName.IsNotBlank())
+            {
+                var type = await _context.Type.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.areaName);
+                if (type != null)
+                {
+                    query = query.Where(x => x.Region == type.TypeName);
+                }
+
+            }
+
+            var queryList = query.ToList();
+            var querySelect = queryList.Select(x => new OilAbnormalDto
+            {
+                Id = x.Id,
+                SimId = x.SimId,
+                CarNum = x.CarNum,
+                MotorCadeName = x.MotorCadeName,
+                OilUnusual = x.OilUnusual,
+                StartTimestring = x.StartTime.ToString("yyyy-MM-dd HH:mm:ss"),
+                EndTimestring = x.EndTime.ToString("yyyy-MM-dd HH:mm:ss"),
+                HandleType = x.HandleType,
+                IsHandle = x.IsHandle,
+                Remarks = x.Remarks,
+                UserLogin = x.UserLogin,
+                Type = x.Type,
+                Region = x.Region,
+                IsMaintain = x.IsMaintain == "已安排" ? "已安排" : "未安排",
+                UpdateTimestring = x.UpdateTime == null ? "" : Convert.ToDateTime(x.UpdateTime).ToString("yyyy-MM-dd"),
+                Updater = x.Updater,
+                MaintainDatestring = x.MaintainDate == null ? "" : Convert.ToDateTime(x.MaintainDate).ToString("yyyy-MM-dd")
+            }).ToList();
+
+            var abnormalTypeMap = new Dictionary<string, string>
+                                  {
+                                      { "0", "0Ω" },
+                                      { "1", "车跑直线" },
+                                      { "2", "曲线凌乱" }
+                                  };
+
+            var handleTypeMap = new Dictionary<int, string>
+                                  {
+                                      { 0, "未处理" },
+                                      { 1, "正在维护" },
+                                      { 2, "已处理" }
+                                  };
+
+            if (querySelect.Count > 0)
+            {
+                DataTable dt = new();
+                dt.Columns.Add("所属区域", typeof(string));
+                dt.Columns.Add("终端ID", typeof(string));
+                dt.Columns.Add("车牌号", typeof(string));
+                dt.Columns.Add("车队名称", typeof(string));
+                dt.Columns.Add("开始时间", typeof(string));
+                dt.Columns.Add("结束时间", typeof(string));
+                dt.Columns.Add("异常类型", typeof(string));
+                dt.Columns.Add("登录名", typeof(string));
+                dt.Columns.Add("处理状态", typeof(string));
+                dt.Columns.Add("处理时间", typeof(string));
+                dt.Columns.Add("处理人", typeof(string));
+                dt.Columns.Add("是否安排维护", typeof(string));
+                dt.Columns.Add("维护日期", typeof(string));
+                dt.Columns.Add("备注", typeof(string));
+
+                foreach (var item in querySelect)
+                {
+                    DataRow row = dt.NewRow();
+                    row["所属区域"] = item.Region;
+                    row["终端ID"] = item.SimId;
+                    row["车牌号"] = item.CarNum;
+                    row["车队名称"] = item.MotorCadeName;
+                    row["开始时间"] = item.StartTimestring;
+                    row["结束时间"] = item.EndTimestring;
+                    row["异常类型"] = abnormalTypeMap.TryGetValue(item.Type, out var type) ? type : "";
+                    row["登录名"] = item.UserLogin;
+                    row["处理状态"] = handleTypeMap.TryGetValue(item.HandleType, out var handleType) ? handleType : ""; 
+                    row["处理时间"] = item.UpdateTimestring;
+                    row["处理人"] = item.Updater;
+                    row["是否安排维护"] = item.IsMaintain;
+                    row["维护日期"] = item.MaintainDatestring;
+                    row["备注"] = item.Remarks;
+                    dt.Rows.Add(row);
+                }
+
+                var fileName = "油针故障";
+
+                var guid = Guid.NewGuid().ToString("N");
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                var getpath = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+                var sheetName = fileName;
+
+                FileInfo file = new(path);
+                if (file.Exists)
+                {
+                    file.Delete();
+                    file = new FileInfo(path);
+                }
+
+                var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+
+                if (flag)
+                {
+                    dto.Success = true;
+                    dto.Url = getpath;
+                }
+                else
+                {
+                    dto.Success = false;
+                    dto.Message = "导出失败";
+                }
+            }
+            else
+            {
+                dto.Success = false;
+                dto.Message = "要导的数据为空";
+            }
+
+            return dto;
         }
 
         /// <summary>

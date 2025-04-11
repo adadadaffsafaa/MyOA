@@ -1,11 +1,10 @@
 using JC.Core.Models.YjCar;
 using JC.Core.Models.Filters.YjCar;
 using JC.Core.Infrastructure;
-using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Threading.Tasks;
 using System.Data;
+using JC.Core.Models.Enum;
 
 namespace JC.Core.Interfaces.YJData
 {
@@ -109,6 +108,13 @@ namespace JC.Core.Interfaces.YJData
         /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
         Task<PagedResult<OilAbnormalDto>> SearchAsyncneedle(YjCarFilters filters);
+
+        /// <summary>
+        /// 导出
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<StatusDto> ExportAsync(YjCarFilters filters);
 
         /// <summary>
         /// 分页搜索
